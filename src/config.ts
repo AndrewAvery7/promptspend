@@ -212,6 +212,27 @@ export const MCPSERVERS_URL = 'https://mcpservers.org/servers/andrewavery7/promp
 export const MCPSERVERS_BADGE = `${import.meta.env.BASE_URL}mcpservers-badge.svg`;
 
 /**
+ * The MCP Market (mcp.market) safety report on the MCP server, and its badge,
+ * after the mcpservers.org one.
+ *
+ * MCP Market scans every server in the official MCP registry and grades it;
+ * on 2026-11-28 it graded PromptSpend A (93/100). Its email hot-links
+ * `mcp.market/badge/andrewavery7-promptspend.svg`, which `img-src` would
+ * block and which would hand MCP Market every visitor's IP, so this is a
+ * local copy of that file, unedited: a 130x20 shields-style strip (grey and
+ * green, white Verdana text) reading "mcp.market | grade A", no scripts or
+ * outside references, so one file serves both themes. Drawn like
+ * mcpservers.org's, 28px tall (182x28).
+ *
+ * Their badge follows each new scan and this copy does not. If the grade on
+ * the report page changes, replace `public/mcpmarket-badge.svg` with the
+ * current file from that URL so the footer does not claim a grade it no
+ * longer has. No badge verifier, so it is not in `index.html`.
+ */
+export const MCPMARKET_URL = 'https://mcp.market/server/andrewavery7-promptspend';
+export const MCPMARKET_BADGE = `${import.meta.env.BASE_URL}mcpmarket-badge.svg`;
+
+/**
  * The Wellknown record of the MCP server, and its badge, last in the row.
  *
  * Wellknown (wellknown.network) is an index of MCP servers that calls each

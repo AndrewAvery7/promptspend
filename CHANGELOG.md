@@ -9,6 +9,10 @@ on their own schedule and are not releases.
 
 ### Changed
 
+- **The footer shows PromptSpend's MCP Market grade** (2026-11-28), after mcpservers.org's badge, on
+  every page. MCP Market scans MCP servers for safety and graded PromptSpend A (93/100); the badge is a
+  saved copy served from this site, so visitors never contact MCP Market and the privacy promises are
+  unchanged.
 - **The footer shows PromptSpend's PeerPush badge again** (2026-11-27), after Product Hunt's and before
   mcpservers.org's, on every page. PeerPush lists PromptSpend as trending; the badge is a saved copy served
   from this site, so visitors never contact PeerPush and the privacy promises are unchanged.

@@ -643,8 +643,12 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
           <a href="https://peerpush.com/p/promptspend" target="_blank" rel="noopener noreferrer">
             <img src="${escapeHtml(href(ctx, '/peerpush-badge.svg'))}" alt="PromptSpend on PeerPush" width="151" height="40" />
           </a>
+          <span class="footer__badge-break" aria-hidden="true"></span>
           <a href="https://mcpservers.org/servers/andrewavery7/promptspend" target="_blank" rel="noopener noreferrer">
             <img class="footer__badge-strip" src="${escapeHtml(href(ctx, '/mcpservers-badge.svg'))}" alt="PromptSpend listed on mcpservers.org" width="228" height="28" />
+          </a>
+          <a href="https://mcp.market/server/andrewavery7-promptspend" target="_blank" rel="noopener noreferrer">
+            <img class="footer__badge-strip" src="${escapeHtml(href(ctx, '/mcpmarket-badge.svg'))}" alt="PromptSpend graded A on MCP Market" width="182" height="28" />
           </a>
           <a href="https://wellknown.network/agents/promptspend-mcp" target="_blank" rel="noopener noreferrer">
             <img class="footer__badge-strip" src="https://wellknown.network/agents/promptspend-mcp/badge.svg" alt="PromptSpend MCP server status on Wellknown" width="274" height="28" referrerpolicy="no-referrer" />

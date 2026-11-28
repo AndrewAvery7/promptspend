@@ -36,7 +36,10 @@ const BUDGETS = {
   // chips (five workloads and their suggested model ids), the phone cost bar and
   // the hero's "Estimate my cost" jump — estimated at about 1.2 KB gzip, taking the
   // sum from about 107 to a measured 108.2. This one is the calculator's own load.
-  initialJs: 109,
+  // 110 from 2026-11-28: the footer's "Listed on" row grew (PeerPush back on
+  // 2026-11-27, MCP Market's grade on 2026-11-28, and the line break that puts
+  // the MCP strips on a row of their own), taking the sum to a measured 109.1.
+  initialJs: 110,
   initialCss: 40,
   tokenizer: 2048,
 };

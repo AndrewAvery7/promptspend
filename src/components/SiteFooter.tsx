@@ -17,6 +17,8 @@ import {
   LAUNCHNEST_BADGE_LIGHT,
   LAUNCHNEST_URL,
   MCP_PACKAGE_URL,
+  MCPMARKET_BADGE,
+  MCPMARKET_URL,
   MCPSERVERS_BADGE,
   MCPSERVERS_URL,
   MODELS_INDEX_URL,
@@ -236,12 +238,22 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
           <a href={PEERPUSH_URL} target="_blank" rel="noopener noreferrer">
             <img src={PEERPUSH_BADGE} alt="PromptSpend on PeerPush" width={151} height={40} />
           </a>
+          <span className="footer__badge-break" aria-hidden="true" />
           <a href={MCPSERVERS_URL} target="_blank" rel="noopener noreferrer">
             <img
               className="footer__badge-strip"
               src={MCPSERVERS_BADGE}
               alt="PromptSpend listed on mcpservers.org"
               width={228}
+              height={28}
+            />
+          </a>
+          <a href={MCPMARKET_URL} target="_blank" rel="noopener noreferrer">
+            <img
+              className="footer__badge-strip"
+              src={MCPMARKET_BADGE}
+              alt="PromptSpend graded A on MCP Market"
+              width={182}
               height={28}
             />
           </a>
