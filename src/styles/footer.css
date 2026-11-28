@@ -92,13 +92,16 @@
   }
 }
 
-/* ---- the "Listed on" row ----
-   Sell With boost, Peerlist, LaunchNest, Fazier, Product Hunt, PeerPush,
-   then mcpservers.org, Wellknown and mcptry, behind a label and a divider.
+/* ---- the "Listed on" rows ----
+   Sell With boost, Peerlist, LaunchNest, Fazier, Product Hunt and PeerPush
+   behind a label and a divider, then on a line of their own the MCP
+   directories: mcpservers.org, MCP Market, Wellknown and mcptry.
    Their artwork carries whatever frame it needs, so nothing is added here but
    a height: every card is drawn 30px tall and each strip 20px, with 8px
-   between, which keeps all nine on one line from a 1270px-wide window up
-   (32px and 10px fitted eight; the ninth, PeerPush, came back 2026-11-27).
+   between. Nine fitted one line from a 1270px-wide window up; the tenth, MCP
+   Market (2026-11-28), cannot fit in the footer's 1232px at any width without
+   shrinking the cards past readable, so `.footer__badge-break` starts the
+   strips on a second line instead of leaving one orphaned there.
    On a phone they sit in a two-column grid, each centered in an equal cell,
    so the uneven widths still line up. The link, not the picture, is the
    target, so the link carries the 44px a thumb needs. */
@@ -132,6 +135,10 @@
 .footer__badge img.footer__badge-strip {
   height: 20px;
 }
+.footer__badge-break {
+  flex-basis: 100%;
+  height: 0;
+}
 @media (max-width: 600px) {
   .footer__badge {
     display: grid;
@@ -140,6 +147,9 @@
   }
   .footer__listed {
     grid-column: 1 / -1;
+  }
+  .footer__badge-break {
+    display: none;
   }
   .footer__badge img {
     height: 32px;

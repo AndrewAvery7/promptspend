@@ -205,10 +205,11 @@ article :not(pre) > code {
   .footer__brand { grid-column: 1 / -1; }
   .footer__col a { padding: 0; min-height: 44px; display: flex; align-items: center; }
 }
-/* Every badge card 30px tall and each strip 20px, 8px apart: all nine on one
- * line from a 1270px-wide window up; a grid of two on a phone, each centered in
- * an equal cell. The link carries the 44px a thumb needs. mcpservers.org's and
- * Wellknown's are strips, not cards. */
+/* Every badge card 30px tall and each strip 20px, 8px apart: the six cards on
+ * one line, then the four MCP-directory strips (mcpservers.org, MCP Market,
+ * Wellknown, mcptry) on a line of their own, since ten do not fit in one; a
+ * grid of two on a phone, each centered in an equal cell. The link carries the
+ * 44px a thumb needs. */
 .footer__badge {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
   border-top: 1px solid var(--border); padding-top: 10px;
@@ -217,9 +218,11 @@ article :not(pre) > code {
 .footer__badge a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
 .footer__badge img { display: block; height: 30px; width: auto; }
 .footer__badge img.footer__badge-strip { height: 20px; }
+.footer__badge-break { flex-basis: 100%; height: 0; }
 @media (max-width: 600px) {
   .footer__badge { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
   .footer__listed { grid-column: 1 / -1; }
+  .footer__badge-break { display: none; }
   .footer__badge img { height: 32px; }
   .footer__badge a { min-width: 0; }
   .footer__badge img.footer__badge-strip { height: auto; max-height: 18px; max-width: 100%; }
