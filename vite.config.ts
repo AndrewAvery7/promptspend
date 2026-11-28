@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { renderReceiptInstructions, renderReceiptSpecJson } from './src/receipt/receiptSpec';
 import { GA_POLICY_COLLECT_ORIGINS, GA_POLICY_SCRIPT_ORIGINS } from './src/lib/analytics/config';
+import { AHREFS_ORIGIN } from './src/lib/analytics/ahrefs';
 
 // GitHub Pages serves the site from /<repo>/ unless a custom domain is configured;
 // set BASE_PATH=/ in the workflow when deploying to one. The dev server always
@@ -291,10 +292,15 @@ function contentSecurityPolicy(alertsApi: string): Plugin {
       const api = alertsApi;
       // Google's hosts appear here only while Google Analytics is running
       // (`GOOGLE_ANALYTICS_ENABLED`); while it is paused the policy names none.
-      const connect = ["'self'", api, ...GA_POLICY_SCRIPT_ORIGINS, ...GA_POLICY_COLLECT_ORIGINS].filter(
-        Boolean,
-      );
-      const script = ["'self'", WEB_ANALYTICS_SCRIPT_ORIGIN, ...GA_POLICY_SCRIPT_ORIGINS];
+      // Ahrefs Web Analytics (2026-11-28) loads from and reports to one host.
+      const connect = [
+        "'self'",
+        api,
+        AHREFS_ORIGIN,
+        ...GA_POLICY_SCRIPT_ORIGINS,
+        ...GA_POLICY_COLLECT_ORIGINS,
+      ].filter(Boolean);
+      const script = ["'self'", WEB_ANALYTICS_SCRIPT_ORIGIN, AHREFS_ORIGIN, ...GA_POLICY_SCRIPT_ORIGINS];
       const frame = ["'none'"];
       // The Receipt uses a stylesheet and no style attributes, so it can carry
       // a stricter policy than the calculator, whose charts use inline geometry.

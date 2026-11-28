@@ -143,6 +143,11 @@ Android", Firebase project `promptspend`) are described in
   that reports page address, referrer, country and timings to the site's own
   `/cdn-cgi/rum`. The policy admits its script origin
   (`static.cloudflareinsights.com`) but keeps `connect-src` closed to it.
+- **Ahrefs Web Analytics** (2026-11-28): a cookieless script from
+  `analytics.ahrefs.com`, which the policy admits in both `script-src` and
+  `connect-src` (it reports to the same host). On the calculator it is added
+  only after the alert link's private key has left the address bar
+  (`src/lib/analytics/ahrefs.ts`).
 
 Some of what the privacy page says rests on settings in the Google Analytics
 account rather than in this repository, so they are recorded here: event and

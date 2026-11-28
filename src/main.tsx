@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { captureAlertsLinkToken } from './lib/alerts/link-token';
+import { startAhrefsAnalytics } from './lib/analytics/ahrefs';
 import { startAnalytics } from './lib/analytics/notice';
 import { afterAppReady } from './lib/app-ready';
 import { appContainer } from './lib/static-shell';
@@ -28,3 +29,7 @@ createRoot(container).render(
 // itself is added once the estimator has drawn, so it no longer delays the
 // headline on phones (src/lib/analytics/ga.ts, ScriptTiming).
 startAnalytics(undefined, afterAppReady);
+
+// Ahrefs Web Analytics: cookieless, promptspend.com only, and added only now,
+// after the alert key has left the address bar (src/lib/analytics/ahrefs.ts).
+afterAppReady(() => startAhrefsAnalytics());

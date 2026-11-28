@@ -47,7 +47,9 @@ To turn Google Analytics off in your browser, use the control below, which Your 
 
 **Cloudflare Web Analytics.** Each page also loads a small script from static.cloudflareinsights.com that reports the page's address without anything after a question mark or a hash sign, the referring site, your browser and device type, your country, and how quickly the page loaded, along with an identifier for that single page load. It sets no cookies and uses no local storage. Its reports are totals, not individual visits.
 
-Neither service ever reads text you paste into the estimator, and PromptSpend never places pasted text in a page address. The website is hosted by GitHub Pages and served through Cloudflare, so both process ordinary connection information, such as an IP address, when a page is requested, as any host does.
+**Ahrefs Web Analytics.** Each page on promptspend.com also loads a small script from analytics.ahrefs.com that reports the page's address, the referring site, your browser, device type and language, and your country, to Ahrefs, which we use to see how people find the site. It sets no cookies and uses no local storage, and its reports are totals, not individual visits. An alert preferences link's private key is removed from the address before this script loads.
+
+None of these services ever reads text you paste into the estimator, and PromptSpend never places pasted text in a page address. The website is hosted by GitHub Pages and served through Cloudflare, so both process ordinary connection information, such as an IP address, when a page is requested, as any host does.
 
 ## App usage statistics
 

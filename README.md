@@ -521,7 +521,8 @@ page (linked from every footer), or with Google's own opt-out add-on.
 
 The website also keeps Cloudflare Web Analytics, a cookieless beacon that reports a page's address
 (without its query string or fragment), referrer, country and load timings to promptspend.com's own
-`/cdn-cgi/rum`; neither service sees pasted text. The VS Code extension, the MCP server and the API
+`/cdn-cgi/rum`, and Ahrefs Web Analytics, also cookieless, which reports page address, referrer, browser,
+device and country to analytics.ahrefs.com ([`src/lib/analytics/ahrefs.ts`](src/lib/analytics/ahrefs.ts)); none of them sees pasted text. The VS Code extension, the MCP server and the API
 carry no analytics. The iOS and Android apps report screen names and a fixed list of actions to the same
 Google Analytics property through Firebase, with no advertising identifier and an in-app off switch
 ([`apps/mobile/src/lib/usageStats.ts`](apps/mobile/src/lib/usageStats.ts)); they never send typed or pasted

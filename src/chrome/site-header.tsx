@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { SiteHeader, type SiteHeaderProps } from '@/components/SiteHeader';
 import { useAppearance } from '@/state/useAppearance';
 import { startAnalytics } from '@/lib/analytics/notice';
+import { startAhrefsAnalytics } from '@/lib/analytics/ahrefs';
 import '@/styles/fonts.css';
 import '@/styles/tokens.css';
 import '@/styles/header.css';
@@ -69,3 +70,5 @@ if (mount) mountSiteHeader(mount);
 // Every generated page loads this script, so it is also where those pages
 // start Google Analytics and its notice (promptspend.com only, and nothing while it is paused; src/lib/analytics).
 startAnalytics();
+// Ahrefs Web Analytics: cookieless, promptspend.com only (src/lib/analytics/ahrefs.ts).
+startAhrefsAnalytics();
