@@ -41,6 +41,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Header } from '../../components/Header';
 import { DEFAULT_SCENARIO, encodeScenario } from '../url/scenario';
 import { GA_POLICY_COLLECT_ORIGINS, GA_POLICY_SCRIPT_ORIGINS } from '../analytics/config';
+import { AHREFS_ORIGIN } from '../analytics/ahrefs';
 import { isPageType, PAGE_TYPE_META, pageTypeForPath, type PageType } from '../analytics/page-type';
 import { formatContext, formatMoney, formatPercent } from '../engine/format';
 import type { PriceHistory } from '../pricing/history';
@@ -400,8 +401,8 @@ export function layout(ctx: RenderContext, input: LayoutInput): string {
     "style-src 'self'",
     "font-src 'self'",
     `img-src ${sources("'self' data: https://launchnest.io https://wellknown.network https://promptspend.dev", GA_POLICY_SCRIPT_ORIGINS, GA_POLICY_COLLECT_ORIGINS)}`,
-    `script-src ${sources(`'self' 'sha256-${ctx.hashInline(ld)}' https://static.cloudflareinsights.com`, GA_POLICY_SCRIPT_ORIGINS)}`,
-    `connect-src ${sources("'self'", GA_POLICY_SCRIPT_ORIGINS, GA_POLICY_COLLECT_ORIGINS)}`,
+    `script-src ${sources(`'self' 'sha256-${ctx.hashInline(ld)}' https://static.cloudflareinsights.com ${AHREFS_ORIGIN}`, GA_POLICY_SCRIPT_ORIGINS)}`,
+    `connect-src ${sources("'self'", AHREFS_ORIGIN, GA_POLICY_SCRIPT_ORIGINS, GA_POLICY_COLLECT_ORIGINS)}`,
     "base-uri 'self'",
     "form-action 'none'",
     "frame-ancestors 'none'",

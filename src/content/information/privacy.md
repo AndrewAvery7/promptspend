@@ -3,7 +3,7 @@ slug: privacy
 title: Privacy Policy | PromptSpend
 description: How PromptSpend handles pasted text, local app data, website and app analytics, cookies, pricing requests, app updates, sharing, alerts, and support messages.
 heading: Privacy Policy
-updated: 2026-11-02
+updated: 2026-11-28
 ---
 
 PromptSpend is designed to estimate AI costs without turning your prompts into our data. This policy covers the PromptSpend native apps, website, pricing API, and optional alert and support services.
@@ -12,7 +12,7 @@ PromptSpend is designed to estimate AI costs without turning your prompts into o
 
 The native app has no account system, advertising SDK, advertising identifier, or cross-app tracking. It counts which screens are opened, how long it is used, and a few actions, such as sharing a result, through Google Analytics, and never sends what you type or paste; you can switch this off in the app, see App usage statistics. The random installation code its update check carries, described under App updates, is not read, logged, or stored by PromptSpend and is not used to identify you. Text pasted into the estimator is processed on your device. PromptSpend does not transmit or save that pasted text. You choose whether to share a result, and shared results contain derived counts and costs rather than the pasted text. If you opt into email alerts, the app sends the email address and alert choices you enter to the PromptSpend alert service solely to provide and secure that feature.
 
-The website, promptspend.com, also uses Google Analytics, which sets cookies, to count visits, with Google's advertising features switched on. Google receives the full address of the page you are on, including your scenario, and a scrambled (hashed) copy of an email address you enter in the price-alert form, but never text you paste. It works the same way wherever you are, including in the European Economic Area, the United Kingdom and Switzerland. You can turn it off with Your privacy choices at the foot of every page; see Website visit statistics.
+The website, promptspend.com, also uses Google Analytics, which sets cookies, to count visits, with Google's advertising features switched on. Google receives the full address of the page you are on, including your scenario, and a scrambled (hashed) copy of an email address you enter in the price-alert form, but never text you paste. It works the same way wherever you are, including in the European Economic Area, the United Kingdom and Switzerland. You can turn it off with Your privacy choices at the foot of every page; see Website visit statistics. The website also counts visits with two cookieless services, Cloudflare Web Analytics and Ahrefs Web Analytics, described in the same section.
 
 ## Information that stays on your device
 
@@ -28,7 +28,7 @@ The website's footer shows two badges that load from other servers. One is for P
 
 ## Website visit statistics
 
-The website, promptspend.com, counts visits in two ways, so we can see which pages are read and which sites send visitors. Neither runs in the VS Code extension, the MCP server, or the pricing API at promptspend.dev, which contain no analytics; the native apps have their own, more limited statistics, described under App usage statistics. When an app opens a page of the website for you, such as this policy or the Receipt page, it opens in a browser view and is the website, so Google Analytics and the choices described here apply there as they do in any browser.
+The website, promptspend.com, counts visits in three ways, so we can see which pages are read and which sites send visitors. Neither runs in the VS Code extension, the MCP server, or the pricing API at promptspend.dev, which contain no analytics; the native apps have their own, more limited statistics, described under App usage statistics. When an app opens a page of the website for you, such as this policy or the Receipt page, it opens in a browser view and is the website, so Google Analytics and the choices described here apply there as they do in any browser.
 
 **Google Analytics.** Each page of the website loads Google Analytics from www.googletagmanager.com, with Google's advertising and measurement features switched on. Google Analytics loads when a page opens; there is no pop-up, and Your privacy choices, at the foot of every page, leads to the control below. It sets two cookies on promptspend.com, named `_ga` and `_ga_P27XJ53BH9`, which hold a random identifier so that Google can tell a returning browser from a new one; they last up to two years after your last visit. Google receives:
 
@@ -41,13 +41,15 @@ Google never receives text you paste: it is processed on your device, never plac
 
 Google Analytics works the same way wherever you are, including in the European Economic Area, the United Kingdom and Switzerland: it loads, sets its cookies and runs with the advertising features described above without asking first, and PromptSpend does not tell Google to treat visits from any region differently. You can turn it off at any time with the control below.
 
-To turn Google Analytics off in your browser, use the control below, which Your privacy choices at the foot of every page leads to; PromptSpend remembers that choice in your browser and deletes Google Analytics' cookies. If your browser sends Global Privacy Control, Google Analytics does not load at all. Google also offers an opt-out add-on for every site, at [tools.google.com/dlpage/gaoptout](https://tools.google.com/dlpage/gaoptout), and blocking cookies for promptspend.com stops Google from recognizing a returning browser, though on its own it may not stop a visit being counted. Clearing this site's data clears that choice.
+To turn Google Analytics off in your browser, use the control below, which Your privacy choices at the foot of every page leads to; PromptSpend remembers that choice in your browser and deletes Google Analytics' cookies, and the same choice also stops Ahrefs Web Analytics, described below, from loading on later pages. If your browser sends Global Privacy Control, Google Analytics does not load at all. Neither does Ahrefs Web Analytics. Google also offers an opt-out add-on for every site, at [tools.google.com/dlpage/gaoptout](https://tools.google.com/dlpage/gaoptout), and blocking cookies for promptspend.com stops Google from recognizing a returning browser, though on its own it may not stop a visit being counted. Clearing this site's data clears that choice.
 
 [[analytics-choice]]
 
 **Cloudflare Web Analytics.** Each page also loads a small script from static.cloudflareinsights.com that reports the page's address without anything after a question mark or a hash sign, the referring site, your browser and device type, your country, and how quickly the page loaded, along with an identifier for that single page load. It sets no cookies and uses no local storage. Its reports are totals, not individual visits.
 
-Neither service ever reads text you paste into the estimator, and PromptSpend never places pasted text in a page address. The website is hosted by GitHub Pages and served through Cloudflare, so both process ordinary connection information, such as an IP address, when a page is requested, as any host does.
+**Ahrefs Web Analytics.** Each page on promptspend.com also loads a small script from analytics.ahrefs.com, which we use to see how people find the site. For each page view it sends Ahrefs the full address of the page, including anything after a question mark or a hash sign (such as your scenario and any campaign tags), the page's title, the address of the page you came from as your browser reports it, your browser's language settings, and your screen size and pixel density; Ahrefs works out your browser, device type and approximate country from the request. It also reports the address of each link you click and the address a form is sent to. It sets no cookies and uses no local storage; Ahrefs says its reports are totals, and we cannot see what Ahrefs itself keeps. It obeys the same choices as Google Analytics: it does not load after you turn analytics off with the control above, or when your browser sends Global Privacy Control. It also does not load on a page whose address, or the address you came from, carries the private key from a price-alert link.
+
+None of these services ever reads text you paste into the estimator, and PromptSpend never places pasted text in a page address. The website is hosted by GitHub Pages and served through Cloudflare, so both process ordinary connection information, such as an IP address, when a page is requested, as any host does.
 
 ## App usage statistics
 

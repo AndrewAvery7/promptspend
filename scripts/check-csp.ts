@@ -84,14 +84,19 @@ const GOOGLE_COLLECT = [
  * door open.
  */
 const GOOGLE_ON = GOOGLE_ANALYTICS_ENABLED;
+/** Written out, not imported, for the same reason as Google's hosts. */
+const AHREFS = 'https://analytics.ahrefs.com';
 const ALLOWED: Record<string, Set<string>> = {
   'script-src': new Set([
     'https://challenges.cloudflare.com',
     'https://static.cloudflareinsights.com',
+    // Ahrefs Web Analytics (2026-11-28), cookieless.
+    AHREFS,
     ...(GOOGLE_ON ? [GOOGLE_SCRIPT] : []),
   ]),
   'connect-src': new Set([
     'https://challenges.cloudflare.com',
+    AHREFS,
     // The build reads it the same way (vite.config.ts), .env files included.
     ...[(loadEnv('production', ROOT, 'VITE_').VITE_ALERTS_API ?? '').replace(/\/+$/, '')].filter(Boolean),
     ...(GOOGLE_ON ? [GOOGLE_SCRIPT, ...GOOGLE_COLLECT] : []),

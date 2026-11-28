@@ -260,3 +260,15 @@ describe('the privacy page describes the analytics switch as it is set', () => {
     expect(read('tools/make-promo.py')).not.toContain('"NO COOKIES"');
   });
 });
+
+describe('Ahrefs Web Analytics', () => {
+  // The page policies admit analytics.ahrefs.com (scripts/check-csp.ts); the
+  // privacy page must say so, and say the off switches cover it.
+  it('is described on the privacy page', () => {
+    const policy = read('src/content/information/privacy.md');
+    expect(policy).toContain('counts visits in three ways');
+    expect(policy).toContain('analytics.ahrefs.com');
+    expect(policy).toContain('the same choice also stops Ahrefs Web Analytics');
+    expect(policy).toContain('Neither does Ahrefs Web Analytics');
+  });
+});

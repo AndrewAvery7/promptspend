@@ -394,10 +394,13 @@ describe('rendered pages', () => {
       // Cloudflare's beacon (2026-10-05) and gtag.js (2026-10-06).
       'script-src': [
         'https://static.cloudflareinsights.com',
+        // Ahrefs Web Analytics (2026-11-28).
+        'https://analytics.ahrefs.com',
         ...(GOOGLE_ANALYTICS_ENABLED ? ['https://www.googletagmanager.com'] : []),
       ],
       // Google Analytics' reports. The Cloudflare beacon posts to this site.
-      'connect-src': google,
+      // Ahrefs Web Analytics reports to the host it loads from.
+      'connect-src': ['https://analytics.ahrefs.com', ...google],
     };
     for (const { html } of everyPage(SAMPLE)) {
       const csp = (/content="(default-src[^"]*)"/.exec(html)?.[1] ?? '').replaceAll('&#39;', "'");

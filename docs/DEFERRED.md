@@ -110,6 +110,11 @@ and cannot self-correct. See `$coverage` in `data/pricing-overrides.json`.
 > opt-outs. A regional consent default for the EEA, the UK and Switzerland was added and removed the
 > same day (#349): every region now gets every consent type granted, with Google signals, ad
 > personalization and user-provided data collection on. `ANALYTICS_REQUIRES_CONSENT` stays `false`.
+>
+> **Addendum, 2026-11-28.** Owner decision: the website also runs Ahrefs Web Analytics (promptspend.com
+> only, no cookies) and carries the Ahrefs Webmaster Tools ownership tag (#407). It obeys the same on/off
+> control and Global Privacy Control as Google Analytics, so those remain the only opt-outs and now cover
+> both, and it skips any page whose address or referrer carries an alert key (`src/lib/analytics/ahrefs.ts`).
 
 **Analytics on either host, for launch measurement.** Considered because a
 launch is the one moment traffic is worth watching closely, and rejected

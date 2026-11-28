@@ -109,7 +109,7 @@ in spare time, so please allow a reasonable window before disclosing publicly.
 ## Data handling
 
 The website (not the VS Code extension, the MCP server or the API) counts
-visits two ways. The iOS and Android apps report screen names and a fixed list
+visits three ways. The iOS and Android apps report screen names and a fixed list
 of actions to the same Google Analytics property through Firebase, with no
 advertising identifier and ad personalization off (`apps/mobile/src/lib/usageStats.ts`,
 `apps/mobile/firebase.json`); their streams ("PromptSpend iOS", "PromptSpend
@@ -143,6 +143,15 @@ Android", Firebase project `promptspend`) are described in
   that reports page address, referrer, country and timings to the site's own
   `/cdn-cgi/rum`. The policy admits its script origin
   (`static.cloudflareinsights.com`) but keeps `connect-src` closed to it.
+- **Ahrefs Web Analytics** (2026-11-28): a script from `analytics.ahrefs.com`
+  that is cookieless and sends the full address, title, referrer, languages,
+  screen size, and clicked-link and form-action addresses. The policy admits
+  that origin in both `script-src` and `connect-src` (it reports to the same
+  host), which, as with Google's hosts, means a script that got onto the page
+  could post to an Ahrefs project of its own. It loads only on promptspend.com,
+  never after the visitor turned analytics off or with Global Privacy Control,
+  and never on a page whose address or referrer carries an alert link's private
+  key (`src/lib/analytics/ahrefs.ts`, with tests).
 
 Some of what the privacy page says rests on settings in the Google Analytics
 account rather than in this repository, so they are recorded here: event and

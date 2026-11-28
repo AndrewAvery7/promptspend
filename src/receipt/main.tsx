@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ReceiptPage } from './ReceiptPage';
+import { startAhrefsAnalytics } from '@/lib/analytics/ahrefs';
 import { startAnalytics } from '@/lib/analytics/notice';
 import './receipt.css';
 
@@ -15,3 +16,5 @@ createRoot(container).render(
 
 // Google Analytics and its notice: promptspend.com only, and nothing at all while it is paused (src/lib/analytics).
 startAnalytics();
+// Ahrefs Web Analytics: cookieless, promptspend.com only (src/lib/analytics/ahrefs.ts).
+startAhrefsAnalytics();
