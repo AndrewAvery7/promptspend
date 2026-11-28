@@ -22,6 +22,7 @@
   <a href="https://mcpservers.org/servers/andrewavery7/promptspend"><img src="https://mcpservers.org/badge.svg" alt="Listed on mcpservers.org"></a>
   <a href="https://wellknown.network/agents/promptspend-mcp"><img src="https://wellknown.network/agents/promptspend-mcp/badge.svg" alt="PromptSpend MCP on Wellknown"></a>
   <a href="https://mcptry.com/servers/io.github.AndrewAvery7/promptspend"><img src="https://mcptry.com/badge/io.github.AndrewAvery7/promptspend" alt="mcptry"></a>
+  <a href="https://glama.ai/mcp/servers/AndrewAvery7/promptspend"><img src="https://glama.ai/mcp/servers/AndrewAvery7/promptspend/badges/score.svg" alt="AndrewAvery7/promptspend MCP server"></a>
 </p>
 
 <p align="center">
