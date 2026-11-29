@@ -872,8 +872,8 @@ export function EstimatorWorkspace({
                     download is schema-validated before it can replace the bundled catalog.
                   </Text>
                   <Text style={styles.privacyText}>
-                    No account, prompt upload, or advertising identifier. Usage statistics can be switched off
-                    in Data & Alerts.
+                    No account or prompt upload. Usage statistics, with the advertising identifier (on iPhone
+                    only if you allow tracking), can be switched off in Data & Alerts.
                   </Text>
                 </View>
 

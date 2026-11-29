@@ -64,10 +64,11 @@ function sources(directory: string): string[] {
  * Google Analytics belongs to the website and, since 2026-10-29 (owner
  * decision), the iOS and Android apps, which report through Firebase from one
  * module only. The extension's listing and the API's docs say they carry no
- * analytics, and the apps' store labels promise no advertising ID and no
- * tracking, so a Google tag reaching anything else, or the app module loosening
- * its settings, would make a published declaration false without anyone
- * editing it.
+ * analytics, and the apps' store labels describe exactly which identifiers
+ * they send (since 0.2.1 the advertising ID, on iPhone only after App Tracking
+ * Transparency allows it), so a Google tag reaching anything else, or the app
+ * module changing its settings, would make a published declaration false
+ * without anyone editing it.
  */
 describe("Google Analytics stays on the website and the apps' one module", () => {
   const GOOGLE_TAG =
@@ -92,25 +93,62 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
       /analytics|firebase|segment|amplitude|mixpanel|adjust|appsflyer|branch|admob|ads/i.test(name),
     );
     expect(tracking.sort()).toEqual(['@react-native-firebase/analytics', '@react-native-firebase/app']);
+    // The one permission library: Apple's App Tracking Transparency prompt (2026-11-29).
+    expect(Object.keys(dependencies)).toContain('expo-tracking-transparency');
   });
 
-  it('keeps advertising identifiers and ad features off in the apps', () => {
+  // Owner decision 2026-11-29: the advertising ID and Google's ad signals are
+  // on in the apps; on iPhone only after App Tracking Transparency says Allow.
+  // The other identifiers stay off, and collection still waits for the in-app
+  // switch.
+  it('sends the advertising ID in the apps, on iPhone only after the tracking prompt allows it', () => {
     const settings = (
       JSON.parse(read('apps/mobile/firebase.json')) as { 'react-native': Record<string, boolean> }
     )['react-native'];
     expect(settings).toMatchObject({
       analytics_auto_collection_enabled: false,
-      google_analytics_adid_collection_enabled: false,
+      google_analytics_adid_collection_enabled: true,
       google_analytics_ssaid_collection_enabled: false,
       analytics_idfv_collection_enabled: false,
       google_analytics_registration_with_ad_network_enabled: false,
+      // Every launch starts denied; only usageStats.ts grants them (iPhone: after Allow).
       analytics_default_allow_ad_storage: false,
       analytics_default_allow_ad_user_data: false,
       analytics_default_allow_ad_personalization_signals: false,
     });
     const app = read('apps/mobile/app.json');
-    expect(app).toContain('"withoutAdIdSupport": true');
-    expect(app).toContain('"blockedPermissions": ["com.google.android.gms.permission.AD_ID"]');
+    expect(app).not.toContain('withoutAdIdSupport');
+    expect(app).not.toContain('com.google.android.gms.permission.AD_ID');
+    expect(app).toContain('"expo-tracking-transparency"');
+    const module = read('apps/mobile/src/lib/usageStats.ts');
+    // iPhone: ad consent follows the tracking answer, applied before collection starts.
+    expect(module).toContain('return (await module.getTrackingPermissionsAsync()).granted;');
+    expect(module).toMatch(
+      /if \(on\) await applyConsent\(fb\);\s*await fb\.mod\.setAnalyticsCollectionEnabled/,
+    );
+    // Every public statement says so.
+    const policy = read('src/content/information/privacy.md');
+    expect(policy).toContain("Since version 0.2.1 the app also sends your device's advertising identifier");
+    expect(policy).toContain('only if you tap Allow when the app asks whether it may track your activity');
+    expect(policy).not.toMatch(/collects no advertising identifier|cross-app tracking/);
+    for (const file of [
+      'README.md',
+      'SECURITY.md',
+      'docs/MOBILE.md',
+      'docs/ARCHITECTURE.md',
+      'src/lib/seo/render.ts',
+      'apps/mobile/store/metadata.en-US.json',
+      'apps/mobile/src/components/DataSection.tsx',
+      'apps/mobile/src/lib/helpCenter.ts',
+      'apps/mobile/src/app/estimate.tsx',
+      'apps/mobile/README.md',
+      'docs/MOBILE_LAUNCH_RELEASE.md',
+    ]) {
+      expect(read(file), file).not.toMatch(
+        /no advertising identifier|advertising identifier, or cross-app tracking|or advertising identifier\./i,
+      );
+    }
+    expect(read('docs/STORE_RELEASE_PACKAGE.md')).toContain('Tracking: **Yes, from 0.2.1.**');
   });
 
   it('names every screen and event the apps report on the privacy page', () => {
@@ -141,7 +179,7 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
       "opened one of the app's links",
       'opened the app from a promptspend.com link',
       'Share usage statistics',
-      'collects no advertising identifier',
+      "sends your device's advertising identifier",
     ])
       expect(policy).toContain(wording);
   });

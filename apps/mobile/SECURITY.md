@@ -122,7 +122,7 @@ Do not run `npm audit fix --force`.
 - Keep link handling to the parameters read today (`alerts`, `help` and the shared-scenario parameters on `estimate`); any new deep-link parameter re-opens this triage.
 - Reassess immediately if the app later adds image import, document upload, or any server-side bundling of user content.
 - Block release for any critical advisory or any advisory shown to be reachable in shipped runtime behavior.
-- Keep app analytics to `src/lib/usageStats.ts`, with its fixed lists of screens and events, and keep advertising identifiers off in `firebase.json` and `app.json`; `scripts/lib/privacy-config.test.ts` at the repository root enforces both. Any new analytics event or parameter, or any other analytics or advertising library, re-opens the privacy policy and both store privacy forms.
+- Keep app analytics to `src/lib/usageStats.ts`, with its fixed lists of screens and events, and, on iPhone, grant ad consent and read the IDFA only after Apple's tracking prompt is answered Allow (owner decision 2026-11-29 turned the advertising identifier on); `scripts/lib/privacy-config.test.ts` at the repository root enforces both. Any new analytics event or parameter, or any other analytics or advertising library, re-opens the privacy policy and both store privacy forms.
 - `firebase/GoogleService-Info.plist` and `firebase/google-services.json` are committed on purpose: they hold the app's public Firebase identifiers and a client API key that Google designs to ship inside every copy of the app, not a secret. Never commit a Firebase service-account key (a JSON file with a `private_key`).
 
 This is a dated triage record derived from the September 1 lockfile, not a

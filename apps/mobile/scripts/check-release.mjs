@@ -83,7 +83,7 @@ for (const file of [
 }
 
 if (APP.name !== 'PromptSpend') fail('app name must remain PromptSpend');
-if (APP.version !== '0.2.0') fail(`unexpected release version ${APP.version}`);
+if (APP.version !== '0.2.1') fail(`unexpected release version ${APP.version}`);
 if (APP.ios?.bundleIdentifier !== 'com.promptspend.app') fail('iOS bundle identifier drifted');
 if (APP.android?.package !== 'com.promptspend.app') fail('Android package name drifted');
 if (APP.ios?.supportsTablet !== true) fail('iPad support must remain enabled');
@@ -212,11 +212,25 @@ for (const dependency of [
   'expo-location',
   'expo-media-library',
   'expo-notifications',
-  'expo-tracking-transparency',
   'react-native-permissions',
 ]) {
   if (PACKAGE.dependencies?.[dependency]) {
     fail(`${dependency} was added, but the launch privacy contract allows no sensitive permissions`);
+  }
+}
+
+// App Tracking Transparency (owner decision 2026-11-29: the advertising ID is
+// on). The one permission the app asks for; Apple shows this text in the
+// prompt, so it must be there and say what it is for.
+if (PACKAGE.dependencies?.['expo-tracking-transparency']) {
+  const plugin = (APP.plugins ?? []).find(
+    (entry) => Array.isArray(entry) && entry[0] === 'expo-tracking-transparency',
+  );
+  const text = plugin?.[1]?.userTrackingPermission ?? '';
+  if (!/Google Analytics/.test(text) || !/never receives anything you type or paste/.test(text)) {
+    fail(
+      'expo-tracking-transparency needs a userTrackingPermission that names Google Analytics and the paste promise',
+    );
   }
 }
 

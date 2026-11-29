@@ -1,9 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as firebase from '@react-native-firebase/analytics';
+import * as att from 'expo-tracking-transparency';
 import { Platform } from 'react-native';
 
 import {
+  adSignalsAllowed,
+  askToTrack,
   eventPayload,
+  refreshAdConsent,
   getUsageStatsEnabled,
   initUsageStats,
   resetUsageStatsForTests,
@@ -16,12 +20,107 @@ import {
 } from '../usageStats';
 
 const mocked = firebase as jest.Mocked<typeof firebase>;
+const tracking = att as jest.Mocked<typeof att>;
+const answer = (status: 'granted' | 'denied' | 'undetermined') =>
+  ({
+    status,
+    granted: status === 'granted',
+    canAskAgain: status === 'undetermined',
+    expires: 'never',
+  }) as Awaited<ReturnType<typeof att.getTrackingPermissionsAsync>>;
+const setOS = (os: 'ios' | 'android') =>
+  Object.defineProperty(Platform, 'OS', { configurable: true, value: os });
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+const originalOS = Platform.OS;
 
 beforeEach(async () => {
   resetUsageStatsForTests();
   jest.clearAllMocks();
   await AsyncStorage.clear();
+  setOS(originalOS as 'ios' | 'android');
+  tracking.getTrackingPermissionsAsync.mockResolvedValue(answer('undetermined'));
+});
+
+// Owner decision 2026-11-29: the advertising ID and Google's ad signals are on,
+// on iPhone only after Allow on Apple's prompt.
+describe('advertising consent', () => {
+  it('grants ad signals on Android without asking', async () => {
+    setOS('android');
+    expect(await adSignalsAllowed()).toBe(true);
+    await initUsageStats();
+    expect(mocked.setConsent).toHaveBeenCalledWith(expect.anything(), {
+      analytics_storage: true,
+      ad_storage: true,
+      ad_user_data: true,
+      ad_personalization: true,
+    });
+    expect(tracking.requestTrackingPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  it('denies ad signals on iPhone until the person taps Allow, before collection starts', async () => {
+    setOS('ios');
+    await initUsageStats();
+    expect(mocked.setConsent).toHaveBeenCalledWith(expect.anything(), {
+      analytics_storage: true,
+      ad_storage: false,
+      ad_user_data: false,
+      ad_personalization: false,
+    });
+    expect(mocked.setConsent.mock.invocationCallOrder[0]).toBeLessThan(
+      mocked.setAnalyticsCollectionEnabled.mock.invocationCallOrder[0]!,
+    );
+  });
+
+  it('asks once on iPhone and grants ad signals after Allow', async () => {
+    setOS('ios');
+    tracking.getTrackingPermissionsAsync
+      .mockResolvedValueOnce(answer('undetermined'))
+      .mockResolvedValueOnce(answer('undetermined'))
+      .mockResolvedValue(answer('granted'));
+    await askToTrack();
+    expect(tracking.requestTrackingPermissionsAsync).toHaveBeenCalledTimes(1);
+    expect(mocked.setConsent).toHaveBeenLastCalledWith(expect.anything(), {
+      analytics_storage: true,
+      ad_storage: true,
+      ad_user_data: true,
+      ad_personalization: true,
+    });
+  });
+
+  it('keeps ad signals off on iPhone after Ask App Not to Track, and never asks again', async () => {
+    setOS('ios');
+    tracking.getTrackingPermissionsAsync.mockResolvedValue(answer('denied'));
+    await askToTrack();
+    expect(tracking.requestTrackingPermissionsAsync).not.toHaveBeenCalled();
+    expect(mocked.setConsent).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ ad_storage: false, ad_user_data: false, ad_personalization: false }),
+    );
+  });
+
+  it('withdraws ad signals when tracking is turned off later in Settings', async () => {
+    setOS('ios');
+    tracking.getTrackingPermissionsAsync.mockResolvedValue(answer('granted'));
+    await initUsageStats();
+    expect(mocked.setConsent).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ ad_personalization: true }),
+    );
+    tracking.getTrackingPermissionsAsync.mockResolvedValue(answer('denied'));
+    await refreshAdConsent();
+    expect(mocked.setConsent).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ ad_storage: false, ad_user_data: false, ad_personalization: false }),
+    );
+  });
+
+  it('does not ask while usage statistics are switched off', async () => {
+    setOS('ios');
+    await AsyncStorage.setItem(USAGE_STATS_STORAGE_KEY, 'off');
+    await askToTrack();
+    expect(tracking.requestTrackingPermissionsAsync).not.toHaveBeenCalled();
+  });
 });
 
 describe('screen names', () => {

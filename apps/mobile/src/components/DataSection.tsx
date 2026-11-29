@@ -222,15 +222,17 @@ export function DataSection({
 
       <Card styles={styles} title="Privacy & support">
         <Text style={styles.body}>
-          PromptSpend has no account, advertising SDK, advertising ID, or cross-app tracking. Pasted text
-          stays on this device and is excluded from shares.
+          PromptSpend has no account and shows no ads. Usage statistics include this device's advertising ID
+          (on iPhone only if you allowed tracking) so Google can measure ads and links and build ad audiences.
+          Pasted text stays on this device and is excluded from shares.
         </Text>
         <View style={styles.switchRow}>
           <View style={styles.switchCopy}>
             <Text style={styles.switchTitle}>Share usage statistics</Text>
             <Text style={styles.body}>
               Google Analytics counts which screens are opened and when something is shared, so we can see
-              what helps. Never your text, numbers, or email address.
+              what helps, with this device's advertising ID for ad measurement and audiences. Never your text,
+              numbers, or email address.
             </Text>
           </View>
           <Switch

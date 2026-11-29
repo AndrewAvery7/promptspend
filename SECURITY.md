@@ -112,8 +112,11 @@ The website (not the VS Code extension, the MCP server or the API) counts
 visits four ways. Since 2026-11-29 (owner decision) none of them has an off
 switch on the site, and none honors Global Privacy Control; a `declined`
 stored by the retired privacy-page control is ignored. The iOS and Android apps report screen names and a fixed list
-of actions to the same Google Analytics property through Firebase, with no
-advertising identifier and ad personalization off (`apps/mobile/src/lib/usageStats.ts`,
+of actions to the same Google Analytics property through Firebase. Since 0.2.1
+(owner decision 2026-11-29) they also send the advertising identifier with ad
+storage, ad user data and ad personalization granted: on Android by default,
+on iPhone only after the person taps Allow on Apple's App Tracking
+Transparency prompt (`apps/mobile/src/lib/usageStats.ts`,
 `apps/mobile/firebase.json`); their streams ("PromptSpend iOS", "PromptSpend
 Android", Firebase project `promptspend`) are described in
 `docs/STORE_RELEASE_PACKAGE.md`.

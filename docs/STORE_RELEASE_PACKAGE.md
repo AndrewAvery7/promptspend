@@ -84,9 +84,14 @@ behavior before submission:
 > account or credentials are required. The app sends usage statistics (screen
 > names and a fixed list of actions, never typed or pasted text) to Google
 > Analytics through Firebase; they can be switched off under Data & Alerts >
-> Privacy & support > Share usage statistics. It collects no advertising
-> identifier and does not track. Native push notifications, accounts, ads, and
-> in-app purchases are not present in this version.
+> Privacy & support > Share usage statistics. From version 0.2.1 the statistics
+> include the advertising identifier: on iPhone the app shows Apple's App
+> Tracking Transparency prompt once, about three seconds after the welcome
+> screens are finished (on a fresh install: complete onboarding, then wait on
+> Home), and only while Share usage statistics is on. It reads the IDFA and
+> grants Google's ad consent only if the person taps Allow.
+> Native push notifications, accounts, ads, and in-app purchases are not
+> present in this version.
 
 No review credentials are required. Reviewer contact information belongs in
 the private store portal and must not be committed to this public repository.
@@ -104,20 +109,25 @@ statistics; see "App usage statistics" below):
   - Used for tracking: No.
   - Collection is optional; estimates, comparisons, Learn, and local saved
     scenarios require no email address or account.
+
+From 0.2.1 (owner decision 2026-11-29: advertising identifier on):
+
 - Data type: Usage Data → Product Interaction.
-  - Purpose: Analytics.
-  - Linked to the user: **Yes while Google signals is on** in the Google
-    Analytics property (see below); No if it is switched off.
-  - Used for tracking: No.
-- Data type: Identifiers → Device ID (Firebase's app-instance ID).
-  - Purpose: Analytics.
-  - Linked to the user: same answer as Product Interaction.
-  - Used for tracking: No.
+  - Purposes: Analytics; Third-Party Advertising.
+  - Linked to the user: **Yes** (Google signals is on, and the IDFA links it).
+  - Used for tracking: **Yes**. With the IDFA and ad personalization granted,
+    Google can combine it with data from other companies' apps and websites
+    for advertising, which is Apple's definition of tracking.
+- Data type: Identifiers → Device ID (the IDFA, after Allow, and Firebase's
+  app-instance ID).
+  - Purposes: Analytics; Third-Party Advertising.
+  - Linked to the user: Yes.
+  - Used for tracking: **Yes**.
 - Data type: Location → Coarse Location (Google derives it from the masked IP
   address).
-  - Purpose: Analytics.
-  - Linked to the user: same answer as Product Interaction.
-  - Used for tracking: No.
+  - Purposes: Analytics; Third-Party Advertising.
+  - Linked to the user: Yes.
+  - Used for tracking: **Yes**.
 
 ### App usage statistics
 
@@ -133,14 +143,23 @@ app version, language, and coarse location from the masked IP address.
 
 What it does not do, and how that is enforced:
 
-- No advertising identifier: `withoutAdIdSupport` on iOS (no IDFA, no
-  AdSupport framework), the `AD_ID` permission removed from the Android
-  manifest, and `google_analytics_adid_collection_enabled`,
-  `google_analytics_ssaid_collection_enabled` and
-  `analytics_idfv_collection_enabled` false in `apps/mobile/firebase.json`.
-- Ad storage, ad user data, ad personalization and ad-network registration are
-  off by default in `firebase.json`, so app data is not used for advertising,
-  and no App Tracking Transparency prompt is needed.
+- Advertising identifier, from 0.2.1 (owner decision 2026-11-29): the
+  Firebase plugin is built with ad-ID support (AdSupport on iOS), Android keeps
+  the `AD_ID` permission, and `google_analytics_adid_collection_enabled` plus
+  ad storage, ad user data and ad personalization are true in
+  `apps/mobile/firebase.json`. `google_analytics_ssaid_collection_enabled`,
+  `analytics_idfv_collection_enabled` and ad-network registration stay false.
+- On iPhone, App Tracking Transparency (`expo-tracking-transparency`): the app
+  asks once, a few seconds after launch and only while statistics are on, and
+  until the answer is Allow `usageStats.ts` tells Firebase that ad storage, ad
+  user data and ad personalization are denied, so no IDFA is read and nothing
+  is used for advertising. The prompt text (`NSUserTrackingUsageDescription`)
+  is: "Lets Google Analytics use this device's advertising identifier to
+  measure which ads and links bring people to PromptSpend and to build Google
+  ad audiences. Google Analytics never receives anything you type or paste."
+  `firebase.json` keeps the three ad defaults false, so each launch starts
+  denied and only `usageStats.ts` grants them; the answer is re-read whenever
+  the app returns to the front.
 - Collection is off at launch (`analytics_auto_collection_enabled: false`) and
   is switched on only after the saved choice is read, so a person who turned
   statistics off sends nothing, not even a first-open event. With it on,
@@ -150,22 +169,23 @@ What it does not do, and how that is enforced:
   identifier and data.
 - `scripts/lib/privacy-config.test.ts` fails if any other file loads Firebase
   Analytics, any other analytics or advertising library is added, or any of
-  those settings is loosened.
+  those settings changes from what is described here.
 
 **Google signals.** It is on in the property (Andrew's "Option B",
 2026-10-29), and since #342 the website uses it too. Google's guidance says Firebase
 Analytics "conditionally collects signed-in account information if Google
 Signals is enabled", which is why the answers above say the data is linked to
-the user while it stays on. Switching Google signals off in Admin > Data
-collection would let every analytics answer become "Not linked to you" and
-drop the Google Play "User IDs" line below, but it would also switch it off for
-the website, which Option B chose to keep.
+the user while it stays on. Since 0.2.1 the advertising identifier links the
+data too, so switching Google signals off would no longer make the analytics
+answers "Not linked to you"; it would still drop the Google Play "User IDs"
+line below.
 
 Evidence supporting that draft:
 
-- No account, advertising, attribution, crash-reporting, or tracking SDK is
-  declared in the mobile dependency graph. The one analytics SDK, Firebase
-  Analytics, is limited as described under "App usage statistics".
+- No account, advertising, attribution or crash-reporting SDK is declared in
+  the mobile dependency graph. The one analytics SDK, Firebase Analytics, is
+  limited as described under "App usage statistics", and from 0.2.1 sends the
+  advertising identifier (iPhone: only after Allow).
 - Pasted prompt, user-message, and response text remain in component state and
   never enter catalog requests, persistence, URLs, or share builders.
 - Saved scenarios and appearance choices stay in app-local storage.
@@ -174,7 +194,8 @@ Evidence supporting that draft:
 - Predetermined external resources open in a system browser.
 - An optional alert flow transmits the entered email address and preferences to
   PromptSpend's Cloudflare-hosted service. It does not transmit prompt text,
-  saved scenarios, contacts, advertising identifiers, or precise location.
+  saved scenarios, contacts, advertising identifiers, or precise location (the
+  alert service never receives the advertising identifier).
 
 This answer is **not certified yet**. Before publishing it, inspect the final
 iOS privacy manifest and network trace, confirm the hosting layer and every
@@ -200,17 +221,18 @@ User Privacy Choices URL: `https://promptspend.com/support/`. The support and
 privacy pages explain in-app management and deletion. This is not an account;
 unsubscribing deletes the alert address and preferences.
 
-Tracking: No. ATT permission: not requested. Firebase Analytics is built
-without ad-ID support and with ad personalization off, so nothing it collects
-meets Apple's definition of tracking.
+Tracking: **Yes, from 0.2.1.** ATT permission: requested
+(`NSUserTrackingUsageDescription` above). The IDFA is read and ad consent
+granted only after the person taps Allow. The App Store privacy label marks
+Product Interaction, Device ID and Coarse Location as "Used to Track You".
 
 ## Google Play Data Safety draft
 
 Provisional answers:
 
 - Does the app collect or share required user-data types? **Yes: an optional
-  email address for app functionality, and usage statistics for analytics.
-  Collected, not sold or shared for advertising.** Firebase normally acts as
+  email address for app functionality, and usage statistics for analytics
+  and, from 0.2.1, advertising or marketing.** Firebase normally acts as
   PromptSpend's service provider, which Google's form does not count as
   sharing. **But** the account's "Google products & services" data-sharing
   option is on (controller-to-controller terms accepted 2026-10-29), so Google
@@ -221,16 +243,19 @@ Provisional answers:
 - App activity → **App interactions**: collected, shared (see above), not
   processed ephemerally, optional (on by default; users can switch it off in
   the app; re-read Google's live help text on "optional" when filling it in),
-  purpose Analytics.
+  purposes Analytics and (from 0.2.1) Advertising or marketing.
 - Location → **Approximate location** (derived by Google from the masked IP
-  address): collected, shared (see above), not ephemeral, optional, purpose
-  Analytics.
+  address): collected, shared (see above), not ephemeral, optional, purposes
+  Analytics and (from 0.2.1) Advertising or marketing.
 - Personal info → **User IDs**: declare **only while Google signals is on**
   (Google's own guidance: Firebase "conditionally collects signed-in account
   information if Google Signals is enabled"): collected, shared (see above),
-  optional, purpose Analytics.
-- Advertising ID: **No**, the app does not use it; the `AD_ID` permission is
-  removed from the manifest.
+  optional, purposes Analytics and (from 0.2.1) Advertising or marketing.
+- Advertising ID (App content > Advertising ID): **Yes, from 0.2.1**; the
+  manifest keeps `com.google.android.gms.permission.AD_ID`. Purposes:
+  Analytics; Advertising or marketing. Declare it under Data safety too, as
+  Device or other IDs (below), purposes adding Advertising or marketing.
+- Contains ads (App content > Ads): **No**; the app shows no ads.
 - Is user data encrypted in transit? **Yes; public network requests use HTTPS**.
 - Does the app provide account creation? **No**.
 - Account-deletion URL required? **No native account is created.** The in-app
@@ -239,7 +264,8 @@ Provisional answers:
 - Privacy policy: `https://promptspend.com/privacy/`.
 - **Device or other IDs**: collected, shared with Google while the
   data-sharing option is on (see above), **not** processed
-  ephemerally, required, purposes **App functionality** and **Analytics**.
+  ephemerally, required, purposes **App functionality**, **Analytics** and,
+  from 0.2.1 (the advertising ID), **Advertising or marketing**.
   Two things send one: the over-the-air update check (expo-updates adds a
   random per-install ID that PromptSpend's server never keeps; on its own
   that would be "processed ephemerally", see `docs/MOBILE_OTA_UPDATES.md`) and
@@ -285,7 +311,7 @@ user preferences, accounts, or media, retake both rating questionnaires.
 
 - Export compliance: `ITSAppUsesNonExemptEncryption` is false. PromptSpend uses
   operating-system HTTPS and does not implement non-exempt cryptography.
-- Advertising identifier: not used (IDFA support is not built in; Android's `AD_ID` permission is removed).
+- Advertising identifier: used from 0.2.1 (owner decision 2026-11-29): IDFA after App Tracking Transparency Allow on iOS; Android's advertising ID with the `AD_ID` permission.
 - Government/medical/news/children categories: not applicable.
 - Content rights: screenshots and brand artwork must be created from the app;
   provider names and pricing are factual references backed by source links.

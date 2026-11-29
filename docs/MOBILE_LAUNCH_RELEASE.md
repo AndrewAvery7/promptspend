@@ -54,8 +54,10 @@ in a polished native workflow.
 
 ## Launch boundaries
 
-- Version 1 is free and contains no advertising, subscriptions, purchases,
-  account creation, or behavioral tracking.
+- Version 1 is free and shows no ads, and has no subscriptions, purchases or
+  account creation. Since 0.2.1 (owner decision 2026-11-29) its usage
+  statistics carry the advertising identifier; on iPhone only after the App
+  Tracking Transparency prompt is answered Allow.
 - Saved scenarios, recent items, favorites, and appearance choices are local
   to the device.
 - Launch watchlists provide in-app intelligence. Native APNs/FCM push is a
@@ -126,7 +128,8 @@ a competing navigation system.
 - Preserve progress if the app is interrupted and allow replay from the global
   Guide action and Search.
 - Never request notification, tracking, contact, or account permissions during
-  onboarding.
+  onboarding. (The tracking prompt added in 0.2.1 waits until onboarding is
+  complete.)
 
 ### 4. Scenario presets
 

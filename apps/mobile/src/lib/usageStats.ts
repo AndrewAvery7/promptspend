@@ -9,9 +9,18 @@ import { Platform } from 'react-native';
  * fixed events below. Every value is checked against a closed list at runtime,
  * so nothing a person types or pastes can reach Google even by mistake.
  *
- * firebase.json switches collection off at launch and blocks advertising IDs.
- * Collection starts only after the saved choice is read, so a person who
- * turned statistics off sends nothing at all, not even the first screen.
+ * firebase.json switches collection off at launch. Collection starts only
+ * after the saved choice is read, so a person who turned statistics off sends
+ * nothing at all, not even the first screen.
+ *
+ * Advertising (owner decision 2026-11-29): the advertising identifier and
+ * Google's ad signals are on. firebase.json starts every launch with ad
+ * consent denied, so nothing native can run ahead of this code; it then grants
+ * it on Android, and on iPhone only after the person taps Allow on Apple's
+ * "Allow tracking?" prompt (App Tracking Transparency). After Ask App Not to
+ * Track, or a later change in Settings, it stays or becomes denied: the answer
+ * is re-read whenever the app comes back to the front. iOS hands out no IDFA
+ * without Allow. The prompt is asked once, after onboarding.
  */
 
 export const USAGE_STATS_STORAGE_KEY = 'promptspend.usageStats.v1';
@@ -55,6 +64,7 @@ export type UsageEvent =
   | { name: 'opened_from_link' };
 
 type AnalyticsModule = typeof import('@react-native-firebase/analytics');
+type TrackingModule = typeof import('expo-tracking-transparency');
 
 const SUPPORTED = Platform.OS === 'ios' || Platform.OS === 'android';
 
@@ -78,6 +88,76 @@ function analytics() {
   return firebase;
 }
 
+let att: TrackingModule | null | undefined;
+
+function tracking(): TrackingModule | null {
+  if (att !== undefined) return att;
+  att = null;
+  if (Platform.OS !== 'ios') return att;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    att = require('expo-tracking-transparency') as TrackingModule;
+  } catch {
+    att = null;
+  }
+  return att;
+}
+
+/** Whether Google's ad signals may be used: always on Android, on iPhone only after Allow. */
+export async function adSignalsAllowed(): Promise<boolean> {
+  if (Platform.OS === 'android') return true;
+  if (Platform.OS !== 'ios') return false;
+  const module = tracking();
+  if (!module) return false;
+  try {
+    return (await module.getTrackingPermissionsAsync()).granted;
+  } catch {
+    return false;
+  }
+}
+
+async function applyConsent(fb: NonNullable<ReturnType<typeof analytics>>) {
+  const ads = await adSignalsAllowed();
+  await fb.mod.setConsent(fb.instance, {
+    analytics_storage: true,
+    ad_storage: ads,
+    ad_user_data: ads,
+    ad_personalization: ads,
+  });
+}
+
+/**
+ * On iPhone, asks Apple's "Allow tracking?" question once, if statistics are
+ * on and the person has not answered yet, then applies the answer. Does
+ * nothing elsewhere, or after an answer (iOS never shows the prompt twice).
+ */
+export async function askToTrack(): Promise<void> {
+  await initUsageStats();
+  const module = tracking();
+  const fb = analytics();
+  if (!enabled || !module || !fb) return;
+  try {
+    const current = await module.getTrackingPermissionsAsync();
+    if (current.status !== 'undetermined' || !current.canAskAgain) return;
+    await module.requestTrackingPermissionsAsync();
+    await applyConsent(fb);
+  } catch {
+    // Statistics never get in the way of the app.
+  }
+}
+
+/** Re-reads the tracking answer (it can change in Settings) and applies it. */
+export async function refreshAdConsent(): Promise<void> {
+  await initUsageStats();
+  const fb = analytics();
+  if (!enabled || !fb) return;
+  try {
+    await applyConsent(fb);
+  } catch {
+    // Statistics never get in the way of the app.
+  }
+}
+
 /** Reads the saved choice and starts collection unless it is off. Safe to call more than once. */
 export function initUsageStats(): Promise<void> {
   ready ??= (async () => {
@@ -97,6 +177,7 @@ async function apply(on: boolean) {
   const fb = analytics();
   if (!fb) return;
   try {
+    if (on) await applyConsent(fb);
     await fb.mod.setAnalyticsCollectionEnabled(fb.instance, on);
     if (!on) await fb.mod.resetAnalyticsData(fb.instance);
   } catch {
@@ -174,6 +255,7 @@ export function trackEvent(event: UsageEvent): void {
 /** Test hook: forget cached state between tests. */
 export function resetUsageStatsForTests(): void {
   firebase = undefined;
+  att = undefined;
   enabled = false;
   ready = null;
 }
