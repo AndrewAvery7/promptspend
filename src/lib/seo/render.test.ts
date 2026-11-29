@@ -429,6 +429,9 @@ describe('rendered pages', () => {
       : [];
     // Written out, so a change to src/lib/analytics/clarity.ts fails here until meant.
     const clarity = ['https://*.clarity.ms', 'https://c.bing.com'];
+    // Meta Pixel and LinkedIn Insight Tag (2026-11-29).
+    const adScript = ['https://connect.facebook.net', 'https://snap.licdn.com'];
+    const adReport = ['https://www.facebook.com', 'https://px.ads.linkedin.com'];
     const approved: Record<string, string[]> = {
       // LaunchNest's badge (2026-10-05), Wellknown's status badge (2026-11-02),
       // and Google Analytics' image fallback.
@@ -439,6 +442,7 @@ describe('rendered pages', () => {
         'https://wellknown.network',
         'https://promptspend.dev',
         ...clarity,
+        ...adReport,
         ...google,
       ],
       // Cloudflare's beacon (2026-10-05) and gtag.js (2026-10-06).
@@ -447,11 +451,12 @@ describe('rendered pages', () => {
         // Ahrefs Web Analytics (2026-11-28).
         'https://analytics.ahrefs.com',
         ...clarity,
+        ...adScript,
         ...(GOOGLE_ANALYTICS_ENABLED ? ['https://www.googletagmanager.com'] : []),
       ],
       // Google Analytics' reports. The Cloudflare beacon posts to this site.
       // Ahrefs Web Analytics reports to the host it loads from.
-      'connect-src': ['https://analytics.ahrefs.com', ...clarity, ...google],
+      'connect-src': ['https://analytics.ahrefs.com', ...clarity, ...adReport, ...google],
     };
     for (const { html } of everyPage(SAMPLE)) {
       const csp = (/content="(default-src[^"]*)"/.exec(html)?.[1] ?? '').replaceAll('&#39;', "'");

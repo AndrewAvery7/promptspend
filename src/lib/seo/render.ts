@@ -9,12 +9,12 @@
  *    2026-10-06 (owner decision) a page may add *PromptSpend's own* scripts on
  *    top, served from this site (`script-src 'self'`), to make a chart
  *    interactive or a table filterable — enhancement, never content. No inline
- *    script and no third-party script beyond the approved four: the JSON-LD
+ *    script and no third-party script beyond the approved six: the JSON-LD
  *    data block is admitted by its hash, Cloudflare adds the Web Analytics
  *    beacon (owner-approved 2026-10-05) as it serves the page, and the site
  *    header's script adds Google Analytics while it runs (owner decision
- *    2026-10-06), Ahrefs Web Analytics (2026-11-28) and Microsoft Clarity
- *    (2026-11-29).
+ *    2026-10-06), Ahrefs Web Analytics (2026-11-28), Microsoft Clarity
+ *    (2026-11-29) and the Meta Pixel and LinkedIn Insight Tag (2026-11-29).
  * 2. **Therefore a very tight Content Security Policy** — `default-src 'none'`,
  *    with the JSON-LD admitted by its exact SHA-256 rather than by
  *    `'unsafe-inline'`. The hash is computed over the string that is actually
@@ -32,7 +32,9 @@
  *    the last, and only while it runs (while it is paused, the policy names no Google host): its script host, and the collection hosts it reports to in
  *    `connect-src` and `img-src`, all named in `src/lib/analytics/config.ts`.
  *    Ahrefs (`analytics.ahrefs.com`) and Clarity (`*.clarity.ms`, `c.bing.com`)
- *    are admitted too, in `script-src` and `connect-src`, and Clarity in `img-src`.
+ *    are admitted too, in `script-src` and `connect-src`, and Clarity in `img-src`;
+ *    so are the ad tags (`connect.facebook.net`, `snap.licdn.com` in `script-src`;
+ *    `www.facebook.com`, `px.ads.linkedin.com` in `connect-src` and `img-src`).
  *
  * Every string that reaches the output goes through `escapeHtml`. Catalog data
  * is not user input, but it is *upstream* input — it arrives from LiteLLM and
@@ -46,6 +48,11 @@ import { Header } from '../../components/Header';
 import { DEFAULT_SCENARIO, encodeScenario } from '../url/scenario';
 import { GA_POLICY_COLLECT_ORIGINS, GA_POLICY_SCRIPT_ORIGINS } from '../analytics/config';
 import { AHREFS_ORIGIN } from '../analytics/ahrefs';
+import {
+  AD_PIXEL_CONNECT_ORIGINS,
+  AD_PIXEL_IMG_ORIGINS,
+  AD_PIXEL_SCRIPT_ORIGINS,
+} from '../analytics/ad-pixels';
 import { CLARITY_POLICY_ORIGINS } from '../analytics/clarity';
 import { isPageType, PAGE_TYPE_META, pageTypeForPath, type PageType } from '../analytics/page-type';
 import { formatContext, formatMoney, formatPercent } from '../engine/format';
@@ -407,9 +414,9 @@ export function layout(ctx: RenderContext, input: LayoutInput): string {
     "default-src 'none'",
     "style-src 'self'",
     "font-src 'self'",
-    `img-src ${sources("'self' data: https://launchnest.io https://wellknown.network https://promptspend.dev", CLARITY_POLICY_ORIGINS, GA_POLICY_SCRIPT_ORIGINS, GA_POLICY_COLLECT_ORIGINS)}`,
-    `script-src ${sources(`'self' 'sha256-${ctx.hashInline(ld)}' https://static.cloudflareinsights.com ${AHREFS_ORIGIN}`, CLARITY_POLICY_ORIGINS, GA_POLICY_SCRIPT_ORIGINS)}`,
-    `connect-src ${sources("'self'", AHREFS_ORIGIN, CLARITY_POLICY_ORIGINS, GA_POLICY_SCRIPT_ORIGINS, GA_POLICY_COLLECT_ORIGINS)}`,
+    `img-src ${sources("'self' data: https://launchnest.io https://wellknown.network https://promptspend.dev", CLARITY_POLICY_ORIGINS, AD_PIXEL_IMG_ORIGINS, GA_POLICY_SCRIPT_ORIGINS, GA_POLICY_COLLECT_ORIGINS)}`,
+    `script-src ${sources(`'self' 'sha256-${ctx.hashInline(ld)}' https://static.cloudflareinsights.com ${AHREFS_ORIGIN}`, CLARITY_POLICY_ORIGINS, AD_PIXEL_SCRIPT_ORIGINS, GA_POLICY_SCRIPT_ORIGINS)}`,
+    `connect-src ${sources("'self'", AHREFS_ORIGIN, CLARITY_POLICY_ORIGINS, AD_PIXEL_CONNECT_ORIGINS, GA_POLICY_SCRIPT_ORIGINS, GA_POLICY_COLLECT_ORIGINS)}`,
     "base-uri 'self'",
     "form-action 'none'",
     "frame-ancestors 'none'",

@@ -78,7 +78,8 @@ const GOOGLE_COLLECT = [
  *   (2026-11-02) and Google Analytics' image fallback.
  * - Ahrefs Web Analytics (2026-11-28) in script-src and connect-src, and
  *   Microsoft Clarity (2026-11-29: *.clarity.ms and c.bing.com) in script-src,
- *   connect-src and img-src.
+ *   connect-src and img-src, and the Meta Pixel and LinkedIn Insight Tag
+ *   (2026-11-29) in script-src, connect-src and img-src.
  */
 /**
  * Google's hosts are on the list only while Google Analytics is running
@@ -91,6 +92,9 @@ const GOOGLE_ON = GOOGLE_ANALYTICS_ENABLED;
 const AHREFS = 'https://analytics.ahrefs.com';
 /** Microsoft Clarity (2026-11-29), as Microsoft's CSP guide lists it. Written out, not imported. */
 const CLARITY = ['https://*.clarity.ms', 'https://c.bing.com'];
+/** Meta Pixel and LinkedIn Insight Tag (2026-11-29). Written out, not imported. */
+const AD_SCRIPT = ['https://connect.facebook.net', 'https://snap.licdn.com'];
+const AD_REPORT = ['https://www.facebook.com', 'https://px.ads.linkedin.com'];
 const ALLOWED: Record<string, Set<string>> = {
   'script-src': new Set([
     'https://challenges.cloudflare.com',
@@ -99,12 +103,14 @@ const ALLOWED: Record<string, Set<string>> = {
     AHREFS,
     // Microsoft Clarity recordings and heatmaps (2026-11-29).
     ...CLARITY,
+    ...AD_SCRIPT,
     ...(GOOGLE_ON ? [GOOGLE_SCRIPT] : []),
   ]),
   'connect-src': new Set([
     'https://challenges.cloudflare.com',
     AHREFS,
     ...CLARITY,
+    ...AD_REPORT,
     // The build reads it the same way (vite.config.ts), .env files included.
     ...[(loadEnv('production', ROOT, 'VITE_').VITE_ALERTS_API ?? '').replace(/\/+$/, '')].filter(Boolean),
     ...(GOOGLE_ON ? [GOOGLE_SCRIPT, ...GOOGLE_COLLECT] : []),
@@ -115,6 +121,7 @@ const ALLOWED: Record<string, Set<string>> = {
     // Our own developer hub, relaying the mcptry badge.
     'https://promptspend.dev',
     ...CLARITY,
+    ...AD_REPORT,
     ...(GOOGLE_ON ? [GOOGLE_SCRIPT, ...GOOGLE_COLLECT] : []),
   ]),
   'frame-src': new Set(['https://challenges.cloudflare.com']),
