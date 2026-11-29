@@ -83,7 +83,7 @@ for (const file of [
 }
 
 if (APP.name !== 'PromptSpend') fail('app name must remain PromptSpend');
-if (APP.version !== '0.2.1') fail(`unexpected release version ${APP.version}`);
+if (APP.version !== '0.2.2') fail(`unexpected release version ${APP.version}`);
 if (APP.ios?.bundleIdentifier !== 'com.promptspend.app') fail('iOS bundle identifier drifted');
 if (APP.android?.package !== 'com.promptspend.app') fail('Android package name drifted');
 if (APP.ios?.supportsTablet !== true) fail('iPad support must remain enabled');
@@ -227,9 +227,12 @@ if (PACKAGE.dependencies?.['expo-tracking-transparency']) {
     (entry) => Array.isArray(entry) && entry[0] === 'expo-tracking-transparency',
   );
   const text = plugin?.[1]?.userTrackingPermission ?? '';
-  if (!/Google Analytics/.test(text) || !/never receives anything you type or paste/.test(text)) {
+  if (
+    !/Google Analytics and Meta/.test(text) ||
+    !/Neither ever receives anything you type or paste/.test(text)
+  ) {
     fail(
-      'expo-tracking-transparency needs a userTrackingPermission that names Google Analytics and the paste promise',
+      'expo-tracking-transparency needs a userTrackingPermission that names Google Analytics and Meta and the paste promise',
     );
   }
 }

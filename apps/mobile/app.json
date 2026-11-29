@@ -3,7 +3,7 @@
     "name": "PromptSpend",
     "slug": "promptspend-app",
     "description": "Estimate, compare, and understand LLM API costs with pricing provenance and freshness evidence.",
-    "version": "0.2.1",
+    "version": "0.2.2",
     "runtimeVersion": { "policy": "appVersion" },
     "updates": {
       "url": "https://updates.promptspend.dev/manifest",
@@ -136,7 +136,7 @@
       [
         "expo-tracking-transparency",
         {
-          "userTrackingPermission": "Lets Google Analytics use this device's advertising identifier to measure which ads and links bring people to PromptSpend and to build Google ad audiences. Google Analytics never receives anything you type or paste."
+          "userTrackingPermission": "Lets Google Analytics and Meta use this device's advertising identifier to measure which ads and links bring people to PromptSpend and to build ad audiences. Neither ever receives anything you type or paste."
         }
       ],
       ["expo-build-properties", { "ios": { "useFrameworks": "dynamic" } }]

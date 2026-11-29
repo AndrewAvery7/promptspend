@@ -702,7 +702,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     question: 'Does PromptSpend upload or save pasted prompts?',
     answer: [
       'No. Pasted text is token-estimated on the device and is not sent to PromptSpend, saved in scenarios, included in shared results, or written to analytics.',
-      'The app shows no ads. Usage statistics (screen names, time in the app, and a few actions, never your text) go to Google Analytics with the advertising identifier, which on iPhone is used only if you allow tracking; switch them off under Data & Alerts, Privacy & support.',
+      'The app shows no ads. Usage statistics (screen names, time in the app, and a few actions, never your text) go to Google Analytics with the advertising identifier, which on iPhone is used only if you allow tracking; Microsoft Clarity records how screens are used with all text and images hidden, and Meta learns when the app is opened and an alert sign-up is sent; switch them off under Data & Alerts, Privacy & support.',
       'You should still avoid pasting secrets or regulated information into any planning tool.',
     ],
     keywords: ['privacy', 'prompt', 'upload', 'save', 'analytics', 'tracking', 'secret'],

@@ -129,6 +129,30 @@ From 0.2.1 (owner decision 2026-11-29: advertising identifier on):
   - Linked to the user: Yes.
   - Used for tracking: **Yes**.
 
+From 0.2.2 (owner decision 2026-11-29: Microsoft Clarity and the Facebook
+SDK, both behind the same Share usage statistics switch, in
+`apps/mobile/src/lib/adTools.ts`): no new Apple data type, but re-check every
+answer above against both SDKs before submitting.
+
+- Microsoft Clarity (`@microsoft/react-native-clarity`, project "PromptSpend
+  app" `zlda7pfgyc`, **Strict masking**: all text and images are replaced on
+  the device before upload) adds to Usage Data → Product Interaction (taps,
+  swipes, screen flow) and Identifiers → Device ID (Clarity's random install
+  ID), purpose Analytics. Microsoft acts as PromptSpend's processor. Paused
+  while price-alert management is open; never on in a launch from a
+  price-alert link.
+- Facebook SDK (`react-native-fbsdk-next`, Meta app "PromptSpend") adds to
+  Product Interaction (install, app open, session length, and one event of
+  ours: a price-alert sign-up as `fb_mobile_complete_registration`, no
+  parameters), Device ID (the IDFA after Allow, via Advertiser Tracking
+  Enabled; the SDK's own anonymous ID) and Coarse Location (from the IP
+  address), purposes Analytics and Third-Party Advertising, **used for
+  tracking: Yes** (already the answer for all three).
+- The ATT prompt now names both: "Lets Google Analytics and Meta use this
+  device's advertising identifier to measure which ads and links bring people
+  to PromptSpend and to build ad audiences. Neither ever receives anything you
+  type or paste."
+
 ### App usage statistics
 
 From the release that adds the **Share usage statistics** switch, the app
@@ -154,9 +178,10 @@ What it does not do, and how that is enforced:
   until the answer is Allow `usageStats.ts` tells Firebase that ad storage, ad
   user data and ad personalization are denied, so no IDFA is read and nothing
   is used for advertising. The prompt text (`NSUserTrackingUsageDescription`)
-  is: "Lets Google Analytics use this device's advertising identifier to
-  measure which ads and links bring people to PromptSpend and to build Google
-  ad audiences. Google Analytics never receives anything you type or paste."
+  is (from 0.2.2, naming Meta): "Lets Google Analytics and Meta use this
+  device's advertising identifier to measure which ads and links bring people
+  to PromptSpend and to build ad audiences. Neither ever receives anything you
+  type or paste."
   `firebase.json` keeps the three ad defaults false, so each launch starts
   denied and only `usageStats.ts` grants them; the answer is re-read whenever
   the app returns to the front.
@@ -182,10 +207,12 @@ line below.
 
 Evidence supporting that draft:
 
-- No account, advertising, attribution or crash-reporting SDK is declared in
-  the mobile dependency graph. The one analytics SDK, Firebase Analytics, is
-  limited as described under "App usage statistics", and from 0.2.1 sends the
-  advertising identifier (iPhone: only after Allow).
+- No account or crash-reporting SDK is declared in the mobile dependency
+  graph. Firebase Analytics is limited as described under "App usage
+  statistics", and from 0.2.1 sends the advertising identifier (iPhone: only
+  after Allow). From 0.2.2 two more SDKs follow the same switch: Microsoft
+  Clarity (Strict masking) and Meta's Facebook SDK (attribution and one
+  conversion event), described above.
 - Pasted prompt, user-message, and response text remain in component state and
   never enter catalog requests, persistence, URLs, or share builders.
 - Saved scenarios and appearance choices stay in app-local storage.
@@ -255,6 +282,12 @@ Provisional answers:
   manifest keeps `com.google.android.gms.permission.AD_ID`. Purposes:
   Analytics; Advertising or marketing. Declare it under Data safety too, as
   Device or other IDs (below), purposes adding Advertising or marketing.
+- From 0.2.2: Microsoft Clarity (processor, App interactions, Device or
+  other IDs, purpose Analytics) and the Facebook SDK (Meta: App interactions,
+  Device or other IDs, Approximate location, purposes Analytics and
+  Advertising or marketing). Meta receives the data as a third party, so
+  **shared: Yes** (with Meta) for those three types whatever the Google
+  data-sharing setting. No new data type is needed.
 - Contains ads (App content > Ads): **No**; the app shows no ads.
 - Is user data encrypted in transit? **Yes; public network requests use HTTPS**.
 - Does the app provide account creation? **No**.

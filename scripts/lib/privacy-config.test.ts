@@ -90,9 +90,17 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
       dependencies: Record<string, string>;
     };
     const tracking = Object.keys(dependencies).filter((name) =>
-      /analytics|firebase|segment|amplitude|mixpanel|adjust|appsflyer|branch|admob|ads/i.test(name),
+      /analytics|firebase|segment|amplitude|mixpanel|adjust|appsflyer|branch|admob|ads|clarity|fbsdk|facebook/i.test(
+        name,
+      ),
     );
-    expect(tracking.sort()).toEqual(['@react-native-firebase/analytics', '@react-native-firebase/app']);
+    // Microsoft Clarity and the Facebook SDK since 0.2.2 (owner decision 2026-11-29), in adTools.ts.
+    expect(tracking.sort()).toEqual([
+      '@microsoft/react-native-clarity',
+      '@react-native-firebase/analytics',
+      '@react-native-firebase/app',
+      'react-native-fbsdk-next',
+    ]);
     // The one permission library: Apple's App Tracking Transparency prompt (2026-11-29).
     expect(Object.keys(dependencies)).toContain('expo-tracking-transparency');
   });
@@ -124,7 +132,7 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
     // iPhone: ad consent follows the tracking answer, applied before collection starts.
     expect(module).toContain('return (await module.getTrackingPermissionsAsync()).granted;');
     expect(module).toMatch(
-      /if \(on\) await applyConsent\(fb\);\s*await fb\.mod\.setAnalyticsCollectionEnabled/,
+      /if \(on\) await applyConsent\(fb\);\s*else await syncAdTools\(false, false\);\s*if \(!fb\) return;\s*await fb\.mod\.setAnalyticsCollectionEnabled/,
     );
     // Every public statement says so.
     const policy = read('src/content/information/privacy.md');
@@ -149,6 +157,28 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
       );
     }
     expect(read('docs/STORE_RELEASE_PACKAGE.md')).toContain('Tracking: **Yes, from 0.2.1.**');
+  });
+
+  // Owner decision 2026-11-29: Microsoft Clarity and the Facebook SDK in the
+  // apps from 0.2.2, both behind the same switch, from one module only.
+  it('loads Clarity and the Facebook SDK only from adTools.ts, behind the statistics switch', () => {
+    const SDK = /@microsoft\/react-native-clarity|react-native-fbsdk-next/;
+    const holders = sources('apps/mobile/src').filter(
+      (file) => !file.includes('/__tests__/') && SDK.test(read(file)),
+    );
+    expect(holders).toEqual(['apps/mobile/src/lib/adTools.ts']);
+    const module = read('apps/mobile/src/lib/adTools.ts');
+    expect(module).toContain("export const CLARITY_PROJECT_ID = 'zlda7pfgyc';");
+    expect(module.match(/\.logEvent\(/g)).toHaveLength(1);
+    expect(module).toContain('logEvent(module.AppEventsLogger.AppEvents.CompletedRegistration)');
+    expect(module).not.toMatch(/setUserData|setUserID|logPurchase|setCustomUserId|setCustomTag/);
+    const panel = read('apps/mobile/src/components/EmailAlertCenter.tsx');
+    expect(panel).toMatch(/if \(mode !== 'manage'\) return;\s*return pauseRecordingWhileOpen\(\);/);
+    const policy = read('src/content/information/privacy.md');
+    expect(policy).toContain('**Microsoft Clarity (since version 0.2.2).**');
+    expect(policy).toContain('**Facebook SDK (since version 0.2.2).**');
+    expect(policy).toContain('Our Clarity project for the app uses Strict masking');
+    expect(policy).toContain('never your email address or the alert choices you made');
   });
 
   it('names every screen and event the apps report on the privacy page', () => {

@@ -1,0 +1,127 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as clarityModule from '@microsoft/react-native-clarity';
+import * as att from 'expo-tracking-transparency';
+import * as fbsdk from 'react-native-fbsdk-next';
+import { Platform } from 'react-native';
+
+import { CLARITY_PROJECT_ID, pauseRecordingWhileOpen, skipRecordingThisLaunch } from '../adTools';
+import {
+  initUsageStats,
+  refreshAdConsent,
+  resetUsageStatsForTests,
+  setUsageStatsEnabled,
+  trackEvent,
+  USAGE_STATS_STORAGE_KEY,
+} from '../usageStats';
+
+const clarity = clarityModule as jest.Mocked<typeof clarityModule>;
+const fb = fbsdk as unknown as {
+  Settings: Record<string, jest.Mock>;
+  AppEventsLogger: { logEvent: jest.Mock; AppEvents: Record<string, string> };
+};
+const tracking = att as jest.Mocked<typeof att>;
+const answer = (status: 'granted' | 'denied' | 'undetermined') =>
+  ({
+    status,
+    granted: status === 'granted',
+    canAskAgain: status === 'undetermined',
+    expires: 'never',
+  }) as Awaited<ReturnType<typeof att.getTrackingPermissionsAsync>>;
+const setOS = (os: 'ios' | 'android') =>
+  Object.defineProperty(Platform, 'OS', { configurable: true, value: os });
+const settle = () => new Promise((r) => setTimeout(r, 0));
+const originalOS = Platform.OS;
+
+beforeEach(async () => {
+  resetUsageStatsForTests();
+  jest.clearAllMocks();
+  await AsyncStorage.clear();
+  setOS(originalOS as 'ios' | 'android');
+  tracking.getTrackingPermissionsAsync.mockResolvedValue(answer('undetermined'));
+});
+
+describe('Microsoft Clarity', () => {
+  it('starts with the app project once statistics are on', async () => {
+    await initUsageStats();
+    expect(clarity.initialize).toHaveBeenCalledTimes(1);
+    expect(clarity.initialize).toHaveBeenCalledWith(CLARITY_PROJECT_ID);
+  });
+
+  it('never starts while statistics are off, and pauses when they are turned off', async () => {
+    await AsyncStorage.setItem(USAGE_STATS_STORAGE_KEY, 'off');
+    await initUsageStats();
+    expect(clarity.initialize).not.toHaveBeenCalled();
+    await setUsageStatsEnabled(true);
+    expect(clarity.initialize).toHaveBeenCalledTimes(1);
+    await setUsageStatsEnabled(false);
+    expect(clarity.pause).toHaveBeenCalled();
+  });
+
+  it('never starts in a launch that came from a price-alert link', async () => {
+    skipRecordingThisLaunch();
+    await initUsageStats();
+    await refreshAdConsent();
+    expect(clarity.initialize).not.toHaveBeenCalled();
+  });
+
+  it('pauses while price-alert management is open, and resumes after', async () => {
+    await initUsageStats();
+    const end = pauseRecordingWhileOpen();
+    await settle();
+    expect(clarity.pause).toHaveBeenCalledTimes(1);
+    end();
+    end();
+    await settle();
+    expect(clarity.resume).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Facebook SDK', () => {
+  it('starts with app events on Android, with the advertising ID', async () => {
+    setOS('android');
+    await initUsageStats();
+    expect(fb.Settings.initializeSDK).toHaveBeenCalledTimes(1);
+    expect(fb.Settings.setAutoLogAppEventsEnabled).toHaveBeenLastCalledWith(true);
+    expect(fb.Settings.setAdvertiserIDCollectionEnabled).toHaveBeenLastCalledWith(true);
+    expect(fb.Settings.setAdvertiserTrackingEnabled).not.toHaveBeenCalled();
+  });
+
+  it('on iPhone, keeps the advertising ID off until Allow', async () => {
+    setOS('ios');
+    await initUsageStats();
+    expect(fb.Settings.setAdvertiserTrackingEnabled).toHaveBeenLastCalledWith(false);
+    expect(fb.Settings.setAdvertiserIDCollectionEnabled).toHaveBeenLastCalledWith(false);
+    tracking.getTrackingPermissionsAsync.mockResolvedValue(answer('granted'));
+    await refreshAdConsent();
+    expect(fb.Settings.setAdvertiserTrackingEnabled).toHaveBeenLastCalledWith(true);
+    expect(fb.Settings.setAdvertiserIDCollectionEnabled).toHaveBeenLastCalledWith(true);
+  });
+
+  it('stops app events and the advertising ID when statistics are turned off', async () => {
+    setOS('android');
+    await initUsageStats();
+    await setUsageStatsEnabled(false);
+    expect(fb.Settings.setAutoLogAppEventsEnabled).toHaveBeenLastCalledWith(false);
+    expect(fb.Settings.setAdvertiserIDCollectionEnabled).toHaveBeenLastCalledWith(false);
+  });
+
+  it('sends a price-alert sign-up as "complete registration", with no details', async () => {
+    await initUsageStats();
+    trackEvent({ name: 'alert_signup_sent' });
+    await settle();
+    expect(fb.AppEventsLogger.logEvent).toHaveBeenCalledTimes(1);
+    expect(fb.AppEventsLogger.logEvent).toHaveBeenCalledWith('fb_mobile_complete_registration');
+  });
+
+  it('sends no other event of ours, and nothing while statistics are off', async () => {
+    await initUsageStats();
+    trackEvent({ name: 'tutorial_complete' });
+    trackEvent({ name: 'share', content: 'estimate', method: 'text' });
+    await settle();
+    expect(fb.AppEventsLogger.logEvent).not.toHaveBeenCalled();
+    await setUsageStatsEnabled(false);
+    trackEvent({ name: 'alert_signup_sent' });
+    await settle();
+    expect(fb.AppEventsLogger.logEvent).not.toHaveBeenCalled();
+  });
+});
