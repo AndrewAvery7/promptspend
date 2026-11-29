@@ -177,15 +177,49 @@ afterEach(() => {
 const get = (path: string, headers: Record<string, string> = {}) => SELF.fetch(`${API}${path}`, { headers });
 
 describe('documents that do not need the catalog', () => {
-  it('serves the hub with a policy header and no scripts at all', async () => {
+  // Owner decision 2026-11-29: the hub carries the website's visit statistics
+  // and ad tags, from one same-origin script and no inline code.
+  it('serves the hub with a policy header and only the same-origin tag loader', async () => {
     const response = await get('/');
     const body = await response.text();
+    const policy = response.headers.get('Content-Security-Policy') ?? '';
 
     expect(response.status).toBe(200);
     expect(response.headers.get('Content-Type')).toContain('text/html');
-    expect(response.headers.get('Content-Security-Policy')).toContain("script-src 'none'");
-    expect(body).not.toContain('<script');
+    expect(body.match(/<script/g)).toHaveLength(1);
+    expect(body).toContain('<script src="/t.js" async></script>');
+    expect(body).toContain('<meta name="ahrefs-site-verification"');
     expect(body).toContain('<link rel="canonical" href="https://promptspend.dev/" />');
+    expect(policy).not.toContain("'unsafe-inline'");
+    expect(policy).toMatch(/script-src 'self' https:\/\/www\.googletagmanager\.com https:\/\/analytics\.ahrefs\.com/);
+    for (const host of ['https://*.clarity.ms', 'https://connect.facebook.net', 'https://snap.licdn.com']) {
+      expect(policy).toContain(host);
+    }
+    expect(policy).toMatch(/connect-src 'self' [^;]*https:\/\/px\.ads\.linkedin\.com/);
+    expect(policy).toContain("form-action 'none'");
+  });
+
+  it('serves the tag loader: page views only, no advanced matching, no custom events', async () => {
+    const response = await get('/t.js');
+    const js = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Content-Type')).toContain('javascript');
+    expect(js).toContain("gtag('config', \"G-P27XJ53BH9\"");
+    expect(js).toContain('https://www.clarity.ms/tag/zlaw6jdbfr');
+    expect(js).toContain("data-key");
+    expect(js.split("f('").length - 1).toBe(3);
+    expect(js).toContain("f('set', 'autoConfig', false");
+    expect(js).toContain("f('track', 'PageView')");
+    expect(js).not.toMatch(/lintrk\(|localStorage|navigator\.|document\.cookie|globalPrivacyControl/);
+  });
+
+  it('carries no tags on anything a program reads', async () => {
+    for (const path of ['/openapi.json', '/llms.txt', '/robots.txt']) {
+      const body = await (await get(path)).text();
+      expect(body, path).not.toContain('/t.js');
+      expect(body, path).not.toContain('googletagmanager');
+    }
   });
 
   it('answers even when the origin is unreachable', async () => {
