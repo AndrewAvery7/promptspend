@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { captureAlertsLinkToken } from './lib/alerts/link-token';
 import { startAhrefsAnalytics } from './lib/analytics/ahrefs';
+import { startAdPixels } from './lib/analytics/ad-pixels';
 import { startClarity } from './lib/analytics/clarity';
 import { startAnalytics } from './lib/analytics/notice';
 import { afterAppReady } from './lib/app-ready';
@@ -31,7 +32,8 @@ createRoot(container).render(
 // headline on phones (src/lib/analytics/ga.ts, ScriptTiming).
 startAnalytics(undefined, afterAppReady);
 
-// Ahrefs Web Analytics and Microsoft Clarity: promptspend.com only, and never
+// Ahrefs Web Analytics, Microsoft Clarity and the Meta and LinkedIn ad tags:
+// promptspend.com only, and never
 // on a visit that arrived with an alert key. Both send the address raw, and the
 // visit goes on to show the subscriber's email, so the key having left the
 // address bar is not enough (src/lib/analytics/ahrefs.ts, clarity.ts).
@@ -39,5 +41,6 @@ if (!arrivedWithAlertsKey) {
   afterAppReady(() => {
     startAhrefsAnalytics();
     startClarity();
+    startAdPixels();
   });
 }
