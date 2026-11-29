@@ -9,6 +9,10 @@ on their own schedule and are not releases.
 
 ### Changed
 
+- **The iOS and Android apps send the advertising identifier** (app 0.2.1, owner decision 2026-11-29). Usage
+  statistics now carry the IDFA or Android advertising ID with Google's ad signals on. On iPhone the app asks
+  Apple's "Allow tracking?" question once and uses the identifier only after Allow. The in-app switch still
+  turns statistics off. The privacy page, store listing, website app page and store forms say so.
 - **The website records sessions with Microsoft Clarity, and its analytics have no off switch** (owner
   decision 2026-11-29). Every promptspend.com page now loads Microsoft Clarity for session recordings and
   heatmaps, with every text input masked and each box that can hold pasted text marked so Clarity never

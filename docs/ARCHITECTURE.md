@@ -356,8 +356,8 @@ loads for every visitor with no notice (since 2026-10-30) and no off switch or G
 Switzerland included, is treated the same, or only after _Accept_ if `ANALYTICS_REQUIRES_CONSENT` in
 `src/lib/analytics/config.ts` is flipped; it receives the full address minus alert links' private key, with Google
 signals and ad personalization on, the kind of page as a fixed `page_type` label (every page declares one in `<meta name="ps:page-type">`; `src/lib/analytics/page-type.ts`), plus three key events with fixed labels or catalog model ids (`src/lib/analytics/events.ts`). Since 2026-11-28 it also runs Ahrefs Web Analytics, which sets no cookies, and since 2026-11-29 Microsoft Clarity, which records sessions with every text box masked; neither has an off switch. All four are disclosed in the privacy policy. From the store release that follows 0.1.2, the iOS and Android
-apps also report screen names and a fixed list of actions to the same property through Firebase, with no
-advertising identifier and an in-app off switch (`apps/mobile/src/lib/usageStats.ts`). The VS Code
+apps also report screen names and a fixed list of actions to the same property through Firebase, since 0.2.1
+with the advertising identifier (iPhone: only after the tracking prompt is allowed) and an in-app off switch (`apps/mobile/src/lib/usageStats.ts`). The VS Code
 extension, the MCP server and the API have no analytics.
 
 Three entries that used to sit in this list have since been built, and recording that is more useful than

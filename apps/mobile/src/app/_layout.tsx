@@ -3,15 +3,15 @@ import { Tabs, usePathname } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import type { ColorValue } from 'react-native';
+import { AppState, type ColorValue } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { LaunchStateProvider } from '@/state/useLaunchState';
+import { LaunchStateProvider, useLaunchState } from '@/state/useLaunchState';
 import { GuidedTourProvider } from '@/components/GuidedTour';
 import { AppText, FONT_FAMILIES } from '@/components/AppText';
 import { getTabBarNavigatorStyle } from '@/lib/tabBarLayout';
 import { MobileThemeProvider, useMobileTheme } from '@/theme/useMobileTheme';
-import { initUsageStats, trackEvent, trackScreen } from '@/lib/usageStats';
+import { askToTrack, initUsageStats, refreshAdConsent, trackEvent, trackScreen } from '@/lib/usageStats';
 
 // Expo Router reads this before the tab navigator mounts. Keeping Home as the
 // anchor puts it beneath any deep-linked tab, so back navigation lands there.
@@ -37,6 +37,25 @@ export default function RootLayout() {
 // query or anything typed) and whether the app was opened from a link.
 function UsageStatsTracker() {
   const pathname = usePathname();
+  const { hydrated, onboardingComplete } = useLaunchState();
+  // Apple's "Allow tracking?" prompt (iPhone only, once): never during
+  // onboarding (docs/MOBILE_LAUNCH_RELEASE.md), a few seconds after it is done
+  // or on a later launch, and only while the app is in front, since iOS drops a
+  // request made while the app is still becoming active.
+  useEffect(() => {
+    if (!hydrated || !onboardingComplete) return;
+    const ask = setTimeout(() => {
+      if (AppState.currentState === 'active') void askToTrack();
+    }, 3000);
+    return () => clearTimeout(ask);
+  }, [hydrated, onboardingComplete]);
+  // The tracking answer can change in Settings while the app is in the background.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refreshAdConsent();
+    });
+    return () => subscription.remove();
+  }, []);
   useEffect(() => {
     void initUsageStats();
     void Linking.getInitialURL()

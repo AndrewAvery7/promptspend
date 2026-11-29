@@ -21,4 +21,17 @@ jest.mock('@react-native-firebase/analytics', () => ({
   logScreenView: jest.fn(() => Promise.resolve()),
   resetAnalyticsData: jest.fn(() => Promise.resolve()),
   setAnalyticsCollectionEnabled: jest.fn(() => Promise.resolve()),
+  setConsent: jest.fn(() => Promise.resolve()),
 }));
+
+// Apple's App Tracking Transparency prompt. Unanswered by default; a test sets
+// the answer it needs with mockResolvedValue.
+jest.mock('expo-tracking-transparency', () => {
+  const unanswered = { status: 'undetermined', granted: false, canAskAgain: true, expires: 'never' };
+  return {
+    getTrackingPermissionsAsync: jest.fn(() => Promise.resolve(unanswered)),
+    requestTrackingPermissionsAsync: jest.fn(() =>
+      Promise.resolve({ ...unanswered, status: 'granted', granted: true, canAskAgain: false }),
+    ),
+  };
+});

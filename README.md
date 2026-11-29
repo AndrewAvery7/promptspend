@@ -14,7 +14,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/models-132-2456E6.svg" alt="132 models tracked">
   <img src="https://img.shields.io/badge/providers-16-2456E6.svg" alt="16 providers">
-  <img src="https://img.shields.io/badge/tests-2152-blue.svg" alt="2152 tests">
+  <img src="https://img.shields.io/badge/tests-2158-blue.svg" alt="2158 tests">
   <img src="https://img.shields.io/badge/initial%20payload-109%20KB%20gzip-blue.svg" alt="109 KB gzip initial payload">
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml/badge.svg" alt="Sync pricing"></a>
@@ -433,7 +433,7 @@ there is a `Ctrl`/`Cmd`+`K` command palette.
 | Document                                               | What is in it                                                                                                                       |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)           | How the pipeline, the engine and the state layer work, and **why** each is shaped that way                                          |
-| [docs/TESTING.md](docs/TESTING.md)                     | What the 2152 tests cover, the uneven coverage thresholds, and what the suite deliberately does not cover                           |
+| [docs/TESTING.md](docs/TESTING.md)                     | What the 2158 tests cover, the uneven coverage thresholds, and what the suite deliberately does not cover                           |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)     | "The estimate does not match my bill", flagged prices, missing models, running it locally                                           |
 | [docs/PAGES.md](docs/PAGES.md)                         | The 396 generated pages: what is built, why the comparison set is curated, and the IndexNow pipeline                                |
 | [docs/SEO_PROGRAM.md](docs/SEO_PROGRAM.md)             | The search baseline, the 90-day plan written before the results, and the dated change log                                           |
@@ -538,7 +538,8 @@ clicked links and submitted forms; like the others it has no off switch and igno
 and it skips any page whose address or referrer carries an alert key
 ([`src/lib/analytics/ahrefs.ts`](src/lib/analytics/ahrefs.ts)). None of them receives pasted text (Clarity records the box only as masked). The VS Code extension, the MCP server and the API
 carry no analytics. The iOS and Android apps report screen names and a fixed list of actions to the same
-Google Analytics property through Firebase, with no advertising identifier and an in-app off switch
+Google Analytics property through Firebase, with the advertising identifier and Google's ad signals since
+0.2.1 (owner decision 2026-11-29; on iPhone only after the person allows tracking) and an in-app off switch
 ([`apps/mobile/src/lib/usageStats.ts`](apps/mobile/src/lib/usageStats.ts)); they never send typed or pasted
 text. Pasted prompt text is tokenized in your browser, deliberately excluded from the
 shareable URL, held in a bounded in-memory cache, and gone when you close the tab. `localStorage` holds

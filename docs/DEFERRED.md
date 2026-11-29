@@ -130,6 +130,14 @@ and cannot self-correct. See `$coverage` in `data/pricing-overrides.json`.
 > pixels. Known risk, accepted knowingly: with no opt-out and no Global Privacy Control, the site may not meet
 > U.S. state privacy laws (California, Colorado and others) if PromptSpend ever reaches their thresholds; that
 > is a question for a lawyer, not a code change.
+>
+> **Addendum, 2026-11-29 (later).** Owner decision: the deferred mobile ad-ID change is done in app 0.2.1. The
+> iOS and Android apps send the advertising identifier with Google's ad storage, ad user data and ad
+> personalization granted; on iPhone only after the person taps Allow on Apple's App Tracking Transparency
+> prompt (asked once, a few seconds after launch, only while usage statistics are on). The in-app "Share usage
+> statistics" switch stays: the store forms name it as the way to stop collection, and it removes nothing from
+> people who leave it on. The App Store label now says the app tracks; Play declares the advertising ID. Ad
+> pixels remain deferred.
 
 **Analytics on either host, for launch measurement.** Considered because a
 launch is the one moment traffic is worth watching closely, and rejected
