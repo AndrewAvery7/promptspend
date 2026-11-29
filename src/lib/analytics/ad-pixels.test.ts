@@ -80,9 +80,9 @@ describe('shouldLoadAdPixels', () => {
 
   it('sends page views only: no advanced matching, no custom events, no stored choice or GPC read', () => {
     const source = readFileSync(resolve(__dirname, 'ad-pixels.ts'), 'utf8');
-    const calls = [...source.matchAll(/win\.fbq\('([a-zA-Z]+)'/g)].map((m) => m[1]);
+    const calls = [...source.matchAll(/\bfbq\('([a-zA-Z]+)'/g)].map((m) => m[1]);
     expect(calls).toEqual(['set', 'init', 'track']);
-    expect(source).toContain("win.fbq('init', META_PIXEL_ID);");
+    expect(source).toContain("fbq('init', META_PIXEL_ID);");
     expect(source).not.toMatch(/fbq\('init', META_PIXEL_ID, /);
     expect(source).not.toMatch(/lintrk\('track'|ANALYTICS_CHOICE_KEY|localStorage|navigator\./);
   });

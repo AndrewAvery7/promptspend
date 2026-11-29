@@ -80,59 +80,23 @@ type Queue = ((...args: unknown[]) => void) & {
 export type AdPixelWindow = {
   fbq?: Queue;
   _fbq?: Queue;
-  lintrk?: Queue & { q?: unknown[][] };
   _linkedin_partner_id?: string;
   _linkedin_data_partner_ids?: string[];
 };
 
 function addScript(doc: Document, src: string): void {
-  if (doc.querySelector(`script[src="${src}"]`)) return;
   const script = doc.createElement('script');
   script.async = true;
   script.src = src;
   doc.head.appendChild(script);
 }
 
-/** Meta's base code, without its `<noscript>` image and with automatic configuration off. */
-function startMeta(doc: Document, win: AdPixelWindow): void {
-  if (!win.fbq) {
-    const fbq: Queue = function (...args: unknown[]) {
-      if (fbq.callMethod) fbq.callMethod(...args);
-      else fbq.queue!.push(args);
-    };
-    fbq.push = fbq;
-    fbq.loaded = true;
-    fbq.version = '2.0';
-    fbq.queue = [];
-    win.fbq = fbq;
-    if (!win._fbq) win._fbq = fbq;
-  }
-  win.fbq('set', 'autoConfig', false, META_PIXEL_ID);
-  win.fbq('init', META_PIXEL_ID);
-  win.fbq('track', 'PageView');
-  addScript(doc, META_SCRIPT_URL);
-}
-
-/** LinkedIn's Insight Tag base code. */
-function startLinkedIn(doc: Document, win: AdPixelWindow): void {
-  win._linkedin_partner_id = LINKEDIN_PARTNER_ID;
-  win._linkedin_data_partner_ids = win._linkedin_data_partner_ids ?? [];
-  if (!win._linkedin_data_partner_ids.includes(LINKEDIN_PARTNER_ID)) {
-    win._linkedin_data_partner_ids.push(LINKEDIN_PARTNER_ID);
-  }
-  if (!win.lintrk) {
-    const lintrk: Queue & { q?: unknown[][] } = function (...args: unknown[]) {
-      lintrk.q!.push(args);
-    };
-    lintrk.q = [];
-    win.lintrk = lintrk;
-  }
-  addScript(doc, LINKEDIN_SCRIPT_URL);
-}
-
-const started = new WeakSet<Document>();
-
-/** Add both pixels to the page if allowed. Returns whether they were added. */
+/**
+ * Add both pixels to the page if allowed. Returns whether they were added.
+ * Meta's base code (without its `<noscript>` image, automatic configuration
+ * off) and LinkedIn's Insight Tag base code, whose `lintrk` queue is left to
+ * LinkedIn's script since PromptSpend never calls it.
+ */
 export function startAdPixels(
   doc: Document = document,
   win: AdPixelWindow = window as unknown as AdPixelWindow,
@@ -142,9 +106,22 @@ export function startAdPixels(
     referrer: doc.referrer,
   },
 ): boolean {
-  if (!shouldLoadAdPixels(decision) || started.has(doc)) return false;
-  started.add(doc);
-  startMeta(doc, win);
-  startLinkedIn(doc, win);
+  if (!shouldLoadAdPixels(decision) || doc.querySelector(`script[src="${META_SCRIPT_URL}"]`)) return false;
+  const fbq: Queue = (win.fbq ??= function (...args: unknown[]) {
+    if (fbq.callMethod) fbq.callMethod(...args);
+    else fbq.queue!.push(args);
+  });
+  fbq.push ??= fbq;
+  fbq.loaded = true;
+  fbq.version ??= '2.0';
+  fbq.queue ??= [];
+  win._fbq ??= fbq;
+  fbq('set', 'autoConfig', false, META_PIXEL_ID);
+  fbq('init', META_PIXEL_ID);
+  fbq('track', 'PageView');
+  addScript(doc, META_SCRIPT_URL);
+  win._linkedin_partner_id = LINKEDIN_PARTNER_ID;
+  win._linkedin_data_partner_ids = [LINKEDIN_PARTNER_ID];
+  addScript(doc, LINKEDIN_SCRIPT_URL);
   return true;
 }
