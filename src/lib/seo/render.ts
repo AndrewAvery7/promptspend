@@ -34,7 +34,7 @@
  *    Ahrefs (`analytics.ahrefs.com`) and Clarity (`*.clarity.ms`, `c.bing.com`)
  *    are admitted too, in `script-src` and `connect-src`, and Clarity in `img-src`;
  *    so are the ad tags (`connect.facebook.net`, `snap.licdn.com` in `script-src`;
- *    `www.facebook.com`, `px.ads.linkedin.com` in `connect-src` and `img-src`).
+ *    `www.facebook.com`, `px.ads.linkedin.com`, `px4.ads.linkedin.com` in `connect-src` and `img-src`).
  *
  * Every string that reaches the output goes through `escapeHtml`. Catalog data
  * is not user input, but it is *upstream* input — it arrives from LiteLLM and

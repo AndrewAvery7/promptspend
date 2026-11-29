@@ -171,7 +171,7 @@ the page code by hand, run `--fix` and commit the file with your change.
    Microsoft Clarity (`https://*.clarity.ms` and `https://c.bing.com` in
    `script-src`, `connect-src` and `img-src`), and the Meta Pixel and LinkedIn
    Insight Tag (`https://connect.facebook.net` and `https://snap.licdn.com` in
-   `script-src`, `https://www.facebook.com` and `https://px.ads.linkedin.com` in
+   `script-src`, `https://www.facebook.com`, `https://px.ads.linkedin.com` and `https://px4.ads.linkedin.com` in
    `connect-src` and `img-src`). The privacy page's on/off
    control was removed on 2026-11-29 (owner decision: no off switch).
 

@@ -115,7 +115,15 @@ describe('shouldLoadAdPixels', () => {
 
   it("admits exactly the hosts Meta's and LinkedIn's tags were seen to use", () => {
     expect(AD_PIXEL_SCRIPT_ORIGINS).toEqual(['https://connect.facebook.net', 'https://snap.licdn.com']);
-    expect(AD_PIXEL_CONNECT_ORIGINS).toEqual(['https://www.facebook.com', 'https://px.ads.linkedin.com']);
-    expect(AD_PIXEL_IMG_ORIGINS).toEqual(['https://www.facebook.com', 'https://px.ads.linkedin.com']);
+    expect(AD_PIXEL_CONNECT_ORIGINS).toEqual([
+      'https://www.facebook.com',
+      'https://px.ads.linkedin.com',
+      'https://px4.ads.linkedin.com',
+    ]);
+    expect(AD_PIXEL_IMG_ORIGINS).toEqual([
+      'https://www.facebook.com',
+      'https://px.ads.linkedin.com',
+      'https://px4.ads.linkedin.com',
+    ]);
   });
 });

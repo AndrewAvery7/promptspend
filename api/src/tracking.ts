@@ -48,8 +48,16 @@ const GA_COLLECT_ORIGINS = [
   'https://pagead2.googlesyndication.com',
 ];
 const AD_PIXEL_SCRIPT_ORIGINS = ['https://connect.facebook.net', 'https://snap.licdn.com'];
-const AD_PIXEL_CONNECT_ORIGINS = ['https://www.facebook.com', 'https://px.ads.linkedin.com'];
-const AD_PIXEL_IMG_ORIGINS = ['https://www.facebook.com', 'https://px.ads.linkedin.com'];
+const AD_PIXEL_CONNECT_ORIGINS = [
+  'https://www.facebook.com',
+  'https://px.ads.linkedin.com',
+  'https://px4.ads.linkedin.com',
+];
+const AD_PIXEL_IMG_ORIGINS = [
+  'https://www.facebook.com',
+  'https://px.ads.linkedin.com',
+  'https://px4.ads.linkedin.com',
+];
 
 /** The hub's own Ahrefs Web Analytics project ("PromptSpend developer hub"). Public by design. */
 export const HUB_AHREFS_KEY = 'BMJv/15pmWDqbzK2J/DfpQ';
@@ -60,6 +68,9 @@ export const TRACKING_SCRIPT_PATH = '/t.js';
 
 /** The hosts the hub's policy admits, per directive. */
 export const HUB_SCRIPT_ORIGINS: readonly string[] = [
+  // Cloudflare Web Analytics, which Cloudflare injects into the page itself
+  // (cookieless; reports to this site's own /cdn-cgi/rum).
+  'https://static.cloudflareinsights.com',
   GA_SCRIPT_ORIGIN,
   AHREFS_ORIGIN,
   ...CLARITY_POLICY_ORIGINS,

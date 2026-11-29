@@ -192,12 +192,12 @@ describe('documents that do not need the catalog', () => {
     expect(body).toContain('<link rel="canonical" href="https://promptspend.dev/" />');
     expect(policy).not.toContain("'unsafe-inline'");
     expect(policy).toMatch(
-      /script-src 'self' https:\/\/www\.googletagmanager\.com https:\/\/analytics\.ahrefs\.com/,
+      /script-src 'self' https:\/\/static\.cloudflareinsights\.com https:\/\/www\.googletagmanager\.com https:\/\/analytics\.ahrefs\.com/,
     );
     for (const host of ['https://*.clarity.ms', 'https://connect.facebook.net', 'https://snap.licdn.com']) {
       expect(policy).toContain(host);
     }
-    expect(policy).toMatch(/connect-src 'self' [^;]*https:\/\/px\.ads\.linkedin\.com/);
+    expect(policy).toMatch(/connect-src 'self' [^;]*https:\/\/px4\.ads\.linkedin\.com/);
     expect(policy).toContain("form-action 'none'");
   });
 

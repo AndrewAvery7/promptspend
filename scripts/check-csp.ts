@@ -94,7 +94,7 @@ const AHREFS = 'https://analytics.ahrefs.com';
 const CLARITY = ['https://*.clarity.ms', 'https://c.bing.com'];
 /** Meta Pixel and LinkedIn Insight Tag (2026-11-29). Written out, not imported. */
 const AD_SCRIPT = ['https://connect.facebook.net', 'https://snap.licdn.com'];
-const AD_REPORT = ['https://www.facebook.com', 'https://px.ads.linkedin.com'];
+const AD_REPORT = ['https://www.facebook.com', 'https://px.ads.linkedin.com', 'https://px4.ads.linkedin.com'];
 const ALLOWED: Record<string, Set<string>> = {
   'script-src': new Set([
     'https://challenges.cloudflare.com',

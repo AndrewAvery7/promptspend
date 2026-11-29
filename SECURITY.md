@@ -204,7 +204,7 @@ Clarity (Strict masking, paused on alert management) and Meta's Facebook SDK
   and first-party cookies **on**; the LinkedIn Insight Tag is the plain tag,
   with no conversions defined. The policy admits `https://connect.facebook.net` and
   `https://snap.licdn.com` in `script-src`, and `https://www.facebook.com` and
-  `https://px.ads.linkedin.com` in `connect-src` and `img-src` (the hosts the
+  `https://px.ads.linkedin.com` and `https://px4.ads.linkedin.com` in `connect-src` and `img-src` (the hosts the
   live tags were seen to use), which, as with the other analytics hosts, means
   a script that got onto the page could post to a pixel of its own.
 

@@ -53,10 +53,14 @@ export const AD_PIXEL_SCRIPT_ORIGINS: readonly string[] = [
 export const AD_PIXEL_CONNECT_ORIGINS: readonly string[] = [
   'https://www.facebook.com',
   'https://px.ads.linkedin.com',
+  // LinkedIn's tag also reports to px4 (seen blocked 2026-11-29).
+  'https://px4.ads.linkedin.com',
 ];
 export const AD_PIXEL_IMG_ORIGINS: readonly string[] = [
   'https://www.facebook.com',
   'https://px.ads.linkedin.com',
+  // LinkedIn's tag also reports to px4 (seen blocked 2026-11-29).
+  'https://px4.ads.linkedin.com',
 ];
 
 const PIXEL_HOSTNAMES: readonly string[] = ['promptspend.com', 'www.promptspend.com'];
