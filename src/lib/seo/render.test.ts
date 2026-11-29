@@ -431,7 +431,11 @@ describe('rendered pages', () => {
     const clarity = ['https://*.clarity.ms', 'https://c.bing.com'];
     // Meta Pixel and LinkedIn Insight Tag (2026-11-29).
     const adScript = ['https://connect.facebook.net', 'https://snap.licdn.com'];
-    const adReport = ['https://www.facebook.com', 'https://px.ads.linkedin.com'];
+    const adReport = [
+      'https://www.facebook.com',
+      'https://px.ads.linkedin.com',
+      'https://px4.ads.linkedin.com',
+    ];
     const approved: Record<string, string[]> = {
       // LaunchNest's badge (2026-10-05), Wellknown's status badge (2026-11-02),
       // and Google Analytics' image fallback.
