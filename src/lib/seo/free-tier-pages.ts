@@ -80,6 +80,9 @@ function writtenLength(value: string): number {
   return length;
 }
 
+/** Below this many characters a meta description reads as thin to Ahrefs and to Google's snippets. */
+const MIN_DESCRIPTION = 110;
+
 function fitWritten(candidates: readonly string[], limit: number): string {
   return (
     candidates.find((candidate) => writtenLength(candidate) <= limit) ?? fitDescription(candidates, limit)
@@ -141,10 +144,15 @@ export function buildFreeTierPages(
         path,
         providerPath: providerPage.path,
         title: freeTitle(provider.name, record.verdict),
+        // Ahrefs (2026-11-28) reported the Meta and xAI pages' descriptions
+        // as too short (under 110 characters): a short answer used alone, or
+        // the generic fallback. The middle candidates keep both above that.
         description: fitWritten(
           [
             `${record.answer} Every fact quoted from ${provider.name}'s own pages, with links and dates.`,
-            record.answer,
+            `${record.answer} Quoted from ${provider.name}'s own pages, with dates.`,
+            ...(record.answer.length >= MIN_DESCRIPTION ? [record.answer] : []),
+            `Is there a free ${provider.name} API tier? The short answer, then every fact quoted from ${provider.name}'s own pages, with a link and the date it was checked.`,
             `Does ${provider.name} have a free API tier? The answer in ${provider.name}'s own words, with a link and date on every fact.`,
           ],
           160,

@@ -580,6 +580,24 @@ async function main(): Promise<void> {
   );
   problems.push(...pageTypeProblems(typed));
 
+  // Cloudflare's Email Address Obfuscation turns any address outside
+  // `<!--email_off-->` markers into a /cdn-cgi/l/email-protection link, which
+  // crawlers report as a broken link on every page that carries it.
+  // This only reads our own build output; split on the markers rather than
+  // strip them, so the text between pairs is what gets searched.
+  for (const { file, html: page } of typed) {
+    const outside = page
+      .split('<!--email_off-->')
+      .map((part, index) => (index === 0 ? part : part.split('<!--/email_off-->').slice(1).join('')))
+      .join('');
+    const address = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/.exec(outside);
+    if (address) {
+      problems.push(
+        `dist/${file} shows ${address[0]} outside <!--email_off--> markers; Cloudflare will rewrite it`,
+      );
+    }
+  }
+
   if (problems.length === 0) {
     console.log(`✓ Discoverable — canonical ${canonical}`);
     console.log(`  title       ${title!.length} chars`);
