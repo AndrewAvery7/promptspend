@@ -10,12 +10,12 @@
  * submitted. Ahrefs works out browser, device and country from the request.
  * The privacy page lists all of this.
  *
- * It obeys the same off switches as Google Analytics: it never loads off
- * promptspend.com, after the visitor turned analytics off on the privacy page
- * (`ANALYTICS_CHOICE_KEY` = `declined`), or when the browser sends Global
- * Privacy Control. It also never loads on a page whose address or referrer
- * carries an alert link's private key (`PRIVATE_ADDRESS_PARAMS`): it sends
- * both raw, so skipping the page is the only way to keep the key from it. On
+ * It loads on promptspend.com only. Since 2026-11-29 (owner decision) there is
+ * no off switch: a `declined` choice stored by the retired privacy-page control
+ * and Global Privacy Control are both ignored. It still never loads on a page
+ * whose address or referrer carries an alert link's private key
+ * (`PRIVATE_ADDRESS_PARAMS`): it sends both raw, so skipping the page is the
+ * only way to keep the key from it (`private-key.ts`). On
  * the calculator `src/main.tsx` has already taken the key out of the address
  * bar before this runs, so only an odd hand-made link is ever skipped.
  *
@@ -23,7 +23,7 @@
  * `src/chrome/site-header.tsx`, `src/receipt/main.tsx`), so no page carries a
  * remote script tag.
  */
-import { ANALYTICS_CHOICE_KEY, PRIVATE_ADDRESS_PARAMS } from './config';
+import { pageCarriesPrivateKey } from './private-key';
 
 /** Where the script loads from and reports to (`script-src` and `connect-src`). */
 export const AHREFS_ORIGIN = 'https://analytics.ahrefs.com';
@@ -42,45 +42,18 @@ export interface AhrefsDecision {
   href: string;
   /** `document.referrer`, possibly empty. */
   referrer: string;
-  /** The stored analytics choice, if any. */
-  choice: string | null;
-  globalPrivacyControl: boolean;
-}
-
-/** Whether an address carries an alert link's private key. Unparseable addresses count as carrying one. */
-function carriesPrivateKey(address: string): boolean {
-  if (!address) return false;
-  try {
-    const url = new URL(address);
-    return PRIVATE_ADDRESS_PARAMS.some((name) => url.searchParams.has(name));
-  } catch {
-    return true;
-  }
 }
 
 export function shouldLoadAhrefs(d: AhrefsDecision): boolean {
   if (!AHREFS_HOSTNAMES.includes(d.hostname)) return false;
-  if (d.choice === 'declined') return false;
-  if (d.globalPrivacyControl) return false;
-  return !carriesPrivateKey(d.href) && !carriesPrivateKey(d.referrer);
-}
-
-function storedChoice(): string | null {
-  try {
-    return window.localStorage.getItem(ANALYTICS_CHOICE_KEY);
-  } catch {
-    return null;
-  }
+  return !pageCarriesPrivateKey(d.href, d.referrer);
 }
 
 function browserDecision(doc: Document): AhrefsDecision {
-  const nav = window.navigator as Navigator & { globalPrivacyControl?: boolean };
   return {
     hostname: doc.location.hostname,
     href: doc.location.href,
     referrer: doc.referrer,
-    choice: storedChoice(),
-    globalPrivacyControl: nav.globalPrivacyControl === true,
   };
 }
 

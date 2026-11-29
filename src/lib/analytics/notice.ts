@@ -1,6 +1,5 @@
 /**
- * The website's Google Analytics notice, and the on/off control on the
- * privacy page.
+ * The website's Google Analytics start-up, and its consent-mode notice.
  *
  * Plain DOM rather than a React component, because the same few lines have to
  * run on three kinds of page - the calculator, the Receipt page and every
@@ -11,8 +10,9 @@
  * The notice shows only when the switch in `config.ts` asks for consent
  * (it has been off since 2026-10-30): small, at the foot of the window, never
  * taking focus, naming the privacy page, with Accept / Decline. Without it,
- * the privacy page's control, linked from every footer as "Your privacy
- * choices", is how a visitor turns Google Analytics off.
+ * Google Analytics simply loads: the privacy page's on/off control and the
+ * footer's "Your privacy choices" link were removed on 2026-11-29 (owner
+ * decision), and Global Privacy Control is not honored.
  */
 import { ANALYTICS_REQUIRES_CONSENT, GA_HOSTNAMES, GOOGLE_ANALYTICS_ENABLED } from './config';
 import {
@@ -29,9 +29,6 @@ import {
   type ScriptTiming,
 } from './ga';
 import '@/styles/analytics.css';
-
-/** The privacy page puts an empty element with this id where the control goes. */
-export const PRIVACY_CONTROL_ID = 'analytics-choice';
 
 export interface AnalyticsEnvironment {
   window: Window;
@@ -62,12 +59,10 @@ function defaultEnvironment(): AnalyticsEnvironment {
 }
 
 function decision(env: AnalyticsEnvironment): LoadDecision {
-  const navigator = env.window.navigator as Navigator & { globalPrivacyControl?: boolean };
   return {
     hostname: env.window.location.hostname,
     choice: readChoice(env.storage),
     requiresConsent: env.requiresConsent,
-    globalPrivacyControl: navigator.globalPrivacyControl === true,
   };
 }
 
@@ -107,7 +102,6 @@ export function showNotice(env: AnalyticsEnvironment): HTMLElement {
     notice.remove();
     if (choice === 'accepted') loadGoogleAnalytics(gtagWindow(env), doc);
     if (choice === 'declined') disableGoogleAnalytics(gtagWindow(env), doc, env.window.location.hostname);
-    renderPrivacyControl(env);
   };
   const buttons: [string, AnalyticsChoice][] = [
     ['Accept', 'accepted'],
@@ -131,65 +125,9 @@ export function showNotice(env: AnalyticsEnvironment): HTMLElement {
 }
 
 /**
- * The privacy page's control: says whether Google Analytics is on in this
- * browser and lets the visitor change that at any time. The page ships with a
- * sentence for readers without JavaScript, which this replaces.
- */
-export function renderPrivacyControl(env: AnalyticsEnvironment): void {
-  if (!env.enabled) return;
-  const doc = env.document;
-  const mount = doc.getElementById(PRIVACY_CONTROL_ID);
-  if (!mount) return;
-  mount.replaceChildren();
-  mount.setAttribute('role', 'status');
-
-  const d = decision(env);
-  if (!GA_HOSTNAMES.includes(d.hostname)) {
-    mount.append(
-      element(
-        doc,
-        'p',
-        'ga-choice__state',
-        'Google Analytics runs only on promptspend.com, so it is not running on this copy of the site.',
-      ),
-    );
-    return;
-  }
-
-  const on = shouldLoad(d);
-  const state = on
-    ? 'Google Analytics is on in this browser.'
-    : d.globalPrivacyControl && d.choice !== 'declined' && !env.requiresConsent
-      ? 'Google Analytics is off in this browser, because it sends Global Privacy Control.'
-      : 'Google Analytics is off in this browser.';
-  mount.append(element(doc, 'p', 'ga-choice__state', state));
-  if (!on && d.globalPrivacyControl && !env.requiresConsent) return;
-
-  const button = element(
-    doc,
-    'button',
-    'ga-notice__button',
-    on ? 'Turn off Google Analytics' : 'Turn Google Analytics on',
-  );
-  button.type = 'button';
-  button.addEventListener('click', () => {
-    if (on) {
-      writeChoice(env.storage, 'declined');
-      disableGoogleAnalytics(gtagWindow(env), doc, d.hostname);
-    } else {
-      writeChoice(env.storage, 'accepted');
-      loadGoogleAnalytics(gtagWindow(env), doc);
-    }
-    doc.querySelector('.ga-notice')?.remove();
-    renderPrivacyControl(env);
-  });
-  mount.append(button);
-}
-
-/**
  * While Google Analytics is paused: load nothing, show nothing, and clear the
  * `_ga` cookies an earlier visit left on the site's own address. This is the
- * same cleanup "Turn off" does, and it touches no other cookie.
+ * same cleanup the consent notice's Decline does, and it touches no other cookie.
  */
 function retireAnalytics(env: AnalyticsEnvironment): void {
   const hostname = env.window.location.hostname;
@@ -214,5 +152,4 @@ export function startAnalytics(
   const d = decision(env);
   if (shouldLoad(d)) loadGoogleAnalytics(gtagWindow(env), env.document, scriptTiming);
   if (shouldShowNotice(d)) showNotice(env);
-  renderPrivacyControl(env);
 }

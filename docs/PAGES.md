@@ -166,9 +166,11 @@ the page code by hand, run `--fix` and commit the file with your change.
    2026-10-06) the site header's script also starts Google Analytics 4 on
    promptspend.com, so `script-src` admits `https://www.googletagmanager.com`
    and `connect-src` and `img-src` admit Google Analytics' collection hosts,
-   named in `src/lib/analytics/config.ts`. The privacy page's
-   `[[analytics-choice]]` line becomes the on/off control
-   (`renderInformationPage`).
+   named in `src/lib/analytics/config.ts`. Since 2026-11-28 it also admits
+   Ahrefs Web Analytics (`https://analytics.ahrefs.com`) and since 2026-11-29
+   Microsoft Clarity (`https://*.clarity.ms` and `https://c.bing.com` in
+   `script-src`, `connect-src` and `img-src`). The privacy page's on/off
+   control was removed on 2026-11-29 (owner decision: no off switch).
 
 A consequence worth knowing: `style-src 'self'` with no `'unsafe-inline'` means
 **an inline `style=` attribute is silently dropped**. There is a test asserting

@@ -427,21 +427,31 @@ describe('rendered pages', () => {
           ...GOOGLE_COUNTRY_DOMAINS.map((domain) => `https://www.${domain}`),
         ]
       : [];
+    // Written out, so a change to src/lib/analytics/clarity.ts fails here until meant.
+    const clarity = ['https://*.clarity.ms', 'https://c.bing.com'];
     const approved: Record<string, string[]> = {
       // LaunchNest's badge (2026-10-05), Wellknown's status badge (2026-11-02),
       // and Google Analytics' image fallback.
       // promptspend.dev: our own hub, relaying the mcptry badge.
-      'img-src': ['https://launchnest.io', 'https://wellknown.network', 'https://promptspend.dev', ...google],
+      // Microsoft Clarity (2026-11-29) in script-src, connect-src and img-src.
+      'img-src': [
+        'https://launchnest.io',
+        'https://wellknown.network',
+        'https://promptspend.dev',
+        ...clarity,
+        ...google,
+      ],
       // Cloudflare's beacon (2026-10-05) and gtag.js (2026-10-06).
       'script-src': [
         'https://static.cloudflareinsights.com',
         // Ahrefs Web Analytics (2026-11-28).
         'https://analytics.ahrefs.com',
+        ...clarity,
         ...(GOOGLE_ANALYTICS_ENABLED ? ['https://www.googletagmanager.com'] : []),
       ],
       // Google Analytics' reports. The Cloudflare beacon posts to this site.
       // Ahrefs Web Analytics reports to the host it loads from.
-      'connect-src': ['https://analytics.ahrefs.com', ...google],
+      'connect-src': ['https://analytics.ahrefs.com', ...clarity, ...google],
     };
     for (const { html } of everyPage(SAMPLE)) {
       const csp = (/content="(default-src[^"]*)"/.exec(html)?.[1] ?? '').replaceAll('&#39;', "'");
@@ -455,18 +465,20 @@ describe('rendered pages', () => {
         const remote = sources.filter((source) => source.startsWith('http'));
         expect(remote, `${name} admits an unapproved origin`).toEqual(approved[name!] ?? []);
       }
-      // The only wildcards are Google Analytics' own three: never a bare *,
-      // and never *.google.com, which would admit Google Forms and Docs.
+      // The only wildcards are Google Analytics' own three and Clarity's one:
+      // never a bare *, and never *.google.com, which would admit Google Forms
+      // and Docs.
       expect(csp.match(/\S*\*\S*/g)?.sort() ?? []).toEqual(
-        GOOGLE_ANALYTICS_ENABLED
-          ? Array.from({ length: 2 }, () => [
-              'https://*.analytics.google.com',
-              'https://*.g.doubleclick.net',
-              'https://*.google-analytics.com',
-            ])
-              .flat()
-              .sort()
-          : [],
+        [
+          ...Array.from({ length: 3 }, () => 'https://*.clarity.ms'),
+          ...(GOOGLE_ANALYTICS_ENABLED
+            ? Array.from({ length: 2 }, () => [
+                'https://*.analytics.google.com',
+                'https://*.g.doubleclick.net',
+                'https://*.google-analytics.com',
+              ]).flat()
+            : []),
+        ].sort(),
       );
     }
   });

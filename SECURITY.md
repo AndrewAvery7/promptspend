@@ -109,7 +109,9 @@ in spare time, so please allow a reasonable window before disclosing publicly.
 ## Data handling
 
 The website (not the VS Code extension, the MCP server or the API) counts
-visits three ways. The iOS and Android apps report screen names and a fixed list
+visits four ways. Since 2026-11-29 (owner decision) none of them has an off
+switch on the site, and none honors Global Privacy Control; a `declined`
+stored by the retired privacy-page control is ignored. The iOS and Android apps report screen names and a fixed list
 of actions to the same Google Analytics property through Firebase, with no
 advertising identifier and ad personalization off (`apps/mobile/src/lib/usageStats.ts`,
 `apps/mobile/firebase.json`); their streams ("PromptSpend iOS", "PromptSpend
@@ -118,11 +120,11 @@ Android", Firebase project `promptspend`) are described in
 
 - **Google Analytics 4** (owner decision 2026-10-06; live 2026-10-24, paused, back on 2026-10-29 with a new property) sets the
   cookies `_ga` and `_ga_P27XJ53BH9`. It runs on promptspend.com only, loads
-  for every visitor with no notice (since 2026-10-30; the footer's "Your
-  privacy choices" link leads to the privacy page's off switch), or, with the
+  for every visitor with no notice (since 2026-10-30) and no off switch (since
+  2026-11-29), whether or not the browser sends Global Privacy Control, or, with the
   one-line switch `ANALYTICS_REQUIRES_CONSENT` in `src/lib/analytics/config.ts`,
-  only after _Accept_; and not at all when the visitor turned it off or the browser sends
-  Global Privacy Control. Since 2026-10-29 Google's advertising and
+  only after _Accept_ (that switch covers Google Analytics only, not Ahrefs or
+  Clarity). Since 2026-10-29 Google's advertising and
   measurement features are on (owner decision). PromptSpend's code sends `page_location` and
   `page_referrer` whole, query string and fragment included, minus the
   alert-link key named in `PRIVATE_ADDRESS_PARAMS` (`alerts`), which
@@ -148,10 +150,34 @@ Android", Firebase project `promptspend`) are described in
   screen size, and clicked-link and form-action addresses. The policy admits
   that origin in both `script-src` and `connect-src` (it reports to the same
   host), which, as with Google's hosts, means a script that got onto the page
-  could post to an Ahrefs project of its own. It loads only on promptspend.com,
-  never after the visitor turned analytics off or with Global Privacy Control,
-  and never on a page whose address or referrer carries an alert link's private
-  key (`src/lib/analytics/ahrefs.ts`, with tests).
+  could post to an Ahrefs project of its own. It loads only on promptspend.com
+  (with no off switch, whether or not the browser sends Global Privacy
+  Control), and never on a page whose address or referrer carries an alert
+  link's private key (`src/lib/analytics/ahrefs.ts`, with tests).
+- **Microsoft Clarity** (2026-11-29): session recordings and heatmaps, loaded
+  from `www.clarity.ms` by the site's own entry scripts. It records clicks,
+  scrolls, mouse movement and the page's content as it changes, with the full
+  address, referrer, device and approximate country; sets `_clck` and `_clsk`
+  on promptspend.com, and Microsoft sets `CLID`, `MUID`, `ANONCHK`, `MR` and
+  `SM` on clarity.ms and bing.com. It is told storage is granted
+  (`consentv2`) for every visitor, the EEA, the UK and Switzerland included.
+  Every text input is masked by the Clarity project's masking mode, and each
+  box that can hold pasted text carries `data-clarity-mask="true"`, which
+  `clarity.test.ts` holds for every textarea in `src/`. The policy admits
+  `https://*.clarity.ms` and `https://c.bing.com` in `script-src`,
+  `connect-src` and `img-src` (Microsoft's CSP guide), which, as with Google's
+  and Ahrefs' hosts, means a script that got onto the page could post to a
+  Clarity project of its own. It loads only on promptspend.com, with no off
+  switch and regardless of Global Privacy Control, and never on a page whose
+  address or referrer carries an alert link's private key
+  (`src/lib/analytics/clarity.ts`, `src/lib/analytics/private-key.ts`), and,
+  with Ahrefs, never during a calculator visit that arrived with one
+  (`src/main.tsx`). The whole Receipt builder (its preview card repeats the
+  imported fields) and every place the alerts panel shows the subscriber's
+  email carry `data-clarity-mask="true"` too. The Clarity project
+  (`zlaw6jdbfr`, "PromptSpend", on the owner's account) is set, outside this repository, to **Balanced** masking (all typed input
+  masked), with `textarea` masked by element and the `alerts` query parameter
+  masked, as two more guards for pasted text and the alert key.
 
 Some of what the privacy page says rests on settings in the Google Analytics
 account rather than in this repository, so they are recorded here: event and
@@ -181,7 +207,8 @@ stays in the tab: it is tokenised locally, is deliberately excluded from the
 shareable URL, and is held in a bounded in-memory cache that is cleared when
 the scenario is reset and discarded when the tab closes. `localStorage` holds
 only interface choices: theme, accent and background, whether the welcome and
-apps banners were dismissed, and the Google Analytics off/on choice.
+apps banners were dismissed, and any answer left by the retired Google
+Analytics off/on control, which is now ignored.
 
 If — and only if — you subscribe to price alerts, the alerts database holds:
 

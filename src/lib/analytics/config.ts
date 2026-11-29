@@ -4,9 +4,9 @@
  * Owner decision, 2026-10-06: the website (promptspend.com only - never the
  * VS Code extension, the API or the MCP server; the iOS and Android apps report
  * separately through Firebase, see apps/mobile/src/lib/usageStats.ts) counts visits with
- * Google Analytics 4, which sets cookies. Since 2026-10-30 there is no notice;
- * the footer's "Your privacy choices" link leads to the privacy page's on/off
- * control. Every region is treated the same (owner decision 2026-10-30), Europe,
+ * Google Analytics 4, which sets cookies. Since 2026-10-30 there is no notice,
+ * and since 2026-11-29 (owner decision) no off switch: the privacy page's
+ * on/off control is gone and Global Privacy Control is not honored. Every region is treated the same (owner decision 2026-10-30), Europe,
  * the UK and Switzerland included. The Cloudflare Web Analytics
  * counter stays as well.
  *
@@ -42,16 +42,19 @@ export const GA_MEASUREMENT_ID = 'G-P27XJ53BH9';
  * THE SWITCH.
  *
  * `false` (the owner's choice, 2026-10-06; notice removed 2026-10-30):
- * Google Analytics loads for every visitor, in every region, with no notice.
- * Turning it off is the privacy page's control, reached from
- * the footer's "Your privacy choices" link, or Global Privacy Control.
+ * Google Analytics loads for every visitor, in every region, with no notice
+ * and (since 2026-11-29) no off switch; Global Privacy Control is not honored.
  * `true`: nothing from Google loads until the visitor clicks "Accept" on a
  * notice.
+ *
+ * It covers Google Analytics only: Ahrefs Web Analytics and Microsoft Clarity
+ * (`ahrefs.ts`, `clarity.ts`) do not read it, so flipping it for a consent
+ * regime also means gating those two.
  *
  * Changing this one word is the whole code change; the notice's wording and
  * buttons follow it. The words that describe it do not change themselves: the
  * privacy page (`src/content/information/privacy.md`) says when Google
- * Analytics loads and how to refuse it, and `scripts/lib/privacy-config.test.ts`
+ * Analytics loads and that the site has no off switch, and `scripts/lib/privacy-config.test.ts`
  * fails until those sentences match the switch. README.md ("Privacy,
  * precisely") and SECURITY.md ("Data handling") describe the default too, so
  * reword them in the same commit.
@@ -136,7 +139,8 @@ function collectOrigins(): string[] {
 
 /**
  * Query-string names that carry a private key and are removed from every
- * address before Google sees it: `alerts`, the price-alert preferences link
+ * address before Google sees it (Ahrefs and Clarity, which send the address
+ * raw, skip any page that carries one; `private-key.ts`): `alerts`, the price-alert preferences link
  * (`/?alerts=<token>`). `src/main.tsx` also takes it out of the address bar
  * before Google Analytics starts; this is the second guard, for the referrer.
  * (The alerts service's own `?t=` key lives on that service's pages, which load
@@ -155,5 +159,5 @@ export const GA_POLICY_COLLECT_ORIGINS: readonly string[] = GOOGLE_ANALYTICS_ENA
   ? GA_COLLECT_ORIGINS
   : [];
 
-/** The browser-storage key that remembers the visitor's Google Analytics on/off choice (and any answer to the retired notice). */
+/** The browser-storage key for the consent-mode notice's answer. Outside consent mode it is ignored, including a `declined` left by the retired privacy-page control (2026-11-29). */
 export const ANALYTICS_CHOICE_KEY = 'ps.analyticsChoice';

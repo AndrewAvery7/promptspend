@@ -133,6 +133,7 @@ function TokenLab({ catalog }: { catalog: Catalog }) {
       </label>
       <textarea
         id="token-lab-input"
+        data-clarity-mask="true"
         value={text}
         maxLength={MAX_PASTE_CHARS}
         onChange={(event) => setText(event.target.value)}

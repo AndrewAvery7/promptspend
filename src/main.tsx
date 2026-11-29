@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { captureAlertsLinkToken } from './lib/alerts/link-token';
 import { startAhrefsAnalytics } from './lib/analytics/ahrefs';
+import { startClarity } from './lib/analytics/clarity';
 import { startAnalytics } from './lib/analytics/notice';
 import { afterAppReady } from './lib/app-ready';
 import { appContainer } from './lib/static-shell';
@@ -10,7 +11,7 @@ import './styles/app.css';
 
 // First, before the app or Google Analytics reads the address: take an emailed
 // preferences link's private key out of it (src/lib/alerts/link-token.ts).
-captureAlertsLinkToken();
+const arrivedWithAlertsKey = captureAlertsLinkToken() !== null;
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element missing from index.html');
@@ -30,6 +31,13 @@ createRoot(container).render(
 // headline on phones (src/lib/analytics/ga.ts, ScriptTiming).
 startAnalytics(undefined, afterAppReady);
 
-// Ahrefs Web Analytics: cookieless, promptspend.com only, and added only now,
-// after the alert key has left the address bar (src/lib/analytics/ahrefs.ts).
-afterAppReady(() => startAhrefsAnalytics());
+// Ahrefs Web Analytics and Microsoft Clarity: promptspend.com only, and never
+// on a visit that arrived with an alert key. Both send the address raw, and the
+// visit goes on to show the subscriber's email, so the key having left the
+// address bar is not enough (src/lib/analytics/ahrefs.ts, clarity.ts).
+if (!arrivedWithAlertsKey) {
+  afterAppReady(() => {
+    startAhrefsAnalytics();
+    startClarity();
+  });
+}

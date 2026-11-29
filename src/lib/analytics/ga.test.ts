@@ -153,7 +153,6 @@ describe('shouldLoad and shouldShowNotice', () => {
     hostname: 'promptspend.com',
     choice: null,
     requiresConsent: false,
-    globalPrivacyControl: false,
   };
 
   it('loads for every visitor on promptspend.com by default, with no notice', () => {
@@ -178,14 +177,16 @@ describe('shouldLoad and shouldShowNotice', () => {
     }
   });
 
-  it('stays off once the visitor turns it off', () => {
-    expect(shouldLoad({ ...base, choice: 'declined' })).toBe(false);
+  // Owner decision 2026-11-29: no off switch. A `declined` left by the retired
+  // privacy-page control no longer stops it, and it shows no notice either.
+  it('ignores a Turn off stored by the retired privacy-page control', () => {
+    expect(shouldLoad({ ...base, choice: 'declined' })).toBe(true);
     expect(shouldShowNotice({ ...base, choice: 'declined' })).toBe(false);
+    expect(shouldLoad({ ...base, choice: 'accepted' })).toBe(true);
   });
 
-  it('respects Global Privacy Control without the visitor having to click', () => {
-    expect(shouldLoad({ ...base, globalPrivacyControl: true })).toBe(false);
-    expect(shouldShowNotice({ ...base, globalPrivacyControl: true })).toBe(false);
+  it('has no Global Privacy Control input at all (owner decision 2026-11-29: not honored)', () => {
+    expect(Object.keys(base).sort()).toEqual(['choice', 'hostname', 'requiresConsent']);
   });
 
   it('with the switch flipped, loads only after Accept and keeps asking until answered', () => {

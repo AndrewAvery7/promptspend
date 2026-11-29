@@ -115,6 +115,21 @@ and cannot self-correct. See `$coverage` in `data/pricing-overrides.json`.
 > only, no cookies) and carries the Ahrefs Webmaster Tools ownership tag (#407). It obeys the same on/off
 > control and Global Privacy Control as Google Analytics, so those remain the only opt-outs and now cover
 > both, and it skips any page whose address or referrer carries an alert key (`src/lib/analytics/ahrefs.ts`).
+>
+> **Addendum, 2026-11-29.** Owner decision (Andrew, asked to collect as much tracking data as possible and
+> given the options): (1) the privacy page's on/off control and the footer's "Your privacy choices" link are
+> removed, and Global Privacy Control is no longer honored, for Google Analytics and Ahrefs Web Analytics
+> alike; a `declined` already stored in `ps.analyticsChoice` is ignored from now on rather than honored for
+> ever. (2) Microsoft Clarity is added on every promptspend.com page for session recordings and heatmaps,
+> told storage is granted in every region like Google Analytics, with every text input masked in the Clarity
+> project and `data-clarity-mask="true"` on every box that can hold pasted text (`src/lib/analytics/clarity.ts`).
+> (3) Kept, as confirmed: the alert link's private key is still stripped, and any page whose address or
+> referrer carries it still skips Ahrefs and Clarity (`src/lib/analytics/private-key.ts`), as does a whole calculator
+> visit that arrived with one (`src/main.tsx`); pasted prompt text
+> is never sent to any service. Deferred by the same decision: an advertising ID in the mobile apps, and ad
+> pixels. Known risk, accepted knowingly: with no opt-out and no Global Privacy Control, the site may not meet
+> U.S. state privacy laws (California, Colorado and others) if PromptSpend ever reaches their thresholds; that
+> is a question for a lawyer, not a code change.
 
 **Analytics on either host, for launch measurement.** Considered because a
 launch is the one moment traffic is worth watching closely, and rejected

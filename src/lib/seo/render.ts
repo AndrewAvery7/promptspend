@@ -9,10 +9,12 @@
  *    2026-10-06 (owner decision) a page may add *PromptSpend's own* scripts on
  *    top, served from this site (`script-src 'self'`), to make a chart
  *    interactive or a table filterable — enhancement, never content. No inline
- *    script and no third-party script beyond the approved two: the JSON-LD
+ *    script and no third-party script beyond the approved four: the JSON-LD
  *    data block is admitted by its hash, Cloudflare adds the Web Analytics
  *    beacon (owner-approved 2026-10-05) as it serves the page, and the site
- *    header's script adds Google Analytics while it runs (owner decision 2026-10-06).
+ *    header's script adds Google Analytics while it runs (owner decision
+ *    2026-10-06), Ahrefs Web Analytics (2026-11-28) and Microsoft Clarity
+ *    (2026-11-29).
  * 2. **Therefore a very tight Content Security Policy** — `default-src 'none'`,
  *    with the JSON-LD admitted by its exact SHA-256 rather than by
  *    `'unsafe-inline'`. The hash is computed over the string that is actually
@@ -29,6 +31,8 @@
  *    another (`script-src`); it posts only to this site. Google Analytics is
  *    the last, and only while it runs (while it is paused, the policy names no Google host): its script host, and the collection hosts it reports to in
  *    `connect-src` and `img-src`, all named in `src/lib/analytics/config.ts`.
+ *    Ahrefs (`analytics.ahrefs.com`) and Clarity (`*.clarity.ms`, `c.bing.com`)
+ *    are admitted too, in `script-src` and `connect-src`, and Clarity in `img-src`.
  *
  * Every string that reaches the output goes through `escapeHtml`. Catalog data
  * is not user input, but it is *upstream* input — it arrives from LiteLLM and
@@ -42,6 +46,7 @@ import { Header } from '../../components/Header';
 import { DEFAULT_SCENARIO, encodeScenario } from '../url/scenario';
 import { GA_POLICY_COLLECT_ORIGINS, GA_POLICY_SCRIPT_ORIGINS } from '../analytics/config';
 import { AHREFS_ORIGIN } from '../analytics/ahrefs';
+import { CLARITY_POLICY_ORIGINS } from '../analytics/clarity';
 import { isPageType, PAGE_TYPE_META, pageTypeForPath, type PageType } from '../analytics/page-type';
 import { formatContext, formatMoney, formatPercent } from '../engine/format';
 import type { PriceHistory } from '../pricing/history';
@@ -395,14 +400,16 @@ export function layout(ctx: RenderContext, input: LayoutInput): string {
   // script and reports to the hosts listed in `src/lib/analytics/config.ts`.
   // The Google origins are in the policy only while Google Analytics is
   // running (`GOOGLE_ANALYTICS_ENABLED`); while it is paused there are none.
+  // Microsoft Clarity (2026-11-29) needs *.clarity.ms and c.bing.com for its
+  // script, its reports and its image pings (src/lib/analytics/clarity.ts).
   const sources = (...parts: (string | readonly string[])[]): string => parts.flat().join(' ');
   const csp = [
     "default-src 'none'",
     "style-src 'self'",
     "font-src 'self'",
-    `img-src ${sources("'self' data: https://launchnest.io https://wellknown.network https://promptspend.dev", GA_POLICY_SCRIPT_ORIGINS, GA_POLICY_COLLECT_ORIGINS)}`,
-    `script-src ${sources(`'self' 'sha256-${ctx.hashInline(ld)}' https://static.cloudflareinsights.com ${AHREFS_ORIGIN}`, GA_POLICY_SCRIPT_ORIGINS)}`,
-    `connect-src ${sources("'self'", AHREFS_ORIGIN, GA_POLICY_SCRIPT_ORIGINS, GA_POLICY_COLLECT_ORIGINS)}`,
+    `img-src ${sources("'self' data: https://launchnest.io https://wellknown.network https://promptspend.dev", CLARITY_POLICY_ORIGINS, GA_POLICY_SCRIPT_ORIGINS, GA_POLICY_COLLECT_ORIGINS)}`,
+    `script-src ${sources(`'self' 'sha256-${ctx.hashInline(ld)}' https://static.cloudflareinsights.com ${AHREFS_ORIGIN}`, CLARITY_POLICY_ORIGINS, GA_POLICY_SCRIPT_ORIGINS)}`,
+    `connect-src ${sources("'self'", AHREFS_ORIGIN, CLARITY_POLICY_ORIGINS, GA_POLICY_SCRIPT_ORIGINS, GA_POLICY_COLLECT_ORIGINS)}`,
     "base-uri 'self'",
     "form-action 'none'",
     "frame-ancestors 'none'",
@@ -604,7 +611,6 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
               <li><a href="${escapeHtml(href(ctx, WRITING_INDEX_PATH))}">Writing</a></li>
               <li><a href="${escapeHtml(href(ctx, SUPPORT_PATH))}">Support</a></li>
               <li><a href="${escapeHtml(href(ctx, PRIVACY_PATH))}">Privacy</a></li>
-              <li><a href="${escapeHtml(href(ctx, PRIVACY_PATH))}#analytics-choice">Your privacy choices</a></li>
               <li><a href="mailto:info@promptspend.com">info@promptspend.com</a></li>
             </ul>
           </nav>
@@ -1871,7 +1877,7 @@ export function renderWritingPage(page: WritingPage, ctx: RenderContext): string
         <article>
           <h1>${escapeHtml(page.heading)}</h1>
           <p class="lede">Published ${escapeHtml(page.publishedDate)}</p>
-${analyticsChoice(page.bodyHtml)}
+${page.bodyHtml}
         </article>
       </main>`;
 
@@ -2229,7 +2235,7 @@ export function renderTokenCounterPage(input: TokenCounterInput, ctx: RenderCont
 
         <div class="card tc">
           <label for="tc-text" class="tc-label">Your text</label>
-          <textarea id="tc-text" class="tc-text" rows="10" spellcheck="false" placeholder="Paste or type text here"></textarea>
+          <textarea id="tc-text" class="tc-text" data-clarity-mask="true" rows="10" spellcheck="false" placeholder="Paste or type text here"></textarea>
           <p id="tc-needs-js" class="note">The counter needs JavaScript. The explanation and the model list below do not.</p>
 
           <label for="tc-model" class="tc-label">Count for this model</label>
@@ -2495,21 +2501,6 @@ export interface InformationPage {
   bodyHtml: string;
 }
 
-/**
- * Where a page's markdown asks for the Google Analytics on/off control, written
- * on a line of its own. The generated HTML holds a sentence that is true
- * without JavaScript (Google Analytics cannot load without it), which the site
- * header's script replaces with the live control (`src/lib/analytics/notice.ts`).
- */
-export const ANALYTICS_CHOICE_MARKER = '<p>[[analytics-choice]]</p>';
-
-function analyticsChoice(bodyHtml: string): string {
-  return bodyHtml.replace(
-    ANALYTICS_CHOICE_MARKER,
-    `<div id="analytics-choice" class="ga-choice"><p class="ga-choice__state">JavaScript is off, so Google Analytics is not running in this browser.</p></div>`,
-  );
-}
-
 export function renderInformationPage(page: InformationPage, ctx: RenderContext): string {
   const crumbs: Crumb[] = [
     { label: 'PromptSpend', path: '/' },
@@ -2521,7 +2512,7 @@ export function renderInformationPage(page: InformationPage, ctx: RenderContext)
         <article>
           <h1>${escapeHtml(page.heading)}</h1>
           <p class="lede">Last reviewed ${escapeHtml(page.updatedDate)}</p>
-${analyticsChoice(page.bodyHtml)}
+${page.bodyHtml}
         </article>
       </main>`;
 

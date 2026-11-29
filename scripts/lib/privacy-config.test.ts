@@ -184,13 +184,14 @@ describe('the privacy page describes the analytics switch as it is set', () => {
 
   // Each position of the switch has sentences only it makes true. Flipping the
   // switch fails this test until the privacy page is rewritten to match.
-  // No notice in this mode since 2026-10-30: the footer's link replaces it, and
-  // every region, Europe included, is treated the same.
+  // No notice in this mode since 2026-10-30, every region, Europe included, is
+  // treated the same, and since 2026-11-29 (owner decision) there is no off
+  // switch and Global Privacy Control is not honored.
   const NOTICE_MODE = [
-    'Google Analytics loads when a page opens; there is no pop-up',
-    'Your privacy choices, at the foot of every page',
+    'Google Analytics loads when a page opens; there is no pop-up, and the website has no setting to turn it off',
     'Google Analytics works the same way wherever you are, including in the European Economic Area',
-    'If your browser sends Global Privacy Control, Google Analytics does not load at all.',
+    'There is no off switch on the website',
+    'The website does not treat Global Privacy Control as an opt-out',
   ];
   const CONSENT_MODE = ['Google Analytics loads only after you click Accept', 'choose Decline on the notice'];
 
@@ -218,17 +219,38 @@ describe('the privacy page describes the analytics switch as it is set', () => {
       expect(policy).toContain('Google never receives text you paste');
       expect(policy).toContain('Google signals and ad personalization are switched on');
       expect(policy).toContain('tools.google.com/dlpage/gaoptout');
-      expect(policy).toContain('Global Privacy Control');
-      expect(policy).toContain('[[analytics-choice]]');
     },
   );
+
+  // The off switch and the Global Privacy Control opt-out were removed on
+  // 2026-11-29 (owner decision). Nothing public may still offer them.
+  it('offers no off switch and no Global Privacy Control opt-out anywhere', () => {
+    expect(policy).not.toContain('[[analytics-choice]]');
+    expect(policy).not.toMatch(/use the control below|with the control above|treats as that opt-out/);
+    expect(policy).not.toContain(
+      'If your browser sends Global Privacy Control, Google Analytics does not load',
+    );
+    expect(policy).toContain('a choice you made with it before that date is no longer followed');
+    for (const file of ['src/components/SiteFooter.tsx', 'src/lib/seo/render.ts']) {
+      expect(read(file), file).not.toMatch(/Your privacy choices|#analytics-choice/);
+    }
+    for (const file of [
+      'README.md',
+      'SECURITY.md',
+      'docs/ARCHITECTURE.md',
+      'src/content/information/support.md',
+    ]) {
+      expect(read(file), file).not.toMatch(
+        /Your privacy choices|turn it off on the privacy|treats? (it|that) as (an|the|that) opt-out/i,
+      );
+    }
+  });
 
   it.skipIf(GOOGLE_ANALYTICS_ENABLED)(
     'says the website does not use Google Analytics, and describes nothing that is not running',
     () => {
       expect(policy).toContain('does not currently use Google Analytics');
       for (const sentence of [...NOTICE_MODE, ...CONSENT_MODE]) expect(policy).not.toContain(sentence);
-      expect(policy).not.toContain('[[analytics-choice]]');
       expect(policy).not.toContain('`_ga_' + GA_MEASUREMENT_ID.replace(/^G-/, '') + '`');
       expect(policy).not.toContain('tools.google.com/dlpage/gaoptout');
       // The README and SECURITY.md describe the same state.
@@ -263,12 +285,45 @@ describe('the privacy page describes the analytics switch as it is set', () => {
 
 describe('Ahrefs Web Analytics', () => {
   // The page policies admit analytics.ahrefs.com (scripts/check-csp.ts); the
-  // privacy page must say so, and say the off switches cover it.
+  // privacy page must say so, and say no off switch covers it.
   it('is described on the privacy page', () => {
     const policy = read('src/content/information/privacy.md');
-    expect(policy).toContain('counts visits in three ways');
+    expect(policy).toContain('counts visits in four ways');
     expect(policy).toContain('analytics.ahrefs.com');
-    expect(policy).toContain('the same choice also stops Ahrefs Web Analytics');
-    expect(policy).toContain('Neither does Ahrefs Web Analytics');
+    expect(policy).toContain(
+      'Like Google Analytics, it has no off switch and loads whether or not your browser sends Global Privacy Control.',
+    );
+  });
+});
+
+describe('Microsoft Clarity', () => {
+  // The page policies admit *.clarity.ms and c.bing.com (scripts/check-csp.ts),
+  // so the privacy page must describe the recordings honestly: what they
+  // capture, the cookies, that every text box is masked, and that it ignores
+  // Global Privacy Control.
+  const policy = read('src/content/information/privacy.md');
+
+  it('is described on the privacy page, cookies and masking included', () => {
+    expect(policy).toContain('**Microsoft Clarity.**');
+    expect(policy).toContain('www.clarity.ms');
+    expect(policy).toContain('enough to play the visit back like a video');
+    for (const cookie of ['_clck', '_clsk', 'CLID', 'MUID', 'ANONCHK', 'MR', 'SM']) {
+      expect(policy).toContain('`' + cookie + '`');
+    }
+    expect(policy).toContain('Every text box is masked');
+    expect(policy).toContain('Microsoft Clarity records it only as masked');
+    expect(policy).toContain('Microsoft keeps recordings for 30 days');
+  });
+
+  it('masks the boxes the privacy page names', () => {
+    expect(read('src/components/EstimateView.tsx')).toContain('data-clarity-mask="true"');
+    expect(read('src/components/LearnView.tsx')).toContain('data-clarity-mask="true"');
+    expect(read('src/receipt/ShareReceiptBuilder.tsx')).toContain('data-clarity-mask="true"');
+    expect(read('src/lib/seo/render.ts')).toContain('id="tc-text" class="tc-text" data-clarity-mask="true"');
+  });
+
+  it('is described in the README and the security policy', () => {
+    expect(read('README.md')).toContain('Microsoft Clarity');
+    expect(read('SECURITY.md')).toContain('Microsoft Clarity');
   });
 });
