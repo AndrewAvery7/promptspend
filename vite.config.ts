@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { renderReceiptInstructions, renderReceiptSpecJson } from './src/receipt/receiptSpec';
 import { GA_POLICY_COLLECT_ORIGINS, GA_POLICY_SCRIPT_ORIGINS } from './src/lib/analytics/config';
 import { AHREFS_ORIGIN } from './src/lib/analytics/ahrefs';
+import { CLARITY_POLICY_ORIGINS } from './src/lib/analytics/clarity';
 
 // GitHub Pages serves the site from /<repo>/ unless a custom domain is configured;
 // set BASE_PATH=/ in the workflow when deploying to one. The dev server always
@@ -293,14 +294,23 @@ function contentSecurityPolicy(alertsApi: string): Plugin {
       // Google's hosts appear here only while Google Analytics is running
       // (`GOOGLE_ANALYTICS_ENABLED`); while it is paused the policy names none.
       // Ahrefs Web Analytics (2026-11-28) loads from and reports to one host.
+      // Microsoft Clarity (2026-11-29) loads from and reports to *.clarity.ms
+      // and syncs through c.bing.com (src/lib/analytics/clarity.ts).
       const connect = [
         "'self'",
         api,
         AHREFS_ORIGIN,
+        ...CLARITY_POLICY_ORIGINS,
         ...GA_POLICY_SCRIPT_ORIGINS,
         ...GA_POLICY_COLLECT_ORIGINS,
       ].filter(Boolean);
-      const script = ["'self'", WEB_ANALYTICS_SCRIPT_ORIGIN, AHREFS_ORIGIN, ...GA_POLICY_SCRIPT_ORIGINS];
+      const script = [
+        "'self'",
+        WEB_ANALYTICS_SCRIPT_ORIGIN,
+        AHREFS_ORIGIN,
+        ...CLARITY_POLICY_ORIGINS,
+        ...GA_POLICY_SCRIPT_ORIGINS,
+      ];
       const frame = ["'none'"];
       // The Receipt uses a stylesheet and no style attributes, so it can carry
       // a stricter policy than the calculator, whose charts use inline geometry.
@@ -328,7 +338,7 @@ function contentSecurityPolicy(alertsApi: string): Plugin {
         // when a browser cannot send a beacon. promptspend.dev is this
         // project's own developer hub, which relays the live mcptry badge so
         // visitors never contact mcptry.com.
-        `img-src ${["'self'", 'data:', 'https://launchnest.io', 'https://wellknown.network', 'https://promptspend.dev', ...GA_POLICY_SCRIPT_ORIGINS, ...GA_POLICY_COLLECT_ORIGINS].join(' ')}`,
+        `img-src ${["'self'", 'data:', 'https://launchnest.io', 'https://wellknown.network', 'https://promptspend.dev', ...CLARITY_POLICY_ORIGINS, ...GA_POLICY_SCRIPT_ORIGINS, ...GA_POLICY_COLLECT_ORIGINS].join(' ')}`,
         "font-src 'self'",
         `connect-src ${connect.join(' ')}`,
         `frame-src ${frame.join(' ')}`,

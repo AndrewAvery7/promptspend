@@ -131,13 +131,16 @@ export function ShareReceiptBuilder() {
         example and its image says so.
       </p>
 
-      <div className="share-builder__grid">
+      {/* Masked for Microsoft Clarity as a whole: the preview card and the edit
+          fields repeat what was pasted (src/lib/analytics/clarity.ts). */}
+      <div className="share-builder__grid" data-clarity-mask="true">
         <div className="share-builder__controls">
           <label htmlFor="receipt-json">
             <b>Assistant receipt JSON</b>
           </label>
           <textarea
             id="receipt-json"
+            data-clarity-mask="true"
             value={assistantJson}
             onChange={(event) => setAssistantJson(event.target.value)}
             placeholder={'```promptspend-receipt\n{ "conversation": "47 visible turns", ... }\n```'}

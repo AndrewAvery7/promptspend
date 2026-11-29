@@ -4,6 +4,7 @@ import { SiteHeader, type SiteHeaderProps } from '@/components/SiteHeader';
 import { useAppearance } from '@/state/useAppearance';
 import { startAnalytics } from '@/lib/analytics/notice';
 import { startAhrefsAnalytics } from '@/lib/analytics/ahrefs';
+import { startClarity } from '@/lib/analytics/clarity';
 import '@/styles/fonts.css';
 import '@/styles/tokens.css';
 import '@/styles/header.css';
@@ -72,3 +73,5 @@ if (mount) mountSiteHeader(mount);
 startAnalytics();
 // Ahrefs Web Analytics: cookieless, promptspend.com only (src/lib/analytics/ahrefs.ts).
 startAhrefsAnalytics();
+// Microsoft Clarity recordings and heatmaps: promptspend.com only (src/lib/analytics/clarity.ts).
+startClarity();

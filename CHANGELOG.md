@@ -9,6 +9,13 @@ on their own schedule and are not releases.
 
 ### Changed
 
+- **The website records sessions with Microsoft Clarity, and its analytics have no off switch** (owner
+  decision 2026-11-29). Every promptspend.com page now loads Microsoft Clarity for session recordings and
+  heatmaps, with every text input masked and each box that can hold pasted text marked so Clarity never
+  records it. The privacy page's on/off control and the footer's _Your privacy choices_ link are gone, an
+  earlier _Turn off_ is ignored, and Global Privacy Control no longer stops Google Analytics or Ahrefs Web
+  Analytics. Pages carrying an alert link's private key still skip Ahrefs and Clarity. The privacy policy,
+  support page, README and security policy say so.
 - **The footer shows PromptSpend's MCP Market grade** (2026-11-28), after mcpservers.org's badge, on
   every page. MCP Market scans MCP servers for safety and graded PromptSpend A (93/100); the badge is a
   saved copy served from this site, so visitors never contact MCP Market and the privacy promises are

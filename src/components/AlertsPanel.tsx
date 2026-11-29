@@ -372,9 +372,12 @@ function EmailCard({
           Email digest
         </h4>
         <p>
-          <b>Almost there.</b> We have sent a confirmation to <span className="mono">{email}</span>. Nothing
-          else will arrive unless you click the link in it, and the address is deleted within a week if you do
-          not.
+          <b>Almost there.</b> We have sent a confirmation to{' '}
+          <span className="mono" data-clarity-mask="true">
+            {email}
+          </span>
+          . Nothing else will arrive unless you click the link in it, and the address is deleted within a week
+          if you do not.
         </p>
         <button type="button" className="button" onClick={() => setSent(false)}>
           Use a different address
@@ -559,7 +562,10 @@ function ManageSubscription({
         <div className="panel__body">
           <p role="status">
             <b>
-              <span className="mono">{prefs.email}</span> will not receive any more PromptSpend price alerts.
+              <span className="mono" data-clarity-mask="true">
+                {prefs.email}
+              </span>{' '}
+              will not receive any more PromptSpend price alerts.
             </b>{' '}
             It took effect immediately — there is no &ldquo;up to 10 days&rdquo; here.
           </p>
@@ -586,7 +592,10 @@ function ManageSubscription({
       </div>
       <div className="panel__body">
         <p>
-          Managing <span className="mono">{prefs.email}</span>
+          Managing{' '}
+          <span className="mono" data-clarity-mask="true">
+            {prefs.email}
+          </span>
           {prefs.status !== 'active' && <> — currently {prefs.status}</>}.
         </p>
 

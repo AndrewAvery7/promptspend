@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { ANALYTICS_CHOICE_KEY } from './config';
 import { GA_SCRIPT_URL } from './ga';
-import { PRIVACY_CONTROL_ID, startAnalytics, type AnalyticsEnvironment } from './notice';
+import { startAnalytics, type AnalyticsEnvironment } from './notice';
 
 /** A page on the given host. jsdom's own window is always localhost, so the
  *  host and the browser's privacy signal are supplied rather than real. */
@@ -41,12 +41,6 @@ describe('the pause: Google Analytics switched off', () => {
       expect(gtagLoaded()).toBe(false);
       expect(notice()).toBeNull();
     }
-  });
-
-  it('draws no privacy-page control, even where the page asks for one', () => {
-    document.body.innerHTML = `<div id="${PRIVACY_CONTROL_ID}"></div>`;
-    startAnalytics(environment({ enabled: false }));
-    expect(document.getElementById(PRIVACY_CONTROL_ID)!.childElementCount).toBe(0);
   });
 
   it('tells Google Analytics to stay off on promptspend.com, so an old tab cannot report', () => {
@@ -89,10 +83,13 @@ describe('the default: Google Analytics for everyone, with no notice', () => {
     expect(notice()).toBeNull();
   });
 
-  it('keeps a Turn off from the old notice', () => {
+  // Owner decision 2026-11-29: the off switch is gone, and an old Turn off is
+  // ignored rather than honored for ever.
+  it('loads for a visitor who turned it off with the retired control', () => {
     localStorage.setItem(ANALYTICS_CHOICE_KEY, 'declined');
     startAnalytics(environment());
-    expect(gtagLoaded()).toBe(false);
+    expect(gtagLoaded()).toBe(true);
+    expect(notice()).toBeNull();
   });
 
   it('does nothing at all away from promptspend.com', () => {
@@ -101,9 +98,9 @@ describe('the default: Google Analytics for everyone, with no notice', () => {
     expect(notice()).toBeNull();
   });
 
-  it('does nothing for a browser that sends Global Privacy Control', () => {
+  it('loads for a browser that sends Global Privacy Control (owner decision 2026-11-29: not honored)', () => {
     startAnalytics(environment({ gpc: true }));
-    expect(gtagLoaded()).toBe(false);
+    expect(gtagLoaded()).toBe(true);
     expect(notice()).toBeNull();
   });
 });
@@ -139,57 +136,11 @@ describe('the switch: consent required', () => {
   });
 });
 
-describe('the control on the privacy page', () => {
-  const mount = () => {
-    document.body.innerHTML = `<div id="${PRIVACY_CONTROL_ID}"><p>JavaScript is off.</p></div>`;
-    return document.getElementById(PRIVACY_CONTROL_ID)!;
-  };
-
-  it('says it is on and turns it off, then back on', () => {
-    const control = mount();
-    const env = environment();
-    startAnalytics(env);
-    expect(control.textContent).toContain('Google Analytics is on in this browser.');
-    expect(control.getAttribute('role')).toBe('status');
-
-    button('Turn off Google Analytics')!.click();
-    expect(control.textContent).toContain('Google Analytics is off in this browser.');
-    expect(localStorage.getItem(ANALYTICS_CHOICE_KEY)).toBe('declined');
-    expect(notice()).toBeNull();
-
-    document.head.querySelectorAll('script').forEach((script) => script.remove());
-    button('Turn Google Analytics on')!.click();
-    expect(gtagLoaded()).toBe(true);
-    expect(control.textContent).toContain('Google Analytics is on in this browser.');
-    expect(localStorage.getItem(ANALYTICS_CHOICE_KEY)).toBe('accepted');
-  });
-
-  it('turning it on under the consent switch counts as Accept', () => {
-    mount();
-    startAnalytics(environment({ requiresConsent: true }));
-    button('Turn Google Analytics on')!.click();
-    expect(localStorage.getItem(ANALYTICS_CHOICE_KEY)).toBe('accepted');
-    expect(gtagLoaded()).toBe(true);
-  });
-
-  it('follows a choice made on the notice', () => {
-    const control = mount();
-    startAnalytics(environment({ requiresConsent: true }));
-    button('Decline')!.click();
-    expect(control.textContent).toContain('Google Analytics is off in this browser.');
-  });
-
-  it('explains Global Privacy Control rather than offering a button that would be ignored', () => {
-    const control = mount();
-    startAnalytics(environment({ gpc: true }));
-    expect(control.textContent).toContain('because it sends Global Privacy Control');
-    expect(control.querySelector('button')).toBeNull();
-  });
-
-  it('says so on a copy of the site that is not promptspend.com', () => {
-    const control = mount();
-    startAnalytics(environment({ hostname: 'andrewavery7.github.io' }));
-    expect(control.textContent).toContain('runs only on promptspend.com');
-    expect(control.querySelector('button')).toBeNull();
+describe('the retired control on the privacy page', () => {
+  it('draws nothing where the old control used to be, and offers no off button', () => {
+    document.body.innerHTML = `<div id="analytics-choice"><p>old page</p></div>`;
+    startAnalytics(environment());
+    expect(document.getElementById('analytics-choice')!.textContent).toBe('old page');
+    expect(button('Turn off Google Analytics')).toBeUndefined();
   });
 });

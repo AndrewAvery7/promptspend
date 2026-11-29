@@ -76,6 +76,9 @@ const GOOGLE_COLLECT = [
  *   the same variable the build reads.
  * - img-src: the LaunchNest badge (2026-10-05), the Wellknown status badge
  *   (2026-11-02) and Google Analytics' image fallback.
+ * - Ahrefs Web Analytics (2026-11-28) in script-src and connect-src, and
+ *   Microsoft Clarity (2026-11-29: *.clarity.ms and c.bing.com) in script-src,
+ *   connect-src and img-src.
  */
 /**
  * Google's hosts are on the list only while Google Analytics is running
@@ -86,17 +89,22 @@ const GOOGLE_COLLECT = [
 const GOOGLE_ON = GOOGLE_ANALYTICS_ENABLED;
 /** Written out, not imported, for the same reason as Google's hosts. */
 const AHREFS = 'https://analytics.ahrefs.com';
+/** Microsoft Clarity (2026-11-29), as Microsoft's CSP guide lists it. Written out, not imported. */
+const CLARITY = ['https://*.clarity.ms', 'https://c.bing.com'];
 const ALLOWED: Record<string, Set<string>> = {
   'script-src': new Set([
     'https://challenges.cloudflare.com',
     'https://static.cloudflareinsights.com',
     // Ahrefs Web Analytics (2026-11-28), cookieless.
     AHREFS,
+    // Microsoft Clarity recordings and heatmaps (2026-11-29).
+    ...CLARITY,
     ...(GOOGLE_ON ? [GOOGLE_SCRIPT] : []),
   ]),
   'connect-src': new Set([
     'https://challenges.cloudflare.com',
     AHREFS,
+    ...CLARITY,
     // The build reads it the same way (vite.config.ts), .env files included.
     ...[(loadEnv('production', ROOT, 'VITE_').VITE_ALERTS_API ?? '').replace(/\/+$/, '')].filter(Boolean),
     ...(GOOGLE_ON ? [GOOGLE_SCRIPT, ...GOOGLE_COLLECT] : []),
@@ -106,6 +114,7 @@ const ALLOWED: Record<string, Set<string>> = {
     'https://wellknown.network',
     // Our own developer hub, relaying the mcptry badge.
     'https://promptspend.dev',
+    ...CLARITY,
     ...(GOOGLE_ON ? [GOOGLE_SCRIPT, ...GOOGLE_COLLECT] : []),
   ]),
   'frame-src': new Set(['https://challenges.cloudflare.com']),

@@ -27,7 +27,7 @@ ordinary way a document goes wrong: nobody re-reads the paragraph they are not e
 Neither Worker is in the path of the estimator. Close the alerts form and the site is still a static page
 that sends no pasted text anywhere (the scenario in its address does go to Google Analytics). Its remote requests are the footer's LaunchNest and Wellknown badge images,
 which carry no data, Cloudflare's Web Analytics beacon, which reports page views to the site's
-own `/cdn-cgi/rum`, Ahrefs Web Analytics (since 2026-11-28; no cookies, obeys the same off switch and Global Privacy Control; `src/lib/analytics/ahrefs.ts`), and (since 2026-10-24, apart from a pause on 2026-10-29; promptspend.com only) Google Analytics 4, which sets
+own `/cdn-cgi/rum`, Ahrefs Web Analytics (since 2026-11-28; no cookies; `src/lib/analytics/ahrefs.ts`), Microsoft Clarity (since 2026-11-29; session recordings and heatmaps, cookies, every text box masked; `src/lib/analytics/clarity.ts`), and (since 2026-10-24, apart from a pause on 2026-10-29; promptspend.com only) Google Analytics 4, which sets
 cookies and, since 2026-10-29, runs with every feature on: the full address minus alert links' private
 key, Google signals and ad personalization, the kind of page (`page_type`, a fixed label), and three key events with fixed labels or catalog model ids (`src/lib/analytics/events.ts`); never pasted text (`src/lib/analytics/`). There is still no account system.
 
@@ -352,10 +352,10 @@ No accounts, no ads on the site, and nothing a visitor pastes ever leaves the de
 are the ones that matter. "No cookies" and "no analytics" used to sit here too and no longer do: since
 2026-10-05 the website (only) counts visits in aggregate with Cloudflare Web Analytics, a cookieless beacon,
 and since 2026-10-29 (owner decision 2026-10-06; first live 2026-10-24, paused that week until a new property existed) it also runs Google Analytics 4, which sets cookies. GA
-loads for every visitor with no notice (since 2026-10-30; a footer link reaches the off switch, and every region, the EEA, the UK and
-Switzerland included, is treated the same), or only after _Accept_ if `ANALYTICS_REQUIRES_CONSENT` in
+loads for every visitor with no notice (since 2026-10-30) and no off switch or Global Privacy Control opt-out (since 2026-11-29); every region, the EEA, the UK and
+Switzerland included, is treated the same, or only after _Accept_ if `ANALYTICS_REQUIRES_CONSENT` in
 `src/lib/analytics/config.ts` is flipped; it receives the full address minus alert links' private key, with Google
-signals and ad personalization on, the kind of page as a fixed `page_type` label (every page declares one in `<meta name="ps:page-type">`; `src/lib/analytics/page-type.ts`), plus three key events with fixed labels or catalog model ids (`src/lib/analytics/events.ts`). Since 2026-11-28 it also runs Ahrefs Web Analytics, which sets no cookies and obeys the same off switch. All three are disclosed in the privacy policy. From the store release that follows 0.1.2, the iOS and Android
+signals and ad personalization on, the kind of page as a fixed `page_type` label (every page declares one in `<meta name="ps:page-type">`; `src/lib/analytics/page-type.ts`), plus three key events with fixed labels or catalog model ids (`src/lib/analytics/events.ts`). Since 2026-11-28 it also runs Ahrefs Web Analytics, which sets no cookies, and since 2026-11-29 Microsoft Clarity, which records sessions with every text box masked; neither has an off switch. All four are disclosed in the privacy policy. From the store release that follows 0.1.2, the iOS and Android
 apps also report screen names and a fixed list of actions to the same property through Firebase, with no
 advertising identifier and an in-app off switch (`apps/mobile/src/lib/usageStats.ts`). The VS Code
 extension, the MCP server and the API have no analytics.

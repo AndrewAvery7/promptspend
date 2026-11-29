@@ -313,6 +313,7 @@ export function EstimateView({
                     ) : (
                       <textarea
                         id={`field-${key}`}
+                        data-clarity-mask="true"
                         value={state.text}
                         maxLength={MAX_PASTE_CHARS}
                         placeholder={copy.placeholder}

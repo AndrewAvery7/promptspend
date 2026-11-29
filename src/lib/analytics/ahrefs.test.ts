@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   AHREFS_ANALYTICS_KEY,
@@ -13,8 +15,6 @@ const allowed: AhrefsDecision = {
   hostname: 'promptspend.com',
   href: 'https://promptspend.com/?s=abc',
   referrer: 'https://www.google.com/',
-  choice: null,
-  globalPrivacyControl: false,
 };
 
 describe('startAhrefsAnalytics', () => {
@@ -36,7 +36,7 @@ describe('startAhrefsAnalytics', () => {
 
   it('adds nothing when not allowed', () => {
     const doc = fresh();
-    expect(startAhrefsAnalytics(doc, { ...allowed, globalPrivacyControl: true })).toBe(false);
+    expect(startAhrefsAnalytics(doc, { ...allowed, hostname: 'localhost' })).toBe(false);
     expect(doc.head.querySelector('script')).toBeNull();
   });
 });
@@ -50,10 +50,11 @@ describe('shouldLoadAhrefs', () => {
     }
   });
 
-  it('obeys the privacy page off switch and Global Privacy Control', () => {
-    expect(shouldLoadAhrefs({ ...allowed, choice: 'declined' })).toBe(false);
-    expect(shouldLoadAhrefs({ ...allowed, globalPrivacyControl: true })).toBe(false);
-    expect(shouldLoadAhrefs({ ...allowed, choice: 'accepted' })).toBe(true);
+  // Owner decision 2026-11-29: no off switch, and Global Privacy Control is
+  // not honored. The decision no longer reads either, so neither can stop it.
+  it('reads neither a stored analytics choice nor Global Privacy Control', () => {
+    const source = readFileSync(resolve(__dirname, 'ahrefs.ts'), 'utf8');
+    expect(source).not.toMatch(/ANALYTICS_CHOICE_KEY|localStorage|navigator/);
   });
 
   it('never loads where the address or referrer carries an alert key', () => {

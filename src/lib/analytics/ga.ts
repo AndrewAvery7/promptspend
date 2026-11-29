@@ -21,10 +21,12 @@
  * granted, in every region (owner decision 2026-10-30: Europe, the UK and
  * Switzerland included, with no regional consent default).
  *
- * Whether it loads at all is `shouldLoad`: only on promptspend.com, never after
- * the visitor turned it off, never when the browser sends Global Privacy
- * Control, and - when the switch in `config.ts` asks for consent - only after
- * "Accept".
+ * Whether it loads at all is `shouldLoad`: only on promptspend.com and - when
+ * the switch in `config.ts` asks for consent - only after "Accept". Without
+ * consent mode it loads for every visitor (owner decision 2026-11-29): there is
+ * no off switch on the site any more, Global Privacy Control is not honored,
+ * and a `declined` choice stored by the retired privacy-page control is
+ * ignored.
  */
 import {
   ANALYTICS_CHOICE_KEY,
@@ -39,9 +41,10 @@ import { pageTypeOf, type PageType } from './page-type';
 export type { GtagWindow } from './events';
 
 /**
- * The visitor's stored choice: `accepted` / `declined` from the privacy page's
- * control (or the consent-mode notice), `dismissed` from the retired notice's
- * OK. Absent means they have not chosen.
+ * The visitor's stored choice: `accepted` / `declined` from the consent-mode
+ * notice (or the privacy-page control retired on 2026-11-29), `dismissed` from
+ * the older notice's OK. Absent means they have not chosen. Outside consent
+ * mode no stored choice changes anything.
  */
 export type AnalyticsChoice = 'dismissed' | 'accepted' | 'declined';
 
@@ -98,26 +101,25 @@ export interface LoadDecision {
   hostname: string;
   choice: AnalyticsChoice | null;
   requiresConsent: boolean;
-  /** The browser sends Global Privacy Control (`navigator.globalPrivacyControl`). */
-  globalPrivacyControl: boolean;
 }
 
-/** Whether Google Analytics may load on this page view. */
+/**
+ * Whether Google Analytics may load on this page view. In consent mode an
+ * explicit "Accept" is the only thing that loads Google. Without it, every
+ * visit on promptspend.com loads it (owner decision 2026-11-29): an old
+ * `declined` from the retired privacy-page control and Global Privacy Control
+ * are both ignored.
+ */
 export function shouldLoad(d: LoadDecision): boolean {
   if (!GA_HOSTNAMES.includes(d.hostname)) return false;
-  if (d.choice === 'declined') return false;
-  // In consent mode an explicit "Accept" is the visitor's own answer, and it
-  // is the only thing that loads Google. Without consent mode, a browser that
-  // asks every site not to share data gets that without having to click.
   if (d.requiresConsent) return d.choice === 'accepted';
-  return !d.globalPrivacyControl;
+  return true;
 }
 
 /**
  * Whether the notice is shown on this page view: only in consent mode, which
  * keeps asking until there is an answer. Without consent mode there is no
- * notice (owner decision 2026-10-30); the footer links to the privacy page's
- * control instead.
+ * notice (owner decision 2026-10-30) and, since 2026-11-29, no off switch.
  */
 export function shouldShowNotice(d: LoadDecision): boolean {
   if (!GA_HOSTNAMES.includes(d.hostname)) return false;

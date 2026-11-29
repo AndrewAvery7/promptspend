@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ReceiptPage } from './ReceiptPage';
 import { startAhrefsAnalytics } from '@/lib/analytics/ahrefs';
+import { startClarity } from '@/lib/analytics/clarity';
 import { startAnalytics } from '@/lib/analytics/notice';
 import './receipt.css';
 
@@ -18,3 +19,5 @@ createRoot(container).render(
 startAnalytics();
 // Ahrefs Web Analytics: cookieless, promptspend.com only (src/lib/analytics/ahrefs.ts).
 startAhrefsAnalytics();
+// Microsoft Clarity recordings and heatmaps: promptspend.com only (src/lib/analytics/clarity.ts).
+startClarity();

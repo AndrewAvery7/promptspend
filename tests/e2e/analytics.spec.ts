@@ -12,9 +12,10 @@ import { GOOGLE_ANALYTICS_ENABLED } from '../../src/lib/analytics/config';
  * cannot send a single hit to the real account.
  *
  * What is held here: gtag.js loads with the right ID on all three kinds of page
- * and the Content Security Policy lets it; no notice shows, every footer's
- * "Your privacy choices" link reaches the privacy page's control, which stops
- * it; every region is treated the same; the address Google is told keeps everything but the alert
+ * and the Content Security Policy lets it; no notice shows and there is no off
+ * switch, so neither an old stored Turn off nor Global Privacy Control stops it
+ * (owner decision 2026-11-29); Microsoft Clarity loads the same way, never
+ * contacted for real either; every region is treated the same; the address Google is told keeps everything but the alert
  * links' private key; text pasted never reaches it; and none of this happens anywhere but
  * promptspend.com. What the real `gtag.js` then sends is Google's code; it is
  * told only what `src/lib/analytics/ga.ts` queues, which is what is asserted.
@@ -24,15 +25,20 @@ const LIVE = 'http://promptspend.com';
 const GTAG = 'https://www.googletagmanager.com/gtag/js?id=G-P27XJ53BH9';
 const GOOGLE =
   /^https:\/\/([a-z0-9-]+\.)*(googletagmanager\.com|google-analytics\.com|analytics\.google\.com|doubleclick\.net|www\.google\.com)\//;
+/** Microsoft Clarity's and Ahrefs' hosts: answered here, never reached, so a test run records nothing real. */
+const OTHER_ANALYTICS = /^https:\/\/(([a-z0-9-]+\.)*clarity\.ms|c\.bing\.com|analytics\.ahrefs\.com)\//;
+const CLARITY_TAG = /^https:\/\/www\.clarity\.ms\/tag\/[a-z0-9]+$/;
 
 interface Recorder {
   google: Request[];
+  others: Request[];
   violations: () => Promise<string[]>;
 }
 
 /** Serve promptspend.com from the local build, and stand in for Google. */
 async function onLiveHost(page: Page, baseURL: string): Promise<Recorder> {
   const google: Request[] = [];
+  const others: Request[] = [];
   await page.addInitScript(() => {
     const seen: string[] = [];
     (window as unknown as { __cspViolations: string[] }).__cspViolations = seen;
@@ -56,8 +62,20 @@ async function onLiveHost(page: Page, baseURL: string): Promise<Recorder> {
     }
     return route.abort();
   });
+  await page.route(OTHER_ANALYTICS, (route) => {
+    others.push(route.request());
+    if (CLARITY_TAG.test(route.request().url())) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'text/javascript',
+        body: 'window.__clarityStandIn = true;',
+      });
+    }
+    return route.abort();
+  });
   return {
     google,
+    others,
     violations: () =>
       page.evaluate(() => (window as unknown as { __cspViolations: string[] }).__cspViolations),
   };
@@ -144,10 +162,8 @@ test.describe('on promptspend.com', () => {
       expect(consent).toHaveLength(1);
       expect(consent[0]![2]).toMatchObject({ ad_storage: 'granted', analytics_storage: 'granted' });
 
-      await expect(page.getByRole('link', { name: 'Your privacy choices' })).toHaveAttribute(
-        'href',
-        '/privacy/#analytics-choice',
-      );
+      // The off switch and its footer link are gone (owner decision 2026-11-29).
+      await expect(page.getByRole('link', { name: 'Your privacy choices' })).toHaveCount(0);
     });
   }
 
@@ -194,34 +210,82 @@ test.describe('on promptspend.com', () => {
     }
   });
 
-  test('Your privacy choices in the footer leads to the control, and Turn off holds on every later page', async ({
+  // Owner decision 2026-11-29: no off switch, and Global Privacy Control is not honored.
+  test('loads despite a stored Turn off and Global Privacy Control, and so does Clarity', async ({
     page,
     baseURL,
   }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('ps.analyticsChoice', 'declined');
+      Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true });
+    });
     const recorder = await onLiveHost(page, baseURL!);
     await page.goto(`${LIVE}/models/claude-opus-5/`);
-    await page.getByRole('link', { name: 'Your privacy choices' }).click();
-    await expect(page).toHaveURL(/\/privacy\/#analytics-choice$/);
-    await page.getByRole('button', { name: 'Turn off Google Analytics' }).click();
-    const before = recorder.google.length;
-    await page.goto(`${LIVE}/`);
-    await page.waitForLoadState('networkidle');
-    expect(recorder.google.length).toBe(before);
-    await expect(notice(page)).toHaveCount(0);
+    expect(
+      await page.evaluate(
+        () => (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl,
+      ),
+    ).toBe(true);
+    await expect.poll(() => recorder.google.map((request) => request.url())).toEqual([GTAG]);
+    await expect.poll(() => recorder.others.some((request) => CLARITY_TAG.test(request.url()))).toBe(true);
+    expect(await recorder.violations()).toEqual([]);
   });
 
-  test('the privacy page explains it and has a working on/off control', async ({ page, baseURL }) => {
-    const recorder = await onLiveHost(page, baseURL!);
+  test('the privacy page explains it and has no on/off control', async ({ page, baseURL }) => {
+    await onLiveHost(page, baseURL!);
     await page.goto(`${LIVE}/privacy/`);
     await expect(page.getByRole('heading', { name: 'Website visit statistics' })).toBeVisible();
-    await expect(page.locator('#analytics-choice')).toContainText('Google Analytics is on in this browser.');
-    await page.getByRole('button', { name: 'Turn off Google Analytics' }).click();
-    await expect(page.locator('#analytics-choice')).toContainText('Google Analytics is off in this browser.');
-    await expect(notice(page)).toHaveCount(0);
-    const before = recorder.google.length;
-    await page.goto(`${LIVE}/`);
+    await expect(page.getByText('There is no off switch on the website')).toBeVisible();
+    await expect(page.locator('#analytics-choice')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Google Analytics/ })).toHaveCount(0);
+  });
+});
+
+test.describe('Microsoft Clarity on promptspend.com', () => {
+  for (const path of ['/', '/models/claude-opus-5/', '/receipt/']) {
+    test(`${path} loads the Clarity tag, allowed by its policy, with storage granted`, async ({
+      page,
+      baseURL,
+    }) => {
+      const recorder = await onLiveHost(page, baseURL!);
+      await page.goto(`${LIVE}${path}`);
+      await expect.poll(() => recorder.others.filter((r) => CLARITY_TAG.test(r.url())).length).toBe(1);
+      expect(await recorder.violations()).toEqual([]);
+      const queue = await page.evaluate(() =>
+        ((window as unknown as { clarity?: { q?: unknown[][] } }).clarity?.q ?? []).map((c) => Array.from(c)),
+      );
+      expect(queue[0]).toEqual(['consentv2', { ad_Storage: 'granted', analytics_Storage: 'granted' }]);
+    });
+  }
+
+  test('never loads where the address carries an alert key', async ({ page, baseURL }) => {
+    const recorder = await onLiveHost(page, baseURL!);
+    await page.goto(`${LIVE}/privacy/?alerts=TEST-TOKEN-NOT-REAL`);
     await page.waitForLoadState('networkidle');
-    expect(recorder.google.length).toBe(before);
+    expect(recorder.others.filter((r) => CLARITY_TAG.test(r.url()))).toEqual([]);
+  });
+
+  // An emailed alert link opens the calculator, which takes the key out of the
+  // address at once; the visit must still skip Clarity and Ahrefs.
+  test('never loads on a calculator visit that arrived from an alert link', async ({ page, baseURL }) => {
+    const recorder = await onLiveHost(page, baseURL!);
+    await page.goto(`${LIVE}/?alerts=TEST-TOKEN-NOT-REAL`);
+    await expect.poll(() => page.url()).not.toContain('TEST-TOKEN-NOT-REAL');
+    await page.waitForLoadState('networkidle');
+    expect(recorder.others.map((r) => r.url())).toEqual([]);
+  });
+
+  test('masks the whole Receipt builder, where pasted fields are shown again', async ({ page, baseURL }) => {
+    await onLiveHost(page, baseURL!);
+    await page.goto(`${LIVE}/receipt/`);
+    await expect(page.locator('.share-builder__grid')).toHaveAttribute('data-clarity-mask', 'true');
+  });
+
+  test('masks the box that holds pasted text', async ({ page, baseURL }) => {
+    await onLiveHost(page, baseURL!);
+    await page.goto(`${LIVE}/`);
+    await page.getByRole('button', { name: 'Paste text' }).first().click();
+    await expect(page.locator('textarea:visible').first()).toHaveAttribute('data-clarity-mask', 'true');
   });
 });
 
@@ -235,10 +299,6 @@ test('anywhere but promptspend.com, nothing from Google loads and no notice show
     await page.goto(path, { waitUntil: 'networkidle' });
     await expect(notice(page)).toHaveCount(0);
   }
-  if (GOOGLE_ANALYTICS_ENABLED) {
-    await expect(page.locator('#analytics-choice')).toContainText('runs only on promptspend.com');
-  } else {
-    await expect(page.locator('#analytics-choice')).toHaveCount(0);
-  }
+  await expect(page.locator('#analytics-choice')).toHaveCount(0);
   expect(google).toEqual([]);
 });

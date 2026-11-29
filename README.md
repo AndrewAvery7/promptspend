@@ -14,7 +14,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/models-132-2456E6.svg" alt="132 models tracked">
   <img src="https://img.shields.io/badge/providers-16-2456E6.svg" alt="16 providers">
-  <img src="https://img.shields.io/badge/tests-2111-blue.svg" alt="2111 tests">
+  <img src="https://img.shields.io/badge/tests-2150-blue.svg" alt="2150 tests">
   <img src="https://img.shields.io/badge/initial%20payload-109%20KB%20gzip-blue.svg" alt="109 KB gzip initial payload">
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml/badge.svg" alt="Sync pricing"></a>
@@ -433,7 +433,7 @@ there is a `Ctrl`/`Cmd`+`K` command palette.
 | Document                                               | What is in it                                                                                                                       |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)           | How the pipeline, the engine and the state layer work, and **why** each is shaped that way                                          |
-| [docs/TESTING.md](docs/TESTING.md)                     | What the 2111 tests cover, the uneven coverage thresholds, and what the suite deliberately does not cover                           |
+| [docs/TESTING.md](docs/TESTING.md)                     | What the 2150 tests cover, the uneven coverage thresholds, and what the suite deliberately does not cover                           |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)     | "The estimate does not match my bill", flagged prices, missing models, running it locally                                           |
 | [docs/PAGES.md](docs/PAGES.md)                         | The 396 generated pages: what is built, why the comparison set is curated, and the IndexNow pipeline                                |
 | [docs/SEO_PROGRAM.md](docs/SEO_PROGRAM.md)             | The search baseline, the 90-day plan written before the results, and the dated change log                                           |
@@ -506,34 +506,44 @@ directory requires it) and its live MCP server status badge from wellknown.netwo
 referrer, so those servers see a visitor's IP address but not which page they were on.
 
 **The website counts visits with Google Analytics, which sets cookies.** Since 2026-10-24 (apart from a pause on 2026-10-29) every page of
-promptspend.com loads Google Analytics 4. Since 2026-10-30 there is no pop-up notice: every footer has a
-_Your privacy choices_ link to the on/off control on the [privacy policy](https://promptspend.com/privacy/). It works
+promptspend.com loads Google Analytics 4. Since 2026-10-30 there is no pop-up notice, and since 2026-11-29
+(owner decision) no off switch either: the on/off control on the [privacy policy](https://promptspend.com/privacy/)
+and its footer link are gone, an earlier _Turn off_ is ignored, and Global Privacy Control is not honored. It works
 the same in every region, the European Economic Area, the UK and Switzerland included (owner decision 2026-10-30). Google Analytics sets two
 cookies (`_ga`, `_ga_P27XJ53BH9`). Since 2026-10-29 (owner decision) Google's advertising and measurement features are on: the
 full page address, scenario and campaign tags included, Google's automatic tracking, Google signals and
 ad personalization, and 14-month retention; PromptSpend's own code adds the kind of page (`page_type`, a fixed label such as `comparison` or `model`) and three counts (an app-store click, a Copy on the MCP, API or VS Code command, and a model added to the comparison, each with a fixed label or catalog model id). One thing is still removed before anything is sent: the
 private key a price-alert link carries (`PRIVATE_ADDRESS_PARAMS`). Pasted text is never in the address
 and never passed on ([`src/lib/analytics/`](src/lib/analytics/)). Google's user-provided data collection is on,
-so an email address typed into the price-alert form reaches Google in hashed form. It runs only on promptspend.com, never when the browser
-sends Global Privacy Control, and one line in
+so an email address typed into the price-alert form reaches Google in hashed form. It runs only on promptspend.com, and one line in
 [`src/lib/analytics/config.ts`](src/lib/analytics/config.ts) (`ANALYTICS_REQUIRES_CONSENT`) switches it
-to loading only after a visitor clicks _Accept_ on a notice. Visitors can turn it off on the privacy
-page (linked from every footer), or with Google's own opt-out add-on.
+to loading only after a visitor clicks _Accept_ on a notice; that switch covers Google Analytics only, not
+Ahrefs or Clarity. Visitors can still block it in their own
+browser, for example with Google's own opt-out add-on.
+
+**The website records sessions with Microsoft Clarity, which sets cookies.** Since 2026-11-29 (owner decision)
+every page of promptspend.com also loads Microsoft Clarity, for session recordings and heatmaps: clicks, scrolls,
+mouse movement and the page's content as it changes, plus the full address, referrer, device and approximate
+country. It sets `_clck` and `_clsk` on promptspend.com, and Microsoft sets `CLID`, `MUID`, `ANONCHK`, `MR` and
+`SM` on its own domains. Every text input is masked in the Clarity project, and each box that can hold pasted
+text also carries `data-clarity-mask="true"` (the whole Receipt builder, preview card included, and every place the alerts panel shows the subscriber's email), so pasted text is never recorded. Like Google Analytics it is told
+storage is granted in every region, has no off switch, ignores Global Privacy Control, and skips any page whose
+address or referrer carries an alert key, and any calculator visit that arrived with one ([`src/lib/analytics/clarity.ts`](src/lib/analytics/clarity.ts)).
 
 The website also keeps Cloudflare Web Analytics, a cookieless beacon that reports a page's address
 (without its query string or fragment), referrer, country and load timings to promptspend.com's own
 `/cdn-cgi/rum`, and Ahrefs Web Analytics, which is cookieless and sends analytics.ahrefs.com the full page
 address (query string and fragment included), title, referrer, languages, screen size, and the destinations of
-clicked links and submitted forms; it obeys the same off switch and Global Privacy Control as Google Analytics
-and skips any page whose address or referrer carries an alert key
-([`src/lib/analytics/ahrefs.ts`](src/lib/analytics/ahrefs.ts)). None of them sees pasted text. The VS Code extension, the MCP server and the API
+clicked links and submitted forms; like the others it has no off switch and ignores Global Privacy Control,
+and it skips any page whose address or referrer carries an alert key
+([`src/lib/analytics/ahrefs.ts`](src/lib/analytics/ahrefs.ts)). None of them receives pasted text (Clarity records the box only as masked). The VS Code extension, the MCP server and the API
 carry no analytics. The iOS and Android apps report screen names and a fixed list of actions to the same
 Google Analytics property through Firebase, with no advertising identifier and an in-app off switch
 ([`apps/mobile/src/lib/usageStats.ts`](apps/mobile/src/lib/usageStats.ts)); they never send typed or pasted
 text. Pasted prompt text is tokenized in your browser, deliberately excluded from the
 shareable URL, held in a bounded in-memory cache, and gone when you close the tab. `localStorage` holds
 only interface choices: your theme, accent and background, whether you dismissed the welcome and apps
-banners, and whether you turned Google Analytics off or on.
+banners, and any answer left by the retired Google Analytics on/off control, which is now ignored.
 
 **Price alerts are the one exception, and only if you opt in.** They are a feature you have to switch on,
 and they are the only reason this project has a server that stores anything
