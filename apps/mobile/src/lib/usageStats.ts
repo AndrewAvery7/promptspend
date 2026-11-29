@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
+import { logAlertSignupConversion, resetAdToolsForTests, syncAdTools } from './adTools';
+
 /**
  * App usage statistics, reported to the PromptSpend Google Analytics property
  * through Firebase Analytics.
@@ -21,6 +23,9 @@ import { Platform } from 'react-native';
  * Track, or a later change in Settings, it stays or becomes denied: the answer
  * is re-read whenever the app comes back to the front. iOS hands out no IDFA
  * without Allow. The prompt is asked once, after onboarding.
+ *
+ * The same switch and the same advertising answer drive Microsoft Clarity's
+ * screen recordings and the Facebook SDK (`adTools.ts`).
  */
 
 export const USAGE_STATS_STORAGE_KEY = 'promptspend.usageStats.v1';
@@ -116,8 +121,10 @@ export async function adSignalsAllowed(): Promise<boolean> {
   }
 }
 
-async function applyConsent(fb: NonNullable<ReturnType<typeof analytics>>) {
+async function applyConsent(fb: ReturnType<typeof analytics>) {
   const ads = await adSignalsAllowed();
+  await syncAdTools(true, ads);
+  if (!fb) return;
   await fb.mod.setConsent(fb.instance, {
     analytics_storage: true,
     ad_storage: ads,
@@ -135,7 +142,7 @@ export async function askToTrack(): Promise<void> {
   await initUsageStats();
   const module = tracking();
   const fb = analytics();
-  if (!enabled || !module || !fb) return;
+  if (!enabled || !module) return;
   try {
     const current = await module.getTrackingPermissionsAsync();
     if (current.status !== 'undetermined' || !current.canAskAgain) return;
@@ -150,7 +157,7 @@ export async function askToTrack(): Promise<void> {
 export async function refreshAdConsent(): Promise<void> {
   await initUsageStats();
   const fb = analytics();
-  if (!enabled || !fb) return;
+  if (!enabled) return;
   try {
     await applyConsent(fb);
   } catch {
@@ -175,9 +182,10 @@ export function initUsageStats(): Promise<void> {
 async function apply(on: boolean) {
   enabled = on;
   const fb = analytics();
-  if (!fb) return;
   try {
     if (on) await applyConsent(fb);
+    else await syncAdTools(false, false);
+    if (!fb) return;
     await fb.mod.setAnalyticsCollectionEnabled(fb.instance, on);
     if (!on) await fb.mod.resetAnalyticsData(fb.instance);
   } catch {
@@ -242,6 +250,7 @@ export function trackEvent(event: UsageEvent): void {
   const payload = eventPayload(event);
   if (!payload) return;
   void initUsageStats().then(async () => {
+    if (enabled && event.name === 'alert_signup_sent') logAlertSignupConversion();
     const fb = analytics();
     if (!enabled || !fb) return;
     try {
@@ -258,4 +267,5 @@ export function resetUsageStatsForTests(): void {
   att = undefined;
   enabled = false;
   ready = null;
+  resetAdToolsForTests();
 }

@@ -47,6 +47,7 @@ import {
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import { trackEvent } from '@/lib/usageStats';
+import { pauseRecordingWhileOpen } from '@/lib/adTools';
 import { Catalog, type Model } from '@promptspend/core';
 
 type Mode = 'subscribe' | 'manage';
@@ -87,6 +88,13 @@ export function EmailAlertCenter({
   const emailError = emailTouched ? emailValidationMessage(draft.email) : null;
   const codeInput = useRef<TextInputInstance>(null);
   const verifiedPanel = useRef<HostInstance>(null);
+
+  // Managing alerts shows the address and uses the private key: Clarity stops
+  // recording for as long as this view is open, on top of its Strict masking.
+  useEffect(() => {
+    if (mode !== 'manage') return;
+    return pauseRecordingWhileOpen();
+  }, [mode]);
 
   useEffect(() => {
     if (!codeSent) return;

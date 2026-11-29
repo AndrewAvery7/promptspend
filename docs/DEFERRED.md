@@ -146,6 +146,13 @@ and cannot self-correct. See `$coverage` in `data/pricing-overrides.json`.
 > is on either account. Later the same day (Andrew: "do the same app tracking"), the sent price-alert sign-up became
 > an ad conversion: Meta `Lead` and LinkedIn conversion 30794556 "PromptSpend price alert sign-up" (category Lead),
 > event names only.
+>
+> **Addendum, 2026-11-29 (app 0.2.2).** Owner decision ("everything now", "add the Facebook SDK"): the apps add
+> Microsoft Clarity (project "PromptSpend app" `zlda7pfgyc`, Strict masking, paused on price-alert management) and Meta's
+> Facebook SDK (automatic install and app-open events, plus the
+> price-alert sign-up as `fb_mobile_complete_registration` with no details), both behind the existing "Share usage
+> statistics" switch, in `apps/mobile/src/lib/adTools.ts`. The ATT prompt now names Meta. LinkedIn has no mobile
+> SDK, so app sign-ups count as Meta conversions only.
 
 **Analytics on either host, for launch measurement.** Considered because a
 launch is the one moment traffic is worth watching closely, and rejected

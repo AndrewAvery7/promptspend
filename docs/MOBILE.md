@@ -50,7 +50,7 @@ considered live until the website deployment containing them is verified.
   double opt-in and short-lived management codes.
 - Phone-first layouts for the initial release.
 - A deliberate tablet experience follows the phone release.
-- Since 0.2.1 (owner decision 2026-11-29) usage statistics (screen names and a fixed list of actions) go to Google Analytics through Firebase with the advertising identifier and Google's ad signals; on iPhone only after the person allows tracking. They can be switched off in the app; see `apps/mobile/README.md`.
+- Since 0.2.1 (owner decision 2026-11-29) usage statistics (screen names and a fixed list of actions) go to Google Analytics through Firebase with the advertising identifier and Google's ad signals; on iPhone only after the person allows tracking. Since 0.2.2 Microsoft Clarity (all text and images masked) and Meta's Facebook SDK (on iPhone only after Allow) are added. They can all be switched off in the app; see `apps/mobile/README.md`.
 - Optional native price alerts are the only planned server-backed personal configuration.
 
 ## Non-negotiable safety boundaries

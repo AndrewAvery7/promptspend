@@ -119,7 +119,10 @@ on iPhone only after the person taps Allow on Apple's App Tracking
 Transparency prompt (`apps/mobile/src/lib/usageStats.ts`,
 `apps/mobile/firebase.json`); their streams ("PromptSpend iOS", "PromptSpend
 Android", Firebase project `promptspend`) are described in
-`docs/STORE_RELEASE_PACKAGE.md`.
+`docs/STORE_RELEASE_PACKAGE.md`. Since 0.2.2 the apps also run Microsoft
+Clarity (Strict masking, paused on alert management) and Meta's Facebook SDK
+(on iPhone only after Allow) behind the same switch
+(`apps/mobile/src/lib/adTools.ts`).
 
 - **Google Analytics 4** (owner decision 2026-10-06; live 2026-10-24, paused, back on 2026-10-29 with a new property) sets the
   cookies `_ga` and `_ga_P27XJ53BH9`. It runs on promptspend.com only, loads

@@ -12,6 +12,7 @@ import { AppText, FONT_FAMILIES } from '@/components/AppText';
 import { getTabBarNavigatorStyle } from '@/lib/tabBarLayout';
 import { MobileThemeProvider, useMobileTheme } from '@/theme/useMobileTheme';
 import { askToTrack, initUsageStats, refreshAdConsent, trackEvent, trackScreen } from '@/lib/usageStats';
+import { skipRecordingThisLaunch } from '@/lib/adTools';
 
 // Expo Router reads this before the tab navigator mounts. Keeping Home as the
 // anchor puts it beneath any deep-linked tab, so back navigation lands there.
@@ -57,12 +58,15 @@ function UsageStatsTracker() {
     return () => subscription.remove();
   }, []);
   useEffect(() => {
-    void initUsageStats();
+    // A launch from a price-alert link (its address carries the private key)
+    // is never recorded by Clarity, decided before recording can start.
     void Linking.getInitialURL()
       .then((url) => {
+        if (url && /[?&]alerts=/.test(url)) skipRecordingThisLaunch();
+        void initUsageStats();
         if (url?.startsWith('https://promptspend.com/')) trackEvent({ name: 'opened_from_link' });
       })
-      .catch(() => {});
+      .catch(() => void initUsageStats());
   }, []);
   useEffect(() => {
     trackScreen(pathname);
