@@ -1674,3 +1674,8 @@ value that moves in the same run as its source URL is a correction.
 ## 2026-11-25
 
 - **Metadata** `claude-fable-5-2` — displayName: Claude Fable 5 2 → Claude Fable 5.2
+
+## 2026-11-29
+
+- **Review** `moonshot-kimi-k2.7-code` — provenance.needsReview: — → true
+- **Review** `moonshot-kimi-k2.7-code` — provenance.reviewNote: — → vendor verification is 31 days old — re-read the first-party pricing page
