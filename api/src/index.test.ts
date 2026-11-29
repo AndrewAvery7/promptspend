@@ -191,7 +191,9 @@ describe('documents that do not need the catalog', () => {
     expect(body).toContain('<meta name="ahrefs-site-verification"');
     expect(body).toContain('<link rel="canonical" href="https://promptspend.dev/" />');
     expect(policy).not.toContain("'unsafe-inline'");
-    expect(policy).toMatch(/script-src 'self' https:\/\/www\.googletagmanager\.com https:\/\/analytics\.ahrefs\.com/);
+    expect(policy).toMatch(
+      /script-src 'self' https:\/\/www\.googletagmanager\.com https:\/\/analytics\.ahrefs\.com/,
+    );
     for (const host of ['https://*.clarity.ms', 'https://connect.facebook.net', 'https://snap.licdn.com']) {
       expect(policy).toContain(host);
     }
@@ -205,9 +207,9 @@ describe('documents that do not need the catalog', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('Content-Type')).toContain('javascript');
-    expect(js).toContain("gtag('config', \"G-P27XJ53BH9\"");
+    expect(js).toContain('gtag(\'config\', "G-P27XJ53BH9"');
     expect(js).toContain('https://www.clarity.ms/tag/zlaw6jdbfr');
-    expect(js).toContain("data-key");
+    expect(js).toContain('data-key');
     expect(js.split("f('").length - 1).toBe(3);
     expect(js).toContain("f('set', 'autoConfig', false");
     expect(js).toContain("f('track', 'PageView')");

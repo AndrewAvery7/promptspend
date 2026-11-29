@@ -39,6 +39,11 @@ personal data:
   first item below. `/mcp` accepts JSON-RPC tool calls (model names and workload
   numbers) from anyone, answers them from the public catalog, and stores
   nothing; it is the one part of this server that takes a request body.
+  Its developer hub page `/` loads the website's visit-statistics and ad tags
+  (Google Analytics, Microsoft Clarity, Ahrefs, Meta Pixel, LinkedIn Insight
+  Tag) from the same-origin `/t.js` (owner decision 2026-11-29,
+  `api/src/tracking.ts`); its policy header names exactly those hosts and no
+  inline script. No other route carries them.
 - **The apps' update server** in [`updates/`](updates), serving
   `updates.promptspend.dev`: signed app updates for the iPhone and Android
   apps. It keeps no record of who asks: its request logging is switched off
