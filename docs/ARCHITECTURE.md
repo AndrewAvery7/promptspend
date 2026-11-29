@@ -358,7 +358,7 @@ Switzerland included, is treated the same, or only after _Accept_ if `ANALYTICS_
 signals and ad personalization on, the kind of page as a fixed `page_type` label (every page declares one in `<meta name="ps:page-type">`; `src/lib/analytics/page-type.ts`), plus three key events with fixed labels or catalog model ids (`src/lib/analytics/events.ts`). Since 2026-11-28 it also runs Ahrefs Web Analytics, which sets no cookies, and since 2026-11-29 Microsoft Clarity, which records sessions with every text box masked; and the Meta Pixel and LinkedIn Insight Tag for ad retargeting; none has an off switch. All six are disclosed in the privacy policy. From the store release that follows 0.1.2, the iOS and Android
 apps also report screen names and a fixed list of actions to the same property through Firebase, since 0.2.1
 with the advertising identifier (iPhone: only after the tracking prompt is allowed) and an in-app off switch (`apps/mobile/src/lib/usageStats.ts`); since 0.2.2 Microsoft Clarity and Meta's Facebook SDK follow that switch (`apps/mobile/src/lib/adTools.ts`). The VS Code
-extension, the MCP server and the API have no analytics.
+extension, the MCP server and the API's data have no analytics; the developer hub page at promptspend.dev/ loads the website's five tags from `api/src/tracking.ts` (2026-11-29).
 
 Three entries that used to sit in this list have since been built, and recording that is more useful than
 quietly deleting them: the opt-in alerts worker, the hosted API, and static pre-rendering — 159 crawlable

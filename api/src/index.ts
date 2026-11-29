@@ -17,6 +17,7 @@ import { badgeContent, renderBadgeSvg, shieldsEndpoint, type BadgeContent } from
 import { filterModels, priceCsv, priceRows, readCatalog, readSyncStatus, type ModelFilter } from './catalog';
 import { DOCS_CSS, docsPage, llmsTxt } from './docs';
 import type { Env } from './env';
+import { TRACKING_JS, TRACKING_SCRIPT_PATH } from './tracking';
 import { ApiError, badRequest, corsHeaders, etagFor, html, json, notFound, notModified, text } from './http';
 import { mcpResponse } from './mcp';
 import { mcptryBadgeResponse } from './mcptry';
@@ -119,6 +120,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return html(docsPage(url.origin, env.SITE_ORIGIN));
     case '/status/mcptry.svg':
       return mcptryBadgeResponse(env);
+    case TRACKING_SCRIPT_PATH:
+      return text(TRACKING_JS, 'text/javascript; charset=utf-8', { maxAge: 3600 });
     case '/style.css':
       return text(DOCS_CSS, 'text/css; charset=utf-8', { maxAge: 86_400 });
     case '/openapi.json':

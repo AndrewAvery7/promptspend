@@ -9,6 +9,7 @@
  * weakness of the design, it *is* the design — a browser-side cost calculator
  * somebody else builds should be able to use it.
  */
+import { HUB_CONNECT_ORIGINS, HUB_IMG_ORIGINS, HUB_SCRIPT_ORIGINS } from './tracking';
 
 export class ApiError extends Error {
   constructor(
@@ -111,13 +112,15 @@ export function html(body: string, maxAge = 3600): Response {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': `public, max-age=${maxAge}`,
-      // The page has no scripts at all — not even a data block — so `script-src`
-      // can be 'none' outright.
+      // The page's only script is the same-origin tag loader `/t.js`
+      // (owner decision 2026-11-29, src/tracking.ts); the policy names exactly
+      // the hosts those tags load from and report to, and no inline script.
       'Content-Security-Policy': [
         "default-src 'none'",
         "style-src 'self'",
-        "img-src 'self' data:",
-        "script-src 'none'",
+        `img-src ${["'self'", 'data:', ...HUB_IMG_ORIGINS].join(' ')}`,
+        `script-src ${["'self'", ...HUB_SCRIPT_ORIGINS].join(' ')}`,
+        `connect-src ${["'self'", ...HUB_CONNECT_ORIGINS].join(' ')}`,
         "base-uri 'self'",
         "form-action 'none'",
         "frame-ancestors 'none'",

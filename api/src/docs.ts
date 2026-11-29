@@ -9,6 +9,7 @@
  * Same discipline as the generated pages on .com — no JavaScript, one
  * stylesheet served from this Worker, and a policy tight enough to say so.
  */
+import { HUB_AHREFS_VERIFICATION, TRACKING_SCRIPT_PATH } from './tracking';
 
 export const DOCS_CSS = `:root{color-scheme:light dark;--bg:#ebeff5;--surface:#fff;--ink:#15181d;--muted:#5f6b78;--border:#dce2eb;--accent:#2456e6;--code:#f4f6fa}
 @media (prefers-color-scheme:dark){:root{--bg:#0b0e14;--surface:#121722;--ink:#e9ecf2;--muted:#93a0b4;--border:#27303f;--accent:#7c9dff;--code:#1a2130}}
@@ -76,7 +77,9 @@ export function docsPage(origin: string, siteOrigin: string): string {
     <meta property="og:url" content="${origin}/" />
     <meta property="og:title" content="PromptSpend Pricing API" />
     <meta property="og:description" content="Free, keyless JSON API for current LLM API prices. Re-checked every morning; every row shows its source." />
+    <meta name="ahrefs-site-verification" content="${HUB_AHREFS_VERIFICATION}" />
     <link rel="stylesheet" href="/style.css" />
+    <script src="${TRACKING_SCRIPT_PATH}" async></script>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect x='1.5' y='1.5' width='23' height='23' rx='6' fill='none' stroke='%232456E6' stroke-width='2'/%3E%3Cpath d='M7 9.5h12M7 13.5h8M7 17.5h10' stroke='%232456E6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
   </head>
   <body>

@@ -74,8 +74,29 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
   const GOOGLE_TAG =
     /googletagmanager|google-analytics|analytics\.google|gtag\(|firebase\/analytics|@react-native-firebase\/analytics/i;
 
-  it.each(['api/src', 'mcp/src', 'vscode/src', 'worker/src', 'updates/src'])('is not in %s', (directory) => {
+  it.each(['mcp/src', 'vscode/src', 'worker/src', 'updates/src'])('is not in %s', (directory) => {
     expect(sources(directory).filter((file) => GOOGLE_TAG.test(read(file)))).toEqual([]);
+  });
+
+  // Owner decision 2026-11-29: the developer hub (promptspend.dev/) carries the
+  // website's tags too, from api/src/tracking.ts only, with the same IDs.
+  it("is in the API Worker only in tracking.ts, with the website's IDs", () => {
+    expect(
+      sources('api/src').filter((file) => !file.endsWith('.test.ts') && GOOGLE_TAG.test(read(file))),
+    ).toEqual(['api/src/tracking.ts']);
+    const hub = read('api/src/tracking.ts');
+    for (const [file, pattern] of [
+      ['src/lib/analytics/config.ts', /GA_MEASUREMENT_ID = '([^']+)'/],
+      ['src/lib/analytics/clarity.ts', /CLARITY_PROJECT_ID = '([^']+)'/],
+      ['src/lib/analytics/ad-pixels.ts', /META_PIXEL_ID = '([^']+)'/],
+      ['src/lib/analytics/ad-pixels.ts', /LINKEDIN_PARTNER_ID = '([^']+)'/],
+    ] as const) {
+      const id = pattern.exec(read(file))?.[1];
+      expect(id, file).toBeTruthy();
+      expect(hub.match(pattern)?.[1], file).toBe(id);
+    }
+    const policy = read('src/content/information/privacy.md');
+    expect(policy).toContain('**The developer hub at promptspend.dev.**');
   });
 
   it('is loaded in the apps only by src/lib/usageStats.ts', () => {
