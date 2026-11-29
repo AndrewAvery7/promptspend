@@ -150,6 +150,47 @@ describe('rendered pages', () => {
     }
   });
 
+  it('never emits a Product without offers, which Search Console flags as critical', () => {
+    const products: Record<string, unknown>[] = [];
+    const walk = (node: unknown): void => {
+      if (Array.isArray(node)) return node.forEach(walk);
+      if (node && typeof node === 'object') {
+        const obj = node as Record<string, unknown>;
+        if (obj['@type'] === 'Product') products.push(obj);
+        Object.values(obj).forEach(walk);
+      }
+    };
+    for (const { html } of everyPage(SAMPLE)) {
+      walk(JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1]!));
+    }
+    expect(products.length).toBeGreaterThan(0);
+    for (const product of products) {
+      expect(product.offers ?? product.review ?? product.aggregateRating).toBeTruthy();
+    }
+  });
+
+  it('points comparison pages at the model pages’ own Product ids', () => {
+    const set = buildPages(catalog(SAMPLE), { asOf: ASOF });
+    const versus = set.comparisons[0]!;
+    const ctx = recordingContext();
+    const ld = JSON.parse(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(
+        renderComparisonPage(versus, ctx),
+      )![1]!,
+    ) as { '@graph': { '@type': string; about?: { '@id': string }[] }[] };
+    const about = ld['@graph'].find((n) => n['@type'] === 'WebPage')!.about!;
+    const modelIds = set.models.map((m) => {
+      const graph = (
+        JSON.parse(
+          /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(renderModelPage(m, ctx))![1]!,
+        ) as { '@graph': { '@type': string; '@id'?: string }[] }
+      )['@graph'];
+      return graph.find((n) => n['@type'] === 'Product')!['@id'];
+    });
+    expect(about).toHaveLength(2);
+    for (const ref of about) expect(modelIds).toContain(ref['@id']);
+  });
+
   it('carries a self-referencing absolute canonical', () => {
     const set = buildPages(catalog(SAMPLE), { asOf: ASOF });
     const html = renderModelPage(set.models[0]!, recordingContext());

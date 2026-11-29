@@ -1141,6 +1141,7 @@ ${faqSection(faqs)}      </main>`;
       ...faqLd(faqs),
       {
         '@type': 'Product',
+        '@id': productId(ctx, page.path),
         name: model.displayName,
         description: page.description,
         category: 'Large language model API',
@@ -1170,6 +1171,11 @@ ${faqSection(faqs)}      </main>`;
  * signal telling Google to grade these as merchant listings, which is how a
  * catalog that sells nothing came to be asked for a shipping policy.
  */
+/** The stable JSON-LD id of a model page's `Product`, so other pages can point at it. */
+function productId(ctx: RenderContext, modelPath: string): string {
+  return `${absolute(ctx, modelPath)}#product`;
+}
+
 function offer(name: string, dollarsPerMillion: number, ctx: RenderContext, page: ModelPage): unknown {
   return {
     '@type': 'Offer',
@@ -1584,17 +1590,13 @@ ${faqSection(faqs)}      </main>`;
         name: page.heading,
         url: absolute(ctx, page.path),
         description: page.description,
+        // References, not copies: a bare `Product` here, with no price, is what
+        // Search Console flagged ("Either offers, review, or aggregateRating
+        // should be specified"). The full product, offers included, lives on
+        // each model's own page under this same @id.
         about: [
-          {
-            '@type': 'Product',
-            name: page.left.displayName,
-            url: absolute(ctx, `/models/${page.leftSlug}/`),
-          },
-          {
-            '@type': 'Product',
-            name: page.right.displayName,
-            url: absolute(ctx, `/models/${page.rightSlug}/`),
-          },
+          { '@id': productId(ctx, `/models/${page.leftSlug}/`) },
+          { '@id': productId(ctx, `/models/${page.rightSlug}/`) },
         ],
       },
     ],
