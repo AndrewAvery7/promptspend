@@ -134,8 +134,10 @@ From 0.2.1 (owner decision 2026-11-29: advertising identifier on):
 
 From 0.2.2 (owner decision 2026-11-29: Microsoft Clarity and the Facebook
 SDK, both behind the same Share usage statistics switch, in
-`apps/mobile/src/lib/adTools.ts`): no new Apple data type, but re-check every
-answer above against both SDKs before submitting.
+`apps/mobile/src/lib/adTools.ts`). **Declared 2026-11-29** in App Store
+Connect: Diagnostics → **Crash Data** and **Other Diagnostic Data** (purpose
+Analytics, linked to the user, not used for tracking), for the Facebook SDK's
+own crash and diagnostic reports; the other four types were already right.
 
 - Microsoft Clarity (`@microsoft/react-native-clarity`, project "PromptSpend
   app" `zlda7pfgyc`, **Strict masking**: all text and images are replaced on
@@ -298,7 +300,9 @@ Provisional answers:
   Device or other IDs, Approximate location, purposes Analytics and
   Advertising or marketing). Meta receives the data as a third party, so
   **shared: Yes** (with Meta) for those three types whatever the Google
-  data-sharing setting. No new data type is needed.
+  data-sharing setting. **Declared 2026-11-29:** App info and performance →
+  **Crash logs** and **Diagnostics** (collected and shared, not ephemeral,
+  optional, purpose Analytics), for the Facebook SDK's own reports.
 - Contains ads (App content > Ads): **No**; the app shows no ads.
 - Is user data encrypted in transit? **Yes; public network requests use HTTPS**.
 - Does the app provide account creation? **No**.
