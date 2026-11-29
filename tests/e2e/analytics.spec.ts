@@ -26,7 +26,8 @@ const GTAG = 'https://www.googletagmanager.com/gtag/js?id=G-P27XJ53BH9';
 const GOOGLE =
   /^https:\/\/([a-z0-9-]+\.)*(googletagmanager\.com|google-analytics\.com|analytics\.google\.com|doubleclick\.net|www\.google\.com)\//;
 /** Microsoft Clarity's and Ahrefs' hosts: answered here, never reached, so a test run records nothing real. */
-const OTHER_ANALYTICS = /^https:\/\/(([a-z0-9-]+\.)*clarity\.ms|c\.bing\.com|analytics\.ahrefs\.com)\//;
+const OTHER_ANALYTICS =
+  /^https:\/\/(([a-z0-9-]+\.)*clarity\.ms|c\.bing\.com|analytics\.ahrefs\.com|connect\.facebook\.net|www\.facebook\.com|snap\.licdn\.com|px\.ads\.linkedin\.com)\//;
 const CLARITY_TAG = /^https:\/\/www\.clarity\.ms\/tag\/[a-z0-9]+$/;
 
 interface Recorder {
@@ -262,7 +263,8 @@ test.describe('Microsoft Clarity on promptspend.com', () => {
     const recorder = await onLiveHost(page, baseURL!);
     await page.goto(`${LIVE}/privacy/?alerts=TEST-TOKEN-NOT-REAL`);
     await page.waitForLoadState('networkidle');
-    expect(recorder.others.filter((r) => CLARITY_TAG.test(r.url()))).toEqual([]);
+    // Nothing at all: Clarity, Ahrefs, Meta and LinkedIn.
+    expect(recorder.others.map((r) => r.url())).toEqual([]);
   });
 
   // An emailed alert link opens the calculator, which takes the key out of the

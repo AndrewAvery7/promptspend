@@ -7,6 +7,11 @@ import { resolve } from 'node:path';
 import { renderReceiptInstructions, renderReceiptSpecJson } from './src/receipt/receiptSpec';
 import { GA_POLICY_COLLECT_ORIGINS, GA_POLICY_SCRIPT_ORIGINS } from './src/lib/analytics/config';
 import { AHREFS_ORIGIN } from './src/lib/analytics/ahrefs';
+import {
+  AD_PIXEL_CONNECT_ORIGINS,
+  AD_PIXEL_IMG_ORIGINS,
+  AD_PIXEL_SCRIPT_ORIGINS,
+} from './src/lib/analytics/ad-pixels';
 import { CLARITY_POLICY_ORIGINS } from './src/lib/analytics/clarity';
 
 // GitHub Pages serves the site from /<repo>/ unless a custom domain is configured;
@@ -301,6 +306,8 @@ function contentSecurityPolicy(alertsApi: string): Plugin {
         api,
         AHREFS_ORIGIN,
         ...CLARITY_POLICY_ORIGINS,
+        // Meta Pixel and LinkedIn Insight Tag (2026-11-29; src/lib/analytics/ad-pixels.ts).
+        ...AD_PIXEL_CONNECT_ORIGINS,
         ...GA_POLICY_SCRIPT_ORIGINS,
         ...GA_POLICY_COLLECT_ORIGINS,
       ].filter(Boolean);
@@ -309,6 +316,7 @@ function contentSecurityPolicy(alertsApi: string): Plugin {
         WEB_ANALYTICS_SCRIPT_ORIGIN,
         AHREFS_ORIGIN,
         ...CLARITY_POLICY_ORIGINS,
+        ...AD_PIXEL_SCRIPT_ORIGINS,
         ...GA_POLICY_SCRIPT_ORIGINS,
       ];
       const frame = ["'none'"];
@@ -338,7 +346,7 @@ function contentSecurityPolicy(alertsApi: string): Plugin {
         // when a browser cannot send a beacon. promptspend.dev is this
         // project's own developer hub, which relays the live mcptry badge so
         // visitors never contact mcptry.com.
-        `img-src ${["'self'", 'data:', 'https://launchnest.io', 'https://wellknown.network', 'https://promptspend.dev', ...CLARITY_POLICY_ORIGINS, ...GA_POLICY_SCRIPT_ORIGINS, ...GA_POLICY_COLLECT_ORIGINS].join(' ')}`,
+        `img-src ${["'self'", 'data:', 'https://launchnest.io', 'https://wellknown.network', 'https://promptspend.dev', ...CLARITY_POLICY_ORIGINS, ...AD_PIXEL_IMG_ORIGINS, ...GA_POLICY_SCRIPT_ORIGINS, ...GA_POLICY_COLLECT_ORIGINS].join(' ')}`,
         "font-src 'self'",
         `connect-src ${connect.join(' ')}`,
         `frame-src ${frame.join(' ')}`,

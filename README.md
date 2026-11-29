@@ -14,7 +14,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/models-132-2456E6.svg" alt="132 models tracked">
   <img src="https://img.shields.io/badge/providers-16-2456E6.svg" alt="16 providers">
-  <img src="https://img.shields.io/badge/tests-2158-blue.svg" alt="2158 tests">
+  <img src="https://img.shields.io/badge/tests-2167-blue.svg" alt="2167 tests">
   <img src="https://img.shields.io/badge/initial%20payload-109%20KB%20gzip-blue.svg" alt="109 KB gzip initial payload">
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml/badge.svg" alt="Sync pricing"></a>
@@ -433,7 +433,7 @@ there is a `Ctrl`/`Cmd`+`K` command palette.
 | Document                                               | What is in it                                                                                                                       |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)           | How the pipeline, the engine and the state layer work, and **why** each is shaped that way                                          |
-| [docs/TESTING.md](docs/TESTING.md)                     | What the 2158 tests cover, the uneven coverage thresholds, and what the suite deliberately does not cover                           |
+| [docs/TESTING.md](docs/TESTING.md)                     | What the 2167 tests cover, the uneven coverage thresholds, and what the suite deliberately does not cover                           |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)     | "The estimate does not match my bill", flagged prices, missing models, running it locally                                           |
 | [docs/PAGES.md](docs/PAGES.md)                         | The 396 generated pages: what is built, why the comparison set is curated, and the IndexNow pipeline                                |
 | [docs/SEO_PROGRAM.md](docs/SEO_PROGRAM.md)             | The search baseline, the 90-day plan written before the results, and the dated change log                                           |
@@ -500,7 +500,7 @@ just a confident guess.
 
 ## Privacy, precisely
 
-**Nothing you paste leaves your browser.** No accounts, and no ads on the site. Fonts are
+**Nothing you paste leaves your browser.** No accounts, and no ads on the site (it does carry Meta and LinkedIn ad-measurement tags, described below). Fonts are
 self-hosted. Two images are not: the footer's LaunchNest listing badge loads from launchnest.io (their
 directory requires it) and its live MCP server status badge from wellknown.network, both with no
 referrer, so those servers see a visitor's IP address but not which page they were on.
@@ -518,8 +518,18 @@ and never passed on ([`src/lib/analytics/`](src/lib/analytics/)). Google's user-
 so an email address typed into the price-alert form reaches Google in hashed form. It runs only on promptspend.com, and one line in
 [`src/lib/analytics/config.ts`](src/lib/analytics/config.ts) (`ANALYTICS_REQUIRES_CONSENT`) switches it
 to loading only after a visitor clicks _Accept_ on a notice; that switch covers Google Analytics only, not
-Ahrefs or Clarity. Visitors can still block it in their own
+Ahrefs, Clarity, or the Meta and LinkedIn tags. Visitors can still block it in their own
 browser, for example with Google's own opt-out add-on.
+
+**The website carries the Meta Pixel and the LinkedIn Insight Tag, for ad retargeting.** Since 2026-11-29
+(owner decision) every page of promptspend.com also loads the Meta Pixel (dataset 1434431415502998, in the
+PromptSpend business portfolio) and the LinkedIn Insight Tag (partner 10483892), so PromptSpend can show ads on
+Facebook, Instagram and LinkedIn to past visitors. PromptSpend's code sends page views only (LinkedIn's tag adds the
+label of each button or link clicked): Meta's automatic configuration, automatic events and automatic advanced
+matching are off, and never pasted text, an email or an alert key; like Clarity they skip pages with an alert key
+and the calculator page opened from an alert link ([`src/lib/analytics/ad-pixels.ts`](src/lib/analytics/ad-pixels.ts)).
+Meta sets `_fbp` on promptspend.com, and after an ad click `_fbc` (Meta) and `li_fat_id` (LinkedIn); both set their
+own cookies on their domains.
 
 **The website records sessions with Microsoft Clarity, which sets cookies.** Since 2026-11-29 (owner decision)
 every page of promptspend.com also loads Microsoft Clarity, for session recordings and heatmaps: clicks, scrolls,
@@ -528,7 +538,7 @@ country. It sets `_clck` and `_clsk` on promptspend.com, and Microsoft sets `CLI
 `SM` and `SRM_B` on its own domains. Every text input is masked in the Clarity project, and each box that can hold pasted
 text also carries `data-clarity-mask="true"` (the whole Receipt builder, preview card included, and every place the alerts panel shows the subscriber's email), so pasted text is never recorded. Like Google Analytics it is told
 storage is granted in every region, has no off switch, ignores Global Privacy Control, and skips any page whose
-address or referrer carries an alert key, and any calculator visit that arrived with one ([`src/lib/analytics/clarity.ts`](src/lib/analytics/clarity.ts)).
+address or referrer carries an alert key, and the calculator page opened from an alert link ([`src/lib/analytics/clarity.ts`](src/lib/analytics/clarity.ts)).
 
 The website also keeps Cloudflare Web Analytics, a cookieless beacon that reports a page's address
 (without its query string or fragment), referrer, country and load timings to promptspend.com's own

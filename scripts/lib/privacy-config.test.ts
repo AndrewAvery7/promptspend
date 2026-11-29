@@ -326,11 +326,35 @@ describe('Ahrefs Web Analytics', () => {
   // privacy page must say so, and say no off switch covers it.
   it('is described on the privacy page', () => {
     const policy = read('src/content/information/privacy.md');
-    expect(policy).toContain('counts visits in four ways');
+    expect(policy).toContain('counts visits in six ways');
     expect(policy).toContain('analytics.ahrefs.com');
     expect(policy).toContain(
       'Like Google Analytics, it has no off switch and loads whether or not your browser sends Global Privacy Control.',
     );
+  });
+});
+
+describe('Meta Pixel and LinkedIn Insight Tag', () => {
+  // The page policies admit Meta's and LinkedIn's hosts (scripts/check-csp.ts),
+  // so the privacy page must say what they send, the cookies, and that the
+  // purpose is ad targeting.
+  const policy = read('src/content/information/privacy.md');
+
+  it('are described on the privacy page, with their cookies and purpose', () => {
+    expect(policy).toContain('counts visits in six ways');
+    expect(policy).toContain('**Meta Pixel and LinkedIn Insight Tag.**');
+    expect(policy).toContain('connect.facebook.net');
+    expect(policy).toContain('snap.licdn.com');
+    expect(policy).toContain('so we can show them ads on Facebook, Instagram and LinkedIn (retargeting)');
+    for (const cookie of ['_fbp', '_fbc', 'li_fat_id', 'li_sugr', 'bcookie', 'lidc', 'UserMatchHistory']) {
+      expect(policy).toContain('`' + cookie + '`');
+    }
+    expect(policy).toContain('no "advanced matching" is set up');
+  });
+
+  it('are described in the README and the security policy', () => {
+    expect(read('README.md')).toContain('Meta Pixel');
+    expect(read('SECURITY.md')).toContain('LinkedIn Insight Tag');
   });
 });
 

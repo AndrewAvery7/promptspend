@@ -4,6 +4,7 @@ import { SiteHeader, type SiteHeaderProps } from '@/components/SiteHeader';
 import { useAppearance } from '@/state/useAppearance';
 import { startAnalytics } from '@/lib/analytics/notice';
 import { startAhrefsAnalytics } from '@/lib/analytics/ahrefs';
+import { startAdPixels } from '@/lib/analytics/ad-pixels';
 import { startClarity } from '@/lib/analytics/clarity';
 import '@/styles/fonts.css';
 import '@/styles/tokens.css';
@@ -75,3 +76,5 @@ startAnalytics();
 startAhrefsAnalytics();
 // Microsoft Clarity recordings and heatmaps: promptspend.com only (src/lib/analytics/clarity.ts).
 startClarity();
+// Meta Pixel and LinkedIn Insight Tag, page views only: promptspend.com only (src/lib/analytics/ad-pixels.ts).
+startAdPixels();

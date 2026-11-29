@@ -135,7 +135,7 @@ describe("the alert subscriber's email and key never reach a Clarity recording",
     const main = read('main.tsx');
     expect(main).toContain('const arrivedWithAlertsKey = captureAlertsLinkToken() !== null;');
     expect(main).toMatch(
-      /if \(!arrivedWithAlertsKey\) \{\s*afterAppReady\(\(\) => \{\s*startAhrefsAnalytics\(\);\s*startClarity\(\);/,
+      /if \(!arrivedWithAlertsKey\) \{\s*afterAppReady\(\(\) => \{\s*startAhrefsAnalytics\(\);\s*startClarity\(\);\s*startAdPixels\(\);/,
     );
   });
 });

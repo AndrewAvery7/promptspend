@@ -136,8 +136,14 @@ and cannot self-correct. See `$coverage` in `data/pricing-overrides.json`.
 > personalization granted; on iPhone only after the person taps Allow on Apple's App Tracking Transparency
 > prompt (asked once, a few seconds after launch, only while usage statistics are on). The in-app "Share usage
 > statistics" switch stays: the store forms name it as the way to stop collection, and it removes nothing from
-> people who leave it on. The App Store label now says the app tracks; Play declares the advertising ID. Ad
-> pixels remain deferred.
+> people who leave it on. The App Store label now says the app tracks; Play declares the advertising ID.
+>
+> **Addendum, 2026-11-29 (ad pixels).** Owner decision: the website loads the Meta Pixel (dataset
+> 1434431415502998, in a new "PromptSpend" Meta business portfolio with info@promptspend.com) and the LinkedIn
+> Insight Tag (partner 10483892, in a new "PromptSpend" LinkedIn ad account tied to a new PromptSpend company
+> page), for retargeting site visitors with ads. Page views only from our code (LinkedIn's tag adds button and link clicks), no advanced matching, never pasted text or an
+> alert key; same skips as Clarity (`src/lib/analytics/ad-pixels.ts`). No ads are running and no payment method
+> is on either account.
 
 **Analytics on either host, for launch measurement.** Considered because a
 launch is the one moment traffic is worth watching closely, and rejected

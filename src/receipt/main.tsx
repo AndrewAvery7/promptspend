@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ReceiptPage } from './ReceiptPage';
 import { startAhrefsAnalytics } from '@/lib/analytics/ahrefs';
+import { startAdPixels } from '@/lib/analytics/ad-pixels';
 import { startClarity } from '@/lib/analytics/clarity';
 import { startAnalytics } from '@/lib/analytics/notice';
 import './receipt.css';
@@ -21,3 +22,5 @@ startAnalytics();
 startAhrefsAnalytics();
 // Microsoft Clarity recordings and heatmaps: promptspend.com only (src/lib/analytics/clarity.ts).
 startClarity();
+// Meta Pixel and LinkedIn Insight Tag, page views only: promptspend.com only (src/lib/analytics/ad-pixels.ts).
+startAdPixels();

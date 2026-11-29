@@ -61,7 +61,9 @@
       sensitive thing this page holds, so it admits only this site, the alerts
       API and Turnstile when one is configured, Ahrefs Web Analytics
       (analytics.ahrefs.com), Microsoft Clarity (*.clarity.ms and c.bing.com,
-      src/lib/analytics/clarity.ts), and, only while Google Analytics is
+      src/lib/analytics/clarity.ts), the Meta Pixel and LinkedIn Insight Tag
+      (www.facebook.com and px.ads.linkedin.com, src/lib/analytics/ad-pixels.ts),
+      and, only while Google Analytics is
       running (it is, since its brief pause on 2026-10-29), its tag host and
       named collection hosts (src/lib/analytics/config.ts). (Do not write the placeholder token
       anywhere above this tag: the build fills every occurrence.)

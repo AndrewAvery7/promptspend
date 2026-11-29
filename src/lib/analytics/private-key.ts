@@ -1,6 +1,7 @@
 /**
  * Whether a page must skip the third-party scripts that send its address raw
- * (Ahrefs Web Analytics, Microsoft Clarity): when the page's own address, or
+ * (Ahrefs Web Analytics, Microsoft Clarity, the Meta Pixel and LinkedIn Insight
+ * Tag): when the page's own address, or
  * the address it was reached from, carries an alert link's private key
  * (`PRIVATE_ADDRESS_PARAMS`). Neither script lets us clean the address first,
  * so skipping the page is the only way to keep the key from them.

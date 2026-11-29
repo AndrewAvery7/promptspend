@@ -394,8 +394,8 @@ function EmailCard({
       </h4>
       <p>
         A weekly “what changed in LLM pricing”, or an email the moment something moves. Double opt-in,
-        one-click out, and no tracking pixels. On this site, Google Analytics receives a hashed copy of the
-        address you enter; see the privacy policy.
+        one-click out, and no tracking pixels in the emails. On this site, Google Analytics receives a hashed
+        copy of the address you enter (Meta and LinkedIn do not); see the privacy policy.
       </p>
 
       <form onSubmit={submit}>

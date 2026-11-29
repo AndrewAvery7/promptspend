@@ -9,6 +9,9 @@ on their own schedule and are not releases.
 
 ### Changed
 
+- **The website loads the Meta Pixel and the LinkedIn Insight Tag** (owner decision 2026-11-29), page views from our code (LinkedIn's tag adds button and link clicks),
+  so PromptSpend can show ads on Facebook, Instagram and LinkedIn to past visitors. Never pasted text or an alert
+  key. The privacy policy lists what they send and the cookies they set.
 - **The iOS and Android apps send the advertising identifier** (app 0.2.1, owner decision 2026-11-29). Usage
   statistics now carry the IDFA or Android advertising ID with Google's ad signals on. On iPhone the app asks
   Apple's "Allow tracking?" question once and uses the identifier only after Allow. The in-app switch still

@@ -109,7 +109,7 @@ in spare time, so please allow a reasonable window before disclosing publicly.
 ## Data handling
 
 The website (not the VS Code extension, the MCP server or the API) counts
-visits four ways. Since 2026-11-29 (owner decision) none of them has an off
+visits six ways (two of them advertising tags). Since 2026-11-29 (owner decision) none of them has an off
 switch on the site, and none honors Global Privacy Control; a `declined`
 stored by the retired privacy-page control is ignored. The iOS and Android apps report screen names and a fixed list
 of actions to the same Google Analytics property through Firebase. Since 0.2.1
@@ -126,8 +126,8 @@ Android", Firebase project `promptspend`) are described in
   for every visitor with no notice (since 2026-10-30) and no off switch (since
   2026-11-29), whether or not the browser sends Global Privacy Control, or, with the
   one-line switch `ANALYTICS_REQUIRES_CONSENT` in `src/lib/analytics/config.ts`,
-  only after _Accept_ (that switch covers Google Analytics only, not Ahrefs or
-  Clarity). Since 2026-10-29 Google's advertising and
+  only after _Accept_ (that switch covers Google Analytics only, not Ahrefs,
+  Clarity or the Meta and LinkedIn tags). Since 2026-10-29 Google's advertising and
   measurement features are on (owner decision). PromptSpend's code sends `page_location` and
   `page_referrer` whole, query string and fragment included, minus the
   alert-link key named in `PRIVATE_ADDRESS_PARAMS` (`alerts`), which
@@ -174,13 +174,30 @@ Android", Firebase project `promptspend`) are described in
   switch and regardless of Global Privacy Control, and never on a page whose
   address or referrer carries an alert link's private key
   (`src/lib/analytics/clarity.ts`, `src/lib/analytics/private-key.ts`), and,
-  with Ahrefs, never during a calculator visit that arrived with one
+  with Ahrefs, never on the calculator page opened from an alert link
   (`src/main.tsx`). The whole Receipt builder (its preview card repeats the
   imported fields) and every place the alerts panel shows the subscriber's
   email carry `data-clarity-mask="true"` too. The Clarity project
   (`zlaw6jdbfr`, "PromptSpend", on the owner's account) is set, outside this repository, to **Balanced** masking (all typed input
   masked), with `textarea` masked by element and the `alerts` query parameter
   masked, as two more guards for pasted text and the alert key.
+- **Meta Pixel and LinkedIn Insight Tag** (2026-11-29): advertising tags for
+  retargeting, loaded by the site's own entry scripts on promptspend.com only
+  (`src/lib/analytics/ad-pixels.ts`): Meta dataset `1434431415502998` in the
+  PromptSpend business portfolio, LinkedIn partner `10483892` in the PromptSpend
+  ad account. PromptSpend's code sends page views only: `autoConfig` off, no
+  advanced matching, no custom events (LinkedIn's tag itself also reports each
+  button or link clicked, with its visible label, seen in a probe on
+  2026-11-29; clicks inside text boxes and their contents were not sent);
+  never on a page with an alert key or the calculator page opened from an
+  alert link. Settings outside this repository, checked 2026-11-29: the Meta
+  dataset has automatic advanced matching **off**, automatic events **off**
+  and first-party cookies **on**; the LinkedIn Insight Tag is the plain tag,
+  with no conversions defined. The policy admits `https://connect.facebook.net` and
+  `https://snap.licdn.com` in `script-src`, and `https://www.facebook.com` and
+  `https://px.ads.linkedin.com` in `connect-src` and `img-src` (the hosts the
+  live tags were seen to use), which, as with the other analytics hosts, means
+  a script that got onto the page could post to a pixel of its own.
 
 Some of what the privacy page says rests on settings in the Google Analytics
 account rather than in this repository, so they are recorded here: event and
