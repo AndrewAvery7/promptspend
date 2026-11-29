@@ -1661,13 +1661,13 @@
       }
     },
     {
-      "$note": "Added 2026-10-29 as legacy. Kimi's chat pricing page prints \"kimi-k2.7-code | $0.95 / MTok | $4.00 / MTok | $0.19 / MTok\"; batch is \"60% of the standard model price\". The same page says K2 models close to new users from October 31, 2026 and Kimi plans \"to retire all K2 series models by the end of December 2026\". Archive it then.",
+      "$note": "Added 2026-10-29 as legacy. Kimi's chat pricing page prints \"kimi-k2.7-code | $0.95 / MTok | $4.00 / MTok | $0.19 / MTok\"; batch is \"60% of the standard model price\". The same page says K2 models close to new users from October 31, 2026 and Kimi plans \"to retire all K2 series models by the end of December 2026\". Archive it then. Re-read 2026-11-29 to clear a vendor-verification-stale flag: the chat page still prints \"kimi-k2.7-code | $0.95 / MTok | $4.00 / MTok | $0.19 / MTok\" and the same retirement notice. Its batch sentence now names only the K3 models, so the separate BatchJob page (https://platform.kimi.ai/docs/pricing/batch) was read too: it lists kimi-k2.7-code at $0.57 / $2.40, exactly 60% of standard, so batchDiscount 0.6 stands. No rate changed.",
       "id": "moonshot-kimi-k2.7-code",
       "providerId": "moonshot",
       "displayName": "Kimi K2.7 Code",
       "status": "legacy",
       "vendorVerified": true,
-      "lastVerified": "2026-10-29",
+      "lastVerified": "2026-11-29",
       "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat",
       "pricing": {
         "input": 0.95,

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T07:20:15.311Z",
+  "generatedAt": "2026-11-29T15:23:35.265Z",
   "providers": [
     {
       "id": "anthropic",
@@ -3069,13 +3069,8 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-10-29",
-        "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat",
-        "needsReview": true,
-        "reviewNote": "vendor verification is 31 days old — re-read the first-party pricing page",
-        "reviewCodes": [
-          "vendor-verification-stale"
-        ]
+        "lastVerified": "2026-11-29",
+        "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
       },
       "maxOutput": 262144
     },

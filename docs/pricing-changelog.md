@@ -1679,3 +1679,8 @@ value that moves in the same run as its source URL is a correction.
 
 - **Review** `moonshot-kimi-k2.7-code` — provenance.needsReview: — → true
 - **Review** `moonshot-kimi-k2.7-code` — provenance.reviewNote: — → vendor verification is 31 days old — re-read the first-party pricing page
+
+## 2026-11-29
+
+- **Review** `moonshot-kimi-k2.7-code` — provenance.needsReview: true → —
+- **Review** `moonshot-kimi-k2.7-code` — provenance.reviewNote: vendor verification is 31 days old — re-read the first-party pricing page → —
