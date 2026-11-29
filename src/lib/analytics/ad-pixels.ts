@@ -36,6 +36,8 @@ import { pageCarriesPrivateKey } from './private-key';
 export const META_PIXEL_ID = '1434431415502998';
 /** The PromptSpend LinkedIn ad account's Insight Tag partner ID. Public by design. */
 export const LINKEDIN_PARTNER_ID = '10483892';
+/** LinkedIn conversion "PromptSpend price alert sign-up" (category Lead, event-specific). */
+export const LINKEDIN_ALERT_SIGNUP_CONVERSION = 30794556;
 
 export const META_SCRIPT_URL = 'https://connect.facebook.net/en_US/fbevents.js';
 export const LINKEDIN_SCRIPT_URL = 'https://snap.licdn.com/li.lms-analytics/insight.min.js';
@@ -82,6 +84,9 @@ export type AdPixelWindow = {
   _fbq?: Queue;
   _linkedin_partner_id?: string;
   _linkedin_data_partner_ids?: string[];
+  lintrk?: (...args: unknown[]) => void;
+  /** Set by `startAdPixels`; the alerts form calls it after a successful sign-up. */
+  psAlertSignup?: () => void;
 };
 
 function addScript(doc: Document, src: string): void {
@@ -123,5 +128,14 @@ export function startAdPixels(
   win._linkedin_partner_id = LINKEDIN_PARTNER_ID;
   win._linkedin_data_partner_ids = [LINKEDIN_PARTNER_ID];
   addScript(doc, LINKEDIN_SCRIPT_URL);
+  // The price-alert sign-up as an ad conversion (owner decision 2026-11-29),
+  // called by the alerts form once a sign-up has been sent: Meta `Lead` and
+  // LinkedIn's "PromptSpend price alert sign-up" conversion. Event names only,
+  // never the address or anything typed; and it exists only where the tags run.
+  // (LinkedIn's script has long loaded by the time a form is sent.)
+  win.psAlertSignup = () => {
+    fbq('track', 'Lead');
+    win.lintrk?.('track', { conversion_id: LINKEDIN_ALERT_SIGNUP_CONVERSION });
+  };
   return true;
 }

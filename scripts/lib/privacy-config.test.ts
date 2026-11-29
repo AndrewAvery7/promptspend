@@ -350,6 +350,8 @@ describe('Meta Pixel and LinkedIn Insight Tag', () => {
       expect(policy).toContain('`' + cookie + '`');
     }
     expect(policy).toContain('no "advanced matching" is set up');
+    expect(policy).toContain('a LinkedIn conversion named "PromptSpend price alert sign-up"');
+    expect(policy).toContain('never your email address or the alert choices you made');
   });
 
   it('are described in the README and the security policy', () => {

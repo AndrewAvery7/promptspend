@@ -102,14 +102,21 @@ async function main(): Promise<void> {
   const badge = /initial%20payload-(\d+)%20KB%20gzip/.exec(await readFile(README, 'utf8'));
   const claimed = badge ? Number(badge[1]) : null;
   const measured = Math.round(initialJs);
+  // gzip output differs by a few bytes between machines (CI's Linux build and a
+  // Windows build disagreed on 2026-11-29 at 109.5 KB), so within 0.05 KB of a
+  // half either neighboring whole number is accepted. Anything further off
+  // still fails.
+  const nearHalf = Math.abs((initialJs % 1) - 0.5) <= 0.05;
+  const badgeOk =
+    claimed === measured || (nearHalf && claimed !== null && Math.abs(initialJs - claimed) < 0.56);
   if (claimed === null) {
     console.error('✗ the README has no initial-payload badge to check');
     failed = true;
-  } else if (claimed !== measured) {
+  } else if (!badgeOk) {
     console.error(`✗ README badge says ${claimed} KB, the build measures ${measured} KB — update the badge`);
     failed = true;
   } else {
-    console.log(`✓ README badge      ${claimed} KB, matching the build`);
+    console.log(`✓ README badge      ${claimed} KB, matching the build (${initialJs.toFixed(2)} KB)`);
   }
 
   if (failed) process.exitCode = 1;
