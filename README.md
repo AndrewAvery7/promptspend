@@ -524,8 +524,8 @@ browser, for example with Google's own opt-out add-on.
 **The website records sessions with Microsoft Clarity, which sets cookies.** Since 2026-11-29 (owner decision)
 every page of promptspend.com also loads Microsoft Clarity, for session recordings and heatmaps: clicks, scrolls,
 mouse movement and the page's content as it changes, plus the full address, referrer, device and approximate
-country. It sets `_clck` and `_clsk` on promptspend.com, and Microsoft sets `CLID`, `MUID`, `ANONCHK`, `MR` and
-`SM` on its own domains. Every text input is masked in the Clarity project, and each box that can hold pasted
+country. It sets `_clck` and `_clsk` on promptspend.com, and Microsoft sets `CLID`, `MUID`, `ANONCHK`, `MR`,
+`SM` and `SRM_B` on its own domains. Every text input is masked in the Clarity project, and each box that can hold pasted
 text also carries `data-clarity-mask="true"` (the whole Receipt builder, preview card included, and every place the alerts panel shows the subscriber's email), so pasted text is never recorded. Like Google Analytics it is told
 storage is granted in every region, has no off switch, ignores Global Privacy Control, and skips any page whose
 address or referrer carries an alert key, and any calculator visit that arrived with one ([`src/lib/analytics/clarity.ts`](src/lib/analytics/clarity.ts)).

@@ -307,7 +307,7 @@ describe('Microsoft Clarity', () => {
     expect(policy).toContain('**Microsoft Clarity.**');
     expect(policy).toContain('www.clarity.ms');
     expect(policy).toContain('enough to play the visit back like a video');
-    for (const cookie of ['_clck', '_clsk', 'CLID', 'MUID', 'ANONCHK', 'MR', 'SM']) {
+    for (const cookie of ['_clck', '_clsk', 'CLID', 'MUID', 'ANONCHK', 'MR', 'SM', 'SRM_B']) {
       expect(policy).toContain('`' + cookie + '`');
     }
     expect(policy).toContain('Every text box is masked');

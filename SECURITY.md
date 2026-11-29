@@ -158,8 +158,8 @@ Android", Firebase project `promptspend`) are described in
   from `www.clarity.ms` by the site's own entry scripts. It records clicks,
   scrolls, mouse movement and the page's content as it changes, with the full
   address, referrer, device and approximate country; sets `_clck` and `_clsk`
-  on promptspend.com, and Microsoft sets `CLID`, `MUID`, `ANONCHK`, `MR` and
-  `SM` on clarity.ms and bing.com. It is told storage is granted
+  on promptspend.com, and Microsoft sets `CLID`, `MUID`, `ANONCHK`, `MR`,
+  `SM` and `SRM_B` on clarity.ms and bing.com. It is told storage is granted
   (`consentv2`) for every visitor, the EEA, the UK and Switzerland included.
   Every text input is masked by the Clarity project's masking mode, and each
   box that can hold pasted text carries `data-clarity-mask="true"`, which
