@@ -143,7 +143,9 @@ and cannot self-correct. See `$coverage` in `data/pricing-overrides.json`.
 > Insight Tag (partner 10483892, in a new "PromptSpend" LinkedIn ad account tied to a new PromptSpend company
 > page), for retargeting site visitors with ads. Page views only from our code (LinkedIn's tag adds button and link clicks), no advanced matching, never pasted text or an
 > alert key; same skips as Clarity (`src/lib/analytics/ad-pixels.ts`). No ads are running and no payment method
-> is on either account.
+> is on either account. Later the same day (Andrew: "do the same app tracking"), the sent price-alert sign-up became
+> an ad conversion: Meta `Lead` and LinkedIn conversion 30794556 "PromptSpend price alert sign-up" (category Lead),
+> event names only.
 
 **Analytics on either host, for launch measurement.** Considered because a
 launch is the one moment traffic is worth watching closely, and rejected

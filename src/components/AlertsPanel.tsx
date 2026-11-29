@@ -356,6 +356,9 @@ function EmailCard({
         ...(turnstileToken ? { turnstileToken } : {}),
       });
       setSent(true);
+      // Ad conversion, event names only and never the address: present only where
+      // the ad tags run (sendAlertSignupConversion, src/lib/analytics/ad-pixels.ts).
+      (window as { psAlertSignup?: () => void }).psAlertSignup?.();
       onToast('Check your inbox to confirm');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not subscribe.');

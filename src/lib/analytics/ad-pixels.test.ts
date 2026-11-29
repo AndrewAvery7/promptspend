@@ -5,6 +5,7 @@ import {
   AD_PIXEL_CONNECT_ORIGINS,
   AD_PIXEL_IMG_ORIGINS,
   AD_PIXEL_SCRIPT_ORIGINS,
+  LINKEDIN_ALERT_SIGNUP_CONVERSION,
   LINKEDIN_PARTNER_ID,
   LINKEDIN_SCRIPT_URL,
   META_PIXEL_ID,
@@ -60,6 +61,31 @@ describe('startAdPixels', () => {
   });
 });
 
+describe('the price-alert sign-up conversion', () => {
+  it('sends Meta Lead and the LinkedIn conversion, and nothing else, once called', () => {
+    const doc = fresh();
+    const win: AdPixelWindow = {};
+    startAdPixels(doc, win, allowed);
+    const linkedin: unknown[][] = [];
+    win.lintrk = (...args: unknown[]) => void linkedin.push(args);
+    win.psAlertSignup!();
+    expect(win.fbq?.queue?.slice(3)).toEqual([['track', 'Lead']]);
+    expect(linkedin).toEqual([['track', { conversion_id: LINKEDIN_ALERT_SIGNUP_CONVERSION }]]);
+  });
+
+  it('does not exist where the tags do not run', () => {
+    const win: AdPixelWindow = {};
+    startAdPixels(fresh(), win, { ...allowed, href: 'https://promptspend.com/?alerts=SECRET' });
+    expect(win.psAlertSignup).toBeUndefined();
+  });
+
+  it('is called by the alerts form only after a sign-up was sent, with no arguments', () => {
+    const panel = readFileSync(resolve(__dirname, '../../components/AlertsPanel.tsx'), 'utf8');
+    expect(panel).toMatch(/setSent\(true\);[\s\S]{0,300}\.psAlertSignup\?\.\(\);/);
+    expect(panel.match(/psAlertSignup/g)).toHaveLength(2);
+  });
+});
+
 describe('shouldLoadAdPixels', () => {
   it('loads on promptspend.com and www only', () => {
     expect(shouldLoadAdPixels(allowed)).toBe(true);
@@ -81,7 +107,7 @@ describe('shouldLoadAdPixels', () => {
   it('sends page views only: no advanced matching, no custom events, no stored choice or GPC read', () => {
     const source = readFileSync(resolve(__dirname, 'ad-pixels.ts'), 'utf8');
     const calls = [...source.matchAll(/\bfbq\('([a-zA-Z]+)'/g)].map((m) => m[1]);
-    expect(calls).toEqual(['set', 'init', 'track']);
+    expect(calls).toEqual(['set', 'init', 'track', 'track']);
     expect(source).toContain("fbq('init', META_PIXEL_ID);");
     expect(source).not.toMatch(/fbq\('init', META_PIXEL_ID, /);
     expect(source).not.toMatch(/lintrk\('track'|ANALYTICS_CHOICE_KEY|localStorage|navigator\./);

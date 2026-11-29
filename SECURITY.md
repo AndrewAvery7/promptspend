@@ -185,8 +185,9 @@ Android", Firebase project `promptspend`) are described in
   retargeting, loaded by the site's own entry scripts on promptspend.com only
   (`src/lib/analytics/ad-pixels.ts`): Meta dataset `1434431415502998` in the
   PromptSpend business portfolio, LinkedIn partner `10483892` in the PromptSpend
-  ad account. PromptSpend's code sends page views only: `autoConfig` off, no
-  advanced matching, no custom events (LinkedIn's tag itself also reports each
+  ad account. PromptSpend's code sends page views and, once per sent price-alert
+  sign-up, Meta `Lead` and LinkedIn conversion `30794556` (event names only):
+  `autoConfig` off, no advanced matching, no other custom events (LinkedIn's tag itself also reports each
   button or link clicked, with its visible label, seen in a probe on
   2026-11-29; clicks inside text boxes and their contents were not sent);
   never on a page with an alert key or the calculator page opened from an

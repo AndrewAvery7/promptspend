@@ -9,6 +9,8 @@ on their own schedule and are not releases.
 
 ### Changed
 
+- **A sent price-alert sign-up counts as an ad conversion** (owner decision 2026-11-29): Meta `Lead` and the
+  LinkedIn conversion "PromptSpend price alert sign-up", event names only, never the email address.
 - **The website loads the Meta Pixel and the LinkedIn Insight Tag** (owner decision 2026-11-29), page views from our code (LinkedIn's tag adds button and link clicks),
   so PromptSpend can show ads on Facebook, Instagram and LinkedIn to past visitors. Never pasted text or an alert
   key. The privacy policy lists what they send and the cookies they set.
