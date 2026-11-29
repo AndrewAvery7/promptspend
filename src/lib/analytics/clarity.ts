@@ -7,7 +7,8 @@
  * the referrer, and the browser, device, screen size and approximate country.
  * It sets two first-party cookies (`_clck`, about a year, and `_clsk`, one
  * day) and Microsoft sets its own on clarity.ms and bing.com (`CLID`, `MUID`,
- * `ANONCHK`, `MR`, `SM`). The privacy page lists all of this.
+ * `ANONCHK`, `MR`, `SM`, and `SRM_B`, seen on c.bing.com on the live site on
+ * 2026-11-29 though Microsoft's list omits it). The privacy page lists all of this.
  *
  * Pasted text is never recorded. The Clarity project masks every text input
  * (its "Balanced" masking mode, set in the Clarity dashboard), and each box
