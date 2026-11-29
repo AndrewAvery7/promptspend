@@ -583,10 +583,13 @@ async function main(): Promise<void> {
   // Cloudflare's Email Address Obfuscation turns any address outside
   // `<!--email_off-->` markers into a /cdn-cgi/l/email-protection link, which
   // crawlers report as a broken link on every page that carries it.
+  // This only reads our own build output; split on the markers rather than
+  // strip them, so the text between pairs is what gets searched.
   for (const { file, html: page } of typed) {
     const outside = page
-      .replace(/<!--email_off-->[\s\S]*?<!--\/email_off-->/g, '')
-      .replace(/<script[\s\S]*?<\/script>/g, '');
+      .split('<!--email_off-->')
+      .map((part, index) => (index === 0 ? part : part.split('<!--/email_off-->').slice(1).join('')))
+      .join('');
     const address = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/.exec(outside);
     if (address) {
       problems.push(
