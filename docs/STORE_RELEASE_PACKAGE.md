@@ -89,7 +89,10 @@ behavior before submission:
 > Tracking Transparency prompt once, about three seconds after the welcome
 > screens are finished (on a fresh install: complete onboarding, then wait on
 > Home), and only while Share usage statistics is on. It reads the IDFA and
-> grants Google's ad consent only if the person taps Allow.
+> grants Google's ad consent only if the person taps Allow. From 0.2.2,
+> Microsoft Clarity (Strict masking: all text and images hidden) and Meta's
+> Facebook SDK follow the same switch; on iPhone the Facebook SDK sends Meta
+> nothing until Allow.
 > Native push notifications, accounts, ads, and in-app purchases are not
 > present in this version.
 
@@ -138,16 +141,24 @@ answer above against both SDKs before submitting.
   app" `zlda7pfgyc`, **Strict masking**: all text and images are replaced on
   the device before upload) adds to Usage Data → Product Interaction (taps,
   swipes, screen flow) and Identifiers → Device ID (Clarity's random install
-  ID), purpose Analytics. Microsoft acts as PromptSpend's processor. Paused
-  while price-alert management is open; never on in a launch from a
-  price-alert link.
+  ID), purpose Analytics, under the Microsoft Clarity terms. Paused while
+  price-alert management is open.
 - Facebook SDK (`react-native-fbsdk-next`, Meta app "PromptSpend") adds to
   Product Interaction (install, app open, session length, and one event of
   ours: a price-alert sign-up as `fb_mobile_complete_registration`, no
-  parameters), Device ID (the IDFA after Allow, via Advertiser Tracking
-  Enabled; the SDK's own anonymous ID) and Coarse Location (from the IP
-  address), purposes Analytics and Third-Party Advertising, **used for
-  tracking: Yes** (already the answer for all three).
+  parameters), Device ID (the IDFA; the SDK's own anonymous ID) and Coarse
+  Location (from the IP address), purposes Analytics and Third-Party
+  Advertising, **used for tracking: Yes** (already the answer for all three).
+  On iPhone `adTools.ts` starts it, turns on its automatic events and sends
+  the conversion only after ATT Allow; before that our code sends Meta
+  nothing. Its native code still loads at launch (the `FacebookAppDelegate`
+  hook on iOS, the init provider on Android) and may fetch Meta's settings;
+  the config plugin keeps auto-init, automatic events and advertiser-ID
+  collection off. In Meta's app settings, automatic advanced matching and
+  codeless events must stay off. Before filling in the forms, check the Xcode
+  Archive privacy report and the Google Play SDK Index entries for both SDKs:
+  Meta's SDK may also send its own diagnostics, which could add Crash Data /
+  App info and performance.
 - The ATT prompt now names both: "Lets Google Analytics and Meta use this
   device's advertising identifier to measure which ads and links bring people
   to PromptSpend and to build ad audiences. Neither ever receives anything you
@@ -212,7 +223,7 @@ Evidence supporting that draft:
   statistics", and from 0.2.1 sends the advertising identifier (iPhone: only
   after Allow). From 0.2.2 two more SDKs follow the same switch: Microsoft
   Clarity (Strict masking) and Meta's Facebook SDK (attribution and one
-  conversion event), described above.
+  conversion event; on iPhone only after Allow), described above.
 - Pasted prompt, user-message, and response text remain in component state and
   never enter catalog requests, persistence, URLs, or share builders.
 - Saved scenarios and appearance choices stay in app-local storage.

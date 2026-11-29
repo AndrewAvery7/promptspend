@@ -148,8 +148,8 @@ and cannot self-correct. See `$coverage` in `data/pricing-overrides.json`.
 > event names only.
 >
 > **Addendum, 2026-11-29 (app 0.2.2).** Owner decision ("everything now", "add the Facebook SDK"): the apps add
-> Microsoft Clarity (project "PromptSpend app" `zlda7pfgyc`, Strict masking, paused on price-alert management and
-> off for a launch from an alert link) and Meta's Facebook SDK (automatic install and app-open events, plus the
+> Microsoft Clarity (project "PromptSpend app" `zlda7pfgyc`, Strict masking, paused on price-alert management) and Meta's
+> Facebook SDK (automatic install and app-open events, plus the
 > price-alert sign-up as `fb_mobile_complete_registration` with no details), both behind the existing "Share usage
 > statistics" switch, in `apps/mobile/src/lib/adTools.ts`. The ATT prompt now names Meta. LinkedIn has no mobile
 > SDK, so app sign-ups count as Meta conversions only.

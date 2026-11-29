@@ -86,15 +86,33 @@ describe('Facebook SDK', () => {
     expect(fb.Settings.setAdvertiserTrackingEnabled).not.toHaveBeenCalled();
   });
 
-  it('on iPhone, keeps the advertising ID off until Allow', async () => {
+  it('on iPhone, sends Meta nothing at all until Allow', async () => {
     setOS('ios');
     await initUsageStats();
-    expect(fb.Settings.setAdvertiserTrackingEnabled).toHaveBeenLastCalledWith(false);
-    expect(fb.Settings.setAdvertiserIDCollectionEnabled).toHaveBeenLastCalledWith(false);
+    trackEvent({ name: 'alert_signup_sent' });
+    await settle();
+    expect(fb.Settings.initializeSDK).not.toHaveBeenCalled();
+    expect(fb.Settings.setAutoLogAppEventsEnabled).not.toHaveBeenCalledWith(true);
+    expect(fb.AppEventsLogger.logEvent).not.toHaveBeenCalled();
     tracking.getTrackingPermissionsAsync.mockResolvedValue(answer('granted'));
     await refreshAdConsent();
+    expect(fb.Settings.initializeSDK).toHaveBeenCalledTimes(1);
     expect(fb.Settings.setAdvertiserTrackingEnabled).toHaveBeenLastCalledWith(true);
     expect(fb.Settings.setAdvertiserIDCollectionEnabled).toHaveBeenLastCalledWith(true);
+    expect(fb.Settings.setAutoLogAppEventsEnabled).toHaveBeenLastCalledWith(true);
+  });
+
+  it('on iPhone, stops again if Allow is withdrawn in Settings', async () => {
+    setOS('ios');
+    tracking.getTrackingPermissionsAsync.mockResolvedValue(answer('granted'));
+    await initUsageStats();
+    tracking.getTrackingPermissionsAsync.mockResolvedValue(answer('denied'));
+    await refreshAdConsent();
+    expect(fb.Settings.setAutoLogAppEventsEnabled).toHaveBeenLastCalledWith(false);
+    expect(fb.Settings.setAdvertiserTrackingEnabled).toHaveBeenLastCalledWith(false);
+    trackEvent({ name: 'alert_signup_sent' });
+    await settle();
+    expect(fb.AppEventsLogger.logEvent).not.toHaveBeenCalled();
   });
 
   it('stops app events and the advertising ID when statistics are turned off', async () => {
@@ -106,6 +124,7 @@ describe('Facebook SDK', () => {
   });
 
   it('sends a price-alert sign-up as "complete registration", with no details', async () => {
+    setOS('android');
     await initUsageStats();
     trackEvent({ name: 'alert_signup_sent' });
     await settle();
@@ -114,6 +133,7 @@ describe('Facebook SDK', () => {
   });
 
   it('sends no other event of ours, and nothing while statistics are off', async () => {
+    setOS('android');
     await initUsageStats();
     trackEvent({ name: 'tutorial_complete' });
     trackEvent({ name: 'share', content: 'estimate', method: 'text' });

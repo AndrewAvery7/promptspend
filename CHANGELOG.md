@@ -12,8 +12,8 @@ on their own schedule and are not releases.
 - **The iOS and Android apps add Microsoft Clarity and the Facebook SDK** (app 0.2.2, owner decision 2026-11-29).
   Clarity records how screens are used with every piece of text and image hidden (Strict masking), paused on
   price-alert management. The Facebook SDK reports installs and app opens, and a price-alert sign-up as an ad
-  conversion with no details; the advertising ID goes with it only where Google's ad signals are allowed (iPhone:
-  after Allow). Both follow the "Share usage statistics" switch.
+  conversion with no details, with the advertising ID; on iPhone it sends Meta nothing until Allow on Apple's
+  tracking prompt. Both follow the "Share usage statistics" switch.
 - **A sent price-alert sign-up counts as an ad conversion** (owner decision 2026-11-29): Meta `Lead` and the
   LinkedIn conversion "PromptSpend price alert sign-up", event names only, never the email address.
 - **The website loads the Meta Pixel and the LinkedIn Insight Tag** (owner decision 2026-11-29), page views from our code (LinkedIn's tag adds button and link clicks),

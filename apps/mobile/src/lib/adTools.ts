@@ -15,9 +15,13 @@ import { Platform } from 'react-native';
  * - **Facebook SDK** reports installs and app opens (its automatic app
  *   events), and one event of our own: a price-alert sign-up, sent as Meta's
  *   standard "complete registration" event with no details, so it can count
- *   as an ad conversion. The advertising identifier goes with them only where
- *   Google's ad signals are allowed: always on Android, and on iPhone only
- *   after Allow on Apple's tracking prompt (Advertiser Tracking Enabled).
+ *   as an ad conversion, with the advertising identifier. On Android that
+ *   happens while statistics are on; on iPhone only after Allow on Apple's
+ *   tracking prompt, because Apple counts it as tracking: until then our code
+ *   sends Meta nothing at all. The SDK's native code still loads with the app
+ *   (its iOS app-delegate hook and Android start-up provider) and may fetch
+ *   its settings from Meta; the app's config keeps its automatic events and
+ *   advertiser-ID collection off, so only the calls below turn them on.
  *
  * Both native modules are required lazily: they are absent in Expo Go and on
  * the web, where every function here does nothing.
@@ -91,12 +95,16 @@ async function syncClarity(): Promise<void> {
   }
 }
 
+/** Whether Meta may receive events: statistics on and, on iPhone, Allow on the tracking prompt. */
+let facebookAllowed = false;
+
 async function syncFacebook(adsAllowed: boolean): Promise<void> {
+  facebookAllowed = on && (Platform.OS !== 'ios' || adsAllowed);
   const module = facebook();
   if (!module) return;
   try {
     const { Settings } = module;
-    if (on) {
+    if (facebookAllowed) {
       if (Platform.OS === 'ios') await Settings.setAdvertiserTrackingEnabled(adsAllowed);
       Settings.setAdvertiserIDCollectionEnabled(adsAllowed);
       Settings.setAutoLogAppEventsEnabled(true);
@@ -148,7 +156,7 @@ export function pauseRecordingWhileOpen(): () => void {
 
 /** The price-alert sign-up as an ad conversion: Meta's standard event name, no details. */
 export function logAlertSignupConversion(): void {
-  if (!on) return;
+  if (!facebookAllowed) return;
   const module = facebook();
   if (!module || !facebookStarted) return;
   try {
@@ -163,6 +171,7 @@ export function resetAdToolsForTests(): void {
   clarityModule = undefined;
   facebookModule = undefined;
   on = false;
+  facebookAllowed = false;
   clarityStarted = false;
   facebookStarted = false;
   noRecordingThisLaunch = false;
