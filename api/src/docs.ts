@@ -267,7 +267,7 @@ ${rows}
           <a href="${siteOrigin}/app/">iPhone &amp; Android apps</a> &middot;
           <a href="/openapi.json">OpenAPI</a> &middot;
           <a href="https://github.com/AndrewAvery7/promptspend">Source</a> &middot;
-          <a href="mailto:info@promptspend.com">info@promptspend.com</a>
+          <!--email_off--><a href="mailto:info@promptspend.com">info@promptspend.com</a><!--/email_off-->
         </p>
       </footer>
     </div>

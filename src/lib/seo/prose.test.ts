@@ -35,7 +35,7 @@ describe('renderMarkdown', () => {
     expect(
       renderMarkdown('- [Support](https://promptspend.com/support/)\n- [Email](mailto:info@promptspend.com)'),
     ).toBe(
-      '<ul><li><a href="https://promptspend.com/support/">Support</a></li><li><a href="mailto:info@promptspend.com">Email</a></li></ul>',
+      '<ul><li><a href="https://promptspend.com/support/">Support</a></li><li><!--email_off--><a href="mailto:info@promptspend.com">Email</a><!--/email_off--></li></ul>',
     );
   });
 

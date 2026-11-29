@@ -29,7 +29,24 @@ function inline(text: string): string {
   return escaped
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/`(.+?)`/g, '<code>$1</code>')
-    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, '<a href="$2">$1</a>');
+    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, (_, label: string, href: string) =>
+      href.startsWith('mailto:')
+        ? emailOff(`<a href="${href}">${label}</a>`)
+        : `<a href="${href}">${label}</a>`,
+    );
+}
+
+/**
+ * Keeps Cloudflare's Email Address Obfuscation away from an address.
+ *
+ * promptspend.com runs it, and it rewrites every address in a page into a
+ * `/cdn-cgi/l/email-protection` link that crawlers report as a broken link on
+ * every page (Ahrefs, 2026-11-28: 426 pages). Cloudflare leaves anything
+ * between these markers alone, so the address stays a plain `mailto:` link.
+ * `npm run check:seo` fails on any address outside them.
+ */
+export function emailOff(html: string): string {
+  return `<!--email_off-->${html}<!--/email_off-->`;
 }
 
 export interface ParsedContent {

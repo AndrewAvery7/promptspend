@@ -358,6 +358,9 @@ export interface LayoutInput {
   appBand?: boolean;
 }
 
+/** The site-wide share card, keyed on its hash (`npm run check:social-card`). */
+const SITE_CARD_PATH = '/social-card.png?v=b75d1de1';
+
 export function layout(ctx: RenderContext, input: LayoutInput): string {
   const canonical = absolute(ctx, input.canonicalPath ?? input.path);
   const ogType = input.ogType ?? 'website';
@@ -367,7 +370,7 @@ export function layout(ctx: RenderContext, input: LayoutInput): string {
   const share = ctx.shareImages?.get(input.path);
   const image = share
     ? { url: absolute(ctx, share.url), width: 1200, height: 630, alt: share.alt }
-    : { url: absolute(ctx, '/social-card.png?v=b75d1de1'), width: 1280, height: 640, alt: '' };
+    : { url: absolute(ctx, SITE_CARD_PATH), width: 1280, height: 640, alt: '' };
   const ld = jsonForScript({ '@context': 'https://schema.org', '@graph': input.graph });
   const scripts = input.scripts ?? [];
   // The header's typefaces are asked for first, ahead of every stylesheet, so
@@ -618,7 +621,7 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
               <li><a href="${escapeHtml(href(ctx, WRITING_INDEX_PATH))}">Writing</a></li>
               <li><a href="${escapeHtml(href(ctx, SUPPORT_PATH))}">Support</a></li>
               <li><a href="${escapeHtml(href(ctx, PRIVACY_PATH))}">Privacy</a></li>
-              <li><a href="mailto:info@promptspend.com">info@promptspend.com</a></li>
+              <li><!--email_off--><a href="mailto:info@promptspend.com">info@promptspend.com</a><!--/email_off--></li>
             </ul>
           </nav>
         </div>
@@ -1159,6 +1162,7 @@ ${faqSection(faqs)}      </main>`;
         description: page.description,
         category: 'Large language model API',
         url: absolute(ctx, page.path),
+        image: productImage(ctx, page.path),
         brand: { '@type': 'Brand', name: page.providerName },
         offers: [
           offer('Input tokens', effective.input, ctx, page),
@@ -1189,6 +1193,16 @@ function productId(ctx: RenderContext, modelPath: string): string {
   return `${absolute(ctx, modelPath)}#product`;
 }
 
+/**
+ * The page's own share card, else the site-wide one, as an absolute URL: the
+ * same picture as `og:image`. Google's validator requires `image` on a
+ * `Product` (Ahrefs, 2026-11-28: every model page failed for its absence).
+ */
+function productImage(ctx: RenderContext, path: string): string {
+  const share = ctx.shareImages?.get(path);
+  return absolute(ctx, share ? share.url : SITE_CARD_PATH);
+}
+
 function offer(name: string, dollarsPerMillion: number, ctx: RenderContext, page: ModelPage): unknown {
   return {
     '@type': 'Offer',
@@ -1200,7 +1214,14 @@ function offer(name: string, dollarsPerMillion: number, ctx: RenderContext, page
       '@type': 'UnitPriceSpecification',
       price: dollarsPerMillion,
       priceCurrency: 'USD',
-      referenceQuantity: { '@type': 'QuantitativeValue', value: 1_000_000, unitText: 'tokens' },
+      // `C62` is the UN/CEFACT code for "one" (a count), which Google requires
+      // as `unitCode` on a reference quantity; `unitText` says what is counted.
+      referenceQuantity: {
+        '@type': 'QuantitativeValue',
+        value: 1_000_000,
+        unitCode: 'C62',
+        unitText: 'tokens',
+      },
     },
   };
 }
@@ -2006,7 +2027,7 @@ ${[
   link(WRITING_INDEX_PATH, 'Writing and the monthly price reports'),
 ].join('\n')}
         </ul>
-        <p>If a link on this site brought you here, please tell <a href="mailto:info@promptspend.com">info@promptspend.com</a>.</p>
+        <p>If a link on this site brought you here, please tell <!--email_off--><a href="mailto:info@promptspend.com">info@promptspend.com</a><!--/email_off-->.</p>
       </main>`;
 
   return layout(ctx, {
@@ -2303,7 +2324,7 @@ ${rows}
 ${faqSection(faqs)}      </main>`;
 
   const description =
-    'Paste text to count its tokens and see its input cost on any LLM. Runs in your browser, so your text is never sent anywhere; exact counts for OpenAI-family models.';
+    'Paste text to count its tokens and see its input cost on any LLM. It runs in your browser, so your text never leaves it. Exact for OpenAI-family models.';
   return layout(ctx, {
     pageType: 'token-counter',
     path: TOKEN_COUNTER_PATH,

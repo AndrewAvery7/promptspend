@@ -54,7 +54,47 @@
     </script>
   </head>
   <body>
-    <div id="receipt-root"></div>
+    <!--
+      What a crawler that does not run JavaScript reads (Ahrefs, 2026-11-28: no
+      H1, 24 words). React replaces it with the full page on load: the same
+      heading and steps as ReceiptPage.tsx's hero.
+    -->
+    <div id="receipt-root">
+      <main id="receipt-main">
+        <section class="receipt-hero" aria-labelledby="receipt-heading">
+          <div class="receipt-hero__copy">
+            <p class="receipt-eyebrow">PROMPTSPEND RECEIPT</p>
+            <h1 id="receipt-heading">Your prompt has a price tag.</h1>
+            <p class="receipt-hero__lead">
+              Most AI won&apos;t tell you what it is. PromptSpend will. Copy this visible receipt into the
+              conversation you want audited.
+            </p>
+            <ol class="receipt-steps">
+              <li>
+                <p><b>Copy the receipt.</b> Read every instruction first: nothing is concealed.</p>
+              </li>
+              <li>
+                <p>
+                  <b>Paste it after your conversation.</b> The assistant reviews only the visible exchange
+                  before it.
+                </p>
+              </li>
+              <li>
+                <p>
+                  <b>Get an honest estimate.</b> Unknown model, hidden usage, or unavailable pricing stays
+                  unknown.
+                </p>
+              </li>
+            </ol>
+            <p>
+              The receipt checks the visible workload against current model prices from the
+              <a href="../models/">PromptSpend model catalog</a>, and the shareable receipt image is made in
+              your browser.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
     <noscript>
       The interactive copy button needs JavaScript. The complete, inspectable instructions are available at
       <a href="./instructions.txt">receipt/instructions.txt</a>.
