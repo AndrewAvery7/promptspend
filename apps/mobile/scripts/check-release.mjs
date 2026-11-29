@@ -237,6 +237,29 @@ if (PACKAGE.dependencies?.['expo-tracking-transparency']) {
   }
 }
 
+// Facebook SDK (owner decision 2026-11-29, app 0.2.2): its automatic start,
+// automatic events and advertiser-ID collection stay off in the native config,
+// so only src/lib/adTools.ts turns them on (iPhone: after App Tracking
+// Transparency Allow), and it must not write its own tracking-prompt text.
+if (PACKAGE.dependencies?.['react-native-fbsdk-next']) {
+  const plugin = (APP.plugins ?? []).find(
+    (entry) => Array.isArray(entry) && entry[0] === 'react-native-fbsdk-next',
+  );
+  const config = plugin?.[1] ?? {};
+  if (
+    config.appID !== '1009646958884508' ||
+    !/^[0-9a-f]{32}$/.test(config.clientToken ?? '') ||
+    config.isAutoInitEnabled !== false ||
+    config.autoLogAppEventsEnabled !== false ||
+    config.advertiserIDCollectionEnabled !== false ||
+    config.iosUserTrackingPermission !== false
+  ) {
+    fail(
+      'react-native-fbsdk-next must keep auto-init, automatic events and advertiser-ID collection off, and no prompt text of its own',
+    );
+  }
+}
+
 for (const path of sourceFiles('src')) {
   if (!/\.[cm]?[jt]sx?$/.test(path) || /\.web\.[cm]?[jt]sx?$/.test(path)) continue;
   const source = requireFile(path)?.toString('utf8') ?? '';

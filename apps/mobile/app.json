@@ -139,6 +139,19 @@
           "userTrackingPermission": "Lets Google Analytics and Meta use this device's advertising identifier to measure which ads and links bring people to PromptSpend and to build ad audiences. Neither ever receives anything you type or paste."
         }
       ],
+      [
+        "react-native-fbsdk-next",
+        {
+          "appID": "1009646958884508",
+          "clientToken": "bccd1f9b713a071eb116e0cb7f445431",
+          "displayName": "PromptSpend",
+          "scheme": "fb1009646958884508",
+          "isAutoInitEnabled": false,
+          "autoLogAppEventsEnabled": false,
+          "advertiserIDCollectionEnabled": false,
+          "iosUserTrackingPermission": false
+        }
+      ],
       ["expo-build-properties", { "ios": { "useFrameworks": "dynamic" } }]
     ],
     "experiments": {
