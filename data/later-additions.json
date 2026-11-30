@@ -72,6 +72,14 @@
       "feedKey": "^zai/glm-4\\.7-flashx$",
       "vendorPage": "https://docs.z.ai/guides/overview/pricing",
       "note": "2026-10-24: $0.07 in / $0.01 cached / $0.4 out, listed under Other Pricing, so mark it legacy. The Z.ai patterns must be widened first."
+    },
+    {
+      "id": "microsoft-mai-code-2",
+      "kind": "model",
+      "label": "Microsoft MAI-Code-2",
+      "feedKey": "^azure_ai/MAI-Code-2$",
+      "vendorPage": "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing",
+      "note": "2026-11-30: list $1.00 in / $0.05 cached / $5.00 out from May 17, 2027; launch promotion $0.50 / $0.025 / $2.50 until then (record the list rate with the promotion as an intro block ending 2027-05-16, as MAI-Code-2-Flash is). The feed has it only as github_copilot/mai-code-2, which does not count; wait for the Foundry (azure_ai/) row. The microsoft-mai-code capture rule already matches it, but its capabilities say vision: true, which GitHub confirms only for Flash; check MAI Code 2's image input before adding it. Microsoft says only Code 2 Flash is on Foundry so far (limited-access preview)."
     }
   ]
 }

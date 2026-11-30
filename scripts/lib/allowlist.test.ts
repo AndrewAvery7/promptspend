@@ -56,6 +56,8 @@ describe('data/models-allowlist.json', () => {
     expect(familyOf('inception/mercury-2')).toBe('inception-mercury');
     expect(familyOf('inception/mercury-2.5')).toBe('inception-mercury');
     expect(familyOf('azure_ai/MAI-Thinking-1')).toBe('microsoft-mai');
+    expect(familyOf('azure_ai/MAI-Code-2-Flash')).toBe('microsoft-mai-code');
+    expect(familyOf('azure_ai/MAI-Code-2')).toBe('microsoft-mai-code');
   });
 
   it('leaves out what the newer labs sell but a comparison cannot use', () => {
@@ -66,6 +68,7 @@ describe('data/models-allowlist.json', () => {
       'inception/mercury-edit-2', // code-completion endpoint
       'azure_ai/MAI-Cyber-1-Flash', // restricted access
       'azure_ai/MAI-Code-1.1-Flash', // retiring
+      'github_copilot/mai-code-2', // Copilot's copy; the catalog prices Microsoft from Foundry
       'azure_ai/MAI-DS-R1', // a DeepSeek derivative
       'tencent/hy3', // other labs' models hosted by a cloud are not that lab's price
     ];
