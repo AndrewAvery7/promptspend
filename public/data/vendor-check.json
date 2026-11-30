@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-11-29T07:18:04.614Z",
+  "checkedAt": "2026-11-30T07:17:55.654Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -149,7 +149,7 @@
     {
       "url": "https://docs.mistral.ai/models/mistral-large-4",
       "ok": true,
-      "note": "10911 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "10823 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-mistral-large-4",
         "mistral-mistral-large-4-0"
@@ -684,7 +684,7 @@
       "id": "xai-grok-build-0.1",
       "url": "https://docs.x.ai/developers/pricing",
       "status": "unconfirmed",
-      "detail": "not priced on the page (no grok-build-0.1 model is priced on the page; Grok Build is mentioned only as a channel for Grok 4.7 Fast, which is not available on the public API)"
+      "detail": "not priced on the page (no model named grok-build-0.1 is priced on the page; Grok Build is mentioned only as a product where Grok 4.7 Fast is available)"
     },
     {
       "id": "xai-grok-4-1-fast",

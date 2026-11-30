@@ -1684,3 +1684,8 @@ value that moves in the same run as its source URL is a correction.
 
 - **Review** `moonshot-kimi-k2.7-code` — provenance.needsReview: true → —
 - **Review** `moonshot-kimi-k2.7-code` — provenance.reviewNote: vendor verification is 31 days old — re-read the first-party pricing page → —
+
+## 2026-11-30
+
+- **Review** `claude-sonnet-4-5` — provenance.needsReview: — → true
+- **Review** `claude-sonnet-4-5` — provenance.reviewNote: — → Anthropic's model deprecations page lists `claude-sonnet-4-5-20250929` as shut down on 2026-11-30 — archive it (status "deprecated" with a $note quoting the page)
