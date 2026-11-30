@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T19:25:09.433Z",
+  "generatedAt": "2026-11-30T21:11:52.811Z",
   "providers": [
     {
       "id": "anthropic",
@@ -237,6 +237,39 @@
         "lastVerified": "2026-11-30"
       },
       "maxOutput": 10000
+    },
+    {
+      "id": "azure-ai-mai-code-2",
+      "providerId": "microsoft",
+      "displayName": "MAI-Code-2",
+      "status": "current",
+      "contextWindow": 128000,
+      "pricing": {
+        "input": 1,
+        "output": 5,
+        "cachedInput": 0.05,
+        "intro": {
+          "input": 0.5,
+          "output": 2.5,
+          "cachedInput": 0.025,
+          "until": "2027-05-16"
+        }
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — MAI tokenizer; Microsoft publishes no ratio"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-11-30",
+        "verifiedUrl": "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing"
+      }
     },
     {
       "id": "azure-ai-mai-code-2-flash",

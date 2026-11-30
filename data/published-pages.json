@@ -1724,7 +1724,7 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-11-30",
-      "fingerprint": "1bc6b1cb11795d"
+      "fingerprint": "1568c919a26d2f"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -1755,6 +1755,11 @@
       "published": "2026-11-30",
       "lastmod": "2026-11-30",
       "fingerprint": "09dfb08f0e2136"
+    },
+    "/models/azure-ai-mai-code-2/": {
+      "published": "2026-11-30",
+      "lastmod": "2026-11-30",
+      "fingerprint": "1a9eae7e4728e8"
     },
     "/models/azure-ai-mai-thinking-1/": {
       "published": "2026-10-24",
@@ -2394,7 +2399,7 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2026-11-30",
-      "fingerprint": "11a6d124de3e84"
+      "fingerprint": "03dbf58635a0ed"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2439,7 +2444,7 @@
     "/providers/microsoft/": {
       "published": "2026-10-24",
       "lastmod": "2026-11-30",
-      "fingerprint": "197b9c4dfab111"
+      "fingerprint": "00a9d5873ecbdd"
     },
     "/providers/minimax/": {
       "published": "2026-08-02",

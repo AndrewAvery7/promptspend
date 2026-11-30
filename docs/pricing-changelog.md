@@ -1699,3 +1699,13 @@ value that moves in the same run as its source URL is a correction.
 ## 2026-11-30
 
 - **Added** `azure-ai-mai-code-2-flash` — MAI-Code-2-Flash ($0.1 in / $0.5 out per 1M)
+
+## 2026-11-30
+
+- **Added** `azure-ai-mai-code-2` — MAI-Code-2 ($1 in / $5 out per 1M)
+
+## 2026-11-30
+
+- **Metadata** `azure-ai-mai-code-2` — capabilities.reasoning: false → true
+- **Metadata** `azure-ai-mai-code-2` — capabilities.vision: false → true
+- **Metadata** `azure-ai-mai-code-2` — tokenizer.cjkCharsPerToken: 1.5 → 1.7
