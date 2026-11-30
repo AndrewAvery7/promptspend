@@ -213,10 +213,10 @@
       "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
     },
     {
-      "$note": "Capability score rescored 78 -> 69 (2026-10-24) as an ESTIMATE by family offset: the index measures only non-reasoning or no variant of this model, so its old score moved by the same amount as its measured siblings (Claude Sonnet 5, the measured sibling, moved by -9).",
+      "$note": "ARCHIVED 2026-11-30 (status `deprecated`): Anthropic's model deprecations page (platform.claude.com/docs/en/about-claude/model-deprecations, read 2026-11-30) lists `claude-sonnet-4-5-20250929` as Deprecated on September 30, 2026 with retirement date November 30, 2026, recommended replacement `claude-sonnet-5-5`, and says \"This retirement includes claude-sonnet-4-5, the same model's ID without a date.\" The $3/$15 record stays as read from the pricing page. Capability score rescored 78 -> 69 (2026-10-24) as an ESTIMATE by family offset: the index measures only non-reasoning or no variant of this model, so its old score moved by the same amount as its measured siblings (Claude Sonnet 5, the measured sibling, moved by -9).",
       "id": "claude-sonnet-4-5",
       "displayName": "Claude Sonnet 4.5",
-      "status": "legacy",
+      "status": "deprecated",
       "capabilityIndex": 69,
       "vendorVerified": true,
       "lastVerified": "2026-11-30",
