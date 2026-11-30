@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T21:11:52.811Z",
+  "generatedAt": "2026-11-30T22:00:09.833Z",
   "providers": [
     {
       "id": "anthropic",
@@ -269,7 +269,8 @@
         "source": "vendor",
         "lastVerified": "2026-11-30",
         "verifiedUrl": "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing"
-      }
+      },
+      "maxOutput": 128000
     },
     {
       "id": "azure-ai-mai-code-2-flash",
@@ -302,7 +303,8 @@
         "source": "vendor",
         "lastVerified": "2026-11-30",
         "verifiedUrl": "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing"
-      }
+      },
+      "maxOutput": 128000
     },
     {
       "id": "azure-ai-mai-thinking-1",

@@ -1709,3 +1709,8 @@ value that moves in the same run as its source URL is a correction.
 - **Metadata** `azure-ai-mai-code-2` — capabilities.reasoning: false → true
 - **Metadata** `azure-ai-mai-code-2` — capabilities.vision: false → true
 - **Metadata** `azure-ai-mai-code-2` — tokenizer.cjkCharsPerToken: 1.5 → 1.7
+
+## 2026-11-30
+
+- **Metadata** `azure-ai-mai-code-2` — maxOutput: — → 128000
+- **Metadata** `azure-ai-mai-code-2-flash` — maxOutput: — → 128000

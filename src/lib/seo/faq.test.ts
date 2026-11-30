@@ -118,6 +118,45 @@ describe('modelFaq', () => {
     expect(faqs.find((f) => f.question.startsWith('Is there a cheaper'))!.answer).toMatch(/^No\./);
   });
 
+  it('does not read a missing capability score as "nothing cheaper is as good"', () => {
+    const unscored: PricingCatalog = {
+      ...CATALOG,
+      models: [
+        model('mai-code-2', { capabilityIndex: undefined, pricing: { input: 1, output: 5 } }),
+        model('gpt-5-mini', { pricing: { input: 0.25, output: 1 } }),
+      ],
+    };
+    const set = buildPages(unscored, { asOf: ASOF });
+    const target = set.models.find((p) => p.id === 'mai-code-2')!;
+    expect(target.alternativesAreComparable).toBe(false);
+
+    const answer = modelFaq(target, { sourceLabel: SOURCE }).find((f) =>
+      f.question.startsWith('Is there a cheaper'),
+    )!.answer;
+    expect(answer).toContain('mai-code-2 has no capability score yet');
+    expect(answer).not.toContain('none is scored as highly');
+
+    const html = renderModelPage(target, ctx());
+    expect(html).toContain('mai-code-2 has no capability score yet');
+    expect(html).not.toContain('Nothing cheaper is scored as highly');
+
+    // A scored model with no scored-as-well cheaper option keeps the original wording.
+    const scored = buildPages(
+      {
+        ...CATALOG,
+        models: [
+          model('gpt-5', { capabilityIndex: 90 }),
+          model('gpt-5-mini', { pricing: { input: 0.25, output: 1 }, capabilityIndex: 40 }),
+        ],
+      },
+      { asOf: ASOF },
+    ).models.find((p) => p.id === 'gpt-5')!;
+    expect(
+      modelFaq(scored, { sourceLabel: SOURCE }).find((f) => f.question.startsWith('Is there a cheaper'))!
+        .answer,
+    ).toContain('none is scored as highly');
+  });
+
   it('asks about price changes only when there is history, and counts days not rows', () => {
     expect(modelFaq(page('claude-opus-5'), { sourceLabel: SOURCE }).map((f) => f.question)).not.toContain(
       'Has the price of claude-opus-5 changed?',
