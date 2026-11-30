@@ -91,7 +91,9 @@ export function modelFaq(page: ModelPage, input: ModelFaqInput): Faq[] {
       question: `Is there a cheaper alternative to ${name}?`,
       answer: page.alternativesAreComparable
         ? `Yes. ${list(top)} cost less on a blended rate and carry a capability score at least as high. The score is a rough estimate, not a benchmark, so treat the list as a shortlist.`
-        : `Yes, though none is scored as highly. The cheaper options, best-scored first, include ${list(top)}, so trading down is a real trade.`,
+        : model.capabilityIndex === undefined
+          ? `Yes, though ${name} has no capability score yet, so these are cheaper options rather than like-for-like replacements. Best-scored first, they include ${list(top)}; check that one can do the job before switching.`
+          : `Yes, though none is scored as highly. The cheaper options, best-scored first, include ${list(top)}, so trading down is a real trade.`,
     });
   }
 

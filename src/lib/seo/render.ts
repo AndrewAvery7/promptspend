@@ -1021,7 +1021,9 @@ ${page.alternatives
     : 'Cheaper models in the catalog';
   const alternativesLede = page.alternativesAreComparable
     ? `Every model below costs less on a blended rate and carries a capability score at least as high as ${escapeHtml(model.displayName)}&rsquo;s. The score is a rough estimate, not a benchmark — treat it as a shortlist, not a verdict.`
-    : `Nothing cheaper is scored as highly as ${escapeHtml(model.displayName)}, so these are simply the cheaper options, best-scored first. Trading down here is a real trade.`;
+    : model.capabilityIndex === undefined
+      ? `${escapeHtml(model.displayName)} has no capability score yet, so there is nothing to rank these against: they are simply the cheaper options, best-scored first. Check that a cheaper model can do the job before switching.`
+      : `Nothing cheaper is scored as highly as ${escapeHtml(model.displayName)}, so these are simply the cheaper options, best-scored first. Trading down here is a real trade.`;
 
   const specRows: [string, string][] = [
     ['Context window', `${formatContext(model.contextWindow)} tokens`],
