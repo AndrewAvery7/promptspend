@@ -1524,6 +1524,28 @@
       "verifyHint": "Read the MAI-Thinking-1 Global row only. The same table prices other models and has Regional rows for some; ignore those."
     },
     {
+      "$note": "Added 2026-11-30. Microsoft announced MAI Code 2 and MAI Code 2 Flash on 2026-11-17 at Ignite (microsoft.ai/news/introducing-mai-code-2-and-mai-code-2-flash): both are generally available in GitHub Copilot, and \"Code 2 Flash is in limited-access preview in Microsoft Foundry\". It is kept despite the Foundry preview because the same model is sold to anyone at this price through GitHub Copilot (marked GA there), unlike approval-only models such as MAI-Cyber-1 Flash. The feed carries azure_ai/MAI-Code-2-Flash at $0.05 in / $0.005 cached / $0.25 out, sourced from the Azure retail prices API; that is the launch promotion, not the list price. GitHub's Copilot models-and-pricing page (read 2026-11-30) states: \"MAI Code 2 Flash is available at the promotional pricing of $0.05 per 1M input tokens, $0.005 per 1M cached input tokens, and $0.25 per 1M output tokens until May 17, 2027. Starting May 17, 2027, pricing is $0.10 per 1M input tokens, $0.01 per 1M cached input tokens, and $0.50 per 1M output tokens.\" So the list price is the base and the promotion is an `intro` block whose inclusive last day is 2027-05-16; without it every estimate from May 17 would be understated by half. Microsoft's own announcement also says its cost figures are \"at the 50% promotional price\". The Azure Foundry Models pricing page did not yet list Code 2 Flash on 2026-11-30, so GitHub's page is the verified source. Context window: no Microsoft or GitHub page read on 2026-11-30 states one, and the Azure feed row has none, so the catalog default of 128K applies. That matches the feed's GitHub Copilot row (max_input_tokens 128000, Copilot's default context); GitHub's supported-models page also offers an extended 1M-token context for Code 2 Flash in VS Code and Copilot CLI only. Treat 128K as a conservative floor and replace it once Microsoft publishes the Foundry figure. Vision: GitHub's model-comparison page lists Code 2 Flash for \"image understanding\". MAI Code 2 (the larger model) is NOT added: the feed carries it only as a GitHub Copilot row, not on Foundry, and the catalog waits for the feed (see `$coverage`); it is on data/later-additions.json. MAI-Code-1.1-Flash stays out (the capture rule excludes MAI-Code-1.x; feed deprecation 2026-12-09).",
+      "id": "azure-ai-mai-code-2-flash",
+      "providerId": "microsoft",
+      "displayName": "MAI-Code-2-Flash",
+      "vendorVerified": true,
+      "lastVerified": "2026-11-30",
+      "verifiedUrl": "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing",
+      "verifiedAs": "MAI Code 2 Flash",
+      "verifyHint": "Read the MAI Code 2 Flash row and its footnote only. The table shows the promotional rate; the footnote gives the standard rate from May 17, 2027, which is the base here. Ignore every other model on the page.",
+      "pricing": {
+        "input": 0.1,
+        "output": 0.5,
+        "cachedInput": 0.01,
+        "intro": {
+          "input": 0.05,
+          "output": 0.25,
+          "cachedInput": 0.005,
+          "until": "2027-05-16"
+        }
+      }
+    },
+    {
       "id": "claude-haiku-5-5",
       "displayName": "Claude Haiku 5.5",
       "capabilityIndex": 86,

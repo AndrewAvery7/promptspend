@@ -322,6 +322,20 @@
         "note": "Estimate — MAI tokenizer; Microsoft publishes no ratio"
       },
       "capabilities": { "reasoning": true, "vision": false }
+    },
+    {
+      "id": "microsoft-mai-code",
+      "providerId": "microsoft",
+      "include": ["^azure_ai/MAI-Code-\\d+(\\.\\d+)?(-Flash)?$"],
+      "exclude": ["^azure_ai/MAI-Code-1(\\.\\d+)?(-Flash)?$"],
+      "stripPrefix": "azure_ai/",
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — MAI tokenizer; Microsoft publishes no ratio"
+      },
+      "capabilities": { "reasoning": true, "vision": true }
     }
   ]
 }

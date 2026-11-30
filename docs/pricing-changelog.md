@@ -1695,3 +1695,7 @@ value that moves in the same run as its source URL is a correction.
 - **Metadata** `claude-sonnet-4-5` — status: legacy → deprecated
 - **Review** `claude-sonnet-4-5` — provenance.needsReview: true → —
 - **Review** `claude-sonnet-4-5` — provenance.reviewNote: Anthropic's model deprecations page lists `claude-sonnet-4-5-20250929` as shut down on 2026-11-30 — archive it (status "deprecated" with a $note quoting the page) → —
+
+## 2026-11-30
+
+- **Added** `azure-ai-mai-code-2-flash` — MAI-Code-2-Flash ($0.1 in / $0.5 out per 1M)
