@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-11-30T07:20:06.699Z",
+  "checkedAt": "2026-12-01T07:20:37.942Z",
   "sources": [
     {
       "url": "https://developers.openai.com/api/docs/deprecations.md",
@@ -27,7 +27,7 @@
     {
       "url": "https://docs.mistral.ai/models/",
       "ok": true,
-      "notices": 50
+      "notices": 51
     }
   ],
   "items": [
@@ -37,15 +37,6 @@
       "vendorName": "claude-opus-4-5-20251101",
       "date": "2027-01-22",
       "shutDown": false,
-      "source": "Anthropic's model deprecations page",
-      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
-    },
-    {
-      "id": "claude-sonnet-4-5",
-      "providerId": "anthropic",
-      "vendorName": "claude-sonnet-4-5-20250929",
-      "date": "2026-11-30",
-      "shutDown": true,
       "source": "Anthropic's model deprecations page",
       "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
     },

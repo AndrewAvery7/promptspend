@@ -1714,3 +1714,21 @@ value that moves in the same run as its source URL is a correction.
 
 - **Metadata** `azure-ai-mai-code-2` — maxOutput: — → 128000
 - **Metadata** `azure-ai-mai-code-2-flash` — maxOutput: — → 128000
+
+## 2026-12-01
+
+- **Coverage** `gemini-gemini-4-argon` — intro.input no longer published: 2 → —
+- **Coverage** `gemini-gemini-4-argon` — intro.output no longer published: 10 → —
+- **Coverage** `gemini-gemini-4-argon` — intro.until no longer published: 2026-11-30 → —
+- **Coverage** `gemini-gemini-4-carbon` — intro.input no longer published: 2 → —
+- **Coverage** `gemini-gemini-4-carbon` — intro.output no longer published: 10 → —
+- **Coverage** `gemini-gemini-4-carbon` — intro.until no longer published: 2026-11-30 → —
+- **Coverage** `gpt-5.6-sol` — intro.input no longer published: 4 → —
+- **Coverage** `gpt-5.6-sol` — intro.output no longer published: 20 → —
+- **Coverage** `gpt-5.6-sol` — intro.until no longer published: 2026-11-30 → —
+- **Review** `gemini-gemini-4-argon` — provenance.needsReview: — → true
+- **Review** `gemini-gemini-4-argon` — provenance.reviewNote: — → the vendor's own page disagrees with the record — page lists a promotional rate $2/$10 until 2026-11-30 that is not recorded
+- **Review** `gemini-gemini-4-carbon` — provenance.needsReview: — → true
+- **Review** `gemini-gemini-4-carbon` — provenance.reviewNote: — → the vendor's own page disagrees with the record — page lists a promotional rate $2/$10 until 2026-11-30 that is not recorded
+- **Review** `gpt-5.6-sol` — provenance.needsReview: — → true
+- **Review** `gpt-5.6-sol` — provenance.reviewNote: — → vendor override differs from the automated feed (33%): $4/$20 vs $5/$30; the vendor's own page disagrees with the record — page lists $4/$20 vs recorded $5/$30; cached input $0.4 vs recorded $0.5
