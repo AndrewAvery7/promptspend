@@ -1732,3 +1732,11 @@ value that moves in the same run as its source URL is a correction.
 - **Review** `gemini-gemini-4-carbon` — provenance.reviewNote: — → the vendor's own page disagrees with the record — page lists a promotional rate $2/$10 until 2026-11-30 that is not recorded
 - **Review** `gpt-5.6-sol` — provenance.needsReview: — → true
 - **Review** `gpt-5.6-sol` — provenance.reviewNote: — → vendor override differs from the automated feed (33%): $4/$20 vs $5/$30; the vendor's own page disagrees with the record — page lists $4/$20 vs recorded $5/$30; cached input $0.4 vs recorded $0.5
+
+## 2026-12-01
+
+- **Price** `gpt-5.6` — input up 4 → 5
+- **Price** `gpt-5.6` — output up 20 → 30
+- **Price** `gpt-5.6` — cachedInput up 0.4 → 0.5
+- **Review** `gpt-5.6` — provenance.lastChanged: 2026-08-23 → 2026-12-01
+- **Review** `gpt-5.6-sol` — provenance.reviewNote: vendor override differs from the automated feed (33%): $4/$20 vs $5/$30; the vendor's own page disagrees with the record — page lists $4/$20 vs recorded $5/$30; cached input $0.4 vs recorded $0.5 → the vendor's own page disagrees with the record — page lists $4/$20 vs recorded $5/$30; cached input $0.4 vs recorded $0.5

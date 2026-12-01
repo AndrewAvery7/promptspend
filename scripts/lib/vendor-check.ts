@@ -325,7 +325,12 @@ export function compareRate(row: Checkable, rate: PageRate | undefined, asOf: Da
           ...(rate.cachedInput !== undefined ? { cachedInput: rate.cachedInput } : {}),
         }
       : undefined;
-  const pagePromo = rate.promo;
+  // A page often keeps printing a promotion for a while after it ends ("$2.00
+  // through November 30, 2026. $4.00 starting December 1, 2026."). Its `until`
+  // is the inclusive last day, so a promotion whose last day is before the
+  // reading's date is history, not a rate the record should carry.
+  const endedPromo = rate.promo?.until !== undefined && rate.promo.until < asOf.toISOString().slice(0, 10);
+  const pagePromo = endedPromo ? undefined : rate.promo;
   if (!pageStandard && !pagePromo) {
     return { id, url, status: 'unconfirmed', detail: 'listed, but no price could be read' };
   }

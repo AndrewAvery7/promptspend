@@ -246,6 +246,36 @@ describe('compareRate', () => {
     expect(item.detail).toBe('page lists a promotional rate $4/$20 until 2026-10-01 that is not recorded');
   });
 
+  it('ignores a promotion the page still prints after its last day', () => {
+    const item = compareRate(
+      opus,
+      {
+        id: 'claude-opus-5',
+        found: true,
+        input: 5,
+        output: 25,
+        promo: { input: 4, output: 20, until: '2026-09-04' },
+      },
+      ASOF,
+    );
+    expect(item.status).toBe('confirmed');
+  });
+
+  it('still flags a promotion whose last day is the reading date', () => {
+    const item = compareRate(
+      opus,
+      {
+        id: 'claude-opus-5',
+        found: true,
+        input: 5,
+        output: 25,
+        promo: { input: 4, output: 20, until: '2026-09-05' },
+      },
+      ASOF,
+    );
+    expect(item.status).toBe('mismatch');
+  });
+
   it('leaves the date alone when the model is not on the page', () => {
     expect(
       compareRate(opus, { id: 'claude-opus-5', found: false, note: 'only Opus 5.1 listed' }, ASOF),
