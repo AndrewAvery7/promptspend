@@ -43,6 +43,12 @@ HERO_LEN=6.4      # seconds of the hero shot to keep
 END_LEN=3.6       # seconds of the end card to keep
 XF1=0.8           # hero -> core crossfade
 XF2=0.6           # core -> end card crossfade
+# The same title card closes the film too (house rule, 2026-12-01: every video's
+# first AND last frame is its title card), so a paused or finished player, and
+# any service that thumbnails the last frame, shows the brand rather than the
+# end card's light.
+CLOSE_LEN=2.1     # seconds the closing title card is on screen
+XF3=0.6           # end card -> closing title card crossfade
 TITLE_IN=1.1      # lower-third fade in
 TITLE_OUT=4.5     # lower-third fade out (clears before the crossfade)
 LOGO_IN=0.5       # end-card logo fade in
@@ -112,11 +118,13 @@ OFF0=$(calc "$CARD_LEN - $XF0")
 OFF1=$(calc "$SHIFT + $HERO_LEN - $XF1")
 MID_LEN=$(calc "$SHIFT + $HERO_LEN + $CORE_LEN - $XF1")
 OFF2=$(calc "$MID_LEN - $XF2")
-TOTAL=$(calc "$MID_LEN + $END_LEN - $XF2")
+END_DONE=$(calc "$MID_LEN + $END_LEN - $XF2")
+OFF3=$(calc "$END_DONE - $XF3")
+TOTAL=$(calc "$END_DONE + $CLOSE_LEN - $XF3")
 MUSIC_START="$OFF1"   # bed enters exactly as the opening starts crossfading out
 BED_LEN=$(calc "$TOTAL - $MUSIC_START")
 
-echo "card=${CARD_LEN}s  core=${CORE_LEN}s  xfades@${OFF0}s ${OFF1}s ${OFF2}s  music@${MUSIC_START}s  total=${TOTAL}s"
+echo "card=${CARD_LEN}s  core=${CORE_LEN}s  xfades@${OFF0}s ${OFF1}s ${OFF2}s ${OFF3}s  music@${MUSIC_START}s  total=${TOTAL}s"
 
 # A bed shorter than the stretch it has to cover does not error on its own:
 # atrim just yields what exists and the piece ends in silence. That is exactly
@@ -229,7 +237,9 @@ echo "bed=${BED_HAVE}s covers ${BED_LEN}s needed"
 ffmpeg -y -i "$HERO" -i "$CORE" -i "$END" \
        -loop 1 -i "$OVERLAY" -loop 1 -i "$LOGO" -i "$BED" \
        -loop 1 -i "$POSTER" -filter_complex "
-[6:v]trim=0:${CARD_LEN},setpts=PTS-STARTPTS,scale=1920:1080,fps=24,format=yuv420p[vc];
+[6:v]scale=1920:1080,fps=24,format=yuv420p,split[p0][p1];
+[p0]trim=0:${CARD_LEN},setpts=PTS-STARTPTS[vc];
+[p1]trim=0:${CLOSE_LEN},setpts=PTS-STARTPTS[vcl];
 [0:v]trim=0:${HERO_LEN},setpts=PTS-STARTPTS,scale=1920:1080,fps=24,format=yuva420p[hv];
 [3:v]trim=0:${HERO_LEN},setpts=PTS-STARTPTS,scale=1920:1080,fps=24,format=yuva420p,
      fade=t=in:st=${TITLE_IN}:d=0.8:alpha=1,fade=t=out:st=${TITLE_OUT}:d=0.8:alpha=1[ov];
@@ -242,7 +252,8 @@ ffmpeg -y -i "$HERO" -i "$CORE" -i "$END" \
 [ev][lg]overlay=(W-w)/2:(H-h)/2:format=auto,format=yuv420p[v2];
 [vc][v0]xfade=transition=fade:duration=${XF0}:offset=${OFF0}[x0];
 [x0][v1]xfade=transition=fade:duration=${XF1}:offset=${OFF1}[x1];
-[x1][v2]xfade=transition=fade:duration=${XF2}:offset=${OFF2}[vout];
+[x1][v2]xfade=transition=fade:duration=${XF2}:offset=${OFF2}[x2];
+[x2][vcl]xfade=transition=fade:duration=${XF3}:offset=${OFF3}[vout];
 [0:a]atrim=0:${HERO_LEN},asetpts=N/SR/TB,volume=${HERO_VOL},
      afade=t=out:st=$(calc "$HERO_LEN - 0.9"):d=0.9,aresample=48000,
      adelay=$(calc "$SHIFT * 1000")|$(calc "$SHIFT * 1000"),apad[ha];

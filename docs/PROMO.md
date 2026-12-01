@@ -6,7 +6,7 @@ the heaviest thing in the repository, and every rebuild would add another copy
 to history forever.
 
 ```
-[ title card 1.7s ] → [ AI hero shot 6.4s ] → [ real-UI core ~88s ] → [ AI end card 3.6s ]
+[ title card 1.7s ] → [ AI hero shot 6.4s ] → [ real-UI core ~88s ] → [ AI end card 3.6s ] → [ title card 2.1s ]
 ```
 
 Seven scenes in the core: the snapshot problem, the estimate working, the
@@ -58,6 +58,14 @@ the browser just shows the first frame. The hero clip opens near-black while the
 light builds, which rendered as an empty rectangle on the repository front page.
 Putting a designed card at the head fixes the thumbnail and reads as a title
 rather than as a workaround.
+
+The same card also closes the film (house rule since 2026-12-01: every video's
+first **and** last frame is its title card). The end card fades back to it and
+it holds, so a finished or paused player shows the brand, not the end card's
+light. `stitch-promo.sh` builds both ends; the published cut and the Receipt
+film (`public/receipt/promptspend-receipt.mp4`) were re-edited to match on
+2026-12-01 rather than re-rendered, so the stale chip noted above is still in
+the published cut.
 
 ## Reading time
 
