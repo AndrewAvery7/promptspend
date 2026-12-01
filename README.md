@@ -44,10 +44,10 @@
      committing - a live attachment answers an unsigned request with 302 or 403,
      never 404. See docs/PROMO.md. -->
 
-https://github.com/user-attachments/assets/6bfecd10-84a9-408b-b08c-ff9481648692
+https://github.com/user-attachments/assets/39257021-2d27-40b3-aac4-26e918a6690d
 
 <p align="center">
-  <i>1 minute 37 &mdash; press play, and hit &#128266; to unmute (GitHub starts videos silent).</i>
+  <i>1 minute 39 &mdash; press play, and hit &#128266; to unmute (GitHub starts videos silent).</i>
   &nbsp;·&nbsp;
   <a href="https://github.com/AndrewAvery7/promptspend/releases/latest/download/promptspend-promo.mp4">Download the MP4</a>
 </p>
