@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T07:20:39.957Z",
+  "generatedAt": "2026-12-01T15:25:30.648Z",
   "providers": [
     {
       "id": "anthropic",
@@ -1662,7 +1662,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-11-30",
+        "lastVerified": "2026-12-01",
         "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing",
         "needsReview": true,
         "reviewNote": "the vendor's own page disagrees with the record — page lists a promotional rate $2/$10 until 2026-11-30 that is not recorded",
@@ -1696,7 +1696,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-11-30",
+        "lastVerified": "2026-12-01",
         "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing",
         "needsReview": true,
         "reviewNote": "the vendor's own page disagrees with the record — page lists a promotional rate $2/$10 until 2026-11-30 that is not recorded",
@@ -2244,9 +2244,9 @@
       "status": "current",
       "contextWindow": 922000,
       "pricing": {
-        "input": 4,
-        "output": 20,
-        "cachedInput": 0.4
+        "input": 5,
+        "output": 30,
+        "cachedInput": 0.5
       },
       "tokenizer": {
         "kind": "tiktoken",
@@ -2259,7 +2259,7 @@
       "provenance": {
         "source": "litellm",
         "lastVerified": "2026-12-01",
-        "lastChanged": "2026-08-23",
+        "lastChanged": "2026-12-01",
         "verifiedUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-sol"
       },
       "aliasOf": "gpt-5.6-sol",
@@ -2331,12 +2331,11 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-11-30",
+        "lastVerified": "2026-12-01",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
         "needsReview": true,
-        "reviewNote": "vendor override differs from the automated feed (33%): $4/$20 vs $5/$30; the vendor's own page disagrees with the record — page lists $4/$20 vs recorded $5/$30; cached input $0.4 vs recorded $0.5",
+        "reviewNote": "the vendor's own page disagrees with the record — page lists $4/$20 vs recorded $5/$30; cached input $0.4 vs recorded $0.5",
         "reviewCodes": [
-          "override-drift",
           "vendor-page-mismatch"
         ]
       },
