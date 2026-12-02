@@ -8,113 +8,113 @@
     },
     "/compare/amazon-nova-2-lite-v1-0-vs-claude-haiku-4-5/": {
       "published": "2026-10-29",
-      "lastmod": "2026-10-29",
-      "fingerprint": "0747273e4fdbc6",
+      "lastmod": "2026-12-02",
+      "fingerprint": "1965dff3448bbe",
       "left": "amazon-nova-2-lite-v1-0",
       "right": "claude-haiku-4-5"
     },
     "/compare/amazon-nova-2-lite-v1-0-vs-dashscope-qwen3-next-80b-a3b-instruct/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-24",
-      "fingerprint": "018ba3222495a2",
+      "lastmod": "2026-12-02",
+      "fingerprint": "00bb2e2b84ae01",
       "left": "amazon-nova-2-lite-v1-0",
       "right": "dashscope-qwen3-next-80b-a3b-instruct"
     },
     "/compare/amazon-nova-2-lite-v1-0-vs-deepseek-v4-flash/": {
       "published": "2026-08-16",
-      "lastmod": "2026-09-16",
-      "fingerprint": "0dc6ce86847550",
+      "lastmod": "2026-12-02",
+      "fingerprint": "1d9455d2880c59",
       "left": "amazon-nova-2-lite-v1-0",
       "right": "deepseek-v4-flash"
     },
     "/compare/amazon-nova-2-lite-v1-0-vs-gemini-3-5-flash-lite/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-16",
-      "fingerprint": "1e00e71d3f75ba",
+      "lastmod": "2026-12-02",
+      "fingerprint": "0ef46e8368661d",
       "left": "amazon-nova-2-lite-v1-0",
       "right": "gemini-3-5-flash-lite"
     },
     "/compare/amazon-nova-2-lite-v1-0-vs-gpt-5-4-nano/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-02",
-      "fingerprint": "0649097fa53d39",
+      "lastmod": "2026-12-02",
+      "fingerprint": "00e2fff81b454e",
       "left": "amazon-nova-2-lite-v1-0",
       "right": "gpt-5-4-nano"
     },
     "/compare/amazon-nova-2-lite-v1-0-vs-mistral-large-3/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "0796d2218f33bd",
+      "lastmod": "2026-12-02",
+      "fingerprint": "0a2dc04e585eb4",
       "left": "amazon-nova-2-lite-v1-0",
       "right": "mistral-large-3"
     },
     "/compare/amazon-nova-2-lite-v1-0-vs-o4-mini/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-29",
-      "fingerprint": "15ac5beee2daea",
+      "lastmod": "2026-12-02",
+      "fingerprint": "1db278841f3a1e",
       "left": "amazon-nova-2-lite-v1-0",
       "right": "o4-mini"
     },
     "/compare/amazon-nova-2-lite-v1-0-vs-xai-grok-4-1-fast/": {
       "published": "2026-08-30",
-      "lastmod": "2026-10-02",
-      "fingerprint": "0cc8d94c283090",
+      "lastmod": "2026-12-02",
+      "fingerprint": "06d8dc2840ed67",
       "left": "amazon-nova-2-lite-v1-0",
       "right": "xai-grok-4-1-fast"
     },
     "/compare/amazon-nova-2-pro-preview-20251202-v1-0-vs-claude-haiku-4-5/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-29",
-      "fingerprint": "1c6bbb362461b5",
+      "lastmod": "2026-12-02",
+      "fingerprint": "06e19f6c9f5643",
       "left": "amazon-nova-2-pro-preview-20251202-v1-0",
       "right": "claude-haiku-4-5"
     },
     "/compare/amazon-nova-2-pro-preview-20251202-v1-0-vs-command-a-03-2025/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "1f8fcd04d20e57",
+      "lastmod": "2026-12-02",
+      "fingerprint": "0da53d9d05af42",
       "left": "amazon-nova-2-pro-preview-20251202-v1-0",
       "right": "command-a-03-2025"
     },
     "/compare/amazon-nova-2-pro-preview-20251202-v1-0-vs-gpt-5-1/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-03",
-      "fingerprint": "1f0b7b9c95020a",
+      "lastmod": "2026-12-02",
+      "fingerprint": "1279d9927bf0f3",
       "left": "amazon-nova-2-pro-preview-20251202-v1-0",
       "right": "gpt-5-1"
     },
     "/compare/amazon-nova-2-pro-preview-20251202-v1-0-vs-mistral-medium-3-5/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "03d56c2f5e2a1f",
+      "lastmod": "2026-12-02",
+      "fingerprint": "0d14a0b3c15232",
       "left": "amazon-nova-2-pro-preview-20251202-v1-0",
       "right": "mistral-medium-3-5"
     },
     "/compare/amazon-nova-2-pro-preview-20251202-v1-0-vs-o4-mini/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-29",
-      "fingerprint": "12ae96aa138c43",
+      "lastmod": "2026-12-02",
+      "fingerprint": "1a335a6be2577e",
       "left": "amazon-nova-2-pro-preview-20251202-v1-0",
       "right": "o4-mini"
     },
     "/compare/amazon-nova-2-pro-preview-20251202-v1-0-vs-xai-grok-4-3/": {
       "published": "2026-10-03",
-      "lastmod": "2026-10-03",
-      "fingerprint": "1baa566d3cb0ce",
+      "lastmod": "2026-12-02",
+      "fingerprint": "0433fe1e6a30f5",
       "left": "amazon-nova-2-pro-preview-20251202-v1-0",
       "right": "xai-grok-4-3"
     },
     "/compare/amazon-nova-2-pro-preview-20251202-v1-0-vs-zai-glm-5-1/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-03",
-      "fingerprint": "0edcf8bee3912b",
+      "lastmod": "2026-12-02",
+      "fingerprint": "071bdaaa42b206",
       "left": "amazon-nova-2-pro-preview-20251202-v1-0",
       "right": "zai-glm-5-1"
     },
     "/compare/amazon-nova-2-pro-preview-20251202-v1-0-vs-zai-glm-5-code/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-03",
-      "fingerprint": "1a461c14bb4975",
+      "lastmod": "2026-12-02",
+      "fingerprint": "15b91069fbb919",
       "left": "amazon-nova-2-pro-preview-20251202-v1-0",
       "right": "zai-glm-5-code"
     },
@@ -1724,17 +1724,17 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-02",
-      "fingerprint": "18e357d15c347c"
+      "fingerprint": "1053831d0b1ae5"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-02",
-      "fingerprint": "07567e3a11be9b"
+      "lastmod": "2026-12-02",
+      "fingerprint": "1763b86f01964b"
     },
     "/models/amazon-nova-2-pro-preview-20251202-v1-0/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-03",
-      "fingerprint": "0493722d15ed8c"
+      "lastmod": "2026-12-02",
+      "fingerprint": "131886c0189b5f"
     },
     "/models/amazon-nova-lite-v1-0/": {
       "published": "2026-10-29",
@@ -1749,7 +1749,7 @@
     "/models/amazon-nova-premier-v1-0/": {
       "published": "2026-12-02",
       "lastmod": "2026-12-02",
-      "fingerprint": "016ebcd1bca6e4"
+      "fingerprint": "1170a7d175346b"
     },
     "/models/amazon-nova-pro-v1-0/": {
       "published": "2026-10-29",
@@ -2449,7 +2449,7 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-02",
-      "fingerprint": "09bf7824f4be8e"
+      "fingerprint": "043e10f696891b"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2459,7 +2459,7 @@
     "/providers/amazon/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-02",
-      "fingerprint": "1bb5f5d5e2edcc"
+      "fingerprint": "002d887e929155"
     },
     "/providers/anthropic/": {
       "published": "2026-08-02",

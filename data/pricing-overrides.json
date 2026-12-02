@@ -1024,16 +1024,34 @@
       }
     },
     {
-      "$note": "Capability score rescored 80 -> 61 (2026-10-24): Artificial Analysis Intelligence Index 14.2, an ESTIMATED index (computed from a subset of evaluations), mapped onto this scale through four existing rows that also appear in the index.",
+      "$note": "Vendor-verified 2026-12-02 on Amazon's Nova pricing page: Global cross-Region inference, Standard Tier, \"Amazon Nova 2 Pro (Preview)\" $1.25 per 1M text input, $10.00 per 1M text output (Geo and in-region: $1.375 / $11.00). Cached input stays feed-sourced (the footnote's 75% below input = $0.3125). Capability score rescored 80 -> 61 (2026-10-24): Artificial Analysis Intelligence Index 14.2, an ESTIMATED index, mapped onto this scale through four existing rows that also appear in the index.",
       "id": "amazon.nova-2-pro-preview-20251202-v1-0",
       "displayName": "Nova 2 Pro",
-      "capabilityIndex": 61
+      "capabilityIndex": 61,
+      "vendorVerified": true,
+      "lastVerified": "2026-12-02",
+      "verifiedUrl": "https://aws.amazon.com/nova/pricing/",
+      "verifiedAs": "Amazon Nova 2 Pro (Preview)",
+      "verifyHint": "Read the Global cross-Region inference section's Standard Tier table only (\"Input modalities Text, Image, Video\" for Nova 2 Lite; the \"Text, Image, Video, Audio\" table's text columns for Nova 2 Pro). Ignore the Geo cross-Region and in-region tables, which are 10% higher, and the Priority, Flex and Batch tiers.",
+      "pricing": {
+        "input": 1.25,
+        "output": 10
+      }
     },
     {
-      "$note": "Capability score rescored 64 -> 60 (2026-10-24): Artificial Analysis Intelligence Index 12.5, an ESTIMATED index (computed from a subset of evaluations), mapped onto this scale through four existing rows that also appear in the index.",
+      "$note": "Vendor-verified 2026-12-02 on Amazon's Nova pricing page: Global cross-Region inference, Standard Tier, \"Amazon Nova 2 Lite | $0.30 | $2.50\". The page's Geo cross-Region and in-region Standard table lists it at $0.33 / $2.75 (10% higher); this catalog records global-endpoint prices (`$scope`), as for Ergo. Cached input stays feed-sourced: the page's footnote says cache reads are 75% below input, which is the feed's $0.075. Capability score rescored 64 -> 60 (2026-10-24): Artificial Analysis Intelligence Index 12.5, an ESTIMATED index, mapped onto this scale through four existing rows that also appear in the index.",
       "id": "amazon.nova-2-lite-v1-0",
       "displayName": "Nova 2 Lite",
-      "capabilityIndex": 60
+      "capabilityIndex": 60,
+      "vendorVerified": true,
+      "lastVerified": "2026-12-02",
+      "verifiedUrl": "https://aws.amazon.com/nova/pricing/",
+      "verifiedAs": "Amazon Nova 2 Lite",
+      "verifyHint": "Read the Global cross-Region inference section's Standard Tier table only (\"Input modalities Text, Image, Video\" for Nova 2 Lite; the \"Text, Image, Video, Audio\" table's text columns for Nova 2 Pro). Ignore the Geo cross-Region and in-region tables, which are 10% higher, and the Priority, Flex and Batch tiers.",
+      "pricing": {
+        "input": 0.3,
+        "output": 2.5
+      }
     },
     {
       "id": "gemini-gemini-2.5-flash",
@@ -1922,6 +1940,20 @@
       "pricing": {
         "input": 0.2,
         "output": 0.2
+      }
+    },
+    {
+      "$note": "Added 2026-12-02 by vendor-wide capture; vendor-verified the same day on Amazon's Nova pricing page. Nova Premier is not in the Global cross-Region tables at all; its only standard price is in the Geo cross-Region and in-region Standard Tier table: \"Amazon Nova Premier | $2.50 | $12.50\", matching the feed (from AWS's price list, us-east-1). Cached input stays feed-sourced ($0.625, the footnote's 75% below input).",
+      "id": "amazon.nova-premier-v1-0",
+      "displayName": "Nova Premier",
+      "vendorVerified": true,
+      "lastVerified": "2026-12-02",
+      "verifiedUrl": "https://aws.amazon.com/nova/pricing/",
+      "verifiedAs": "Amazon Nova Premier",
+      "verifyHint": "Read the Geo cross-Region inference and in-region section's Standard Tier table (Nova Premier is not sold through global inference); ignore its Priority, Flex and Batch tables.",
+      "pricing": {
+        "input": 2.5,
+        "output": 12.5
       }
     }
   ],

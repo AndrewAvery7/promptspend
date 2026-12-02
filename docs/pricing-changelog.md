@@ -1765,3 +1765,18 @@ value that moves in the same run as its source URL is a correction.
 - **Added** `mistral-ministral-3-8b-2512` — Ministral 3 8B ($0.15 in / $0.15 out per 1M)
 - **Added** `mistral-mistral-small-2603` — Mistral Small 4 ($0.15 in / $0.6 out per 1M)
 - **Added** `zai-glm-5v-turbo` — GLM 5v Turbo ($1.2 in / $4 out per 1M)
+
+## 2026-12-02
+
+- **Review** `amazon.nova-2-lite-v1-0` — provenance.source: litellm → vendor
+- **Review** `amazon.nova-2-lite-v1-0` — provenance.verifiedUrl: — → https://aws.amazon.com/nova/pricing/
+- **Review** `amazon.nova-2-pro-preview-20251202-v1-0` — provenance.source: litellm → vendor
+- **Review** `amazon.nova-2-pro-preview-20251202-v1-0` — provenance.verifiedUrl: — → https://aws.amazon.com/nova/pricing/
+- **Review** `amazon.nova-premier-v1-0` — provenance.source: litellm → vendor
+- **Review** `amazon.nova-premier-v1-0` — provenance.needsReview: true → —
+- **Review** `amazon.nova-premier-v1-0` — provenance.reviewNote: new model captured by its vendor's own label — confirm name and rates → —
+- **Review** `amazon.nova-premier-v1-0` — provenance.verifiedUrl: — → https://aws.amazon.com/nova/pricing/
+- **Review** `meta-muse-ember-1.0` — provenance.needsReview: true → —
+- **Review** `meta-muse-ember-1.0` — provenance.reviewNote: new model captured by its vendor's own label — confirm name and rates → —
+- **Review** `zai-glm-5v-turbo` — provenance.needsReview: true → —
+- **Review** `zai-glm-5v-turbo` — provenance.reviewNote: new model captured by its vendor's own label — confirm name and rates → —
