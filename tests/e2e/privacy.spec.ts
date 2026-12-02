@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './lib/test';
 
 /**
  * The privacy promises that can be checked in a browser, checked in one.

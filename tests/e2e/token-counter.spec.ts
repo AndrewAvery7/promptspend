@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { answerOutsideBadgesLocally, expect, test } from './lib/test';
 
 /**
  * The token counter counts in the browser and tells nobody what was pasted.
@@ -65,6 +65,7 @@ test.describe('the token counter', () => {
     browser,
   }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
+    await answerOutsideBadgesLocally(context);
     const page = await context.newPage();
     await page.goto('/token-counter/');
     await expect(page.getByRole('heading', { name: 'What a token is' })).toBeVisible();

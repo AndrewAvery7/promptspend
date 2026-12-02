@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Request } from '@playwright/test';
+import { expect, test, type Page, type Request } from './lib/test';
 import { GOOGLE_ANALYTICS_ENABLED } from '../../src/lib/analytics/config';
 
 /**

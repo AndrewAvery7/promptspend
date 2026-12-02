@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './lib/test';
 
 /**
  * The handful of interactions whose failure mode is layout rather than logic.
