@@ -79,6 +79,18 @@ Worth doing if releases become frequent. Not worth doing to ship one version.
 organizations`** → **Scopes** → **Show all scopes** → **Marketplace** →
 **Manage**. Copy it at once; Azure shows it only the once.
 
+### Open VSX takes a browser upload too, so `OVSX_PAT` is optional
+
+<https://open-vsx.org/publish> (or **Publish extension** under the account's
+**Extensions** settings), signed in with GitHub as **AndrewAvery7** → drop in
+the same `.vsix`. No token, no CLI. Used for 0.1.11 on 2026-12-02, alongside
+route 1 above for the Marketplace, so a whole release needed no token at all.
+
+The new version first shows **Under review** on that page and the public API
+keeps answering with the previous version until the scan clears; that is
+expected, not a failed upload. Check the banner at the top of the site first:
+during a maintenance window Open VSX is read-only and an upload will not take.
+
 ## The release
 
 ```
