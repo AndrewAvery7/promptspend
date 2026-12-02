@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T16:25:58.149Z",
+  "generatedAt": "2026-12-02T21:44:16.989Z",
   "providers": [
     {
       "id": "anthropic",
@@ -122,8 +122,9 @@
         "vision": true
       },
       "provenance": {
-        "source": "litellm",
-        "lastVerified": "2026-12-02"
+        "source": "vendor",
+        "lastVerified": "2026-12-02",
+        "verifiedUrl": "https://aws.amazon.com/nova/pricing/"
       },
       "maxOutput": 64000,
       "capabilityIndex": 60
@@ -150,9 +151,10 @@
         "vision": true
       },
       "provenance": {
-        "source": "litellm",
+        "source": "vendor",
         "lastVerified": "2026-12-02",
-        "lastChanged": "2026-10-03"
+        "lastChanged": "2026-10-03",
+        "verifiedUrl": "https://aws.amazon.com/nova/pricing/"
       },
       "maxOutput": 64000,
       "capabilityIndex": 61
@@ -233,13 +235,9 @@
         "vision": true
       },
       "provenance": {
-        "source": "litellm",
+        "source": "vendor",
         "lastVerified": "2026-12-02",
-        "needsReview": true,
-        "reviewNote": "new model captured by its vendor's own label — confirm name and rates",
-        "reviewCodes": [
-          "new-model"
-        ]
+        "verifiedUrl": "https://aws.amazon.com/nova/pricing/"
       },
       "maxOutput": 10000
     },
@@ -2785,12 +2783,7 @@
       },
       "provenance": {
         "source": "litellm",
-        "lastVerified": "2026-12-02",
-        "needsReview": true,
-        "reviewNote": "new model captured by its vendor's own label — confirm name and rates",
-        "reviewCodes": [
-          "new-model"
-        ]
+        "lastVerified": "2026-12-02"
       },
       "maxOutput": 524288
     },
@@ -4368,12 +4361,7 @@
       },
       "provenance": {
         "source": "litellm",
-        "lastVerified": "2026-12-02",
-        "needsReview": true,
-        "reviewNote": "new model captured by its vendor's own label — confirm name and rates",
-        "reviewCodes": [
-          "new-model"
-        ]
+        "lastVerified": "2026-12-02"
       },
       "maxOutput": 128000
     }
