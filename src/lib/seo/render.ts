@@ -642,7 +642,7 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
           <a href="https://launchnest.io/p/promptspend" target="_blank" rel="noopener noreferrer">
             <picture>
               <source srcset="https://launchnest.io/badge/promptspend.svg?variant=featured" media="(prefers-color-scheme: dark)" />
-              <img src="https://launchnest.io/badge/promptspend.svg?variant=featured&amp;theme=light" alt="PromptSpend on LaunchNest" width="157" height="40" referrerpolicy="no-referrer" />
+              <img src="https://launchnest.io/badge/promptspend.svg?variant=featured&amp;theme=light" alt="PromptSpend on LaunchNest" width="157" height="40" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
             </picture>
           </a>
           <a href="https://fazier.com/launches/promptspend" target="_blank" rel="noopener noreferrer">
@@ -668,10 +668,10 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
             <img class="footer__badge-strip" src="${escapeHtml(href(ctx, '/mcpmarket-badge.svg'))}" alt="PromptSpend graded A on MCP Market" width="182" height="28" />
           </a>
           <a href="https://wellknown.network/agents/promptspend-mcp" target="_blank" rel="noopener noreferrer">
-            <img class="footer__badge-strip" src="https://wellknown.network/agents/promptspend-mcp/badge.svg" alt="PromptSpend MCP server status on Wellknown" width="274" height="28" referrerpolicy="no-referrer" />
+            <img class="footer__badge-strip" src="https://wellknown.network/agents/promptspend-mcp/badge.svg" alt="PromptSpend MCP server status on Wellknown" width="274" height="28" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
           </a>
           <a href="https://mcptry.com/servers/io.github.AndrewAvery7/promptspend" target="_blank" rel="noopener noreferrer">
-            <img class="footer__badge-strip" src="https://promptspend.dev/status/mcptry.svg" alt="PromptSpend MCP server status on mcptry" width="126" height="20" referrerpolicy="no-referrer" />
+            <img class="footer__badge-strip" src="https://promptspend.dev/status/mcptry.svg" alt="PromptSpend MCP server status on mcptry" width="126" height="20" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
           </a>
         </div>
         <div class="footer__legal">
