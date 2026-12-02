@@ -23,16 +23,25 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ESCAPES[char] ?? char);
 }
 
-/** `**bold**` and `` `code` `` within a run of text already destined for HTML. */
-function inline(text: string): string {
+/**
+ * `**bold**`, `` `code` `` and links within a run of text already destined for
+ * HTML. A link may be `https:`, `mailto:` or a path on this site (`/models/`),
+ * which is written under `basePath` so it also works on the project-pages
+ * build at `/promptspend/`. A protocol-relative `//host` is not a site path and
+ * stays literal text.
+ */
+function inline(text: string, basePath: string): string {
   const escaped = escapeHtml(text);
   return escaped
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/`(.+?)`/g, '<code>$1</code>')
-    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, (_, label: string, href: string) =>
-      href.startsWith('mailto:')
-        ? emailOff(`<a href="${href}">${label}</a>`)
-        : `<a href="${href}">${label}</a>`,
+    .replace(
+      /\[([^\]]+)\]\((https:\/\/[^\s)]+|mailto:[^\s)]+|\/(?!\/)[^\s)]*)\)/g,
+      (_, label: string, href: string) => {
+        if (href.startsWith('mailto:')) return emailOff(`<a href="${href}">${label}</a>`);
+        const target = href.startsWith('/') ? `${basePath}${href.slice(1)}` : href;
+        return `<a href="${target}">${label}</a>`;
+      },
     );
 }
 
@@ -74,7 +83,8 @@ export function parseFrontmatter(raw: string): ParsedContent {
 }
 
 /** Markdown body to HTML. See the module doc for exactly what's supported. */
-export function renderMarkdown(markdown: string): string {
+export function renderMarkdown(markdown: string, basePath = '/'): string {
+  const base = basePath.endsWith('/') ? basePath : `${basePath}/`;
   const blocks = markdown.split(/\r?\n\r?\n+/);
   const html: string[] = [];
 
@@ -85,7 +95,7 @@ export function renderMarkdown(markdown: string): string {
     const heading = /^(#{1,6})\s+(.*)$/.exec(trimmed);
     if (heading) {
       const level = heading[1]!.length;
-      html.push(`<h${level}>${inline(heading[2]!)}</h${level}>`);
+      html.push(`<h${level}>${inline(heading[2]!, base)}</h${level}>`);
       continue;
     }
 
@@ -102,14 +112,14 @@ export function renderMarkdown(markdown: string): string {
     const listItems = trimmed.split(/\r?\n/);
     if (listItems.every((line) => /^-\s+\S/.test(line))) {
       html.push(
-        `<ul>${listItems.map((line) => `<li>${inline(line.replace(/^-\s+/, ''))}</li>`).join('')}</ul>`,
+        `<ul>${listItems.map((line) => `<li>${inline(line.replace(/^-\s+/, ''), base)}</li>`).join('')}</ul>`,
       );
       continue;
     }
 
     // A run of consecutive lines is one paragraph; a single '\n' inside it is
     // a soft wrap in the source, not a break, so it collapses to one space.
-    html.push(`<p>${inline(trimmed.replace(/\r?\n/g, ' '))}</p>`);
+    html.push(`<p>${inline(trimmed.replace(/\r?\n/g, ' '), base)}</p>`);
   }
 
   return html.join('\n');

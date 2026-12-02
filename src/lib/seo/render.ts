@@ -91,7 +91,6 @@ import {
   APP_STORE_ID,
   APP_STORE_URL,
   GOOGLE_PLAY_URL,
-  MCP_PACKAGE_URL,
   NAV_LABELS,
   OPEN_VSX_URL,
   PRIVACY_PATH,
@@ -602,7 +601,7 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
             <ul>
               <li><a href="${escapeHtml(href(ctx, '/compare/'))}">Comparisons</a></li>
               <li><a href="${escapeHtml(href(ctx, TOKEN_COUNTER_PATH))}">Token counter</a></li>
-              <li><a href="${escapeHtml(ctx.apiUrl)}">Pricing API</a></li>
+              <li><a href="${escapeHtml(href(ctx, '/api/'))}">Pricing API</a></li>
               <li><a href="${escapeHtml(href(ctx, DATA_PAGE_PATH))}">Open data</a></li>
             </ul>
           </nav>
@@ -610,7 +609,9 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
             <h2 id="footer-col-elsewhere">Use it elsewhere</h2>
             <ul>
               <li><a href="${escapeHtml(href(ctx, APP_PAGE_PATH))}">iPhone &amp; Android apps</a></li>
-              <li><a href="${escapeHtml(MCP_PACKAGE_URL)}" ${external}>MCP server</a></li>
+              <li><a href="${escapeHtml(href(ctx, '/mcp/'))}">MCP server</a></li>
+              <li><a href="${escapeHtml(href(ctx, '/alerts/'))}">Price alerts</a></li>
+              <li><a href="${escapeHtml(href(ctx, '/github-action/'))}">GitHub Action</a></li>
               <li><a href="${escapeHtml(VSCODE_MARKETPLACE_URL)}" ${external}>VS Code extension</a></li>
               <li><a href="${escapeHtml(OPEN_VSX_URL)}" ${external}>Open VSX</a></li>
             </ul>
@@ -2427,6 +2428,7 @@ export function renderDataPage(input: DataPageInput, ctx: RenderContext): string
         <p>
           New models, price changes and corrections, one entry a day, in ${file('/feed.xml', 'the Atom feed')}.
           Corrections (PromptSpend misread a page) are labeled apart from repricing (the vendor changed a rate).
+          For an email, a browser notification or a failing build instead, see ${file('/alerts/', 'price alerts')}.
         </p>
 
         <h2>The pricing API</h2>
@@ -2434,7 +2436,8 @@ export function renderDataPage(input: DataPageInput, ctx: RenderContext): string
           The same prices as JSON or CSV, keyless and open to browsers, at
           <a href="${escapeHtml(ctx.apiUrl)}">${escapeHtml(ctx.apiUrl.replace(/^https?:\/\//, ''))}</a>.
           Its answers are released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>:
-          credit PromptSpend wherever you show or republish them.
+          credit PromptSpend wherever you show or republish them. Endpoints, filters and an example row are on
+          ${file('/api/', 'the pricing API page')}; a coding agent can use the same prices through ${file('/mcp/', 'the MCP server')}.
         </p>
 
         <h2>Citing it</h2>
