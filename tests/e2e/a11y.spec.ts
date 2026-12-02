@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './lib/test';
 
 /**
  * Accessibility, audited by axe on every commit.

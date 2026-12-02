@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { answerOutsideBadgesLocally, expect, test } from './lib/test';
 import { APP_STORE_URL, GOOGLE_PLAY_URL } from '../../src/lib/links';
 import { horizontalOverflow, report, smallTouchTargets, tinyText } from './lib/audit';
 
@@ -125,6 +125,7 @@ test.describe('the generated pages', () => {
     // These pages ship none, and that is the point: they have to be complete
     // in the HTML for a crawler and for anyone on a hostile network.
     const context = await browser.newContext({ javaScriptEnabled: false });
+    await answerOutsideBadgesLocally(context);
     const page = await context.newPage();
     await page.goto('/models/claude-opus-5/');
 
@@ -143,6 +144,7 @@ test.describe('the generated pages', () => {
     // unbroken text - a URL inside a quote - is exactly what pushes a phone
     // sideways, and it only shows once a reader opens one.
     const context = await browser.newContext({ javaScriptEnabled: false });
+    await answerOutsideBadgesLocally(context);
     const page = await context.newPage();
     const response = await page.goto('/providers/zai/free/');
     expect(response?.status()).toBe(200);
@@ -163,6 +165,7 @@ test.describe('the generated pages', () => {
     // Most people reach it from a store listing, a QR code or a shared link on
     // a phone, so the store links have to work before anything else loads.
     const context = await browser.newContext({ javaScriptEnabled: false });
+    await answerOutsideBadgesLocally(context);
     const page = await context.newPage();
     await page.goto('/app/');
 

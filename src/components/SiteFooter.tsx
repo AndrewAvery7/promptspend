@@ -211,6 +211,8 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               alt="PromptSpend on LaunchNest"
               width={157}
               height={40}
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
             />
           </a>
@@ -259,6 +261,8 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               alt="PromptSpend MCP server status on Wellknown"
               width={274}
               height={28}
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
             />
           </a>
@@ -269,6 +273,8 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               alt="PromptSpend MCP server status on mcptry"
               width={126}
               height={20}
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
             />
           </a>
