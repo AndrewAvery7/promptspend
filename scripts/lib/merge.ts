@@ -331,7 +331,9 @@ export function mergeCatalog(input: MergeInput): MergeResult {
       // on a cold start every model is "new" and the flag would be noise.
       reasons.push({
         code: 'new-model',
-        text: 'new model discovered by pattern match — confirm name and rates',
+        text: feed?.auto
+          ? "new model captured by its vendor's own label — confirm name and rates"
+          : 'new model discovered by pattern match — confirm name and rates',
       });
     }
 
@@ -427,6 +429,7 @@ export function mergeCatalog(input: MergeInput): MergeResult {
       pricing,
       tokenizer,
       capabilities: override?.capabilities ??
+        feed?.capabilities ??
         family?.capabilities ??
         before?.capabilities ?? { reasoning: false, vision: false },
       provenance: {

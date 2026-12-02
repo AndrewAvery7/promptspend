@@ -5,9 +5,11 @@ price that looks wrong, or a lesson that could be clearer.
 
 ## Add a model in one pull request
 
-Models are captured by **family patterns**, not by name, so a new version of an already-tracked family
-arrives automatically with the next daily sync. You only need to touch anything when a whole new family
-or provider shows up.
+Models are captured by **family patterns**, and behind them by one **maker rule** per vendor that matches
+the vendor's own label, so any new priced chat model from a tracked vendor arrives automatically with the
+next daily sync, flagged for review, even under a brand-new product name (see "Vendor-wide capture" in
+`docs/AUTOMATION.md`). You only need to touch anything when a whole new provider shows up, when a family
+needs its own tokenizer or capabilities, or to leave a model out on purpose (`data/coverage-ignore.json`).
 
 1. Add the provider to `providers` in `data/models-allowlist.json` if it is not there.
 2. Add a family entry:

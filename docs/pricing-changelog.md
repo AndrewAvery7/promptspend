@@ -1753,3 +1753,15 @@ value that moves in the same run as its source URL is a correction.
 ## 2026-12-02
 
 - **Added** `global.amazon.ergo-1.0` — Ergo 1.0 ($1 in / $3 out per 1M)
+
+## 2026-12-02
+
+- **Added** `amazon.nova-premier-v1-0` — Nova Premier ($2.5 in / $12.5 out per 1M)
+- **Added** `dashscope-qwen4-max` — Qwen 4 Max ($1.5 in / $4.5 out per 1M)
+- **Added** `meta-muse-ember-1.0` — Muse Ember 1.0 ($0.1 in / $0.5 out per 1M)
+- **Added** `minimax-minimax-m3.1-flash` — MiniMax M3.1 Flash ($0.15 in / $0.6 out per 1M)
+- **Added** `mistral-ministral-3-14b-2512` — Ministral 3 14B ($0.2 in / $0.2 out per 1M)
+- **Added** `mistral-ministral-3-3b-2512` — Ministral 3 3B ($0.1 in / $0.1 out per 1M)
+- **Added** `mistral-ministral-3-8b-2512` — Ministral 3 8B ($0.15 in / $0.15 out per 1M)
+- **Added** `mistral-mistral-small-2603` — Mistral Small 4 ($0.15 in / $0.6 out per 1M)
+- **Added** `zai-glm-5v-turbo` — GLM 5v Turbo ($1.2 in / $4 out per 1M)

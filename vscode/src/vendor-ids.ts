@@ -16,11 +16,14 @@
  * models and silently missed every other provider — the failure would have
  * looked like the extension working fine.
  *
- * The fix is a prefix list rather than a hand-written alias table, because a
- * table goes stale invisibly. `prefixesInCatalog` plus the test that asserts
- * every first segment is classified means a new provider family cannot slip
- * through unnoticed: CI fails and someone adds one line, which is the loud
- * version of this problem rather than the quiet one.
+ * The fix is a list of the feed's routing prefixes, which are stripped. Every
+ * other first segment is the vendor's own id and is left alone, so a model
+ * captured under a new product name (vendor-wide capture, since 2026-12-02)
+ * is matched by its catalog id the day it arrives, with nobody adding a line.
+ * The test in vendor-ids.test.ts guards the one failure that stays silent: a
+ * capture rule that strips a routing prefix (`stripPrefix` in
+ * data/models-allowlist.json) this list does not know, so its models would
+ * be scanned for under a form nobody writes. That fails the build instead.
  *
  * The proper home for this is the catalog itself — a `vendorId` field written by
  * the sync pipeline. That is a schema change touching the pipeline, the
@@ -43,30 +46,6 @@ export const ROUTE_PREFIXES: ReadonlySet<string> = new Set([
   'moonshot',
   'xai',
   'zai',
-]);
-
-/**
- * First segments that ARE the vendor's own id and must be left alone. Listed
- * explicitly rather than inferred, so that an unclassified new one fails the
- * test in vendor-ids.test.ts instead of being guessed at.
- */
-export const NATIVE_PREFIXES: ReadonlySet<string> = new Set([
-  'amazon.nova',
-  // `azure` and `xiaomi` are two-word routing prefixes upstream (`azure_ai/`,
-  // `xiaomi_mimo/`). Stripping only the first word would write a form nobody
-  // types (`ai-mai-thinking-1`), so they are left alone: the extension knows
-  // these models by catalog id only until prefixes can span two words.
-  'azure',
-  'claude',
-  'command',
-  // Amazon Ergo's Bedrock id is the global cross-Region profile itself
-  // (`global.amazon.ergo-1.0`), exactly what goes in a Bedrock call.
-  'global.amazon.ergo',
-  'gpt',
-  'o1',
-  'o3',
-  'o4',
-  'xiaomi',
 ]);
 
 /** The part of an id before its first hyphen. `gpt-5.6` → `gpt`, `o3` → `o3`. */

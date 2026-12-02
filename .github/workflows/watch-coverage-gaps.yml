@@ -2,11 +2,16 @@ name: Watch coverage gaps
 # The capture rules in data/models-allowlist.json are patterns, and a pattern
 # that is too narrow fails silently: on 2026-10-29 a comparison found OpenAI's
 # GPT-5.x Pro tiers, Codestral and Kimi K3.1 Pro missing for that reason alone.
-# This compares the catalog with another tracker's public model list once a
-# week and opens one issue naming any model the price feed already carries under
-# its maker's own key that no rule captures.
+# This compares the catalog with another tracker's public model list every
+# morning and opens one issue naming any model the price feed already carries
+# under its maker's own key that no rule captures.
 #
-# The other list supplies names only; prices come from the feed, and anything
+# Since 2026-12-02 the same issue is the early warning for vendor-wide capture
+# (scripts/lib/early-warning.ts): models a tracked vendor sells on OpenRouter
+# that the feed lacks, companies not tracked yet, and rows the sync held back
+# as likely duplicates. Daily, so a model is named the morning it appears.
+#
+# The other lists supply names only; prices come from the feed, and anything
 # captured still arrives through the daily sync, flagged for review. Read-only on
 # the catalog: the issue is the whole output, and it closes itself once nothing
 # is left. A model left out on purpose goes in data/coverage-ignore.json.
@@ -14,8 +19,8 @@ name: Watch coverage gaps
 # Actions are pinned to commit SHAs, not tags, like every other workflow here.
 on:
   schedule:
-    # Mondays 12:45 UTC, after the later-additions watch.
-    - cron: '45 12 * * 1'
+    # Every day 08:45 UTC, after the 07:17 sync has had time to publish.
+    - cron: '45 8 * * *'
   workflow_dispatch:
 
 permissions:

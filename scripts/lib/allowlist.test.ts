@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { matchFamily, type Allowlist } from './normalize';
+import { matchFamily } from './normalize';
+import { loadCaptureRules, readStartLine } from './capture-rules';
 
 /**
  * The real filter file, not a fixture. `pipeline.test.ts` carries its own
@@ -10,9 +10,9 @@ import { matchFamily, type Allowlist } from './normalize';
  * caught by the next morning's sync. The patterns here are the ones that
  * decide what reaches the public catalog.
  */
-const ALLOWLIST = JSON.parse(
-  readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../data/models-allowlist.json'), 'utf8'),
-) as Allowlist;
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+// The rules as the sync loads them: with the start line and the deliberate exclusions.
+const ALLOWLIST = loadCaptureRules(ROOT);
 
 const familyOf = (key: string): string | undefined => matchFamily(key, ALLOWLIST)?.id;
 
@@ -28,6 +28,8 @@ describe('data/models-allowlist.json', () => {
     const patterns = [
       ...ALLOWLIST.globalExclude,
       ...ALLOWLIST.families.flatMap((family) => [...family.include, ...(family.exclude ?? [])]),
+      ...(ALLOWLIST.makerExclude ?? []),
+      ...(ALLOWLIST.makers ?? []).flatMap((maker) => [...maker.include, ...(maker.exclude ?? [])]),
     ];
     for (const pattern of patterns) expect(() => new RegExp(pattern), pattern).not.toThrow();
     const ids = ALLOWLIST.families.map((family) => family.id);
@@ -138,5 +140,71 @@ describe('data/models-allowlist.json', () => {
     expect(familyOf('moonshot/kimi-k3')).toBe('moonshot-kimi');
     expect(familyOf('xai/grok-4.20')).toBe('xai-grok');
     expect(familyOf('dashscope/qwen3.7-max')).toBe('alibaba-qwen');
+  });
+
+  it('gives every declared provider exactly one maker rule, built on one of its own families', () => {
+    const makers = ALLOWLIST.makers ?? [];
+    expect(makers.map((maker) => maker.providerId).sort()).toEqual(
+      ALLOWLIST.providers.map((provider) => provider.id).sort(),
+    );
+    for (const maker of makers) {
+      const base = ALLOWLIST.families.find((family) => family.id === maker.defaultsFrom);
+      expect(base?.providerId, maker.providerId).toBe(maker.providerId);
+    }
+  });
+
+  it('captures a model sold under a new product name through its vendor rule (since 2026-12-02)', () => {
+    expect(familyOf('dashscope/qwen5-max')).toBe('alibaba-auto');
+    expect(familyOf('global.amazon.titan-3')).toBe('amazon-auto');
+    expect(familyOf('meta/muse-blaze-2.0')).toBe('meta-auto');
+    expect(familyOf('mistral/devstral-3-2701')).toBe('mistral-auto');
+    expect(familyOf('moonshot/kimi-linear-2')).toBe('moonshot-auto');
+    expect(familyOf('azure_ai/MAI-Voice-3')).toBe('microsoft-auto');
+    // A named family still takes what it took before.
+    expect(familyOf('xai/grok-6')).toBe('xai-grok');
+    expect(familyOf('claude-opus-6')).toBe('anthropic-claude');
+  });
+
+  it('admits the nine models decided in when the start line was drawn', () => {
+    for (const key of [
+      'dashscope/qwen4-max',
+      'amazon.nova-premier-v1:0',
+      'zai/glm-5v-turbo',
+      'minimax/MiniMax-M3.1-Flash',
+      'mistral/mistral-small-2603',
+      'meta/muse-ember-1.0',
+      'mistral/ministral-3-3b-2512',
+      'mistral/ministral-3-8b-2512',
+      'mistral/ministral-3-14b-2512',
+    ]) {
+      expect(familyOf(key), key).toMatch(/-auto$/);
+    }
+  });
+
+  it('never captures a row decided at the start line', () => {
+    const line = readStartLine(ROOT);
+    expect(line.feedKeys.length).toBeGreaterThan(0);
+    for (const key of line.feedKeys) expect(familyOf(key), key).toBeUndefined();
+  });
+
+  it('keeps speed tiers, snapshots, non-chat products and other labs out of vendor-wide capture', () => {
+    for (const key of [
+      'ft:gpt-6-sol', // a fine-tune
+      'moonshot/kimi-k4-highspeed', // a speed tier
+      'xai/grok-5-0309', // a dated snapshot
+      'gpt-7-2027-01-15', // a dated snapshot
+      'gemini/gemini-5-flash-preview-tts', // speech
+      'dashscope/qwen5-image', // image generation
+      'gemini/gemini-omni-2-flash', // video generation (coverage-ignore)
+      'meta/muse-ember-2.0-contributor', // discount for training on your data
+      'us.amazon.ergo-2', // the US-only copy of a global row
+      'mistral/zai-glm-6', // another lab hosted by Mistral
+      'dashscope/deepseek-v5', // another lab hosted by Alibaba
+      'claude-mythos-6', // limited availability
+      'gpt-7-cyber', // approval-only
+      'gpt-7-codex', // a product-specific agent model
+    ]) {
+      expect(familyOf(key), key).toBeUndefined();
+    }
   });
 });

@@ -94,6 +94,131 @@
     "customtools",
     "@"
   ],
+  "$makers": "Vendor-wide capture (added 2026-12-02). Each maker rule matches its vendor's own label, not a model name, so a model sold under a new product name arrives the first morning the feed carries it, flagged for review. Named families below still run first and keep their exact behavior. A maker rule never captures a key listed in data/feed-start-line.json (the rows that already existed on 2026-12-02, decided once), a key matching makerExclude, or one recorded in data/coverage-ignore.json. Scope agreed 2026-12-02: every priced text chat model, any size; audio, realtime, image or video generation, speed tiers and limited-access models stay out.",
+  "makerExclude": [
+    "^ft:",
+    "-(highspeed|priority)$",
+    "-(beta|experimental|exp)(-|$)",
+    "(^|[-/.])(tts|audio|realtime|transcribe|image|imagen|embedding|embed|moderation|search|computer-use|deep-research|robotics|genie|veo|lyria)([-.]|$)",
+    "-contributor$",
+    "-(0[1-9]|1[0-2])(0[1-9]|[12]\\d|3[01])$",
+    "-preview-\\d{2}-\\d{4}$",
+    "-\\d{4}-\\d{2}-\\d{2}$"
+  ],
+  "makers": [
+    {
+      "providerId": "anthropic",
+      "include": ["^claude-[a-z]+-\\d"],
+      "exclude": ["^claude-mythos"],
+      "defaultsFrom": "anthropic-claude",
+      "openrouter": ["anthropic"]
+    },
+    {
+      "providerId": "openai",
+      "include": ["^gpt-\\d", "^o\\d"],
+      "exclude": ["-cyber", "-codex"],
+      "defaultsFrom": "openai-gpt",
+      "openrouter": ["openai"]
+    },
+    {
+      "providerId": "google",
+      "include": ["^gemini/gemini-\\d"],
+      "defaultsFrom": "google-gemini",
+      "stripPrefixes": ["gemini/"],
+      "openrouter": ["google"]
+    },
+    {
+      "providerId": "deepseek",
+      "include": ["^deepseek/deepseek-"],
+      "defaultsFrom": "deepseek",
+      "stripPrefixes": ["deepseek/"],
+      "openrouter": ["deepseek"]
+    },
+    {
+      "providerId": "moonshot",
+      "include": ["^moonshot/kimi-"],
+      "defaultsFrom": "moonshot-kimi",
+      "stripPrefixes": ["moonshot/"],
+      "openrouter": ["moonshotai"]
+    },
+    {
+      "providerId": "alibaba",
+      "include": ["^dashscope/(qwen|qwq)\\d"],
+      "defaultsFrom": "alibaba-qwen",
+      "stripPrefixes": ["dashscope/"],
+      "openrouter": ["qwen"]
+    },
+    {
+      "providerId": "zai",
+      "include": ["^zai/glm-\\d"],
+      "defaultsFrom": "zai-glm",
+      "stripPrefixes": ["zai/"],
+      "openrouter": ["z-ai"]
+    },
+    {
+      "providerId": "minimax",
+      "include": ["^minimax/MiniMax-"],
+      "defaultsFrom": "minimax",
+      "stripPrefixes": ["minimax/"],
+      "openrouter": ["minimax"]
+    },
+    {
+      "providerId": "xai",
+      "include": ["^xai/grok-\\d"],
+      "defaultsFrom": "xai-grok",
+      "stripPrefixes": ["xai/"],
+      "openrouter": ["x-ai"]
+    },
+    {
+      "providerId": "mistral",
+      "include": ["^mistral/(mistral|ministral|magistral|devstral|codestral|pixtral)-"],
+      "defaultsFrom": "mistral",
+      "stripPrefixes": ["mistral/"],
+      "openrouter": ["mistralai"]
+    },
+    {
+      "providerId": "cohere",
+      "include": ["^command-"],
+      "defaultsFrom": "cohere-command",
+      "openrouter": ["cohere"]
+    },
+    {
+      "providerId": "amazon",
+      "include": ["^(global\\.)?amazon\\.[a-z]"],
+      "defaultsFrom": "amazon-nova",
+      "stripPrefixes": ["global.amazon.", "amazon."],
+      "openrouter": ["amazon"]
+    },
+    {
+      "providerId": "meta",
+      "include": ["^meta/muse-"],
+      "defaultsFrom": "meta-muse",
+      "stripPrefixes": ["meta/"],
+      "openrouter": ["meta"]
+    },
+    {
+      "providerId": "xiaomi",
+      "include": ["^xiaomi_mimo/mimo-"],
+      "defaultsFrom": "xiaomi-mimo",
+      "stripPrefixes": ["xiaomi_mimo/"],
+      "openrouter": ["xiaomi"]
+    },
+    {
+      "providerId": "inception",
+      "include": ["^inception/mercury-"],
+      "exclude": ["^inception/mercury-edit"],
+      "defaultsFrom": "inception-mercury",
+      "stripPrefixes": ["inception/"],
+      "openrouter": ["inception"]
+    },
+    {
+      "providerId": "microsoft",
+      "include": ["^azure_ai/MAI-"],
+      "defaultsFrom": "microsoft-mai",
+      "stripPrefixes": ["azure_ai/"],
+      "openrouter": ["microsoft"]
+    }
+  ],
   "families": [
     {
       "id": "anthropic-claude",

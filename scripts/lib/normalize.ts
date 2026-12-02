@@ -17,6 +17,11 @@ export interface RawRate {
   cachedInputPerMillion?: number;
   contextWindow?: number;
   maxOutput?: number;
+  /** Set only for a row captured by a maker rule: the feed's own flags, which
+   *  describe that one model better than a vendor-wide default can. */
+  capabilities?: { reasoning: boolean; vision: boolean };
+  /** True when no named family matched and a maker rule captured the row. */
+  auto?: boolean;
 }
 
 export interface FamilyRule {
@@ -29,6 +34,30 @@ export interface FamilyRule {
   capabilities: { reasoning: boolean; vision: boolean };
   /** Strip this prefix when deriving a display name. */
   stripPrefix?: string;
+  /** Set on the rule a maker returns: the row was captured by its vendor's
+   *  label, not by a named family, so it arrives flagged for review. */
+  auto?: boolean;
+}
+
+/**
+ * One rule per vendor for the vendor's own label (`dashscope/qwen…`,
+ * `amazon.…`), so a model sold under a new product name is captured the first
+ * morning the feed carries it, without anyone writing a pattern for it first.
+ * Named families still run first and keep their exact behavior; a maker rule
+ * only ever adds a row they miss, and only one that appeared after the start
+ * line (`startLine`), so the hundreds of old rows already in the feed stay a
+ * decision made once rather than a flood.
+ */
+export interface MakerRule {
+  providerId: string;
+  include: string[];
+  exclude?: string[];
+  /** The named family whose tokenizer and capabilities this vendor's new models start from. */
+  defaultsFrom: string;
+  /** Prefixes to strip for a display name; the first one the key starts with wins. */
+  stripPrefixes?: string[];
+  /** OpenRouter's vendor slugs for this maker, for the early-warning check. */
+  openrouter?: string[];
 }
 
 export interface Allowlist {
@@ -36,6 +65,19 @@ export interface Allowlist {
   families: FamilyRule[];
   /** Keys matching any of these are never captured, whatever the family says. */
   globalExclude: string[];
+  /** Vendor-wide capture: see MakerRule. */
+  makers?: MakerRule[];
+  /** Row types no maker rule captures (fine-tunes, speed tiers, audio, …). */
+  makerExclude?: string[];
+  /**
+   * Feed keys that existed when vendor-wide capture began and were decided
+   * then. Loaded from data/feed-start-line.json; a maker rule never captures
+   * one of these. Without it the maker rules are off, so a fixture allowlist
+   * behaves exactly as before.
+   */
+  startLine?: ReadonlySet<string>;
+  /** Patterns from data/coverage-ignore.json: deliberate exclusions, which maker rules respect too. */
+  ignore?: string[];
   /**
    * Catalog ids to drop for good. Because the merge keeps every previously
    * published model (a missing upstream row marks it stale rather than
@@ -57,6 +99,8 @@ export function prettyName(key: string, stripPrefix?: string): string {
   let name = key;
   if (stripPrefix && name.startsWith(stripPrefix)) name = name.slice(stripPrefix.length);
   name = name.replace(/^[a-z0-9-]+\//, '');
+  // Bedrock's API version (`nova-premier-v1:0`) is not part of the model's name.
+  name = name.replace(/-v\d+(:\d+)?$/, '');
   name = name.replace(/[-_]/g, ' ');
   name = name.replace(/\b(gpt|glm|api)\b/gi, (m) => m.toUpperCase());
   return name
@@ -71,14 +115,65 @@ export function prettyName(key: string, stripPrefix?: string): string {
     .trim();
 }
 
-export function matchFamily(key: string, allowlist: Allowlist): FamilyRule | null {
-  if (allowlist.globalExclude.some((pattern) => new RegExp(pattern).test(key))) return null;
+const compiled = new Map<string, RegExp>();
+function re(pattern: string): RegExp {
+  let regex = compiled.get(pattern);
+  if (!regex) {
+    regex = new RegExp(pattern);
+    compiled.set(pattern, regex);
+  }
+  return regex;
+}
+const anyMatch = (patterns: readonly string[] | undefined, key: string): boolean =>
+  patterns?.some((pattern) => re(pattern).test(key)) ?? false;
+
+/** The named family that captures this key, or nothing. Maker rules are not consulted. */
+export function matchNamedFamily(key: string, allowlist: Allowlist): FamilyRule | null {
+  if (anyMatch(allowlist.globalExclude, key)) return null;
   for (const family of allowlist.families) {
-    const excluded = family.exclude?.some((pattern) => new RegExp(pattern).test(key)) ?? false;
-    if (excluded) continue;
-    if (family.include.some((pattern) => new RegExp(pattern).test(key))) return family;
+    if (anyMatch(family.exclude, key)) continue;
+    if (anyMatch(family.include, key)) return family;
   }
   return null;
+}
+
+/**
+ * The vendor whose own label this key carries, if any, ignoring the start
+ * line. Shared filters and deliberate exclusions apply; whether the row is new
+ * is the caller's question (`matchMaker` answers it).
+ */
+export function makerOf(key: string, allowlist: Allowlist): MakerRule | null {
+  if (!allowlist.makers || anyMatch(allowlist.globalExclude, key)) return null;
+  if (anyMatch(allowlist.makerExclude, key) || anyMatch(allowlist.ignore, key)) return null;
+  for (const maker of allowlist.makers) {
+    if (anyMatch(maker.exclude, key)) continue;
+    if (anyMatch(maker.include, key)) return maker;
+  }
+  return null;
+}
+
+/** A maker rule's capture, as a family the rest of the pipeline already understands. */
+export function matchMaker(key: string, allowlist: Allowlist): FamilyRule | null {
+  if (!allowlist.startLine || allowlist.startLine.has(key)) return null;
+  const maker = makerOf(key, allowlist);
+  if (!maker) return null;
+  const base = allowlist.families.find((family) => family.id === maker.defaultsFrom);
+  if (!base) return null;
+  const stripPrefix = maker.stripPrefixes?.find((prefix) => key.startsWith(prefix));
+  return {
+    id: `${maker.providerId}-auto`,
+    providerId: maker.providerId,
+    include: maker.include,
+    tokenizer: base.tokenizer,
+    capabilities: base.capabilities,
+    ...(stripPrefix ? { stripPrefix } : {}),
+    auto: true,
+  };
+}
+
+/** Named families first, then the vendor-wide rules. */
+export function matchFamily(key: string, allowlist: Allowlist): FamilyRule | null {
+  return matchNamedFamily(key, allowlist) ?? matchMaker(key, allowlist);
 }
 
 /** LiteLLM's community catalog: `{ "<key>": { input_cost_per_token, ... } }`. */
@@ -103,7 +198,17 @@ export function fromLiteLLM(catalog: Record<string, unknown>, allowlist: Allowli
     if (typeof input !== 'number' || typeof output !== 'number') continue;
     if (!Number.isFinite(input) || !Number.isFinite(output) || input < 0 || output < 0) continue;
 
+    // A free row has no cost to compare. Named families decide that for
+    // themselves; a maker rule never adds one.
+    if (family.auto && input === 0 && output === 0) continue;
+
     const cached = entry.cache_read_input_token_cost;
+    const flags =
+      family.auto &&
+      typeof entry.supports_reasoning === 'boolean' &&
+      typeof entry.supports_vision === 'boolean'
+        ? { reasoning: entry.supports_reasoning, vision: entry.supports_vision }
+        : undefined;
 
     rates.push({
       id: slugify(key),
@@ -118,6 +223,8 @@ export function fromLiteLLM(catalog: Record<string, unknown>, allowlist: Allowli
       ...(typeof entry.max_output_tokens === 'number'
         ? { maxOutput: Math.round(entry.max_output_tokens) }
         : {}),
+      ...(flags ? { capabilities: flags } : {}),
+      ...(family.auto ? { auto: true } : {}),
     });
   }
 
