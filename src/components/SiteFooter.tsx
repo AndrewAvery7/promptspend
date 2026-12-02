@@ -8,15 +8,17 @@ import {
   CORRECTIONS_PAGE_URL,
   TOPICS_PAGE_URL,
   TOKEN_COUNTER_URL,
+  MCP_PAGE_URL,
+  API_PAGE_URL,
+  ALERTS_PAGE_URL,
+  GITHUB_ACTION_PAGE_URL,
   DATA_PAGE_URL,
-  DEVELOPER_HUB_URL,
   FAZIER_BADGE_DARK,
   FAZIER_BADGE_LIGHT,
   FAZIER_URL,
   LAUNCHNEST_BADGE_DARK,
   LAUNCHNEST_BADGE_LIGHT,
   LAUNCHNEST_URL,
-  MCP_PACKAGE_URL,
   MCPMARKET_BADGE,
   MCPMARKET_URL,
   MCPSERVERS_BADGE,
@@ -130,7 +132,7 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
                 <a href={TOKEN_COUNTER_URL}>Token counter</a>
               </li>
               <li>
-                <a href={DEVELOPER_HUB_URL}>Pricing API</a>
+                <a href={API_PAGE_URL}>Pricing API</a>
               </li>
               <li>
                 <a href={DATA_PAGE_URL}>Open data</a>
@@ -147,9 +149,13 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
                 <a href={APP_PAGE_URL}>iPhone &amp; Android apps</a>
               </li>
               <li>
-                <a href={MCP_PACKAGE_URL} {...external}>
-                  MCP server
-                </a>
+                <a href={MCP_PAGE_URL}>MCP server</a>
+              </li>
+              <li>
+                <a href={ALERTS_PAGE_URL}>Price alerts</a>
+              </li>
+              <li>
+                <a href={GITHUB_ACTION_PAGE_URL}>GitHub Action</a>
               </li>
               <li>
                 <a href={VSCODE_MARKETPLACE_URL} {...external}>

@@ -229,7 +229,7 @@ async function loadWritingPages(): Promise<WritingPage[]> {
         description: meta.description!,
         heading: meta.title!,
         publishedDate: meta.published!,
-        bodyHtml: renderMarkdown(body),
+        bodyHtml: renderMarkdown(body, basePath),
       };
     }),
   );
@@ -252,7 +252,7 @@ async function loadInformationPages(): Promise<InformationPage[]> {
         description: meta.description!,
         heading: meta.heading!,
         updatedDate: meta.updated!,
-        bodyHtml: renderMarkdown(body),
+        bodyHtml: renderMarkdown(body, basePath),
       };
     }),
   );

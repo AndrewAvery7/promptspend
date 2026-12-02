@@ -47,6 +47,8 @@ export const PAGE_TYPES = [
   'privacy',
   'support',
   'topics',
+  /** A page for one way to use the catalog outside the calculator: `/mcp/`, `/api/`, `/alerts/`, `/github-action/`. */
+  'feature',
   /** The page served for an address that does not exist. */
   'not-found',
   /** Only ever the fallback for an address none of the above matches. No generated page uses it. */
@@ -74,6 +76,10 @@ const SINGLE_PAGES: Readonly<Record<string, PageType>> = {
   privacy: 'privacy',
   support: 'support',
   topics: 'topics',
+  mcp: 'feature',
+  api: 'feature',
+  alerts: 'feature',
+  'github-action': 'feature',
 };
 
 /** The folders that hold one page per item, with a list page at their root. */

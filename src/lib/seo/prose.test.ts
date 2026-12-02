@@ -39,6 +39,19 @@ describe('renderMarkdown', () => {
     );
   });
 
+  it('links a path on this site under the base path', () => {
+    expect(renderMarkdown('- [Every model](/models/)')).toBe(
+      '<ul><li><a href="/models/">Every model</a></li></ul>',
+    );
+    expect(renderMarkdown('See [the API](/api/#endpoints).', '/promptspend/')).toBe(
+      '<p>See <a href="/promptspend/api/#endpoints">the API</a>.</p>',
+    );
+  });
+
+  it('leaves a protocol-relative address as text', () => {
+    expect(renderMarkdown('[Elsewhere](//evil.example/)')).toBe('<p>[Elsewhere](//evil.example/)</p>');
+  });
+
   it('does not turn executable URL schemes into links', () => {
     expect(renderMarkdown('[Unsafe](javascript:alert(1))')).toBe('<p>[Unsafe](javascript:alert(1))</p>');
   });

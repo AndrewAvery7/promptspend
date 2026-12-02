@@ -53,6 +53,12 @@ export const CHANGES_PAGE_URL = `${import.meta.env.BASE_URL}changes/`;
 export const CORRECTIONS_PAGE_URL = `${import.meta.env.BASE_URL}corrections/`;
 export const TOPICS_PAGE_URL = `${import.meta.env.BASE_URL}topics/`;
 export const TOKEN_COUNTER_URL = `${import.meta.env.BASE_URL}token-counter/`;
+/** One page per way to use the catalog outside the calculator, each titled
+ *  with the question it answers so search and AI answers can find it. */
+export const MCP_PAGE_URL = `${import.meta.env.BASE_URL}mcp/`;
+export const API_PAGE_URL = `${import.meta.env.BASE_URL}api/`;
+export const ALERTS_PAGE_URL = `${import.meta.env.BASE_URL}alerts/`;
+export const GITHUB_ACTION_PAGE_URL = `${import.meta.env.BASE_URL}github-action/`;
 
 /** The help and policy pages, which the generated pages' footers already linked. */
 export const SUPPORT_URL = `${import.meta.env.BASE_URL}support/`;

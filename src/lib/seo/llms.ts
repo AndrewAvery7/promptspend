@@ -128,6 +128,8 @@ Check the vendor before committing money to a number.
 - [Head-to-head comparisons](${siteUrl}/compare/): ${set.comparisons.length} pairs, each costed on the same three workloads
 - [Cost calculator](${siteUrl}/): price a real workload — conversation length, caching, batch, reasoning overhead
 - [PromptSpend Receipt](${siteUrl}/receipt/): copy a visible, one-response cost-audit object into an existing AI conversation
+- [Price alerts](${siteUrl}/alerts/): an email, browser notification, feed or failing CI check when a price changes
+- [Pricing API guide](${siteUrl}/api/), [MCP server guide](${siteUrl}/mcp/) and [GitHub Action guide](${siteUrl}/github-action/): one page each, with setup and limits
 
 Each model page carries its full rate card, the monthly bill for three standard
 workloads, its rank in the catalog, cheaper alternatives, and where its number

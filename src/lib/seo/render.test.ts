@@ -206,9 +206,13 @@ describe('rendered pages', () => {
     // "Prefer the API over scraping these pages." Their footer offered the
     // calculator, the indexes and the source, and no way to reach the API at
     // all — two generated artifacts disagreeing about how a machine should read
-    // the catalog, each looking perfectly fine on its own.
+    // the catalog, each looking perfectly fine on its own. Since 2026-12-02 the
+    // link goes to the /api/ page (endpoints, filters, an example row), which
+    // links on to the API itself: a page titled for the question is what
+    // search and AI answers find, where the bare API host was never cited.
     for (const { html, ctx } of everyPage(SAMPLE)) {
-      expect(html).toContain(`<a href="${ctx.apiUrl}">Pricing API</a>`);
+      expect(html).toContain(`<a href="${ctx.basePath}api/">Pricing API</a>`);
+      expect(html).toContain(`<a href="${ctx.basePath}mcp/">MCP server</a>`);
     }
   });
 
