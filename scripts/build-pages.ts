@@ -74,6 +74,7 @@ import {
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from './lib/indexnow';
 import { readLedger } from './lib/page-ledger';
 import { writeShareImages } from './lib/share-card-image';
+import { caption, renderWeeklyCard, weeklyAdditions } from './lib/weekly-additions';
 import { comparisonShareCard, modelShareCard, providerShareCard } from '@/lib/seo/share-cards';
 import { renderFeed } from '../src/lib/seo/feed';
 import { buildHistory, toCsv } from './lib/price-history';
@@ -381,6 +382,34 @@ async function main(): Promise<void> {
     SHARE_IMAGE_CACHE,
   );
   const shareSeconds = ((performance.now() - shareStarted) / 1000).toFixed(1);
+
+  // Last week's additions, for the Monday LinkedIn post drafted in Briopost by
+  // a scheduled task (scripts/lib/weekly-additions.ts). Published here because
+  // Briopost copies an image only from a public address. The week is the one
+  // before the catalog's own date, so Monday's sync publishes last week's.
+  const weekly = weeklyAdditions({
+    today: catalog.generatedAt.slice(0, 10),
+    changelog: await readFile(resolve(ROOT, 'docs/pricing-changelog.md'), 'utf8'),
+    catalog,
+  });
+  const weeklyDir = resolve(DIST, 'social/weekly-additions');
+  await mkdir(weeklyDir, { recursive: true });
+  const weeklyImage = `${weekly.weekEnd}.png`;
+  if (weekly.models.length > 0) {
+    await writeFile(resolve(weeklyDir, weeklyImage), renderWeeklyCard(weekly));
+  }
+  await writeFile(
+    resolve(weeklyDir, 'latest.json'),
+    `${JSON.stringify(
+      {
+        ...weekly,
+        caption: weekly.models.length > 0 ? caption(weekly) : null,
+        image: weekly.models.length > 0 ? `${siteUrl}/social/weekly-additions/${weeklyImage}` : null,
+      },
+      null,
+      2,
+    )}\n`,
+  );
 
   const ctx: RenderContext = {
     shareImages: share.images,

@@ -24,6 +24,14 @@
     {
       "feedKey": "^dashscope/qwen-(plus|max|flash|turbo)$",
       "reason": "Floating aliases that point at whichever Qwen tier is newest; the catalog tracks the versioned models instead."
+    },
+    {
+      "feedKey": "^gemini/gemini-omni",
+      "reason": "Gemini Omni is Google's video generation and editing model (pricing page, read 2026-12-02), not a text chat model; out of scope as agreed 2026-12-02."
+    },
+    {
+      "feedKey": "-highspeed$",
+      "reason": "Speed tiers of a model already listed (Kimi K3.1 Pro Highspeed), billed above the standard rate; out of scope as agreed 2026-12-02, like the other fast and priority tiers in `$scope`."
     }
   ]
 }

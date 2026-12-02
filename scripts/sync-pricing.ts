@@ -24,7 +24,9 @@ import { fileURLToPath } from 'node:url';
 import type { PricingCatalog } from '../src/lib/pricing/types';
 import { validateCatalog } from '../src/lib/pricing/types';
 import { HEALTH_SCHEMA_VERSION, type SourceReport, type SyncStatus } from '../src/lib/pricing/health';
-import { fromLiteLLM, fromOpenRouter, type Allowlist, type Override } from './lib/normalize';
+import { fromLiteLLM, fromOpenRouter, type Override } from './lib/normalize';
+import { loadCaptureRules } from './lib/capture-rules';
+import { holdLikelyDuplicates } from './lib/capture-guard';
 import { mergeCatalog } from './lib/merge';
 import { catalogHash, diffCatalogs, renderChangelogEntry, summarizeDiff } from './lib/diff';
 import { updateCatalogBadges } from './lib/readme-badges';
@@ -36,7 +38,6 @@ const CATALOG_PATH = resolve(ROOT, 'public/data/pricing.json');
 const STATUS_PATH = resolve(ROOT, 'public/data/sync-status.json');
 const CHANGELOG_PATH = resolve(ROOT, 'docs/pricing-changelog.md');
 const README_PATH = resolve(ROOT, 'README.md');
-const ALLOWLIST_PATH = resolve(ROOT, 'data/models-allowlist.json');
 const OVERRIDES_PATH = resolve(ROOT, 'data/pricing-overrides.json');
 const VENDOR_CHECK_PATH = resolve(ROOT, 'public/data/vendor-check.json');
 const SHUTDOWN_CHECK_PATH = resolve(ROOT, 'public/data/shutdown-check.json');
@@ -149,7 +150,8 @@ async function main(): Promise<void> {
   const problems: string[] = [];
   const sources: SourceReport[] = [];
 
-  const allowlist = (await readJson<Allowlist>(ALLOWLIST_PATH))!;
+  // The capture rules plus the start line and deliberate exclusions they depend on.
+  const allowlist = loadCaptureRules(ROOT);
   const overrides = (await readJson<{ models: Override[] }>(OVERRIDES_PATH))?.models ?? [];
   const previous = await readJson<PricingCatalog>(CATALOG_PATH);
   const previousStatus = await readJson<SyncStatus>(STATUS_PATH);
@@ -235,9 +237,22 @@ async function main(): Promise<void> {
     }
   }
 
-  const litellm = fromLiteLLM(litellmRaw, allowlist);
+  // A row captured by its vendor's label that looks like a second name for a
+  // published model is held back; the daily gap report names it.
+  const { kept: litellm, held } = holdLikelyDuplicates({
+    rates: fromLiteLLM(litellmRaw, allowlist),
+    previous,
+    decided: new Set(overrides.map((override) => override.id)),
+  });
   const openrouter = fromOpenRouter(openrouterRaw);
-  console.log(`  matched ${litellm.length} models across ${allowlist.families.length} families`);
+  const auto = litellm.filter((rate) => rate.auto).length;
+  console.log(
+    `  matched ${litellm.length} models across ${allowlist.families.length} families` +
+      (auto > 0 ? ` (${auto} by vendor label)` : ''),
+  );
+  for (const row of held) {
+    console.log(`  held ${row.sourceKey}: looks like ${row.likelyDuplicateOf} (same vendor, name and price)`);
+  }
   console.log(`  OpenRouter cross-check pool: ${openrouter.size}`);
 
   const { catalog, review, stale, corrections } = mergeCatalog({

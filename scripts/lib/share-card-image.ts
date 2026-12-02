@@ -28,7 +28,7 @@ import { Canvas, Font, measureText, roundedRect, type Polygon, type Rgb } from '
 export const RENDERER_VERSION = 1;
 
 // Straight from src/styles/tokens.css (light theme), as tools/make-assets.py does.
-const THEME = {
+export const THEME = {
   accent: [0x24, 0x56, 0xe6],
   ink: [0x15, 0x18, 0x1d],
   muted: [0x5f, 0x6b, 0x78],
@@ -54,11 +54,11 @@ const FONT_FILES = {
   mono: '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff',
 } as const;
 
-type Fonts = Record<keyof typeof FONT_FILES, Font>;
+export type Fonts = Record<keyof typeof FONT_FILES, Font>;
 
 let loaded: Fonts | null = null;
 
-function fonts(): Fonts {
+export function fonts(): Fonts {
   if (loaded) return loaded;
   const require = createRequire(import.meta.url);
   loaded = Object.fromEntries(
@@ -70,7 +70,7 @@ function fonts(): Fonts {
 /** Characters a face may not carry, and the nearest thing it does. */
 const SUBSTITUTES: Record<string, string> = { '–': '-', '—': '-', '×': 'x', '·': '|', '…': '...', '’': "'" };
 
-function printable(font: Font, text: string): string {
+export function printable(font: Font, text: string): string {
   let out = '';
   for (const char of text) {
     if (char === ' ' || font.hasGlyph(char.codePointAt(0)!)) out += char;
@@ -80,7 +80,7 @@ function printable(font: Font, text: string): string {
 }
 
 /** Shorten to fit `width`, ending in an ellipsis. */
-function fit(font: Font, size: number, text: string, width: number): string {
+export function fit(font: Font, size: number, text: string, width: number): string {
   if (measureText(font, size, text) <= width) return text;
   const ellipsis = printable(font, '…');
   let cut = text;
@@ -113,7 +113,7 @@ export function wrap(font: Font, size: number, text: string, width: number, maxL
 }
 
 /** The favicon mark: a rounded square and three ledger rules, from the same 26-unit geometry. */
-function markPolygons(x: number, y: number, size: number): Polygon[] {
+export function markPolygons(x: number, y: number, size: number): Polygon[] {
   const u = size / 26;
   const stroke = 2 * u;
   const half = stroke / 2;
