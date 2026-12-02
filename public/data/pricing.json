@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T04:25:29.944Z",
+  "generatedAt": "2026-12-02T15:38:31.801Z",
   "providers": [
     {
       "id": "anthropic",
@@ -1752,6 +1752,36 @@
       },
       "maxOutput": 1048576,
       "capabilityIndex": 96
+    },
+    {
+      "id": "global.amazon.ergo-1.0",
+      "providerId": "amazon",
+      "displayName": "Ergo 1.0",
+      "status": "current",
+      "contextWindow": 1000000,
+      "pricing": {
+        "input": 1,
+        "output": 3,
+        "cachedInput": 0.03
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Ergo tokenizer; Amazon publishes no ratio"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-02",
+        "verifiedUrl": "https://aws.amazon.com/products/ergo/pricing/"
+      },
+      "releaseDate": "2026-12-01",
+      "maxOutput": 131072,
+      "capabilityIndex": 81
     },
     {
       "id": "gpt-4.1",

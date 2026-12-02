@@ -120,6 +120,16 @@ describe('data/models-allowlist.json', () => {
     expect(familyOf('gpt-5.5-pro-2026-04-23')).toBeUndefined();
   });
 
+  it('captures Amazon Ergo through its global cross-Region row only (added 2026-12-02)', () => {
+    // Bedrock sells Ergo only through cross-Region profiles; there is no plain
+    // amazon.ergo-1.0 row. Global is Amazon's headline price; the US-only
+    // profile is the same model at +10%, so capturing it would list Ergo twice.
+    expect(familyOf('global.amazon.ergo-1.0')).toBe('amazon-ergo');
+    expect(familyOf('global.amazon.ergo-2')).toBe('amazon-ergo');
+    expect(familyOf('us.amazon.ergo-1.0')).toBeUndefined();
+    expect(familyOf('global.amazon.nova-2-lite-v1:0')).toBeUndefined();
+  });
+
   it('keeps the established families matching what they always matched', () => {
     expect(familyOf('claude-opus-5-5')).toBe('anthropic-claude');
     expect(familyOf('gpt-5.6-sol')).toBe('openai-gpt');

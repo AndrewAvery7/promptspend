@@ -271,6 +271,19 @@
       "capabilities": { "reasoning": true, "vision": true }
     },
     {
+      "id": "amazon-ergo",
+      "providerId": "amazon",
+      "include": ["^global\\.amazon\\.ergo-\\d+(\\.\\d+)?$"],
+      "stripPrefix": "global.amazon.",
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Ergo tokenizer; Amazon publishes no ratio"
+      },
+      "capabilities": { "reasoning": true, "vision": false }
+    },
+    {
       "id": "meta-muse",
       "providerId": "meta",
       "include": ["^meta/muse-(spark|wonder)-\\d+(\\.\\d+)?$"],

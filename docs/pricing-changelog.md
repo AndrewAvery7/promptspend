@@ -1749,3 +1749,7 @@ value that moves in the same run as its source URL is a correction.
 - **Review** `gemini-gemini-4-carbon` — provenance.reviewNote: the vendor's own page disagrees with the record — page lists a promotional rate $2/$10 until 2026-11-30 that is not recorded → —
 - **Review** `gpt-5.6-sol` — provenance.needsReview: true → —
 - **Review** `gpt-5.6-sol` — provenance.reviewNote: the vendor's own page disagrees with the record — page lists $4/$20 vs recorded $5/$30; cached input $0.4 vs recorded $0.5 → —
+
+## 2026-12-02
+
+- **Added** `global.amazon.ergo-1.0` — Ergo 1.0 ($1 in / $3 out per 1M)
