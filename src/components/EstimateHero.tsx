@@ -93,13 +93,13 @@ export function EstimateHero({
             <b>AI Cost Receipt</b> — bring current PromptSpend pricing into an existing AI conversation
           </li>
           <li>
-            <b>MCP server</b> — for Claude Code, Cursor and Windsurf
+            <b>MCP server</b> — for Claude Code, Grok Build and Windsurf
           </li>
           <li>
             <b>VS&nbsp;Code extension</b> — the rate on the line of code that names the model
           </li>
           <li>
-            <b>Open VSX</b> — the same extension, for Cursor, Windsurf and VSCodium
+            <b>Open VSX</b> — the same extension, for Grok Build, Windsurf and VSCodium
           </li>
           <li>
             <b>Pricing API</b> — keyless and CORS-open, as JSON or CSV

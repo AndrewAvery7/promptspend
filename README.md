@@ -301,7 +301,7 @@ code --install-extension promptspend.promptspend
 ```
 
 Or search **PromptSpend** in the Extensions pane. It is on
-[Open VSX](https://open-vsx.org/extension/promptspend/promptspend) too, which is where Cursor, Windsurf
+[Open VSX](https://open-vsx.org/extension/promptspend/promptspend) too, which is where Grok Build, Windsurf
 and VSCodium look.
 
 Same rule as everywhere else — no bundled prices. If the catalog cannot be reached it says so and

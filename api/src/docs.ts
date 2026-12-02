@@ -316,7 +316,7 @@ excluded by default so one purchasable model is not counted twice.
 
 ## MCP server
 
-\`npx -y @promptspend/mcp\` exposes this catalog to Claude Code, Cursor and
+\`npx -y @promptspend/mcp\` exposes this catalog to Claude Code, Grok Build and
 Windsurf. Three tools; every price carries its source and confirmation date, and
 disputed prices are marked. \`estimate_cost\` runs the calculator's own engine, so
 it accounts for compounding conversation history, cache writes and long-context
