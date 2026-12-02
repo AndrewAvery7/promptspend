@@ -204,9 +204,9 @@ export function DataView({ catalog, theme, onToast }: DataViewProps) {
               <article>
                 <h3>In a coding agent</h3>
                 <p>
-                  An MCP server for Claude Code, Cursor and Windsurf. Three tools; <code>estimate_cost</code>{' '}
-                  runs <em>this</em> engine, so it cannot report a number that disagrees with the one above
-                  it.
+                  An MCP server for Claude Code, Grok Build and Windsurf. Three tools;{' '}
+                  <code>estimate_cost</code> runs <em>this</em> engine, so it cannot report a number that
+                  disagrees with the one above it.
                 </p>
                 {/* `tabIndex` because this scrolls: `.build-grid pre` is
                     `overflow-x: auto`, and a scrollable box that cannot take
@@ -311,7 +311,7 @@ export function DataView({ catalog, theme, onToast }: DataViewProps) {
                   <a href={OPEN_VSX_URL} target="_blank" rel="noreferrer noopener">
                     Open VSX
                   </a>{' '}
-                  for Cursor, Windsurf and VSCodium.
+                  for Grok Build, Windsurf and VSCodium.
                 </p>
               </article>
               {/* The fourth card. No install command to copy — a store badge is

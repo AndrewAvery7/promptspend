@@ -109,7 +109,7 @@ body:
       label: Where it was running
       description: >
         Browser, OS and screen width for the website. For the extension, the
-        editor and its version — Cursor and Windsurf count, and behave slightly
+        editor and its version — Grok Build and Windsurf count, and behave slightly
         differently from VS Code. For the MCP server, the client and your Node
         version.
       placeholder: 'Safari 18, iOS 26, iPhone 15 Pro (393px) — or: VS Code 1.99, Windows 11'

@@ -195,7 +195,7 @@ export function DataSection({
 
       <Card styles={styles} title="Use it where you work">
         <Resource
-          description="The same estimator and catalog inside Claude Code, Cursor, and Windsurf."
+          description="The same estimator and catalog inside Claude Code, Grok Build, and Windsurf."
           label="MCP server"
           onPress={() => void open(MCP_URL)}
           styles={styles}
@@ -213,7 +213,7 @@ export function DataSection({
           styles={styles}
         />
         <Resource
-          description="The same extension for Cursor, Windsurf, and VSCodium."
+          description="The same extension for Grok Build, Windsurf, and VSCodium."
           label="Open VSX"
           onPress={() => void open(OPEN_VSX_URL)}
           styles={styles}

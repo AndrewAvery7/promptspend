@@ -131,7 +131,7 @@ response says so.
 claude mcp add promptspend -- npx -y @promptspend/mcp
 ```
 
-**Cursor / Claude Desktop / Windsurf** — in `mcp.json`:
+**Grok Build / Claude Desktop / Windsurf** — in `mcp.json`:
 
 ```json
 { "mcpServers": { "promptspend": { "command": "npx", "args": ["-y", "@promptspend/mcp"] } } }

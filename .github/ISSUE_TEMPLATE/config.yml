@@ -5,7 +5,7 @@ contact_links:
     about: The fastest route for coverage gaps and wrong rates — about thirty seconds
   - name: Install the VS Code extension
     url: https://marketplace.visualstudio.com/items?itemName=promptspend.promptspend
-    about: Prices on the line of code that names the model — also on Open VSX, for Cursor, Windsurf and VSCodium
+    about: Prices on the line of code that names the model — also on Open VSX, for Grok Build, Windsurf and VSCodium
   - name: Install the MCP server
     url: https://www.npmjs.com/package/@promptspend/mcp
     about: The same catalog inside a coding agent, every price carrying its source and confirmation date

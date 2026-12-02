@@ -2,7 +2,7 @@
 
 The extension ships to **two** registries from **one** build: the VS Code
 Marketplace (where VS Code looks) and
-[Open VSX](https://open-vsx.org/extension/promptspend/promptspend) (where Cursor,
+[Open VSX](https://open-vsx.org/extension/promptspend/promptspend) (where Grok Build,
 Windsurf and VSCodium look). Both get the same `.vsix`.
 
 Publishing is manual and owner-driven on purpose — a marketplace-visible action

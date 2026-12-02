@@ -27,7 +27,7 @@ export const AGENT_SKILL_URL = 'https://github.com/AndrewAvery7/promptspend/tree
  * The extension, on both marketplaces.
  *
  * The Marketplace is the route VS Code itself uses. Open VSX carries the same
- * build for the editors that cannot reach it — Cursor, Windsurf, VSCodium —
+ * build for the editors that cannot reach it — Grok Build, Windsurf, VSCodium —
  * which between them are a large share of the people who are metered per token.
  */
 export const VSCODE_MARKETPLACE_URL =

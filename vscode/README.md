@@ -26,7 +26,7 @@ code --install-extension promptspend.promptspend
 
 Or search **PromptSpend** in the Extensions pane (`Ctrl`/`Cmd`+`Shift`+`X`).
 
-Cursor, Windsurf and VSCodium install it from
+Grok Build, Windsurf and VSCodium install it from
 [Open VSX](https://open-vsx.org/extension/promptspend/promptspend), which carries the
 same build.
 
