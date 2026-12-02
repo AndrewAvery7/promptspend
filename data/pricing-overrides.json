@@ -1005,6 +1005,25 @@
       "capabilityIndex": 55
     },
     {
+      "$note": "Added 2026-12-02. Amazon Ergo (Ergo-1.0), Amazon's first open-weight model, launched 2026-12-01: 1.1T-parameter mixture of experts, 55B active, sold on Bedrock and downloadable from Hugging Face (Amazon-FMR/Ergo). Bedrock sells it only through cross-Region inference profiles (Amazon's model card: \"In-Region inference is not supported\"), so the feed has no plain amazon.ergo-1.0 row; this row is the global profile, global.amazon.ergo-1.0, which is Amazon's headline price. The US-only profile (us.amazon.ergo-1.0) is the same model at +10% ($1.10 / $0.033 cached / $3.30) and is deliberately not a second row. Amazon's pricing page (read 2026-12-02), Standard tier, Global Cross-region Inference row: $1.00 input, $3.00 output, $0.03 cache read, $1.25 cache write (30 minutes) per 1M tokens; Flex and Batch are the same. The feed (LiteLLM, read 2026-12-02) carries exactly these figures. GeekWire quotes AWS's Peter DeSantis saying the price is not introductory, so there is no intro block. Context window: Amazon's model card says 1M tokens; the feed's 868,928 is lower, so Amazon's figure is set here. Maximum output 131,072 tokens (model card, matching the feed). Capability score 81: Artificial Analysis Intelligence Index 38 (artificialanalysis.ai/models/amazon-ergo, not an estimate), the same index as gpt-6-luna, mistral-large-4 and mimo-v2.6-flash, which all sit at 81. Vision false and reasoning true, from the feed's supports_vision / supports_reasoning flags.",
+      "id": "global.amazon.ergo-1.0",
+      "displayName": "Ergo 1.0",
+      "releaseDate": "2026-12-01",
+      "contextWindow": 1000000,
+      "maxOutput": 131072,
+      "capabilityIndex": 81,
+      "vendorVerified": true,
+      "lastVerified": "2026-12-02",
+      "verifiedUrl": "https://aws.amazon.com/products/ergo/pricing/",
+      "verifiedAs": "Global Cross-region Inference",
+      "verifyHint": "Read the Standard tier's Global Cross-region Inference row only; ignore the US Cross-region Inference rows (10% higher) and the Flex and Batch sections.",
+      "pricing": {
+        "input": 1,
+        "output": 3,
+        "cachedInput": 0.03
+      }
+    },
+    {
       "$note": "Capability score rescored 80 -> 61 (2026-10-24): Artificial Analysis Intelligence Index 14.2, an ESTIMATED index (computed from a subset of evaluations), mapped onto this scale through four existing rows that also appear in the index.",
       "id": "amazon.nova-2-pro-preview-20251202-v1-0",
       "displayName": "Nova 2 Pro",

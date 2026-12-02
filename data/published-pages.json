@@ -1723,8 +1723,8 @@
     },
     "/models/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-01",
-      "fingerprint": "1f0ced8803930f"
+      "lastmod": "2026-12-02",
+      "fingerprint": "037ad60d4e9286"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2005,6 +2005,11 @@
       "published": "2026-11-19",
       "lastmod": "2026-11-19",
       "fingerprint": "0fe0a1918c4447"
+    },
+    "/models/global-amazon-ergo-1-0/": {
+      "published": "2026-12-02",
+      "lastmod": "2026-12-02",
+      "fingerprint": "0ad1fda51349bd"
     },
     "/models/gpt-4-1-mini/": {
       "published": "2026-10-24",
@@ -2398,8 +2403,8 @@
     },
     "/providers/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-01",
-      "fingerprint": "14c0a93fd49313"
+      "lastmod": "2026-12-02",
+      "fingerprint": "1161f18e249ab2"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2408,8 +2413,8 @@
     },
     "/providers/amazon/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-29",
-      "fingerprint": "0f234ecfde55be"
+      "lastmod": "2026-12-02",
+      "fingerprint": "1d5403b7190e48"
     },
     "/providers/anthropic/": {
       "published": "2026-08-02",

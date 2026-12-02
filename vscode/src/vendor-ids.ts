@@ -59,6 +59,9 @@ export const NATIVE_PREFIXES: ReadonlySet<string> = new Set([
   'azure',
   'claude',
   'command',
+  // Amazon Ergo's Bedrock id is the global cross-Region profile itself
+  // (`global.amazon.ergo-1.0`), exactly what goes in a Bedrock call.
+  'global.amazon.ergo',
   'gpt',
   'o1',
   'o3',
