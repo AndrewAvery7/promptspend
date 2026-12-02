@@ -9,6 +9,8 @@ on their own schedule and are not releases.
 
 ### Changed
 
+- **The iOS and Android apps name Grok Build, the new name of the Cursor code editor** (app 0.2.3, 2026-12-02).
+  The release also carries the Expo SDK 58 patch updates merged since 0.2.2.
 - **The iOS and Android apps add Microsoft Clarity and the Facebook SDK** (app 0.2.2, owner decision 2026-11-29).
   Clarity records how screens are used with every piece of text and image hidden (Strict masking), paused on
   price-alert management. The Facebook SDK reports installs and app opens, and a price-alert sign-up as an ad
