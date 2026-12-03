@@ -246,6 +246,62 @@ describe('compareRate', () => {
     expect(item.detail).toBe('page lists a promotional rate $4/$20 until 2026-10-01 that is not recorded');
   });
 
+  describe('an open-ended promotion (no end date, so no intro block)', () => {
+    const mercury = row({
+      id: 'inception-mercury-3',
+      vendorVerified: true,
+      lastVerified: '2026-12-03',
+      verifiedUrl: URL_A,
+      pricing: { input: 0.2, output: 0.7, cachedInput: 0.02 },
+      openPromo: { input: 0.1, output: 0.35, cachedInput: 0.01 },
+    });
+    const page = { id: 'inception-mercury-3', found: true, input: 0.2, output: 0.7, cachedInput: 0.02 };
+
+    it('confirms when the page prints the standard rate and the recorded promotion', () => {
+      const item = compareRate(mercury, { ...page, promo: { input: 0.1, output: 0.35 } }, ASOF);
+      expect(item.status).toBe('confirmed');
+      expect(item.detail).toBe('page lists $0.2/$0.7 (cached $0.02)');
+    });
+
+    it('confirms when the page prints only the recorded promotion', () => {
+      const item = compareRate(
+        mercury,
+        { id: 'inception-mercury-3', found: true, promo: { input: 0.1, output: 0.35 } },
+        ASOF,
+      );
+      expect(item.status).toBe('confirmed');
+      expect(item.detail).toContain('only the open-ended promotional rate $0.1/$0.35');
+    });
+
+    it('flags a promotion that changed', () => {
+      const item = compareRate(mercury, { ...page, promo: { input: 0.14, output: 0.49 } }, ASOF);
+      expect(item.status).toBe('mismatch');
+      expect(item.detail).toBe('promotional rate $0.14/$0.49 vs recorded open-ended promotion $0.1/$0.35');
+    });
+
+    it('flags the day the promotion gains an end date, so it becomes an intro block', () => {
+      const item = compareRate(
+        mercury,
+        { ...page, promo: { input: 0.1, output: 0.35, until: '2026-12-31' } },
+        ASOF,
+      );
+      expect(item.status).toBe('mismatch');
+      expect(item.detail).toContain('now ends 2026-12-31: record it as an intro block');
+    });
+
+    it('flags the promotion disappearing from the page', () => {
+      const item = compareRate(mercury, page, ASOF);
+      expect(item.status).toBe('mismatch');
+      expect(item.detail).toBe('page no longer shows the open-ended promotion $0.1/$0.35 recorded');
+    });
+
+    it('still flags a standard rate that moved', () => {
+      const item = compareRate(mercury, { ...page, input: 0.25, promo: { input: 0.1, output: 0.35 } }, ASOF);
+      expect(item.status).toBe('mismatch');
+      expect(item.detail).toBe('page lists $0.25/$0.7 vs recorded $0.2/$0.7');
+    });
+  });
+
   it('ignores a promotion the page still prints after its last day', () => {
     const item = compareRate(
       opus,

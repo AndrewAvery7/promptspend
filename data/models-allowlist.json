@@ -81,6 +81,42 @@
       "name": "Microsoft",
       "country": "US",
       "pricingUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
+    },
+    {
+      "id": "subquadratic",
+      "name": "Subquadratic (SubQ)",
+      "country": "US",
+      "pricingUrl": "https://docs.subq.ai/using-the-api/models/"
+    },
+    {
+      "id": "sakana",
+      "name": "Sakana AI",
+      "country": "JP",
+      "pricingUrl": "https://console.sakana.ai/pricing"
+    },
+    {
+      "id": "stepfun",
+      "name": "StepFun",
+      "country": "CN",
+      "pricingUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details"
+    },
+    {
+      "id": "tencent",
+      "name": "Tencent (Hy)",
+      "country": "CN",
+      "pricingUrl": "https://www.tencentcloud.com/document/product/1300/78937"
+    },
+    {
+      "id": "writer",
+      "name": "Writer",
+      "country": "US",
+      "pricingUrl": "https://dev.writer.com/home/pricing"
+    },
+    {
+      "id": "upstage",
+      "name": "Upstage",
+      "country": "KR",
+      "pricingUrl": "https://www.upstage.ai/pricing/api"
     }
   ],
   "globalExclude": [
@@ -89,15 +125,14 @@
     "chat-latest",
     "search-api",
     ":free$",
-    "-lightning$",
     "-live-",
     "customtools",
     "@"
   ],
-  "$makers": "Vendor-wide capture (added 2026-12-02). Each maker rule matches its vendor's own label, not a model name, so a model sold under a new product name arrives the first morning the feed carries it, flagged for review. Named families below still run first and keep their exact behavior. A maker rule never captures a key listed in data/feed-start-line.json (the rows that already existed on 2026-12-02, decided once), a key matching makerExclude, or one recorded in data/coverage-ignore.json. Scope agreed 2026-12-02: every priced text chat model, any size; audio, realtime, image or video generation, speed tiers and limited-access models stay out.",
+  "$makers": "Vendor-wide capture (added 2026-12-02). Each maker rule matches its vendor's own label, not a model name, so a model sold under a new product name arrives the first morning the feed carries it, flagged for review. Named families below still run first and keep their exact behavior. A maker rule never captures a key listed in data/feed-start-line.json (the rows that already existed on 2026-12-02, decided once), a key matching makerExclude, or one recorded in data/coverage-ignore.json. Scope agreed 2026-12-02: every priced text chat model, any size; audio, realtime, image or video generation, and limited-access models stay out. Widened 2026-12-03: a speed version sold under its own model name (-highspeed, -lightning, -ultraspeed) is captured as its own model; a -priority service tier on the same model is not.",
   "makerExclude": [
     "^ft:",
-    "-(highspeed|priority)$",
+    "-priority$",
     "-(beta|experimental|exp)(-|$)",
     "(^|[-/.])(tts|audio|realtime|transcribe|image|imagen|embedding|embed|moderation|search|computer-use|deep-research|robotics|genie|veo|lyria)([-.]|$)",
     "-contributor$",
@@ -217,6 +252,53 @@
       "defaultsFrom": "microsoft-mai",
       "stripPrefixes": ["azure_ai/"],
       "openrouter": ["microsoft"]
+    },
+    {
+      "providerId": "subquadratic",
+      "include": ["^subq/subq-"],
+      "exclude": ["^subq/subq-snap"],
+      "defaultsFrom": "subq-savant",
+      "stripPrefixes": ["subq/"],
+      "openrouter": ["subq", "subquadratic"]
+    },
+    {
+      "providerId": "sakana",
+      "include": ["^sakana(_ai)?/(fugu|sakana-)"],
+      "exclude": ["^sakana(_ai)?/fugu-cyber"],
+      "defaultsFrom": "sakana-fugu",
+      "stripPrefixes": ["sakana/", "sakana_ai/"],
+      "openrouter": ["sakana"]
+    },
+    {
+      "providerId": "stepfun",
+      "include": ["^stepfun/step-"],
+      "exclude": ["-preview$", "-\\d{4}$", "(^|-)audio"],
+      "defaultsFrom": "stepfun-step",
+      "stripPrefixes": ["stepfun/"],
+      "openrouter": ["stepfun"]
+    },
+    {
+      "providerId": "tencent",
+      "include": ["^tencent/hy\\d"],
+      "exclude": ["-preview$", "^tencent/hy-mt"],
+      "defaultsFrom": "tencent-hy",
+      "stripPrefixes": ["tencent/"],
+      "openrouter": ["tencent"]
+    },
+    {
+      "providerId": "writer",
+      "include": ["^writer/palmyra-"],
+      "defaultsFrom": "writer-palmyra",
+      "stripPrefixes": ["writer/"],
+      "openrouter": ["writer"]
+    },
+    {
+      "providerId": "upstage",
+      "include": ["^upstage(_ai)?/solar-"],
+      "exclude": ["-contributor$", "^upstage(_ai)?/solar-decide"],
+      "defaultsFrom": "upstage-solar",
+      "stripPrefixes": ["upstage/", "upstage_ai/"],
+      "openrouter": ["upstage"]
     }
   ],
   "families": [
@@ -474,6 +556,102 @@
         "note": "Estimate — MAI tokenizer; Microsoft publishes no ratio"
       },
       "capabilities": { "reasoning": true, "vision": true }
+    },
+    {
+      "id": "subq-savant",
+      "providerId": "subquadratic",
+      "include": ["^subq/subq-savant-[\\d.]+$"],
+      "stripPrefix": "subq/",
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — SubQ tokenizer; Subquadratic publishes no ratio"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      }
+    },
+    {
+      "id": "sakana-fugu",
+      "providerId": "sakana",
+      "include": ["^sakana(_ai)?/(fugu-(ultra|max)-v[\\d.]+|sakana-namazu-v[\\d.]+)$"],
+      "stripPrefix": "sakana/",
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.6,
+        "cjkCharsPerToken": 1.5,
+        "note": "Estimate — Sakana tokenizer, calibrated for mixed English/Japanese; Sakana publishes no ratio"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      }
+    },
+    {
+      "id": "stepfun-step",
+      "providerId": "stepfun",
+      "include": ["^stepfun/step-\\d+(\\.\\d+)?(-flash)?$"],
+      "stripPrefix": "stepfun/",
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — Step tokenizer, calibrated for mixed English/Chinese"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      }
+    },
+    {
+      "id": "tencent-hy",
+      "providerId": "tencent",
+      "include": ["^tencent/hy\\d+(-flash)?$"],
+      "stripPrefix": "tencent/",
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — Hy tokenizer, calibrated for mixed English/Chinese"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      }
+    },
+    {
+      "id": "writer-palmyra",
+      "providerId": "writer",
+      "include": ["^writer/palmyra-x\\d+$"],
+      "stripPrefix": "writer/",
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Palmyra tokenizer; Writer publishes no ratio"
+      },
+      "capabilities": {
+        "reasoning": false,
+        "vision": false
+      }
+    },
+    {
+      "id": "upstage-solar",
+      "providerId": "upstage",
+      "include": ["^upstage(_ai)?/solar-(pro|mini)-\\d+(-\\d+)?$"],
+      "stripPrefix": "upstage/",
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.6,
+        "cjkCharsPerToken": 1.5,
+        "note": "Estimate — Solar tokenizer, calibrated for mixed English/Korean"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      }
     }
   ]
 }

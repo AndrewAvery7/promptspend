@@ -382,9 +382,38 @@ export function compareRate(row: Checkable, rate: PageRate | undefined, asOf: Da
       );
     }
   } else {
+    const open = row.override.openPromo;
+    const openFigure: Figure | undefined = open ? { input: open.input, output: open.output } : undefined;
     if (pagePromo) {
       const promoUntil = pagePromo.until ? ` until ${pagePromo.until}` : '';
-      problems.push(`page lists a promotional rate ${fmt(pagePromo)}${promoUntil} that is not recorded`);
+      if (!openFigure) {
+        problems.push(`page lists a promotional rate ${fmt(pagePromo)}${promoUntil} that is not recorded`);
+      } else if (!sameFigure(pagePromo, openFigure)) {
+        problems.push(
+          `promotional rate ${fmt(pagePromo)} vs recorded open-ended promotion ${fmt(openFigure)}`,
+        );
+      } else if (pagePromo.until) {
+        problems.push(
+          `the open-ended promotion ${fmt(openFigure)} now ends ${pagePromo.until}: record it as an intro block`,
+        );
+      } else if (!pageStandard) {
+        return {
+          id,
+          url,
+          status: 'confirmed',
+          detail: `page shows only the open-ended promotional rate ${fmt(pagePromo)}, which agrees; the standard rate ${fmt(base)} is not printed and stays unverified`,
+        };
+      }
+    } else if (openFigure && pageStandard && sameFigure(pageStandard, openFigure)) {
+      // A reader that reports the promotion as the only figure, unlabelled.
+      return {
+        id,
+        url,
+        status: 'confirmed',
+        detail: `page shows only the open-ended promotional rate ${fmt(pageStandard)}, which agrees; the standard rate ${fmt(base)} is not printed and stays unverified`,
+      };
+    } else if (openFigure) {
+      problems.push(`page no longer shows the open-ended promotion ${fmt(openFigure)} recorded`);
     }
     if (pageStandard && !sameFigure(pageStandard, base)) {
       problems.push(`page lists ${fmt(pageStandard)} vs recorded ${fmt(base)}`);

@@ -1,8 +1,8 @@
 {
   "$comment": "Rung 1 of the trust ladder: hand-verified values that beat every automated source. Every row with `vendorVerified` carries the `verifiedUrl` that was actually read, and the date it was read — that is what makes the claim checkable rather than merely asserted. Verification passes, what each covered and what each could NOT reach are recorded in `$verificationPasses` below; that is the field to read before assuming a row was checked. `capabilityIndex` is an illustrative 0-100 placeholder used only for the value map's Y axis - it is NOT a benchmark score, models without one are simply not plotted, and the UI says so.",
   "$displayNames": "Some entries carry a `displayName` and nothing else. Those are NOT price claims — they deliberately omit `vendorVerified`, so the rate and its provenance keep coming from whichever source the trust ladder chose. They exist because upstream ids get title-cased into names like `GPT 5`, `O3 Mini` and `Qwen3 Vl 235b A22b Instruct`, and since every model now has a public page those strings are its <h1> and its search-result title. A name is presentation; correcting one must not quietly upgrade a price to `vendor`.",
-  "$coverage": "The catalog tracks what the automated feed carries. Vendors ship models before LiteLLM catalogs them — Z.ai published GLM-5.2 and GLM-5-Turbo on 2026-08-02 while the feed had neither — and the deliberate answer is to wait rather than hand-add. An override with a full `pricing` block CAN create a model the feed lacks, but that price is then frozen: no feed row exists to correct it, so it silently rots. Seeding from OpenRouter instead would publish a reseller's price as the vendor's, which for these providers runs 20-50% adrift. Missing a model for a few days costs less than publishing a number that is wrong and cannot self-correct. New models arrive on their own the morning the feed catches up.",
-  "$scope": "These are standard-tier, global-endpoint list prices in USD. Not modelled: regional/data-residency premiums (OpenAI and Anthropic both charge 1.1x), fast/priority tiers, server-side tool call fees, fine-tuning, and negotiated volume discounts. The UI states this boundary rather than implying the figure is a whole invoice.",
+  "$coverage": "Every model is kept current by one of two daily checks, and the catalog lists a model as soon as either can confirm its price. (1) The automated feed (LiteLLM): the morning sync reads it and any change publishes on its own. (2) The vendor's own pricing page: an override with a full `pricing` block, `vendorVerified`, a `verifiedUrl` and usually a `verifiedAs` creates a model the feed does not carry, and scripts/verify-vendors.ts re-reads that page every morning, moves `lastVerified` when the page agrees and raises a `vendor-page-mismatch` review flag the day it does not; the 30-day staleness flag in merge.ts backstops a page that stops being readable. History: until 2026-12-03 the rule was to wait for the feed rather than hand-add, because a hand-entered price had nothing to correct it and would silently rot. The daily vendor-page check (live since 2026-09-05) removed that risk: a hand-entered price can no longer drift without a flag the next morning, so on 2026-12-03 Andrew approved listing models from the vendor's page instead of waiting (the 2026-11-30 MAI-Code-2 exception was the first). What still holds: a hand-entered price never changes by itself. When the page moves, the row shows as disputed until the override is corrected (the daily price-flag routine or a session does that). Never seed a price from OpenRouter: a reseller's figure is not the vendor's, and for these providers runs 20-50% adrift. Give a page-sourced row the id the feed would give it (slugify of the vendor's own feed key, e.g. `<prefix>-<api-model-name>`), so the morning the feed catches up it attaches to this row as a second, independent check instead of creating a duplicate. data/later-additions.json remains the watch list for models whose page cannot be read by the daily check.",
+  "$scope": "These are standard-tier, global-endpoint list prices in USD. A faster or premium version that the vendor sells under its own model name (Kimi K3.1 Pro Highspeed, MiMo V2.6 Pro Ultraspeed) is listed as its own model at its own price, since 2026-12-03; a speed or priority option on the same model name (a request flag or service tier) is not. Not modelled: regional/data-residency premiums (OpenAI and Anthropic both charge 1.1x), priority/service tiers on the same model name, server-side tool call fees, fine-tuning, and negotiated volume discounts. The UI states this boundary rather than implying the figure is a whole invoice.",
   "$timeOfDay": "DeepSeek V4 publishes peak and off-peak rates but the current schema has no time-of-day tier. PromptSpend uses the higher peak rate so an estimate cannot silently understate the bill; off-peak usage can cost 50% less. Revisit this conservative representation when the engine can model a schedule explicitly.",
   "$verificationPass20260812": "First-party rendered pricing tables cleared four standing feed-versus-reseller flags without freezing matching base rates: Qwen 3.7 Max at the International/Singapore rate, Qwen3 Next 80B Instruct, Qwen3 VL 235B Instruct, and MiniMax M2.5. MiniMax also publishes a $0.375/M prompt-cache write rate absent from the feed; that modifier alone is overridden. This evidence was reconciled into the current catalog on 2026-08-16 from the reviewed PR #65 rather than merging its stale generated artifacts.",
   "$verificationPass20260905": "The last hand pass, and the reason it is the last. Sixteen rows verified together on 2026-08-03 (six Claude, nine OpenAI, Gemini 3.5 Flash — all provenance-only) crossed the 30-day rule together on 2026-09-05 and were re-read against their three pages that morning: every figure the catalog carries for them matched, so only lastVerified moved. Nothing automated had ever re-read a page behind an override before; from this date scripts/verify-vendors.ts does it every morning ahead of the sync (see docs/ARCHITECTURE.md, 'Why the vendors' own pages are re-read every morning'). It moves a date only when the page agrees, raises vendor-page-mismatch when it does not, and never writes a price. The same pass retired Kimi K2.5's provenance and marked it and Mistral Medium 3 legacy — see their notes.",
@@ -1371,7 +1371,7 @@
       }
     },
     {
-      "$note": "Added 2026-10-24. Z.ai's pricing page, 'Latest Models' table: $0.15 in / $0.03 cached / $0.50 out. GLM-5.3-FlashX and GLM-4.7-FlashX are on the page but not yet in the feed, so per `$coverage` they arrive when the feed catches up. The free Flash models (GLM-4.7-Flash, GLM-4.5-Flash) are not added: a $0 row has no cost to compare. Capability score 86: Artificial Analysis Intelligence Index 42 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there.",
+      "$note": "Added 2026-10-24. Z.ai's pricing page, 'Latest Models' table: $0.15 in / $0.03 cached / $0.50 out. GLM-5.3-FlashX and GLM-4.7-FlashX were on the page but not in the feed; both were added from the page on 2026-12-03. The free Flash models (GLM-4.7-Flash, GLM-4.5-Flash) are not added: a $0 row has no cost to compare. Capability score 86: Artificial Analysis Intelligence Index 42 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there.",
       "id": "zai-glm-5.3-flash",
       "providerId": "zai",
       "displayName": "GLM-5.3 Flash",
@@ -1491,7 +1491,7 @@
       "verifiedUrl": "https://dev.meta.ai/docs/pricing-rate-limits"
     },
     {
-      "$note": "Added 2026-10-24 with the Xiaomi provider. The page prints TWO tables for the same models: a domestic one in yuan (pro 3.00 / 6.00) and an 'Overseas Pricing' one in dollars ($0.435 in / $0.0036 cache hit / $0.87 out for pro, $0.14 / $0.0028 / $0.28 for flash). The dollar table is the one recorded and it matches the feed to the digit. The Batch API rows are exactly half (pro $0.2175 / $0.435, flash $0.07 / $0.14), recorded as batchDiscount 0.5. mimo-v2.6-pro-ultraspeed ($4.35 / $8.70, no batch) is on the page but not yet in the feed, so per `$coverage` it arrives when the feed catches up. The catalog id repeats 'mimo' because the feed's routing prefix is 'xiaomi_mimo'. Capability score 87: Artificial Analysis Intelligence Index 46 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there.",
+      "$note": "Added 2026-10-24 with the Xiaomi provider. The page prints TWO tables for the same models: a domestic one in yuan (pro 3.00 / 6.00) and an 'Overseas Pricing' one in dollars ($0.435 in / $0.0036 cache hit / $0.87 out for pro, $0.14 / $0.0028 / $0.28 for flash). The dollar table is the one recorded and it matches the feed to the digit. The Batch API rows are exactly half (pro $0.2175 / $0.435, flash $0.07 / $0.14), recorded as batchDiscount 0.5. mimo-v2.6-pro-ultraspeed ($4.35 / $8.70, no batch) was added from the page on 2026-12-03 as its own row. The catalog id repeats 'mimo' because the feed's routing prefix is 'xiaomi_mimo'. Capability score 87: Artificial Analysis Intelligence Index 46 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there.",
       "id": "xiaomi-mimo-mimo-v2.6-pro",
       "providerId": "xiaomi",
       "displayName": "MiMo V2.6 Pro",
@@ -1962,6 +1962,620 @@
       "pricing": {
         "input": 2.5,
         "output": 12.5
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Subquadratic's models page (read 2026-12-03) prints \"Pricing: Input ($0.10 / 1M tokens), Cached input ($0.01 / 1M tokens), Output ($0.50 / 1M tokens)\" and says the rates are the same at any prompt length. The homepage (subq.ai) prints the same three figures. Context 4,000,000 tokens. It always reasons before answering (effort low, high or max; cannot be turned off; reasoning tokens bill as output) and takes image input. The docs call it a preview (release notes: \"early access\"), but anyone can create an API key and buy it at this price, so it is listed. Release: the docs' release notes date SubQ Savant 1.4 2026-11-11 (it was \"SubQ Preview\" before); the public launch announcement is 2026-12-02. SubQ Snap 1.2 is not added: it answers through a separate Decisions API with typed yes/no, choice and score answers and free output, so it is not a chat model with a comparable cost. Not on OpenRouter on 2026-12-03.",
+      "id": "subq-subq-savant-1.4",
+      "providerId": "subquadratic",
+      "displayName": "SubQ Savant 1.4",
+      "releaseDate": "2026-11-11",
+      "contextWindow": 4000000,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — SubQ tokenizer; Subquadratic publishes no ratio"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://docs.subq.ai/markdown/using-the-api/models.md",
+      "verifiedAs": "subq-savant-1.4",
+      "verifyHint": "Read the SubQ Savant 1.4 pricing line only (input, cached input, output per 1M tokens). Ignore SubQ Snap, which uses a different API.",
+      "pricing": {
+        "input": 0.1,
+        "output": 0.5,
+        "cachedInput": 0.01
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Sakana's pricing page (rendered in a browser, read 2026-12-03) prints \"Input · $5 · $10 | Output · $30 · $45 | Cached input · $0.50 · $1.00\" under the columns \"Token type · Standard price · Context > 272K\", recorded as a long-context tier above 272K input tokens. Sakana does not state a context window; the long-context tier proves it is above 272K, and OpenRouter lists 1,000,000 (the figure used here, not a price). OpenRouter's price agrees ($5 / $30). Access on Sakana's own platform is for business accounts by application; the same model at the same price is open to anyone through OpenRouter, so it is listed (the same reasoning as MAI-Code-2). Reasoning and vision are not stated; this row assumes reasoning as for an agentic frontier model and no image input.",
+      "id": "sakana-fugu-ultra-v2.0",
+      "providerId": "sakana",
+      "displayName": "Fugu Ultra v2.0",
+      "contextWindow": 1000000,
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.6,
+        "cjkCharsPerToken": 1.5,
+        "note": "Estimate — Sakana tokenizer, calibrated for mixed English/Japanese; Sakana publishes no ratio"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://console.sakana.ai/pricing",
+      "verifiedAs": "fugu-ultra-v2.0",
+      "verifyHint": "Read the fugu-ultra-v2.0 table: Standard price column for the base, the \"Context > 272K\" column for the long-context tier. Ignore fugu-max, the fugu alias and Fugu Cyber.",
+      "pricing": {
+        "input": 5,
+        "output": 30,
+        "cachedInput": 0.5,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 10,
+          "output": 45,
+          "cachedInput": 1
+        }
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Sakana's pricing page (read 2026-12-03) prints \"Fixed pricing for `fugu-max-v1.0` per 1M tokens, regardless of context length. Input · $2 | Output · $6 | Cached input · $0.25\". Server-side web_search and web_fetch are $0.007 per call and are not modelled (`$scope`). Context: Sakana states none; OpenRouter lists 1,000,000. OpenRouter's price agrees. Access: as for Fugu Ultra v2.0. The `fugu` alias is not added: until 2027-01-05 10:00 JST it bills at whichever underlying model runs, so it has no single price; from then Sakana schedules a fixed $5 / $25 rate, at which point it can be added.",
+      "id": "sakana-fugu-max-v1.0",
+      "providerId": "sakana",
+      "displayName": "Fugu Max",
+      "contextWindow": 1000000,
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.6,
+        "cjkCharsPerToken": 1.5,
+        "note": "Estimate — Sakana tokenizer, calibrated for mixed English/Japanese; Sakana publishes no ratio"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://console.sakana.ai/pricing",
+      "verifiedAs": "fugu-max-v1.0",
+      "verifyHint": "Read the fugu-max-v1.0 fixed-pricing table only. Ignore its web_search and web_fetch per-call fees.",
+      "pricing": {
+        "input": 2,
+        "output": 6,
+        "cachedInput": 0.25
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Sakana's Namazu page (read 2026-12-03; the console pricing page shows the same) prints \"Input · $1.90 | Output · $6.00 | Cached input · $0.30\" and \"Thinking tokens are billed at the same rate as output tokens.\" The 2026-10-24 watch-list note had $0.95 / $4; the price has since changed, and OpenRouter now agrees with $1.90 / $6. Context 262,144 per OpenRouter (Sakana states none). The page mentions image recognition, so vision is set.",
+      "id": "sakana-sakana-namazu-v1.0",
+      "providerId": "sakana",
+      "displayName": "Sakana Namazu",
+      "contextWindow": 262144,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.6,
+        "cjkCharsPerToken": 1.5,
+        "note": "Estimate — Sakana tokenizer, calibrated for mixed English/Japanese; Sakana publishes no ratio"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://sakana.ai/namazu/",
+      "verifiedAs": "Namazu",
+      "verifyHint": "Read the Namazu API price block (Input, Output, Cached input per 1M tokens). The page is bilingual; use the dollar figures.",
+      "pricing": {
+        "input": 1.9,
+        "output": 6,
+        "cachedInput": 0.3
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. StepFun's international pricing page (read 2026-12-03, plain fetch of its .md twin) prints \"`step-5` · 1M tokens · $1.00 · $0.10 · $2.70\" (input, cached input, output). step-5-preview is listed at the same price and is not added separately; it is the preview name of the same model. OpenRouter agrees ($1.00 / $2.70). Max output 64K. Reasoning and image/video input per StepFun's model list.",
+      "id": "stepfun-step-5",
+      "providerId": "stepfun",
+      "displayName": "Step 5",
+      "contextWindow": 1000000,
+      "maxOutput": 64000,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — Step tokenizer, calibrated for mixed English/Chinese"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
+      "verifiedAs": "step-5",
+      "verifyHint": "Read the `step-5` row only (columns: context, input, cached input, output, USD per 1M). Other rows with a longer or shorter name (step-5-preview) are different entries.",
+      "pricing": {
+        "input": 1.0,
+        "output": 2.7,
+        "cachedInput": 0.1
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. StepFun's international pricing page (read 2026-12-03, plain fetch of its .md twin) prints \"`step-3.7-flash` · 256K tokens · $0.20 · $0.04 · $1.15\" (input, cached input, output). OpenRouter agrees.",
+      "id": "stepfun-step-3.7-flash",
+      "providerId": "stepfun",
+      "displayName": "Step 3.7 Flash",
+      "contextWindow": 256000,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — Step tokenizer, calibrated for mixed English/Chinese"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
+      "verifiedAs": "step-3.7-flash",
+      "verifyHint": "Read the `step-3.7-flash` row only (columns: context, input, cached input, output, USD per 1M). Other rows with a longer or shorter name (the other step models) are different entries.",
+      "pricing": {
+        "input": 0.2,
+        "output": 1.15,
+        "cachedInput": 0.04
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. StepFun's international pricing page (read 2026-12-03, plain fetch of its .md twin) prints \"`step-3.5-flash` · 256K tokens · $0.10 · $0.02 · $0.30\" (input, cached input, output). The agent-tuned step-3.5-flash-2603 is listed at the same price and is not added separately. Text only.",
+      "id": "stepfun-step-3.5-flash",
+      "providerId": "stepfun",
+      "displayName": "Step 3.5 Flash",
+      "contextWindow": 256000,
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — Step tokenizer, calibrated for mixed English/Chinese"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
+      "verifiedAs": "step-3.5-flash",
+      "verifyHint": "Read the `step-3.5-flash` row only (columns: context, input, cached input, output, USD per 1M). Other rows with a longer or shorter name (step-3.5-flash-2603) are different entries.",
+      "pricing": {
+        "input": 0.1,
+        "output": 0.3,
+        "cachedInput": 0.02
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. StepFun's international pricing page (read 2026-12-03, plain fetch of its .md twin) prints \"`step-1o-turbo-vision` · 32K tokens · $0.36 · $0.07 · $1.15\" (input, cached input, output). A vision model, not described as a reasoning model.",
+      "id": "stepfun-step-1o-turbo-vision",
+      "providerId": "stepfun",
+      "displayName": "Step-1o Turbo Vision",
+      "contextWindow": 32000,
+      "capabilities": {
+        "reasoning": false,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — Step tokenizer, calibrated for mixed English/Chinese"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
+      "verifiedAs": "step-1o-turbo-vision",
+      "verifyHint": "Read the `step-1o-turbo-vision` row only (columns: context, input, cached input, output, USD per 1M). Other rows with a longer or shorter name (the other step models) are different entries.",
+      "pricing": {
+        "input": 0.36,
+        "output": 1.15,
+        "cachedInput": 0.07
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03, plain fetch of the .md twin) prints \"Hy4 · hy4 · - · - · 0.834 · 2.501 · 0.042\" (USD per 1M: input, output, cached input; Singapore and Guangzhou tables agree). The same page: \"Hy4 Limited-Time Discount Notes: From the date of this notice until 23:59:59 on December 31, 2026 (Beijing Time), Hy4 model inference fees are settled at 50% of the list price.\" So the list price is the base and half of it is an intro block whose inclusive last day is 2026-12-31 (the halved figures are arithmetic; OpenRouter shows exactly them). hy4-preview, same price, is marked \"To Be Discontinued\" and not added. Context 1M, max output 64K; deep reasoning and image understanding per Tencent's model list. Only Tencent's own Hy models are added; the other labs' models it hosts are not Tencent's prices.",
+      "id": "tencent-hy4",
+      "providerId": "tencent",
+      "displayName": "Hy4",
+      "contextWindow": 1000000,
+      "maxOutput": 64000,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — Hy tokenizer, calibrated for mixed English/Chinese"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937.md",
+      "verifiedAs": "hy4",
+      "verifyHint": "Read the Singapore table row whose API name is exactly `hy4` (not hy4-flash, not hy4-preview). The page also hosts other labs' models; ignore them. The list price is the base; the limited-time 50% discount note is the intro block.",
+      "pricing": {
+        "input": 0.834,
+        "output": 2.501,
+        "cachedInput": 0.042,
+        "intro": {
+          "input": 0.417,
+          "output": 1.2505,
+          "cachedInput": 0.021,
+          "until": "2026-12-31"
+        }
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03) prints \"Hy4 flash · hy4-flash · - · - · 0.07 · 0.281 · 0.003\". The Hy4 50% discount note names Hy4 only, and OpenRouter lists Hy4 Flash at the full price, so no intro block. Context 1M, max output 64K; deep reasoning and image understanding per Tencent's model list.",
+      "id": "tencent-hy4-flash",
+      "providerId": "tencent",
+      "displayName": "Hy4 Flash",
+      "contextWindow": 1000000,
+      "maxOutput": 64000,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — Hy tokenizer, calibrated for mixed English/Chinese"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937.md",
+      "verifiedAs": "hy4-flash",
+      "verifyHint": "Read the Singapore table row whose API name is exactly `hy4-flash`.",
+      "pricing": {
+        "input": 0.07,
+        "output": 0.281,
+        "cachedInput": 0.003
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03) prints \"Hy3 · hy3 · - · - · 0.132 · 0.528 · 0.033\". Context 256K, max output 128K; deep reasoning per Tencent's model list, image input not listed. OpenRouter applies its own time-of-day discount to this model; its first rate matches Tencent's list.",
+      "id": "tencent-hy3",
+      "providerId": "tencent",
+      "displayName": "Hy3",
+      "contextWindow": 256000,
+      "maxOutput": 128000,
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — Hy tokenizer, calibrated for mixed English/Chinese"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937.md",
+      "verifiedAs": "hy3",
+      "verifyHint": "Read the Singapore table row whose API name is exactly `hy3`.",
+      "pricing": {
+        "input": 0.132,
+        "output": 0.528,
+        "cachedInput": 0.033
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Writer's API pricing page (read 2026-12-03, plain fetch of its .md twin) prints \"Palmyra X6 · `palmyra-x6` · $2.00 · $8.00\" (input, output per 1M). No cached-input or batch price is published. Context 1M, max output 8,192. Writer does not state reasoning; its chat-with-images guide names only Palmyra X5 for image input, so vision is off. Palmyra X5 ($0.60 / $6) and X4 ($2.50 / $10) are not added: both are deprecated on 2026-12-14, eleven days after this date. Not on OpenRouter on 2026-12-03.",
+      "id": "writer-palmyra-x6",
+      "providerId": "writer",
+      "displayName": "Palmyra X6",
+      "contextWindow": 1000000,
+      "maxOutput": 8192,
+      "capabilities": {
+        "reasoning": false,
+        "vision": false
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Palmyra tokenizer; Writer publishes no ratio"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://dev.writer.com/home/pricing.md",
+      "verifiedAs": "palmyra-x6",
+      "verifyHint": "Read the Palmyra X6 (`palmyra-x6`) row of the API pricing table only. Ignore WRITER Agent prices and deprecated models.",
+      "pricing": {
+        "input": 2,
+        "output": 8
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Upstage's Solar Pro 4 page (read 2026-12-03, plain fetch) prints \"$0.30 input / $1.20 output / $0.06 cached per 1M tokens. A promotional discount is currently applied.\" The discount in force since 2026-10-20 is $0.15 / $0.60 / $0.03 (half), but Upstage's pricing page gives it no end date (\"until further notice\"). An intro block needs an end date, so the list price is recorded and today's bills run about half of this estimate. The discount is kept in `openPromo`, which lets the daily check confirm the page and flags the day it changes, ends or gains an end date (then it becomes an `intro` block). Prices exclude 10% VAT. Context 524,288 (512K), max output 131,072; reasoning per Upstage's docs; image input not stated. Released 2026-08-06. solar-pro-4-contributor ($0.09 / $0.36) is not added: it is a cheaper option in which Upstage keeps prompts and responses for a year and trains on them, left out like other train-on-your-data discounts.",
+      "id": "upstage-solar-pro-4",
+      "providerId": "upstage",
+      "displayName": "Solar Pro 4",
+      "releaseDate": "2026-08-06",
+      "contextWindow": 524288,
+      "maxOutput": 131072,
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.6,
+        "cjkCharsPerToken": 1.5,
+        "note": "Estimate — Solar tokenizer, calibrated for mixed English/Korean"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://console.upstage.ai/docs/models/solar-pro-4.md",
+      "verifiedAs": "solar-pro-4",
+      "verifyHint": "Read the \"List price\" line for solar-pro-4 (input / output / cached per 1M). The page's \"Price\" bullets show a promotional price with no end date; that is NOT the base. Ignore solar-pro-4-contributor.",
+      "pricing": {
+        "input": 0.3,
+        "output": 1.2,
+        "cachedInput": 0.06
+      },
+      "openPromo": {
+        "input": 0.15,
+        "output": 0.6,
+        "cachedInput": 0.03
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Upstage's Solar Mini 4.5 page (read 2026-12-03) prints \"$0.10 input / $0.40 output / $0.01 cached per 1M tokens. A 90% promotional discount is currently applied.\" Upstage's site banner: \"Solar Mini 4.5 is now live. Get 90% off through Dec 15 (UTC).\" So the list price is the base and $0.01 / $0.04 / $0.001 is an intro block whose last day is 2026-12-15. The pricing page's schedule then shows a 50% discount from 2026-12-16 with no end date; that is not recorded (no end date), so from 2026-12-16 estimates run about double the bill until Upstage dates it. Prices exclude 10% VAT. Context 524,288, max output 131,072. Released 2026-12-03; it replaces Solar Mini 4 (the solar-mini-4 alias now routes here, and the pinned version ends 2026-12-30), so Solar Mini 4 is not added.",
+      "id": "upstage-solar-mini-4-5",
+      "providerId": "upstage",
+      "displayName": "Solar Mini 4.5",
+      "releaseDate": "2026-12-03",
+      "contextWindow": 524288,
+      "maxOutput": 131072,
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.6,
+        "cjkCharsPerToken": 1.5,
+        "note": "Estimate — Solar tokenizer, calibrated for mixed English/Korean"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://console.upstage.ai/docs/models/solar-mini-4-5.md",
+      "verifiedAs": "solar-mini-4-5",
+      "verifyHint": "Read the \"List price\" line for solar-mini-4-5 as the base. The 90% launch discount is the intro block, ending 2026-12-15 (UTC).",
+      "pricing": {
+        "input": 0.1,
+        "output": 0.4,
+        "cachedInput": 0.01,
+        "intro": {
+          "input": 0.01,
+          "output": 0.04,
+          "cachedInput": 0.001,
+          "until": "2026-12-15"
+        }
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Was on the later-additions watch list. Inception's models page (read 2026-12-03, plain fetch of its .md twin) prints \"Mercury 3 · ~~$0.20~~ → $0.10 · ~~$0.02~~ → $0.01 · ~~$0.70~~ → $0.35 · v1/chat/completions · Chat: 1M · 131,072\", described as \"50% off at launch\". No end date is published, and an intro block needs one, so the regular price is recorded and today's bills run half of this estimate. The launch rate is kept in `openPromo`, which lets the daily check confirm the page and flags the day the offer changes, ends or gains an end date (then it becomes an `intro` block). Context 1M, max output 131,072; reasoning effort levels; text input only. Not on OpenRouter on 2026-12-03.",
+      "id": "inception-mercury-3",
+      "providerId": "inception",
+      "displayName": "Mercury 3",
+      "contextWindow": 1000000,
+      "maxOutput": 131072,
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Mercury tokenizer; Inception publishes no ratio"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://docs.inceptionlabs.ai/get-started/models",
+      "verifiedAs": "Mercury 3",
+      "verifyHint": "Read the Mercury 3 row. It prints the regular price struck through and the launch price after an arrow; the struck-through regular price is the base. Ignore Mercury 2, Mercury 2.5 and Mercury Edit.",
+      "pricing": {
+        "input": 0.2,
+        "output": 0.7,
+        "cachedInput": 0.02
+      },
+      "openPromo": {
+        "input": 0.1,
+        "output": 0.35,
+        "cachedInput": 0.01
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Was on the later-additions watch list. A faster version of MiMo V2.6 Pro sold under its own model name, listed since speed versions joined the scope on 2026-12-03. Xiaomi's pay-as-you-go page (read 2026-12-03), Overseas Pricing table: \"mimo-v2.6-pro-ultraspeed · $0.036 · $4.35 · $8.7\" (cache hit, cache miss, output). The page says it does not support batch. Context 1,048,576 per OpenRouter, which also agrees on price; the same as MiMo V2.6 Pro. Capabilities copy MiMo V2.6 Pro. The id matches what the feed would give a xiaomi_mimo/ row, so a future feed row attaches here.",
+      "id": "xiaomi-mimo-mimo-v2.6-pro-ultraspeed",
+      "providerId": "xiaomi",
+      "displayName": "MiMo V2.6 Pro Ultraspeed",
+      "contextWindow": 1048576,
+      "maxOutput": 131072,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.5,
+        "note": "Estimate — MiMo tokenizer, calibrated for mixed English/Chinese"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://mimo.mi.com/docs/en-US/price/pay-as-you-go",
+      "verifiedAs": "mimo-v2.6-pro-ultraspeed",
+      "verifyHint": "Read the dollar \"Overseas Pricing\" table, row mimo-v2.6-pro-ultraspeed (columns: input cache hit, input cache miss, output). Ignore the yuan table and the plain mimo-v2.6-pro row.",
+      "pricing": {
+        "input": 4.35,
+        "output": 8.7,
+        "cachedInput": 0.036
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Was on the later-additions watch list. Z.ai's pricing page (read 2026-12-03, plain fetch of its .md twin) prints \"GLM-5.3-FlashX · $0.37 · $0.075 · Limited-time Free · $1.25\" (input, cached input, cached input storage, output). Context 1,048,576 per OpenRouter, the same as GLM-5.3 Flash; OpenRouter agrees on price. Capabilities copy GLM-5.3 Flash.",
+      "id": "zai-glm-5.3-flashx",
+      "providerId": "zai",
+      "displayName": "GLM-5.3-FlashX",
+      "contextWindow": 1048576,
+      "maxOutput": 128000,
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — GLM tokenizer, calibrated for mixed English/Chinese"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
+      "verifiedAs": "GLM-5.3-FlashX",
+      "verifyHint": "Read the row named exactly GLM-5.3-FlashX (not GLM-5.3-FlashX-Legal, not GLM-5.3-Flash). Columns: input, cached input, cached input storage, output.",
+      "pricing": {
+        "input": 0.37,
+        "output": 1.25,
+        "cachedInput": 0.075
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Z.ai's pricing page (read 2026-12-03) prints \"GLM-5.3-FlashX-Legal · $0.37 · $0.075 · Limited-time Free · $1.25\", a legal-domain version of GLM-5.3-FlashX at the same price. OpenRouter lists it (z-ai/glm-5.3-flashx-legal) at the same price with 1,048,576 context.",
+      "id": "zai-glm-5.3-flashx-legal",
+      "providerId": "zai",
+      "displayName": "GLM-5.3-FlashX-Legal",
+      "contextWindow": 1048576,
+      "maxOutput": 128000,
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — GLM tokenizer, calibrated for mixed English/Chinese"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
+      "verifiedAs": "GLM-5.3-FlashX-Legal",
+      "verifyHint": "Read the row named exactly GLM-5.3-FlashX-Legal.",
+      "pricing": {
+        "input": 0.37,
+        "output": 1.25,
+        "cachedInput": 0.075
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Was on the later-additions watch list. Z.ai's pricing page (read 2026-12-03) lists it under \"Other Pricing\": \"GLM-4.7-FlashX · $0.07 · $0.01 · Limited-time Free · $0.4\". Listed as legacy because Z.ai files it with its older models; no retirement date is published. Context 200,000 and capabilities copy GLM-4.7. GLM-4.6V-FlashX is not added (vision variants are left out; see coverage-ignore).",
+      "id": "zai-glm-4.7-flashx",
+      "providerId": "zai",
+      "displayName": "GLM-4.7-FlashX",
+      "status": "legacy",
+      "contextWindow": 200000,
+      "maxOutput": 128000,
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — GLM tokenizer, calibrated for mixed English/Chinese"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
+      "verifiedAs": "GLM-4.7-FlashX",
+      "verifyHint": "Read the row named GLM-4.7-FlashX in the \"Other Pricing\" (older models) section. Ignore GLM-4.6V-FlashX.",
+      "pricing": {
+        "input": 0.07,
+        "output": 0.4,
+        "cachedInput": 0.01
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. The daily coverage check found MiniMax selling M4 (OpenRouter minimax/minimax-m4) while the feed lacks it. MiniMax's pricing page (read 2026-12-03) prints \"MiniMax-M4 · $0.80 · $3.10 · $0.05\" (input, output, prompt-caching read). Context 1,000,000; MiniMax's model list calls it \"natively multimodal\", so vision is set. OpenRouter agrees on price. The id matches what the feed would give minimax/MiniMax-M4, so a future feed row attaches here.",
+      "id": "minimax-minimax-m4",
+      "providerId": "minimax",
+      "displayName": "MiniMax M4",
+      "contextWindow": 1000000,
+      "maxOutput": 128000,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — MiniMax tokenizer"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://platform.minimax.io/docs/guides/pricing",
+      "verifiedAs": "MiniMax-M4",
+      "verifyHint": "Read the MiniMax-M4 row of the text-model pay-as-you-go table (input, output, prompt-caching read per 1M). Ignore M3, M3.1-Flash and retired models.",
+      "pricing": {
+        "input": 0.8,
+        "output": 3.1,
+        "cachedInput": 0.05
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. A faster version of Kimi K3.1 Pro sold under its own model name, listed since speed versions joined the scope on 2026-12-03 (before that, coverage-ignore left it out). The feed carries it (moonshot/kimi-k3.1-pro-highspeed, $4 / $20, $0.20 cached), so the vendor-wide rule now captures it and the feed also checks it. Kimi's chat pricing page (read 2026-12-03) prints \"kimi-k3.1-pro-highspeed · $4.00 / MTok · $20.00 / MTok · $0.20 / MTok · $4.00 / MTok · $8.00 / MTok\" (input, output, cached input, 5-minute writes, 1-hour writes). Batch is named for kimi-k3.1-pro and kimi-k3 only, so no batch discount. Context 1,048,576. kimi-k2.7-code-highspeed ($1.90 / $8) is not added: K2 models closed to new users on 2026-10-31 and retire by the end of December 2026.",
+      "id": "moonshot-kimi-k3.1-pro-highspeed",
+      "providerId": "moonshot",
+      "displayName": "Kimi K3.1 Pro Highspeed",
+      "contextWindow": 1048576,
+      "maxOutput": 1048576,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.4,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — Moonshot tokenizer, calibrated for mixed English/Chinese"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-03",
+      "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat",
+      "verifiedAs": "kimi-k3.1-pro-highspeed",
+      "verifyHint": "Read the kimi-k3.1-pro-highspeed row (input, output, cached input, 5-minute and 1-hour cache writes). Not kimi-k3.1-pro. The table renders in a browser.",
+      "pricing": {
+        "input": 4,
+        "output": 20,
+        "cachedInput": 0.2,
+        "cacheWrite": 4,
+        "cacheWrite1h": 8
       }
     }
   ],

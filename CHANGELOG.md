@@ -9,6 +9,12 @@ on their own schedule and are not releases.
 
 ### Changed
 
+- **Models are listed from the vendor's own pricing page, not only from the price feed** (owner decision 2026-12-03).
+  A model the feed does not carry is added the day its vendor page can be read, and the daily vendor-page check
+  confirms or flags its price every morning. 21 models arrive this way, with six new companies: Subquadratic
+  (SubQ Savant), Sakana AI, StepFun, Tencent (Hy), Writer and Upstage. Faster versions sold under their own model
+  name (Kimi K3.1 Pro Highspeed, MiMo V2.6 Pro Ultraspeed) are now listed as models of their own. A launch price
+  with no published end date is recorded beside the list price so the daily check can confirm both.
 - **The iOS and Android apps name Grok Build, the new name of the Cursor code editor** (app 0.2.3, 2026-12-02).
   The release also carries the Expo SDK 58 patch updates merged since 0.2.2.
 - **The iOS and Android apps add Microsoft Clarity and the Facebook SDK** (app 0.2.2, owner decision 2026-11-29).

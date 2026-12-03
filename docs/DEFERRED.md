@@ -78,6 +78,13 @@ reseller's price as the vendor's, which for these providers runs 20–50% adrift
 Missing a model for a few days costs less than publishing a number that is wrong
 and cannot self-correct. See `$coverage` in `data/pricing-overrides.json`.
 
+> **Superseded 2026-12-03.** The daily vendor-page check (`scripts/verify-vendors.ts`,
+> live since 2026-09-05) re-reads every hand-entered price each morning and flags
+> any disagreement, so a hand-entered price can no longer freeze unnoticed. The
+> owner approved listing models straight from the vendor's page instead of
+> waiting for the feed: 21 models and six companies were added that way on
+> 2026-12-03. The reasoning above is kept as the record of why it was once refused.
+
 > **Superseded 2026-10-05 and 2026-10-06.** The owner approved cookieless
 > Cloudflare Web Analytics for the website on 2026-10-05, and on 2026-10-06
 > decided to allow full analytics with cookies (behind a consent banner), the

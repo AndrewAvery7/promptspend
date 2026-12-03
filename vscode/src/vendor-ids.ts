@@ -44,6 +44,12 @@ export const ROUTE_PREFIXES: ReadonlySet<string> = new Set([
   'minimax',
   'mistral',
   'moonshot',
+  'sakana',
+  'stepfun',
+  'subq',
+  'tencent',
+  'upstage',
+  'writer',
   'xai',
   'zai',
 ]);

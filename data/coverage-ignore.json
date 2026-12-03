@@ -30,8 +30,8 @@
       "reason": "Gemini Omni is Google's video generation and editing model (pricing page, read 2026-12-02), not a text chat model; out of scope as agreed 2026-12-02."
     },
     {
-      "feedKey": "-highspeed$",
-      "reason": "Speed tiers of a model already listed (Kimi K3.1 Pro Highspeed), billed above the standard rate; out of scope as agreed 2026-12-02, like the other fast and priority tiers in `$scope`."
+      "feedKey": "^minimax/MiniMax-M2(\\.\\d+)?-lightning$",
+      "reason": "Retired. MiniMax's model list (platform.minimax.io/docs/faq/models, read 2026-12-03) marks the M2, M2.1, M2.5 and M2.7 families, their fast variants included, as Retired (M2.5 and M2.7 on 2026-11-18). Speed versions joined the scope on 2026-12-03; these two rows are old feed entries for models no longer sold."
     }
   ]
 }

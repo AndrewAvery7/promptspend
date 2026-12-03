@@ -5,8 +5,8 @@ for a tool and the wrong shape for search: nobody types "LLM cost estimator" int
 Google. They type **"gpt-5.6 pricing"** and **"claude opus vs gemini pro cost"**.
 
 `scripts/build-pages.ts` gives every one of those questions a real page, built
-from the same catalog and costed by the same engine as the app. 408 of them
-today: 144 models, 16 providers, 245 comparisons, 3 indexes.
+from the same catalog and costed by the same engine as the app. 435 of them
+today: 165 models, 22 providers, 245 comparisons, 3 indexes.
 
 `/receipt/` is also a real crawlable page, but it is a product route rather than a catalog-generated page and
 is therefore not included in the page arithmetic below. Vite builds it from `receipt/index.html`; the
@@ -27,15 +27,15 @@ if an indexable page has no link pointing to it from another page.
 | URL                    | Count | Contains                                                            |
 | ---------------------- | ----- | ------------------------------------------------------------------- |
 | `/models/`             | 1     | Every model by blended rate, with one workload costed on each       |
-| `/models/<slug>/`      | 144   | Full rate card, three monthly bills, rank, alternatives, provenance |
+| `/models/<slug>/`      | 165   | Full rate card, three monthly bills, rank, alternatives, provenance |
 | `/providers/`          | 1     | Every provider, model counts, cheapest model                        |
-| `/providers/<slug>/`   | 16    | That provider's models, cheapest first                              |
+| `/providers/<slug>/`   | 22    | That provider's models, cheapest first                              |
 | `/compare/`            | 1     | Every head-to-head                                                  |
 | `/compare/<a>-vs-<b>/` | 245   | Two models side by side on the same three workloads                 |
 
 Beside these, and outside the counts above because they are built from
 `data/free-tiers.json` rather than from the catalog, the build writes the
-free-tier pages: `/free-tiers/`, comparing all 16 providers, and one
+free-tier pages: `/free-tiers/`, comparing all 22 providers, and one
 `/providers/<slug>/free/` per provider, quoting what each vendor's own pages say
 about free use, with a link and a read date on every fact. They have their own
 rules and a daily check of every quote; see [FREE_TIERS.md](FREE_TIERS.md).
@@ -64,7 +64,7 @@ description.
 
 ### Why the comparison set is curated
 
-The combinatorial answer is 144 × 143 ÷ 2 = 10,296 pages, nearly all comparing
+The combinatorial answer is 165 × 164 ÷ 2 = 13,530 pages, nearly all comparing
 things nobody would choose between. A $0.14 flash model against a $75 frontier
 model is not a decision, it is a category difference.
 
