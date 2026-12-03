@@ -1780,3 +1780,9 @@ value that moves in the same run as its source URL is a correction.
 - **Review** `meta-muse-ember-1.0` — provenance.reviewNote: new model captured by its vendor's own label — confirm name and rates → —
 - **Review** `zai-glm-5v-turbo` — provenance.needsReview: true → —
 - **Review** `zai-glm-5v-turbo` — provenance.reviewNote: new model captured by its vendor's own label — confirm name and rates → —
+
+## 2026-12-03
+
+- **Metadata** `dashscope-qwen4-max` — capabilityIndex: — → 88
+- **Metadata** `meta-muse-ember-1.0` — capabilityIndex: — → 85
+- **Metadata** `minimax-minimax-m3.1-flash` — capabilityIndex: — → 81

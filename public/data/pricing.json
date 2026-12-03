@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-03T09:01:38.318Z",
+  "generatedAt": "2026-12-03T15:23:55.321Z",
   "providers": [
     {
       "id": "anthropic",
@@ -1153,7 +1153,8 @@
         "lastVerified": "2026-12-03",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max"
       },
-      "maxOutput": 131072
+      "maxOutput": 131072,
+      "capabilityIndex": 88
     },
     {
       "id": "deepseek-deepseek-r1",
@@ -2785,7 +2786,8 @@
         "source": "litellm",
         "lastVerified": "2026-12-03"
       },
-      "maxOutput": 524288
+      "maxOutput": 524288,
+      "capabilityIndex": 85
     },
     {
       "id": "meta-muse-spark-1.3",
@@ -2980,7 +2982,8 @@
         "source": "vendor",
         "lastVerified": "2026-12-03",
         "verifiedUrl": "https://platform.minimax.io/docs/pricing/overview"
-      }
+      },
+      "capabilityIndex": 81
     },
     {
       "id": "mistral-codestral-2508",
