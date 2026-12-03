@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-02T22:03:11.618Z",
+  "checkedAt": "2026-12-03T07:17:56.294Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -25,7 +25,7 @@
     {
       "url": "https://developers.openai.com/api/docs/pricing",
       "ok": true,
-      "note": "25402 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "25413 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "gpt-5.6-sol",
         "gpt-5.6-terra",
@@ -227,7 +227,7 @@
     {
       "url": "https://docs.mistral.ai/inference/pricing",
       "ok": true,
-      "note": "13891 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "14098 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-codestral-2508"
       ]
@@ -620,25 +620,25 @@
       "id": "moonshot-kimi-k2.6",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "status": "unconfirmed",
-      "detail": "not priced on the page (no pricing table rows are present on the page for K2 series models)"
+      "detail": "not priced on the page (no pricing table rows are present on the page; the K2 Series table is empty)"
     },
     {
       "id": "moonshot-kimi-k3",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "status": "unconfirmed",
-      "detail": "not priced on the page (no pricing table rows are present on the page for K3 series models)"
+      "detail": "not priced on the page (no pricing table rows are present on the page; the K3 Series table is empty)"
     },
     {
       "id": "moonshot-kimi-k3.1-pro",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "status": "unconfirmed",
-      "detail": "not priced on the page (no pricing table rows are present on the page for K3 series models)"
+      "detail": "not priced on the page (no pricing table rows are present on the page; the K3 Series table is empty)"
     },
     {
       "id": "moonshot-kimi-k2.7-code",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "status": "unconfirmed",
-      "detail": "not priced on the page (no pricing table rows are present on the page for K2 series models)"
+      "detail": "not priced on the page (no pricing table rows are present on the page; the K2 Series table is empty)"
     },
     {
       "id": "dashscope-qwen3.7-max",
@@ -872,7 +872,7 @@
       "id": "mistral-codestral-2508",
       "url": "https://docs.mistral.ai/inference/pricing",
       "status": "unconfirmed",
-      "detail": "not priced on the page (the Code models table on the page has no rows; Codestral is not priced on this page)"
+      "detail": "not priced on the page (the Code models table has no rows; Codestral is not priced on the page)"
     },
     {
       "id": "dashscope-qwen3.8-flash",
