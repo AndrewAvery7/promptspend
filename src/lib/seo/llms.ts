@@ -63,7 +63,7 @@ ${writing
   .map((page) => `- [${markdownLabel(page.heading)}](${siteUrl}${page.path}): ${page.description}`)
   .join('\n')}
 - [Token counter](${siteUrl}/token-counter/): paste text to count its tokens and see its input cost on any model; runs in the browser
-- [Price changes](${siteUrl}/changes/): every recorded change, newest first, vendor repricing labeled apart from corrections
+- [Changes and new models](${siteUrl}/changes/): every model added and every recorded price change, newest first, vendor repricing labeled apart from corrections. New models only: ${siteUrl}/changes/#new-models
 - [Price changes as an Atom feed](${siteUrl}/feed.xml): new models, price changes and corrections, one entry a day
 - [Open data](${siteUrl}/data/): the catalog (MIT), the price history (CC BY 4.0: credit PromptSpend) and the free-tier facts, with licenses and an archived DOI
 `

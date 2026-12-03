@@ -29,7 +29,7 @@ PromptSpend answers a handful of questions about what LLM APIs cost. Each sectio
 
 ## What changed, and when?
 
-- [Price changes](/changes/): every vendor repricing, with our own corrections labeled apart. Also as a [feed](/feed.xml) and as [JSON](/data/price-history.json).
+- [Changes and new models](/changes/): every model added and every vendor repricing, with our own corrections labeled apart; [new models only](/changes/#new-models). Also as a [feed](/feed.xml) and as [JSON](/data/price-history.json).
 - [Writing](/writing/): monthly price-movement reports and longer pieces.
 - [Corrections log](/corrections/): mistakes we found in our own work.
 
