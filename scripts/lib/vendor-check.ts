@@ -506,6 +506,15 @@ const ENTITIES: Record<string, string> = {
   nbsp: ' ',
 };
 
+/** True when a vendor's markdown twin (`<url>.md`) carries a table with no
+ *  body rows: a docs site that fills its price tables in the browser exports
+ *  them as empty frames (`<tbody />`). Reading such a twin reports every row
+ *  "not priced on the page", so the page has to be rendered instead.
+ *  Kimi's pricing page did this from 2026-11-30 until 2026-12-03. */
+export function hasHollowTable(markdown: string): boolean {
+  return /<tbody\s*\/>|<tbody\b[^>]*>\s*<\/tbody>/i.test(markdown);
+}
+
 /** Plain-text fallback when no rendering service is configured: good enough for
  *  server-rendered pages, and honest about being no more than that. */
 export function htmlToText(html: string): string {

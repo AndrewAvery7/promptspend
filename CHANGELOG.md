@@ -291,6 +291,11 @@ on their own schedule and are not releases.
 
 ### Fixed
 
+- **The daily vendor-page check reads Kimi's prices again** (2026-12-03). Kimi's docs site offers a plain-text
+  copy of its pricing page whose tables are empty frames, filled in only in the browser, so every Kimi model came
+  back "not priced on the page" from 2026-11-30. A copy with empty tables is now set aside and the page is rendered
+  instead. The same morning's check also showed four models no longer priced because their vendors withdrew them
+  (Gemini 2.5 Pro and 2.5 Flash, Grok Build 0.1, Codestral 25.08); they are archived with the vendors' notices.
 - **The MCP server now starts on macOS and Linux** (`@promptspend/mcp` 0.1.7). Since 0.1.0 it exited
   silently whenever it was launched through the installed `promptspend-mcp` command, which npm makes a
   symlink everywhere but Windows: the entry-point guard compared file names, and the link's name is not

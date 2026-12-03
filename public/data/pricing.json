@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-03T18:48:43.791Z",
+  "generatedAt": "2026-12-03T19:04:03.941Z",
   "providers": [
     {
       "id": "anthropic",
@@ -1339,7 +1339,7 @@
       "id": "gemini-gemini-2.5-flash",
       "providerId": "google",
       "displayName": "Gemini 2.5 Flash",
-      "status": "current",
+      "status": "deprecated",
       "contextWindow": 1048576,
       "pricing": {
         "input": 0.3,
@@ -1397,7 +1397,7 @@
       "id": "gemini-gemini-2.5-pro",
       "providerId": "google",
       "displayName": "Gemini 2.5 Pro",
-      "status": "legacy",
+      "status": "deprecated",
       "contextWindow": 1048576,
       "pricing": {
         "input": 1.25,
@@ -3081,7 +3081,7 @@
       "id": "mistral-codestral-2508",
       "providerId": "mistral",
       "displayName": "Codestral 25.08",
-      "status": "current",
+      "status": "deprecated",
       "contextWindow": 128000,
       "pricing": {
         "input": 0.3,
@@ -4410,7 +4410,7 @@
       "id": "xai-grok-build-0.1",
       "providerId": "xai",
       "displayName": "Grok Build 0.1",
-      "status": "current",
+      "status": "deprecated",
       "contextWindow": 256000,
       "pricing": {
         "input": 1,
