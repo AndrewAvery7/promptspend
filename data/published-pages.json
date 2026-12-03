@@ -1724,7 +1724,7 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-03",
-      "fingerprint": "0534989ad14d77"
+      "fingerprint": "16c2295f45a441"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -1938,13 +1938,13 @@
     },
     "/models/gemini-2-5-flash/": {
       "published": "2026-08-02",
-      "lastmod": "2026-09-17",
-      "fingerprint": "10236ee927456e"
+      "lastmod": "2026-12-03",
+      "fingerprint": "1860bd54884853"
     },
     "/models/gemini-2-5-pro/": {
       "published": "2026-08-02",
-      "lastmod": "2026-09-17",
-      "fingerprint": "03dc4494aaf02d"
+      "lastmod": "2026-12-03",
+      "fingerprint": "064731194d2512"
     },
     "/models/gemini-3-1-flash-lite-preview/": {
       "published": "2026-08-02",
@@ -2218,8 +2218,8 @@
     },
     "/models/mistral-codestral-2508/": {
       "published": "2026-10-29",
-      "lastmod": "2026-10-29",
-      "fingerprint": "10ceaad3328d07"
+      "lastmod": "2026-12-03",
+      "fingerprint": "0f873a176bed32"
     },
     "/models/mistral-large-3/": {
       "published": "2026-08-02",
@@ -2448,8 +2448,8 @@
     },
     "/models/xai-grok-build-0-1/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "0e9113184aae56"
+      "lastmod": "2026-12-03",
+      "fingerprint": "1956b6366424b4"
     },
     "/models/xiaomi-mimo-mimo-v2-6-flash/": {
       "published": "2026-10-24",
@@ -2554,7 +2554,7 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-03",
-      "fingerprint": "078a139e050387"
+      "fingerprint": "0d90cc44fa5557"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2583,8 +2583,8 @@
     },
     "/providers/google/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-01",
-      "fingerprint": "0495a4c6a4e76b"
+      "lastmod": "2026-12-03",
+      "fingerprint": "11b123c9765964"
     },
     "/providers/inception/": {
       "published": "2026-10-24",
@@ -2608,8 +2608,8 @@
     },
     "/providers/mistral/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-02",
-      "fingerprint": "1ad65d2aa93e9b"
+      "lastmod": "2026-12-03",
+      "fingerprint": "0e2f60545b023b"
     },
     "/providers/moonshot/": {
       "published": "2026-08-02",
@@ -2653,8 +2653,8 @@
     },
     "/providers/xai/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-24",
-      "fingerprint": "0e352a18acfde9"
+      "lastmod": "2026-12-03",
+      "fingerprint": "0d0aaa8b30b1be"
     },
     "/providers/xiaomi/": {
       "published": "2026-10-24",

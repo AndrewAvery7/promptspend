@@ -54,6 +54,7 @@ import {
   EXTRACTION_SCHEMA,
   EXTRACTION_SYSTEM_PROMPT,
   groupByPage,
+  hasHollowTable,
   htmlToText,
   parseJsonReply,
   parsePageExtraction,
@@ -189,6 +190,11 @@ async function fetchMarkdownVariant(url: string): Promise<string | undefined> {
     const type = response.headers.get('content-type') ?? '';
     // Some hosts answer the `.md` path with the ordinary HTML page.
     if (!type.includes('markdown') || /^\s*<(!doctype|html)/i.test(body)) return undefined;
+    // A twin whose tables are empty frames is filled in by the browser: render the page.
+    if (hasHollowTable(body)) {
+      console.log(`  · ${url}.md has empty tables — rendering the page instead`);
+      return undefined;
+    }
     return body.trim().length >= 200 ? body : undefined;
   } catch {
     return undefined;

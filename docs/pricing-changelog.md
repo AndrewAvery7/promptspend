@@ -1816,3 +1816,10 @@ value that moves in the same run as its source URL is a correction.
 - **Provider** `tencent` — provider: — → added
 - **Provider** `writer` — provider: — → added
 - **Provider** `upstage` — provider: — → added
+
+## 2026-12-03
+
+- **Metadata** `gemini-gemini-2.5-flash` — status: current → deprecated
+- **Metadata** `gemini-gemini-2.5-pro` — status: legacy → deprecated
+- **Metadata** `mistral-codestral-2508` — status: current → deprecated
+- **Metadata** `xai-grok-build-0.1` — status: current → deprecated
