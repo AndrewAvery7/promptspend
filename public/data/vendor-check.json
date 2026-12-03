@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-03T19:16:35.560Z",
+  "checkedAt": "2026-12-03T19:36:02.512Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -95,12 +95,11 @@
       ]
     },
     {
-      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
-      "ok": false,
-      "note": "page is 621070 characters — too large to be a pricing page",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-max",
+      "ok": true,
+      "note": "33709 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
-        "dashscope-qwen3.7-max",
-        "dashscope-qwen3.8-omni-flash"
+        "dashscope-qwen3.7-max"
       ]
     },
     {
@@ -233,6 +232,14 @@
       "note": "15866 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.8-flash"
+      ]
+    },
+    {
+      "url": "https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1",
+      "ok": true,
+      "note": "4579 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "dashscope-qwen3.8-omni-flash"
       ]
     },
     {
@@ -709,15 +716,9 @@
     },
     {
       "id": "dashscope-qwen3.7-max",
-      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
-      "status": "unconfirmed",
-      "detail": "page could not be read: page is 621070 characters — too large to be a pricing page"
-    },
-    {
-      "id": "dashscope-qwen3.8-omni-flash",
-      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
-      "status": "unconfirmed",
-      "detail": "page could not be read: page is 621070 characters — too large to be a pricing page"
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-max",
+      "status": "confirmed",
+      "detail": "page lists $2.5/$7.5 (cached $0.5)"
     },
     {
       "id": "zai-glm-5.1",
@@ -966,6 +967,12 @@
       "detail": "page lists $0.15/$0.47 (cached $0.016)"
     },
     {
+      "id": "dashscope-qwen3.8-omni-flash",
+      "url": "https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1",
+      "status": "confirmed",
+      "detail": "page lists $0.15/$0.47 (cached $0.016)"
+    },
+    {
       "id": "command-r-plus-08-2024",
       "url": "https://cohere.com/pricing",
       "status": "confirmed",
@@ -1098,7 +1105,7 @@
       "detail": "page lists $0.8/$3.1 (cached $0.05)"
     }
   ],
-  "confirmed": 119,
+  "confirmed": 121,
   "mismatched": 0,
-  "unconfirmed": 2
+  "unconfirmed": 0
 }
