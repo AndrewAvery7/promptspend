@@ -12,9 +12,13 @@
  *   pasted prompt cannot leave the page; punching a hole in it for decoration
  *   would be a poor trade.
  *
- * The catalog has four countries. Four small SVGs cost about a kilobyte, render
- * identically everywhere, stay crisp at any zoom, and inherit the page's own
- * border color so they sit correctly in both themes.
+ * A few small SVGs cost about a kilobyte, render identically everywhere, stay
+ * crisp at any zoom, and inherit the page's own border color so they sit
+ * correctly in both themes.
+ *
+ * Every country a listed provider comes from MUST have a flag and a name here
+ * (and a name in the mobile app's countries.ts). Flag.test.tsx reads the
+ * provider list and fails the build when a newly listed country is missing one.
  *
  * They are decorative: the two-letter code stays next to them as the accessible
  * name, so nothing depends on recognizing a flag.
@@ -77,7 +81,70 @@ function Ca() {
   );
 }
 
-const FLAGS: Record<string, () => JSX.Element> = { US: Us, CN: Cn, FR: Fr, CA: Ca };
+function Jp() {
+  return (
+    <>
+      <rect width="16" height="12" fill="#fff" />
+      {/* The disc is three-fifths of the flag's height, centered. */}
+      <circle cx="8" cy="6" r="3.6" fill="#BC002D" />
+    </>
+  );
+}
+
+/** One trigram: three bars, solid (true) or broken (false), centered on 0,0. */
+function Trigram({
+  bars,
+  x,
+  y,
+  angle,
+}: {
+  bars: [boolean, boolean, boolean];
+  x: number;
+  y: number;
+  angle: number;
+}) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${angle})`} fill="#000">
+      {bars.map((solid, i) => {
+        const top = -1 + i * 0.75;
+        return solid ? (
+          <rect key={i} x="-1.5" y={top} width="3" height="0.5" />
+        ) : (
+          <g key={i}>
+            <rect x="-1.5" y={top} width="1.375" height="0.5" />
+            <rect x="0.125" y={top} width="1.375" height="0.5" />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+function Kr() {
+  return (
+    <>
+      <rect width="16" height="12" fill="#fff" />
+      {/* The taegeuk: red over blue, its S-curve laid along the upper-left to
+          lower-right diagonal. */}
+      <g transform="rotate(36.87 8 6)">
+        <circle cx="8" cy="6" r="3" fill="#0047A0" />
+        <path d="M5 6A3 3 0 0 1 11 6A1.5 1.5 0 0 0 8 6A1.5 1.5 0 0 1 5 6Z" fill="#CD2E3A" />
+      </g>
+      {/* Geon (upper left), gam (upper right), ri (lower left), gon (lower right). */}
+      <Trigram bars={[true, true, true]} x={3.6} y={2.7} angle={-53.13} />
+      <Trigram bars={[false, true, false]} x={12.4} y={2.7} angle={53.13} />
+      <Trigram bars={[true, false, true]} x={3.6} y={9.3} angle={53.13} />
+      <Trigram bars={[false, false, false]} x={12.4} y={9.3} angle={-53.13} />
+    </>
+  );
+}
+
+const FLAGS: Record<string, () => JSX.Element> = { US: Us, CN: Cn, FR: Fr, CA: Ca, JP: Jp, KR: Kr };
+
+/** True when a flag is drawn for this ISO alpha-2 code. */
+export function hasFlag(code: string): boolean {
+  return code.toUpperCase() in FLAGS;
+}
 
 /**
  * The written-out name, for the places a two-letter code is not enough.
@@ -93,7 +160,14 @@ const COUNTRY_NAMES: Record<string, string> = {
   CN: 'China',
   FR: 'France',
   CA: 'Canada',
+  JP: 'Japan',
+  KR: 'South Korea',
 };
+
+/** True when a written-out name exists for this ISO alpha-2 code. */
+export function hasCountryName(code: string): boolean {
+  return code.toUpperCase() in COUNTRY_NAMES;
+}
 
 export function countryName(code: string): string {
   const upper = code.toUpperCase();
