@@ -48,6 +48,54 @@ const GOOGLE_HTML = `
 <tr><td>gemini-3.1-flash-lite-preview</td><td>March 3, 2026</td><td>May 25, 2026</td><td>gemini-3.1-flash-lite</td></tr>
 </table>`;
 
+// Google's page since 2026-12 (aistudio.google.com/docs/deprecations.md): the
+// same rows in Markdoc, a section heading between tables, a wrapped cell.
+const GOOGLE_MD = `
+{% table %}
+  * Model
+  * Release date
+  * Shutdown date
+  * Recommended replacement
+
+  ---
+
+  * \`gemini-3.8-flash\`
+  * September 2, 2026
+  * No shutdown date announced
+  * 
+{% /table %}
+
+### Preview models  {% id="preview-models" %}
+
+{% table %}
+  * Model
+  * Release date
+  * Shutdown date
+  * Recommended replacement
+
+  ---
+
+  * \`gemini-3.1-flash-lite-preview\`
+  * March 3, 2026
+  * May 25, 2026
+  * \`gemini-3.1-flash-lite\` (Effective May 25, 2026,
+    automatically routing API requests to
+    \`gemini-3.1-flash-lite\`)
+{% /table %}
+`;
+
+// OpenAI's page since 2026-12: the column is "Affected model" and dates are bold.
+const OPENAI_MD_2026_12 = `
+| Shutdown date    | Affected model                         | Status     | Recommended replacement | Notice date  |
+| ---------------- | -------------------------------------- | ---------- | ----------------------- | ------------ |
+| **Dec 11, 2026** | \`gpt-5\`, \`gpt-5-2025-08-07\`            | Deprecated | \`gpt-6.2-sol\`           | Jun 11, 2026 |
+| **Dec 1, 2026**  | \`/v1/prompts\` and reusable prompt objects | Deprecated | Responses API         | Jun 1, 2026  |
+
+| Shutdown date   | Affected model or feature | Listed replacement | Notice date  |
+| --------------- | ------------------------- | ------------------ | ------------ |
+| **Dec 1, 2026** | \`gpt-image-1-mini\`        | \`gpt-image-2\`      | Jun 1, 2026  |
+`;
+
 describe('the shut-down check', () => {
   it('reads only exact dates, in either spelling', () => {
     expect(parseDate('October 23, 2026')).toBe('2026-10-23');
@@ -77,8 +125,31 @@ describe('the shut-down check', () => {
       'Shutdown date',
       'Recommended replacement',
     ]);
-    expect(readNotices(GOOGLE, GOOGLE_HTML)).toEqual([
+    expect(readNotices({ ...GOOGLE, format: 'html' }, GOOGLE_HTML)).toEqual([
       { name: 'gemini-3.1-flash-lite-preview', date: '2026-05-25', stateAllows: true },
+    ]);
+  });
+
+  it("reads Google's Markdoc tables, a cell wrapped over several lines included", () => {
+    const [first, second] = tables(GOOGLE_MD, 'markdown');
+    expect(first).toEqual([
+      ['Model', 'Release date', 'Shutdown date', 'Recommended replacement'],
+      ['`gemini-3.8-flash`', 'September 2, 2026', 'No shutdown date announced', ''],
+    ]);
+    expect(second![1]![3]).toBe(
+      '`gemini-3.1-flash-lite` (Effective May 25, 2026, automatically routing API requests to `gemini-3.1-flash-lite`)',
+    );
+    expect(readNotices(GOOGLE, GOOGLE_MD)).toEqual([
+      { name: 'gemini-3.1-flash-lite-preview', date: '2026-05-25', stateAllows: true },
+    ]);
+  });
+
+  it('reads OpenAI\'s bold dates under its "Affected model" header', () => {
+    expect(readNotices(OPENAI, OPENAI_MD_2026_12)).toEqual([
+      { name: 'gpt-5', date: '2026-12-11', stateAllows: true },
+      { name: 'gpt-5-2025-08-07', date: '2026-12-11', stateAllows: true },
+      { name: '/v1/prompts', date: '2026-12-01', stateAllows: true },
+      { name: 'gpt-image-1-mini', date: '2026-12-01', stateAllows: true },
     ]);
   });
 
@@ -98,7 +169,7 @@ describe('the shut-down check', () => {
       results: [
         { source: OPENAI, notices: readNotices(OPENAI, OPENAI_MD) },
         { source: ANTHROPIC, notices: readNotices(ANTHROPIC, ANTHROPIC_MD) },
-        { source: GOOGLE, notices: readNotices(GOOGLE, GOOGLE_HTML) },
+        { source: GOOGLE, notices: readNotices(GOOGLE, GOOGLE_MD) },
       ],
       today: '2026-10-29',
     });

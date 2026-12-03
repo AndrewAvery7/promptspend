@@ -61,7 +61,8 @@ export const SOURCES: readonly ShutdownSource[] = [
     label: "OpenAI's deprecations page",
     url: 'https://developers.openai.com/api/docs/deprecations.md',
     format: 'markdown',
-    modelColumn: /^(model snapshot|model \/ system|deprecated model|model|legacy model)/i,
+    // "Affected model" since 2026-12, when the dates also turned bold.
+    modelColumn: /^(model snapshot|model \/ system|deprecated model|model|legacy model|affected model)/i,
     dateColumn: /^shutdown date/i,
   },
   {
@@ -77,8 +78,10 @@ export const SOURCES: readonly ShutdownSource[] = [
   {
     providerId: 'google',
     label: "Google's Gemini API deprecations page",
-    url: 'https://ai.google.dev/gemini-api/docs/deprecations',
-    format: 'html',
+    // Moved to AI Studio in 2026-12; the old address now opens an app shell with
+    // no tables, and the .md copy writes its tables in Markdoc.
+    url: 'https://aistudio.google.com/docs/deprecations.md',
+    format: 'markdown',
     modelColumn: /^model$/i,
     dateColumn: /^shutdown date/i,
   },
@@ -188,6 +191,14 @@ function decode(text: string): string {
     .trim();
 }
 
+/** A markdown cell without bold markers (OpenAI writes `**Dec 11, 2026**`), single-spaced. */
+function plainCell(cell: string): string {
+  return cell
+    .replace(/\*\*|__/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 /** Every table on the page as rows of cells; the first row of each is its header. */
 export function tables(text: string, format: ShutdownSource['format']): string[][][] {
   const found: string[][][] = [];
@@ -202,6 +213,25 @@ export function tables(text: string, format: ShutdownSource['format']): string[]
     }
     return found;
   }
+  // Markdoc tables (Google, since 2026-12): `{% table %}`, one `* cell` per
+  // line, rows split by `---`, a long cell wrapped onto plain lines below it.
+  for (const block of text.match(/\{%\s*table\s*%\}[\s\S]*?\{%\s*\/table\s*%\}/g) ?? []) {
+    const rows: string[][] = [];
+    let row: string[] = [];
+    for (const line of block.split('\n').slice(1, -1)) {
+      const trimmed = line.trim();
+      if (/^-{3,}$/.test(trimmed)) {
+        if (row.length > 0) rows.push(row);
+        row = [];
+      } else if (/^\*(\s|$)/.test(trimmed)) {
+        row.push(plainCell(trimmed.slice(1)));
+      } else if (trimmed && row.length > 0) {
+        row[row.length - 1] = plainCell(`${row[row.length - 1]} ${trimmed}`);
+      }
+    }
+    if (row.length > 0) rows.push(row);
+    if (rows.length > 0) found.push(rows);
+  }
   let current: string[][] = [];
   for (const line of text.split('\n')) {
     const trimmed = line.trim();
@@ -214,7 +244,7 @@ export function tables(text: string, format: ShutdownSource['format']): string[]
     const cells = trimmed
       .slice(1, trimmed.endsWith('|') ? -1 : undefined)
       .split(/(?<!\\)\|/)
-      .map((cell) => cell.replace(/\\\|/g, '|').trim());
+      .map((cell) => plainCell(cell.replace(/\\\|/g, '|')));
     if (cells.every((cell) => /^:?-{3,}:?$/.test(cell))) continue; // the --- row
     current.push(cells);
   }
