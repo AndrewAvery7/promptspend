@@ -556,8 +556,9 @@
       "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
     },
     {
-      "$note": "Capability score rescored 74 -> 63 (2026-10-24): Artificial Analysis Intelligence Index 16.1, mapped onto this scale through four existing rows that also appear in the index. The earlier 74 pre-dated that measurement.",
+      "$note": "ARCHIVED 2026-12-03 (status `deprecated`): Google has withdrawn it. Its Gemini deprecations page (ai.google.dev/gemini-api/docs/deprecations, read 2026-12-03) lists `gemini-2.5-pro` with shutdown date December 1, 2026 and recommended replacement `gemini-3.8-flash`, adding: \"Effective December 1, 2026, the endpoint automatically routes API requests to `gemini-3.8-flash`\", billed \"at Gemini 3.8 Flash rates\". The pricing page no longer has a Gemini 2.5 Pro section, which is why the daily vendor-page check could not re-confirm it after 2026-12-01. The row keeps its last confirmed figures as a record and is hidden from every picker. Use Gemini 3.8 Flash instead. Earlier note: Capability score rescored 74 -> 63 (2026-10-24): Artificial Analysis Intelligence Index 16.1, mapped onto this scale through four existing rows that also appear in the index. The earlier 74 pre-dated that measurement.",
       "id": "gemini-gemini-2.5-pro",
+      "status": "deprecated",
       "displayName": "Gemini 2.5 Pro",
       "capabilityIndex": 63,
       "pricing": {
@@ -1054,7 +1055,9 @@
       }
     },
     {
+      "$note": "ARCHIVED 2026-12-03 (status `deprecated`): Google has withdrawn it. Its Gemini deprecations page (ai.google.dev/gemini-api/docs/deprecations, read 2026-12-03) lists `gemini-2.5-flash` with shutdown date December 1, 2026 and recommended replacement `gemini-3.5-flash-lite`, adding: \"Effective December 1, 2026, the endpoint automatically routes API requests to `gemini-3.5-flash-lite`\", billed \"at Gemini 3.5 Flash-Lite rates\". Gemini 2.5 Flash-Lite is a separate model and is not deprecated. The pricing page no longer has a Gemini 2.5 Flash section, which is why the daily vendor-page check could not re-confirm it after 2026-12-01. The row keeps its last confirmed figures as a record and is hidden from every picker.",
       "id": "gemini-gemini-2.5-flash",
+      "status": "deprecated",
       "providerId": "google",
       "displayName": "Gemini 2.5 Flash",
       "pricing": {
@@ -1351,8 +1354,9 @@
       }
     },
     {
-      "$note": "Added 2026-10-24. xAI's pricing page prints $1.00 in / $0.20 cached / $2.00 out under 200k prompt tokens and $2.00 / $0.40 / $4.00 at or above it, 256k context. The feed carries only the short-context pair, so the long-context tier is recorded here. Grok 4.20's three variants stay one row (see xai-grok-4.20); grok-code-fast is not on the page and is not added.",
+      "$note": "ARCHIVED 2026-12-03 (status `deprecated`): retired by xAI. Its release notes (docs.x.ai/developers/release-notes, read 2026-12-03) say \"`grok-build-0.1` reached end of life on November 19, 2026 and is no longer served on the API.\" The pricing page now names Grok Build only as a coding product, so the daily vendor-page check could not re-confirm the row after 2026-11-23. The row keeps its last confirmed figures as a record and is hidden from every picker. Earlier note: Added 2026-10-24. xAI's pricing page prints $1.00 in / $0.20 cached / $2.00 out under 200k prompt tokens and $2.00 / $0.40 / $4.00 at or above it, 256k context. The feed carries only the short-context pair, so the long-context tier is recorded here. Grok 4.20's three variants stay one row (see xai-grok-4.20); grok-code-fast is not on the page and is not added.",
       "id": "xai-grok-build-0.1",
+      "status": "deprecated",
       "providerId": "xai",
       "displayName": "Grok Build 0.1",
       "vendorVerified": true,
@@ -1721,8 +1725,9 @@
       "status": "deprecated"
     },
     {
-      "$note": "Added 2026-10-29. Mistral's own pricing documentation, Code models row: \"Codestral | $0.3 | $0.03 | $0.9\" (input, cached input, output). The model card (docs.mistral.ai/models/codestral-25-08) shows the same and a 128k context. mistral.ai/pricing no longer carries a per-model API table, so it is not the source here.",
+      "$note": "ARCHIVED 2026-12-03 (status `deprecated`): deprecated by Mistral and no longer priced. Its model card (docs.mistral.ai/models/codestral-25-08, read 2026-12-03) is marked Deprecated: \"This model is deprecated since November 30, 2026.\" The pricing page's Code models table is now empty even when rendered, so no price is published for it and the daily vendor-page check cannot confirm it. Mistral's lifecycle policy says a deprecated model is \"Still accessible until the retirement date\", so existing callers keep working for now; it is archived because a price nobody publishes cannot be confirmed and new work should not start on it. The $0.30/$0.90 row stays as the last confirmed record. Earlier note: Added 2026-10-29. Mistral's own pricing documentation, Code models row: \"Codestral | $0.3 | $0.03 | $0.9\" (input, cached input, output). The model card (docs.mistral.ai/models/codestral-25-08) shows the same and a 128k context. mistral.ai/pricing no longer carries a per-model API table, so it is not the source here.",
       "id": "mistral-codestral-2508",
+      "status": "deprecated",
       "providerId": "mistral",
       "displayName": "Codestral 25.08",
       "vendorVerified": true,

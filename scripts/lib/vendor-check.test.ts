@@ -15,6 +15,7 @@ import {
   compareGroup,
   compareRate,
   groupByPage,
+  hasHollowTable,
   htmlToText,
   isFreshReport,
   listedAs,
@@ -541,6 +542,22 @@ describe('buildReport and isFreshReport', () => {
     expect(isFreshReport(undefined, ASOF)).toBe(false);
     expect(isFreshReport({ ...report, schemaVersion: 99 }, ASOF)).toBe(false);
     expect(isFreshReport({ ...report, checkedAt: 'never' }, ASOF)).toBe(false);
+  });
+});
+
+describe('hasHollowTable (a markdown twin whose tables the browser fills in)', () => {
+  it("spots Kimi's exported price table: a frame with no rows", () => {
+    const twin = `### K3 Series Models\n\n<table>\n  <thead>\n    <tr />\n  </thead>\n\n  <tbody />\n</table>\n`;
+    expect(hasHollowTable(twin)).toBe(true);
+  });
+
+  it('spots an open-and-close tbody with nothing between', () => {
+    expect(hasHollowTable('<table><tbody>\n  </tbody></table>')).toBe(true);
+  });
+
+  it('trusts a twin whose tables have rows, or that uses markdown tables', () => {
+    expect(hasHollowTable('<table><tbody><tr><td>$2.00</td></tr></tbody></table>')).toBe(false);
+    expect(hasHollowTable('| Model | Input |\n| --- | --- |\n| kimi-k3 | $3.00 |')).toBe(false);
   });
 });
 
