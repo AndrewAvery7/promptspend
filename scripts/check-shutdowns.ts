@@ -34,8 +34,7 @@ const FETCH_TIMEOUT_MS = 30_000;
 const MAX_PAGE_CHARS = 2_000_000;
 
 async function readPage(source: ShutdownSource): Promise<string> {
-  // Ask for what the page is. Google serves a different body when markdown is
-  // acceptable, and that body has no tables.
+  // Ask for what the page is: a markdown source gets markdown, an HTML one HTML.
   const response = await fetch(source.url, {
     headers: {
       'user-agent': 'promptspend-shutdown-check',

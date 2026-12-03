@@ -1823,3 +1823,8 @@ value that moves in the same run as its source URL is a correction.
 - **Metadata** `gemini-gemini-2.5-pro` — status: legacy → deprecated
 - **Metadata** `mistral-codestral-2508` — status: current → deprecated
 - **Metadata** `xai-grok-build-0.1` — status: current → deprecated
+
+## 2026-12-03
+
+- **Review** `dashscope-qwen3.7-max` — provenance.verifiedUrl: https://www.alibabacloud.com/help/en/model-studio/model-pricing → https://www.alibabacloud.com/help/en/model-studio/qwen3-7-max
+- **Review** `dashscope-qwen3.8-omni-flash` — provenance.verifiedUrl: https://www.alibabacloud.com/help/en/model-studio/model-pricing → https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1
