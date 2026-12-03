@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { HistoryRow, PriceHistory } from '../pricing/history';
 import { changesFaq } from './faq';
 import { changesPageInput } from './changes-page';
-import { renderChangesPage, CHANGES_PATH, type RenderContext } from './render';
+import { renderChangesPage, CHANGES_PATH, NEW_MODELS_ANCHOR, type RenderContext } from './render';
 import { renderFeed } from './feed';
 
 function row(overrides: Partial<HistoryRow>): HistoryRow {
@@ -152,6 +152,28 @@ describe('renderChangesPage', () => {
     // Hidden text inside a scrolling table widens the page on a phone.
     expect(html.slice(html.indexOf('<main'), html.indexOf('</main>'))).not.toContain('visually-hidden');
     expect(html.match(/<script/g)).toHaveLength(1);
+  });
+
+  it('is titled for new models as well as price changes', () => {
+    expect(html).toContain('<h1>LLM API price changes and new models</h1>');
+    expect(html).toContain('<title>New LLM models and API price changes, dated and sourced');
+  });
+
+  it('offers a new-models-only view that is a shareable address, not a script', () => {
+    expect(NEW_MODELS_ANCHOR).toBe('new-models');
+    expect(html).toContain('<span id="new-models" class="change-filter-target"></span>');
+    expect(html).toContain('href="#new-models">New models only (1)</a>');
+    expect(html).toContain('href="#all">Everything</a>');
+    // Only a day that added a model survives the filter, and on that day only
+    // the "Models added" block does.
+    expect(html).toContain('<section id="2026-09-01" class="change-day change-day--added">');
+    for (const date of ['2026-09-20', '2026-08-12', '2026-08-10', '2026-08-02']) {
+      expect(html).toContain(`<section id="${date}" class="change-day">`);
+    }
+    const added = html.match(/class="change-kind change-kind--added"/g) ?? [];
+    expect(added).toHaveLength(1);
+    expect(html).toMatch(/class="change-kind change-kind--added">\s*<h3>Models added<\/h3>/);
+    expect(html).toMatch(/class="change-kind">\s*<h3>Price changes<\/h3>/);
   });
 
   it('is canonical at /changes/ and dated by its newest change', () => {
