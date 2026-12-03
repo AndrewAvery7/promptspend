@@ -1859,9 +1859,10 @@
       "capabilityIndex": 93
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture (the alibaba maker rule; no named family matched qwen4). Alibaba's Qwen4-Max page (read 2026-12-02, through a helper): International deployment, one tier (0<Token<=1M): $1.5 input, $4.5 output, matching the feed. The same page lists the Global (Singapore) deployment at $1.413 / $4.24 and US (Virginia) at $1.5 / $4.5; the International row is recorded, as for Qwen 3.8 Max. Cached input is not on that page (it links a separate cache page), so it comes from the feed. Reasoning with thinking and non-thinking modes; image and video understanding.",
+      "$note": "Added 2026-12-02 by vendor-wide capture (the alibaba maker rule; no named family matched qwen4). Alibaba's Qwen4-Max page (read 2026-12-02, through a helper): International deployment, one tier (0<Token<=1M): $1.5 input, $4.5 output, matching the feed. The same page lists the Global (Singapore) deployment at $1.413 / $4.24 and US (Virginia) at $1.5 / $4.5; the International row is recorded, as for Qwen 3.8 Max. Cached input is not on that page (it links a separate cache page), so it comes from the feed. Reasoning with thinking and non-thinking modes; image and video understanding. Capability score 88 (2026-12-03): Artificial Analysis Intelligence Index v5.0.2 43 (Qwen4 Max), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/qwen4-max) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages.",
       "id": "dashscope-qwen4-max",
       "displayName": "Qwen 4 Max",
+      "capabilityIndex": 88,
       "capabilities": {
         "reasoning": true,
         "vision": true
@@ -1876,9 +1877,16 @@
       }
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture (the minimax maker rule). MiniMax's pricing overview (read 2026-12-02, through a helper): \"MiniMax-M3.1-Flash | $0.15 | $0.60 | $0.015\" (input, output, cache read per 1M), matching the feed. The page's \"Permanent 50% off\" applies to MiniMax-M3, not to this model.",
+      "$note": "Capability score 85 (2026-12-03): Artificial Analysis Intelligence Index v5.0.2 36 (Muse Ember (Max), the highest effort listed), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/muse-ember, which prices it at $0.10 / $0.50 like this row) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so no new comparison pages.",
+      "id": "meta-muse-ember-1.0",
+      "displayName": "Muse Ember 1.0",
+      "capabilityIndex": 85
+    },
+    {
+      "$note": "Added 2026-12-02 by vendor-wide capture (the minimax maker rule). MiniMax's pricing overview (read 2026-12-02, through a helper): \"MiniMax-M3.1-Flash | $0.15 | $0.60 | $0.015\" (input, output, cache read per 1M), matching the feed. The page's \"Permanent 50% off\" applies to MiniMax-M3, not to this model. Capability score 81 (2026-12-03): Artificial Analysis Intelligence Index v5.0.2 29 (MiniMax-M3.1-Flash), read on the leaderboard (artificialanalysis.ai/leaderboards/models) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so no new comparison pages.",
       "id": "minimax-minimax-m3.1-flash",
       "displayName": "MiniMax M3.1 Flash",
+      "capabilityIndex": 81,
       "vendorVerified": true,
       "lastVerified": "2026-12-03",
       "verifiedUrl": "https://platform.minimax.io/docs/pricing/overview",
