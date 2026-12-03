@@ -1,7 +1,7 @@
 /** Verify the built Receipt is transparent, current-source-only and internally consistent. */
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   PRICING_API_URL,
@@ -64,6 +64,20 @@ async function main(): Promise<void> {
     problems.push('a build placeholder survived in receipt/index.html');
   }
   if (!page.includes('/receipt/')) problems.push('receipt page has no canonical receipt URL');
+
+  // The ticker this page draws can carry the promotional-rate marker, an SVG
+  // with no size of its own. On 2026-12-03 the rule that sizes it was only in
+  // the calculator's stylesheet, and here the icon grew to the page's full
+  // width and pushed everything thousands of pixels down.
+  const sheets = [...page.matchAll(/<link rel="stylesheet"[^>]*href="([^"]+\.css)"/g)].map((match) =>
+    resolve(ROOT, 'dist/assets', basename(match[1] ?? '')),
+  );
+  const css = (
+    await Promise.all(sheets.filter((path) => existsSync(path)).map((path) => readFile(path, 'utf8')))
+  ).join('\n');
+  if (!/\.rate-promo svg\s*\{/.test(css)) {
+    problems.push('receipt stylesheet does not size the promotional-rate marker (.rate-promo svg)');
+  }
 
   if (problems.length > 0) return fail(problems);
   console.log('✓ Receipt contract — page, visible instructions and JSON specification agree');

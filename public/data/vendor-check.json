@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-03T08:59:19.759Z",
+  "checkedAt": "2026-12-03T18:46:15.398Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
       "url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "ok": true,
-      "note": "41474 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "41482 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "claude-fable-5-1",
         "claude-fable-5",
@@ -92,13 +92,14 @@
         "moonshot-kimi-k2.6",
         "moonshot-kimi-k3",
         "moonshot-kimi-k3.1-pro",
-        "moonshot-kimi-k2.7-code"
+        "moonshot-kimi-k2.7-code",
+        "moonshot-kimi-k3.1-pro-highspeed"
       ]
     },
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
       "ok": false,
-      "note": "page is 621026 characters — too large to be a pricing page",
+      "note": "page is 621070 characters — too large to be a pricing page",
       "modelIds": [
         "dashscope-qwen3.7-max",
         "dashscope-qwen3.8-omni-flash"
@@ -120,7 +121,10 @@
         "zai-glm-4.5-x",
         "zai-glm-4.5-air",
         "zai-glm-4.5-airx",
-        "zai-glm-4-32b-0414-128k"
+        "zai-glm-4-32b-0414-128k",
+        "zai-glm-5.3-flashx",
+        "zai-glm-5.3-flashx-legal",
+        "zai-glm-4.7-flashx"
       ]
     },
     {
@@ -195,7 +199,8 @@
       "note": "9655 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "xiaomi-mimo-mimo-v2.6-pro",
-        "xiaomi-mimo-mimo-v2.6-flash"
+        "xiaomi-mimo-mimo-v2.6-flash",
+        "xiaomi-mimo-mimo-v2.6-pro-ultraspeed"
       ]
     },
     {
@@ -204,7 +209,8 @@
       "note": "14190 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "inception-mercury-2",
-        "inception-mercury-2.5"
+        "inception-mercury-2.5",
+        "inception-mercury-3"
       ]
     },
     {
@@ -259,7 +265,7 @@
     {
       "url": "https://platform.minimax.io/docs/pricing/overview",
       "ok": true,
-      "note": "25476 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "25581 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "minimax-minimax-m3.1-flash"
       ]
@@ -294,6 +300,84 @@
       "note": "11134 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-ministral-3-14b-2512"
+      ]
+    },
+    {
+      "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
+      "ok": true,
+      "note": "3884 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "subq-subq-savant-1.4"
+      ]
+    },
+    {
+      "url": "https://console.sakana.ai/pricing",
+      "ok": true,
+      "note": "7465 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "sakana-fugu-ultra-v2.0",
+        "sakana-fugu-max-v1.0"
+      ]
+    },
+    {
+      "url": "https://sakana.ai/namazu/",
+      "ok": true,
+      "note": "19311 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "sakana-sakana-namazu-v1.0"
+      ]
+    },
+    {
+      "url": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
+      "ok": true,
+      "note": "8087 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "stepfun-step-5",
+        "stepfun-step-3.7-flash",
+        "stepfun-step-3.5-flash",
+        "stepfun-step-1o-turbo-vision"
+      ]
+    },
+    {
+      "url": "https://www.tencentcloud.com/document/product/1300/78937.md",
+      "ok": true,
+      "note": "82754 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "tencent-hy4",
+        "tencent-hy4-flash",
+        "tencent-hy3"
+      ]
+    },
+    {
+      "url": "https://dev.writer.com/home/pricing.md",
+      "ok": true,
+      "note": "10472 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "writer-palmyra-x6"
+      ]
+    },
+    {
+      "url": "https://console.upstage.ai/docs/models/solar-pro-4.md",
+      "ok": true,
+      "note": "4583 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "upstage-solar-pro-4"
+      ]
+    },
+    {
+      "url": "https://console.upstage.ai/docs/models/solar-mini-4-5.md",
+      "ok": true,
+      "note": "2873 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "upstage-solar-mini-4-5"
+      ]
+    },
+    {
+      "url": "https://platform.minimax.io/docs/guides/pricing",
+      "ok": true,
+      "note": "25581 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "minimax-minimax-m4"
       ]
     }
   ],
@@ -620,37 +704,43 @@
       "id": "moonshot-kimi-k2.6",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "status": "unconfirmed",
-      "detail": "not priced on the page (no pricing table content is present on the page for K2 series models)"
+      "detail": "not priced on the page (K2 series pricing table is empty in the page content; no price is printed for kimi-k2.6)"
     },
     {
       "id": "moonshot-kimi-k3",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "status": "unconfirmed",
-      "detail": "not priced on the page (no pricing table content is present on the page for K3 series models)"
+      "detail": "not priced on the page (K3 series pricing table is empty in the page content; no price is printed for kimi-k3)"
     },
     {
       "id": "moonshot-kimi-k3.1-pro",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "status": "unconfirmed",
-      "detail": "not priced on the page (no pricing table content is present on the page for K3 series models)"
+      "detail": "not priced on the page (K3 series pricing table is empty in the page content; no price is printed for kimi-k3.1-pro)"
     },
     {
       "id": "moonshot-kimi-k2.7-code",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "status": "unconfirmed",
-      "detail": "not priced on the page (no pricing table content is present on the page for K2 series models)"
+      "detail": "not priced on the page (K2 series pricing table is empty in the page content; no price is printed for kimi-k2.7-code)"
+    },
+    {
+      "id": "moonshot-kimi-k3.1-pro-highspeed",
+      "url": "https://platform.kimi.ai/docs/pricing/chat",
+      "status": "unconfirmed",
+      "detail": "not priced on the page (K3 series pricing table is empty in the page content; no kimi-k3.1-pro-highspeed row is printed)"
     },
     {
       "id": "dashscope-qwen3.7-max",
       "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
       "status": "unconfirmed",
-      "detail": "page could not be read: page is 621026 characters — too large to be a pricing page"
+      "detail": "page could not be read: page is 621070 characters — too large to be a pricing page"
     },
     {
       "id": "dashscope-qwen3.8-omni-flash",
       "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
       "status": "unconfirmed",
-      "detail": "page could not be read: page is 621026 characters — too large to be a pricing page"
+      "detail": "page could not be read: page is 621070 characters — too large to be a pricing page"
     },
     {
       "id": "zai-glm-5.1",
@@ -725,6 +815,24 @@
       "detail": "page lists $0.1/$0.1"
     },
     {
+      "id": "zai-glm-5.3-flashx",
+      "url": "https://docs.z.ai/guides/overview/pricing",
+      "status": "confirmed",
+      "detail": "page lists $0.37/$1.25 (cached $0.075)"
+    },
+    {
+      "id": "zai-glm-5.3-flashx-legal",
+      "url": "https://docs.z.ai/guides/overview/pricing",
+      "status": "confirmed",
+      "detail": "page lists $0.37/$1.25 (cached $0.075)"
+    },
+    {
+      "id": "zai-glm-4.7-flashx",
+      "url": "https://docs.z.ai/guides/overview/pricing",
+      "status": "confirmed",
+      "detail": "page lists $0.07/$0.4 (cached $0.01)"
+    },
+    {
       "id": "xai-grok-4.6",
       "url": "https://docs.x.ai/developers/pricing",
       "status": "confirmed",
@@ -752,7 +860,7 @@
       "id": "xai-grok-build-0.1",
       "url": "https://docs.x.ai/developers/pricing",
       "status": "unconfirmed",
-      "detail": "not priced on the page (no grok-build-0.1 row on the page; Grok Build is mentioned only as a surface for Grok 4.7 Fast, which is not available on the public API)"
+      "detail": "not priced on the page (no grok-build-0.1 model is priced on the page; Grok Build is mentioned only as a channel for Grok 4.7 Fast)"
     },
     {
       "id": "xai-grok-4-1-fast",
@@ -839,6 +947,12 @@
       "detail": "page lists $0.14/$0.28 (cached $0.0028)"
     },
     {
+      "id": "xiaomi-mimo-mimo-v2.6-pro-ultraspeed",
+      "url": "https://mimo.mi.com/docs/en-US/price/pay-as-you-go",
+      "status": "confirmed",
+      "detail": "page lists $4.35/$8.7 (cached $0.036)"
+    },
+    {
       "id": "inception-mercury-2",
       "url": "https://docs.inceptionlabs.ai/get-started/models",
       "status": "confirmed",
@@ -849,6 +963,12 @@
       "url": "https://docs.inceptionlabs.ai/get-started/models",
       "status": "confirmed",
       "detail": "page lists $0.2/$0.75 (cached $0.02)"
+    },
+    {
+      "id": "inception-mercury-3",
+      "url": "https://docs.inceptionlabs.ai/get-started/models",
+      "status": "confirmed",
+      "detail": "page lists $0.2/$0.7 (cached $0.02)"
     },
     {
       "id": "azure-ai-mai-thinking-1",
@@ -921,9 +1041,99 @@
       "url": "https://docs.mistral.ai/models/ministral-3-14b-25-12",
       "status": "confirmed",
       "detail": "page lists $0.2/$0.2"
+    },
+    {
+      "id": "subq-subq-savant-1.4",
+      "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
+      "status": "confirmed",
+      "detail": "page lists $0.1/$0.5 (cached $0.01)"
+    },
+    {
+      "id": "sakana-fugu-ultra-v2.0",
+      "url": "https://console.sakana.ai/pricing",
+      "status": "confirmed",
+      "detail": "page lists $5/$30 (cached $0.5)"
+    },
+    {
+      "id": "sakana-fugu-max-v1.0",
+      "url": "https://console.sakana.ai/pricing",
+      "status": "confirmed",
+      "detail": "page lists $2/$6 (cached $0.25)"
+    },
+    {
+      "id": "sakana-sakana-namazu-v1.0",
+      "url": "https://sakana.ai/namazu/",
+      "status": "confirmed",
+      "detail": "page lists $1.9/$6 (cached $0.3)"
+    },
+    {
+      "id": "stepfun-step-5",
+      "url": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
+      "status": "confirmed",
+      "detail": "page lists $1/$2.7 (cached $0.1)"
+    },
+    {
+      "id": "stepfun-step-3.7-flash",
+      "url": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
+      "status": "confirmed",
+      "detail": "page lists $0.2/$1.15 (cached $0.04)"
+    },
+    {
+      "id": "stepfun-step-3.5-flash",
+      "url": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
+      "status": "confirmed",
+      "detail": "page lists $0.1/$0.3 (cached $0.02)"
+    },
+    {
+      "id": "stepfun-step-1o-turbo-vision",
+      "url": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
+      "status": "confirmed",
+      "detail": "page lists $0.36/$1.15 (cached $0.07)"
+    },
+    {
+      "id": "tencent-hy4",
+      "url": "https://www.tencentcloud.com/document/product/1300/78937.md",
+      "status": "confirmed",
+      "detail": "page lists $0.834/$2.501 (cached $0.042)"
+    },
+    {
+      "id": "tencent-hy4-flash",
+      "url": "https://www.tencentcloud.com/document/product/1300/78937.md",
+      "status": "confirmed",
+      "detail": "page lists $0.07/$0.281 (cached $0.003)"
+    },
+    {
+      "id": "tencent-hy3",
+      "url": "https://www.tencentcloud.com/document/product/1300/78937.md",
+      "status": "confirmed",
+      "detail": "page lists $0.132/$0.528 (cached $0.033)"
+    },
+    {
+      "id": "writer-palmyra-x6",
+      "url": "https://dev.writer.com/home/pricing.md",
+      "status": "confirmed",
+      "detail": "page lists $2/$8"
+    },
+    {
+      "id": "upstage-solar-pro-4",
+      "url": "https://console.upstage.ai/docs/models/solar-pro-4.md",
+      "status": "confirmed",
+      "detail": "page lists $0.3/$1.2 (cached $0.06)"
+    },
+    {
+      "id": "upstage-solar-mini-4-5",
+      "url": "https://console.upstage.ai/docs/models/solar-mini-4-5.md",
+      "status": "confirmed",
+      "detail": "page lists $0.1/$0.4 (cached $0.01)"
+    },
+    {
+      "id": "minimax-minimax-m4",
+      "url": "https://platform.minimax.io/docs/guides/pricing",
+      "status": "confirmed",
+      "detail": "page lists $0.8/$3.1 (cached $0.05)"
     }
   ],
-  "confirmed": 94,
+  "confirmed": 114,
   "mismatched": 0,
-  "unconfirmed": 10
+  "unconfirmed": 11
 }

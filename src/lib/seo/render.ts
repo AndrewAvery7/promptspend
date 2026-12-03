@@ -591,7 +591,7 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
               <li><a href="${escapeHtml(href(ctx, '/models/'))}">All model prices</a></li>
               <li><a href="${escapeHtml(href(ctx, '/providers/'))}">By provider</a></li>
               <li><a href="${escapeHtml(href(ctx, FREE_TIERS_PATH))}">${escapeHtml(NAV_LABELS.freeTiers)}</a></li>
-              <li><a href="${escapeHtml(href(ctx, CHANGES_PATH))}">Price changes</a></li>
+              <li><a href="${escapeHtml(href(ctx, CHANGES_PATH))}">Changes and new models</a></li>
               <li><a href="${escapeHtml(href(ctx, '/corrections/'))}">Corrections</a></li>
               <li><a href="${escapeHtml(href(ctx, '/topics/'))}">Topic map</a></li>
             </ul>
@@ -2094,17 +2094,27 @@ ${body}
           </div>`;
 }
 
+/** The address that shows only the days a model was added, by CSS alone. */
+export const NEW_MODELS_ANCHOR = 'new-models';
+
 /**
- * `/changes/`: every recorded price change, newest first, in words.
+ * `/changes/`: every model added and every recorded price change, newest
+ * first, in words.
  *
  * The page form of the Atom feed, built from the same days. It prints nothing
  * that depends on the date it was built, so the page's date in the sitemap
  * moves only when a price does.
+ *
+ * `/changes/#new-models` shows only the models added (since 2026-12-03). The
+ * filter is a stylesheet rule keyed on that fragment (`:target` and `:has()`),
+ * not a script, so it needs no CSP change and leaves every day's own `#date`
+ * address working. Without `:has()` support the filter links are hidden and
+ * the whole page shows.
  */
 export function renderChangesPage(input: ChangesPageInput, ctx: RenderContext): string {
   const crumbs: Crumb[] = [
     { label: 'PromptSpend', path: '/' },
-    { label: 'Price changes', path: null },
+    { label: 'Changes and new models', path: null },
   ];
   const t = input.totals;
   const modelLink = (id: string, name: string): string => {
@@ -2117,26 +2127,33 @@ export function renderChangesPage(input: ChangesPageInput, ctx: RenderContext): 
       const parts: string[] = [];
       if (day.startedWith) {
         parts.push(
-          `          <p>PromptSpend began tracking on this day, with ${day.startedWith} ${day.startedWith === 1 ? 'model' : 'models'} in the catalog. Nothing before it is on record here.</p>`,
+          `          <div class="change-kind">
+          <p>PromptSpend began tracking on this day, with ${day.startedWith} ${day.startedWith === 1 ? 'model' : 'models'} in the catalog. Nothing before it is on record here.</p>
+          </div>`,
         );
       }
       if (day.repriced.length > 0) {
         parts.push(
-          `          <h3>Price changes</h3>
+          `          <div class="change-kind">
+          <h3>Price changes</h3>
           <p class="muted small">The vendor changed a published rate.</p>
-${changesTable(ctx, input, day.repriced, `Vendor rate changes on ${day.date}. USD per 1M tokens.`, true)}`,
+${changesTable(ctx, input, day.repriced, `Vendor rate changes on ${day.date}. USD per 1M tokens.`, true)}
+          </div>`,
         );
       }
       if (day.corrected.length > 0) {
         parts.push(
-          `          <h3>Corrections</h3>
+          `          <div class="change-kind">
+          <h3>Corrections</h3>
           <p class="muted small">PromptSpend had been reading the wrong page. The vendor&rsquo;s rate did not move.</p>
-${changesTable(ctx, input, day.corrected, `Corrections on ${day.date}. USD per 1M tokens.`, false)}`,
+${changesTable(ctx, input, day.corrected, `Corrections on ${day.date}. USD per 1M tokens.`, false)}
+          </div>`,
         );
       }
       if (day.added.length > 0) {
         parts.push(
-          `          <h3>Models added</h3>
+          `          <div class="change-kind change-kind--added">
+          <h3>Models added</h3>
           <ul class="plain">
 ${day.added
   .map(
@@ -2144,18 +2161,21 @@ ${day.added
       `            <li>${modelLink(m.id, m.name)}${m.input && m.output ? ` &mdash; ${escapeHtml(rate(Number(m.input)))} in, ${escapeHtml(rate(Number(m.output)))} out per 1M tokens` : ''}</li>`,
   )
   .join('\n')}
-          </ul>`,
+          </ul>
+          </div>`,
         );
       }
       if (day.removed.length > 0) {
         parts.push(
-          `          <h3>Models removed</h3>
+          `          <div class="change-kind">
+          <h3>Models removed</h3>
           <ul class="plain">
 ${day.removed.map((m) => `            <li>${modelLink(m.id, m.name)}</li>`).join('\n')}
-          </ul>`,
+          </ul>
+          </div>`,
         );
       }
-      return `        <section id="${escapeHtml(day.date)}" class="change-day">
+      return `        <section id="${escapeHtml(day.date)}" class="change-day${day.added.length > 0 ? ' change-day--added' : ''}">
           <h2><a href="#${escapeHtml(day.date)}">${escapeHtml(day.date)}</a></h2>
 ${parts.join('\n')}
         </section>`;
@@ -2165,9 +2185,9 @@ ${parts.join('\n')}
   const faqs = changesFaq(input);
   const body = `      ${breadcrumbHtml(ctx, crumbs)}
       <main id="main">
-        <h1>LLM API price changes</h1>
+        <h1>LLM API price changes and new models</h1>
         <p class="lede">
-          Every change PromptSpend has recorded to an LLM API price, newest first. Since tracking began on
+          Every model PromptSpend has added and every change it has recorded to an LLM API price, newest first. Since tracking began on
           ${escapeHtml(input.firstDate)}, vendors have changed a published rate ${t.repriced} ${t.repriced === 1 ? 'time' : 'times'}
           on ${t.repricingDays} ${t.repricingDays === 1 ? 'day' : 'days'}, ${t.added} ${t.added === 1 ? 'model was' : 'models were'} added and
           ${t.removed} ${t.removed === 1 ? 'was' : 'were'} removed.
@@ -2186,22 +2206,29 @@ ${parts.join('\n')}
             Current prices with their sources are on <a href="${escapeHtml(href(ctx, '/models/'))}">the models page</a>.
           </p>
         </div>
+        <span id="${NEW_MODELS_ANCHOR}" class="change-filter-target"></span>
+        <nav class="change-filter" aria-label="Filter the list">
+          <span class="muted small">Show:</span>
+          <a class="change-filter__all" href="#all">Everything</a>
+          <a class="change-filter__new" href="#${NEW_MODELS_ANCHOR}">New models only (${t.added})</a>
+        </nav>
+        <p class="change-filter-note muted small">Showing only the days a model was added. <a href="#all">Show everything</a>.</p>
 
 ${days}
 ${faqSection(faqs)}      </main>`;
 
   const description =
-    'Every LLM API price change PromptSpend has recorded, newest first: what vendors changed, what PromptSpend corrected, and which models were added or removed.';
+    'Every new LLM model PromptSpend has listed and every API price change it has recorded, newest first, with vendor repricing labeled apart from corrections.';
   return layout(ctx, {
     pageType: 'changes',
     path: CHANGES_PATH,
-    title: 'LLM API price changes: every change, dated and sourced',
+    title: 'New LLM models and API price changes, dated and sourced',
     description,
     graph: [
       breadcrumbLd(ctx, crumbs, CHANGES_PATH),
       {
         '@type': 'WebPage',
-        name: 'LLM API price changes',
+        name: 'LLM API price changes and new models',
         url: absolute(ctx, CHANGES_PATH),
         description,
         dateModified: input.lastChangeDate,
