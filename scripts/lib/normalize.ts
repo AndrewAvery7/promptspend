@@ -310,4 +310,12 @@ export interface Override {
    *  steer picks whichever it meets first. One sentence, handed to the reader
    *  verbatim. It narrows where to look; it never says what to find. */
   verifyHint?: string;
+  /** A promotion the vendor's page prints with NO end date ("until further
+   *  notice", "50% off at launch"). It cannot be an `intro` block, which needs
+   *  an `until`, and inventing one would be fabricated provenance, so the
+   *  standard rate stays the price. Recording the promotional figures here
+   *  lets the daily check confirm the page instead of flagging the promotion
+   *  every morning; it flags again the day the promotion changes, ends, or
+   *  gains an end date (then it becomes an `intro`). Never used in estimates. */
+  openPromo?: { input: number; output: number; cachedInput?: number };
 }

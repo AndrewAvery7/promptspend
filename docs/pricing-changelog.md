@@ -1786,3 +1786,33 @@ value that moves in the same run as its source URL is a correction.
 - **Metadata** `dashscope-qwen4-max` — capabilityIndex: — → 88
 - **Metadata** `meta-muse-ember-1.0` — capabilityIndex: — → 85
 - **Metadata** `minimax-minimax-m3.1-flash` — capabilityIndex: — → 81
+
+## 2026-12-03
+
+- **Added** `inception-mercury-3` — Mercury 3 ($0.2 in / $0.7 out per 1M)
+- **Added** `minimax-minimax-m4` — MiniMax M4 ($0.8 in / $3.1 out per 1M)
+- **Added** `moonshot-kimi-k3.1-pro-highspeed` — Kimi K3.1 Pro Highspeed ($4 in / $20 out per 1M)
+- **Added** `sakana-fugu-max-v1.0` — Fugu Max ($2 in / $6 out per 1M)
+- **Added** `sakana-fugu-ultra-v2.0` — Fugu Ultra v2.0 ($5 in / $30 out per 1M)
+- **Added** `sakana-sakana-namazu-v1.0` — Sakana Namazu ($1.9 in / $6 out per 1M)
+- **Added** `stepfun-step-1o-turbo-vision` — Step-1o Turbo Vision ($0.36 in / $1.15 out per 1M)
+- **Added** `stepfun-step-3.5-flash` — Step 3.5 Flash ($0.1 in / $0.3 out per 1M)
+- **Added** `stepfun-step-3.7-flash` — Step 3.7 Flash ($0.2 in / $1.15 out per 1M)
+- **Added** `stepfun-step-5` — Step 5 ($1 in / $2.7 out per 1M)
+- **Added** `subq-subq-savant-1.4` — SubQ Savant 1.4 ($0.1 in / $0.5 out per 1M)
+- **Added** `tencent-hy3` — Hy3 ($0.132 in / $0.528 out per 1M)
+- **Added** `tencent-hy4` — Hy4 ($0.834 in / $2.501 out per 1M)
+- **Added** `tencent-hy4-flash` — Hy4 Flash ($0.07 in / $0.281 out per 1M)
+- **Added** `upstage-solar-mini-4-5` — Solar Mini 4.5 ($0.1 in / $0.4 out per 1M)
+- **Added** `upstage-solar-pro-4` — Solar Pro 4 ($0.3 in / $1.2 out per 1M)
+- **Added** `writer-palmyra-x6` — Palmyra X6 ($2 in / $8 out per 1M)
+- **Added** `xiaomi-mimo-mimo-v2.6-pro-ultraspeed` — MiMo V2.6 Pro Ultraspeed ($4.35 in / $8.7 out per 1M)
+- **Added** `zai-glm-4.7-flashx` — GLM-4.7-FlashX ($0.07 in / $0.4 out per 1M)
+- **Added** `zai-glm-5.3-flashx` — GLM-5.3-FlashX ($0.37 in / $1.25 out per 1M)
+- **Added** `zai-glm-5.3-flashx-legal` — GLM-5.3-FlashX-Legal ($0.37 in / $1.25 out per 1M)
+- **Provider** `subquadratic` — provider: — → added
+- **Provider** `sakana` — provider: — → added
+- **Provider** `stepfun` — provider: — → added
+- **Provider** `tencent` — provider: — → added
+- **Provider** `writer` — provider: — → added
+- **Provider** `upstage` — provider: — → added

@@ -72,7 +72,18 @@ describe('data/models-allowlist.json', () => {
       'azure_ai/MAI-Code-1.1-Flash', // retiring
       'github_copilot/mai-code-2', // Copilot's copy; the catalog prices Microsoft from Foundry
       'azure_ai/MAI-DS-R1', // a DeepSeek derivative
-      'tencent/hy3', // other labs' models hosted by a cloud are not that lab's price
+      'tencent/glm-5.3-flashx', // other labs' models hosted by a cloud are not that lab's price
+    ];
+    for (const key of excluded) expect(familyOf(key), key).toBeUndefined();
+  });
+
+  it("captures Tencent's own Hy models but not what its cloud resells (since 2026-12-03)", () => {
+    expect(familyOf('tencent/hy3')).toBe('tencent-hy');
+    expect(familyOf('tencent/hy4-flash')).toBe('tencent-hy');
+    const excluded = [
+      'tencent/glm-5.3-flashx', // Z.ai's model at Tencent Cloud's price
+      'tencent/hy4-preview', // marked "To Be Discontinued" on the price page
+      'tencent/hy-mt-1.5', // translation-only
     ];
     for (const key of excluded) expect(familyOf(key), key).toBeUndefined();
   });
@@ -165,6 +176,14 @@ describe('data/models-allowlist.json', () => {
     expect(familyOf('claude-opus-6')).toBe('anthropic-claude');
   });
 
+  it('captures a speed version sold under its own model name (widened 2026-12-03)', () => {
+    expect(familyOf('moonshot/kimi-k4-highspeed')).toBe('moonshot-auto');
+    expect(familyOf('moonshot/kimi-k3.1-pro-highspeed')).toBe('moonshot-auto');
+    expect(familyOf('minimax/MiniMax-M5-lightning')).toBe('minimax-auto');
+    // A priority service tier on the same model name stays out.
+    expect(familyOf('moonshot/kimi-k4-priority')).toBeUndefined();
+  });
+
   it('admits the nine models decided in when the start line was drawn', () => {
     for (const key of [
       'dashscope/qwen4-max',
@@ -187,10 +206,10 @@ describe('data/models-allowlist.json', () => {
     for (const key of line.feedKeys) expect(familyOf(key), key).toBeUndefined();
   });
 
-  it('keeps speed tiers, snapshots, non-chat products and other labs out of vendor-wide capture', () => {
+  it('keeps priority tiers, snapshots, non-chat products and other labs out of vendor-wide capture', () => {
     for (const key of [
       'ft:gpt-6-sol', // a fine-tune
-      'moonshot/kimi-k4-highspeed', // a speed tier
+      'moonshot/kimi-k4-priority', // a priority service tier on the same model
       'xai/grok-5-0309', // a dated snapshot
       'gpt-7-2027-01-15', // a dated snapshot
       'gemini/gemini-5-flash-preview-tts', // speech

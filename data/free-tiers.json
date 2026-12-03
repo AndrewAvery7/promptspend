@@ -1552,6 +1552,455 @@
           "readOn": "2026-10-24"
         }
       ]
+    },
+    "subquadratic": {
+      "verdict": "unclear",
+      "answer": "SubQ's own docs and terms do not announce a free-token allowance; the terms only say usage needs prepaid credits unless the account has promotional or free credits. The claimed $15 for the first 10K sign-ups is not on SubQ's pages.",
+      "card": "unclear",
+      "training": "no",
+      "trainingNote": "Terms: no training on Customer Content; Input/Output kept up to 60 days; ZDR on request.",
+      "whatsFree": "Possible promotional credits (terms unspecified); Snap output tokens are free",
+      "updated": "2026-12-03",
+      "basis": {
+        "verdict": ["subquadratic-prepaid", "subquadratic-promo-credits"],
+        "card": ["subquadratic-prepaid"],
+        "training": ["subquadratic-no-training", "subquadratic-no-training-terms"]
+      },
+      "unpublished": [
+        "Any free-token amount for new sign-ups (the $15 for first 10K sign-ups is not on subq.ai, docs.subq.ai or terms)",
+        "Whether a card is required to claim promotional credits",
+        "Free usage rate limits"
+      ],
+      "facts": [
+        {
+          "id": "subquadratic-prepaid",
+          "topic": "card",
+          "statement": "Unless a account has promotional or free credits (or is approved for invoicing), prepaid credits must be bought with a credit or debit card before use.",
+          "quote": "Unless we have approved your account for invoicing or you have sufficient promotional or free credits available, you must purchase prepaid credits with a credit or debit card before using the Services",
+          "url": "https://subq.ai/terms",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "subquadratic-promo-credits",
+          "topic": "credits",
+          "statement": "Promotional or free credits exist in the terms but their amount and eligibility are set when offered; they may expire or be revoked.",
+          "quote": "Promotional or free credits are subject to any terms shown when they are offered and may expire or be revoked at any time.",
+          "url": "https://subq.ai/terms",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "subquadratic-faq-credits",
+          "topic": "credits",
+          "statement": "The FAQ says promotional and free credits can expire; purchased credits do not.",
+          "quote": "Credits you purchase don't expire. Promotional and free credits can expire, under the terms shown when they're offered.",
+          "url": "https://docs.subq.ai/using-the-api/savant-faq/",
+          "readUrl": "https://docs.subq.ai/markdown/using-the-api/savant-faq.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "subquadratic-no-training",
+          "topic": "data",
+          "statement": "SubQ says it does not train on customer content.",
+          "quote": "No. SubQ doesn't use customer content to train or improve its models.",
+          "url": "https://docs.subq.ai/using-the-api/savant-faq/",
+          "readUrl": "https://docs.subq.ai/markdown/using-the-api/savant-faq.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "subquadratic-no-training-terms",
+          "topic": "data",
+          "statement": "Terms repeat the no-training commitment.",
+          "quote": "We do not use Customer Content to train or improve our foundational models.",
+          "url": "https://subq.ai/terms",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "subquadratic-retention",
+          "topic": "data",
+          "statement": "Chat Completions and Decisions inputs and outputs are deleted within 60 days; zero data retention is available on request.",
+          "quote": "Inputs and outputs from Chat Completions and Decisions requests are deleted within 60 days of processing.",
+          "url": "https://docs.subq.ai/using-the-api/data-retention/",
+          "readUrl": "https://docs.subq.ai/markdown/using-the-api/data-retention.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "subquadratic-no-subscription",
+          "topic": "upgrade",
+          "statement": "Savant is pay-as-you-go with no subscription.",
+          "quote": "No. Savant is pay-as-you-go: you pay per token, with no subscription.",
+          "url": "https://docs.subq.ai/using-the-api/savant-faq/",
+          "readUrl": "https://docs.subq.ai/markdown/using-the-api/savant-faq.md",
+          "readOn": "2026-12-03"
+        }
+      ]
+    },
+    "sakana": {
+      "verdict": "unclear",
+      "answer": "Sakana's pages describe a paid, invite-based API platform for businesses and paid subscription plans; no free API usage is mentioned. Their Team plan pays by invoice.",
+      "card": "unclear",
+      "training": "no",
+      "trainingNote": "Customer inputs and outputs are not used for training (API Platform page).",
+      "whatsFree": "Nothing published",
+      "updated": "2026-12-03",
+      "basis": {
+        "verdict": ["sakana-business-invite", "sakana-paid-subscriptions"],
+        "card": ["sakana-invoice"],
+        "training": ["sakana-no-training"]
+      },
+      "unpublished": [
+        "Any free tier or free credits for new accounts",
+        "Whether a payment card is required to start",
+        "Free-tier rate limits"
+      ],
+      "facts": [
+        {
+          "id": "sakana-no-training",
+          "topic": "data",
+          "statement": "Sakana says it does not use API inputs or outputs to train, improve or evaluate models.",
+          "quote": "We do not use your inputs or the generated responses to train, improve, or evaluate models of Sakana AI or any third party, and we contract with model providers on the same terms.",
+          "url": "https://sakana.ai/api-platform/",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "sakana-business-invite",
+          "topic": "free",
+          "statement": "The API platform is for businesses and access is by invitation after applying.",
+          "quote": "For businesses. After you apply, we will guide your company through getting started.",
+          "url": "https://sakana.ai/api-platform/",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "sakana-invoice",
+          "topic": "card",
+          "statement": "The Team plan is paid by invoice in yen; no mention of card needed or not.",
+          "quote": "Payment by invoice, in Japanese yen",
+          "url": "https://sakana.ai/api-platform/",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "sakana-paid-subscriptions",
+          "topic": "upgrade",
+          "statement": "API subscription plans start at $20/month; there is no free plan listed.",
+          "quote": "Standard · $20/month · Lightweight daily usage, occasional API calls, small experiments, and trying Fugu in personal workflows. · Baseline allowance",
+          "url": "https://console.sakana.ai/pricing",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "sakana-regions",
+          "topic": "regions",
+          "statement": "Not available in EU/EEA, UK, Switzerland.",
+          "quote": "Not yet available in the EU/EEA, the UK, or Switzerland while we work toward compliance with GDPR and other region-specific regulations.",
+          "url": "https://sakana.ai/api-platform/",
+          "readOn": "2026-12-03"
+        }
+      ]
+    },
+    "stepfun": {
+      "verdict": "unclear",
+      "answer": "StepFun's terms say the platform may give new users limited-time Trial Credits, but no page states a standing grant or amount. Whether a card is needed is not published, and the terms give StepFun a broad license to use prompts and outputs.",
+      "card": "unclear",
+      "training": "unclear",
+      "trainingNote": "Terms 4.1(ii) license Usage Data (outputs, prompts, API logs) to StepFun 'for any purpose'; explicit training language applies to Startup/early-access programs. No stated opt-out for standard API users.",
+      "whatsFree": "Trial Credits at StepFun's discretion; no fixed free tier published",
+      "updated": "2026-12-03",
+      "basis": {
+        "verdict": ["stepfun-trial-credits", "stepfun-free-credit-first"],
+        "card": ["stepfun-payment-method"],
+        "training": ["stepfun-usage-data-license", "stepfun-program-training"]
+      },
+      "unpublished": [
+        "Size/duration of any new-user trial credit",
+        "Whether a payment method is required before trial credits or free use",
+        "Whether standard (non-program) API data is used for model training, or any opt-out"
+      ],
+      "facts": [
+        {
+          "id": "stepfun-trial-credits",
+          "topic": "credits",
+          "statement": "The platform may give new users limited-time trial credits; validity and rules are set at issuance and can change.",
+          "quote": "The Platform may from time to time provide limited-time Trial Credits to new users for service testing and evaluation.",
+          "url": "https://platform.stepfun.ai/docs/en/agreement/userservice",
+          "readUrl": "https://platform.stepfun.ai/docs/en/agreement/userservice.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "stepfun-free-credit-first",
+          "topic": "free",
+          "statement": "Usage draws from free credit before paid balance, and free credit can expire.",
+          "quote": "drawing from free credit first, then paid balance. Free credit can expire, so please use it promptly.",
+          "url": "https://platform.stepfun.ai/docs/en/guides/pricing/intro",
+          "readUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/intro.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "stepfun-payment-method",
+          "topic": "card",
+          "statement": "Terms require billing information including a valid payment method; not stated whether that applies before using trial credits.",
+          "quote": "You must provide accurate and complete billing information, including a valid payment method.",
+          "url": "https://platform.stepfun.ai/docs/en/agreement/userservice",
+          "readUrl": "https://platform.stepfun.ai/docs/en/agreement/userservice.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "stepfun-usage-data-license",
+          "topic": "data",
+          "statement": "Users grant StepFun a broad license to prompts, outputs and API logs for any purpose.",
+          "quote": "use all Output, Prompts and associated API call logs (\"Usage Data\") elicited by you for any purpose in any form, medium or technology now known or later developed",
+          "url": "https://platform.stepfun.ai/docs/en/agreement/userservice",
+          "readUrl": "https://platform.stepfun.ai/docs/en/agreement/userservice.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "stepfun-program-training",
+          "topic": "data",
+          "statement": "Explicit model-training rights are stated for Startup/early-access program participants.",
+          "quote": "the license granted herein specifically includes the right to use Usage Data for training, fine-tuning, and otherwise improving StepFun's artificial intelligence models and systems.",
+          "url": "https://platform.stepfun.ai/docs/en/agreement/userservice",
+          "readUrl": "https://platform.stepfun.ai/docs/en/agreement/userservice.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "stepfun-rate-tiers",
+          "topic": "limits",
+          "statement": "Pay-as-you-go rate limits are tiered by cumulative cash top-up; individual accounts need identity verification first (V0 under $15: 5 concurrency, 100 RPM).",
+          "quote": "Individual accounts must complete identity verification first.",
+          "url": "https://platform.stepfun.ai/docs/en/guides/pricing/details",
+          "readUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
+          "readOn": "2026-12-03"
+        }
+      ]
+    },
+    "tencent": {
+      "verdict": "one-time",
+      "answer": "New TokenHub accounts get a one-time free trial of 1 million tokens per language model, valid for 1 year, claimable once per account per model (campaign valid until 2026-12-31). Claiming needs an account balance above zero and a USD 30 pre-freeze for Hunyuan models, so it is not card-free in practice.",
+      "card": "unclear",
+      "training": "no",
+      "trainingNote": "TokenHub says it will not use your data for training. Customer content is retained up to 30 days unless Zero Data Retention is activated (Singapore, Frankfurt, Silicon Valley).",
+      "whatsFree": "1M tokens per language model, 1 year",
+      "updated": "2026-12-03",
+      "basis": {
+        "verdict": ["tencent-free-trial", "tencent-language-quota", "tencent-claim-once"],
+        "card": ["tencent-freeze", "tencent-balance"],
+        "training": ["tencent-no-training"]
+      },
+      "unpublished": [
+        "Whether a credit card is explicitly required to top up the balance (not stated on these pages)",
+        "Rate limits for free quota (per-model pages only)",
+        "Whether the free package is still offered after 2026-12-31"
+      ],
+      "facts": [
+        {
+          "id": "tencent-free-trial",
+          "topic": "free",
+          "statement": "TokenHub gives each root account a one-time free trial quota; campaign valid until 2026-12-31.",
+          "quote": "TokenHub currently provides a one-time free trial quota for each root account, covering various model capabilities such as language models and visual generation, to help you experience the platform's model services. This campaign is valid until December 31, 2026.",
+          "url": "https://www.tencentcloud.com/document/product/1300/80423",
+          "readUrl": "https://www.tencentcloud.com/document/product/1300/80423.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "tencent-language-quota",
+          "topic": "credits",
+          "statement": "Every language model gets 1M free tokens, valid one year.",
+          "quote": "All language models provide a free trial quota of 1 million Tokens, valid for 1 year.",
+          "url": "https://www.tencentcloud.com/document/product/1300/80423",
+          "readUrl": "https://www.tencentcloud.com/document/product/1300/80423.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "tencent-claim-once",
+          "topic": "limits",
+          "statement": "The package can be claimed once per account per model.",
+          "quote": "The free trial package can be claimed only once per account per model.",
+          "url": "https://www.tencentcloud.com/document/product/1300/80423",
+          "readUrl": "https://www.tencentcloud.com/document/product/1300/80423.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "tencent-freeze",
+          "topic": "card",
+          "statement": "Claiming freezes USD 30 of account balance for Hunyuan language models; it is refunded when the endpoints are deleted.",
+          "quote": "a portion of your account balance will be automatically frozen (USD 30 for Hunyuan language models and USD 10 for other language models)",
+          "url": "https://www.tencentcloud.com/document/product/1300/80423",
+          "readUrl": "https://www.tencentcloud.com/document/product/1300/80423.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "tencent-balance",
+          "topic": "card",
+          "statement": "You must have a balance above zero (top up first) to claim the free package.",
+          "quote": "To claim a free resource package, your account balance must be greater than 0.",
+          "url": "https://www.tencentcloud.com/document/product/1300/78950",
+          "readUrl": "https://www.tencentcloud.com/document/product/1300/78950.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "tencent-no-training",
+          "topic": "data",
+          "statement": "TokenHub says your data is not used for training.",
+          "quote": "We will not use your data for any purpose other than providing services to you, nor will it be used for training.",
+          "url": "https://www.tencentcloud.com/document/product/1300/78950",
+          "readUrl": "https://www.tencentcloud.com/document/product/1300/78950.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "tencent-retention",
+          "topic": "data",
+          "statement": "Customer content kept up to 30 days unless Zero Data Retention is on (Singapore, Frankfurt, Silicon Valley).",
+          "quote": "If you did not activate the ZDR function, we generally retain information for up to 30 days after your task request in connection with the Feature.",
+          "url": "https://www.tencentcloud.com/document/product/1300/78953",
+          "readUrl": "https://www.tencentcloud.com/document/product/1300/78953.md",
+          "readOn": "2026-12-03"
+        }
+      ]
+    },
+    "writer": {
+      "verdict": "unclear",
+      "answer": "Writer's docs say you can sign up for a free account, but nothing on its pricing, quickstart or rate-limit pages says a new account gets free API tokens or credit, or whether a card is needed. Writer states it does not train its models on your inputs or outputs.",
+      "card": "unclear",
+      "training": "no",
+      "trainingNote": "Terms of Use and trust page both say customer Materials/inputs/outputs are not used to train Writer's models. (The privacy policy separately says models are trained on public and licensed data.)",
+      "whatsFree": "Free sign-up stated; free API usage not stated",
+      "updated": "2026-12-03",
+      "basis": {
+        "verdict": ["writer-free-account"],
+        "card": ["writer-free-account"],
+        "training": ["writer-tou-no-train", "writer-trust-no-train"]
+      },
+      "unpublished": [
+        "Whether a new account gets any free API tokens or credit.",
+        "Whether a payment method is required to create an API key or start.",
+        "Free-tier rate limits distinct from the 400 RPM / 25,000 TPM defaults."
+      ],
+      "facts": [
+        {
+          "id": "writer-free-account",
+          "topic": "free",
+          "statement": "Writer's model docs say you can sign up for a free account to start with the API; they do not say the account includes free API tokens or credit.",
+          "quote": "Get started with the Writer API by signing up for a free account and following the API quickstart.",
+          "url": "https://dev.writer.com/home/models",
+          "readUrl": "https://dev.writer.com/home/models.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "writer-rate-limits",
+          "topic": "limits",
+          "statement": "Default API limits are 400 requests and 25,000 tokens per minute; custom limits go through Sales.",
+          "quote": "1. RPM (requests per minute): 400 2. TPM (token per min): 25,000",
+          "url": "https://dev.writer.com/api-reference/rate-limits",
+          "readUrl": "https://dev.writer.com/api-reference/rate-limits.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "writer-tou-no-train",
+          "topic": "data",
+          "statement": "Writer's Terms of Use say it will not use your Materials (inputs and outputs) to train its models.",
+          "quote": "We will not use your Materials to train our models.",
+          "url": "https://writer.com/legal/terms-of-use",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "writer-trust-no-train",
+          "topic": "data",
+          "statement": "Writer's trust page says it does not train on your data, inputs or outputs.",
+          "quote": "WRITER does not train its models on your data, nor does it train on user inputs or any outputs.",
+          "url": "https://writer.com/trust",
+          "readOn": "2026-12-03"
+        }
+      ]
+    },
+    "upstage": {
+      "verdict": "none",
+      "answer": "No free API allowance for a new account: the $10 sign-up welcome credit ended on 2026-11-12, so API use needs prepaid credits or a registered payment method. The Playground and the API Reference's live endpoints can be tried for free without logging in.",
+      "card": "yes",
+      "training": "no",
+      "trainingNote": "Standard API calls are not used for training. Two exceptions: the free Playground/demo (inputs may be used for model improvement) and the opt-in '-contributor' models (e.g. solar-pro-4-contributor), which are cheaper in exchange for storing and training on your prompts and responses.",
+      "whatsFree": "Playground only, no API key (welcome credit ended 2026-11-12)",
+      "updated": "2026-12-03",
+      "basis": {
+        "verdict": ["upstage-welcome-credit-ended", "upstage-playground-free", "upstage-aws-initiative-free"],
+        "card": ["upstage-403-no-credit-no-payment", "upstage-credits-stop-without-payment"],
+        "training": ["upstage-faq-api-not-trained", "upstage-contributor-mode", "upstage-playground-free"]
+      },
+      "unpublished": [
+        "Any current free API token or credit allowance for new accounts (the previous $10 welcome credit is withdrawn).",
+        "Rate limits for an account with no payment method or credits (limits are tied to commitment tiers purchased with credits).",
+        "Whether the $10 welcome survey credit is still offered to new accounts (the changelog says only that credits already granted and the welcome survey credit 'stay the same')."
+      ],
+      "facts": [
+        {
+          "id": "upstage-welcome-credit-ended",
+          "topic": "credits",
+          "statement": "Upstage stopped giving new accounts the $10 sign-up welcome credit on 2026-11-12.",
+          "quote": "Sign-up welcome credit ended … New accounts no longer receive the",
+          "url": "https://console.upstage.ai/docs/resources/changelog",
+          "readUrl": "https://console.upstage.ai/docs/resources/changelog.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "upstage-playground-free",
+          "topic": "free",
+          "statement": "The Playground is free with no login or payment method, but inputs there may be used for model improvement.",
+          "quote": "Yes, the Playground is free for all users. No login or payment method is required. However, any input may be used for model improvement, so avoid entering sensitive or personal data.",
+          "url": "https://console.upstage.ai/docs/resources/faq",
+          "readUrl": "https://console.upstage.ai/docs/resources/faq.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "upstage-aws-initiative-free",
+          "topic": "free",
+          "statement": "Free Solar Pro access for up to a year exists only for eligible nonprofit, educational and research institutions through an AWS initiative, not for ordinary new accounts.",
+          "quote": "Document Parse (DP) and Solar Pro (LLM) models are free for up to one year for nonprofit, educational, and research institutions.",
+          "url": "https://console.upstage.ai/docs/resources/faq",
+          "readUrl": "https://console.upstage.ai/docs/resources/faq.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "upstage-403-no-credit-no-payment",
+          "topic": "card",
+          "statement": "API requests are refused with a 403 when the organization has neither credit nor a registered payment method.",
+          "quote": "A 403 error most commonly occurs when your Organization has no remaining credit and no registered payment method.",
+          "url": "https://console.upstage.ai/docs/resources/faq",
+          "readUrl": "https://console.upstage.ai/docs/resources/faq.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "upstage-credits-stop-without-payment",
+          "topic": "card",
+          "statement": "Without a registered payment method, API requests stop when credits run out; only credit cards are supported as payment.",
+          "quote": "No payment method is registered",
+          "url": "https://console.upstage.ai/docs/resources/faq",
+          "readUrl": "https://console.upstage.ai/docs/resources/faq.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "upstage-faq-api-not-trained",
+          "topic": "data",
+          "statement": "Upstage says standard API input and output is not used for training.",
+          "quote": "API (real-time & asynchronous): No. We do not use API input/output data for service R&D or AI model training.",
+          "url": "https://console.upstage.ai/docs/resources/faq",
+          "readUrl": "https://console.upstage.ai/docs/resources/faq.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "upstage-contributor-mode",
+          "topic": "data",
+          "statement": "Contributor-mode models are cheaper in exchange for storing and training on your prompts and responses; calls to standard models are not stored.",
+          "quote": "In exchange, Upstage stores the prompts and responses you send in this mode and uses them for service diagnostics, model evaluation, and model training.",
+          "url": "https://console.upstage.ai/docs/guides/contributor-mode",
+          "readUrl": "https://console.upstage.ai/docs/guides/contributor-mode.md",
+          "readOn": "2026-12-03"
+        },
+        {
+          "id": "upstage-card-only-payments",
+          "topic": "upgrade",
+          "statement": "Pay-as-you-go bills your registered card monthly; prepaid credits are an alternative.",
+          "quote": "No need to buy credits. We charge your registered payment method each month for your usage.",
+          "url": "https://console.upstage.ai/docs/getting-started",
+          "readUrl": "https://console.upstage.ai/docs/getting-started.md",
+          "readOn": "2026-12-03"
+        }
+      ]
     }
   }
 }

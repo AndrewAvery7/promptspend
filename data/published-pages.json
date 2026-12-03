@@ -1723,8 +1723,8 @@
     },
     "/models/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-02",
-      "fingerprint": "1053831d0b1ae5"
+      "lastmod": "2026-12-03",
+      "fingerprint": "0534989ad14d77"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2166,6 +2166,11 @@
       "lastmod": "2026-10-24",
       "fingerprint": "18a5bc9fb7af5d"
     },
+    "/models/inception-mercury-3/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "0b6537408c4cc2"
+    },
     "/models/meta-muse-ember-1-0/": {
       "published": "2026-12-02",
       "lastmod": "2026-12-02",
@@ -2205,6 +2210,11 @@
       "published": "2026-08-02",
       "lastmod": "2026-08-02",
       "fingerprint": "1b7a77fcca1c72"
+    },
+    "/models/minimax-m4/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "0531766a7f1b98"
     },
     "/models/mistral-codestral-2508/": {
       "published": "2026-10-29",
@@ -2276,6 +2286,11 @@
       "lastmod": "2026-09-29",
       "fingerprint": "04f3bfb8e58a73"
     },
+    "/models/moonshot-kimi-k3-1-pro-highspeed/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "19905f7d849178"
+    },
     "/models/moonshot-kimi-k3-1-pro/": {
       "published": "2026-10-29",
       "lastmod": "2026-11-24",
@@ -2315,6 +2330,76 @@
       "published": "2026-08-02",
       "lastmod": "2026-10-29",
       "fingerprint": "035efb01230c23"
+    },
+    "/models/sakana-fugu-max-v1-0/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "164abbf276d9c6"
+    },
+    "/models/sakana-fugu-ultra-v2-0/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "1599f47e9de896"
+    },
+    "/models/sakana-namazu-v1-0/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "1736de9cf5b1dd"
+    },
+    "/models/stepfun-step-1o-turbo-vision/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "0d2b7f2f995d76"
+    },
+    "/models/stepfun-step-3-5-flash/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "03807375bdf975"
+    },
+    "/models/stepfun-step-3-7-flash/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "17d32de42ab024"
+    },
+    "/models/stepfun-step-5/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "137cec851d1a41"
+    },
+    "/models/subq-savant-1-4/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "02b86daab2901f"
+    },
+    "/models/tencent-hy3/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "0435843bc9cb0c"
+    },
+    "/models/tencent-hy4-flash/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "150b07f6c29738"
+    },
+    "/models/tencent-hy4/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "069706247d5a24"
+    },
+    "/models/upstage-solar-mini-4-5/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "1da1a411902086"
+    },
+    "/models/upstage-solar-pro-4/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "1b3d4389360f20"
+    },
+    "/models/writer-palmyra-x6/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "0e04354725cfe9"
     },
     "/models/xai-grok-2/": {
       "published": "2026-08-02",
@@ -2371,6 +2456,11 @@
       "lastmod": "2026-10-24",
       "fingerprint": "0ecdb52aebdea8"
     },
+    "/models/xiaomi-mimo-mimo-v2-6-pro-ultraspeed/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "0035c2a27d6255"
+    },
     "/models/xiaomi-mimo-mimo-v2-6-pro/": {
       "published": "2026-10-24",
       "lastmod": "2026-10-24",
@@ -2406,6 +2496,11 @@
       "lastmod": "2026-08-02",
       "fingerprint": "01db9536dc0a2b"
     },
+    "/models/zai-glm-4-7-flashx/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "1e7f4de3136ceb"
+    },
     "/models/zai-glm-4-7/": {
       "published": "2026-08-02",
       "lastmod": "2026-08-02",
@@ -2425,6 +2520,16 @@
       "published": "2026-10-24",
       "lastmod": "2026-10-24",
       "fingerprint": "0e0818acbddbf2"
+    },
+    "/models/zai-glm-5-3-flashx-legal/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "0f839a48e00871"
+    },
+    "/models/zai-glm-5-3-flashx/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "1c0a8c101964e7"
     },
     "/models/zai-glm-5-3/": {
       "published": "2026-08-28",
@@ -2448,8 +2553,8 @@
     },
     "/providers/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-02",
-      "fingerprint": "043e10f696891b"
+      "lastmod": "2026-12-03",
+      "fingerprint": "078a139e050387"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2483,8 +2588,8 @@
     },
     "/providers/inception/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "08d6c272b53363"
+      "lastmod": "2026-12-03",
+      "fingerprint": "01a63611fd819a"
     },
     "/providers/meta/": {
       "published": "2026-10-24",
@@ -2498,8 +2603,8 @@
     },
     "/providers/minimax/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-02",
-      "fingerprint": "05408ca190b46d"
+      "lastmod": "2026-12-03",
+      "fingerprint": "0608ef3684c3d8"
     },
     "/providers/mistral/": {
       "published": "2026-08-02",
@@ -2508,13 +2613,43 @@
     },
     "/providers/moonshot/": {
       "published": "2026-08-02",
-      "lastmod": "2026-11-24",
-      "fingerprint": "03ebb85294674c"
+      "lastmod": "2026-12-03",
+      "fingerprint": "0142c064b752ad"
     },
     "/providers/openai/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-01",
       "fingerprint": "09757f0cb02a15"
+    },
+    "/providers/sakana/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "16c88aa80fea88"
+    },
+    "/providers/stepfun/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "0bf0716bd3bb5b"
+    },
+    "/providers/subquadratic/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "06ac23468935ed"
+    },
+    "/providers/tencent/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "16472a1ee0701e"
+    },
+    "/providers/upstage/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "0b174d01ee3d9a"
+    },
+    "/providers/writer/": {
+      "published": "2026-12-03",
+      "lastmod": "2026-12-03",
+      "fingerprint": "079707ff4fdbab"
     },
     "/providers/xai/": {
       "published": "2026-08-02",
@@ -2523,13 +2658,13 @@
     },
     "/providers/xiaomi/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "189a8c055031fb"
+      "lastmod": "2026-12-03",
+      "fingerprint": "14c3f1fe7c1062"
     },
     "/providers/zai/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-02",
-      "fingerprint": "01db9e87ce68a4"
+      "lastmod": "2026-12-03",
+      "fingerprint": "033f97da562a1c"
     }
   }
 }
