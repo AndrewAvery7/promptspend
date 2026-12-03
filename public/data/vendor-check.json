@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-03T07:17:56.294Z",
+  "checkedAt": "2026-12-03T08:59:19.759Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -620,25 +620,25 @@
       "id": "moonshot-kimi-k2.6",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "status": "unconfirmed",
-      "detail": "not priced on the page (no pricing table rows are present on the page; the K2 Series table is empty)"
+      "detail": "not priced on the page (no pricing table content is present on the page for K2 series models)"
     },
     {
       "id": "moonshot-kimi-k3",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "status": "unconfirmed",
-      "detail": "not priced on the page (no pricing table rows are present on the page; the K3 Series table is empty)"
+      "detail": "not priced on the page (no pricing table content is present on the page for K3 series models)"
     },
     {
       "id": "moonshot-kimi-k3.1-pro",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "status": "unconfirmed",
-      "detail": "not priced on the page (no pricing table rows are present on the page; the K3 Series table is empty)"
+      "detail": "not priced on the page (no pricing table content is present on the page for K3 series models)"
     },
     {
       "id": "moonshot-kimi-k2.7-code",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "status": "unconfirmed",
-      "detail": "not priced on the page (no pricing table rows are present on the page; the K2 Series table is empty)"
+      "detail": "not priced on the page (no pricing table content is present on the page for K2 series models)"
     },
     {
       "id": "dashscope-qwen3.7-max",
@@ -752,7 +752,7 @@
       "id": "xai-grok-build-0.1",
       "url": "https://docs.x.ai/developers/pricing",
       "status": "unconfirmed",
-      "detail": "not priced on the page (no grok-build-0.1 row on the page; Grok Build is mentioned only as a channel for Grok 4.7 Fast pricing)"
+      "detail": "not priced on the page (no grok-build-0.1 row on the page; Grok Build is mentioned only as a surface for Grok 4.7 Fast, which is not available on the public API)"
     },
     {
       "id": "xai-grok-4-1-fast",
