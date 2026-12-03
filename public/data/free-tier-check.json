@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-03T09:00:43.895Z",
+  "checkedAt": "2026-12-03T18:47:55.850Z",
   "facts": {
     "alibaba-account-info": {
       "status": "missing",
@@ -469,6 +469,154 @@
       "lastConfirmed": "2026-12-03"
     },
     "openai-tiers": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "sakana-business-invite": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "sakana-invoice": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "sakana-no-training": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "sakana-paid-subscriptions": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "sakana-regions": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "stepfun-free-credit-first": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "stepfun-payment-method": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "stepfun-program-training": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "stepfun-rate-tiers": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "stepfun-trial-credits": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "stepfun-usage-data-license": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "subquadratic-faq-credits": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "subquadratic-no-subscription": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "subquadratic-no-training": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "subquadratic-no-training-terms": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "subquadratic-prepaid": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "subquadratic-promo-credits": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "subquadratic-retention": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "tencent-balance": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "tencent-claim-once": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "tencent-free-trial": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "tencent-freeze": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "tencent-language-quota": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "tencent-no-training": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "tencent-retention": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "upstage-403-no-credit-no-payment": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "upstage-aws-initiative-free": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "upstage-card-only-payments": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "upstage-contributor-mode": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "upstage-credits-stop-without-payment": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "upstage-faq-api-not-trained": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "upstage-playground-free": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "upstage-welcome-credit-ended": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "writer-free-account": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "writer-rate-limits": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "writer-tou-no-train": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-03"
+    },
+    "writer-trust-no-train": {
       "status": "confirmed",
       "lastConfirmed": "2026-12-03"
     },
