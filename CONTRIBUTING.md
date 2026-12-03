@@ -11,7 +11,10 @@ next daily sync, flagged for review, even under a brand-new product name (see "V
 `docs/AUTOMATION.md`). You only need to touch anything when a whole new provider shows up, when a family
 needs its own tokenizer or capabilities, or to leave a model out on purpose (`data/coverage-ignore.json`).
 
-1. Add the provider to `providers` in `data/models-allowlist.json` if it is not there.
+1. Add the provider to `providers` in `data/models-allowlist.json` if it is not there. If its `country` is
+   new to the list, in the same pull request draw that country's flag in `src/components/Flag.tsx` and add
+   its name there and in `apps/mobile/src/lib/countries.ts`. Every listed country shows its flag everywhere,
+   and `src/components/Flag.test.tsx` fails until all three are done.
 2. Add a family entry:
 
 ```jsonc

@@ -2,8 +2,15 @@ const COUNTRY_NAMES: Record<string, string> = {
   CA: 'Canada',
   CN: 'China',
   FR: 'France',
+  JP: 'Japan',
+  KR: 'South Korea',
   US: 'United States',
 };
+
+/** True when a written-out name exists for this ISO alpha-2 code. */
+export function hasCountryName(code: string): boolean {
+  return code.trim().toUpperCase() in COUNTRY_NAMES;
+}
 
 export function countryName(code: string): string {
   const upper = code.trim().toUpperCase();
