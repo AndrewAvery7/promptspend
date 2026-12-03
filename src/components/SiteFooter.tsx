@@ -112,7 +112,7 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
                 <a href={FREE_TIERS_URL}>{NAV_LABELS.freeTiers}</a>
               </li>
               <li>
-                <a href={CHANGES_PAGE_URL}>Price changes</a>
+                <a href={CHANGES_PAGE_URL}>Changes and new models</a>
               </li>
               <li>
                 <a href={CORRECTIONS_PAGE_URL}>Corrections</a>

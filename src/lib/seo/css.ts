@@ -164,6 +164,26 @@ td.when { white-space: nowrap; }
 .chart-dot { fill: var(--surface); stroke-width: 2.5; }
 figure.card figcaption { margin-top: 0.5rem; text-align: center; }
 ul.plain { margin: 0; padding-left: 1.1rem; }
+/* /changes/#new-models: only the days a model was added, by CSS alone. Every
+ * day keeps its own #date address; a browser without :has() hides the links
+ * and shows everything. */
+/* Jumping to #new-models must land with the filter links below the sticky
+ * header, or the way back is hidden under it. */
+.change-filter-target { display: block; scroll-margin-top: 14rem; }
+.change-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 1rem; }
+.change-filter a {
+  border: 1px solid var(--border); border-radius: 999px; padding: 0.2rem 0.75rem;
+  font-size: 0.9rem; text-decoration: none;
+}
+main:not(:has(#new-models:target)) .change-filter__all,
+main:has(#new-models:target) .change-filter__new {
+  background: var(--accent); border-color: var(--accent); color: var(--surface);
+}
+.change-filter-note { display: none; margin: 0 0 1rem; }
+main:has(#new-models:target) .change-filter-note { display: block; }
+main:has(#new-models:target) .change-day:not(.change-day--added),
+main:has(#new-models:target) .change-kind:not(.change-kind--added) { display: none; }
+@supports not selector(:has(*)) { .change-filter { display: none; } }
 article p { margin: 0 0 1.1rem; max-width: 42rem; }
 /* The app page is a few short paragraphs among a full-width list and badges, so
  * a 42rem cap on only the paragraphs made the page look narrower than it is. */
