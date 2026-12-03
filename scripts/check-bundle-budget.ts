@@ -39,7 +39,10 @@ const BUDGETS = {
   // 110 from 2026-11-28: the footer's "Listed on" row grew (PeerPush back on
   // 2026-11-27, MCP Market's grade on 2026-11-28, and the line break that puts
   // the MCP strips on a row of their own), taking the sum to a measured 109.1.
-  initialJs: 110,
+  // 111 from 2026-12-03: hand-drawn flags for Japan and South Korea (Sakana AI and
+  // Upstage, listed in #448) so every listed country shows its flag, about 0.3 KB,
+  // taking the sum to a measured 110.3.
+  initialJs: 111,
   initialCss: 40,
   tokenizer: 2048,
 };
