@@ -640,7 +640,7 @@
         "cachedInput": 0.16
       },
       "vendorVerified": true,
-      "lastVerified": "2026-11-24",
+      "lastVerified": "2026-12-03",
       "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
     },
     {
@@ -648,7 +648,7 @@
       "id": "moonshot-kimi-k3",
       "displayName": "Kimi K3",
       "vendorVerified": true,
-      "lastVerified": "2026-11-24",
+      "lastVerified": "2026-12-03",
       "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat",
       "pricing": {
         "input": 3,
@@ -1747,7 +1747,7 @@
       "providerId": "moonshot",
       "displayName": "Kimi K3.1 Pro",
       "vendorVerified": true,
-      "lastVerified": "2026-11-24",
+      "lastVerified": "2026-12-03",
       "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat",
       "pricing": {
         "input": 2,
@@ -1765,7 +1765,7 @@
       "displayName": "Kimi K2.7 Code",
       "status": "legacy",
       "vendorVerified": true,
-      "lastVerified": "2026-11-29",
+      "lastVerified": "2026-12-03",
       "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat",
       "pricing": {
         "input": 0.95,
@@ -2107,7 +2107,7 @@
       "verifiedAs": "step-5",
       "verifyHint": "Read the `step-5` row only (columns: context, input, cached input, output, USD per 1M). Other rows with a longer or shorter name (step-5-preview) are different entries.",
       "pricing": {
-        "input": 1.0,
+        "input": 1,
         "output": 2.7,
         "cachedInput": 0.1
       }

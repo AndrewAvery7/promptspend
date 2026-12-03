@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-03T19:04:03.941Z",
+  "generatedAt": "2026-12-03T19:19:12.300Z",
   "providers": [
     {
       "id": "anthropic",
@@ -3437,7 +3437,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-11-24",
+        "lastVerified": "2026-12-03",
         "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
       },
       "maxOutput": 262144,
@@ -3467,7 +3467,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-11-29",
+        "lastVerified": "2026-12-03",
         "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
       },
       "maxOutput": 262144
@@ -3498,7 +3498,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-11-24",
+        "lastVerified": "2026-12-03",
         "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
       },
       "maxOutput": 1048576
@@ -3529,7 +3529,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-11-24",
+        "lastVerified": "2026-12-03",
         "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
       },
       "maxOutput": 1048576,

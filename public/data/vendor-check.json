@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-03T18:46:15.398Z",
+  "checkedAt": "2026-12-03T19:16:35.560Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -67,8 +67,6 @@
         "gemini-gemini-3.6-flash",
         "gemini-gemini-4-carbon",
         "gemini-gemini-3.5-flash-lite",
-        "gemini-gemini-2.5-pro",
-        "gemini-gemini-2.5-flash",
         "gemini-gemini-3-flash-preview",
         "gemini-gemini-3.1-flash-lite",
         "gemini-gemini-4-argon",
@@ -87,7 +85,7 @@
     {
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "ok": true,
-      "note": "3375 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "52102 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "moonshot-kimi-k2.6",
         "moonshot-kimi-k3",
@@ -135,8 +133,7 @@
         "xai-grok-4.6",
         "xai-grok-4.5",
         "xai-grok-4.3",
-        "xai-grok-4.20",
-        "xai-grok-build-0.1"
+        "xai-grok-4.20"
       ]
     },
     {
@@ -231,14 +228,6 @@
       ]
     },
     {
-      "url": "https://docs.mistral.ai/inference/pricing",
-      "ok": true,
-      "note": "14098 chars via firecrawl, read by deepseek/deepseek-v4-flash",
-      "modelIds": [
-        "mistral-codestral-2508"
-      ]
-    },
-    {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
       "ok": true,
       "note": "15866 chars via markdown, read by deepseek/deepseek-v4-flash",
@@ -330,7 +319,7 @@
     {
       "url": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
       "ok": true,
-      "note": "8087 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "8510 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "stepfun-step-5",
         "stepfun-step-3.7-flash",
@@ -341,7 +330,7 @@
     {
       "url": "https://www.tencentcloud.com/document/product/1300/78937.md",
       "ok": true,
-      "note": "82754 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "34519 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "tencent-hy4",
         "tencent-hy4-flash",
@@ -351,7 +340,7 @@
     {
       "url": "https://dev.writer.com/home/pricing.md",
       "ok": true,
-      "note": "10472 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "11406 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "writer-palmyra-x6"
       ]
@@ -359,7 +348,7 @@
     {
       "url": "https://console.upstage.ai/docs/models/solar-pro-4.md",
       "ok": true,
-      "note": "4583 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "4698 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "upstage-solar-pro-4"
       ]
@@ -367,7 +356,7 @@
     {
       "url": "https://console.upstage.ai/docs/models/solar-mini-4-5.md",
       "ok": true,
-      "note": "2873 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "2974 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "upstage-solar-mini-4-5"
       ]
@@ -653,18 +642,6 @@
       "detail": "page lists $0.3/$2.5 (cached $0.03)"
     },
     {
-      "id": "gemini-gemini-2.5-pro",
-      "url": "https://ai.google.dev/gemini-api/docs/pricing",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (Gemini 2.5 Pro is not priced on this page)"
-    },
-    {
-      "id": "gemini-gemini-2.5-flash",
-      "url": "https://ai.google.dev/gemini-api/docs/pricing",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (Gemini 2.5 Flash is not priced on this page)"
-    },
-    {
       "id": "gemini-gemini-3-flash-preview",
       "url": "https://ai.google.dev/gemini-api/docs/pricing",
       "status": "confirmed",
@@ -703,32 +680,32 @@
     {
       "id": "moonshot-kimi-k2.6",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (K2 series pricing table is empty in the page content; no price is printed for kimi-k2.6)"
+      "status": "confirmed",
+      "detail": "page lists $0.95/$4 (cached $0.16)"
     },
     {
       "id": "moonshot-kimi-k3",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (K3 series pricing table is empty in the page content; no price is printed for kimi-k3)"
+      "status": "confirmed",
+      "detail": "page lists $3/$15 (cached $0.3)"
     },
     {
       "id": "moonshot-kimi-k3.1-pro",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (K3 series pricing table is empty in the page content; no price is printed for kimi-k3.1-pro)"
+      "status": "confirmed",
+      "detail": "page lists $2/$10 (cached $0.2)"
     },
     {
       "id": "moonshot-kimi-k2.7-code",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (K2 series pricing table is empty in the page content; no price is printed for kimi-k2.7-code)"
+      "status": "confirmed",
+      "detail": "page lists $0.95/$4 (cached $0.19)"
     },
     {
       "id": "moonshot-kimi-k3.1-pro-highspeed",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (K3 series pricing table is empty in the page content; no kimi-k3.1-pro-highspeed row is printed)"
+      "status": "confirmed",
+      "detail": "page lists $4/$20 (cached $0.2)"
     },
     {
       "id": "dashscope-qwen3.7-max",
@@ -857,12 +834,6 @@
       "detail": "page lists $1.25/$2.5 (cached $0.2)"
     },
     {
-      "id": "xai-grok-build-0.1",
-      "url": "https://docs.x.ai/developers/pricing",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (no grok-build-0.1 model is priced on the page; Grok Build is mentioned only as a channel for Grok 4.7 Fast)"
-    },
-    {
       "id": "xai-grok-4-1-fast",
       "url": "https://docs.x.ai/developers/migration/may-15-retirement",
       "status": "confirmed",
@@ -987,12 +958,6 @@
       "url": "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing",
       "status": "confirmed",
       "detail": "page lists $0.1/$0.5 (cached $0.01)"
-    },
-    {
-      "id": "mistral-codestral-2508",
-      "url": "https://docs.mistral.ai/inference/pricing",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (the Code models table has no rows; Codestral is not priced on the page)"
     },
     {
       "id": "dashscope-qwen3.8-flash",
@@ -1133,7 +1098,7 @@
       "detail": "page lists $0.8/$3.1 (cached $0.05)"
     }
   ],
-  "confirmed": 114,
+  "confirmed": 119,
   "mismatched": 0,
-  "unconfirmed": 11
+  "unconfirmed": 2
 }
