@@ -2599,6 +2599,495 @@
         "cacheWrite": 4,
         "cacheWrite1h": 8
       }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Z.ai pricing page, \"Latest Models\" table (read 2026-12-04, rendered and .md): \"GLM-5.4 | $1.4 | $0.26 | Limited-time Free | $4.4\" (USD per 1M: input, cached input, cached input storage, output); same rate as GLM-5.3. Model doc page (docs.z.ai/guides/llm/glm-5.4): input Video / Image / Text / File, output Text, context length \"1M\", maximum output \"128K\", recommended `reasoning_effort: max`, `thinking.type` only `enabled`. Context recorded as 1,048,576 and max output 128,000 to match the GLM-5.3 rows (the doc says only 1M and 128K). Release date not stated on either page, so omitted. No `capabilityIndex`.",
+      "id": "zai-glm-5.4",
+      "providerId": "zai",
+      "displayName": "GLM-5.4",
+      "contextWindow": 1048576,
+      "maxOutput": 128000,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — GLM tokenizer, calibrated for mixed English/Chinese"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
+      "verifiedAs": "GLM-5.4",
+      "verifyHint": "Read the row named exactly GLM-5.4 in the Latest Models table (not GLM-5.3 or a Flash variant). Columns: input, cached input, cached input storage, output.",
+      "pricing": {
+        "input": 1.4,
+        "output": 4.4,
+        "cachedInput": 0.26
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4 | 128K | $0.125 | $0.50\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. Text-only. The feed carries azure_ai/Phi-4, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added.",
+      "id": "azure-ai-phi-4",
+      "providerId": "microsoft",
+      "displayName": "Phi-4",
+      "contextWindow": 131072,
+      "capabilities": {
+        "reasoning": false,
+        "vision": false
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
+      "verifiedAs": "Phi-4",
+      "verifyHint": "Read the row in the Phi / Language models table whose Models cell is exactly \"Phi-4\" (not a longer name that starts with it). The table has no Global/Regional split, so that single row is the standard rate.",
+      "pricing": {
+        "input": 0.125,
+        "output": 0.5
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-mini | 128K | $0.075 | $0.30\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. The page labels it Phi-4-mini; the feed key is Phi-4-mini-instruct. Text-only. The feed carries azure_ai/Phi-4-mini-instruct, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added.",
+      "id": "azure-ai-phi-4-mini-instruct",
+      "providerId": "microsoft",
+      "displayName": "Phi-4-mini",
+      "contextWindow": 131072,
+      "capabilities": {
+        "reasoning": false,
+        "vision": false
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
+      "verifiedAs": "Phi-4-mini",
+      "verifyHint": "Read the row in the Phi / Language models table whose Models cell is exactly \"Phi-4-mini\" (not a longer name that starts with it). The table has no Global/Regional split, so that single row is the standard rate. The label Phi-4-mini-reasoning is a different row.",
+      "pricing": {
+        "input": 0.075,
+        "output": 0.3
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-multimodal, text and image | 128K | $0.08 | $0.32\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. Recorded at the text and image rate. The page prices audio input on a separate row (\"Phi-4-multimodal, audio | 128K | $4 | $0.32\"), which is not captured because the catalog has one input price per model. Takes image input; audio input is not modeled. The feed carries azure_ai/Phi-4-multimodal-instruct, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added.",
+      "id": "azure-ai-phi-4-multimodal-instruct",
+      "providerId": "microsoft",
+      "displayName": "Phi-4-multimodal",
+      "contextWindow": 131072,
+      "capabilities": {
+        "reasoning": false,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
+      "verifiedAs": "Phi-4-multimodal, text and image",
+      "verifyHint": "Read the row in the Phi / Language models table whose Models cell is exactly \"Phi-4-multimodal, text and image\" (not a longer name that starts with it). The table has no Global/Regional split, so that single row is the standard rate. Read the \"text and image\" row, not the \"audio\" row.",
+      "pricing": {
+        "input": 0.08,
+        "output": 0.32
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-mini-reasoning | 128K | $0.075 | $0.30\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. Text-only reasoning model. The feed carries azure_ai/Phi-4-mini-reasoning, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added.",
+      "id": "azure-ai-phi-4-mini-reasoning",
+      "providerId": "microsoft",
+      "displayName": "Phi-4-mini-reasoning",
+      "contextWindow": 131072,
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
+      "verifiedAs": "Phi-4-mini-reasoning",
+      "verifyHint": "Read the row in the Phi / Language models table whose Models cell is exactly \"Phi-4-mini-reasoning\" (not a longer name that starts with it). The table has no Global/Regional split, so that single row is the standard rate.",
+      "pricing": {
+        "input": 0.075,
+        "output": 0.3
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-reasoning | 32K | $0.125 | $0.50\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"32K\" as printed in the table's Context column. Text-only reasoning model. The feed carries azure_ai/Phi-4-reasoning, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added.",
+      "id": "azure-ai-phi-4-reasoning",
+      "providerId": "microsoft",
+      "displayName": "Phi-4-reasoning",
+      "contextWindow": 32768,
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
+      "verifiedAs": "Phi-4-reasoning",
+      "verifyHint": "Read the row in the Phi / Language models table whose Models cell is exactly \"Phi-4-reasoning\" (not a longer name that starts with it). The table has no Global/Regional split, so that single row is the standard rate. Phi-4-reasoning-plus is a different row.",
+      "pricing": {
+        "input": 0.125,
+        "output": 0.5
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-reasoning-plus | 32K | $0.125 | $0.50\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"32K\" as printed in the table's Context column. Text-only reasoning model. The LiteLLM feed did not carry it on 2026-12-04; if it later appears as azure_ai/Phi-4-reasoning-plus it slugifies to this same id. Phi-3 and Phi-3.5 rows are older generation and not added.",
+      "id": "azure-ai-phi-4-reasoning-plus",
+      "providerId": "microsoft",
+      "displayName": "Phi-4-reasoning-plus",
+      "contextWindow": 32768,
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
+      "verifiedAs": "Phi-4-reasoning-plus",
+      "verifyHint": "Read the row in the Phi / Language models table whose Models cell is exactly \"Phi-4-reasoning-plus\" (not a longer name that starts with it). The table has no Global/Regional split, so that single row is the standard rate.",
+      "pricing": {
+        "input": 0.125,
+        "output": 0.5
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input<=256k: Input 0.4, Output 1.6, Input(Implicit Cache) 0.08\"; \"256k<Input<=1m: Input 1.2, Output 4.8, Input(Implicit Cache) 0.24\" USD per 1M tokens. Two bands only; the long band starts above 256K (262,144) input tokens. Only the implicit-cache rate is recorded; explicit-cache rates (creation 0.5/1.5, read 0.04/0.12) are printed too. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). The all-models pricing page (model-pricing, International section) labels every qwen3.7-plus price \"Original ... (20% off for a limited time)\" with no end date and no discounted figure printed, so the promotion is NOT recorded: the checker cannot read that page (too large) and the per-model page excludes promotions, and an `openPromo` would need a computed price. Today's bills may run about 20% below this list price. Context 1M, max output 131,072 (thinking mode too); image and video input; thinking and non-thinking modes.",
+      "id": "dashscope-qwen3.7-plus",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.7 Plus",
+      "contextWindow": 1000000,
+      "maxOutput": 131072,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-plus",
+      "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
+      "pricing": {
+        "input": 0.4,
+        "output": 1.6,
+        "cachedInput": 0.08,
+        "longContext": {
+          "thresholdTokens": 262144,
+          "input": 1.2,
+          "output": 4.8,
+          "cachedInput": 0.24
+        }
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input<=256k: Input 0.5, Output 3\"; \"256k<Input<=1m: Input 2, Output 6\" USD per 1M tokens. Two bands only. The page prints only explicit-cache rates (creation 0.625/2.5, read 0.05/0.2) and no implicit-cache rate, so no cached input is recorded. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 1M, max output 65,536; image and video input; thinking and non-thinking modes.",
+      "id": "dashscope-qwen3.6-plus",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.6 Plus",
+      "contextWindow": 1000000,
+      "maxOutput": 65536,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-plus",
+      "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
+      "pricing": {
+        "input": 0.5,
+        "output": 3,
+        "longContext": {
+          "thresholdTokens": 262144,
+          "input": 2,
+          "output": 6
+        }
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input<=256k: Input 0.25, Output 1.5\"; \"256k<Input<=1m: Input 1, Output 4\" USD per 1M tokens. Two bands only. Only explicit-cache rates are printed (creation 0.3125/1.25, read 0.025/0.1), so no cached input is recorded. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 1M, max output 65,536; image and video input; thinking and non-thinking modes.",
+      "id": "dashscope-qwen3.6-flash",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.6 Flash",
+      "contextWindow": 1000000,
+      "maxOutput": 65536,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-flash",
+      "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
+      "pricing": {
+        "input": 0.25,
+        "output": 1.5,
+        "longContext": {
+          "thresholdTokens": 262144,
+          "input": 1,
+          "output": 4
+        }
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input<=256k: Input 0.4, Output 2.4\"; \"256k<Input<=1m: Input 0.5, Output 3\" USD per 1M tokens (the page prints this small step; the all-models page agrees). Two bands only. Only explicit-cache rates are printed (creation 0.5/0.625, read 0.04/0.05), so no cached input is recorded. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 1M, max output 65,536; image and video input; thinking and non-thinking modes.",
+      "id": "dashscope-qwen3.5-plus",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.5 Plus",
+      "contextWindow": 1000000,
+      "maxOutput": 65536,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-plus",
+      "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
+      "pricing": {
+        "input": 0.4,
+        "output": 2.4,
+        "longContext": {
+          "thresholdTokens": 262144,
+          "input": 0.5,
+          "output": 3
+        }
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.1, Output 0.4\" USD per 1M tokens, one band. Only explicit-cache rates are printed (creation 0.125, read 0.01), so no cached input is recorded. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 1M, max output 65,536; image and video input; thinking and non-thinking modes.",
+      "id": "dashscope-qwen3.5-flash",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.5 Flash",
+      "contextWindow": 1000000,
+      "maxOutput": 65536,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-flash",
+      "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
+      "pricing": {
+        "input": 0.1,
+        "output": 0.4
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 2, Output 6, Input (Cache Hit) 0.25\" USD per 1M tokens, one band. Explicit-cache rates (creation 2.5, hit 0.17) are printed too; only the implicit hit rate is recorded, as for Qwen 3.8 Max. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Open-weight release of Qwen's flagship (page: \"launched August 2026\", no day given, so no releaseDate). Context 1M, max output 131,072; text input and output only; thinking mode.",
+      "id": "dashscope-qwen3.8-2.4t-a95b",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.8 2.4T A95B",
+      "contextWindow": 1000000,
+      "maxOutput": 131072,
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-2-4t-a95b",
+      "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
+      "pricing": {
+        "input": 2,
+        "output": 6,
+        "cachedInput": 0.25
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.5, Output 3, Input(Implicit Cache) 0.1\" USD per 1M tokens, one band. Explicit-cache rates (creation 0.625, read 0.05) are printed too; only the implicit-cache rate is recorded. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 1M, max output 131,072; image and video input; thinking mode.",
+      "id": "dashscope-qwen3.8-27b",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.8 27B",
+      "contextWindow": 1000000,
+      "maxOutput": 131072,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-27b",
+      "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
+      "pricing": {
+        "input": 0.5,
+        "output": 3,
+        "cachedInput": 0.1
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Deployment scope: International): \"Input 0.06, Output 0.36, Input (cache hit) 0.003\" USD per 1M tokens, one band. Explicit-cache creation rates (0.075 for 5m, 0.12 for 1h) are printed too and the explicit hit rate is also 0.003. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Page: \"released in December 2026\" (no day, so no releaseDate). Context 1M; max output 128K in non-thinking mode (recorded as 131,072; thinking mode allows 256K); text, image and video input; deep thinking supported.",
+      "id": "dashscope-qwen4-35b-a3b",
+      "providerId": "alibaba",
+      "displayName": "Qwen 4 35B A3B",
+      "contextWindow": 1000000,
+      "maxOutput": 131072,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b",
+      "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
+      "pricing": {
+        "input": 0.06,
+        "output": 0.36,
+        "cachedInput": 0.003
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.375, Output 2.25\" USD per 1M tokens, one band; the page lists Cache as unsupported. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 262,144, max output 65,536; image and video input; thinking mode.",
+      "id": "dashscope-qwen3.6-35b-a3b",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.6 35B A3B",
+      "contextWindow": 262144,
+      "maxOutput": 65536,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-35b-a3b",
+      "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
+      "pricing": {
+        "input": 0.375,
+        "output": 2.25
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.6, Output 3.6\" USD per 1M tokens, one band; the page lists Cache as unsupported. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 262,144, max output 65,536; image and video input; thinking mode.",
+      "id": "dashscope-qwen3.6-27b",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.6 27B",
+      "contextWindow": 262144,
+      "maxOutput": 65536,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-27b",
+      "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
+      "pricing": {
+        "input": 0.6,
+        "output": 3.6
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.6, Output 3.6\" USD per 1M tokens, one band (the China and Global tables print two bands, at other prices); the page lists Cache as unsupported. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 262,144, max output 65,536; image and video input; thinking mode.",
+      "id": "dashscope-qwen3.5-397b-a17b",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.5 397B A17B",
+      "contextWindow": 262144,
+      "maxOutput": 65536,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-397b-a17b",
+      "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
+      "pricing": {
+        "input": 0.6,
+        "output": 3.6
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.4, Output 3.2\" USD per 1M tokens, one band; the page lists Cache as unsupported. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 262,144, max output 65,536; image and video input; thinking mode.",
+      "id": "dashscope-qwen3.5-122b-a10b",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.5 122B A10B",
+      "contextWindow": 262144,
+      "maxOutput": 65536,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-122b-a10b",
+      "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
+      "pricing": {
+        "input": 0.4,
+        "output": 3.2
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.3, Output 2.4\" USD per 1M tokens, one band (the China and Global tables print two bands, at other prices); the page lists Cache as unsupported. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 262,144, max output 65,536; image and video input; thinking mode.",
+      "id": "dashscope-qwen3.5-27b",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.5 27B",
+      "contextWindow": 262144,
+      "maxOutput": 65536,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-27b",
+      "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
+      "pricing": {
+        "input": 0.3,
+        "output": 2.4
+      }
+    },
+    {
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.25, Output 2\" USD per 1M tokens, one band; the page lists Cache as unsupported. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 262,144, max output 65,536; image and video input; thinking mode.",
+      "id": "dashscope-qwen3.5-35b-a3b",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.5 35B A3B",
+      "contextWindow": 262144,
+      "maxOutput": 65536,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-04",
+      "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-35b-a3b",
+      "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
+      "pricing": {
+        "input": 0.25,
+        "output": 2
+      }
     }
   ],
   "$verificationPasses": "2026-08-01: Anthropic and OpenAI flagship rows read against the first-party pricing pages; all matched the automated feed, and the additions were the modifiers the feed does not carry (cache writes, long-context tiers, batch discounts). 2026-08-03: a second pass covering 27 more rows across Anthropic, OpenAI, Google, xAI and DeepSeek. Every one of the 27 matched the feed exactly, so these entries record provenance ONLY — no `pricing` block — which leaves the rate flowing from the feed and self-correcting. Recording a price we did not need to change would freeze it for no reason. NOT verifiable on 2026-08-03, and deliberately left as `litellm`: Mistral Large 3 and Medium 3.5, Command A, all four Kimi rows, all four MiniMax rows and GLM-5-Code are absent from their vendors' own pricing pages; Gemini 3 Pro Preview, Grok 2/3/4/4.1-fast and DeepSeek R1/V3/V3.2 are not listed on the pages that carry their siblings. An aggregator would have numbers for all of them, which is exactly why this catalog does not accept one. 2026-08-09: Kimi K2.6 read against Moonshot's own per-model pricing page and moved to `vendor`. The 2026-08-03 pass recorded it as not verifiable because no such page existed; the platform has since moved from platform.moonshot.ai to platform.kimi.ai and now publishes a page per model. The vendor's figures match the feed exactly — $0.95 input on a cache miss, $4.00 output, $0.16 on a cache hit — so this row records provenance ONLY and its rate keeps flowing from the feed. That also settles the standing cross-source flag on it: OpenRouter's $0.58/$2.44 is a reseller-routed price, the 20-50% adrift case `$coverage` describes, and the published number was the right one all along. NOT verified in this pass and deliberately still `litellm`: Kimi K2.5 and K2-thinking, which the vendor's pricing index no longer lists — it now carries K3, K2.7 Code, K2.6 and the sunsetting Moonshot V1. The vendor publishes K3 and K2.7 Code, which the feed does not yet carry; per `$coverage` those are left to arrive on their own rather than hand-added. 2026-09-02: a pass over all 23 standing flags, clearing 16. Fourteen were `vendor-verification-stale` — the 30-day re-read rule coming due at once on ten Anthropic and OpenAI rows and four Z.ai rows. All three vendor pages were re-read in full and EVERY figure still matched what was published, so only the dates move; no rate changed. Two more cleared by first-party confirmation of newly arrived models: Claude Fable 5.1 (note the 0.025x cache-hit exception, which the house 0.1x multiplier would have got fourfold wrong) and GLM-5.2. Also recorded, though they were not flagged: xAI retired grok-3, grok-4-0709 and grok-4-1-fast on 2026-05-15 and now bills all of them at grok-4.3's $1.25/$2.50, which is why three unrelated rows share one figure — it looks exactly like a feed placeholder and is not; those rows move from `litellm` to `vendor` and are marked legacy. Grok 4.20 gains the long-context tier the feed omits. NOT cleared, each now carrying a note saying why so the next pass does not re-tread it: DeepSeek R1 (the `deepseek-reasoner` name was discontinued 2026-07-24, so no current first-party price exists), Mistral Medium 3 (absent from Mistral's own page, with the feed and OpenRouter 73% apart and no way to adjudicate), Grok 2 (retirement confirmed from xAI's model list, but removing the row is a human's call), and Kimi K2.5, Gemini 3.6/3.7 Flash and GPT-5.6 Sol, whose flags are correct by design — a live promotional rate reported by the feed as if it were the base. 2026-09-16: a pass aimed only at the two rows the daily vendor-page check was calling mismatches, which are a different animal from the OpenRouter cross-check flags and were worth separating. One was a real price cut: DeepSeek's own page has renamed its cheap model to `deepseek-flash` (DeepSeek-V4.1-Flash) and cut the peak rate to $0.30/$1.20 with a $0.006 cache hit, down from $0.44/$1.32/$0.014, while stating that the legacy `deepseek-v4-flash` name is still accepted and billed at the Flash price - so the row keeps its id and takes the new figures. The column mapping was proved rather than assumed: the page's other column is V4 Pro at $1.32/$3.96/$0.044, matching this catalog's separately verified V4 Pro row on all three figures. The other was not a price problem at all: Qwen 3.7 Max's recorded $2.5/$7.5 is exactly what Alibaba's Singapore (International) table prints, and the $1.65/$4.951 the checker kept reporting is the China (Beijing) table on the same page. The page renders six regional tables and the reader had no way to tell them apart, so this pass added an optional `verifyHint` to an override - one sentence naming where on a page to read, handed to the reader verbatim, narrowing where to look and never saying what to find - and set it on that row. Deliberately NOT re-attempted, because each already carries a note saying why it cannot be settled: DeepSeek R1, Mistral Medium 3, Kimi K2.5 and Grok 2.",
