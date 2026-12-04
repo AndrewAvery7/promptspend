@@ -1834,3 +1834,7 @@ value that moves in the same run as its source URL is a correction.
 - **Metadata** `stepfun-step-5` — capabilityIndex: — → 86
 - **Metadata** `tencent-hy4` — capabilityIndex: — → 84
 - **Metadata** `tencent-hy4-flash` — capabilityIndex: — → 79
+
+## 2026-12-04
+
+- **Metadata** `gemini-gemini-4-argon` — status: current → legacy
