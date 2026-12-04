@@ -2085,10 +2085,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. StepFun's international pricing page (read 2026-12-03, plain fetch of its .md twin) prints \"`step-5` · 1M tokens · $1.00 · $0.10 · $2.70\" (input, cached input, output). step-5-preview is listed at the same price and is not added separately; it is the preview name of the same model. OpenRouter agrees ($1.00 / $2.70). Max output 64K. Reasoning and image/video input per StepFun's model list.",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. StepFun's international pricing page (read 2026-12-03, plain fetch of its .md twin) prints \"`step-5` · 1M tokens · $1.00 · $0.10 · $2.70\" (input, cached input, output). step-5-preview is listed at the same price and is not added separately; it is the preview name of the same model. OpenRouter agrees ($1.00 / $2.70). Max output 64K. Reasoning and image/video input per StepFun's model list. Capability score 86 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 40 (Step 5), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/step-5) the same day; one effort level listed. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages.",
       "id": "stepfun-step-5",
       "providerId": "stepfun",
       "displayName": "Step 5",
+      "capabilityIndex": 86,
       "contextWindow": 1000000,
       "maxOutput": 64000,
       "capabilities": {
@@ -2194,10 +2195,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03, plain fetch of the .md twin) prints \"Hy4 · hy4 · - · - · 0.834 · 2.501 · 0.042\" (USD per 1M: input, output, cached input; Singapore and Guangzhou tables agree). The same page: \"Hy4 Limited-Time Discount Notes: From the date of this notice until 23:59:59 on December 31, 2026 (Beijing Time), Hy4 model inference fees are settled at 50% of the list price.\" So the list price is the base and half of it is an intro block whose inclusive last day is 2026-12-31 (the halved figures are arithmetic; OpenRouter shows exactly them). hy4-preview, same price, is marked \"To Be Discontinued\" and not added. Context 1M, max output 64K; deep reasoning and image understanding per Tencent's model list. Only Tencent's own Hy models are added; the other labs' models it hosts are not Tencent's prices.",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03, plain fetch of the .md twin) prints \"Hy4 · hy4 · - · - · 0.834 · 2.501 · 0.042\" (USD per 1M: input, output, cached input; Singapore and Guangzhou tables agree). The same page: \"Hy4 Limited-Time Discount Notes: From the date of this notice until 23:59:59 on December 31, 2026 (Beijing Time), Hy4 model inference fees are settled at 50% of the list price.\" So the list price is the base and half of it is an intro block whose inclusive last day is 2026-12-31 (the halved figures are arithmetic; OpenRouter shows exactly them). hy4-preview, same price, is marked \"To Be Discontinued\" and not added. Context 1M, max output 64K; deep reasoning and image understanding per Tencent's model list. Only Tencent's own Hy models are added; the other labs' models it hosts are not Tencent's prices. Capability score 84 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 35 (Tencent Hy4), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/tencent-hy4) the same day; one effort level listed. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages.",
       "id": "tencent-hy4",
       "providerId": "tencent",
       "displayName": "Hy4",
+      "capabilityIndex": 84,
       "contextWindow": 1000000,
       "maxOutput": 64000,
       "capabilities": {
@@ -2228,10 +2230,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03) prints \"Hy4 flash · hy4-flash · - · - · 0.07 · 0.281 · 0.003\". The Hy4 50% discount note names Hy4 only, and OpenRouter lists Hy4 Flash at the full price, so no intro block. Context 1M, max output 64K; deep reasoning and image understanding per Tencent's model list.",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03) prints \"Hy4 flash · hy4-flash · - · - · 0.07 · 0.281 · 0.003\". The Hy4 50% discount note names Hy4 only, and OpenRouter lists Hy4 Flash at the full price, so no intro block. Context 1M, max output 64K; deep reasoning and image understanding per Tencent's model list. Capability score 79 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 24 (Tencent Hy4 Flash), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/tencent-hy4-flash) the same day; one effort level listed. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages.",
       "id": "tencent-hy4-flash",
       "providerId": "tencent",
       "displayName": "Hy4 Flash",
+      "capabilityIndex": 79,
       "contextWindow": 1000000,
       "maxOutput": 64000,
       "capabilities": {

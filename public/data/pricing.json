@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T07:20:58.094Z",
+  "generatedAt": "2026-12-04T15:24:31.408Z",
   "providers": [
     {
       "id": "anthropic",
@@ -3914,7 +3914,8 @@
         "lastVerified": "2026-12-04",
         "verifiedUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md"
       },
-      "maxOutput": 64000
+      "maxOutput": 64000,
+      "capabilityIndex": 86
     },
     {
       "id": "subq-subq-savant-1.4",
@@ -4004,7 +4005,8 @@
         "lastVerified": "2026-12-04",
         "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937.md"
       },
-      "maxOutput": 64000
+      "maxOutput": 64000,
+      "capabilityIndex": 84
     },
     {
       "id": "tencent-hy4-flash",
@@ -4032,7 +4034,8 @@
         "lastVerified": "2026-12-04",
         "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937.md"
       },
-      "maxOutput": 64000
+      "maxOutput": 64000,
+      "capabilityIndex": 79
     },
     {
       "id": "upstage-solar-mini-4-5",
