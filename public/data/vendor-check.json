@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-03T19:36:02.512Z",
+  "checkedAt": "2026-12-04T07:17:53.274Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -85,7 +85,7 @@
     {
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "ok": true,
-      "note": "52102 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "52097 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "moonshot-kimi-k2.6",
         "moonshot-kimi-k3",
@@ -97,7 +97,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-max",
       "ok": true,
-      "note": "33709 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "37916 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.7-max"
       ]
@@ -175,7 +175,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-max",
       "ok": true,
-      "note": "35654 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "31651 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.8-max"
       ]
@@ -229,7 +229,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
       "ok": true,
-      "note": "15866 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "15864 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.8-flash"
       ]
@@ -245,7 +245,7 @@
     {
       "url": "https://cohere.com/pricing",
       "ok": true,
-      "note": "21576 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "18065 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "command-r-plus-08-2024"
       ]
