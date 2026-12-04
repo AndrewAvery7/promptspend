@@ -1850,3 +1850,27 @@ value that moves in the same run as its source URL is a correction.
 - **Metadata** `mistral-mistral-medium-3-5` — status: current → legacy
 - **Metadata** `moonshot-kimi-k2.6` — status: current → legacy
 - **Metadata** `o3` — status: current → legacy
+
+## 2026-12-04
+
+- **Added** `azure-ai-phi-4` — Phi-4 ($0.125 in / $0.5 out per 1M)
+- **Added** `azure-ai-phi-4-mini-instruct` — Phi-4-mini ($0.075 in / $0.3 out per 1M)
+- **Added** `azure-ai-phi-4-mini-reasoning` — Phi-4-mini-reasoning ($0.075 in / $0.3 out per 1M)
+- **Added** `azure-ai-phi-4-multimodal-instruct` — Phi-4-multimodal ($0.08 in / $0.32 out per 1M)
+- **Added** `azure-ai-phi-4-reasoning` — Phi-4-reasoning ($0.125 in / $0.5 out per 1M)
+- **Added** `azure-ai-phi-4-reasoning-plus` — Phi-4-reasoning-plus ($0.125 in / $0.5 out per 1M)
+- **Added** `dashscope-qwen3.5-122b-a10b` — Qwen 3.5 122B A10B ($0.4 in / $3.2 out per 1M)
+- **Added** `dashscope-qwen3.5-27b` — Qwen 3.5 27B ($0.3 in / $2.4 out per 1M)
+- **Added** `dashscope-qwen3.5-35b-a3b` — Qwen 3.5 35B A3B ($0.25 in / $2 out per 1M)
+- **Added** `dashscope-qwen3.5-397b-a17b` — Qwen 3.5 397B A17B ($0.6 in / $3.6 out per 1M)
+- **Added** `dashscope-qwen3.5-flash` — Qwen 3.5 Flash ($0.1 in / $0.4 out per 1M)
+- **Added** `dashscope-qwen3.5-plus` — Qwen 3.5 Plus ($0.4 in / $2.4 out per 1M)
+- **Added** `dashscope-qwen3.6-27b` — Qwen 3.6 27B ($0.6 in / $3.6 out per 1M)
+- **Added** `dashscope-qwen3.6-35b-a3b` — Qwen 3.6 35B A3B ($0.375 in / $2.25 out per 1M)
+- **Added** `dashscope-qwen3.6-flash` — Qwen 3.6 Flash ($0.25 in / $1.5 out per 1M)
+- **Added** `dashscope-qwen3.6-plus` — Qwen 3.6 Plus ($0.5 in / $3 out per 1M)
+- **Added** `dashscope-qwen3.7-plus` — Qwen 3.7 Plus ($0.4 in / $1.6 out per 1M)
+- **Added** `dashscope-qwen3.8-2.4t-a95b` — Qwen 3.8 2.4T A95B ($2 in / $6 out per 1M)
+- **Added** `dashscope-qwen3.8-27b` — Qwen 3.8 27B ($0.5 in / $3 out per 1M)
+- **Added** `dashscope-qwen4-35b-a3b` — Qwen 4 35B A3B ($0.06 in / $0.36 out per 1M)
+- **Added** `zai-glm-5.4` — GLM-5.4 ($1.4 in / $4.4 out per 1M)

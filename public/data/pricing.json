@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T16:52:58.363Z",
+  "generatedAt": "2026-12-04T17:02:24.949Z",
   "providers": [
     {
       "id": "anthropic",
@@ -399,6 +399,162 @@
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
       "maxOutput": 64000
+    },
+    {
+      "id": "azure-ai-phi-4",
+      "providerId": "microsoft",
+      "displayName": "Phi-4",
+      "status": "current",
+      "contextWindow": 131072,
+      "pricing": {
+        "input": 0.125,
+        "output": 0.5
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
+      },
+      "capabilities": {
+        "reasoning": false,
+        "vision": false
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
+      }
+    },
+    {
+      "id": "azure-ai-phi-4-mini-instruct",
+      "providerId": "microsoft",
+      "displayName": "Phi-4-mini",
+      "status": "current",
+      "contextWindow": 131072,
+      "pricing": {
+        "input": 0.075,
+        "output": 0.3
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
+      },
+      "capabilities": {
+        "reasoning": false,
+        "vision": false
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
+      }
+    },
+    {
+      "id": "azure-ai-phi-4-mini-reasoning",
+      "providerId": "microsoft",
+      "displayName": "Phi-4-mini-reasoning",
+      "status": "current",
+      "contextWindow": 131072,
+      "pricing": {
+        "input": 0.075,
+        "output": 0.3
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
+      }
+    },
+    {
+      "id": "azure-ai-phi-4-multimodal-instruct",
+      "providerId": "microsoft",
+      "displayName": "Phi-4-multimodal",
+      "status": "current",
+      "contextWindow": 131072,
+      "pricing": {
+        "input": 0.08,
+        "output": 0.32
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
+      },
+      "capabilities": {
+        "reasoning": false,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
+      }
+    },
+    {
+      "id": "azure-ai-phi-4-reasoning",
+      "providerId": "microsoft",
+      "displayName": "Phi-4-reasoning",
+      "status": "current",
+      "contextWindow": 32768,
+      "pricing": {
+        "input": 0.125,
+        "output": 0.5
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
+      }
+    },
+    {
+      "id": "azure-ai-phi-4-reasoning-plus",
+      "providerId": "microsoft",
+      "displayName": "Phi-4-reasoning-plus",
+      "status": "current",
+      "contextWindow": 32768,
+      "pricing": {
+        "input": 0.125,
+        "output": 0.5
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
+      }
     },
     {
       "id": "claude-fable-5",
@@ -1050,6 +1206,281 @@
       "maxOutput": 32768
     },
     {
+      "id": "dashscope-qwen3.5-122b-a10b",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.5 122B A10B",
+      "status": "current",
+      "contextWindow": 262144,
+      "pricing": {
+        "input": 0.4,
+        "output": 3.2
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.5
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-122b-a10b"
+      },
+      "maxOutput": 65536
+    },
+    {
+      "id": "dashscope-qwen3.5-27b",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.5 27B",
+      "status": "current",
+      "contextWindow": 262144,
+      "pricing": {
+        "input": 0.3,
+        "output": 2.4
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.5
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-27b"
+      },
+      "maxOutput": 65536
+    },
+    {
+      "id": "dashscope-qwen3.5-35b-a3b",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.5 35B A3B",
+      "status": "current",
+      "contextWindow": 262144,
+      "pricing": {
+        "input": 0.25,
+        "output": 2
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.5
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-35b-a3b"
+      },
+      "maxOutput": 65536
+    },
+    {
+      "id": "dashscope-qwen3.5-397b-a17b",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.5 397B A17B",
+      "status": "current",
+      "contextWindow": 262144,
+      "pricing": {
+        "input": 0.6,
+        "output": 3.6
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.5
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-397b-a17b"
+      },
+      "maxOutput": 65536
+    },
+    {
+      "id": "dashscope-qwen3.5-flash",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.5 Flash",
+      "status": "current",
+      "contextWindow": 1000000,
+      "pricing": {
+        "input": 0.1,
+        "output": 0.4
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.5
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-flash"
+      },
+      "maxOutput": 65536
+    },
+    {
+      "id": "dashscope-qwen3.5-plus",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.5 Plus",
+      "status": "current",
+      "contextWindow": 1000000,
+      "pricing": {
+        "input": 0.4,
+        "output": 2.4,
+        "longContext": {
+          "thresholdTokens": 262144,
+          "input": 0.5,
+          "output": 3
+        }
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.5
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-plus"
+      },
+      "maxOutput": 65536
+    },
+    {
+      "id": "dashscope-qwen3.6-27b",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.6 27B",
+      "status": "current",
+      "contextWindow": 262144,
+      "pricing": {
+        "input": 0.6,
+        "output": 3.6
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.5
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-27b"
+      },
+      "maxOutput": 65536
+    },
+    {
+      "id": "dashscope-qwen3.6-35b-a3b",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.6 35B A3B",
+      "status": "current",
+      "contextWindow": 262144,
+      "pricing": {
+        "input": 0.375,
+        "output": 2.25
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.5
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-35b-a3b"
+      },
+      "maxOutput": 65536
+    },
+    {
+      "id": "dashscope-qwen3.6-flash",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.6 Flash",
+      "status": "current",
+      "contextWindow": 1000000,
+      "pricing": {
+        "input": 0.25,
+        "output": 1.5,
+        "longContext": {
+          "thresholdTokens": 262144,
+          "input": 1,
+          "output": 4
+        }
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.5
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-flash"
+      },
+      "maxOutput": 65536
+    },
+    {
+      "id": "dashscope-qwen3.6-plus",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.6 Plus",
+      "status": "current",
+      "contextWindow": 1000000,
+      "pricing": {
+        "input": 0.5,
+        "output": 3,
+        "longContext": {
+          "thresholdTokens": 262144,
+          "input": 2,
+          "output": 6
+        }
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.5
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-plus"
+      },
+      "maxOutput": 65536
+    },
+    {
       "id": "dashscope-qwen3.7-max",
       "providerId": "alibaba",
       "displayName": "Qwen 3.7 Max",
@@ -1077,6 +1508,93 @@
       },
       "maxOutput": 65536,
       "capabilityIndex": 74
+    },
+    {
+      "id": "dashscope-qwen3.7-plus",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.7 Plus",
+      "status": "current",
+      "contextWindow": 1000000,
+      "pricing": {
+        "input": 0.4,
+        "output": 1.6,
+        "cachedInput": 0.08,
+        "longContext": {
+          "thresholdTokens": 262144,
+          "input": 1.2,
+          "output": 4.8,
+          "cachedInput": 0.24
+        }
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.5
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-plus"
+      },
+      "maxOutput": 131072
+    },
+    {
+      "id": "dashscope-qwen3.8-2.4t-a95b",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.8 2.4T A95B",
+      "status": "current",
+      "contextWindow": 1000000,
+      "pricing": {
+        "input": 2,
+        "output": 6,
+        "cachedInput": 0.25
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.5
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-2-4t-a95b"
+      },
+      "maxOutput": 131072
+    },
+    {
+      "id": "dashscope-qwen3.8-27b",
+      "providerId": "alibaba",
+      "displayName": "Qwen 3.8 27B",
+      "status": "current",
+      "contextWindow": 1000000,
+      "pricing": {
+        "input": 0.5,
+        "output": 3,
+        "cachedInput": 0.1
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.5
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-27b"
+      },
+      "maxOutput": 131072
     },
     {
       "id": "dashscope-qwen3.8-flash",
@@ -1160,6 +1678,33 @@
         "source": "vendor",
         "lastVerified": "2026-12-04",
         "verifiedUrl": "https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1"
+      },
+      "maxOutput": 131072
+    },
+    {
+      "id": "dashscope-qwen4-35b-a3b",
+      "providerId": "alibaba",
+      "displayName": "Qwen 4 35B A3B",
+      "status": "current",
+      "contextWindow": 1000000,
+      "pricing": {
+        "input": 0.06,
+        "output": 0.36,
+        "cachedInput": 0.003
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.5
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b"
       },
       "maxOutput": 131072
     },
@@ -4975,6 +5520,34 @@
       "capabilities": {
         "reasoning": true,
         "vision": false
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-04",
+        "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
+      },
+      "maxOutput": 128000
+    },
+    {
+      "id": "zai-glm-5.4",
+      "providerId": "zai",
+      "displayName": "GLM-5.4",
+      "status": "current",
+      "contextWindow": 1048576,
+      "pricing": {
+        "input": 1.4,
+        "output": 4.4,
+        "cachedInput": 0.26
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — GLM tokenizer, calibrated for mixed English/Chinese"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
       },
       "provenance": {
         "source": "vendor",

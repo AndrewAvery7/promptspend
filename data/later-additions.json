@@ -1,4 +1,13 @@
 {
   "$comment": "Models and labs that have a readable vendor price page but are not in the catalog yet because the automated price feed (LiteLLM) does not carry them. Since 2026-12-03 a model whose vendor page the daily check can read is listed straight from that page (see `$coverage` in pricing-overrides.json), so this list holds only models whose page cannot be read that way. It turns 'wait' from a hope into a check: scripts/watch-later-additions.ts runs weekly and opens one issue the week the feed starts carrying any of them. `feedKey` is a regular expression over the feed's own keys, anchored on the vendor's own prefix so a copy hosted by somebody else (tencent/glm-5.3-flashx, novita/stepfun/..., writer.palmyra-* on Bedrock) never counts. Once an item reaches the catalog the watcher stops listing it. Prices in `note` were read on the date given and are leads, not records: adding one still means reading the page again.",
-  "items": []
+  "items": [
+    {
+      "id": "cohere-command-a-plus",
+      "kind": "model",
+      "label": "Cohere Command A+",
+      "feedKey": "^command-a-plus-05-2026$",
+      "vendorPage": "https://cohere.com/pricing",
+      "note": "2026-12-04: Cohere's pricing page shows a Command A+ card at $2.50 input / $10.00 output per 1M tokens (no cached rate), but only in the page's embedded data, not its visible text, so the daily vendor-page check cannot confirm it. The feed carries command-a-plus-05-2026 at $0. Context 128K, max output 64K, released 2026-05-20 (docs.cohere.com/docs/command-a-plus)."
+    }
+  ]
 }

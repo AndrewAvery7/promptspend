@@ -1731,7 +1731,7 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-04",
-      "fingerprint": "0ae9a2cbdddd4a"
+      "fingerprint": "1029ab166b2bc4"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -1777,6 +1777,36 @@
       "published": "2026-10-24",
       "lastmod": "2026-10-24",
       "fingerprint": "07423103c028b7"
+    },
+    "/models/azure-ai-phi-4-mini-instruct/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "05f6ee2b70a0ec"
+    },
+    "/models/azure-ai-phi-4-mini-reasoning/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "12cc8c0fc90456"
+    },
+    "/models/azure-ai-phi-4-multimodal-instruct/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "1067d7aa9339ac"
+    },
+    "/models/azure-ai-phi-4-reasoning-plus/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "01b426f10b6137"
+    },
+    "/models/azure-ai-phi-4-reasoning/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "0e92132a0cff8c"
+    },
+    "/models/azure-ai-phi-4/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "118e14ec68317c"
     },
     "/models/claude-fable-5-1/": {
       "published": "2026-09-02",
@@ -1873,10 +1903,75 @@
       "lastmod": "2026-10-29",
       "fingerprint": "1286b2979faf3d"
     },
+    "/models/dashscope-qwen3-5-122b-a10b/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "12f20efb74122b"
+    },
+    "/models/dashscope-qwen3-5-27b/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "16e757046d4f7d"
+    },
+    "/models/dashscope-qwen3-5-35b-a3b/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "11aad618d2a513"
+    },
+    "/models/dashscope-qwen3-5-397b-a17b/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "03efbe990d2e95"
+    },
+    "/models/dashscope-qwen3-5-flash/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "0904f487ac5fc0"
+    },
+    "/models/dashscope-qwen3-5-plus/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "0b28275f847605"
+    },
+    "/models/dashscope-qwen3-6-27b/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "17c905aa44a0c7"
+    },
+    "/models/dashscope-qwen3-6-35b-a3b/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "08db0726ea7488"
+    },
+    "/models/dashscope-qwen3-6-flash/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "0fd025dc531ed3"
+    },
+    "/models/dashscope-qwen3-6-plus/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "171e4d44b032eb"
+    },
     "/models/dashscope-qwen3-7-max/": {
       "published": "2026-08-02",
       "lastmod": "2026-08-16",
       "fingerprint": "0da62f20dd6e3d"
+    },
+    "/models/dashscope-qwen3-7-plus/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "13dd30290e043f"
+    },
+    "/models/dashscope-qwen3-8-2-4t-a95b/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "09063cd0f5b535"
+    },
+    "/models/dashscope-qwen3-8-27b/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "15b4744ba3e49a"
     },
     "/models/dashscope-qwen3-8-flash/": {
       "published": "2026-10-29",
@@ -1907,6 +2002,11 @@
       "published": "2026-08-02",
       "lastmod": "2026-10-24",
       "fingerprint": "0af2203ede2d5c"
+    },
+    "/models/dashscope-qwen4-35b-a3b/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "005271f9bc531b"
     },
     "/models/dashscope-qwen4-max/": {
       "published": "2026-12-02",
@@ -2543,6 +2643,11 @@
       "lastmod": "2026-09-02",
       "fingerprint": "1286b8ebe91c32"
     },
+    "/models/zai-glm-5-4/": {
+      "published": "2026-12-04",
+      "lastmod": "2026-12-04",
+      "fingerprint": "05e3f97ae67774"
+    },
     "/models/zai-glm-5-code/": {
       "published": "2026-08-02",
       "lastmod": "2026-08-02",
@@ -2561,12 +2666,12 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-04",
-      "fingerprint": "0be1cb61de091d"
+      "fingerprint": "00fc18e12e95a9"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-02",
-      "fingerprint": "1c726cf2f25123"
+      "lastmod": "2026-12-04",
+      "fingerprint": "1a1ebe19392602"
     },
     "/providers/amazon/": {
       "published": "2026-08-02",
@@ -2605,8 +2710,8 @@
     },
     "/providers/microsoft/": {
       "published": "2026-10-24",
-      "lastmod": "2026-11-30",
-      "fingerprint": "164b77e9bd111d"
+      "lastmod": "2026-12-04",
+      "fingerprint": "1f03c1271e91b3"
     },
     "/providers/minimax/": {
       "published": "2026-08-02",
@@ -2670,8 +2775,8 @@
     },
     "/providers/zai/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-03",
-      "fingerprint": "033f97da562a1c"
+      "lastmod": "2026-12-04",
+      "fingerprint": "0c740a9e5db38f"
     }
   }
 }
