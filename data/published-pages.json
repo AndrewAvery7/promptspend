@@ -1731,7 +1731,7 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-04",
-      "fingerprint": "1029ab166b2bc4"
+      "fingerprint": "059dfc6765b6ab"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -1781,32 +1781,32 @@
     "/models/azure-ai-phi-4-mini-instruct/": {
       "published": "2026-12-04",
       "lastmod": "2026-12-04",
-      "fingerprint": "05f6ee2b70a0ec"
+      "fingerprint": "1ba9b9a678b41a"
     },
     "/models/azure-ai-phi-4-mini-reasoning/": {
       "published": "2026-12-04",
       "lastmod": "2026-12-04",
-      "fingerprint": "12cc8c0fc90456"
+      "fingerprint": "126f29574d2c7e"
     },
     "/models/azure-ai-phi-4-multimodal-instruct/": {
       "published": "2026-12-04",
       "lastmod": "2026-12-04",
-      "fingerprint": "1067d7aa9339ac"
+      "fingerprint": "0adaf0bf7c547c"
     },
     "/models/azure-ai-phi-4-reasoning-plus/": {
       "published": "2026-12-04",
       "lastmod": "2026-12-04",
-      "fingerprint": "01b426f10b6137"
+      "fingerprint": "0038bfc8ff4ddb"
     },
     "/models/azure-ai-phi-4-reasoning/": {
       "published": "2026-12-04",
       "lastmod": "2026-12-04",
-      "fingerprint": "0e92132a0cff8c"
+      "fingerprint": "1bffbd0d268fb9"
     },
     "/models/azure-ai-phi-4/": {
       "published": "2026-12-04",
       "lastmod": "2026-12-04",
-      "fingerprint": "118e14ec68317c"
+      "fingerprint": "1382159228f117"
     },
     "/models/claude-fable-5-1/": {
       "published": "2026-09-02",
@@ -2666,7 +2666,7 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-04",
-      "fingerprint": "00fc18e12e95a9"
+      "fingerprint": "075a2e97b9b35f"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2711,7 +2711,7 @@
     "/providers/microsoft/": {
       "published": "2026-10-24",
       "lastmod": "2026-12-04",
-      "fingerprint": "1f03c1271e91b3"
+      "fingerprint": "04021ffe76e774"
     },
     "/providers/minimax/": {
       "published": "2026-08-02",
