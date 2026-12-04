@@ -1838,3 +1838,15 @@ value that moves in the same run as its source URL is a correction.
 ## 2026-12-04
 
 - **Metadata** `gemini-gemini-4-argon` — status: current → legacy
+
+## 2026-12-04
+
+- **Metadata** `gpt-5` — status: current → legacy
+- **Metadata** `gpt-5-mini` — status: current → legacy
+- **Metadata** `gpt-5-nano` — status: current → legacy
+- **Metadata** `gpt-5.1` — status: current → legacy
+- **Metadata** `gpt-5.4-nano` — status: current → legacy
+- **Metadata** `mistral-mistral-large-3` — status: current → legacy
+- **Metadata** `mistral-mistral-medium-3-5` — status: current → legacy
+- **Metadata** `moonshot-kimi-k2.6` — status: current → legacy
+- **Metadata** `o3` — status: current → legacy

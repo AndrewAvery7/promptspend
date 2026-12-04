@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T16:37:18.199Z",
+  "generatedAt": "2026-12-04T16:52:58.363Z",
   "providers": [
     {
       "id": "anthropic",
@@ -1986,7 +1986,7 @@
       "id": "gpt-5",
       "providerId": "openai",
       "displayName": "GPT-5",
-      "status": "current",
+      "status": "legacy",
       "contextWindow": 272000,
       "pricing": {
         "input": 1.25,
@@ -2012,7 +2012,7 @@
       "id": "gpt-5-mini",
       "providerId": "openai",
       "displayName": "GPT-5 Mini",
-      "status": "current",
+      "status": "legacy",
       "contextWindow": 272000,
       "pricing": {
         "input": 0.25,
@@ -2038,7 +2038,7 @@
       "id": "gpt-5-nano",
       "providerId": "openai",
       "displayName": "GPT-5 Nano",
-      "status": "current",
+      "status": "legacy",
       "contextWindow": 272000,
       "pricing": {
         "input": 0.05,
@@ -2090,7 +2090,7 @@
       "id": "gpt-5.1",
       "providerId": "openai",
       "displayName": "GPT-5.1",
-      "status": "current",
+      "status": "legacy",
       "contextWindow": 272000,
       "pricing": {
         "input": 1.25,
@@ -2232,7 +2232,7 @@
       "id": "gpt-5.4-nano",
       "providerId": "openai",
       "displayName": "GPT-5.4 Nano",
-      "status": "current",
+      "status": "legacy",
       "contextWindow": 272000,
       "pricing": {
         "input": 0.2,
@@ -3193,7 +3193,7 @@
       "id": "mistral-mistral-large-3",
       "providerId": "mistral",
       "displayName": "Mistral Large 3",
-      "status": "current",
+      "status": "legacy",
       "contextWindow": 262144,
       "pricing": {
         "input": 0.5,
@@ -3307,7 +3307,7 @@
       "id": "mistral-mistral-medium-3-5",
       "providerId": "mistral",
       "displayName": "Mistral Medium 3.5",
-      "status": "current",
+      "status": "legacy",
       "contextWindow": 262144,
       "pricing": {
         "input": 1.5,
@@ -3418,7 +3418,7 @@
       "id": "moonshot-kimi-k2.6",
       "providerId": "moonshot",
       "displayName": "Kimi K2.6",
-      "status": "current",
+      "status": "legacy",
       "contextWindow": 262144,
       "pricing": {
         "input": 0.95,
@@ -3619,7 +3619,7 @@
       "id": "o3",
       "providerId": "openai",
       "displayName": "o3",
-      "status": "current",
+      "status": "legacy",
       "contextWindow": 200000,
       "pricing": {
         "input": 2,

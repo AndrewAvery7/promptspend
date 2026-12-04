@@ -370,8 +370,9 @@
       }
     },
     {
-      "$note": "Capability score rescored 62 -> 67 (2026-10-24): Artificial Analysis Intelligence Index 20.7, mapped onto this scale through four existing rows that also appear in the index. The earlier 62 pre-dated that measurement.",
+      "$note": "Capability score rescored 62 -> 67 (2026-10-24): Artificial Analysis Intelligence Index 20.7, mapped onto this scale through four existing rows that also appear in the index. The earlier 62 pre-dated that measurement. Marked legacy 2026-12-04: OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-04) lists `gpt-5.4-nano`, `gpt-5.4-nano-2026-03-17` as Deprecated with shutdown date Apr 1, 2027 and replacement `gpt-6-luna`. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
       "id": "gpt-5.4-nano",
+      "status": "legacy",
       "providerId": "openai",
       "displayName": "GPT-5.4 Nano",
       "vendorVerified": true,
@@ -395,8 +396,9 @@
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
-      "$note": "Capability score rescored 80 -> 70 (2026-10-24): Artificial Analysis Intelligence Index 24.7, an ESTIMATED index (computed from a subset of evaluations), mapped onto this scale through four existing rows that also appear in the index.",
+      "$note": "Capability score rescored 80 -> 70 (2026-10-24): Artificial Analysis Intelligence Index 24.7, an ESTIMATED index (computed from a subset of evaluations), mapped onto this scale through four existing rows that also appear in the index. Marked legacy 2026-12-04: OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-04) lists `gpt-5.1`, `gpt-5.1-2025-11-13` as Deprecated with shutdown date Apr 1, 2027 and replacement `gpt-6.2-sol`. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
       "id": "gpt-5.1",
+      "status": "legacy",
       "displayName": "GPT-5.1",
       "capabilityIndex": 70,
       "vendorVerified": true,
@@ -404,21 +406,27 @@
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
+      "$note": "Marked legacy 2026-12-04: OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-04) lists `gpt-5`, `gpt-5-2025-08-07` as Deprecated with shutdown date Dec 11, 2026 and replacement `gpt-6.2-sol`. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
       "id": "gpt-5",
+      "status": "legacy",
       "displayName": "GPT-5",
       "vendorVerified": true,
       "lastVerified": "2026-12-04",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
+      "$note": "Marked legacy 2026-12-04: OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-04) lists `gpt-5-mini`, `gpt-5-mini-2025-08-07` as Deprecated with shutdown date Dec 11, 2026 and replacement `gpt-6.1-terra`. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
       "id": "gpt-5-mini",
+      "status": "legacy",
       "displayName": "GPT-5 Mini",
       "vendorVerified": true,
       "lastVerified": "2026-12-04",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
+      "$note": "Marked legacy 2026-12-04: OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-04) lists `gpt-5-nano`, `gpt-5-nano-2025-08-07` as Deprecated with shutdown date Dec 11, 2026 and replacement `gpt-6-luna`. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
       "id": "gpt-5-nano",
+      "status": "legacy",
       "displayName": "GPT-5 Nano",
       "vendorVerified": true,
       "lastVerified": "2026-12-04",
@@ -435,7 +443,9 @@
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
+      "$note": "Marked legacy 2026-12-04: OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-04) lists `o3`, `o3-2025-04-16` as Deprecated with shutdown date Dec 11, 2026 and replacement `gpt-6.2-sol`. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
       "id": "o3",
+      "status": "legacy",
       "displayName": "o3",
       "vendorVerified": true,
       "lastVerified": "2026-12-04",
@@ -629,8 +639,9 @@
       "status": "deprecated"
     },
     {
-      "$note": "Capability score rescored 82 -> 72 (2026-10-24): Artificial Analysis Intelligence Index 27, mapped onto this scale through four existing rows that also appear in the index. The earlier 82 pre-dated that measurement. Re-read 2026-11-24 to clear a vendor-verification-stale flag: the old per-model URL (/docs/pricing/chat-k26) now redirects to the combined chat pricing page, whose K2 table prints \"kimi-k2.6 | $0.95 / MTok | $4.00 / MTok | $0.16 / MTok\" over a 262,144-token context, unchanged, so verifiedUrl now points at the page itself. The same page says K2 models closed to new users on October 31, 2026 and Kimi plans to retire all K2 series models by the end of December 2026. Archive this row then.",
+      "$note": "Capability score rescored 82 -> 72 (2026-10-24): Artificial Analysis Intelligence Index 27, mapped onto this scale through four existing rows that also appear in the index. The earlier 82 pre-dated that measurement. Re-read 2026-11-24 to clear a vendor-verification-stale flag: the old per-model URL (/docs/pricing/chat-k26) now redirects to the combined chat pricing page, whose K2 table prints \"kimi-k2.6 | $0.95 / MTok | $4.00 / MTok | $0.16 / MTok\" over a 262,144-token context, unchanged, so verifiedUrl now points at the page itself. The same page says K2 models closed to new users on October 31, 2026 and Kimi plans to retire all K2 series models by the end of December 2026. Archive this row then. Marked legacy 2026-12-04: the same K2 notice on Kimi's chat pricing page (read 2026-12-04) says K2 series models have not been available to newly registered users since October 31, 2026, and Kimi plans to retire all K2 series models by the end of December 2026. Still billed for existing users, so `legacy`; archive it when Kimi retires it.",
       "id": "moonshot-kimi-k2.6",
+      "status": "legacy",
       "displayName": "Kimi K2.6",
       "capabilityIndex": 72,
       "contextWindow": 262144,
@@ -955,8 +966,9 @@
       }
     },
     {
-      "$note": "Capability score rescored 71 -> 57 (2026-10-24): Artificial Analysis Intelligence Index 9.3, mapped onto this scale through four existing rows that also appear in the index. The earlier 71 pre-dated that measurement.",
+      "$note": "Capability score rescored 71 -> 57 (2026-10-24): Artificial Analysis Intelligence Index 9.3, mapped onto this scale through four existing rows that also appear in the index. The earlier 71 pre-dated that measurement. Marked legacy 2026-12-04: Mistral's models page (docs.mistral.ai/models, \"Deprecated & retired models\" table, read 2026-12-04) lists Mistral Large 3 25.12 (`mistral-large-2512`) as deprecated October 31, 2026, retiring April 30, 2027, replacement Mistral Large 4. Still callable until then, so `legacy`; archive it once that date passes.",
       "id": "mistral-mistral-large-3",
+      "status": "legacy",
       "displayName": "Mistral Large 3",
       "capabilityIndex": 57
     },
@@ -994,8 +1006,9 @@
       "status": "deprecated"
     },
     {
-      "$note": "Capability score rescored 68 -> 61 (2026-10-24): Artificial Analysis Intelligence Index 14.2, mapped onto this scale through four existing rows that also appear in the index. The earlier 68 pre-dated that measurement.",
+      "$note": "Capability score rescored 68 -> 61 (2026-10-24): Artificial Analysis Intelligence Index 14.2, mapped onto this scale through four existing rows that also appear in the index. The earlier 68 pre-dated that measurement. Marked legacy 2026-12-04: Mistral's models page (docs.mistral.ai/models, \"Deprecated & retired models\" table, read 2026-12-04) lists Mistral Medium 3.5 26.04 (`mistral-medium-3-5`, `mistral-medium-latest`) as deprecated October 31, 2026, retiring April 30, 2027, replacement Mistral Large 4. Still callable until then, so `legacy`; archive it once that date passes.",
       "id": "mistral-mistral-medium-3-5",
+      "status": "legacy",
       "displayName": "Mistral Medium 3.5",
       "capabilityIndex": 61
     },
