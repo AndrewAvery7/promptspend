@@ -1828,3 +1828,9 @@ value that moves in the same run as its source URL is a correction.
 
 - **Review** `dashscope-qwen3.7-max` — provenance.verifiedUrl: https://www.alibabacloud.com/help/en/model-studio/model-pricing → https://www.alibabacloud.com/help/en/model-studio/qwen3-7-max
 - **Review** `dashscope-qwen3.8-omni-flash` — provenance.verifiedUrl: https://www.alibabacloud.com/help/en/model-studio/model-pricing → https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1
+
+## 2026-12-04
+
+- **Metadata** `stepfun-step-5` — capabilityIndex: — → 86
+- **Metadata** `tencent-hy4` — capabilityIndex: — → 84
+- **Metadata** `tencent-hy4-flash` — capabilityIndex: — → 79
