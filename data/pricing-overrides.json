@@ -2601,10 +2601,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Z.ai pricing page, \"Latest Models\" table (read 2026-12-04, rendered and .md): \"GLM-5.4 | $1.4 | $0.26 | Limited-time Free | $4.4\" (USD per 1M: input, cached input, cached input storage, output); same rate as GLM-5.3. Model doc page (docs.z.ai/guides/llm/glm-5.4): input Video / Image / Text / File, output Text, context length \"1M\", maximum output \"128K\", recommended `reasoning_effort: max`, `thinking.type` only `enabled`. Context recorded as 1,048,576 and max output 128,000 to match the GLM-5.3 rows (the doc says only 1M and 128K). Release date not stated on either page, so omitted. No `capabilityIndex`.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Z.ai pricing page, \"Latest Models\" table (read 2026-12-04, rendered and .md): \"GLM-5.4 | $1.4 | $0.26 | Limited-time Free | $4.4\" (USD per 1M: input, cached input, cached input storage, output); same rate as GLM-5.3. Model doc page (docs.z.ai/guides/llm/glm-5.4): input Video / Image / Text / File, output Text, context length \"1M\", maximum output \"128K\", recommended `reasoning_effort: max`, `thinking.type` only `enabled`. Context recorded as 1,048,576 and max output 128,000 to match the GLM-5.3 rows (the doc says only 1M and 128K). Release date not stated on either page, so omitted. No `capabilityIndex`. Capability score 87 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 42 (GLM-5.4 (Max), the only effort the leaderboard lists and the default effort on its model page, which prices it at $1.40 / $4.40 like this row), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/glm-5-4) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages.",
       "id": "zai-glm-5.4",
       "providerId": "zai",
       "displayName": "GLM-5.4",
+      "capabilityIndex": 87,
       "contextWindow": 1048576,
       "maxOutput": 128000,
       "capabilities": {
@@ -2629,11 +2630,12 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4 | 128K | $0.125 | $0.50\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. Text-only. The feed carries azure_ai/Phi-4, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4 | 128K | $0.125 | $0.50\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. Text-only. The feed carries azure_ai/Phi-4, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added. Context corrected to 16,384 and max output 16,384 added (2026-12-04): the Microsoft Foundry model catalog page (ai.azure.com/catalog/models/Phi-4, Quick facts, read 2026-12-04) prints \"Context window 16384\" and \"Token limits 16384 output\"; Microsoft's Hugging Face model card (huggingface.co/microsoft/phi-4) prints \"Context length | 16K tokens\", and Artificial Analysis lists Phi-4 at 16k. The pricing table's \"128K\" for Phi-4 is taken as an error on that page; the price itself is unaffected.",
       "id": "azure-ai-phi-4",
       "providerId": "microsoft",
       "displayName": "Phi-4",
-      "contextWindow": 131072,
+      "contextWindow": 16384,
+      "maxOutput": 16384,
       "capabilities": {
         "reasoning": false,
         "vision": false
@@ -2655,11 +2657,12 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-mini | 128K | $0.075 | $0.30\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. The page labels it Phi-4-mini; the feed key is Phi-4-mini-instruct. Text-only. The feed carries azure_ai/Phi-4-mini-instruct, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-mini | 128K | $0.075 | $0.30\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. The page labels it Phi-4-mini; the feed key is Phi-4-mini-instruct. Text-only. The feed carries azure_ai/Phi-4-mini-instruct, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added. Max output 4,096 (2026-12-04): the Microsoft Foundry model catalog page (ai.azure.com/catalog/models/Phi-4-mini-instruct, Quick facts, read 2026-12-04) prints \"Context window 128k\" and \"Token limits 4096 output\".",
       "id": "azure-ai-phi-4-mini-instruct",
       "providerId": "microsoft",
       "displayName": "Phi-4-mini",
       "contextWindow": 131072,
+      "maxOutput": 4096,
       "capabilities": {
         "reasoning": false,
         "vision": false
@@ -2681,11 +2684,12 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-multimodal, text and image | 128K | $0.08 | $0.32\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. Recorded at the text and image rate. The page prices audio input on a separate row (\"Phi-4-multimodal, audio | 128K | $4 | $0.32\"), which is not captured because the catalog has one input price per model. Takes image input; audio input is not modeled. The feed carries azure_ai/Phi-4-multimodal-instruct, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-multimodal, text and image | 128K | $0.08 | $0.32\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. Recorded at the text and image rate. The page prices audio input on a separate row (\"Phi-4-multimodal, audio | 128K | $4 | $0.32\"), which is not captured because the catalog has one input price per model. Takes image input; audio input is not modeled. The feed carries azure_ai/Phi-4-multimodal-instruct, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added. Max output 4,096 (2026-12-04): the Microsoft Foundry model catalog page (ai.azure.com/catalog/models/Phi-4-multimodal-instruct, Quick facts, read 2026-12-04) prints \"Context window 128k\" and \"Token limits 4096 output\".",
       "id": "azure-ai-phi-4-multimodal-instruct",
       "providerId": "microsoft",
       "displayName": "Phi-4-multimodal",
       "contextWindow": 131072,
+      "maxOutput": 4096,
       "capabilities": {
         "reasoning": false,
         "vision": true
@@ -2707,11 +2711,12 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-mini-reasoning | 128K | $0.075 | $0.30\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. Text-only reasoning model. The feed carries azure_ai/Phi-4-mini-reasoning, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-mini-reasoning | 128K | $0.075 | $0.30\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. Text-only reasoning model. The feed carries azure_ai/Phi-4-mini-reasoning, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added. Max output 131,072 (2026-12-04): the Microsoft Foundry model catalog page (ai.azure.com/catalog/models/Phi-4-mini-reasoning, Quick facts, read 2026-12-04) prints \"Context window 128k\" and \"Token limits 128k output\" (recorded as 131,072, the same figure as the context).",
       "id": "azure-ai-phi-4-mini-reasoning",
       "providerId": "microsoft",
       "displayName": "Phi-4-mini-reasoning",
       "contextWindow": 131072,
+      "maxOutput": 131072,
       "capabilities": {
         "reasoning": true,
         "vision": false
@@ -2733,11 +2738,12 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-reasoning | 32K | $0.125 | $0.50\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"32K\" as printed in the table's Context column. Text-only reasoning model. The feed carries azure_ai/Phi-4-reasoning, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-reasoning | 32K | $0.125 | $0.50\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"32K\" as printed in the table's Context column. Text-only reasoning model. The feed carries azure_ai/Phi-4-reasoning, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added. Max output 32,768 (2026-12-04): the Microsoft Foundry model catalog page (ai.azure.com/catalog/models/Phi-4-reasoning, Quick facts, read 2026-12-04) prints \"Context window 32768\" and \"Token limits 32768 output\".",
       "id": "azure-ai-phi-4-reasoning",
       "providerId": "microsoft",
       "displayName": "Phi-4-reasoning",
       "contextWindow": 32768,
+      "maxOutput": 32768,
       "capabilities": {
         "reasoning": true,
         "vision": false
@@ -2759,11 +2765,12 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-reasoning-plus | 32K | $0.125 | $0.50\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"32K\" as printed in the table's Context column. Text-only reasoning model. The LiteLLM feed did not carry it on 2026-12-04; if it later appears as azure_ai/Phi-4-reasoning-plus it slugifies to this same id. Phi-3 and Phi-3.5 rows are older generation and not added.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-reasoning-plus | 32K | $0.125 | $0.50\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"32K\" as printed in the table's Context column. Text-only reasoning model. The LiteLLM feed did not carry it on 2026-12-04; if it later appears as azure_ai/Phi-4-reasoning-plus it slugifies to this same id. Phi-3 and Phi-3.5 rows are older generation and not added. Max output 4,096 (2026-12-04): the Microsoft Foundry model catalog page (ai.azure.com/catalog/models/Phi-4-reasoning-plus, Quick facts, read 2026-12-04) prints \"Context window 32768\" and \"Token limits 4096 output\" (lower than Phi-4-reasoning's 32,768; recorded as printed).",
       "id": "azure-ai-phi-4-reasoning-plus",
       "providerId": "microsoft",
       "displayName": "Phi-4-reasoning-plus",
       "contextWindow": 32768,
+      "maxOutput": 4096,
       "capabilities": {
         "reasoning": true,
         "vision": false
@@ -2949,10 +2956,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Deployment scope: International): \"Input 0.06, Output 0.36, Input (cache hit) 0.003\" USD per 1M tokens, one band. Explicit-cache creation rates (0.075 for 5m, 0.12 for 1h) are printed too and the explicit hit rate is also 0.003. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Page: \"released in December 2026\" (no day, so no releaseDate). Context 1M; max output 128K in non-thinking mode (recorded as 131,072; thinking mode allows 256K); text, image and video input; deep thinking supported.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Deployment scope: International): \"Input 0.06, Output 0.36, Input (cache hit) 0.003\" USD per 1M tokens, one band. Explicit-cache creation rates (0.075 for 5m, 0.12 for 1h) are printed too and the explicit hit rate is also 0.003. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Page: \"released in December 2026\" (no day, so no releaseDate). Context 1M; max output 128K in non-thinking mode (recorded as 131,072; thinking mode allows 256K); text, image and video input; deep thinking supported. Capability score 80 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 25 (Qwen4 35B A3B (Xhigh), the highest effort listed; its model page prices it at $0.06 / $0.36 like this row), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/qwen4-35b-a3b) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages.",
       "id": "dashscope-qwen4-35b-a3b",
       "providerId": "alibaba",
       "displayName": "Qwen 4 35B A3B",
+      "capabilityIndex": 80,
       "contextWindow": 1000000,
       "maxOutput": 131072,
       "capabilities": {

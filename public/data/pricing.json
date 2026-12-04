@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T17:02:24.949Z",
+  "generatedAt": "2026-12-04T17:28:05.876Z",
   "providers": [
     {
       "id": "anthropic",
@@ -405,7 +405,7 @@
       "providerId": "microsoft",
       "displayName": "Phi-4",
       "status": "current",
-      "contextWindow": 131072,
+      "contextWindow": 16384,
       "pricing": {
         "input": 0.125,
         "output": 0.5
@@ -424,7 +424,8 @@
         "source": "vendor",
         "lastVerified": "2026-12-04",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
-      }
+      },
+      "maxOutput": 16384
     },
     {
       "id": "azure-ai-phi-4-mini-instruct",
@@ -450,7 +451,8 @@
         "source": "vendor",
         "lastVerified": "2026-12-04",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
-      }
+      },
+      "maxOutput": 4096
     },
     {
       "id": "azure-ai-phi-4-mini-reasoning",
@@ -476,7 +478,8 @@
         "source": "vendor",
         "lastVerified": "2026-12-04",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
-      }
+      },
+      "maxOutput": 131072
     },
     {
       "id": "azure-ai-phi-4-multimodal-instruct",
@@ -502,7 +505,8 @@
         "source": "vendor",
         "lastVerified": "2026-12-04",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
-      }
+      },
+      "maxOutput": 4096
     },
     {
       "id": "azure-ai-phi-4-reasoning",
@@ -528,7 +532,8 @@
         "source": "vendor",
         "lastVerified": "2026-12-04",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
-      }
+      },
+      "maxOutput": 32768
     },
     {
       "id": "azure-ai-phi-4-reasoning-plus",
@@ -554,7 +559,8 @@
         "source": "vendor",
         "lastVerified": "2026-12-04",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
-      }
+      },
+      "maxOutput": 4096
     },
     {
       "id": "claude-fable-5",
@@ -1706,7 +1712,8 @@
         "lastVerified": "2026-12-04",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b"
       },
-      "maxOutput": 131072
+      "maxOutput": 131072,
+      "capabilityIndex": 80
     },
     {
       "id": "dashscope-qwen4-max",
@@ -5554,7 +5561,8 @@
         "lastVerified": "2026-12-04",
         "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
       },
-      "maxOutput": 128000
+      "maxOutput": 128000,
+      "capabilityIndex": 87
     },
     {
       "id": "zai-glm-5v-turbo",

@@ -1874,3 +1874,15 @@ value that moves in the same run as its source URL is a correction.
 - **Added** `dashscope-qwen3.8-27b` — Qwen 3.8 27B ($0.5 in / $3 out per 1M)
 - **Added** `dashscope-qwen4-35b-a3b` — Qwen 4 35B A3B ($0.06 in / $0.36 out per 1M)
 - **Added** `zai-glm-5.4` — GLM-5.4 ($1.4 in / $4.4 out per 1M)
+
+## 2026-12-04
+
+- **Metadata** `azure-ai-phi-4` — contextWindow: 131072 → 16384
+- **Metadata** `azure-ai-phi-4` — maxOutput: — → 16384
+- **Metadata** `azure-ai-phi-4-mini-instruct` — maxOutput: — → 4096
+- **Metadata** `azure-ai-phi-4-mini-reasoning` — maxOutput: — → 131072
+- **Metadata** `azure-ai-phi-4-multimodal-instruct` — maxOutput: — → 4096
+- **Metadata** `azure-ai-phi-4-reasoning` — maxOutput: — → 32768
+- **Metadata** `azure-ai-phi-4-reasoning-plus` — maxOutput: — → 4096
+- **Metadata** `dashscope-qwen4-35b-a3b` — capabilityIndex: — → 80
+- **Metadata** `zai-glm-5.4` — capabilityIndex: — → 87
