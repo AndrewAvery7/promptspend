@@ -36,15 +36,15 @@
     },
     "/compare/amazon-nova-2-lite-v1-0-vs-gpt-5-4-nano/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-02",
-      "fingerprint": "00e2fff81b454e",
+      "lastmod": "2026-12-04",
+      "fingerprint": "179548a98ca64a",
       "left": "amazon-nova-2-lite-v1-0",
       "right": "gpt-5-4-nano"
     },
     "/compare/amazon-nova-2-lite-v1-0-vs-mistral-large-3/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-02",
-      "fingerprint": "0a2dc04e585eb4",
+      "lastmod": "2026-12-04",
+      "fingerprint": "0b657e221c409b",
       "left": "amazon-nova-2-lite-v1-0",
       "right": "mistral-large-3"
     },
@@ -78,15 +78,15 @@
     },
     "/compare/amazon-nova-2-pro-preview-20251202-v1-0-vs-gpt-5-1/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-02",
-      "fingerprint": "1279d9927bf0f3",
+      "lastmod": "2026-12-04",
+      "fingerprint": "17c6d402a60611",
       "left": "amazon-nova-2-pro-preview-20251202-v1-0",
       "right": "gpt-5-1"
     },
     "/compare/amazon-nova-2-pro-preview-20251202-v1-0-vs-mistral-medium-3-5/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-02",
-      "fingerprint": "0d14a0b3c15232",
+      "lastmod": "2026-12-04",
+      "fingerprint": "1abf7b7d11eafb",
       "left": "amazon-nova-2-pro-preview-20251202-v1-0",
       "right": "mistral-medium-3-5"
     },
@@ -225,15 +225,15 @@
     },
     "/compare/claude-haiku-4-5-vs-mistral-large-3/": {
       "published": "2026-10-29",
-      "lastmod": "2026-10-29",
-      "fingerprint": "1926456693f9f5",
+      "lastmod": "2026-12-04",
+      "fingerprint": "1df11e2aaaac11",
       "left": "claude-haiku-4-5",
       "right": "mistral-large-3"
     },
     "/compare/claude-haiku-4-5-vs-mistral-medium-3-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-29",
-      "fingerprint": "02f74a66db5682",
+      "lastmod": "2026-12-04",
+      "fingerprint": "1943de53426930",
       "left": "claude-haiku-4-5",
       "right": "mistral-medium-3-5"
     },
@@ -750,8 +750,8 @@
     },
     "/compare/command-a-03-2025-vs-mistral-medium-3-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-30",
-      "fingerprint": "02fcbe0ba3fe90",
+      "lastmod": "2026-12-04",
+      "fingerprint": "09aadfcf4f3497",
       "left": "command-a-03-2025",
       "right": "mistral-medium-3-5"
     },
@@ -799,8 +799,8 @@
     },
     "/compare/dashscope-qwen3-7-max-vs-moonshot-kimi-k2-6/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-16",
-      "fingerprint": "026c8786dc363d",
+      "lastmod": "2026-12-04",
+      "fingerprint": "164ff152427a9d",
       "left": "dashscope-qwen3-7-max",
       "right": "moonshot-kimi-k2-6"
     },
@@ -890,8 +890,8 @@
     },
     "/compare/dashscope-qwen3-next-80b-a3b-instruct-vs-mistral-large-3/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-24",
-      "fingerprint": "114ec8180b73f9",
+      "lastmod": "2026-12-04",
+      "fingerprint": "1ba6108fd266dd",
       "left": "dashscope-qwen3-next-80b-a3b-instruct",
       "right": "mistral-large-3"
     },
@@ -918,8 +918,8 @@
     },
     "/compare/deepseek-v3-2-vs-mistral-large-3/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-02",
-      "fingerprint": "19f57c346f4717",
+      "lastmod": "2026-12-04",
+      "fingerprint": "03770089d416b9",
       "left": "deepseek-v3-2",
       "right": "mistral-large-3"
     },
@@ -932,8 +932,8 @@
     },
     "/compare/deepseek-v4-flash-vs-gpt-5-4-nano/": {
       "published": "2026-08-30",
-      "lastmod": "2026-09-16",
-      "fingerprint": "1194fee02445c4",
+      "lastmod": "2026-12-04",
+      "fingerprint": "164ac6f793752c",
       "left": "deepseek-v4-flash",
       "right": "gpt-5-4-nano"
     },
@@ -953,8 +953,8 @@
     },
     "/compare/deepseek-v4-flash-vs-mistral-large-3/": {
       "published": "2026-09-16",
-      "lastmod": "2026-09-16",
-      "fingerprint": "1aef9cc7a57f57",
+      "lastmod": "2026-12-04",
+      "fingerprint": "0b13adf3fc100e",
       "left": "deepseek-v4-flash",
       "right": "mistral-large-3"
     },
@@ -1072,8 +1072,8 @@
     },
     "/compare/gemini-3-1-pro-preview-vs-moonshot-kimi-k2-6/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "1c53d66b7ab234",
+      "lastmod": "2026-12-04",
+      "fingerprint": "02d6d0b22d7f5c",
       "left": "gemini-3-1-pro-preview",
       "right": "moonshot-kimi-k2-6"
     },
@@ -1100,15 +1100,15 @@
     },
     "/compare/gemini-3-5-flash-lite-vs-gpt-5-4-nano/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-16",
-      "fingerprint": "1763c4fcdb09e2",
+      "lastmod": "2026-12-04",
+      "fingerprint": "0a3fe94a250b97",
       "left": "gemini-3-5-flash-lite",
       "right": "gpt-5-4-nano"
     },
     "/compare/gemini-3-5-flash-lite-vs-mistral-large-3/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "18da26dac2a76d",
+      "lastmod": "2026-12-04",
+      "fingerprint": "08f1c48381df85",
       "left": "gemini-3-5-flash-lite",
       "right": "mistral-large-3"
     },
@@ -1142,8 +1142,8 @@
     },
     "/compare/gemini-3-6-flash-vs-moonshot-kimi-k2-6/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-16",
-      "fingerprint": "0f6a8b20c1737b",
+      "lastmod": "2026-12-04",
+      "fingerprint": "01dd5b79b67ea4",
       "left": "gemini-3-6-flash",
       "right": "moonshot-kimi-k2-6"
     },
@@ -1170,8 +1170,8 @@
     },
     "/compare/gemini-3-7-flash-vs-moonshot-kimi-k2-6/": {
       "published": "2026-10-24",
-      "lastmod": "2026-11-11",
-      "fingerprint": "151dae9bbb3880",
+      "lastmod": "2026-12-04",
+      "fingerprint": "14227f7345021a",
       "left": "gemini-3-7-flash",
       "right": "moonshot-kimi-k2-6"
     },
@@ -1303,29 +1303,29 @@
     },
     "/compare/gpt-5-1-vs-xai-grok-4-3/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-06",
-      "fingerprint": "1b5535a1fc46e5",
+      "lastmod": "2026-12-04",
+      "fingerprint": "17c4885c9ffa72",
       "left": "gpt-5-1",
       "right": "xai-grok-4-3"
     },
     "/compare/gpt-5-1-vs-zai-glm-5-1/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-03",
-      "fingerprint": "164e05a3946826",
+      "lastmod": "2026-12-04",
+      "fingerprint": "05b88d7b49526e",
       "left": "gpt-5-1",
       "right": "zai-glm-5-1"
     },
     "/compare/gpt-5-1-vs-zai-glm-5-code/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "1835b951958d97",
+      "lastmod": "2026-12-04",
+      "fingerprint": "1fec5b35a62240",
       "left": "gpt-5-1",
       "right": "zai-glm-5-code"
     },
     "/compare/gpt-5-1-vs-zai-glm-5/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "0caed71fc32c68",
+      "lastmod": "2026-12-04",
+      "fingerprint": "1a6416e5ce36e9",
       "left": "gpt-5-1",
       "right": "zai-glm-5"
     },
@@ -1338,8 +1338,8 @@
     },
     "/compare/gpt-5-2-vs-moonshot-kimi-k2-6/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-09",
-      "fingerprint": "08dbc96d714b7e",
+      "lastmod": "2026-12-04",
+      "fingerprint": "0c2f5b45a8bf07",
       "left": "gpt-5-2",
       "right": "moonshot-kimi-k2-6"
     },
@@ -1373,15 +1373,15 @@
     },
     "/compare/gpt-5-4-nano-vs-minimax-m3/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "13932805182cb6",
+      "lastmod": "2026-12-04",
+      "fingerprint": "10a1afd00803d8",
       "left": "gpt-5-4-nano",
       "right": "minimax-m3"
     },
     "/compare/gpt-5-4-nano-vs-xai-grok-4-1-fast/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-02",
-      "fingerprint": "15d49e8cb67a76",
+      "lastmod": "2026-12-04",
+      "fingerprint": "0084f88c8323b8",
       "left": "gpt-5-4-nano",
       "right": "xai-grok-4-1-fast"
     },
@@ -1415,8 +1415,8 @@
     },
     "/compare/gpt-5-6-luna-vs-mistral-large-3/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-30",
-      "fingerprint": "00ce12fa2754aa",
+      "lastmod": "2026-12-04",
+      "fingerprint": "147c67edc85be1",
       "left": "gpt-5-6-luna",
       "right": "mistral-large-3"
     },
@@ -1541,8 +1541,8 @@
     },
     "/compare/minimax-m3-vs-mistral-large-3/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-30",
-      "fingerprint": "1ac4ab573434f7",
+      "lastmod": "2026-12-04",
+      "fingerprint": "1bf1632ba58b39",
       "left": "minimax-m3",
       "right": "mistral-large-3"
     },
@@ -1562,15 +1562,15 @@
     },
     "/compare/mistral-large-3-vs-o4-mini/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-29",
-      "fingerprint": "0abd85a68107a1",
+      "lastmod": "2026-12-04",
+      "fingerprint": "141ad41b045d6f",
       "left": "mistral-large-3",
       "right": "o4-mini"
     },
     "/compare/mistral-large-4-vs-moonshot-kimi-k2-6/": {
       "published": "2026-10-24",
-      "lastmod": "2026-11-11",
-      "fingerprint": "063cdb6ab59b26",
+      "lastmod": "2026-12-04",
+      "fingerprint": "083ab0b8020372",
       "left": "mistral-large-4",
       "right": "moonshot-kimi-k2-6"
     },
@@ -1604,15 +1604,15 @@
     },
     "/compare/mistral-medium-3-5-vs-o4-mini/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-29",
-      "fingerprint": "1cc154b09fd4ba",
+      "lastmod": "2026-12-04",
+      "fingerprint": "1f2454285790b8",
       "left": "mistral-medium-3-5",
       "right": "o4-mini"
     },
     "/compare/mistral-medium-3-5-vs-xai-grok-4-1-fast/": {
       "published": "2026-08-30",
-      "lastmod": "2026-10-02",
-      "fingerprint": "073d3f4fd0719a",
+      "lastmod": "2026-12-04",
+      "fingerprint": "1cb53a43b01b58",
       "left": "mistral-medium-3-5",
       "right": "xai-grok-4-1-fast"
     },
@@ -1632,36 +1632,36 @@
     },
     "/compare/moonshot-kimi-k2-6-vs-xai-grok-4-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-09",
-      "fingerprint": "19907f198663b1",
+      "lastmod": "2026-12-04",
+      "fingerprint": "1d99ddfa0a98cb",
       "left": "moonshot-kimi-k2-6",
       "right": "xai-grok-4-5"
     },
     "/compare/moonshot-kimi-k2-6-vs-zai-glm-5-1/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "1602168e9c142a",
+      "lastmod": "2026-12-04",
+      "fingerprint": "02c8f9eff418ed",
       "left": "moonshot-kimi-k2-6",
       "right": "zai-glm-5-1"
     },
     "/compare/moonshot-kimi-k2-6-vs-zai-glm-5-2/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "0a3a9489091422",
+      "lastmod": "2026-12-04",
+      "fingerprint": "041f68bab87ffe",
       "left": "moonshot-kimi-k2-6",
       "right": "zai-glm-5-2"
     },
     "/compare/moonshot-kimi-k2-6-vs-zai-glm-5-code/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "0d6035c8541d91",
+      "lastmod": "2026-12-04",
+      "fingerprint": "1d11d583c9974c",
       "left": "moonshot-kimi-k2-6",
       "right": "zai-glm-5-code"
     },
     "/compare/moonshot-kimi-k2-6-vs-zai-glm-5/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "198023d93105c8",
+      "lastmod": "2026-12-04",
+      "fingerprint": "103cbfd430d04c",
       "left": "moonshot-kimi-k2-6",
       "right": "zai-glm-5"
     },
@@ -1731,7 +1731,7 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-04",
-      "fingerprint": "0f0167c1a93450"
+      "fingerprint": "0ae9a2cbdddd4a"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2050,8 +2050,8 @@
     },
     "/models/gpt-5-1/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-03",
-      "fingerprint": "096dfbb4092802"
+      "lastmod": "2026-12-04",
+      "fingerprint": "0530b2314a6f82"
     },
     "/models/gpt-5-2-pro/": {
       "published": "2026-10-29",
@@ -2070,8 +2070,8 @@
     },
     "/models/gpt-5-4-nano/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-02",
-      "fingerprint": "1d4ec3d75b1090"
+      "lastmod": "2026-12-04",
+      "fingerprint": "1c10cbfe133f26"
     },
     "/models/gpt-5-4-pro/": {
       "published": "2026-10-29",
@@ -2110,13 +2110,13 @@
     },
     "/models/gpt-5-mini/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-03",
-      "fingerprint": "0d5d500e506e19"
+      "lastmod": "2026-12-04",
+      "fingerprint": "19776408c73976"
     },
     "/models/gpt-5-nano/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-03",
-      "fingerprint": "0a398986a19d60"
+      "lastmod": "2026-12-04",
+      "fingerprint": "18080beab6ad9f"
     },
     "/models/gpt-5-pro/": {
       "published": "2026-10-29",
@@ -2125,8 +2125,8 @@
     },
     "/models/gpt-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-03",
-      "fingerprint": "07ebee7ea40b02"
+      "lastmod": "2026-12-04",
+      "fingerprint": "1c4638748d3463"
     },
     "/models/gpt-6-1-sol/": {
       "published": "2026-10-24",
@@ -2230,8 +2230,8 @@
     },
     "/models/mistral-large-3/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-30",
-      "fingerprint": "011a8198e8829b"
+      "lastmod": "2026-12-04",
+      "fingerprint": "1941cf51f1afee"
     },
     "/models/mistral-large-4-0/": {
       "published": "2026-10-07",
@@ -2245,8 +2245,8 @@
     },
     "/models/mistral-medium-3-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-30",
-      "fingerprint": "1f948a757adf24"
+      "lastmod": "2026-12-04",
+      "fingerprint": "075acfd3fa1a46"
     },
     "/models/mistral-medium-3/": {
       "published": "2026-08-28",
@@ -2280,8 +2280,8 @@
     },
     "/models/moonshot-kimi-k2-6/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-09",
-      "fingerprint": "112d4756525e73"
+      "lastmod": "2026-12-04",
+      "fingerprint": "072a889c68eddf"
     },
     "/models/moonshot-kimi-k2-7-code/": {
       "published": "2026-10-29",
@@ -2330,8 +2330,8 @@
     },
     "/models/o3/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-03",
-      "fingerprint": "1e00fed0968d28"
+      "lastmod": "2026-12-04",
+      "fingerprint": "13da06ef526c29"
     },
     "/models/o4-mini/": {
       "published": "2026-08-02",
@@ -2561,7 +2561,7 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-04",
-      "fingerprint": "07f3e15b230cbf"
+      "fingerprint": "0be1cb61de091d"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2615,18 +2615,18 @@
     },
     "/providers/mistral/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-03",
-      "fingerprint": "0e2f60545b023b"
+      "lastmod": "2026-12-04",
+      "fingerprint": "0406d538dbd5e5"
     },
     "/providers/moonshot/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-03",
-      "fingerprint": "0142c064b752ad"
+      "lastmod": "2026-12-04",
+      "fingerprint": "0846f527ebd6d0"
     },
     "/providers/openai/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-01",
-      "fingerprint": "09757f0cb02a15"
+      "lastmod": "2026-12-04",
+      "fingerprint": "109cd5019a17f4"
     },
     "/providers/sakana/": {
       "published": "2026-12-03",
