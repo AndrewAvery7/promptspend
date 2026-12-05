@@ -3,8 +3,8 @@
   "pages": {
     "/compare/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-04",
-      "fingerprint": "1f8f1b508e9c01"
+      "lastmod": "2026-12-05",
+      "fingerprint": "1b64622361f181"
     },
     "/compare/amazon-nova-2-lite-v1-0-vs-claude-haiku-4-5/": {
       "published": "2026-10-29",
@@ -678,6 +678,13 @@
       "left": "claude-sonnet-5-5",
       "right": "meta-muse-wonder-1-0"
     },
+    "/compare/claude-sonnet-5-5-vs-minimax-m4/": {
+      "published": "2026-12-05",
+      "lastmod": "2026-12-05",
+      "fingerprint": "161bca0a396078",
+      "left": "claude-sonnet-5-5",
+      "right": "minimax-m4"
+    },
     "/compare/claude-sonnet-5-vs-gemini-3-1-pro-preview/": {
       "published": "2026-08-02",
       "lastmod": "2026-10-29",
@@ -1287,6 +1294,13 @@
       "left": "gemini-4-hydrogen",
       "right": "meta-muse-wonder-1-0"
     },
+    "/compare/gemini-4-hydrogen-vs-minimax-m4/": {
+      "published": "2026-12-05",
+      "lastmod": "2026-12-05",
+      "fingerprint": "02d253b53010c4",
+      "left": "gemini-4-hydrogen",
+      "right": "minimax-m4"
+    },
     "/compare/gemini-4-neon-vs-gpt-6-2-astra/": {
       "published": "2026-11-25",
       "lastmod": "2026-11-25",
@@ -1476,6 +1490,13 @@
       "left": "gpt-6-1-sol",
       "right": "meta-muse-wonder-1-0"
     },
+    "/compare/gpt-6-1-sol-vs-minimax-m4/": {
+      "published": "2026-12-05",
+      "lastmod": "2026-12-05",
+      "fingerprint": "02c87c7f1d932d",
+      "left": "gpt-6-1-sol",
+      "right": "minimax-m4"
+    },
     "/compare/gpt-6-1-terra-vs-moonshot-kimi-k3-1-pro/": {
       "published": "2026-10-29",
       "lastmod": "2026-11-24",
@@ -1532,6 +1553,13 @@
       "left": "gpt-6-sol",
       "right": "meta-muse-wonder-1-0"
     },
+    "/compare/gpt-6-sol-vs-minimax-m4/": {
+      "published": "2026-12-05",
+      "lastmod": "2026-12-05",
+      "fingerprint": "0ac4250e9482db",
+      "left": "gpt-6-sol",
+      "right": "minimax-m4"
+    },
     "/compare/gpt-6-sol-vs-moonshot-kimi-k3-1-pro/": {
       "published": "2026-10-29",
       "lastmod": "2026-11-24",
@@ -1559,6 +1587,13 @@
       "fingerprint": "17856fe6e229ba",
       "left": "minimax-m3",
       "right": "zai-glm-5"
+    },
+    "/compare/minimax-m4-vs-moonshot-kimi-k3-1-pro/": {
+      "published": "2026-12-05",
+      "lastmod": "2026-12-05",
+      "fingerprint": "0a9bf079e72e77",
+      "left": "minimax-m4",
+      "right": "moonshot-kimi-k3-1-pro"
     },
     "/compare/mistral-large-3-vs-o4-mini/": {
       "published": "2026-08-02",

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "attemptedAt": "2026-12-05T07:20:58.020Z",
-  "succeededAt": "2026-12-05T07:20:58.020Z",
+  "attemptedAt": "2026-12-05T15:23:47.827Z",
+  "succeededAt": "2026-12-05T15:23:47.827Z",
   "outcome": "ok",
   "problems": [],
   "sources": [
@@ -20,7 +20,7 @@
   "modelCount": 187,
   "flaggedCount": 0,
   "staleCount": 0,
-  "catalogHash": "373f834f48149a77",
+  "catalogHash": "d9b63ae2651d1a27",
   "pricesLastChanged": "2026-12-01",
   "vendorCheck": {
     "checkedAt": "2026-12-05T07:17:51.192Z",
