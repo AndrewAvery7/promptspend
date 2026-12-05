@@ -2543,10 +2543,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. The daily coverage check found MiniMax selling M4 (OpenRouter minimax/minimax-m4) while the feed lacks it. MiniMax's pricing page (read 2026-12-03) prints \"MiniMax-M4 · $0.80 · $3.10 · $0.05\" (input, output, prompt-caching read). Context 1,000,000; MiniMax's model list calls it \"natively multimodal\", so vision is set. OpenRouter agrees on price. The id matches what the feed would give minimax/MiniMax-M4, so a future feed row attaches here.",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. The daily coverage check found MiniMax selling M4 (OpenRouter minimax/minimax-m4) while the feed lacks it. MiniMax's pricing page (read 2026-12-03) prints \"MiniMax-M4 · $0.80 · $3.10 · $0.05\" (input, output, prompt-caching read). Context 1,000,000; MiniMax's model list calls it \"natively multimodal\", so vision is set. OpenRouter agrees on price. The id matches what the feed would give minimax/MiniMax-M4, so a future feed row attaches here. Capability score 90 (2026-12-05): Artificial Analysis Intelligence Index v5.0.2 47 (MiniMax-M4, one effort listed), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/minimax-m4) the same day; it was not listed on 2026-12-04. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = round(68.44 + 0.449 x v5) = round(89.54), r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts).",
       "id": "minimax-minimax-m4",
       "providerId": "minimax",
       "displayName": "MiniMax M4",
+      "capabilityIndex": 90,
       "contextWindow": 1000000,
       "maxOutput": 128000,
       "capabilities": {

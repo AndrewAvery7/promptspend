@@ -1886,3 +1886,7 @@ value that moves in the same run as its source URL is a correction.
 - **Metadata** `azure-ai-phi-4-reasoning-plus` — maxOutput: — → 4096
 - **Metadata** `dashscope-qwen4-35b-a3b` — capabilityIndex: — → 80
 - **Metadata** `zai-glm-5.4` — capabilityIndex: — → 87
+
+## 2026-12-05
+
+- **Metadata** `minimax-minimax-m4` — capabilityIndex: — → 90
