@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-04T07:17:53.274Z",
+  "checkedAt": "2026-12-05T07:17:51.192Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -25,7 +25,7 @@
     {
       "url": "https://developers.openai.com/api/docs/pricing",
       "ok": true,
-      "note": "25413 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "25558 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "gpt-5.6-sol",
         "gpt-5.6-terra",
@@ -85,7 +85,7 @@
     {
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "ok": true,
-      "note": "52097 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "52451 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "moonshot-kimi-k2.6",
         "moonshot-kimi-k3",
@@ -121,7 +121,8 @@
         "zai-glm-4-32b-0414-128k",
         "zai-glm-5.3-flashx",
         "zai-glm-5.3-flashx-legal",
-        "zai-glm-4.7-flashx"
+        "zai-glm-4.7-flashx",
+        "zai-glm-5.4"
       ]
     },
     {
@@ -214,7 +215,13 @@
       "ok": true,
       "note": "11438 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
-        "azure-ai-mai-thinking-1"
+        "azure-ai-mai-thinking-1",
+        "azure-ai-phi-4",
+        "azure-ai-phi-4-mini-instruct",
+        "azure-ai-phi-4-multimodal-instruct",
+        "azure-ai-phi-4-mini-reasoning",
+        "azure-ai-phi-4-reasoning",
+        "azure-ai-phi-4-reasoning-plus"
       ]
     },
     {
@@ -237,7 +244,7 @@
     {
       "url": "https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1",
       "ok": true,
-      "note": "4579 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "4447 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.8-omni-flash"
       ]
@@ -245,7 +252,7 @@
     {
       "url": "https://cohere.com/pricing",
       "ok": true,
-      "note": "18065 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "21576 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "command-r-plus-08-2024"
       ]
@@ -374,6 +381,118 @@
       "note": "25581 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "minimax-minimax-m4"
+      ]
+    },
+    {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-plus",
+      "ok": true,
+      "note": "34235 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "dashscope-qwen3.7-plus"
+      ]
+    },
+    {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-plus",
+      "ok": true,
+      "note": "26429 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "dashscope-qwen3.6-plus"
+      ]
+    },
+    {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-flash",
+      "ok": true,
+      "note": "28543 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "dashscope-qwen3.6-flash"
+      ]
+    },
+    {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-plus",
+      "ok": true,
+      "note": "29307 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "dashscope-qwen3.5-plus"
+      ]
+    },
+    {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-flash",
+      "ok": true,
+      "note": "26438 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "dashscope-qwen3.5-flash"
+      ]
+    },
+    {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-2-4t-a95b",
+      "ok": true,
+      "note": "4429 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "dashscope-qwen3.8-2.4t-a95b"
+      ]
+    },
+    {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-27b",
+      "ok": true,
+      "note": "4988 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "dashscope-qwen3.8-27b"
+      ]
+    },
+    {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b",
+      "ok": true,
+      "note": "15166 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "dashscope-qwen4-35b-a3b"
+      ]
+    },
+    {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-35b-a3b",
+      "ok": true,
+      "note": "4830 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "dashscope-qwen3.6-35b-a3b"
+      ]
+    },
+    {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-27b",
+      "ok": true,
+      "note": "3489 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "dashscope-qwen3.6-27b"
+      ]
+    },
+    {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-397b-a17b",
+      "ok": true,
+      "note": "8854 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "dashscope-qwen3.5-397b-a17b"
+      ]
+    },
+    {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-122b-a10b",
+      "ok": true,
+      "note": "8663 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "dashscope-qwen3.5-122b-a10b"
+      ]
+    },
+    {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-27b",
+      "ok": true,
+      "note": "8477 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "dashscope-qwen3.5-27b"
+      ]
+    },
+    {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-35b-a3b",
+      "ok": true,
+      "note": "8520 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "dashscope-qwen3.5-35b-a3b"
       ]
     }
   ],
@@ -811,6 +930,12 @@
       "detail": "page lists $0.07/$0.4 (cached $0.01)"
     },
     {
+      "id": "zai-glm-5.4",
+      "url": "https://docs.z.ai/guides/overview/pricing",
+      "status": "confirmed",
+      "detail": "page lists $1.4/$4.4 (cached $0.26)"
+    },
+    {
       "id": "xai-grok-4.6",
       "url": "https://docs.x.ai/developers/pricing",
       "status": "confirmed",
@@ -947,6 +1072,42 @@
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "status": "confirmed",
       "detail": "page lists $2/$8 (cached $0.2)"
+    },
+    {
+      "id": "azure-ai-phi-4",
+      "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
+      "status": "confirmed",
+      "detail": "page lists $0.125/$0.5"
+    },
+    {
+      "id": "azure-ai-phi-4-mini-instruct",
+      "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
+      "status": "confirmed",
+      "detail": "page lists $0.075/$0.3"
+    },
+    {
+      "id": "azure-ai-phi-4-multimodal-instruct",
+      "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
+      "status": "confirmed",
+      "detail": "page lists $0.08/$0.32"
+    },
+    {
+      "id": "azure-ai-phi-4-mini-reasoning",
+      "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
+      "status": "confirmed",
+      "detail": "page lists $0.075/$0.3"
+    },
+    {
+      "id": "azure-ai-phi-4-reasoning",
+      "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
+      "status": "confirmed",
+      "detail": "page lists $0.125/$0.5"
+    },
+    {
+      "id": "azure-ai-phi-4-reasoning-plus",
+      "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
+      "status": "confirmed",
+      "detail": "page lists $0.125/$0.5"
     },
     {
       "id": "azure-ai-mai-code-2",
@@ -1103,9 +1264,93 @@
       "url": "https://platform.minimax.io/docs/guides/pricing",
       "status": "confirmed",
       "detail": "page lists $0.8/$3.1 (cached $0.05)"
+    },
+    {
+      "id": "dashscope-qwen3.7-plus",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-plus",
+      "status": "confirmed",
+      "detail": "page lists $0.4/$1.6 (cached $0.08)"
+    },
+    {
+      "id": "dashscope-qwen3.6-plus",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-plus",
+      "status": "confirmed",
+      "detail": "page lists $0.5/$3 (cached $0.05)"
+    },
+    {
+      "id": "dashscope-qwen3.6-flash",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-flash",
+      "status": "confirmed",
+      "detail": "page lists $0.25/$1.5 (cached $0.025)"
+    },
+    {
+      "id": "dashscope-qwen3.5-plus",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-plus",
+      "status": "confirmed",
+      "detail": "page lists $0.4/$2.4 (cached $0.04)"
+    },
+    {
+      "id": "dashscope-qwen3.5-flash",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-flash",
+      "status": "confirmed",
+      "detail": "page lists $0.1/$0.4 (cached $0.01)"
+    },
+    {
+      "id": "dashscope-qwen3.8-2.4t-a95b",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-2-4t-a95b",
+      "status": "confirmed",
+      "detail": "page lists $2/$6 (cached $0.25)"
+    },
+    {
+      "id": "dashscope-qwen3.8-27b",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-27b",
+      "status": "confirmed",
+      "detail": "page lists $0.5/$3 (cached $0.1)"
+    },
+    {
+      "id": "dashscope-qwen4-35b-a3b",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b",
+      "status": "confirmed",
+      "detail": "page lists $0.06/$0.36 (cached $0.003)"
+    },
+    {
+      "id": "dashscope-qwen3.6-35b-a3b",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-35b-a3b",
+      "status": "confirmed",
+      "detail": "page lists $0.375/$2.25"
+    },
+    {
+      "id": "dashscope-qwen3.6-27b",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-27b",
+      "status": "confirmed",
+      "detail": "page lists $0.6/$3.6"
+    },
+    {
+      "id": "dashscope-qwen3.5-397b-a17b",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-397b-a17b",
+      "status": "confirmed",
+      "detail": "page lists $0.6/$3.6"
+    },
+    {
+      "id": "dashscope-qwen3.5-122b-a10b",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-122b-a10b",
+      "status": "confirmed",
+      "detail": "page lists $0.4/$3.2"
+    },
+    {
+      "id": "dashscope-qwen3.5-27b",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-27b",
+      "status": "confirmed",
+      "detail": "page lists $0.3/$2.4"
+    },
+    {
+      "id": "dashscope-qwen3.5-35b-a3b",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-35b-a3b",
+      "status": "confirmed",
+      "detail": "page lists $0.25/$2"
     }
   ],
-  "confirmed": 121,
+  "confirmed": 142,
   "mismatched": 0,
   "unconfirmed": 0
 }
