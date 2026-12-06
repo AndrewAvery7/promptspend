@@ -1,7 +1,7 @@
 ---
 slug: get-warned-when-a-model-changes-price-or-is-retired
 title: Get Warned When an LLM Changes Price or Is Retired
-description: Four ways to hear about an LLM price change or retirement before your bill or your build does, from a CI check that fails to an email digest. All free, no account.
+description: Four ways to hear about an LLM price change or retirement before your bill or build does, from a failing CI check to an email digest. All free, no account.
 published: 2026-12-02
 ---
 

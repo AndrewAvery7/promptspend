@@ -1,7 +1,7 @@
 ---
 slug: mcp
 title: LLM pricing MCP server for Claude Code and Cursor | PromptSpend
-description: Give Claude Code, Cursor, Windsurf or any MCP client current LLM API prices with the source and check date on each, plus monthly cost estimates. Free, no API key.
+description: Give Claude Code, Cursor, Windsurf or any MCP client current LLM prices with the source and check date on each, plus monthly cost estimates. Free, no API key.
 heading: LLM pricing MCP server for coding agents
 updated: 2026-12-02
 ---
