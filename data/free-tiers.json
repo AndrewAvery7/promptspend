@@ -4,12 +4,12 @@
   "providers": {
     "google": {
       "verdict": "ongoing",
-      "answer": "Yes. New Gemini API accounts start on a free tier that covers many current Gemini models, with no payment card needed.",
+      "answer": "Yes. New Gemini API accounts start on a free tier that covers many current Gemini models, with no payment card needed; some projects must be verified first.",
       "card": "no",
       "training": "yes",
       "trainingNote": "not in the EEA, Switzerland or the UK, where paid-tier data terms apply",
       "whatsFree": "Gemini Flash and Flash-Lite, Gemini 2.5 Pro, Gemma 4 and more, up to per-model limits",
-      "updated": "2026-10-05",
+      "updated": "2026-12-06",
       "basis": {
         "verdict": ["google-free-tier"],
         "card": ["google-free-requirement", "google-card"],
@@ -64,11 +64,11 @@
         {
           "id": "google-free-requirement",
           "topic": "card",
-          "statement": "The only requirement listed for the free tier is an active project or free trial.",
-          "quote": "Free · Active project or free trial · N/A",
+          "statement": "The free tier requires an active project or free trial; some projects also need verification.",
+          "quote": "Free · Active project or free trial; some projects need verification · N/A",
           "url": "https://ai.google.dev/gemini-api/docs/rate-limits",
           "readUrl": "https://ai.google.dev/gemini-api/docs/rate-limits.md.txt",
-          "readOn": "2026-10-05"
+          "readOn": "2026-12-06"
         },
         {
           "id": "google-limits",
@@ -83,10 +83,10 @@
           "id": "google-search-grounding",
           "topic": "limits",
           "statement": "Grounding answers with Google Search is free for 500 requests a day on Gemini 2.5 Flash and 2.5 Flash-Lite (a shared limit). The newer Gemini 3.x models list it as not available on the free tier, and Pro models do not offer it free.",
-          "quote": "Grounding with Google Search · Free of charge, up to 500 RPD (limit shared with Flash-Lite RPD)",
+          "quote": "Grounding with Google Search · Free of charge, up to 500 RPD (limit shared with Flash RPD)",
           "url": "https://ai.google.dev/gemini-api/docs/pricing",
           "readUrl": "https://ai.google.dev/gemini-api/docs/pricing.md.txt",
-          "readOn": "2026-10-05"
+          "readOn": "2026-12-06"
         },
         {
           "id": "google-data-unpaid",
@@ -139,41 +139,33 @@
       ]
     },
     "mistral": {
-      "verdict": "ongoing",
-      "answer": "Yes. New Mistral accounts start in a free mode with API access, a monthly allowance and no payment card needed.",
-      "card": "no",
+      "verdict": "unclear",
+      "answer": "Unclear. New accounts start in Free mode, but Mistral now says Free mode's included usage covers Vibe only, not the API. Its pages no longer say whether Free mode can make any API calls without pay-as-you-go.",
+      "card": "unclear",
       "training": "opt-out",
-      "whatsFree": "A monthly allowance of API credit, shared with Mistral's other tools; the amount is no longer stated on the pricing page",
-      "updated": "2026-10-29",
+      "whatsFree": "Vibe usage only; Free mode no longer includes an API allowance",
+      "updated": "2026-12-06",
       "basis": {
-        "verdict": ["mistral-free-mode", "mistral-default"],
-        "card": ["mistral-free-mode"],
+        "verdict": ["mistral-default", "mistral-shared-allowance"],
+        "card": ["mistral-shared-allowance", "mistral-tiers"],
         "training": ["mistral-data-free", "mistral-opt-out"]
       },
       "facts": [
-        {
-          "id": "mistral-free-mode",
-          "topic": "free",
-          "statement": "API access is on by default in Free mode, with no card required. Usage and rate limits apply.",
-          "quote": "Free mode: API access is enabled by default with no credit card required. Usage and rate limits apply.",
-          "url": "https://docs.mistral.ai/getting-started/quickstarts/studio/activate-and-generate-api-key",
-          "readOn": "2026-10-05"
-        },
         {
           "id": "mistral-default",
           "topic": "free",
           "statement": "Free mode is where every new account starts.",
           "quote": "Free mode is the default state for new accounts.",
           "url": "https://docs.mistral.ai/admin/billing-usage/subscriptions",
-          "readOn": "2026-10-05"
+          "readOn": "2026-12-06"
         },
         {
           "id": "mistral-shared-allowance",
           "topic": "credits",
-          "statement": "The monthly allowance is shared between Studio, the API and Vibe Code, and is used up first.",
-          "quote": "Each Mistral plan includes monthly usage that is shared across Studio, the API, and Vibe Code. Usage consumes this monthly allowance first.",
+          "statement": "Pro, Education and Team plans have two separate monthly allowances, one for Vibe and one for the API. Free mode includes only Vibe usage.",
+          "quote": "Pro, Education, and Team plans include both Vibe usage and API usage, as two separate monthly allowances. Free mode includes only Vibe usage, and Enterprise allowances depend on your contract. Usage consumes these allowances first.",
           "url": "https://docs.mistral.ai/admin/billing-usage/subscriptions",
-          "readOn": "2026-10-05"
+          "readOn": "2026-12-06"
         },
         {
           "id": "mistral-limits",
@@ -218,8 +210,8 @@
       ],
       "unpublished": [
         "Free-mode request and token limits per model. Mistral shows these only in the logged-in Admin panel.",
-        "Which models can be used in Free mode. No public per-model list.",
-        "The size of the Free plan's monthly API credit. Mistral's pricing page listed $10 a month when last read on 2026-10-05 and no longer lists any amount for the Free plan."
+        "Whether Free mode can make API calls at all without pay-as-you-go. The subscription page gives Free mode no API allowance, while a help-center article still describes Free mode's API rate limits.",
+        "Whether a payment card is needed to start using the API. The quickstart line saying Free mode needs no card is gone."
       ]
     },
     "zai": {
@@ -439,8 +431,8 @@
       "answer": "A one-time allowance, not an ongoing free tier. New Model Studio users get a free token quota per model, valid for 90 days, then pay as they go.",
       "card": "unclear",
       "training": "no",
-      "whatsFree": "Typically 1 million tokens per participating model for 90 days, Singapore (International) only",
-      "updated": "2026-10-05",
+      "whatsFree": "Typically 1 million tokens per participating model for 90 days, Singapore region only",
+      "updated": "2026-12-06",
       "basis": {
         "verdict": ["alibaba-quota", "alibaba-validity"],
         "card": ["alibaba-account-info", "alibaba-signup", "alibaba-free-trial-signup"],
@@ -451,9 +443,9 @@
           "id": "alibaba-quota",
           "topic": "credits",
           "statement": "Each model has its own free quota, typically 1,000,000 tokens, which cannot be combined or moved between models.",
-          "quote": "Each model (such as qwen-plus, qwen3.6-plus, or qwen3.6-plus-2026-04-02) has its own independent free quota (typically 1,000,000 tokens). Quota cannot be merged or transferred across models.",
+          "quote": "Each model has its own independent free quota (typically 1 million tokens), which cannot be merged or transferred across models.",
           "url": "https://www.alibabacloud.com/help/en/model-studio/new-free-quota",
-          "readOn": "2026-10-05"
+          "readOn": "2026-12-06"
         },
         {
           "id": "alibaba-validity",
@@ -467,9 +459,9 @@
           "id": "alibaba-auto-billing",
           "topic": "free",
           "statement": "When the quota runs out you are billed automatically, unless you have switched on 'Free Quota Only' beforehand.",
-          "quote": "After the free quota is exhausted, you are automatically billed on a pay-as-you-go basis. To avoid unexpected charges, enable [Free Quota Only] in advance so that the service stops when the quota runs out.",
+          "quote": "After the free quota is used up, billing automatically switches to pay-as-you-go. To avoid unexpected charges, you can enable Free Quota Only in advance; the service automatically stops once the quota is exhausted.",
           "url": "https://www.alibabacloud.com/help/en/model-studio/new-free-quota",
-          "readOn": "2026-10-05"
+          "readOn": "2026-12-06"
         },
         {
           "id": "alibaba-realtime-only",
@@ -483,17 +475,17 @@
           "id": "alibaba-not-all-models",
           "topic": "models",
           "statement": "Not every model takes part. Alibaba says to check each model's details page in the console.",
-          "quote": "Some models do not participate in the new user free quota program. To check whether a specific model is eligible for a free quota, go to the Model Gallery page in the console and open that model's details page.",
+          "quote": "Some models are not included in the new-user free quota program. To determine whether a model has a free quota, go to Models in the console, open the model detail page, and check whether the free quota section shows a remaining amount (see \"View remaining quota > Method 2: View through the Models page\" in this topic).",
           "url": "https://www.alibabacloud.com/help/en/model-studio/new-free-quota",
-          "readOn": "2026-10-05"
+          "readOn": "2026-12-06"
         },
         {
           "id": "alibaba-account-info",
           "topic": "card",
           "statement": "You must complete your account information before activating Model Studio and receiving the quota. The page links that step to mobile-number verification.",
-          "quote": "You must [complete your account information] before you can activate Model Studio. After completing your information, you can activate Model Studio, receive a free quota, and start your free trial.",
+          "quote": "Starting September 15, you must complete your account information before activating Model Studio. After completing your information, you can activate Model Studio, receive a free quota, and start your free trial.",
           "url": "https://www.alibabacloud.com/help/en/model-studio/new-free-quota",
-          "readOn": "2026-10-05",
+          "readOn": "2026-12-06",
           "conflictsWith": "alibaba-signup"
         },
         {
@@ -534,19 +526,19 @@
         {
           "id": "alibaba-region",
           "topic": "regions",
-          "statement": "Only models in the Singapore region with International deployment get the free quota.",
-          "quote": "Only models in the Singapore region with the service deployment scope set to [International] are eligible for a free quota.",
+          "statement": "Only models in the Singapore region get the free quota; other regions have none.",
+          "quote": "Only models in the Singapore region are entitled to free quotas; other regions have no free quota.",
           "url": "https://www.alibabacloud.com/help/en/model-studio/new-free-quota",
-          "readOn": "2026-10-05"
+          "readOn": "2026-12-06"
         },
         {
           "id": "alibaba-upgrade",
           "topic": "upgrade",
-          "statement": "Topping up does not raise rate limits; higher limits are arranged separately.",
-          "quote": "Top Up does not change the model's default RPM and TPM rate limit thresholds.",
+          "statement": "For some models, the rate-limit tier is set by the account's monthly Model Studio spending and adjusted each month.",
+          "quote": "Determined by the tier of the user's monthly spending in Model Studio, serving as the throughput level expected under normal conditions, and adjusted monthly.",
           "url": "https://www.alibabacloud.com/help/en/model-studio/rate-limit",
           "readUrl": "https://www.alibabacloud.com/help/en/model-studio/rate-limit.md",
-          "readOn": "2026-10-05"
+          "readOn": "2026-12-06"
         }
       ],
       "unpublished": [
@@ -744,12 +736,12 @@
       ]
     },
     "anthropic": {
-      "verdict": "unclear",
-      "answer": "Anthropic's own pages disagree. Its pricing page says new users get a small amount of free credit; its help center says you must buy credits before using the API.",
+      "verdict": "none",
+      "answer": "No. The Claude API has no free tier or self-serve trial, and new accounts get no free credits. Claude Max, Ultra and Team plans include monthly API credits that can be claimed.",
       "card": "yes",
       "training": "no",
-      "whatsFree": "Possibly a small trial credit; no ongoing free tier",
-      "updated": "2026-10-05",
+      "whatsFree": "Nothing for new API accounts; Max, Ultra and Team plans include monthly API credits",
+      "updated": "2026-12-06",
       "basis": {
         "verdict": ["anthropic-free-credits", "anthropic-buy-first"],
         "card": ["anthropic-buy-first", "anthropic-prepaid"],
@@ -759,21 +751,19 @@
         {
           "id": "anthropic-free-credits",
           "topic": "credits",
-          "statement": "The pricing page's FAQ says new users get a small amount of free credit to test the API. No amount or expiry is given.",
-          "quote": "New users receive a small amount of free credits to test the API.",
+          "statement": "The pricing FAQ says the Claude API has no free tier or self-serve trial, and new accounts get no free credits. Max, Ultra and Team plan holders can claim the monthly API credits their plan includes.",
+          "quote": "The Claude API has no free tier or self-serve trial, and new accounts don’t include free credits.",
           "url": "https://platform.claude.com/docs/en/about-claude/pricing",
           "readUrl": "https://platform.claude.com/docs/en/about-claude/pricing.md",
-          "readOn": "2026-10-05",
-          "conflictsWith": "anthropic-buy-first"
+          "readOn": "2026-12-06"
         },
         {
           "id": "anthropic-buy-first",
           "topic": "credits",
-          "statement": "The help center's getting-started article says to add credits and enter payment details before using the API, and mentions no free grant.",
+          "statement": "The help center's getting-started article says to add credits and enter payment details before using the API.",
           "quote": "To use the Claude API and the playground, add usage credits to your organization's balance. … Then, you'll enter your payment details and fund your account.",
           "url": "https://support.claude.com/en/articles/8114531-i-created-a-claude-console-organization-how-do-i-start-using-the-claude-api",
-          "readOn": "2026-10-05",
-          "conflictsWith": "anthropic-free-credits"
+          "readOn": "2026-10-05"
         },
         {
           "id": "anthropic-prepaid",
@@ -810,10 +800,7 @@
           "readOn": "2026-10-05"
         }
       ],
-      "unpublished": [
-        "The amount, expiry and conditions of the 'small amount of free credits'.",
-        "Evaluation-tier rate limits. Anthropic shows these only in the Claude Console."
-      ]
+      "unpublished": ["Evaluation-tier rate limits. Anthropic shows these only in the Claude Console."]
     },
     "minimax": {
       "verdict": "unclear",
@@ -895,7 +882,7 @@
       "card": "yes",
       "training": "no",
       "whatsFree": "The Console Playground only, not the API",
-      "updated": "2026-10-29",
+      "updated": "2026-12-06",
       "basis": {
         "verdict": ["xai-not-free"],
         "card": ["xai-load-credits", "xai-rejected"],
@@ -949,10 +936,10 @@
           "id": "xai-tiers",
           "topic": "upgrade",
           "statement": "Rate-limit tiers unlock automatically with total API spend since 1 January 2026.",
-          "quote": "Your tier is based on cumulative spend on the xAI API since January 1, 2026. Tiers unlock automatically as your spend increases.",
+          "quote": "Your tier is based on cumulative spend on the Grok API since January 1, 2026. Tiers unlock automatically as your spend increases.",
           "url": "https://docs.x.ai/developers/rate-limits",
           "readUrl": "https://docs.x.ai/developers/rate-limits.md",
-          "readOn": "2026-10-05"
+          "readOn": "2026-12-06"
         }
       ],
       "unpublished": ["The amount and terms of the 'free credits in exchange for training' offer."]
@@ -1560,7 +1547,7 @@
       "training": "no",
       "trainingNote": "Terms: no training on Customer Content; Input/Output kept up to 60 days; ZDR on request.",
       "whatsFree": "Possible promotional credits (terms unspecified); Snap output tokens are free",
-      "updated": "2026-12-03",
+      "updated": "2026-12-06",
       "basis": {
         "verdict": ["subquadratic-prepaid", "subquadratic-promo-credits"],
         "card": ["subquadratic-prepaid"],
@@ -1593,18 +1580,18 @@
           "topic": "credits",
           "statement": "The FAQ says promotional and free credits can expire; purchased credits do not.",
           "quote": "Credits you purchase don't expire. Promotional and free credits can expire, under the terms shown when they're offered.",
-          "url": "https://docs.subq.ai/using-the-api/savant-faq/",
-          "readUrl": "https://docs.subq.ai/markdown/using-the-api/savant-faq.md",
-          "readOn": "2026-12-03"
+          "url": "https://docs.subq.ai/using-the-api/faq/",
+          "readUrl": "https://docs.subq.ai/markdown/using-the-api/faq.md",
+          "readOn": "2026-12-06"
         },
         {
           "id": "subquadratic-no-training",
           "topic": "data",
           "statement": "SubQ says it does not train on customer content.",
           "quote": "No. SubQ doesn't use customer content to train or improve its models.",
-          "url": "https://docs.subq.ai/using-the-api/savant-faq/",
-          "readUrl": "https://docs.subq.ai/markdown/using-the-api/savant-faq.md",
-          "readOn": "2026-12-03"
+          "url": "https://docs.subq.ai/using-the-api/faq/",
+          "readUrl": "https://docs.subq.ai/markdown/using-the-api/faq.md",
+          "readOn": "2026-12-06"
         },
         {
           "id": "subquadratic-no-training-terms",
@@ -1628,9 +1615,9 @@
           "topic": "upgrade",
           "statement": "Savant is pay-as-you-go with no subscription.",
           "quote": "No. Savant is pay-as-you-go: you pay per token, with no subscription.",
-          "url": "https://docs.subq.ai/using-the-api/savant-faq/",
-          "readUrl": "https://docs.subq.ai/markdown/using-the-api/savant-faq.md",
-          "readOn": "2026-12-03"
+          "url": "https://docs.subq.ai/using-the-api/faq/",
+          "readUrl": "https://docs.subq.ai/markdown/using-the-api/faq.md",
+          "readOn": "2026-12-06"
         }
       ]
     },

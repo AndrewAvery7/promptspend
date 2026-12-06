@@ -45,7 +45,7 @@ the quote a paraphrase, and a paraphrase cannot be checked against the page.
 Both facts stay, each names the other in `conflictsWith`, and the page says
 "another of their own pages says something different; both are shown, we don't
 pick one". The headline becomes `unclear` when the contradiction is about the
-headline itself (Anthropic: free credits, or buy first?). Picking a side would
+headline itself (Anthropic until December 2026: free credits, or buy first?). Picking a side would
 be a claim the vendor never made — the same reason a disputed price is shown as
 disputed rather than reconciled.
 
