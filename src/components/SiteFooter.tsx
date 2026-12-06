@@ -28,6 +28,8 @@ import {
   OPEN_VSX_URL,
   PEERPUSH_BADGE,
   PEERPUSH_URL,
+  MAKERORA_BADGE,
+  MAKERORA_URL,
   PEERLIST_BADGE_DARK,
   PEERLIST_BADGE_LIGHT,
   PEERLIST_URL,
@@ -240,6 +242,9 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
           </a>
           <a href={PEERPUSH_URL} target="_blank" rel="noopener noreferrer">
             <img src={PEERPUSH_BADGE} alt="PromptSpend on PeerPush" width={151} height={40} />
+          </a>
+          <a href={MAKERORA_URL} target="_blank" rel="noopener noreferrer">
+            <img src={MAKERORA_BADGE} alt="PromptSpend on Makerora" width={150} height={40} />
           </a>
           <span className="footer__badge-break" aria-hidden="true" />
           <a href={MCPSERVERS_URL} target="_blank" rel="noopener noreferrer">
