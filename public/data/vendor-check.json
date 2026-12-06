@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-05T07:17:51.192Z",
+  "checkedAt": "2026-12-06T07:18:01.173Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -85,7 +85,7 @@
     {
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "ok": true,
-      "note": "52451 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "52455 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "moonshot-kimi-k2.6",
         "moonshot-kimi-k3",
@@ -308,7 +308,7 @@
     {
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
       "ok": true,
-      "note": "3884 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "3893 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "subq-subq-savant-1.4"
       ]
@@ -344,7 +344,7 @@
     {
       "url": "https://www.tencentcloud.com/document/product/1300/78937.md",
       "ok": true,
-      "note": "34519 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "83482 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "tencent-hy4",
         "tencent-hy4-flash",
@@ -354,7 +354,7 @@
     {
       "url": "https://dev.writer.com/home/pricing.md",
       "ok": true,
-      "note": "11406 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "10405 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "writer-palmyra-x6"
       ]
@@ -362,7 +362,7 @@
     {
       "url": "https://console.upstage.ai/docs/models/solar-pro-4.md",
       "ok": true,
-      "note": "4698 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "4583 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "upstage-solar-pro-4"
       ]
@@ -370,7 +370,7 @@
     {
       "url": "https://console.upstage.ai/docs/models/solar-mini-4-5.md",
       "ok": true,
-      "note": "2974 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "2873 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "upstage-solar-mini-4-5"
       ]
