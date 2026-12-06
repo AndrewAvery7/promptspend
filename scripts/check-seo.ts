@@ -289,6 +289,29 @@ async function main(): Promise<void> {
     }
   }
 
+  // Makerora approves a free listing only once its verifier finds the badge
+  // link on the site, and that verifier may not run JavaScript; the badge in
+  // the link is our self-hosted copy.
+  const makerora = /<a href="https:\/\/themakerora\.com\/product\/promptspend"([^>]*)>([\s\S]*?)<\/a>/.exec(
+    html,
+  );
+  if (!makerora) problems.push('no Makerora link in the static HTML');
+  else {
+    const rel = /\brel="([^"]*)"/.exec(makerora[1]!)?.[1] ?? '';
+    if (/\b(nofollow|sponsored|ugc)\b/.test(rel)) {
+      problems.push(
+        `the Makerora link is rel="${rel}"; a listing link must not be nofollow, sponsored or ugc`,
+      );
+    }
+    if (!makerora[2]!.includes(`src="${basePath}makerora-badge.svg"`)) {
+      problems.push(
+        `the Makerora link in the static HTML has no self-hosted ${basePath}makerora-badge.svg image`,
+      );
+    } else if (!existsSync(resolve(DIST, 'makerora-badge.svg'))) {
+      problems.push('the static Makerora badge points at makerora-badge.svg, which is not in the build');
+    }
+  }
+
   // What a visitor or crawler with no JavaScript is given. The calculator draws
   // everything itself, so the raw HTML used to say 36 words and link nowhere.
   const noscript = /<noscript>([\s\S]*?)<\/noscript>/.exec(html)?.[1] ?? '';

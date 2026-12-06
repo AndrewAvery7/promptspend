@@ -203,6 +203,28 @@ export const PEERPUSH_URL = 'https://peerpush.com/p/promptspend';
 export const PEERPUSH_BADGE = `${import.meta.env.BASE_URL}peerpush-badge.svg`;
 
 /**
+ * The Makerora listing, and its badge, after the PeerPush one. Submitted on
+ * 2026-12-06 on the free plan, which Makerora approves only once its verifier
+ * finds this badge on the site; the badge also earns the listing's followed
+ * (dofollow) link.
+ *
+ * A local copy of `themakerora.com/api/badge?product=267c44f5-...`, which
+ * their embed hot-links and `img-src 'self'` would block (and which would hand
+ * Makerora every visitor's IP). The SVG is their own file, unedited: a 240x64
+ * light card, plain paths and gradients with no fonts, scripts or outside
+ * references, drawn at 150x40 to stand the same 40px tall as the other badges.
+ * They serve one version for both themes, so one file serves both here too.
+ *
+ * Their verifier may read the HTML without running JavaScript, as LaunchNest's
+ * does, so the link is also in `index.html`. It must not carry `nofollow`,
+ * `sponsored` or `ugc`. If their verifier refuses a local copy, as
+ * LaunchNest's did, admitting their image origin is a privacy decision for
+ * the owner, not a code fix.
+ */
+export const MAKERORA_URL = 'https://themakerora.com/product/promptspend';
+export const MAKERORA_BADGE = `${import.meta.env.BASE_URL}makerora-badge.svg`;
+
+/**
  * The mcpservers.org listing of the MCP server, and its badge, after the
  * Product Hunt one.
  *
