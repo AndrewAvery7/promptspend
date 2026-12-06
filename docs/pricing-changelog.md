@@ -1890,3 +1890,10 @@ value that moves in the same run as its source URL is a correction.
 ## 2026-12-05
 
 - **Metadata** `minimax-minimax-m4` — capabilityIndex: — → 90
+
+## 2026-12-06
+
+- **Review** `gemini-gemini-4-hydrogen` — provenance.source: litellm → vendor
+- **Review** `gemini-gemini-4-hydrogen` — provenance.verifiedUrl: — → https://ai.google.dev/gemini-api/docs/pricing
+- **Review** `gemini-gemini-4-neon` — provenance.source: litellm → vendor
+- **Review** `gemini-gemini-4-neon` — provenance.verifiedUrl: — → https://ai.google.dev/gemini-api/docs/pricing

@@ -155,8 +155,8 @@
     },
     "/compare/claude-fable-5-2-vs-gemini-4-neon/": {
       "published": "2026-11-25",
-      "lastmod": "2026-11-25",
-      "fingerprint": "05c2d6fd086075",
+      "lastmod": "2026-12-06",
+      "fingerprint": "02e78e3617f010",
       "left": "claude-fable-5-2",
       "right": "gemini-4-neon"
     },
@@ -470,8 +470,8 @@
     },
     "/compare/claude-opus-5-5-vs-gemini-4-neon/": {
       "published": "2026-11-25",
-      "lastmod": "2026-11-25",
-      "fingerprint": "1dba91a2bdfdc0",
+      "lastmod": "2026-12-06",
+      "fingerprint": "05406cfbc7a439",
       "left": "claude-opus-5-5",
       "right": "gemini-4-neon"
     },
@@ -631,8 +631,8 @@
     },
     "/compare/claude-sonnet-5-5-vs-gemini-4-hydrogen/": {
       "published": "2026-11-25",
-      "lastmod": "2026-11-25",
-      "fingerprint": "012bf104cea53d",
+      "lastmod": "2026-12-06",
+      "fingerprint": "006282402e1178",
       "left": "claude-sonnet-5-5",
       "right": "gemini-4-hydrogen"
     },
@@ -1275,43 +1275,43 @@
     },
     "/compare/gemini-4-hydrogen-vs-gpt-6-1-sol/": {
       "published": "2026-11-25",
-      "lastmod": "2026-11-25",
-      "fingerprint": "064ba46e95acb8",
+      "lastmod": "2026-12-06",
+      "fingerprint": "0dd4f0f5edc771",
       "left": "gemini-4-hydrogen",
       "right": "gpt-6-1-sol"
     },
     "/compare/gemini-4-hydrogen-vs-gpt-6-2-sol/": {
       "published": "2026-11-25",
-      "lastmod": "2026-11-25",
-      "fingerprint": "1c1711df11c50b",
+      "lastmod": "2026-12-06",
+      "fingerprint": "07c820275bd2f9",
       "left": "gemini-4-hydrogen",
       "right": "gpt-6-2-sol"
     },
     "/compare/gemini-4-hydrogen-vs-meta-muse-wonder-1-0/": {
       "published": "2026-11-25",
-      "lastmod": "2026-11-25",
-      "fingerprint": "14c613bc709a2f",
+      "lastmod": "2026-12-06",
+      "fingerprint": "15d1f3316d971b",
       "left": "gemini-4-hydrogen",
       "right": "meta-muse-wonder-1-0"
     },
     "/compare/gemini-4-hydrogen-vs-minimax-m4/": {
       "published": "2026-12-05",
-      "lastmod": "2026-12-05",
-      "fingerprint": "02d253b53010c4",
+      "lastmod": "2026-12-06",
+      "fingerprint": "014b9499bed2d8",
       "left": "gemini-4-hydrogen",
       "right": "minimax-m4"
     },
     "/compare/gemini-4-neon-vs-gpt-6-2-astra/": {
       "published": "2026-11-25",
-      "lastmod": "2026-11-25",
-      "fingerprint": "068fcc3286ef96",
+      "lastmod": "2026-12-06",
+      "fingerprint": "1702152c7bf9ab",
       "left": "gemini-4-neon",
       "right": "gpt-6-2-astra"
     },
     "/compare/gemini-4-neon-vs-gpt-6-2-sol/": {
       "published": "2026-11-25",
-      "lastmod": "2026-11-25",
-      "fingerprint": "030d8e737b1fb4",
+      "lastmod": "2026-12-06",
+      "fingerprint": "04a5113bc16e4e",
       "left": "gemini-4-neon",
       "right": "gpt-6-2-sol"
     },
@@ -1765,8 +1765,8 @@
     },
     "/models/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-04",
-      "fingerprint": "059dfc6765b6ab"
+      "lastmod": "2026-12-06",
+      "fingerprint": "036641a738ace5"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2150,13 +2150,13 @@
     },
     "/models/gemini-4-hydrogen/": {
       "published": "2026-11-12",
-      "lastmod": "2026-11-12",
-      "fingerprint": "03e11dd60e079e"
+      "lastmod": "2026-12-06",
+      "fingerprint": "14bedbbff110d1"
     },
     "/models/gemini-4-neon/": {
       "published": "2026-11-19",
-      "lastmod": "2026-11-19",
-      "fingerprint": "0fe0a1918c4447"
+      "lastmod": "2026-12-06",
+      "fingerprint": "1cd9fd21a21560"
     },
     "/models/global-amazon-ergo-1-0/": {
       "published": "2026-12-02",
@@ -2700,8 +2700,8 @@
     },
     "/providers/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-04",
-      "fingerprint": "075a2e97b9b35f"
+      "lastmod": "2026-12-06",
+      "fingerprint": "12a60292e4491f"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2730,8 +2730,8 @@
     },
     "/providers/google/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-04",
-      "fingerprint": "1a964d44415e32"
+      "lastmod": "2026-12-06",
+      "fingerprint": "1193126ef5c377"
     },
     "/providers/inception/": {
       "published": "2026-10-24",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T07:21:29.329Z",
+  "generatedAt": "2026-12-06T12:39:14.527Z",
   "providers": [
     {
       "id": "anthropic",
@@ -2366,8 +2366,9 @@
         "vision": true
       },
       "provenance": {
-        "source": "litellm",
-        "lastVerified": "2026-12-06"
+        "source": "vendor",
+        "lastVerified": "2026-12-06",
+        "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       "maxOutput": 1048576,
       "capabilityIndex": 93
@@ -2394,8 +2395,9 @@
         "vision": true
       },
       "provenance": {
-        "source": "litellm",
-        "lastVerified": "2026-12-06"
+        "source": "vendor",
+        "lastVerified": "2026-12-06",
+        "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       "maxOutput": 1048576,
       "capabilityIndex": 96
