@@ -244,7 +244,7 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
             <img src={PEERPUSH_BADGE} alt="PromptSpend on PeerPush" width={151} height={40} />
           </a>
           <a href={MAKERORA_URL} target="_blank" rel="noopener noreferrer">
-            <img src={MAKERORA_BADGE} alt="PromptSpend on Makerora" width={150} height={40} />
+            <img src={MAKERORA_BADGE} alt="Listed on Makerora" width={150} height={40} />
           </a>
           <span className="footer__badge-break" aria-hidden="true" />
           <a href={MCPSERVERS_URL} target="_blank" rel="noopener noreferrer">
