@@ -1866,16 +1866,22 @@
       "capabilityIndex": 98
     },
     {
-      "$note": "Capability score 96 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 62 (Gemini 4 Neon (Xhigh)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts).",
+      "$note": "Capability score 96 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 62 (Gemini 4 Neon (Xhigh)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). Hand-verified 2026-12-06 (prompted by KIE's December 6 update email, which resells it at a discount): Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served from aistudio.google.com/docs/pricing) has a \"Gemini 4 Neon\" section for `gemini-4-neon`, not available on the Free tier; Standard paid tier per 1M tokens: input $3.00, output (including thinking tokens) $15.00, context caching $0.15, \"Implicit caching only (explicit caching is not supported)\". All three match the feed, so this is a provenance-only override (no `pricing` block) and the daily vendor check re-reads the page.",
       "id": "gemini-gemini-4-neon",
       "displayName": "Gemini 4 Neon",
-      "capabilityIndex": 96
+      "capabilityIndex": 96,
+      "vendorVerified": true,
+      "lastVerified": "2026-12-06",
+      "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
     },
     {
-      "$note": "Capability score 93 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 54 (Gemini 4 Hydrogen (Xhigh)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts).",
+      "$note": "Capability score 93 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 54 (Gemini 4 Hydrogen (Xhigh)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). Hand-verified 2026-12-06 (prompted by KIE's December 6 update email, which resells it at a discount): Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served from aistudio.google.com/docs/pricing) has a \"Gemini 4 Hydrogen\" section for `gemini-4-hydrogen`; Standard paid tier per 1M tokens: input $1.50, output (including thinking tokens) $7.50, context caching $0.075, \"Implicit caching only (explicit caching is not supported)\"; the Free tier is \"Free of charge\". All three match the feed, so this is a provenance-only override (no `pricing` block) and the daily vendor check re-reads the page.",
       "id": "gemini-gemini-4-hydrogen",
       "displayName": "Gemini 4 Hydrogen",
-      "capabilityIndex": 93
+      "capabilityIndex": 93,
+      "vendorVerified": true,
+      "lastVerified": "2026-12-06",
+      "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
     },
     {
       "$note": "Added 2026-12-02 by vendor-wide capture (the alibaba maker rule; no named family matched qwen4). Alibaba's Qwen4-Max page (read 2026-12-02, through a helper): International deployment, one tier (0<Token<=1M): $1.5 input, $4.5 output, matching the feed. The same page lists the Global (Singapore) deployment at $1.413 / $4.24 and US (Virginia) at $1.5 / $4.5; the International row is recorded, as for Qwen 3.8 Max. Cached input is not on that page (it links a separate cache page), so it comes from the feed. Reasoning with thinking and non-thinking modes; image and video understanding. Capability score 88 (2026-12-03): Artificial Analysis Intelligence Index v5.0.2 43 (Qwen4 Max), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/qwen4-max) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages.",
