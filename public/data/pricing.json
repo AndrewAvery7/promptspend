@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T12:39:14.527Z",
+  "generatedAt": "2026-12-06T15:12:33.103Z",
   "providers": [
     {
       "id": "anthropic",
@@ -695,7 +695,17 @@
       "pricing": {
         "input": 0.1,
         "output": 0.5,
-        "cachedInput": 0.01
+        "cachedInput": 0.01,
+        "cacheWrite": 0.125,
+        "cacheWrite1h": 0.2,
+        "batchDiscount": 0.5,
+        "longContext": {
+          "thresholdTokens": 100000,
+          "input": 0.5,
+          "output": 2.5,
+          "cachedInput": 0.05,
+          "cacheWrite": 0.625
+        }
       },
       "tokenizer": {
         "kind": "approx",
@@ -708,8 +718,9 @@
         "vision": true
       },
       "provenance": {
-        "source": "litellm",
-        "lastVerified": "2026-12-06"
+        "source": "vendor",
+        "lastVerified": "2026-12-06",
+        "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
       },
       "maxOutput": 128000,
       "capabilityIndex": 86
@@ -2265,9 +2276,16 @@
       "status": "current",
       "contextWindow": 1048576,
       "pricing": {
-        "input": 0.75,
-        "output": 3.75,
-        "cachedInput": 0.075
+        "input": 1.5,
+        "output": 7.5,
+        "cachedInput": 0.15,
+        "cacheStoragePerMillionTokenHour": 1,
+        "intro": {
+          "input": 0.75,
+          "output": 3.75,
+          "cachedInput": 0.075,
+          "until": "2026-12-31"
+        }
       },
       "tokenizer": {
         "kind": "approx",
@@ -2280,8 +2298,9 @@
         "vision": true
       },
       "provenance": {
-        "source": "litellm",
-        "lastVerified": "2026-12-06"
+        "source": "vendor",
+        "lastVerified": "2026-12-06",
+        "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       "maxOutput": 65536,
       "capabilityIndex": 85
@@ -3551,12 +3570,18 @@
       "id": "minimax-minimax-m3",
       "providerId": "minimax",
       "displayName": "MiniMax M3",
-      "status": "current",
+      "status": "legacy",
       "contextWindow": 1000000,
       "pricing": {
         "input": 0.3,
         "output": 1.2,
-        "cachedInput": 0.06
+        "cachedInput": 0.06,
+        "longContext": {
+          "thresholdTokens": 512000,
+          "input": 0.6,
+          "output": 2.4,
+          "cachedInput": 0.12
+        }
       },
       "tokenizer": {
         "kind": "approx",
@@ -3569,8 +3594,9 @@
         "vision": false
       },
       "provenance": {
-        "source": "litellm",
-        "lastVerified": "2026-12-06"
+        "source": "vendor",
+        "lastVerified": "2026-12-06",
+        "verifiedUrl": "https://platform.minimax.io/docs/guides/pricing"
       },
       "maxOutput": 128000,
       "capabilityIndex": 72

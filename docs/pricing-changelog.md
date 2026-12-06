@@ -1897,3 +1897,32 @@ value that moves in the same run as its source URL is a correction.
 - **Review** `gemini-gemini-4-hydrogen` — provenance.verifiedUrl: — → https://ai.google.dev/gemini-api/docs/pricing
 - **Review** `gemini-gemini-4-neon` — provenance.source: litellm → vendor
 - **Review** `gemini-gemini-4-neon` — provenance.verifiedUrl: — → https://ai.google.dev/gemini-api/docs/pricing
+
+## 2026-12-06
+
+- **Coverage** `claude-haiku-5-5` — cacheWrite now tracked: — → 0.125
+- **Coverage** `claude-haiku-5-5` — cacheWrite1h now tracked: — → 0.2
+- **Coverage** `claude-haiku-5-5` — batchDiscount now tracked: — → 0.5
+- **Coverage** `claude-haiku-5-5` — longContext.thresholdTokens now tracked: — → 100000
+- **Coverage** `claude-haiku-5-5` — longContext.input now tracked: — → 0.5
+- **Coverage** `claude-haiku-5-5` — longContext.output now tracked: — → 2.5
+- **Coverage** `claude-haiku-5-5` — longContext.cachedInput now tracked: — → 0.05
+- **Coverage** `claude-haiku-5-5` — longContext.cacheWrite now tracked: — → 0.625
+- **Price** `gemini-gemini-3.8-flash` — input up 0.75 → 1.5
+- **Price** `gemini-gemini-3.8-flash` — output up 3.75 → 7.5
+- **Price** `gemini-gemini-3.8-flash` — cachedInput up 0.075 → 0.15
+- **Coverage** `gemini-gemini-3.8-flash` — cacheStoragePerMillionTokenHour now tracked: — → 1
+- **Coverage** `gemini-gemini-3.8-flash` — intro.input now tracked: — → 0.75
+- **Coverage** `gemini-gemini-3.8-flash` — intro.output now tracked: — → 3.75
+- **Coverage** `gemini-gemini-3.8-flash` — intro.until now tracked: — → 2026-12-31
+- **Coverage** `minimax-minimax-m3` — longContext.thresholdTokens now tracked: — → 512000
+- **Coverage** `minimax-minimax-m3` — longContext.input now tracked: — → 0.6
+- **Coverage** `minimax-minimax-m3` — longContext.output now tracked: — → 2.4
+- **Coverage** `minimax-minimax-m3` — longContext.cachedInput now tracked: — → 0.12
+- **Metadata** `minimax-minimax-m3` — status: current → legacy
+- **Review** `claude-haiku-5-5` — provenance.source: litellm → vendor
+- **Review** `claude-haiku-5-5` — provenance.verifiedUrl: — → https://platform.claude.com/docs/en/about-claude/pricing
+- **Review** `gemini-gemini-3.8-flash` — provenance.source: litellm → vendor
+- **Review** `gemini-gemini-3.8-flash` — provenance.verifiedUrl: — → https://ai.google.dev/gemini-api/docs/pricing
+- **Review** `minimax-minimax-m3` — provenance.source: litellm → vendor
+- **Review** `minimax-minimax-m3` — provenance.verifiedUrl: — → https://platform.minimax.io/docs/guides/pricing

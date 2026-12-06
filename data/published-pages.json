@@ -260,43 +260,43 @@
     },
     "/compare/claude-haiku-5-5-vs-deepseek-v4-flash/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "1c72424a186ff2",
+      "lastmod": "2026-12-06",
+      "fingerprint": "1c5fe4d6d5c990",
       "left": "claude-haiku-5-5",
       "right": "deepseek-v4-flash"
     },
     "/compare/claude-haiku-5-5-vs-gpt-5-6-luna/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "0acb10d20d6541",
+      "lastmod": "2026-12-06",
+      "fingerprint": "134c4b8311b90e",
       "left": "claude-haiku-5-5",
       "right": "gpt-5-6-luna"
     },
     "/compare/claude-haiku-5-5-vs-gpt-6-luna/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "092827ed02e3bd",
+      "lastmod": "2026-12-06",
+      "fingerprint": "1b473f3673d0cf",
       "left": "claude-haiku-5-5",
       "right": "gpt-6-luna"
     },
     "/compare/claude-haiku-5-5-vs-xiaomi-mimo-mimo-v2-6-flash/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "1f176aa837e7b3",
+      "lastmod": "2026-12-06",
+      "fingerprint": "0c30e50f976253",
       "left": "claude-haiku-5-5",
       "right": "xiaomi-mimo-mimo-v2-6-flash"
     },
     "/compare/claude-haiku-5-5-vs-xiaomi-mimo-mimo-v2-6-pro/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "0d1b6220f40a0b",
+      "lastmod": "2026-12-06",
+      "fingerprint": "07462c2221f07c",
       "left": "claude-haiku-5-5",
       "right": "xiaomi-mimo-mimo-v2-6-pro"
     },
     "/compare/claude-haiku-5-5-vs-zai-glm-5-3-flash/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "152c2e170c48f9",
+      "lastmod": "2026-12-06",
+      "fingerprint": "0040ad33e3708e",
       "left": "claude-haiku-5-5",
       "right": "zai-glm-5-3-flash"
     },
@@ -890,8 +890,8 @@
     },
     "/compare/dashscope-qwen3-next-80b-a3b-instruct-vs-minimax-m3/": {
       "published": "2026-08-16",
-      "lastmod": "2026-10-24",
-      "fingerprint": "092f170d0dec7d",
+      "lastmod": "2026-12-06",
+      "fingerprint": "1c6605b7f0f66d",
       "left": "dashscope-qwen3-next-80b-a3b-instruct",
       "right": "minimax-m3"
     },
@@ -918,8 +918,8 @@
     },
     "/compare/deepseek-v3-2-vs-minimax-m3/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-02",
-      "fingerprint": "190645cd045ebd",
+      "lastmod": "2026-12-06",
+      "fingerprint": "0742e52660d464",
       "left": "deepseek-v3-2",
       "right": "minimax-m3"
     },
@@ -953,8 +953,8 @@
     },
     "/compare/deepseek-v4-flash-vs-minimax-m3/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "1be9e49a9723e5",
+      "lastmod": "2026-12-06",
+      "fingerprint": "1f2da2a72c89ea",
       "left": "deepseek-v4-flash",
       "right": "minimax-m3"
     },
@@ -1198,29 +1198,29 @@
     },
     "/compare/gemini-3-8-flash-vs-gpt-5-6-terra/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "0e4f56c049287f",
+      "lastmod": "2026-12-06",
+      "fingerprint": "081cd9f1791c05",
       "left": "gemini-3-8-flash",
       "right": "gpt-5-6-terra"
     },
     "/compare/gemini-3-8-flash-vs-xai-grok-4-5/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "1cccbb5be84290",
+      "lastmod": "2026-12-06",
+      "fingerprint": "043f79d25ec01b",
       "left": "gemini-3-8-flash",
       "right": "xai-grok-4-5"
     },
     "/compare/gemini-3-8-flash-vs-xai-grok-4-6/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "04169afcb62af8",
+      "lastmod": "2026-12-06",
+      "fingerprint": "1801182fa69f47",
       "left": "gemini-3-8-flash",
       "right": "xai-grok-4-6"
     },
     "/compare/gemini-3-8-flash-vs-xiaomi-mimo-mimo-v2-6-pro/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "04143b06a3418c",
+      "lastmod": "2026-12-06",
+      "fingerprint": "0daa6a1f8a6841",
       "left": "gemini-3-8-flash",
       "right": "xiaomi-mimo-mimo-v2-6-pro"
     },
@@ -1387,8 +1387,8 @@
     },
     "/compare/gpt-5-4-nano-vs-minimax-m3/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-04",
-      "fingerprint": "10a1afd00803d8",
+      "lastmod": "2026-12-06",
+      "fingerprint": "1512865186e1c7",
       "left": "gpt-5-4-nano",
       "right": "minimax-m3"
     },
@@ -1422,8 +1422,8 @@
     },
     "/compare/gpt-5-6-luna-vs-minimax-m3/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-22",
-      "fingerprint": "14ead02fedfdc6",
+      "lastmod": "2026-12-06",
+      "fingerprint": "01093d4e2ff22f",
       "left": "gpt-5-6-luna",
       "right": "minimax-m3"
     },
@@ -1569,22 +1569,22 @@
     },
     "/compare/minimax-m3-vs-mistral-large-3/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-04",
-      "fingerprint": "1bf1632ba58b39",
+      "lastmod": "2026-12-06",
+      "fingerprint": "1512813c45e24d",
       "left": "minimax-m3",
       "right": "mistral-large-3"
     },
     "/compare/minimax-m3-vs-xai-grok-4-3/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "166df89f958c03",
+      "lastmod": "2026-12-06",
+      "fingerprint": "1bc618a9463256",
       "left": "minimax-m3",
       "right": "xai-grok-4-3"
     },
     "/compare/minimax-m3-vs-zai-glm-5/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "17856fe6e229ba",
+      "lastmod": "2026-12-06",
+      "fingerprint": "00b4c35bb18684",
       "left": "minimax-m3",
       "right": "zai-glm-5"
     },
@@ -1766,7 +1766,7 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-06",
-      "fingerprint": "036641a738ace5"
+      "fingerprint": "0c0ebdfa6dce37"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -1865,8 +1865,8 @@
     },
     "/models/claude-haiku-5-5/": {
       "published": "2026-10-08",
-      "lastmod": "2026-10-24",
-      "fingerprint": "145e6a5f5f0fc9"
+      "lastmod": "2026-12-06",
+      "fingerprint": "06ddf138754ff1"
     },
     "/models/claude-opus-4-1/": {
       "published": "2026-08-02",
@@ -2125,8 +2125,8 @@
     },
     "/models/gemini-3-8-flash/": {
       "published": "2026-09-04",
-      "lastmod": "2026-09-04",
-      "fingerprint": "101f0631e76982"
+      "lastmod": "2026-12-06",
+      "fingerprint": "1a38101e3df38c"
     },
     "/models/gemini-3-flash-preview/": {
       "published": "2026-08-02",
@@ -2350,8 +2350,8 @@
     },
     "/models/minimax-m3/": {
       "published": "2026-08-02",
-      "lastmod": "2026-08-02",
-      "fingerprint": "1b7a77fcca1c72"
+      "lastmod": "2026-12-06",
+      "fingerprint": "1077ab678fafcf"
     },
     "/models/minimax-m4/": {
       "published": "2026-12-03",
@@ -2701,7 +2701,7 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-06",
-      "fingerprint": "12a60292e4491f"
+      "fingerprint": "13522a27a0664a"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2715,8 +2715,8 @@
     },
     "/providers/anthropic/": {
       "published": "2026-08-02",
-      "lastmod": "2026-11-30",
-      "fingerprint": "1a255c51ca7b8a"
+      "lastmod": "2026-12-06",
+      "fingerprint": "016df46f2ac9b3"
     },
     "/providers/cohere/": {
       "published": "2026-08-02",
@@ -2731,7 +2731,7 @@
     "/providers/google/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-06",
-      "fingerprint": "1193126ef5c377"
+      "fingerprint": "1a069e5cf9c7e0"
     },
     "/providers/inception/": {
       "published": "2026-10-24",
@@ -2750,8 +2750,8 @@
     },
     "/providers/minimax/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-03",
-      "fingerprint": "0608ef3684c3d8"
+      "lastmod": "2026-12-06",
+      "fingerprint": "04a6202074d8c9"
     },
     "/providers/mistral/": {
       "published": "2026-08-02",

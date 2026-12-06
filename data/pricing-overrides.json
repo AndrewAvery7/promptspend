@@ -811,9 +811,27 @@
       "capabilityIndex": 71
     },
     {
+      "$note": "Marked legacy and long-prompt tier added (2026-12-06). MiniMax's pricing page (platform.minimax.io/docs/pricing/overview, Standard tab, read 2026-12-06) lists MiniMax-M3 under \"Legacy Models\", below the current MiniMax-M4 and MiniMax-M3.1-Flash table, as \"MiniMax-M3 ≤ 512k input tokens Permanent 50% off ~~$0.60~~ $0.30 | ~~$2.40~~ $1.20 | ~~$0.12~~ $0.06\" and \"MiniMax-M3 > 512k input tokens Permanent 50% off ~~$1.20~~ $0.60 | ~~$4.80~~ $2.40 | ~~$0.24~~ $0.12\" (input, output, prompt-caching read per 1M). The struck figures are the old list price; MiniMax calls the cut permanent, so the lower figures are the standard rate (the base matches the feed). The Priority tab prices the same rows 1.5x and is not modelled. \"512k\" is read as 512,000 tokens, in line with this row's decimal 1,000,000 context.",
       "id": "minimax-minimax-m3",
+      "status": "legacy",
       "displayName": "MiniMax M3",
-      "capabilityIndex": 72
+      "capabilityIndex": 72,
+      "vendorVerified": true,
+      "lastVerified": "2026-12-06",
+      "verifiedUrl": "https://platform.minimax.io/docs/guides/pricing",
+      "verifiedAs": "MiniMax-M3",
+      "verifyHint": "Read the Standard tab only (ignore Priority). Under \"Legacy Models\", read the MiniMax-M3 \"≤ 512k input tokens\" row (input, output, prompt-caching read per 1M). Its struck-through figures are the old list price; the lower figures are a permanent cut and are the standard rate, not a promotion.",
+      "pricing": {
+        "input": 0.3,
+        "output": 1.2,
+        "cachedInput": 0.06,
+        "longContext": {
+          "thresholdTokens": 512000,
+          "input": 0.6,
+          "output": 2.4,
+          "cachedInput": 0.12
+        }
+      }
     },
     {
       "$note": "ARCHIVED 2026-11-24 (status `deprecated`): retired by the vendor. MiniMax's model list (platform.minimax.io/docs/faq/models) carries a \"MiniMax M2.5 and M2.7 Model Retirement Notice\": the models closed to new users on October 19, 2026 and \"November 18, 2026: These models will be retired\", after which \"API requests to these models will no longer work\". Its pricing page (the old pricing-paygo URL now redirects to /docs/pricing/overview) no longer lists M2.5 at all; the LLM table holds only MiniMax-M3.1-Flash and MiniMax-M3. The row is frozen at its last published rate ($0.30 / $1.20, $0.03 cache read, $0.375 cache write). Earlier history: MiniMax listed M2.5 under Legacy Models; input, output and cache-read rates matched the feed, and only the vendor-published cache-write modifier was overridden (verified 2026-10-19).",
@@ -1635,15 +1653,52 @@
       }
     },
     {
+      "$note": "Capability score 86: Artificial Analysis Intelligence Index 43 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there. Vendor figures recorded (2026-12-06): the feed lacked the cache-write and batch rates and the long-prompt tier. Anthropic's pricing page (platform.claude.com/docs/en/about-claude/pricing, .md twin, read 2026-12-06), columns base input / 5m cache writes / 1h cache writes / cache hits / output: \"Claude Haiku 5.5 (for prompts up to 100,000 tokens) | $0.10 / MTok | $0.125 / MTok | $0.20 / MTok | $0.01 / MTok | $0.50 / MTok\" and \"Claude Haiku 5.5 (for prompts over 100,000 tokens) | $0.50 / MTok | $0.625 / MTok | $1 / MTok | $0.05 / MTok | $2.50 / MTok\". Its Long context pricing section: \"Claude Haiku 5.5 is priced by prompt length: a request whose prompt is over 100,000 tokens pays higher prices. A request's prompt length counts all of its input tokens, including cache reads and cache writes.\" That matches the engine's rule (the whole request moves to the higher rates once input exceeds thresholdTokens). Batch prices on the same page are half of each (0.05/0.25 and 0.25/1.25), so batchDiscount 0.5. The longContext tier has no 1h cache-write field; the $1 figure is in this note only. Context 1M and max output 128K per the models overview page the same day.",
       "id": "claude-haiku-5-5",
+      "providerId": "anthropic",
       "displayName": "Claude Haiku 5.5",
       "capabilityIndex": 86,
-      "$note": "Capability score 86: Artificial Analysis Intelligence Index 43 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there."
+      "vendorVerified": true,
+      "lastVerified": "2026-12-06",
+      "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "verifyHint": "Read the row \"Claude Haiku 5.5 (for prompts up to 100,000 tokens)\" in the model pricing table for the standard input, cache-hit and output prices; the \"over 100,000 tokens\" row is the long-prompt tier, not a promotion.",
+      "contextWindow": 1000000,
+      "maxOutput": 128000,
+      "pricing": {
+        "input": 0.1,
+        "output": 0.5,
+        "cachedInput": 0.01,
+        "cacheWrite": 0.125,
+        "cacheWrite1h": 0.2,
+        "batchDiscount": 0.5,
+        "longContext": {
+          "thresholdTokens": 100000,
+          "input": 0.5,
+          "output": 2.5,
+          "cachedInput": 0.05,
+          "cacheWrite": 0.625
+        }
+      }
     },
     {
+      "$note": "Capability score 85: Artificial Analysis Intelligence Index 41 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there. Price corrected (2026-12-06): the feed carried Google's launch discount as the list price. Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served as aistudio.google.com/docs/pricing.md, read 2026-12-06), Gemini 3.8 Flash, Paid Tier: \"$0.75 through December 31, 2026. $1.50 starting January 1, 2027.\" (input), \"$3.75 through December 31, 2026. $7.50 starting January 1, 2027.\" (output), \"$0.075 through December 31, 2026. $0.15 starting January 1, 2027.\" (context caching), storage \"$0.50 / 1,000,000 tokens per hour ... through December 31, 2026\" and \"$1.00 ... starting January 1, 2027\". Recorded the way Gemini 3.6 Flash is: list price as the base, the discount as an intro block ending 2026-12-31 (storage at the list $1; the intro block has no storage field).",
       "id": "gemini-gemini-3.8-flash",
       "capabilityIndex": 85,
-      "$note": "Capability score 85: Artificial Analysis Intelligence Index 41 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there."
+      "vendorVerified": true,
+      "lastVerified": "2026-12-06",
+      "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+      "pricing": {
+        "input": 1.5,
+        "output": 7.5,
+        "cachedInput": 0.15,
+        "cacheStoragePerMillionTokenHour": 1,
+        "intro": {
+          "input": 0.75,
+          "output": 3.75,
+          "cachedInput": 0.075,
+          "until": "2026-12-31"
+        }
+      }
     },
     {
       "id": "xai-grok-4.7",
