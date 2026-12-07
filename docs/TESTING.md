@@ -15,7 +15,7 @@ to publish past it.
 
 ## What the suite covers
 
-**2262 tests in all**: 1128 unit and integration tests in this package, 256 in
+**2263 tests in all**: 1129 unit and integration tests in this package, 256 in
 `apps/mobile/`, 115 in `worker/`, 71 in `api/`, 53 in `mcp/`, 9 in `updates/`, 142 in `vscode/`,
 and 488 browser tests across four viewports. Those eight figures are the whole suite and they sum to the
 total. Two earlier revisions did not: one claimed 533, which was neither the sum
@@ -133,7 +133,7 @@ anyone adding them up.
 | `scripts/ga-watch.test.ts` | 4 | The GA watch alarms: tag-health fires only when Cloudflare saw visitors and GA saw none, and drift names each setting that no longer matches the privacy page. |
 | `src/lib/analytics/page-type.test.ts` | 35 | The page types sent to Google Analytics: every address maps to one label from the closed list, past a base path; the declared type is sent, and one off the list never is (render.test.ts adds: every rendered page declares its type). |
 | `scripts/lib/page-types.test.ts` | 6 | The built-site check behind `check:seo`: a page with no type, an unknown type, `other`, or a type its address does not stand for fails it. |
-| `scripts/check-pagespeed.test.ts` | 4 | The page-speed budget: a page inside or exactly on every limit passes, each limit a page misses is named, and only the homepage gets 3 s. |
+| `scripts/check-pagespeed.test.ts` | 5 | The page-speed budget: a page inside or exactly on every limit passes, each limit a page misses is named, and only the homepage gets 3 s. |
 
 Six more packages, each with its own runtime, lockfile and CI job, plus the
 browser run:

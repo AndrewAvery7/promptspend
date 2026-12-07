@@ -9,8 +9,12 @@
  * `.github/workflows/pagespeed.yml`. The key arrives in PAGESPEED_API_KEY; without
  * it the check says so and exits 0, the same as the other keyed checks.
  *
- * Lab numbers move a little between runs, so each page gets two tries and only
- * a page that misses twice fails the job.
+ * Lab numbers move between runs: in December 2026 the same page scored 73 on
+ * one run and 97 on the next with an unchanged largest paint and layout shift,
+ * so two back-to-back tries were not enough. Each page now gets up to
+ * `ATTEMPTS` tries, `RETRY_PAUSE_MS` apart so a retry is less likely to land on
+ * the same busy PageSpeed machine, and only a page that misses every try fails
+ * the job. Every try's score is logged so a real slowdown still shows.
  */
 
 const SITE = (process.env.SITE_URL ?? 'https://promptspend.com').replace(/\/$/, '');
@@ -45,10 +49,18 @@ export const BUDGET = {
  */
 export const LCP_BUDGET_BY_PAGE: Readonly<Record<string, number>> = { '/': 3000 };
 
+/** Tries per page before it counts as over budget. */
+export const ATTEMPTS = 3;
+
+/** Wait between tries of the same page. */
+export const RETRY_PAUSE_MS = 20_000;
+
 export interface Measure {
   performance: number;
   lcp: number;
   cls: number;
+  /** Total blocking time, milliseconds; logged only, it moves the score most. */
+  tbt?: number;
 }
 
 export function overBudget(measure: Measure, path?: string): string[] {
@@ -81,6 +93,7 @@ async function measure(path: string, key: string): Promise<Measure> {
     performance: Math.round(result.categories.performance.score * 100),
     lcp: result.audits['largest-contentful-paint']?.numericValue ?? Number.POSITIVE_INFINITY,
     cls: result.audits['cumulative-layout-shift']?.numericValue ?? Number.POSITIVE_INFINITY,
+    tbt: result.audits['total-blocking-time']?.numericValue,
   };
 }
 
@@ -94,12 +107,17 @@ async function main(): Promise<void> {
   for (const path of PAGES) {
     let misses: string[] = [];
     let last: Measure | null = null;
-    for (let attempt = 1; attempt <= 2; attempt++) {
+    const tries: string[] = [];
+    for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+      if (attempt > 1) await new Promise((resolve) => setTimeout(resolve, RETRY_PAUSE_MS));
       last = await measure(path, key);
+      tries.push(
+        `${last.performance}${last.tbt !== undefined ? ` (blocking ${Math.round(last.tbt)} ms)` : ''}`,
+      );
       misses = overBudget(last, path);
       if (misses.length === 0) break;
     }
-    const line = `${path}: performance ${last!.performance}, largest paint ${Math.round(last!.lcp)} ms, layout shift ${last!.cls.toFixed(3)}`;
+    const line = `${path}: performance ${last!.performance}, largest paint ${Math.round(last!.lcp)} ms, layout shift ${last!.cls.toFixed(3)}; tries ${tries.join(', ')}`;
     if (misses.length === 0) console.log(`✓ ${line}`);
     else {
       failed++;

@@ -18,7 +18,7 @@ jobs:
   pagespeed:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
     steps:
