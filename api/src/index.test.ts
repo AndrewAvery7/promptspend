@@ -224,6 +224,7 @@ describe('documents that do not need the catalog', () => {
     expect(org['@id']).toBe('https://promptspend.com/#organization');
     expect(org).toMatchObject({ name: 'PromptSpend', url: 'https://promptspend.com/' });
     expect(org['logo']).toBe('https://promptspend.com/icon-512.png');
+    expect(org['sameAs']).toContain('https://www.linkedin.com/company/promptspend/');
     expect(graph.find((node) => node['@type'] === 'WebAPI')).toMatchObject({
       provider: { '@id': 'https://promptspend.com/#organization' },
     });

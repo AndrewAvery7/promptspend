@@ -49,7 +49,7 @@ import {
   WELLKNOWN_URL,
   WRITING_INDEX_URL,
 } from '@/config';
-import { NAV_LABELS } from '@/lib/links';
+import { LINKEDIN_URL, NAV_LABELS } from '@/lib/links';
 import { StoreBadges, StoreQrCodes } from '@/components/StoreBadges';
 import type { Catalog } from '@/lib/pricing/catalog';
 import type { Theme } from '@/state/useAppearance';
@@ -99,6 +99,9 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
             <p>LLM API prices that show their work. Open source, no accounts, no ads.</p>
             <a className="footer__gh" href={REPO_URL}>
               Star it on GitHub
+            </a>
+            <a className="footer__gh" href={LINKEDIN_URL}>
+              Follow on LinkedIn
             </a>
           </div>
           <nav className="footer__col" aria-labelledby="footer-col-prices">

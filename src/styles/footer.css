@@ -58,6 +58,9 @@
   min-height: 44px;
   font-weight: 500;
 }
+.footer__gh + .footer__gh {
+  margin-left: 18px;
+}
 .footer__col h2 {
   margin: 0 0 6px;
   font-size: max(0.75rem, 12px);

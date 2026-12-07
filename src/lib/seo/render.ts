@@ -584,6 +584,7 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
             <p class="footer__brand-name">PromptSpend</p>
             <p>LLM API prices that show their work. Open source, no accounts, no ads.</p>
             <a class="footer__gh" href="https://github.com/AndrewAvery7/promptspend">Star it on GitHub</a>
+            <a class="footer__gh" href="https://www.linkedin.com/company/promptspend/">Follow on LinkedIn</a>
           </div>
           <nav class="footer__col" aria-labelledby="footer-col-prices">
             <h2 id="footer-col-prices">Prices</h2>

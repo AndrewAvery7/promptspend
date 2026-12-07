@@ -214,6 +214,7 @@ article :not(pre) > code {
 .footer__brand-name { margin: 0 0 6px; font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
 .footer__brand p:not(.footer__brand-name) { margin: 0 0 10px; max-width: 34ch; line-height: 1.55; }
 .footer__gh { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+.footer__gh + .footer__gh { margin-left: 18px; }
 .footer__col h2 {
   margin: 0 0 6px; font-size: max(0.75rem, 12px); font-weight: 600; letter-spacing: 0.08em;
   text-transform: uppercase; color: var(--ink);
