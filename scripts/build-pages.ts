@@ -74,7 +74,7 @@ import {
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from './lib/indexnow';
 import { readLedger } from './lib/page-ledger';
 import { writeShareImages } from './lib/share-card-image';
-import { caption, renderWeeklyCard, weeklyAdditions } from './lib/weekly-additions';
+import { caption, renderWeeklyImage, weeklyAdditions } from './lib/weekly-additions';
 import { comparisonShareCard, modelShareCard, providerShareCard } from '@/lib/seo/share-cards';
 import { renderFeed } from '../src/lib/seo/feed';
 import { buildHistory, toCsv } from './lib/price-history';
@@ -394,17 +394,18 @@ async function main(): Promise<void> {
   });
   const weeklyDir = resolve(DIST, 'social/weekly-additions');
   await mkdir(weeklyDir, { recursive: true });
-  const weeklyImage = `${weekly.weekEnd}.png`;
-  if (weekly.models.length > 0) {
-    await writeFile(resolve(weeklyDir, weeklyImage), renderWeeklyCard(weekly));
-  }
+  // One card when the week fits on it, otherwise a looping GIF with every model in rotation.
+  const weeklyRender = weekly.models.length > 0 ? renderWeeklyImage(weekly) : null;
+  const weeklyImage = weeklyRender ? `${weekly.weekEnd}.${weeklyRender.format}` : null;
+  if (weeklyRender && weeklyImage) await writeFile(resolve(weeklyDir, weeklyImage), weeklyRender.bytes);
   await writeFile(
     resolve(weeklyDir, 'latest.json'),
     `${JSON.stringify(
       {
         ...weekly,
         caption: weekly.models.length > 0 ? caption(weekly) : null,
-        image: weekly.models.length > 0 ? `${siteUrl}/social/weekly-additions/${weeklyImage}` : null,
+        image: weeklyImage ? `${siteUrl}/social/weekly-additions/${weeklyImage}` : null,
+        imageFormat: weeklyRender?.format ?? null,
       },
       null,
       2,

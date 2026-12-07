@@ -9,18 +9,36 @@
  * catalog for names, prices and the vendor. A model added and archived within
  * the week is left out: the post should only send people to live pages.
  *
+ * Added is not the same as new (Andrew, 2026-12-07). A week's additions mix
+ * models that just launched with older ones PromptSpend is pricing for the
+ * first time, so they are split by the model's `releaseDate` (recorded from
+ * the maker's announcement by the daily review task): released within
+ * LAUNCH_WINDOW_DAYS of the week's end is a new launch, earlier is an older
+ * model now priced, and no date yet is said plainly. Every addition still
+ * appears in the post, prices included.
+ *
+ * When a week fits on one card it is one PNG; when it does not, the post is a
+ * looping GIF of several pages (the cover first and last), so every model is
+ * in the rotation (Andrew, 2026-12-07).
+ *
  * The caption ends the way every Briopost-made post on Andrew's LinkedIn must:
  * `#Briopost` among the hashtags, then a last line naming Briopost. Pure apart
  * from reading the fonts, so the same week always draws the same image.
  */
 import type { PricingCatalog } from '../../src/lib/pricing/types';
 import { modelSlug } from '../../src/lib/seo/slug';
+import { encodeGif, indexFrames, type IndexedFrame } from './gif';
 import { Canvas, measureText, roundedRect } from './raster';
-import { THEME, fit, fonts, markPolygons, printable } from './share-card-image';
+import { THEME, fit, fonts, markPolygons, printable, wrap } from './share-card-image';
 
 const SITE = 'https://promptspend.com';
 export const BRIOPOST_LINE = 'Created and posted with Briopost: https://briopost.com';
 export const HASHTAGS = '#AI #LLM #AIPricing #PromptSpend #Briopost';
+
+/** Released this many days before the week's last day, or later, counts as a new launch. */
+export const LAUNCH_WINDOW_DAYS = 30;
+
+export type AdditionGroup = 'launch' | 'older' | 'undated';
 
 export interface WeekAddition {
   id: string;
@@ -29,11 +47,15 @@ export interface WeekAddition {
   input: number;
   output: number;
   url: string;
+  /** The maker's release date (YYYY-MM-DD), or null when none is recorded yet. */
+  releaseDate: string | null;
+  group: AdditionGroup;
 }
 
 export interface WeeklyAdditions {
   weekStart: string;
   weekEnd: string;
+  launchWindowDays: number;
   models: WeekAddition[];
 }
 
@@ -64,6 +86,15 @@ export function addedByDate(changelog: string): { date: string; id: string }[] {
   return out;
 }
 
+/** Which group a model belongs to, given the week's last day. */
+export function additionGroup(releaseDate: string | null | undefined, weekEnd: string): AdditionGroup {
+  if (!releaseDate || !/^\d{4}-\d{2}-\d{2}$/.test(releaseDate)) return 'undated';
+  const cutoff = iso(Date.parse(`${weekEnd}T00:00:00Z`) - LAUNCH_WINDOW_DAYS * DAY);
+  return releaseDate >= cutoff ? 'launch' : 'older';
+}
+
+const GROUP_ORDER: AdditionGroup[] = ['launch', 'older', 'undated'];
+
 export function weeklyAdditions(args: {
   today: string;
   changelog: string;
@@ -82,6 +113,7 @@ export function weeklyAdditions(args: {
     const model = byId.get(id);
     if (!model || model.status === 'deprecated') continue;
     seen.add(id);
+    const releaseDate = model.releaseDate ?? null;
     models.push({
       id,
       name: model.displayName,
@@ -89,12 +121,21 @@ export function weeklyAdditions(args: {
       input: model.pricing.input,
       output: model.pricing.output,
       url: `${SITE}/models/${modelSlug(id)}/`,
+      releaseDate,
+      group: additionGroup(releaseDate, weekEnd),
     });
   }
   models.sort(
-    (a, b) => a.vendor.localeCompare(b.vendor) || a.name.localeCompare(b.name, 'en', { numeric: true }),
+    (a, b) =>
+      GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) ||
+      a.vendor.localeCompare(b.vendor) ||
+      a.name.localeCompare(b.name, 'en', { numeric: true }),
   );
-  return { weekStart, weekEnd, models };
+  return { weekStart, weekEnd, launchWindowDays: LAUNCH_WINDOW_DAYS, models };
+}
+
+export function inGroup(week: WeeklyAdditions, group: AdditionGroup): WeekAddition[] {
+  return week.models.filter((model) => model.group === group);
 }
 
 /** $1.50, $0.15, $0.075: two decimals at least, more only when the price needs them. */
@@ -111,121 +152,326 @@ export function dayLabel(date: string): string {
 export function weekLabel(week: { weekStart: string; weekEnd: string }): string {
   return `${dayLabel(week.weekStart)} to ${dayLabel(week.weekEnd)}, ${week.weekEnd.slice(0, 4)}`;
 }
+function releasedLabel(model: WeekAddition, weekEnd: string): string {
+  if (!model.releaseDate) return '';
+  const sameYear = model.releaseDate.slice(0, 4) === weekEnd.slice(0, 4);
+  return `released ${dayLabel(model.releaseDate)}${sameYear ? '' : `, ${model.releaseDate.slice(0, 4)}`}`;
+}
 
-const MAX_LISTED = 12;
+const GROUP_TEXT: Record<AdditionGroup, { title: string; caption: (days: number) => string; card: string }> =
+  {
+    launch: {
+      title: 'New launches',
+      caption: (days) => `New launches (released in the last ${days} days):`,
+      card: 'Released in the last 30 days',
+    },
+    older: {
+      title: 'Older models, now priced',
+      caption: () => 'Older models, now priced on PromptSpend too:',
+      card: 'Released earlier, priced here for the first time',
+    },
+    undated: {
+      title: 'Also added',
+      caption: () => 'Also added (release date not confirmed yet):',
+      card: 'Release date not confirmed yet',
+    },
+  };
 
-export function caption(week: WeeklyAdditions): string {
+const priceLine = (model: WeekAddition) =>
+  `• ${model.name} (${model.vendor}): ${dollars(model.input)} in / ${dollars(model.output)} out per 1M tokens`;
+
+function headline(week: WeeklyAdditions): string {
   const count = week.models.length;
+  const launches = inGroup(week, 'launch').length;
+  const older = inGroup(week, 'older').length;
+  const undated = inGroup(week, 'undated').length;
   const head =
     count === 1
-      ? `One new model on PromptSpend last week (${weekLabel(week)}):`
-      : `${count} new models on PromptSpend last week (${weekLabel(week)}):`;
-  const listed = week.models
-    .slice(0, MAX_LISTED)
-    .map(
-      (model) =>
-        `• ${model.name} (${model.vendor}): ${dollars(model.input)} in / ${dollars(model.output)} out per 1M tokens`,
-    );
-  if (count > MAX_LISTED) listed.push(`• and ${count - MAX_LISTED} more: ${SITE}/changes/`);
-  return [
-    head,
+      ? `One model added to PromptSpend last week (${weekLabel(week)})`
+      : `${count} models added to PromptSpend last week (${weekLabel(week)})`;
+  const parts = [
+    launches ? `${launches === 1 ? 'one new launch' : `${launches} new launches`}` : '',
+    older ? `${older === 1 ? 'one older model' : `${older} older models`} now priced` : '',
+    undated ? `${undated} without a confirmed release date yet` : '',
+  ].filter(Boolean);
+  if (count === 1 || parts.length < 2) return `${head}.`;
+  const list =
+    parts.length === 2 ? parts.join(' and ') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
+  return `${head}: ${list}.`;
+}
+
+/** The post text. LinkedIn caps a post at 3,000 characters; this keeps under 2,900. */
+export const CAPTION_LIMIT = 2900;
+
+export function caption(week: WeeklyAdditions): string {
+  const tail = [
     '',
-    ...listed,
-    '',
-    `Every price on PromptSpend links to the maker's own page and shows when it was last confirmed. Compare them all at ${SITE}/models/`,
+    `Every price on PromptSpend links to the maker's own page and shows when it was last confirmed. Every model added last week, with prices: ${SITE}/changes/ Compare them all at ${SITE}/models/`,
     '',
     HASHTAGS,
     BRIOPOST_LINE,
-  ].join('\n');
+  ];
+  // Launches always keep their prices. The other groups shorten together, most detailed
+  // first: price lines, then each lab's model names, then a count per lab.
+  const shortLines = (models: readonly WeekAddition[], level: number): string[] => {
+    if (level === 0) return models.map(priceLine);
+    const vendors = new Map<string, string[]>();
+    for (const model of models) vendors.set(model.vendor, [...(vendors.get(model.vendor) ?? []), model.name]);
+    return [...vendors].map(([vendor, names]) =>
+      level === 1 ? `• ${vendor}: ${names.join(', ')}` : `• ${vendor} (${names.length})`,
+    );
+  };
+  const build = (level: number, listCap: number): string => {
+    const lines = [headline(week)];
+    for (const group of GROUP_ORDER) {
+      const models = inGroup(week, group);
+      if (models.length === 0) continue;
+      lines.push('', GROUP_TEXT[group].caption(week.launchWindowDays));
+      if (group !== 'launch') lines.push(...shortLines(models, level));
+      else {
+        lines.push(...models.slice(0, listCap).map(priceLine));
+        if (models.length > listCap) lines.push(`• and ${models.length - listCap} more: ${SITE}/changes/`);
+      }
+    }
+    return [...lines, ...tail].join('\n');
+  };
+  for (const level of [0, 1, 2]) {
+    const text = build(level, Infinity);
+    if (text.length <= CAPTION_LIMIT) return text;
+  }
+  for (let cap = 20; cap >= 0; cap--) {
+    const text = build(2, cap);
+    if (text.length <= CAPTION_LIMIT) return text;
+  }
+  return build(2, 0);
 }
 
 export const CARD_WIDTH = 1200;
 export const CARD_HEIGHT = 1500;
 const MAX_ROWS = 8;
+const PAD = 60;
+const INNER = PAD + 56;
+const RIGHT = CARD_WIDTH - INNER;
+const MARK = 60;
 
-/** The 4:5 image: the PromptSpend mark, a headline, and one row per model. */
-export function renderWeeklyCard(week: WeeklyAdditions): Buffer {
+/** One card is enough for this many models; more become a looping animation. */
+export function needsAnimation(week: WeeklyAdditions): boolean {
+  return week.models.length > MAX_ROWS;
+}
+
+/** Frame, mark, wordmark, optional page counter and footer: what every page shares. */
+function drawChrome(canvas: Canvas, page?: { index: number; total: number }): void {
   const f = fonts();
-  const pad = 60;
-  const inner = pad + 56;
-  const right = CARD_WIDTH - inner;
-  const canvas = new Canvas(CARD_WIDTH, CARD_HEIGHT, THEME.bg);
-  canvas.fill([roundedRect(pad, pad, CARD_WIDTH - pad * 2, CARD_HEIGHT - pad * 2, 28)], THEME.border);
+  canvas.fill([roundedRect(PAD, PAD, CARD_WIDTH - PAD * 2, CARD_HEIGHT - PAD * 2, 28)], THEME.border);
   canvas.fill(
-    [roundedRect(pad + 2, pad + 2, CARD_WIDTH - pad * 2 - 4, CARD_HEIGHT - pad * 2 - 4, 26)],
+    [roundedRect(PAD + 2, PAD + 2, CARD_WIDTH - PAD * 2 - 4, CARD_HEIGHT - PAD * 2 - 4, 26)],
     THEME.surface,
   );
-
-  const mark = 60;
-  canvas.fill(markPolygons(inner, inner, mark), THEME.accent);
+  canvas.fill(markPolygons(INNER, INNER, MARK), THEME.accent);
   const wordSize = 42;
-  const baseline = inner + mark / 2 + wordSize * 0.36;
-  const prompt = canvas.text(f.display, wordSize, inner + mark + 18, baseline, 'Prompt', THEME.ink);
-  canvas.text(f.display, wordSize, inner + mark + 18 + prompt, baseline, 'Spend', THEME.accent);
-
-  let y = inner + mark + 92;
-  canvas.text(f.label, 22, inner, y, 'ADDED LAST WEEK', THEME.accent);
-  const count = week.models.length;
-  const headline = count === 1 ? 'One new model' : `${count} new models`;
-  y += 86;
-  canvas.text(f.display, 78, inner, y, printable(f.display, headline), THEME.ink);
-  y += 54;
+  const baseline = INNER + MARK / 2 + wordSize * 0.36;
+  const prompt = canvas.text(f.display, wordSize, INNER + MARK + 18, baseline, 'Prompt', THEME.ink);
+  canvas.text(f.display, wordSize, INNER + MARK + 18 + prompt, baseline, 'Spend', THEME.accent);
+  if (page) {
+    const label = `${page.index} / ${page.total}`;
+    canvas.text(f.mono, 26, RIGHT - measureText(f.mono, 26, label), baseline, label, THEME.muted);
+  }
   canvas.text(
     f.body,
-    26,
-    inner,
-    y,
-    printable(f.body, `Added ${weekLabel(week)} | per 1M tokens, in / out`),
+    24,
+    INNER,
+    CARD_HEIGHT - PAD - 56,
+    printable(f.body, 'promptspend.com | every price links to its source'),
     THEME.muted,
   );
+}
 
-  y += 44;
+/** Kicker, headline and subline under the mark; returns where the content starts. */
+function drawHeading(canvas: Canvas, kicker: string, title: string, sub: string): number {
+  const f = fonts();
+  let y = INNER + MARK + 92;
+  canvas.text(f.label, 22, INNER, y, printable(f.label, kicker.toUpperCase()), THEME.accent);
+  y += 86;
+  canvas.text(
+    f.display,
+    72,
+    INNER,
+    y,
+    fit(f.display, 72, printable(f.display, title), RIGHT - INNER),
+    THEME.ink,
+  );
+  y += 54;
+  canvas.text(f.body, 26, INNER, y, fit(f.body, 26, printable(f.body, sub), RIGHT - INNER), THEME.muted);
+  return y + 44;
+}
+
+function drawRows(canvas: Canvas, y: number, models: readonly WeekAddition[], weekEnd: string): number {
+  const f = fonts();
   const rowH = 104;
-  const shown = week.models.slice(0, MAX_ROWS);
-  for (const model of shown) {
-    canvas.fill([roundedRect(inner, y, right - inner, 2, 1)], THEME.border);
+  for (const model of models) {
+    canvas.fill([roundedRect(INNER, y, RIGHT - INNER, 2, 1)], THEME.border);
     const price = `${dollars(model.input)} / ${dollars(model.output)}`;
     const priceW = measureText(f.mono, 30, price);
-    canvas.text(f.mono, 30, right - priceW, y + 62, price, THEME.ink);
-    const nameW = right - inner - priceW - 32;
+    canvas.text(f.mono, 30, RIGHT - priceW, y + 62, price, THEME.ink);
+    const nameW = RIGHT - INNER - priceW - 32;
     canvas.text(
       f.label,
       32,
-      inner,
+      INNER,
       y + 50,
       fit(f.label, 32, printable(f.label, model.name), nameW),
       THEME.ink,
     );
-    canvas.text(
-      f.body,
-      22,
-      inner,
-      y + 84,
-      fit(f.body, 22, printable(f.body, model.vendor), nameW),
-      THEME.muted,
-    );
+    const sub = [model.vendor, releasedLabel(model, weekEnd)].filter(Boolean).join(' · ');
+    canvas.text(f.body, 22, INNER, y + 84, fit(f.body, 22, printable(f.body, sub), nameW), THEME.muted);
     y += rowH;
   }
-  canvas.fill([roundedRect(inner, y, right - inner, 2, 1)], THEME.border);
-  if (count > MAX_ROWS) {
-    canvas.text(
-      f.label,
-      26,
-      inner,
-      y + 52,
-      `+ ${count - MAX_ROWS} more at promptspend.com/changes`,
-      THEME.accent,
-    );
-  }
+  canvas.fill([roundedRect(INNER, y, RIGHT - INNER, 2, 1)], THEME.border);
+  return y;
+}
 
-  const footerY = CARD_HEIGHT - pad - 56;
-  canvas.text(
-    f.body,
-    24,
-    inner,
-    footerY,
-    printable(f.body, 'promptspend.com | every price links to its source'),
-    THEME.muted,
+const singleHeadline = (week: WeeklyAdditions): string => {
+  const count = week.models.length;
+  if (inGroup(week, 'launch').length === count) return count === 1 ? 'One new model' : `${count} new models`;
+  return count === 1 ? 'One model added' : `${count} models added`;
+};
+
+/** The 4:5 image for a week that fits on one card: a headline and one row per model. */
+export function renderWeeklyCard(week: WeeklyAdditions): Buffer {
+  const canvas = new Canvas(CARD_WIDTH, CARD_HEIGHT, THEME.bg);
+  drawChrome(canvas);
+  const y = drawHeading(
+    canvas,
+    'Added last week',
+    singleHeadline(week),
+    `Added ${weekLabel(week)} | per 1M tokens, in / out`,
   );
+  drawRows(canvas, y, week.models.slice(0, MAX_ROWS), week.weekEnd);
   return canvas.png();
+}
+
+/** The cover of the animation: the week's count and one panel per group. */
+function drawCover(canvas: Canvas, week: WeeklyAdditions): void {
+  const f = fonts();
+  let y = drawHeading(canvas, 'Added last week', singleHeadline(week), `Added ${weekLabel(week)}`);
+  y += 10;
+  for (const group of GROUP_ORDER) {
+    const models = inGroup(week, group);
+    if (models.length === 0) continue;
+    const h = 150;
+    canvas.fill([roundedRect(INNER, y, RIGHT - INNER, h, 22)], THEME.border);
+    canvas.fill([roundedRect(INNER + 2, y + 2, RIGHT - INNER - 4, h - 4, 20)], THEME.surface2);
+    const count = String(models.length);
+    canvas.text(f.display, 76, INNER + 34, y + 102, count, THEME.accent);
+    const textX = INNER + 34 + Math.max(measureText(f.display, 76, count), 90) + 28;
+    canvas.text(f.label, 32, textX, y + 66, printable(f.label, GROUP_TEXT[group].title), THEME.ink);
+    canvas.text(f.body, 24, textX, y + 106, printable(f.body, GROUP_TEXT[group].card), THEME.muted);
+    y += h + 22;
+  }
+  const inputs = week.models.map((model) => model.input);
+  const range = `From ${dollars(Math.min(...inputs))} to ${dollars(Math.max(...inputs))} per 1M input tokens.`;
+  y += 34;
+  canvas.text(f.label, 28, INNER, y, printable(f.label, range), THEME.ink);
+  const vendors = new Map<string, number>();
+  for (const model of week.models) vendors.set(model.vendor, (vendors.get(model.vendor) ?? 0) + 1);
+  const labs = `From ${vendors.size} ${vendors.size === 1 ? 'lab' : 'labs'}: ${[...vendors]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([vendor, n]) => `${vendor} ${n}`)
+    .join(', ')}.`;
+  const lines = wrap(f.body, 26, printable(f.body, labs), RIGHT - INNER, 4);
+  for (const line of lines) {
+    y += 42;
+    canvas.text(f.body, 26, INNER, y, line, THEME.muted);
+  }
+  y += 70;
+  canvas.text(f.label, 26, INNER, y, printable(f.label, 'Every model and price follows.'), THEME.accent);
+}
+
+/** Every page of the animation, the cover first: up to eight rows per page, group by group. */
+export function weeklyPages(week: WeeklyAdditions): Canvas[] {
+  const plan: { group: AdditionGroup; models: WeekAddition[]; part: number; parts: number }[] = [];
+  for (const group of GROUP_ORDER) {
+    const models = inGroup(week, group);
+    const parts = Math.ceil(models.length / MAX_ROWS);
+    for (let part = 0; part < parts; part++) {
+      plan.push({
+        group,
+        models: models.slice(part * MAX_ROWS, (part + 1) * MAX_ROWS),
+        part: part + 1,
+        parts,
+      });
+    }
+  }
+  const total = plan.length + 1;
+  const cover = new Canvas(CARD_WIDTH, CARD_HEIGHT, THEME.bg);
+  drawChrome(cover, { index: 1, total });
+  drawCover(cover, week);
+  const pages = [cover];
+  plan.forEach((page, i) => {
+    const canvas = new Canvas(CARD_WIDTH, CARD_HEIGHT, THEME.bg);
+    drawChrome(canvas, { index: i + 2, total });
+    const count = inGroup(week, page.group).length;
+    const kicker =
+      page.group === 'launch'
+        ? `Released in the last ${week.launchWindowDays} days`
+        : page.group === 'older'
+          ? 'Released earlier, priced here for the first time'
+          : 'Release date not confirmed yet';
+    const sub = `${count} ${count === 1 ? 'model' : 'models'}${page.parts > 1 ? `, part ${page.part} of ${page.parts}` : ''} | per 1M tokens, in / out`;
+    const y = drawHeading(canvas, kicker, GROUP_TEXT[page.group].title, sub);
+    drawRows(canvas, y, page.models, week.weekEnd);
+    pages.push(canvas);
+  });
+  return pages;
+}
+
+/** Timing, in hundredths of a second (every value a multiple of 4, as 25 fps video would need). */
+export const ANIMATION = { coverFirst: 300, hold: 360, coverLast: 52, slideSteps: 5, slideStep: 4 } as const;
+
+// The band that slides between pages: under the mark row, above the footer, inside the card frame.
+const BAND = { x0: PAD + 2, x1: CARD_WIDTH - PAD - 2, y0: INNER + MARK + 30, y1: CARD_HEIGHT - PAD - 100 };
+
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+/** The in-between frames of a carousel push from page a to page b (palette indices). */
+function slide(a: Uint8Array, b: Uint8Array): Uint8Array[] {
+  const frames: Uint8Array[] = [];
+  const len = BAND.x1 - BAND.x0;
+  for (let i = 1; i <= ANIMATION.slideSteps; i++) {
+    const p = ease(i / (ANIMATION.slideSteps + 1));
+    const dx = Math.round(p * len);
+    // The page counter and anything else outside the band switch halfway.
+    const frame = (p < 0.5 ? a : b).slice();
+    for (let y = BAND.y0; y < BAND.y1; y++) {
+      const row = y * CARD_WIDTH + BAND.x0;
+      const fromA = len - dx;
+      frame.set(a.subarray(row + dx, row + len), row);
+      frame.set(b.subarray(row, row + dx), row + fromA);
+    }
+    frames.push(frame);
+  }
+  return frames;
+}
+
+/** The looping animation: cover, each page in turn sliding in, back to the cover. */
+export function renderWeeklyAnimation(week: WeeklyAdditions): Buffer {
+  const pages = weeklyPages(week);
+  const { palette, pages: indexed } = indexFrames(pages.map((page) => page.pixels));
+  const cover = indexed[0]!;
+  const frames: IndexedFrame[] = [{ indices: cover, delayCs: ANIMATION.coverFirst }];
+  let previous = cover;
+  for (const page of [...indexed.slice(1), cover]) {
+    for (const between of slide(previous, page))
+      frames.push({ indices: between, delayCs: ANIMATION.slideStep });
+    frames.push({ indices: page, delayCs: page === cover ? ANIMATION.coverLast : ANIMATION.hold });
+    previous = page;
+  }
+  return encodeGif(CARD_WIDTH, CARD_HEIGHT, palette, frames);
+}
+
+/** The week's image: one PNG when it fits on a card, otherwise the looping GIF. */
+export function renderWeeklyImage(week: WeeklyAdditions): { format: 'png' | 'gif'; bytes: Buffer } {
+  return needsAnimation(week)
+    ? { format: 'gif', bytes: renderWeeklyAnimation(week) }
+    : { format: 'png', bytes: renderWeeklyCard(week) };
 }
