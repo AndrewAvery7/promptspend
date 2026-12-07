@@ -1,4 +1,5 @@
 import type { Catalog } from '@/lib/pricing/catalog';
+import { AdoptionStrip } from './AdoptionStrip';
 import { Provenance } from './Provenance';
 import { jumpTo } from './jumpTo';
 
@@ -119,6 +120,7 @@ export function EstimateHero({
           </button>
         </p>
       </aside>
+      <AdoptionStrip base={base} />
     </div>
   );
 }

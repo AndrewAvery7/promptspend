@@ -3,10 +3,17 @@ import type { HistoryRow, PriceHistory } from '@/lib/pricing/history';
 import type { Model, PricingCatalog } from '@/lib/pricing/types';
 import { SCHEMA_VERSION } from '@/lib/pricing/types';
 import type { FreeTierRecord } from '@/lib/free-tiers/types';
-import { comparisonFaq, freeTierFaq, modelFaq, providerFaq } from './faq';
+import { DEFAULT_OPTIONS, SUGGESTED_CACHE_SHARE } from '@/lib/engine/cost';
+import { comparisonFaq, freeTierFaq, modelFaq, providerFaq, siteFaq } from './faq';
 import type { FreeTierPage } from './free-tier-pages';
 import { buildPages } from './pages';
-import { renderComparisonPage, renderFreeTierPage, renderModelPage, renderProviderPage } from './render';
+import {
+  renderComparisonPage,
+  renderFreeTierPage,
+  renderInformationPage,
+  renderModelPage,
+  renderProviderPage,
+} from './render';
 import type { RenderContext } from './render';
 
 const ASOF = new Date('2026-08-02T00:00:00Z');
@@ -342,5 +349,63 @@ describe('the Q&A on rendered pages', () => {
     );
     expect(html).toContain('id="faq"');
     expect(html).toContain('Does OpenAI&#39;s free API tier need a payment method?');
+  });
+});
+
+describe('siteFaq (the /faq/ page)', () => {
+  const faqs = siteFaq();
+  const answer = (pattern: RegExp) => faqs.find((faq) => pattern.test(faq.question))?.answer ?? '';
+
+  it("states the engine's real caching default and suggested share", () => {
+    // If either default moves, these answers are wrong until rewritten.
+    expect(DEFAULT_OPTIONS.cachedInputShare).toBe(0);
+    expect(answer(/prompt caching/)).toMatch(/off by default/);
+    expect(answer(/prompt caching/)).toContain(`${Math.round(SUGGESTED_CACHE_SHARE * 100)}%`);
+  });
+
+  it('states that batch discounts and reasoning tokens start switched off', () => {
+    expect(DEFAULT_OPTIONS.useBatchApi).toBe(false);
+    expect(answer(/batch/)).toMatch(/^Only if you ask/);
+    expect(DEFAULT_OPTIONS.reasoningMultiplier).toBe(1);
+    expect(answer(/reasoning tokens/)).toMatch(/starts at 1x/);
+  });
+
+  it('asks each question once, and every answer is plain text', () => {
+    expect(new Set(faqs.map((faq) => faq.question)).size).toBe(faqs.length);
+    for (const faq of faqs) expect(faq.answer).not.toMatch(/[<>]/);
+  });
+
+  it('renders on an information page with matching FAQPage markup', () => {
+    const html = renderInformationPage(
+      {
+        path: '/faq/',
+        title: 'Questions | PromptSpend',
+        description: 'Questions.',
+        heading: 'Questions about PromptSpend',
+        updatedDate: '2026-12-07',
+        bodyHtml: '<p>Intro.</p>',
+        faqs,
+      },
+      ctx(),
+    );
+    expect(html).toContain('"@type":"FAQPage"');
+    expect(html).toContain('<h3>Does the estimate include prompt caching?</h3>');
+    expect(html.match(/"@type":"Question"/g)).toHaveLength(faqs.length);
+  });
+
+  it('leaves other information pages without FAQ markup', () => {
+    const html = renderInformationPage(
+      {
+        path: '/support/',
+        title: 'Support | PromptSpend',
+        description: 'Support.',
+        heading: 'Support',
+        updatedDate: '2026-12-07',
+        bodyHtml: '<p>Help.</p>',
+      },
+      ctx(),
+    );
+    expect(html).not.toContain('FAQPage');
+    expect(html).not.toContain('id="faq"');
   });
 });

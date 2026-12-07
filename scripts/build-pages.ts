@@ -37,6 +37,7 @@ import { PAGE_CSS } from '@/lib/seo/css';
 import type { BenchmarkEntry } from '@/lib/seo/featured';
 import { renderIndexMd, renderLlmsFullTxt, renderLlmsTxt } from '@/lib/seo/llms';
 import { parseFrontmatter, renderMarkdown } from '@/lib/seo/prose';
+import { siteFaq } from '@/lib/seo/faq';
 import { receiptSpec } from '@/receipt/receiptSpec';
 import { changesPageInput } from '@/lib/seo/changes-page';
 import { tokenCounterInput } from '@/lib/seo/token-counter-page';
@@ -253,6 +254,9 @@ async function loadInformationPages(): Promise<InformationPage[]> {
         heading: meta.heading!,
         updatedDate: meta.updated!,
         bodyHtml: renderMarkdown(body, basePath),
+        // The questions page's Q&A is written in code, not Markdown, so the
+        // visible answers and the FAQPage markup are one string (src/lib/seo/faq.ts).
+        ...(meta.slug === 'faq' ? { faqs: siteFaq() } : {}),
       };
     }),
   );

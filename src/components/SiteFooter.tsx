@@ -41,6 +41,7 @@ import {
   SWB_BADGE_DARK,
   SWB_BADGE_LIGHT,
   SUPPORT_URL,
+  FAQ_URL,
   SWB_URL,
   MCPTRY_BADGE,
   MCPTRY_URL,
@@ -179,6 +180,9 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
             <ul>
               <li>
                 <a href={WRITING_INDEX_URL}>Writing</a>
+              </li>
+              <li>
+                <a href={FAQ_URL}>Questions (FAQ)</a>
               </li>
               <li>
                 <a href={SUPPORT_URL}>Support</a>

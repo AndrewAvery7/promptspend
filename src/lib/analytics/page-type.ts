@@ -72,6 +72,9 @@ const SINGLE_PAGES: Readonly<Record<string, PageType>> = {
   'token-counter': 'token-counter',
   app: 'app',
   about: 'about',
+  // The questions page explains the same method as About, so it reports as
+  // About: a new page type would be a new value sent to Google Analytics.
+  faq: 'about',
   corrections: 'corrections',
   privacy: 'privacy',
   support: 'support',

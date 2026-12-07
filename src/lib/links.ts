@@ -86,3 +86,6 @@ export const NAV_LABELS = {
 /** The two policy pages, relative to the site root. */
 export const SUPPORT_PATH = '/support/';
 export const PRIVACY_PATH = '/privacy/';
+
+/** The questions page (src/content/information/faq.md, answers in src/lib/seo/faq.ts). */
+export const FAQ_PATH = '/faq/';
