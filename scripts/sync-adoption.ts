@@ -39,7 +39,7 @@ function message(cause: unknown): string {
 async function readNpm(today: string): Promise<Reading> {
   const id = 'npm-mcp';
   try {
-    const encoded = NPM_PACKAGE.replace('/', '%2f');
+    const encoded = encodeURIComponent(NPM_PACKAGE);
     const meta = (await getJson(`https://registry.npmjs.org/${encoded}`)) as { time?: { created?: string } };
     const created = meta.time?.created;
     if (!created) return { id, error: 'registry gave no first-publication date' };
