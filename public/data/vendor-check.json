@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-06T07:18:01.173Z",
+  "checkedAt": "2026-12-07T07:17:56.293Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -19,7 +19,8 @@
         "claude-opus-4-7",
         "claude-opus-4-6",
         "claude-opus-4-5",
-        "claude-sonnet-4-6"
+        "claude-sonnet-4-6",
+        "claude-haiku-5-5"
       ]
     },
     {
@@ -70,7 +71,10 @@
         "gemini-gemini-3-flash-preview",
         "gemini-gemini-3.1-flash-lite",
         "gemini-gemini-4-argon",
-        "gemini-gemini-2.5-flash-lite"
+        "gemini-gemini-2.5-flash-lite",
+        "gemini-gemini-3.8-flash",
+        "gemini-gemini-4-neon",
+        "gemini-gemini-4-hydrogen"
       ]
     },
     {
@@ -126,6 +130,15 @@
       ]
     },
     {
+      "url": "https://platform.minimax.io/docs/guides/pricing",
+      "ok": true,
+      "note": "25581 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "minimax-minimax-m3",
+        "minimax-minimax-m4"
+      ]
+    },
+    {
       "url": "https://docs.x.ai/developers/pricing",
       "ok": true,
       "note": "10783 chars via markdown, read by deepseek/deepseek-v4-flash",
@@ -176,7 +189,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-max",
       "ok": true,
-      "note": "31651 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "35692 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.8-max"
       ]
@@ -308,7 +321,7 @@
     {
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
       "ok": true,
-      "note": "3893 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "4059 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "subq-subq-savant-1.4"
       ]
@@ -344,7 +357,7 @@
     {
       "url": "https://www.tencentcloud.com/document/product/1300/78937.md",
       "ok": true,
-      "note": "83482 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "34635 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "tencent-hy4",
         "tencent-hy4-flash",
@@ -354,7 +367,7 @@
     {
       "url": "https://dev.writer.com/home/pricing.md",
       "ok": true,
-      "note": "10405 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "11330 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "writer-palmyra-x6"
       ]
@@ -362,7 +375,7 @@
     {
       "url": "https://console.upstage.ai/docs/models/solar-pro-4.md",
       "ok": true,
-      "note": "4583 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "4698 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "upstage-solar-pro-4"
       ]
@@ -370,17 +383,9 @@
     {
       "url": "https://console.upstage.ai/docs/models/solar-mini-4-5.md",
       "ok": true,
-      "note": "2873 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "2974 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "upstage-solar-mini-4-5"
-      ]
-    },
-    {
-      "url": "https://platform.minimax.io/docs/guides/pricing",
-      "ok": true,
-      "note": "25581 chars via markdown, read by deepseek/deepseek-v4-flash",
-      "modelIds": [
-        "minimax-minimax-m4"
       ]
     },
     {
@@ -426,7 +431,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-2-4t-a95b",
       "ok": true,
-      "note": "4429 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "5389 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.8-2.4t-a95b"
       ]
@@ -434,7 +439,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-27b",
       "ok": true,
-      "note": "4988 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "5527 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.8-27b"
       ]
@@ -450,7 +455,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-35b-a3b",
       "ok": true,
-      "note": "4830 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "5119 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.6-35b-a3b"
       ]
@@ -458,7 +463,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-27b",
       "ok": true,
-      "note": "3489 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "3695 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.6-27b"
       ]
@@ -466,7 +471,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-397b-a17b",
       "ok": true,
-      "note": "8854 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "9237 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.5-397b-a17b"
       ]
@@ -474,7 +479,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-122b-a10b",
       "ok": true,
-      "note": "8663 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "9117 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.5-122b-a10b"
       ]
@@ -482,7 +487,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-27b",
       "ok": true,
-      "note": "8477 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "8959 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.5-27b"
       ]
@@ -490,7 +495,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-35b-a3b",
       "ok": true,
-      "note": "8520 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "8929 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.5-35b-a3b"
       ]
@@ -568,6 +573,12 @@
       "url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "status": "confirmed",
       "detail": "page lists $3/$15 (cached $0.3)"
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "status": "confirmed",
+      "detail": "page lists $0.1/$0.5 (cached $0.01)"
     },
     {
       "id": "gpt-5.6-sol",
@@ -792,6 +803,24 @@
       "detail": "page lists $0.1/$0.4 (cached $0.01)"
     },
     {
+      "id": "gemini-gemini-3.8-flash",
+      "url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $1.5/$7.5 (cached $0.15)"
+    },
+    {
+      "id": "gemini-gemini-4-neon",
+      "url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $3/$15 (cached $0.15)"
+    },
+    {
+      "id": "gemini-gemini-4-hydrogen",
+      "url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $1.5/$7.5 (cached $0.075)"
+    },
+    {
       "id": "deepseek-deepseek-v4-pro",
       "url": "https://api-docs.deepseek.com/quick_start/pricing",
       "status": "confirmed",
@@ -934,6 +963,18 @@
       "url": "https://docs.z.ai/guides/overview/pricing",
       "status": "confirmed",
       "detail": "page lists $1.4/$4.4 (cached $0.26)"
+    },
+    {
+      "id": "minimax-minimax-m3",
+      "url": "https://platform.minimax.io/docs/guides/pricing",
+      "status": "confirmed",
+      "detail": "page lists $0.3/$1.2 (cached $0.06)"
+    },
+    {
+      "id": "minimax-minimax-m4",
+      "url": "https://platform.minimax.io/docs/guides/pricing",
+      "status": "confirmed",
+      "detail": "page lists $0.8/$3.1 (cached $0.05)"
     },
     {
       "id": "xai-grok-4.6",
@@ -1260,12 +1301,6 @@
       "detail": "page lists $0.1/$0.4 (cached $0.01)"
     },
     {
-      "id": "minimax-minimax-m4",
-      "url": "https://platform.minimax.io/docs/guides/pricing",
-      "status": "confirmed",
-      "detail": "page lists $0.8/$3.1 (cached $0.05)"
-    },
-    {
       "id": "dashscope-qwen3.7-plus",
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-plus",
       "status": "confirmed",
@@ -1350,7 +1385,7 @@
       "detail": "page lists $0.25/$2"
     }
   ],
-  "confirmed": 142,
+  "confirmed": 147,
   "mismatched": 0,
   "unconfirmed": 0
 }
