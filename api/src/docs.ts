@@ -81,6 +81,7 @@ function organizationJsonLd(origin: string, siteOrigin: string): string {
         logo: `${siteOrigin}/icon-512.png`,
         email: 'info@promptspend.com',
         sameAs: [
+          'https://www.linkedin.com/company/promptspend/',
           'https://github.com/AndrewAvery7/promptspend',
           'https://www.npmjs.com/package/@promptspend/mcp',
           'https://marketplace.visualstudio.com/items?itemName=promptspend.promptspend',

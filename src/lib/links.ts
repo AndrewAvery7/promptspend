@@ -34,6 +34,9 @@ export const VSCODE_MARKETPLACE_URL =
   'https://marketplace.visualstudio.com/items?itemName=promptspend.promptspend';
 export const OPEN_VSX_URL = 'https://open-vsx.org/extension/promptspend/promptspend';
 
+/** The LinkedIn company page. Also listed in the Organization `sameAs`. */
+export const LINKEDIN_URL = 'https://www.linkedin.com/company/promptspend/';
+
 /**
  * The native apps, on both stores.
  *
