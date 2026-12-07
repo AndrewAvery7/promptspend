@@ -98,10 +98,32 @@ export default {
   },
 };
 
+/**
+ * Documents served over plain http move to https.
+ *
+ * Until 2026-12 `http://promptspend.dev/` answered 200 with a full copy of the
+ * hub whose canonical pointed at the http address itself, so Ahrefs' site audit
+ * saw two home pages, each missing what the other's links supplied. Only the
+ * documents move: the data endpoints, badges and MCP keep answering on http so
+ * that no script or README embed that already calls them breaks. Local
+ * `wrangler dev` runs on http and is left alone.
+ */
+function httpsRedirect(url: URL): Response | null {
+  if (url.protocol !== 'http:') return null;
+  if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') return null;
+  if (/^\/(v1|badge|mcp|status)(\/|$)/.test(url.pathname)) return null;
+  const target = new URL(url);
+  target.protocol = 'https:';
+  return new Response(null, { status: 301, headers: { Location: target.toString() } });
+}
+
 async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, '') || '/';
   const method = request.method.toUpperCase();
+
+  const upgrade = httpsRedirect(url);
+  if (upgrade) return upgrade;
 
   // The hosted MCP server speaks JSON-RPC over POST, so it is routed before the
   // read-only rule below. Every tool it exposes is still a read.

@@ -186,7 +186,10 @@ describe('documents that do not need the catalog', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('Content-Type')).toContain('text/html');
-    expect(body.match(/<script/g)).toHaveLength(1);
+    // One script that runs; the only other <script> is the JSON-LD data block,
+    // which browsers never execute.
+    expect(body.match(/<script(?! type="application\/ld\+json")/g)).toHaveLength(1);
+    expect(body.match(/<script type="application\/ld\+json">/g)).toHaveLength(1);
     expect(body).toContain('<script src="/t.js" async></script>');
     expect(body).toContain('<meta name="ahrefs-site-verification"');
     expect(body).toContain('<link rel="canonical" href="https://promptspend.dev/" />');
@@ -199,6 +202,45 @@ describe('documents that do not need the catalog', () => {
     }
     expect(policy).toMatch(/connect-src 'self' [^;]*https:\/\/px4\.ads\.linkedin\.com/);
     expect(policy).toContain("form-action 'none'");
+  });
+
+  // Ahrefs site audit, 2026-12-06: social cards incomplete, no Organization
+  // schema, and llms.txt reachable from no page.
+  it('gives the hub full share cards, Organization schema and a link to llms.txt', async () => {
+    const body = await (await get('/')).text();
+
+    expect(body).toContain(
+      '<meta property="og:image" content="https://promptspend.com/social-card.png?v=b75d1de1" />',
+    );
+    expect(body).toContain('<meta name="twitter:card" content="summary_large_image" />');
+    expect(body).toContain(
+      '<meta name="twitter:image" content="https://promptspend.com/social-card.png?v=b75d1de1" />',
+    );
+    expect(body).toContain('<a href="/llms.txt">llms.txt</a>');
+
+    const ld = /<script type="application\/ld\+json">(.*?)<\/script>/s.exec(body);
+    const graph = JSON.parse(ld![1]!)['@graph'] as Array<Record<string, unknown>>;
+    const org = graph.find((node) => node['@type'] === 'Organization')!;
+    expect(org['@id']).toBe('https://promptspend.com/#organization');
+    expect(org).toMatchObject({ name: 'PromptSpend', url: 'https://promptspend.com/' });
+    expect(org['logo']).toBe('https://promptspend.com/icon-512.png');
+    expect(graph.find((node) => node['@type'] === 'WebAPI')).toMatchObject({
+      provider: { '@id': 'https://promptspend.com/#organization' },
+    });
+  });
+
+  it('moves documents on plain http to https, but leaves data and badges on http', async () => {
+    const home = await SELF.fetch('http://promptspend.dev/', { redirect: 'manual' });
+    expect(home.status).toBe(301);
+    expect(home.headers.get('Location')).toBe('https://promptspend.dev/');
+
+    const llms = await SELF.fetch('http://promptspend.dev/llms.txt', { redirect: 'manual' });
+    expect(llms.headers.get('Location')).toBe('https://promptspend.dev/llms.txt');
+
+    for (const path of ['/v1/models', '/v1/health', '/badge/claude-opus-5.svg']) {
+      const response = await SELF.fetch(`http://promptspend.dev${path}`, { redirect: 'manual' });
+      expect(response.status, path).not.toBe(301);
+    }
   });
 
   it('serves the tag loader: page views only, no advanced matching, no custom events', async () => {

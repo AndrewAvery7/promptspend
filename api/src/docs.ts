@@ -56,6 +56,55 @@ const ENDPOINTS: [string, string][] = [
   ['GET /style.css', 'The hub stylesheet.'],
 ];
 
+/**
+ * The .com site's share card, reused here rather than drawn twice. Keep the
+ * `?v=` in step with `SITE_CARD_PATH` in `src/lib/seo/render.ts`: it is what
+ * makes LinkedIn and X fetch a new card after the picture changes.
+ */
+export const SOCIAL_CARD_PATH = '/social-card.png?v=b75d1de1';
+
+/**
+ * Who publishes the hub, for search engines. It names the same organization as
+ * the .com home page (same `@id`, logo and profiles), so the two hosts read as
+ * one publisher rather than two strangers, and describes this page as that
+ * organization's API. No ratings, no reviews, nothing that is not plainly true.
+ */
+function organizationJsonLd(origin: string, siteOrigin: string): string {
+  const graph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${siteOrigin}/#organization`,
+        name: 'PromptSpend',
+        url: `${siteOrigin}/`,
+        logo: `${siteOrigin}/icon-512.png`,
+        email: 'info@promptspend.com',
+        sameAs: [
+          'https://github.com/AndrewAvery7/promptspend',
+          'https://www.npmjs.com/package/@promptspend/mcp',
+          'https://marketplace.visualstudio.com/items?itemName=promptspend.promptspend',
+          'https://open-vsx.org/extension/promptspend/promptspend',
+          'https://apps.apple.com/app/id6800386428',
+          'https://play.google.com/store/apps/details?id=com.promptspend.app',
+        ],
+      },
+      {
+        '@type': 'WebAPI',
+        '@id': `${origin}/#api`,
+        name: 'PromptSpend Pricing API',
+        url: `${origin}/`,
+        description:
+          'Free, keyless JSON API for current LLM API prices, re-checked against the vendors every morning.',
+        documentation: `${origin}/openapi.json`,
+        provider: { '@id': `${siteOrigin}/#organization` },
+      },
+    ],
+  };
+  // `<` escaped so nothing in the data can close the script element early.
+  return JSON.stringify(graph).replace(/</g, '\\u003c');
+}
+
 export function docsPage(origin: string, siteOrigin: string): string {
   const rows = ENDPOINTS.map(
     ([endpoint, description]) =>
@@ -77,6 +126,14 @@ export function docsPage(origin: string, siteOrigin: string): string {
     <meta property="og:url" content="${origin}/" />
     <meta property="og:title" content="PromptSpend Pricing API" />
     <meta property="og:description" content="Free, keyless JSON API for current LLM API prices. Re-checked every morning; every row shows its source." />
+    <meta property="og:image" content="${siteOrigin}${SOCIAL_CARD_PATH}" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PromptSpend Pricing API" />
+    <meta name="twitter:description" content="Free, keyless JSON API for current LLM API prices. Re-checked every morning; every row shows its source." />
+    <meta name="twitter:image" content="${siteOrigin}${SOCIAL_CARD_PATH}" />
+    <script type="application/ld+json">${organizationJsonLd(origin, siteOrigin)}</script>
     <meta name="ahrefs-site-verification" content="${HUB_AHREFS_VERIFICATION}" />
     <link rel="stylesheet" href="/style.css" />
     <script src="${TRACKING_SCRIPT_PATH}" async></script>
@@ -269,6 +326,7 @@ ${rows}
           <a href="${siteOrigin}/">Calculator</a> &middot;
           <a href="${siteOrigin}/app/">iPhone &amp; Android apps</a> &middot;
           <a href="/openapi.json">OpenAPI</a> &middot;
+          <a href="/llms.txt">llms.txt</a> &middot;
           <a href="https://github.com/AndrewAvery7/promptspend">Source</a> &middot;
           <!--email_off--><a href="mailto:info@promptspend.com">info@promptspend.com</a><!--/email_off-->
         </p>
