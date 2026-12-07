@@ -680,8 +680,8 @@
     },
     "/compare/claude-sonnet-5-5-vs-minimax-m4/": {
       "published": "2026-12-05",
-      "lastmod": "2026-12-05",
-      "fingerprint": "161bca0a396078",
+      "lastmod": "2026-12-07",
+      "fingerprint": "1ad632e2b389a7",
       "left": "claude-sonnet-5-5",
       "right": "minimax-m4"
     },
@@ -1296,8 +1296,8 @@
     },
     "/compare/gemini-4-hydrogen-vs-minimax-m4/": {
       "published": "2026-12-05",
-      "lastmod": "2026-12-06",
-      "fingerprint": "014b9499bed2d8",
+      "lastmod": "2026-12-07",
+      "fingerprint": "043997f0f1e019",
       "left": "gemini-4-hydrogen",
       "right": "minimax-m4"
     },
@@ -1492,8 +1492,8 @@
     },
     "/compare/gpt-6-1-sol-vs-minimax-m4/": {
       "published": "2026-12-05",
-      "lastmod": "2026-12-05",
-      "fingerprint": "02c87c7f1d932d",
+      "lastmod": "2026-12-07",
+      "fingerprint": "089996c97a5e17",
       "left": "gpt-6-1-sol",
       "right": "minimax-m4"
     },
@@ -1555,8 +1555,8 @@
     },
     "/compare/gpt-6-sol-vs-minimax-m4/": {
       "published": "2026-12-05",
-      "lastmod": "2026-12-05",
-      "fingerprint": "0ac4250e9482db",
+      "lastmod": "2026-12-07",
+      "fingerprint": "1eb0485560b3ff",
       "left": "gpt-6-sol",
       "right": "minimax-m4"
     },
@@ -1590,8 +1590,8 @@
     },
     "/compare/minimax-m4-vs-moonshot-kimi-k3-1-pro/": {
       "published": "2026-12-05",
-      "lastmod": "2026-12-05",
-      "fingerprint": "0a9bf079e72e77",
+      "lastmod": "2026-12-07",
+      "fingerprint": "06d9f5ae3cbf7b",
       "left": "minimax-m4",
       "right": "moonshot-kimi-k3-1-pro"
     },
@@ -1765,8 +1765,8 @@
     },
     "/models/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-06",
-      "fingerprint": "0c0ebdfa6dce37"
+      "lastmod": "2026-12-07",
+      "fingerprint": "1b48e541734626"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -1790,8 +1790,8 @@
     },
     "/models/amazon-nova-premier-v1-0/": {
       "published": "2026-12-02",
-      "lastmod": "2026-12-02",
-      "fingerprint": "1170a7d175346b"
+      "lastmod": "2026-12-07",
+      "fingerprint": "039b24d94ca29f"
     },
     "/models/amazon-nova-pro-v1-0/": {
       "published": "2026-10-29",
@@ -1815,33 +1815,33 @@
     },
     "/models/azure-ai-phi-4-mini-instruct/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "1ba9b9a678b41a"
+      "lastmod": "2026-12-07",
+      "fingerprint": "164afecbc7fb9f"
     },
     "/models/azure-ai-phi-4-mini-reasoning/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "126f29574d2c7e"
+      "lastmod": "2026-12-07",
+      "fingerprint": "0f39c159b306ff"
     },
     "/models/azure-ai-phi-4-multimodal-instruct/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "0adaf0bf7c547c"
+      "lastmod": "2026-12-07",
+      "fingerprint": "102eafa28d857f"
     },
     "/models/azure-ai-phi-4-reasoning-plus/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "0038bfc8ff4ddb"
+      "lastmod": "2026-12-07",
+      "fingerprint": "07abba51b72445"
     },
     "/models/azure-ai-phi-4-reasoning/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "1bffbd0d268fb9"
+      "lastmod": "2026-12-07",
+      "fingerprint": "1e98bf285548bc"
     },
     "/models/azure-ai-phi-4/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "1382159228f117"
+      "lastmod": "2026-12-07",
+      "fingerprint": "16adfb13e937eb"
     },
     "/models/claude-fable-5-1/": {
       "published": "2026-09-02",
@@ -1940,53 +1940,53 @@
     },
     "/models/dashscope-qwen3-5-122b-a10b/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "12f20efb74122b"
+      "lastmod": "2026-12-07",
+      "fingerprint": "129110f25e84be"
     },
     "/models/dashscope-qwen3-5-27b/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "16e757046d4f7d"
+      "lastmod": "2026-12-07",
+      "fingerprint": "118133fa09dfc6"
     },
     "/models/dashscope-qwen3-5-35b-a3b/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "11aad618d2a513"
+      "lastmod": "2026-12-07",
+      "fingerprint": "0dddaa8c77e008"
     },
     "/models/dashscope-qwen3-5-397b-a17b/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "03efbe990d2e95"
+      "lastmod": "2026-12-07",
+      "fingerprint": "16977694b03434"
     },
     "/models/dashscope-qwen3-5-flash/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "0904f487ac5fc0"
+      "lastmod": "2026-12-07",
+      "fingerprint": "179572a5256bbf"
     },
     "/models/dashscope-qwen3-5-plus/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "0b28275f847605"
+      "lastmod": "2026-12-07",
+      "fingerprint": "0130894597f124"
     },
     "/models/dashscope-qwen3-6-27b/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "17c905aa44a0c7"
+      "lastmod": "2026-12-07",
+      "fingerprint": "1328f70c2fe87e"
     },
     "/models/dashscope-qwen3-6-35b-a3b/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "08db0726ea7488"
+      "lastmod": "2026-12-07",
+      "fingerprint": "14a2bd769de4ed"
     },
     "/models/dashscope-qwen3-6-flash/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "0fd025dc531ed3"
+      "lastmod": "2026-12-07",
+      "fingerprint": "1163d075a73938"
     },
     "/models/dashscope-qwen3-6-plus/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "171e4d44b032eb"
+      "lastmod": "2026-12-07",
+      "fingerprint": "02adb21eedd7c5"
     },
     "/models/dashscope-qwen3-7-max/": {
       "published": "2026-08-02",
@@ -1995,18 +1995,18 @@
     },
     "/models/dashscope-qwen3-7-plus/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "13dd30290e043f"
+      "lastmod": "2026-12-07",
+      "fingerprint": "1b80e98dcec950"
     },
     "/models/dashscope-qwen3-8-2-4t-a95b/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "09063cd0f5b535"
+      "lastmod": "2026-12-07",
+      "fingerprint": "1917ca5ffe58c3"
     },
     "/models/dashscope-qwen3-8-27b/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "15b4744ba3e49a"
+      "lastmod": "2026-12-07",
+      "fingerprint": "1acf29d9abfb1a"
     },
     "/models/dashscope-qwen3-8-flash/": {
       "published": "2026-10-29",
@@ -2040,13 +2040,13 @@
     },
     "/models/dashscope-qwen4-35b-a3b/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "005271f9bc531b"
+      "lastmod": "2026-12-07",
+      "fingerprint": "062033d3589aef"
     },
     "/models/dashscope-qwen4-max/": {
       "published": "2026-12-02",
-      "lastmod": "2026-12-02",
-      "fingerprint": "07ee565a0671fb"
+      "lastmod": "2026-12-07",
+      "fingerprint": "0b4ca124b5d40f"
     },
     "/models/deepseek-r1/": {
       "published": "2026-08-02",
@@ -2310,13 +2310,13 @@
     },
     "/models/inception-mercury-3/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "0b6537408c4cc2"
+      "lastmod": "2026-12-07",
+      "fingerprint": "0a83cf8c5f7bfe"
     },
     "/models/meta-muse-ember-1-0/": {
       "published": "2026-12-02",
-      "lastmod": "2026-12-02",
-      "fingerprint": "10e95a0b46f499"
+      "lastmod": "2026-12-07",
+      "fingerprint": "02cd63bdbdb0d4"
     },
     "/models/meta-muse-spark-1-3/": {
       "published": "2026-10-24",
@@ -2345,8 +2345,8 @@
     },
     "/models/minimax-m3-1-flash/": {
       "published": "2026-12-02",
-      "lastmod": "2026-12-02",
-      "fingerprint": "0d6aa0e6db76af"
+      "lastmod": "2026-12-07",
+      "fingerprint": "045ead3c0880db"
     },
     "/models/minimax-m3/": {
       "published": "2026-08-02",
@@ -2355,8 +2355,8 @@
     },
     "/models/minimax-m4/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "0531766a7f1b98"
+      "lastmod": "2026-12-07",
+      "fingerprint": "081829f1fb2eb0"
     },
     "/models/mistral-codestral-2508/": {
       "published": "2026-10-29",
@@ -2390,23 +2390,23 @@
     },
     "/models/mistral-ministral-3-14b-2512/": {
       "published": "2026-12-02",
-      "lastmod": "2026-12-02",
-      "fingerprint": "0515e1d4d0d86f"
+      "lastmod": "2026-12-07",
+      "fingerprint": "07ab32a0b73087"
     },
     "/models/mistral-ministral-3-3b-2512/": {
       "published": "2026-12-02",
-      "lastmod": "2026-12-02",
-      "fingerprint": "04dcd55dcc7249"
+      "lastmod": "2026-12-07",
+      "fingerprint": "072b58ec2bdf3c"
     },
     "/models/mistral-ministral-3-8b-2512/": {
       "published": "2026-12-02",
-      "lastmod": "2026-12-02",
-      "fingerprint": "1d8e5a8dddca43"
+      "lastmod": "2026-12-07",
+      "fingerprint": "0d6edb94f2be8b"
     },
     "/models/mistral-small-2603/": {
       "published": "2026-12-02",
-      "lastmod": "2026-12-02",
-      "fingerprint": "190775c15fb5fd"
+      "lastmod": "2026-12-07",
+      "fingerprint": "03f5c44242e4c0"
     },
     "/models/moonshot-kimi-k2-5/": {
       "published": "2026-08-02",
@@ -2430,8 +2430,8 @@
     },
     "/models/moonshot-kimi-k3-1-pro-highspeed/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "19905f7d849178"
+      "lastmod": "2026-12-07",
+      "fingerprint": "112f34deb52945"
     },
     "/models/moonshot-kimi-k3-1-pro/": {
       "published": "2026-10-29",
@@ -2475,18 +2475,18 @@
     },
     "/models/sakana-fugu-max-v1-0/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "164abbf276d9c6"
+      "lastmod": "2026-12-07",
+      "fingerprint": "10e4dd5064f7a5"
     },
     "/models/sakana-fugu-ultra-v2-0/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "1599f47e9de896"
+      "lastmod": "2026-12-07",
+      "fingerprint": "104465bbabf60d"
     },
     "/models/sakana-namazu-v1-0/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "1736de9cf5b1dd"
+      "lastmod": "2026-12-07",
+      "fingerprint": "1fc6e91070108a"
     },
     "/models/stepfun-step-1o-turbo-vision/": {
       "published": "2026-12-03",
@@ -2495,13 +2495,13 @@
     },
     "/models/stepfun-step-3-5-flash/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "03807375bdf975"
+      "lastmod": "2026-12-07",
+      "fingerprint": "083768349b9a21"
     },
     "/models/stepfun-step-3-7-flash/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "17d32de42ab024"
+      "lastmod": "2026-12-07",
+      "fingerprint": "142d77d7e6011b"
     },
     "/models/stepfun-step-5/": {
       "published": "2026-12-03",
@@ -2515,18 +2515,18 @@
     },
     "/models/tencent-hy3/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "0435843bc9cb0c"
+      "lastmod": "2026-12-07",
+      "fingerprint": "02a04112b6f709"
     },
     "/models/tencent-hy4-flash/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "150b07f6c29738"
+      "lastmod": "2026-12-07",
+      "fingerprint": "11a47b2fd71cb4"
     },
     "/models/tencent-hy4/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "069706247d5a24"
+      "lastmod": "2026-12-07",
+      "fingerprint": "1d9fa377688f07"
     },
     "/models/upstage-solar-mini-4-5/": {
       "published": "2026-12-03",
@@ -2600,8 +2600,8 @@
     },
     "/models/xiaomi-mimo-mimo-v2-6-pro-ultraspeed/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "0035c2a27d6255"
+      "lastmod": "2026-12-07",
+      "fingerprint": "173548390da7bb"
     },
     "/models/xiaomi-mimo-mimo-v2-6-pro/": {
       "published": "2026-10-24",
@@ -2680,8 +2680,8 @@
     },
     "/models/zai-glm-5-4/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-04",
-      "fingerprint": "05e3f97ae67774"
+      "lastmod": "2026-12-07",
+      "fingerprint": "127a0d3a2ab7ce"
     },
     "/models/zai-glm-5-code/": {
       "published": "2026-08-02",
@@ -2695,23 +2695,23 @@
     },
     "/models/zai-glm-5v-turbo/": {
       "published": "2026-12-02",
-      "lastmod": "2026-12-02",
-      "fingerprint": "1c2f1b20559dcb"
+      "lastmod": "2026-12-07",
+      "fingerprint": "1dce7fc225774e"
     },
     "/providers/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-06",
-      "fingerprint": "13522a27a0664a"
+      "lastmod": "2026-12-07",
+      "fingerprint": "0707f873de6029"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-04",
-      "fingerprint": "1a1ebe19392602"
+      "lastmod": "2026-12-07",
+      "fingerprint": "0d860c853f88bc"
     },
     "/providers/amazon/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-02",
-      "fingerprint": "002d887e929155"
+      "lastmod": "2026-12-07",
+      "fingerprint": "174e62a72abe46"
     },
     "/providers/anthropic/": {
       "published": "2026-08-02",
@@ -2735,33 +2735,33 @@
     },
     "/providers/inception/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-03",
-      "fingerprint": "01a63611fd819a"
+      "lastmod": "2026-12-07",
+      "fingerprint": "0f2d2f6f4fd228"
     },
     "/providers/meta/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-02",
-      "fingerprint": "0bfd50b524effc"
+      "lastmod": "2026-12-07",
+      "fingerprint": "1147fe3d2245e7"
     },
     "/providers/microsoft/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-04",
-      "fingerprint": "04021ffe76e774"
+      "lastmod": "2026-12-07",
+      "fingerprint": "170d55d60c1714"
     },
     "/providers/minimax/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-06",
-      "fingerprint": "04a6202074d8c9"
+      "lastmod": "2026-12-07",
+      "fingerprint": "0a15f3f26630de"
     },
     "/providers/mistral/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-04",
-      "fingerprint": "0406d538dbd5e5"
+      "lastmod": "2026-12-07",
+      "fingerprint": "03ff3e38a2db93"
     },
     "/providers/moonshot/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-04",
-      "fingerprint": "0846f527ebd6d0"
+      "lastmod": "2026-12-07",
+      "fingerprint": "1e7fba621d63db"
     },
     "/providers/openai/": {
       "published": "2026-08-02",
@@ -2770,13 +2770,13 @@
     },
     "/providers/sakana/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "16c88aa80fea88"
+      "lastmod": "2026-12-07",
+      "fingerprint": "16869dc713701e"
     },
     "/providers/stepfun/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "0bf0716bd3bb5b"
+      "lastmod": "2026-12-07",
+      "fingerprint": "0cfdd6df169cac"
     },
     "/providers/subquadratic/": {
       "published": "2026-12-03",
@@ -2785,8 +2785,8 @@
     },
     "/providers/tencent/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "16472a1ee0701e"
+      "lastmod": "2026-12-07",
+      "fingerprint": "0f90198ea2abba"
     },
     "/providers/upstage/": {
       "published": "2026-12-03",
@@ -2805,13 +2805,13 @@
     },
     "/providers/xiaomi/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-03",
-      "fingerprint": "14c3f1fe7c1062"
+      "lastmod": "2026-12-07",
+      "fingerprint": "02585bce2e7ec5"
     },
     "/providers/zai/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-04",
-      "fingerprint": "0c740a9e5db38f"
+      "lastmod": "2026-12-07",
+      "fingerprint": "0cf9fcf1ccea85"
     }
   }
 }
