@@ -111,7 +111,9 @@ async function main(): Promise<void> {
     for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
       if (attempt > 1) await new Promise((resolve) => setTimeout(resolve, RETRY_PAUSE_MS));
       last = await measure(path, key);
-      tries.push(`${last.performance}${last.tbt !== undefined ? ` (blocking ${Math.round(last.tbt)} ms)` : ''}`);
+      tries.push(
+        `${last.performance}${last.tbt !== undefined ? ` (blocking ${Math.round(last.tbt)} ms)` : ''}`,
+      );
       misses = overBudget(last, path);
       if (misses.length === 0) break;
     }
