@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T07:21:28.269Z",
+  "generatedAt": "2026-12-07T15:24:02.838Z",
   "providers": [
     {
       "id": "anthropic",
@@ -4680,7 +4680,8 @@
         "verifiedUrl": "https://console.upstage.ai/docs/models/solar-pro-4.md"
       },
       "releaseDate": "2026-08-06",
-      "maxOutput": 131072
+      "maxOutput": 131072,
+      "capabilityIndex": 75
     },
     {
       "id": "writer-palmyra-x6",

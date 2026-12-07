@@ -1926,3 +1926,7 @@ value that moves in the same run as its source URL is a correction.
 - **Review** `gemini-gemini-3.8-flash` — provenance.verifiedUrl: — → https://ai.google.dev/gemini-api/docs/pricing
 - **Review** `minimax-minimax-m3` — provenance.source: litellm → vendor
 - **Review** `minimax-minimax-m3` — provenance.verifiedUrl: — → https://platform.minimax.io/docs/guides/pricing
+
+## 2026-12-07
+
+- **Metadata** `upstage-solar-pro-4` — capabilityIndex: — → 75
