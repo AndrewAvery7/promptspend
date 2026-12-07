@@ -1930,3 +1930,48 @@ value that moves in the same run as its source URL is a correction.
 ## 2026-12-07
 
 - **Metadata** `upstage-solar-pro-4` — capabilityIndex: — → 75
+
+## 2026-12-07
+
+- **Metadata** `amazon.nova-premier-v1-0` — releaseDate: — → 2025-04-30
+- **Metadata** `azure-ai-phi-4` — releaseDate: — → 2024-12-12
+- **Metadata** `azure-ai-phi-4-mini-instruct` — releaseDate: — → 2025-02-26
+- **Metadata** `azure-ai-phi-4-mini-reasoning` — releaseDate: — → 2025-04-30
+- **Metadata** `azure-ai-phi-4-multimodal-instruct` — releaseDate: — → 2025-02-26
+- **Metadata** `azure-ai-phi-4-reasoning` — releaseDate: — → 2025-04-30
+- **Metadata** `azure-ai-phi-4-reasoning-plus` — releaseDate: — → 2025-04-30
+- **Metadata** `dashscope-qwen3.5-122b-a10b` — releaseDate: — → 2026-02-23
+- **Metadata** `dashscope-qwen3.5-27b` — releaseDate: — → 2026-02-23
+- **Metadata** `dashscope-qwen3.5-35b-a3b` — releaseDate: — → 2026-02-23
+- **Metadata** `dashscope-qwen3.5-397b-a17b` — releaseDate: — → 2026-02-15
+- **Metadata** `dashscope-qwen3.5-flash` — releaseDate: — → 2026-02-23
+- **Metadata** `dashscope-qwen3.5-plus` — releaseDate: — → 2026-02-15
+- **Metadata** `dashscope-qwen3.6-27b` — releaseDate: — → 2026-04-22
+- **Metadata** `dashscope-qwen3.6-35b-a3b` — releaseDate: — → 2026-04-16
+- **Metadata** `dashscope-qwen3.6-flash` — releaseDate: — → 2026-04-16
+- **Metadata** `dashscope-qwen3.6-plus` — releaseDate: — → 2026-04-01
+- **Metadata** `dashscope-qwen3.7-plus` — releaseDate: — → 2026-06-01
+- **Metadata** `dashscope-qwen3.8-2.4t-a95b` — releaseDate: — → 2026-08-12
+- **Metadata** `dashscope-qwen3.8-27b` — releaseDate: — → 2026-08-17
+- **Metadata** `dashscope-qwen4-35b-a3b` — releaseDate: — → 2026-12-04
+- **Metadata** `dashscope-qwen4-max` — releaseDate: — → 2026-11-16
+- **Metadata** `inception-mercury-3` — releaseDate: — → 2026-10-19
+- **Metadata** `meta-muse-ember-1.0` — releaseDate: — → 2026-11-09
+- **Metadata** `minimax-minimax-m3.1-flash` — releaseDate: — → 2026-10-19
+- **Metadata** `minimax-minimax-m4` — releaseDate: — → 2026-12-03
+- **Metadata** `mistral-ministral-3-14b-2512` — releaseDate: — → 2025-12-02
+- **Metadata** `mistral-ministral-3-3b-2512` — releaseDate: — → 2025-12-02
+- **Metadata** `mistral-ministral-3-8b-2512` — releaseDate: — → 2025-12-02
+- **Metadata** `mistral-mistral-small-2603` — releaseDate: — → 2026-03-16
+- **Metadata** `moonshot-kimi-k3.1-pro-highspeed` — releaseDate: — → 2026-10-24
+- **Metadata** `sakana-fugu-max-v1.0` — releaseDate: — → 2026-09-11
+- **Metadata** `sakana-fugu-ultra-v2.0` — releaseDate: — → 2026-09-11
+- **Metadata** `sakana-sakana-namazu-v1.0` — releaseDate: — → 2026-08-03
+- **Metadata** `stepfun-step-3.5-flash` — releaseDate: — → 2026-02-02
+- **Metadata** `stepfun-step-3.7-flash` — releaseDate: — → 2026-05-29
+- **Metadata** `tencent-hy3` — releaseDate: — → 2026-07-06
+- **Metadata** `tencent-hy4` — releaseDate: — → 2026-11-04
+- **Metadata** `tencent-hy4-flash` — releaseDate: — → 2026-11-16
+- **Metadata** `xiaomi-mimo-mimo-v2.6-pro-ultraspeed` — releaseDate: — → 2026-09-22
+- **Metadata** `zai-glm-5.4` — releaseDate: — → 2026-12-02
+- **Metadata** `zai-glm-5v-turbo` — releaseDate: — → 2026-04-02

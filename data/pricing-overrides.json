@@ -1939,9 +1939,10 @@
       "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture (the alibaba maker rule; no named family matched qwen4). Alibaba's Qwen4-Max page (read 2026-12-02, through a helper): International deployment, one tier (0<Token<=1M): $1.5 input, $4.5 output, matching the feed. The same page lists the Global (Singapore) deployment at $1.413 / $4.24 and US (Virginia) at $1.5 / $4.5; the International row is recorded, as for Qwen 3.8 Max. Cached input is not on that page (it links a separate cache page), so it comes from the feed. Reasoning with thinking and non-thinking modes; image and video understanding. Capability score 88 (2026-12-03): Artificial Analysis Intelligence Index v5.0.2 43 (Qwen4 Max), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/qwen4-max) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages.",
+      "$note": "Added 2026-12-02 by vendor-wide capture (the alibaba maker rule; no named family matched qwen4). Alibaba's Qwen4-Max page (read 2026-12-02, through a helper): International deployment, one tier (0<Token<=1M): $1.5 input, $4.5 output, matching the feed. The same page lists the Global (Singapore) deployment at $1.413 / $4.24 and US (Virginia) at $1.5 / $4.5; the International row is recorded, as for Qwen 3.8 Max. Cached input is not on that page (it links a separate cache page), so it comes from the feed. Reasoning with thinking and non-thinking modes; image and video understanding. Capability score 88 (2026-12-03): Artificial Analysis Intelligence Index v5.0.2 43 (Qwen4 Max), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/qwen4-max) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages. Release date 2026-11-16 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"### 2026-11-16 / #### qwen4-max / Service deployment scope: International\".",
       "id": "dashscope-qwen4-max",
       "displayName": "Qwen 4 Max",
+      "releaseDate": "2026-11-16",
       "capabilityIndex": 88,
       "capabilities": {
         "reasoning": true,
@@ -1957,15 +1958,17 @@
       }
     },
     {
-      "$note": "Capability score 85 (2026-12-03): Artificial Analysis Intelligence Index v5.0.2 36 (Muse Ember (Max), the highest effort listed), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/muse-ember, which prices it at $0.10 / $0.50 like this row) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so no new comparison pages.",
+      "$note": "Capability score 85 (2026-12-03): Artificial Analysis Intelligence Index v5.0.2 36 (Muse Ember (Max), the highest effort listed), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/muse-ember, which prices it at $0.10 / $0.50 like this row) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so no new comparison pages. Release date 2026-11-09 from https://research.meta.ai/blog/muse-ember (read 2026-12-07): \"Muse Ember is available today on Muse Code and Meta Model API as muse-ember-1.0.\".",
       "id": "meta-muse-ember-1.0",
       "displayName": "Muse Ember 1.0",
+      "releaseDate": "2026-11-09",
       "capabilityIndex": 85
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture (the minimax maker rule). MiniMax's pricing overview (read 2026-12-02, through a helper): \"MiniMax-M3.1-Flash | $0.15 | $0.60 | $0.015\" (input, output, cache read per 1M), matching the feed. The page's \"Permanent 50% off\" applies to MiniMax-M3, not to this model. Capability score 81 (2026-12-03): Artificial Analysis Intelligence Index v5.0.2 29 (MiniMax-M3.1-Flash), read on the leaderboard (artificialanalysis.ai/leaderboards/models) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so no new comparison pages.",
+      "$note": "Added 2026-12-02 by vendor-wide capture (the minimax maker rule). MiniMax's pricing overview (read 2026-12-02, through a helper): \"MiniMax-M3.1-Flash | $0.15 | $0.60 | $0.015\" (input, output, cache read per 1M), matching the feed. The page's \"Permanent 50% off\" applies to MiniMax-M3, not to this model. Capability score 81 (2026-12-03): Artificial Analysis Intelligence Index v5.0.2 29 (MiniMax-M3.1-Flash), read on the leaderboard (artificialanalysis.ai/leaderboards/models) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so no new comparison pages. Release date 2026-10-19 from https://minimax.io/blog/minimax-m31f (read 2026-12-07): \"Today, we officially roll out MiniMax M3.1 Flash.\".",
       "id": "minimax-minimax-m3.1-flash",
       "displayName": "MiniMax M3.1 Flash",
+      "releaseDate": "2026-10-19",
       "capabilityIndex": 81,
       "vendorVerified": true,
       "lastVerified": "2026-12-07",
@@ -1978,9 +1981,10 @@
       }
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture (the mistral maker rule; the named family covers Large, Medium and Codestral only). Mistral's model card for Mistral Small 4 (v26.03, API id mistral-small-2603; read 2026-12-02): Input $0.15, Output $0.6 per 1M tokens, 256K context, GA, hybrid instruct and reasoning, image input. Matches the feed.",
+      "$note": "Added 2026-12-02 by vendor-wide capture (the mistral maker rule; the named family covers Large, Medium and Codestral only). Mistral's model card for Mistral Small 4 (v26.03, API id mistral-small-2603; read 2026-12-02): Input $0.15, Output $0.6 per 1M tokens, 256K context, GA, hybrid instruct and reasoning, image input. Matches the feed. Release date 2026-03-16 from https://mistral.ai/news/mistral-small-4/ (read 2026-12-07): \"March 16, 2026 ... Mistral API and AI Studio ... Hugging Face Repository\".",
       "id": "mistral-mistral-small-2603",
       "displayName": "Mistral Small 4",
+      "releaseDate": "2026-03-16",
       "vendorVerified": true,
       "lastVerified": "2026-12-07",
       "verifiedUrl": "https://docs.mistral.ai/models/model-cards/mistral-small-4-0-26-03",
@@ -1991,9 +1995,10 @@
       }
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture. Mistral's model card for Ministral 3 (3B), v25.12 (read 2026-12-02): Input $0.1, Output $0.1 per 1M tokens, context 256K, image input. The feed's context (131,072) is lower than the card's 256K, so the card's figure is set here.",
+      "$note": "Added 2026-12-02 by vendor-wide capture. Mistral's model card for Ministral 3 (3B), v25.12 (read 2026-12-02): Input $0.1, Output $0.1 per 1M tokens, context 256K, image input. The feed's context (131,072) is lower than the card's 256K, so the card's figure is set here. Release date 2025-12-02 from https://mistral.ai/news/mistral-3 (read 2026-12-07): \"Mistral 3 is available today on Mistral AI Studio, Amazon Bedrock, Azure Foundry, Hugging Face\".",
       "id": "mistral-ministral-3-3b-2512",
       "displayName": "Ministral 3 3B",
+      "releaseDate": "2025-12-02",
       "vendorVerified": true,
       "lastVerified": "2026-12-07",
       "verifiedUrl": "https://docs.mistral.ai/models/ministral-3-3b-25-12",
@@ -2005,9 +2010,10 @@
       "contextWindow": 262144
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture. Mistral's model card for Ministral 3 (8B), v25.12 (read 2026-12-02): Input $0.15, Output $0.15 per 1M tokens, context 256K, image input. Matches the feed.",
+      "$note": "Added 2026-12-02 by vendor-wide capture. Mistral's model card for Ministral 3 (8B), v25.12 (read 2026-12-02): Input $0.15, Output $0.15 per 1M tokens, context 256K, image input. Matches the feed. Release date 2025-12-02 from https://mistral.ai/news/mistral-3 (read 2026-12-07): \"Mistral 3 is available today on Mistral AI Studio, Amazon Bedrock, Azure Foundry, Hugging Face\".",
       "id": "mistral-ministral-3-8b-2512",
       "displayName": "Ministral 3 8B",
+      "releaseDate": "2025-12-02",
       "vendorVerified": true,
       "lastVerified": "2026-12-07",
       "verifiedUrl": "https://docs.mistral.ai/models/ministral-3-8b-25-12",
@@ -2018,9 +2024,10 @@
       }
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture. Mistral's model card for Ministral 3 (14B), v25.12 (read 2026-12-02): Input $0.2, Output $0.2 per 1M tokens, context 256K, image input; also published as ministral-14b-2512, which the start line keeps out so the model is listed once. Matches the feed.",
+      "$note": "Added 2026-12-02 by vendor-wide capture. Mistral's model card for Ministral 3 (14B), v25.12 (read 2026-12-02): Input $0.2, Output $0.2 per 1M tokens, context 256K, image input; also published as ministral-14b-2512, which the start line keeps out so the model is listed once. Matches the feed. Release date 2025-12-02 from https://mistral.ai/news/mistral-3 (read 2026-12-07): \"Mistral 3 is available today on Mistral AI Studio, Amazon Bedrock, Azure Foundry, Hugging Face\".",
       "id": "mistral-ministral-3-14b-2512",
       "displayName": "Ministral 3 14B",
+      "releaseDate": "2025-12-02",
       "vendorVerified": true,
       "lastVerified": "2026-12-07",
       "verifiedUrl": "https://docs.mistral.ai/models/ministral-3-14b-25-12",
@@ -2031,9 +2038,10 @@
       }
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture; vendor-verified the same day on Amazon's Nova pricing page. Nova Premier is not in the Global cross-Region tables at all; its only standard price is in the Geo cross-Region and in-region Standard Tier table: \"Amazon Nova Premier | $2.50 | $12.50\", matching the feed (from AWS's price list, us-east-1). Cached input stays feed-sourced ($0.625, the footnote's 75% below input).",
+      "$note": "Added 2026-12-02 by vendor-wide capture; vendor-verified the same day on Amazon's Nova pricing page. Nova Premier is not in the Global cross-Region tables at all; its only standard price is in the Geo cross-Region and in-region Standard Tier table: \"Amazon Nova Premier | $2.50 | $12.50\", matching the feed (from AWS's price list, us-east-1). Cached input stays feed-sourced ($0.625, the footnote's 75% below input). Release date 2025-04-30 from https://aws.amazon.com/blogs/aws/amazon-nova-premier-our-most-capable-model-for-complex-tasks-and-teacher-for-model-distillation/ (read 2026-12-07): \"Premier is available in Amazon Bedrock in the US East (N. Virginia), US East (Ohio), and US West (Oregon)\".",
       "id": "amazon.nova-premier-v1-0",
       "displayName": "Nova Premier",
+      "releaseDate": "2025-04-30",
       "vendorVerified": true,
       "lastVerified": "2026-12-07",
       "verifiedUrl": "https://aws.amazon.com/nova/pricing/",
@@ -2073,10 +2081,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Sakana's pricing page (rendered in a browser, read 2026-12-03) prints \"Input · $5 · $10 | Output · $30 · $45 | Cached input · $0.50 · $1.00\" under the columns \"Token type · Standard price · Context > 272K\", recorded as a long-context tier above 272K input tokens. Sakana does not state a context window; the long-context tier proves it is above 272K, and OpenRouter lists 1,000,000 (the figure used here, not a price). OpenRouter's price agrees ($5 / $30). Access on Sakana's own platform is for business accounts by application; the same model at the same price is open to anyone through OpenRouter, so it is listed (the same reasoning as MAI-Code-2). Reasoning and vision are not stated; this row assumes reasoning as for an agentic frontier model and no image input.",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Sakana's pricing page (rendered in a browser, read 2026-12-03) prints \"Input · $5 · $10 | Output · $30 · $45 | Cached input · $0.50 · $1.00\" under the columns \"Token type · Standard price · Context > 272K\", recorded as a long-context tier above 272K input tokens. Sakana does not state a context window; the long-context tier proves it is above 272K, and OpenRouter lists 1,000,000 (the figure used here, not a price). OpenRouter's price agrees ($5 / $30). Access on Sakana's own platform is for business accounts by application; the same model at the same price is open to anyone through OpenRouter, so it is listed (the same reasoning as MAI-Code-2). Reasoning and vision are not stated; this row assumes reasoning as for an agentic frontier model and no image input. Release date 2026-09-11 from https://sakana.ai/fugu-max-release/ (read 2026-12-07): \"And we are releasing Fugu Ultra v2 ... Both models are available today via our standard OpenAI-compatible API.\".",
       "id": "sakana-fugu-ultra-v2.0",
       "providerId": "sakana",
       "displayName": "Fugu Ultra v2.0",
+      "releaseDate": "2026-09-11",
       "contextWindow": 1000000,
       "capabilities": {
         "reasoning": true,
@@ -2106,10 +2115,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Sakana's pricing page (read 2026-12-03) prints \"Fixed pricing for `fugu-max-v1.0` per 1M tokens, regardless of context length. Input · $2 | Output · $6 | Cached input · $0.25\". Server-side web_search and web_fetch are $0.007 per call and are not modelled (`$scope`). Context: Sakana states none; OpenRouter lists 1,000,000. OpenRouter's price agrees. Access: as for Fugu Ultra v2.0. The `fugu` alias is not added: until 2027-01-05 10:00 JST it bills at whichever underlying model runs, so it has no single price; from then Sakana schedules a fixed $5 / $25 rate, at which point it can be added.",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Sakana's pricing page (read 2026-12-03) prints \"Fixed pricing for `fugu-max-v1.0` per 1M tokens, regardless of context length. Input · $2 | Output · $6 | Cached input · $0.25\". Server-side web_search and web_fetch are $0.007 per call and are not modelled (`$scope`). Context: Sakana states none; OpenRouter lists 1,000,000. OpenRouter's price agrees. Access: as for Fugu Ultra v2.0. The `fugu` alias is not added: until 2027-01-05 10:00 JST it bills at whichever underlying model runs, so it has no single price; from then Sakana schedules a fixed $5 / $25 rate, at which point it can be added. Release date 2026-09-11 from https://sakana.ai/fugu-max-release/ (read 2026-12-07): \"We are releasing Fugu Max ... Both models are available today via our standard OpenAI-compatible API.\".",
       "id": "sakana-fugu-max-v1.0",
       "providerId": "sakana",
       "displayName": "Fugu Max",
+      "releaseDate": "2026-09-11",
       "contextWindow": 1000000,
       "capabilities": {
         "reasoning": true,
@@ -2133,10 +2143,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Sakana's Namazu page (read 2026-12-03; the console pricing page shows the same) prints \"Input · $1.90 | Output · $6.00 | Cached input · $0.30\" and \"Thinking tokens are billed at the same rate as output tokens.\" The 2026-10-24 watch-list note had $0.95 / $4; the price has since changed, and OpenRouter now agrees with $1.90 / $6. Context 262,144 per OpenRouter (Sakana states none). The page mentions image recognition, so vision is set.",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Sakana's Namazu page (read 2026-12-03; the console pricing page shows the same) prints \"Input · $1.90 | Output · $6.00 | Cached input · $0.30\" and \"Thinking tokens are billed at the same rate as output tokens.\" The 2026-10-24 watch-list note had $0.95 / $4; the price has since changed, and OpenRouter now agrees with $1.90 / $6. Context 262,144 per OpenRouter (Sakana states none). The page mentions image recognition, so vision is set. Release date 2026-08-03 from https://sakana.ai/namazu-api (read 2026-12-07): \"Sakana Namazu is available from the API Console starting today.\".",
       "id": "sakana-sakana-namazu-v1.0",
       "providerId": "sakana",
       "displayName": "Sakana Namazu",
+      "releaseDate": "2026-08-03",
       "contextWindow": 262144,
       "capabilities": {
         "reasoning": true,
@@ -2189,10 +2200,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. StepFun's international pricing page (read 2026-12-03, plain fetch of its .md twin) prints \"`step-3.7-flash` · 256K tokens · $0.20 · $0.04 · $1.15\" (input, cached input, output). OpenRouter agrees.",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. StepFun's international pricing page (read 2026-12-03, plain fetch of its .md twin) prints \"`step-3.7-flash` · 256K tokens · $0.20 · $0.04 · $1.15\" (input, cached input, output). OpenRouter agrees. Release date 2026-05-29 from https://static.stepfun.com/blog/step-3.7-flash/ (read 2026-12-07): \"2026-05-29 ... Step 3.7 Flash is available on the StepFun Open Platform\".",
       "id": "stepfun-step-3.7-flash",
       "providerId": "stepfun",
       "displayName": "Step 3.7 Flash",
+      "releaseDate": "2026-05-29",
       "contextWindow": 256000,
       "capabilities": {
         "reasoning": true,
@@ -2216,10 +2228,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. StepFun's international pricing page (read 2026-12-03, plain fetch of its .md twin) prints \"`step-3.5-flash` · 256K tokens · $0.10 · $0.02 · $0.30\" (input, cached input, output). The agent-tuned step-3.5-flash-2603 is listed at the same price and is not added separately. Text only.",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. StepFun's international pricing page (read 2026-12-03, plain fetch of its .md twin) prints \"`step-3.5-flash` · 256K tokens · $0.10 · $0.02 · $0.30\" (input, cached input, output). The agent-tuned step-3.5-flash-2603 is listed at the same price and is not added separately. Text only. Release date 2026-02-02 from https://github.com/stepfun-ai/StepDeepResearch (read 2026-12-07): \"Feb 2, 2026: We have released Step 3.5 Flash, achieving 65.27 on ResearchRubrics.\". The model's own blog shows only a later update date (2026-02-12); this news line is in StepFun's own GitHub organization.",
       "id": "stepfun-step-3.5-flash",
       "providerId": "stepfun",
       "displayName": "Step 3.5 Flash",
+      "releaseDate": "2026-02-02",
       "contextWindow": 256000,
       "capabilities": {
         "reasoning": true,
@@ -2270,10 +2283,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03, plain fetch of the .md twin) prints \"Hy4 · hy4 · - · - · 0.834 · 2.501 · 0.042\" (USD per 1M: input, output, cached input; Singapore and Guangzhou tables agree). The same page: \"Hy4 Limited-Time Discount Notes: From the date of this notice until 23:59:59 on December 31, 2026 (Beijing Time), Hy4 model inference fees are settled at 50% of the list price.\" So the list price is the base and half of it is an intro block whose inclusive last day is 2026-12-31 (the halved figures are arithmetic; OpenRouter shows exactly them). hy4-preview, same price, is marked \"To Be Discontinued\" and not added. Context 1M, max output 64K; deep reasoning and image understanding per Tencent's model list. Only Tencent's own Hy models are added; the other labs' models it hosts are not Tencent's prices. Capability score 84 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 35 (Tencent Hy4), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/tencent-hy4) the same day; one effort level listed. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages.",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03, plain fetch of the .md twin) prints \"Hy4 · hy4 · - · - · 0.834 · 2.501 · 0.042\" (USD per 1M: input, output, cached input; Singapore and Guangzhou tables agree). The same page: \"Hy4 Limited-Time Discount Notes: From the date of this notice until 23:59:59 on December 31, 2026 (Beijing Time), Hy4 model inference fees are settled at 50% of the list price.\" So the list price is the base and half of it is an intro block whose inclusive last day is 2026-12-31 (the halved figures are arithmetic; OpenRouter shows exactly them). hy4-preview, same price, is marked \"To Be Discontinued\" and not added. Context 1M, max output 64K; deep reasoning and image understanding per Tencent's model list. Only Tencent's own Hy models are added; the other labs' models it hosts are not Tencent's prices. Capability score 84 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 35 (Tencent Hy4), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/tencent-hy4) the same day; one effort level listed. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages. Release date 2026-11-04 from https://www.tencent.com/tencent-launches-hy4-joining-the-ranks-of-the-worlds-leading-open-source-ai-models/ (read 2026-12-07): \"November 4, 2026 Tencent today announced the release of Tencent Hy4 ... Hy4 is currently available across Tencent Cloud TokenHub\".",
       "id": "tencent-hy4",
       "providerId": "tencent",
       "displayName": "Hy4",
+      "releaseDate": "2026-11-04",
       "capabilityIndex": 84,
       "contextWindow": 1000000,
       "maxOutput": 64000,
@@ -2305,10 +2319,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03) prints \"Hy4 flash · hy4-flash · - · - · 0.07 · 0.281 · 0.003\". The Hy4 50% discount note names Hy4 only, and OpenRouter lists Hy4 Flash at the full price, so no intro block. Context 1M, max output 64K; deep reasoning and image understanding per Tencent's model list. Capability score 79 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 24 (Tencent Hy4 Flash), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/tencent-hy4-flash) the same day; one effort level listed. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages.",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03) prints \"Hy4 flash · hy4-flash · - · - · 0.07 · 0.281 · 0.003\". The Hy4 50% discount note names Hy4 only, and OpenRouter lists Hy4 Flash at the full price, so no intro block. Context 1M, max output 64K; deep reasoning and image understanding per Tencent's model list. Capability score 79 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 24 (Tencent Hy4 Flash), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/tencent-hy4-flash) the same day; one effort level listed. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages. Release date 2026-11-16 from https://www.tencent.com/tencent-launches-hy4-flash-to-power-high-speed-cost-efficient-ai-deployment-for-everyday-workflows/ (read 2026-12-07): \"November 16, 2026 Tencent today announced the release of Hy4 flash ... Hy4 flash is now available across Tencent Cloud TokenHub\".",
       "id": "tencent-hy4-flash",
       "providerId": "tencent",
       "displayName": "Hy4 Flash",
+      "releaseDate": "2026-11-16",
       "capabilityIndex": 79,
       "contextWindow": 1000000,
       "maxOutput": 64000,
@@ -2334,10 +2349,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03) prints \"Hy3 · hy3 · - · - · 0.132 · 0.528 · 0.033\". Context 256K, max output 128K; deep reasoning per Tencent's model list, image input not listed. OpenRouter applies its own time-of-day discount to this model; its first rate matches Tencent's list.",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03) prints \"Hy3 · hy3 · - · - · 0.132 · 0.528 · 0.033\". Context 256K, max output 128K; deep reasoning per Tencent's model list, image input not listed. OpenRouter applies its own time-of-day discount to this model; its first rate matches Tencent's list. Release date 2026-07-06 from https://www.tencent.com/en-us/articles/2202386.html (read 2026-12-07): \"Tencent today officially launched Hy3. ... Its API is now available on Tencent Cloud TokenHub\". General release; a preview came out in April.",
       "id": "tencent-hy3",
       "providerId": "tencent",
       "displayName": "Hy3",
+      "releaseDate": "2026-07-06",
       "contextWindow": 256000,
       "maxOutput": 128000,
       "capabilities": {
@@ -2459,10 +2475,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Was on the later-additions watch list. Inception's models page (read 2026-12-03, plain fetch of its .md twin) prints \"Mercury 3 · ~~$0.20~~ → $0.10 · ~~$0.02~~ → $0.01 · ~~$0.70~~ → $0.35 · v1/chat/completions · Chat: 1M · 131,072\", described as \"50% off at launch\". No end date is published, and an intro block needs one, so the regular price is recorded and today's bills run half of this estimate. The launch rate is kept in `openPromo`, which lets the daily check confirm the page and flags the day the offer changes, ends or gains an end date (then it becomes an `intro` block). Context 1M, max output 131,072; reasoning effort levels; text input only. Not on OpenRouter on 2026-12-03.",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Was on the later-additions watch list. Inception's models page (read 2026-12-03, plain fetch of its .md twin) prints \"Mercury 3 · ~~$0.20~~ → $0.10 · ~~$0.02~~ → $0.01 · ~~$0.70~~ → $0.35 · v1/chat/completions · Chat: 1M · 131,072\", described as \"50% off at launch\". No end date is published, and an intro block needs one, so the regular price is recorded and today's bills run half of this estimate. The launch rate is kept in `openPromo`, which lets the daily check confirm the page and flags the day the offer changes, ends or gains an end date (then it becomes an `intro` block). Context 1M, max output 131,072; reasoning effort levels; text input only. Not on OpenRouter on 2026-12-03. Release date 2026-10-19 from https://inceptionlabs.ai/blog/introducing-mercury-3 (read 2026-12-07): \"Oct 19, 2026 - Diffusion at Scale: Introducing Mercury 3\". The page's later Nov 16-18 stamps are site-build timestamps, not the post date.",
       "id": "inception-mercury-3",
       "providerId": "inception",
       "displayName": "Mercury 3",
+      "releaseDate": "2026-10-19",
       "contextWindow": 1000000,
       "maxOutput": 131072,
       "capabilities": {
@@ -2492,10 +2509,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Was on the later-additions watch list. A faster version of MiMo V2.6 Pro sold under its own model name, listed since speed versions joined the scope on 2026-12-03. Xiaomi's pay-as-you-go page (read 2026-12-03), Overseas Pricing table: \"mimo-v2.6-pro-ultraspeed · $0.036 · $4.35 · $8.7\" (cache hit, cache miss, output). The page says it does not support batch. Context 1,048,576 per OpenRouter, which also agrees on price; the same as MiMo V2.6 Pro. Capabilities copy MiMo V2.6 Pro. The id matches what the feed would give a xiaomi_mimo/ row, so a future feed row attaches here.",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Was on the later-additions watch list. A faster version of MiMo V2.6 Pro sold under its own model name, listed since speed versions joined the scope on 2026-12-03. Xiaomi's pay-as-you-go page (read 2026-12-03), Overseas Pricing table: \"mimo-v2.6-pro-ultraspeed · $0.036 · $4.35 · $8.7\" (cache hit, cache miss, output). The page says it does not support batch. Context 1,048,576 per OpenRouter, which also agrees on price; the same as MiMo V2.6 Pro. Capabilities copy MiMo V2.6 Pro. The id matches what the feed would give a xiaomi_mimo/ row, so a future feed row attaches here. Release date 2026-09-22 from https://mimo.xiaomi.com/mimo-v2-6/article (read 2026-12-07): \"September 22nd, 2026 ... MiMo-V2.6-Pro can also be called in UltraSpeed mode, at up to 20x the output speed. [pricing table lists MiMo-V2.6-Pro-UltraSpeed]\".",
       "id": "xiaomi-mimo-mimo-v2.6-pro-ultraspeed",
       "providerId": "xiaomi",
       "displayName": "MiMo V2.6 Pro Ultraspeed",
+      "releaseDate": "2026-09-22",
       "contextWindow": 1048576,
       "maxOutput": 131072,
       "capabilities": {
@@ -2605,10 +2623,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. The daily coverage check found MiniMax selling M4 (OpenRouter minimax/minimax-m4) while the feed lacks it. MiniMax's pricing page (read 2026-12-03) prints \"MiniMax-M4 · $0.80 · $3.10 · $0.05\" (input, output, prompt-caching read). Context 1,000,000; MiniMax's model list calls it \"natively multimodal\", so vision is set. OpenRouter agrees on price. The id matches what the feed would give minimax/MiniMax-M4, so a future feed row attaches here. Capability score 90 (2026-12-05): Artificial Analysis Intelligence Index v5.0.2 47 (MiniMax-M4, one effort listed), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/minimax-m4) the same day; it was not listed on 2026-12-04. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = round(68.44 + 0.449 x v5) = round(89.54), r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts).",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. The daily coverage check found MiniMax selling M4 (OpenRouter minimax/minimax-m4) while the feed lacks it. MiniMax's pricing page (read 2026-12-03) prints \"MiniMax-M4 · $0.80 · $3.10 · $0.05\" (input, output, prompt-caching read). Context 1,000,000; MiniMax's model list calls it \"natively multimodal\", so vision is set. OpenRouter agrees on price. The id matches what the feed would give minimax/MiniMax-M4, so a future feed row attaches here. Capability score 90 (2026-12-05): Artificial Analysis Intelligence Index v5.0.2 47 (MiniMax-M4, one effort listed), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/minimax-m4) the same day; it was not listed on 2026-12-04. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = round(68.44 + 0.449 x v5) = round(89.54), r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). Release date 2026-12-03 from https://platform.minimax.io/docs/release-notes/models (read 2026-12-07): \"Dec. 3, 2026 - MiniMax M4: New Open-Weight Flagship: Scaling Model Intelligence Under Compute Constraints.\".",
       "id": "minimax-minimax-m4",
       "providerId": "minimax",
       "displayName": "MiniMax M4",
+      "releaseDate": "2026-12-03",
       "capabilityIndex": 90,
       "contextWindow": 1000000,
       "maxOutput": 128000,
@@ -2634,10 +2653,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. A faster version of Kimi K3.1 Pro sold under its own model name, listed since speed versions joined the scope on 2026-12-03 (before that, coverage-ignore left it out). The feed carries it (moonshot/kimi-k3.1-pro-highspeed, $4 / $20, $0.20 cached), so the vendor-wide rule now captures it and the feed also checks it. Kimi's chat pricing page (read 2026-12-03) prints \"kimi-k3.1-pro-highspeed · $4.00 / MTok · $20.00 / MTok · $0.20 / MTok · $4.00 / MTok · $8.00 / MTok\" (input, output, cached input, 5-minute writes, 1-hour writes). Batch is named for kimi-k3.1-pro and kimi-k3 only, so no batch discount. Context 1,048,576. kimi-k2.7-code-highspeed ($1.90 / $8) is not added: K2 models closed to new users on 2026-10-31 and retire by the end of December 2026.",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. A faster version of Kimi K3.1 Pro sold under its own model name, listed since speed versions joined the scope on 2026-12-03 (before that, coverage-ignore left it out). The feed carries it (moonshot/kimi-k3.1-pro-highspeed, $4 / $20, $0.20 cached), so the vendor-wide rule now captures it and the feed also checks it. Kimi's chat pricing page (read 2026-12-03) prints \"kimi-k3.1-pro-highspeed · $4.00 / MTok · $20.00 / MTok · $0.20 / MTok · $4.00 / MTok · $8.00 / MTok\" (input, output, cached input, 5-minute writes, 1-hour writes). Batch is named for kimi-k3.1-pro and kimi-k3 only, so no batch discount. Context 1,048,576. kimi-k2.7-code-highspeed ($1.90 / $8) is not added: K2 models closed to new users on 2026-10-31 and retire by the end of December 2026. Release date 2026-10-24 from https://www.kimi.com/en/blog/kimi-k3-1-pro (read 2026-12-07): \"We are also releasing Kimi K3.1 Pro Highspeed ... Kimi K3.1 Pro and Kimi K3.1 Pro Highspeed are available today on Kimi.com, Kimi Work, Kimi Code, and the Kimi API.\". Day from Moonshot's blog index for that post; it launched alongside Kimi K3.1 Pro.",
       "id": "moonshot-kimi-k3.1-pro-highspeed",
       "providerId": "moonshot",
       "displayName": "Kimi K3.1 Pro Highspeed",
+      "releaseDate": "2026-10-24",
       "contextWindow": 1048576,
       "maxOutput": 1048576,
       "capabilities": {
@@ -2664,10 +2684,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Z.ai pricing page, \"Latest Models\" table (read 2026-12-04, rendered and .md): \"GLM-5.4 | $1.4 | $0.26 | Limited-time Free | $4.4\" (USD per 1M: input, cached input, cached input storage, output); same rate as GLM-5.3. Model doc page (docs.z.ai/guides/llm/glm-5.4): input Video / Image / Text / File, output Text, context length \"1M\", maximum output \"128K\", recommended `reasoning_effort: max`, `thinking.type` only `enabled`. Context recorded as 1,048,576 and max output 128,000 to match the GLM-5.3 rows (the doc says only 1M and 128K). Release date not stated on either page, so omitted. No `capabilityIndex`. Capability score 87 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 42 (GLM-5.4 (Max), the only effort the leaderboard lists and the default effort on its model page, which prices it at $1.40 / $4.40 like this row), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/glm-5-4) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Z.ai pricing page, \"Latest Models\" table (read 2026-12-04, rendered and .md): \"GLM-5.4 | $1.4 | $0.26 | Limited-time Free | $4.4\" (USD per 1M: input, cached input, cached input storage, output); same rate as GLM-5.3. Model doc page (docs.z.ai/guides/llm/glm-5.4): input Video / Image / Text / File, output Text, context length \"1M\", maximum output \"128K\", recommended `reasoning_effort: max`, `thinking.type` only `enabled`. Context recorded as 1,048,576 and max output 128,000 to match the GLM-5.3 rows (the doc says only 1M and 128K). Release date not stated on either page, so omitted. No `capabilityIndex`. Capability score 87 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 42 (GLM-5.4 (Max), the only effort the leaderboard lists and the default effort on its model page, which prices it at $1.40 / $4.40 like this row), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/glm-5-4) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages. Release date 2026-12-02 from https://docs.bigmodel.cn/cn/update/new-releases (read 2026-12-07): \"2026-12-02: GLM-5.4 模型 API 上线 (GLM-5.4 model API goes live)\". The model was announced 2026-11-23 for Z.ai's chat and coding apps with \"API (Coming Soon)\"; this is the day the maker's log says the API went live.",
       "id": "zai-glm-5.4",
       "providerId": "zai",
       "displayName": "GLM-5.4",
+      "releaseDate": "2026-12-02",
       "capabilityIndex": 87,
       "contextWindow": 1048576,
       "maxOutput": 128000,
@@ -2693,10 +2714,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4 | 128K | $0.125 | $0.50\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. Text-only. The feed carries azure_ai/Phi-4, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added. Context corrected to 16,384 and max output 16,384 added (2026-12-04): the Microsoft Foundry model catalog page (ai.azure.com/catalog/models/Phi-4, Quick facts, read 2026-12-04) prints \"Context window 16384\" and \"Token limits 16384 output\"; Microsoft's Hugging Face model card (huggingface.co/microsoft/phi-4) prints \"Context length | 16K tokens\", and Artificial Analysis lists Phi-4 at 16k. The pricing table's \"128K\" for Phi-4 is taken as an error on that page; the price itself is unaffected.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4 | 128K | $0.125 | $0.50\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. Text-only. The feed carries azure_ai/Phi-4, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added. Context corrected to 16,384 and max output 16,384 added (2026-12-04): the Microsoft Foundry model catalog page (ai.azure.com/catalog/models/Phi-4, Quick facts, read 2026-12-04) prints \"Context window 16384\" and \"Token limits 16384 output\"; Microsoft's Hugging Face model card (huggingface.co/microsoft/phi-4) prints \"Context length | 16K tokens\", and Artificial Analysis lists Phi-4 at 16k. The pricing table's \"128K\" for Phi-4 is taken as an error on that page; the price itself is unaffected. Release date 2024-12-12 from https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/introducing-phi-4-microsoft%E2%80%99s-newest-small-language-model-specializing-in-comple/4357090 (read 2026-12-07): \"Phi-4 is available on Azure AI Foundry and on Hugging Face.\".",
       "id": "azure-ai-phi-4",
       "providerId": "microsoft",
       "displayName": "Phi-4",
+      "releaseDate": "2024-12-12",
       "contextWindow": 16384,
       "maxOutput": 16384,
       "capabilities": {
@@ -2720,10 +2742,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-mini | 128K | $0.075 | $0.30\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. The page labels it Phi-4-mini; the feed key is Phi-4-mini-instruct. Text-only. The feed carries azure_ai/Phi-4-mini-instruct, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added. Max output 4,096 (2026-12-04): the Microsoft Foundry model catalog page (ai.azure.com/catalog/models/Phi-4-mini-instruct, Quick facts, read 2026-12-04) prints \"Context window 128k\" and \"Token limits 4096 output\".",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-mini | 128K | $0.075 | $0.30\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. The page labels it Phi-4-mini; the feed key is Phi-4-mini-instruct. Text-only. The feed carries azure_ai/Phi-4-mini-instruct, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added. Max output 4,096 (2026-12-04): the Microsoft Foundry model catalog page (ai.azure.com/catalog/models/Phi-4-mini-instruct, Quick facts, read 2026-12-04) prints \"Context window 128k\" and \"Token limits 4096 output\". Release date 2025-02-26 from https://azure.microsoft.com/en-us/blog/empowering-innovation-the-next-generation-of-the-phi-family/ (read 2026-12-07): \"Now available in Azure AI Foundry, HuggingFace, and the NVIDIA API Catalog.\".",
       "id": "azure-ai-phi-4-mini-instruct",
       "providerId": "microsoft",
       "displayName": "Phi-4-mini",
+      "releaseDate": "2025-02-26",
       "contextWindow": 131072,
       "maxOutput": 4096,
       "capabilities": {
@@ -2747,10 +2770,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-multimodal, text and image | 128K | $0.08 | $0.32\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. Recorded at the text and image rate. The page prices audio input on a separate row (\"Phi-4-multimodal, audio | 128K | $4 | $0.32\"), which is not captured because the catalog has one input price per model. Takes image input; audio input is not modeled. The feed carries azure_ai/Phi-4-multimodal-instruct, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added. Max output 4,096 (2026-12-04): the Microsoft Foundry model catalog page (ai.azure.com/catalog/models/Phi-4-multimodal-instruct, Quick facts, read 2026-12-04) prints \"Context window 128k\" and \"Token limits 4096 output\".",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-multimodal, text and image | 128K | $0.08 | $0.32\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. Recorded at the text and image rate. The page prices audio input on a separate row (\"Phi-4-multimodal, audio | 128K | $4 | $0.32\"), which is not captured because the catalog has one input price per model. Takes image input; audio input is not modeled. The feed carries azure_ai/Phi-4-multimodal-instruct, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added. Max output 4,096 (2026-12-04): the Microsoft Foundry model catalog page (ai.azure.com/catalog/models/Phi-4-multimodal-instruct, Quick facts, read 2026-12-04) prints \"Context window 128k\" and \"Token limits 4096 output\". Release date 2025-02-26 from https://azure.microsoft.com/en-us/blog/empowering-innovation-the-next-generation-of-the-phi-family/ (read 2026-12-07): \"Now available in Azure AI Foundry, HuggingFace, and the NVIDIA API Catalog.\".",
       "id": "azure-ai-phi-4-multimodal-instruct",
       "providerId": "microsoft",
       "displayName": "Phi-4-multimodal",
+      "releaseDate": "2025-02-26",
       "contextWindow": 131072,
       "maxOutput": 4096,
       "capabilities": {
@@ -2774,10 +2798,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-mini-reasoning | 128K | $0.075 | $0.30\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. Text-only reasoning model. The feed carries azure_ai/Phi-4-mini-reasoning, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added. Max output 131,072 (2026-12-04): the Microsoft Foundry model catalog page (ai.azure.com/catalog/models/Phi-4-mini-reasoning, Quick facts, read 2026-12-04) prints \"Context window 128k\" and \"Token limits 128k output\" (recorded as 131,072, the same figure as the context).",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-mini-reasoning | 128K | $0.075 | $0.30\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"128K\" as printed in the table's Context column. Text-only reasoning model. The feed carries azure_ai/Phi-4-mini-reasoning, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added. Max output 131,072 (2026-12-04): the Microsoft Foundry model catalog page (ai.azure.com/catalog/models/Phi-4-mini-reasoning, Quick facts, read 2026-12-04) prints \"Context window 128k\" and \"Token limits 128k output\" (recorded as 131,072, the same figure as the context). Release date 2025-04-30 from https://azure.microsoft.com/en-us/blog/one-year-of-phi-small-language-models-making-big-leaps-in-ai/ (read 2026-12-07): \"Try out the model on Azure AI Foundry or HuggingFace today.\".",
       "id": "azure-ai-phi-4-mini-reasoning",
       "providerId": "microsoft",
       "displayName": "Phi-4-mini-reasoning",
+      "releaseDate": "2025-04-30",
       "contextWindow": 131072,
       "maxOutput": 131072,
       "capabilities": {
@@ -2801,10 +2826,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-reasoning | 32K | $0.125 | $0.50\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"32K\" as printed in the table's Context column. Text-only reasoning model. The feed carries azure_ai/Phi-4-reasoning, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added. Max output 32,768 (2026-12-04): the Microsoft Foundry model catalog page (ai.azure.com/catalog/models/Phi-4-reasoning, Quick facts, read 2026-12-04) prints \"Context window 32768\" and \"Token limits 32768 output\".",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-reasoning | 32K | $0.125 | $0.50\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"32K\" as printed in the table's Context column. Text-only reasoning model. The feed carries azure_ai/Phi-4-reasoning, which slugifies to this same id, so it attaches here as a second check. Phi-3 and Phi-3.5 rows are older generation and not added. Max output 32,768 (2026-12-04): the Microsoft Foundry model catalog page (ai.azure.com/catalog/models/Phi-4-reasoning, Quick facts, read 2026-12-04) prints \"Context window 32768\" and \"Token limits 32768 output\". Release date 2025-04-30 from https://azure.microsoft.com/en-us/blog/one-year-of-phi-small-language-models-making-big-leaps-in-ai/ (read 2026-12-07): \"Both models are available on Azure AI Foundry and HuggingFace\".",
       "id": "azure-ai-phi-4-reasoning",
       "providerId": "microsoft",
       "displayName": "Phi-4-reasoning",
+      "releaseDate": "2025-04-30",
       "contextWindow": 32768,
       "maxOutput": 32768,
       "capabilities": {
@@ -2828,10 +2854,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-reasoning-plus | 32K | $0.125 | $0.50\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"32K\" as printed in the table's Context column. Text-only reasoning model. The LiteLLM feed did not carry it on 2026-12-04; if it later appears as azure_ai/Phi-4-reasoning-plus it slugifies to this same id. Phi-3 and Phi-3.5 rows are older generation and not added. Max output 4,096 (2026-12-04): the Microsoft Foundry model catalog page (ai.azure.com/catalog/models/Phi-4-reasoning-plus, Quick facts, read 2026-12-04) prints \"Context window 32768\" and \"Token limits 4096 output\" (lower than Phi-4-reasoning's 32,768; recorded as printed).",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): Azure Foundry Models pricing page (Microsoft), \"Phi / Language models\" table (read 2026-12-04, rendered): \"Phi-4-reasoning-plus | 32K | $0.125 | $0.50\" (USD per 1M: input, output). The table prints one price per model with no Global/Regional split, so it is recorded as the standard rate. Context \"32K\" as printed in the table's Context column. Text-only reasoning model. The LiteLLM feed did not carry it on 2026-12-04; if it later appears as azure_ai/Phi-4-reasoning-plus it slugifies to this same id. Phi-3 and Phi-3.5 rows are older generation and not added. Max output 4,096 (2026-12-04): the Microsoft Foundry model catalog page (ai.azure.com/catalog/models/Phi-4-reasoning-plus, Quick facts, read 2026-12-04) prints \"Context window 32768\" and \"Token limits 4096 output\" (lower than Phi-4-reasoning's 32,768; recorded as printed). Release date 2025-04-30 from https://azure.microsoft.com/en-us/blog/one-year-of-phi-small-language-models-making-big-leaps-in-ai/ (read 2026-12-07): \"Both models are available on Azure AI Foundry and HuggingFace\".",
       "id": "azure-ai-phi-4-reasoning-plus",
       "providerId": "microsoft",
       "displayName": "Phi-4-reasoning-plus",
+      "releaseDate": "2025-04-30",
       "contextWindow": 32768,
       "maxOutput": 4096,
       "capabilities": {
@@ -2855,10 +2882,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input<=256k: Input 0.4, Output 1.6, Input(Implicit Cache) 0.08\"; \"256k<Input<=1m: Input 1.2, Output 4.8, Input(Implicit Cache) 0.24\" USD per 1M tokens. Two bands only; the long band starts above 256K (262,144) input tokens. Only the implicit-cache rate is recorded; explicit-cache rates (creation 0.5/1.5, read 0.04/0.12) are printed too. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). The all-models pricing page (model-pricing, International section) labels every qwen3.7-plus price \"Original ... (20% off for a limited time)\" with no end date and no discounted figure printed, so the promotion is NOT recorded: the checker cannot read that page (too large) and the per-model page excludes promotions, and an `openPromo` would need a computed price. Today's bills may run about 20% below this list price. Context 1M, max output 131,072 (thinking mode too); image and video input; thinking and non-thinking modes.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input<=256k: Input 0.4, Output 1.6, Input(Implicit Cache) 0.08\"; \"256k<Input<=1m: Input 1.2, Output 4.8, Input(Implicit Cache) 0.24\" USD per 1M tokens. Two bands only; the long band starts above 256K (262,144) input tokens. Only the implicit-cache rate is recorded; explicit-cache rates (creation 0.5/1.5, read 0.04/0.12) are printed too. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). The all-models pricing page (model-pricing, International section) labels every qwen3.7-plus price \"Original ... (20% off for a limited time)\" with no end date and no discounted figure printed, so the promotion is NOT recorded: the checker cannot read that page (too large) and the per-model page excludes promotions, and an `openPromo` would need a computed price. Today's bills may run about 20% below this list price. Context 1M, max output 131,072 (thinking mode too); image and video input; thinking and non-thinking modes. Release date 2026-06-01 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"### 2026-06-01 / #### qwen3.7-plus / Service deployment scope: International\".",
       "id": "dashscope-qwen3.7-plus",
       "providerId": "alibaba",
       "displayName": "Qwen 3.7 Plus",
+      "releaseDate": "2026-06-01",
       "contextWindow": 1000000,
       "maxOutput": 131072,
       "capabilities": {
@@ -2882,10 +2910,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input<=256k: Input 0.5, Output 3\"; \"256k<Input<=1m: Input 2, Output 6\" USD per 1M tokens. Two bands only. The page prints only explicit-cache rates (creation 0.625/2.5, read 0.05/0.2) and no implicit-cache rate, so no cached input is recorded. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 1M, max output 65,536; image and video input; thinking and non-thinking modes.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input<=256k: Input 0.5, Output 3\"; \"256k<Input<=1m: Input 2, Output 6\" USD per 1M tokens. Two bands only. The page prints only explicit-cache rates (creation 0.625/2.5, read 0.05/0.2) and no implicit-cache rate, so no cached input is recorded. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 1M, max output 65,536; image and video input; thinking and non-thinking modes. Release date 2026-04-01 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"### 2026-04-01 / #### qwen3.6-plus / Service deployment scope: International\".",
       "id": "dashscope-qwen3.6-plus",
       "providerId": "alibaba",
       "displayName": "Qwen 3.6 Plus",
+      "releaseDate": "2026-04-01",
       "contextWindow": 1000000,
       "maxOutput": 65536,
       "capabilities": {
@@ -2907,10 +2936,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input<=256k: Input 0.25, Output 1.5\"; \"256k<Input<=1m: Input 1, Output 4\" USD per 1M tokens. Two bands only. Only explicit-cache rates are printed (creation 0.3125/1.25, read 0.025/0.1), so no cached input is recorded. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 1M, max output 65,536; image and video input; thinking and non-thinking modes.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input<=256k: Input 0.25, Output 1.5\"; \"256k<Input<=1m: Input 1, Output 4\" USD per 1M tokens. Two bands only. Only explicit-cache rates are printed (creation 0.3125/1.25, read 0.025/0.1), so no cached input is recorded. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 1M, max output 65,536; image and video input; thinking and non-thinking modes. Release date 2026-04-16 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"2026-04-16 / qwen3.6-flash / qwen3.6-flash-2026-04-16 (Chinese mainland section)\". The International section lists it on 2026-04-17; the earliest day the maker writes is used.",
       "id": "dashscope-qwen3.6-flash",
       "providerId": "alibaba",
       "displayName": "Qwen 3.6 Flash",
+      "releaseDate": "2026-04-16",
       "contextWindow": 1000000,
       "maxOutput": 65536,
       "capabilities": {
@@ -2932,10 +2962,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input<=256k: Input 0.4, Output 2.4\"; \"256k<Input<=1m: Input 0.5, Output 3\" USD per 1M tokens (the page prints this small step; the all-models page agrees). Two bands only. Only explicit-cache rates are printed (creation 0.5/0.625, read 0.04/0.05), so no cached input is recorded. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 1M, max output 65,536; image and video input; thinking and non-thinking modes.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input<=256k: Input 0.4, Output 2.4\"; \"256k<Input<=1m: Input 0.5, Output 3\" USD per 1M tokens (the page prints this small step; the all-models page agrees). Two bands only. Only explicit-cache rates are printed (creation 0.5/0.625, read 0.04/0.05), so no cached input is recorded. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 1M, max output 65,536; image and video input; thinking and non-thinking modes. Release date 2026-02-15 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"### 2026-02-15 / #### qwen3.5-plus / Service deployment scope: International\".",
       "id": "dashscope-qwen3.5-plus",
       "providerId": "alibaba",
       "displayName": "Qwen 3.5 Plus",
+      "releaseDate": "2026-02-15",
       "contextWindow": 1000000,
       "maxOutput": 65536,
       "capabilities": {
@@ -2957,10 +2988,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.1, Output 0.4\" USD per 1M tokens, one band. Only explicit-cache rates are printed (creation 0.125, read 0.01), so no cached input is recorded. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 1M, max output 65,536; image and video input; thinking and non-thinking modes.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.1, Output 0.4\" USD per 1M tokens, one band. Only explicit-cache rates are printed (creation 0.125, read 0.01), so no cached input is recorded. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 1M, max output 65,536; image and video input; thinking and non-thinking modes. Release date 2026-02-23 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"### 2026-02-23 / #### qwen3.5-flash / Service deployment scope: International\".",
       "id": "dashscope-qwen3.5-flash",
       "providerId": "alibaba",
       "displayName": "Qwen 3.5 Flash",
+      "releaseDate": "2026-02-23",
       "contextWindow": 1000000,
       "maxOutput": 65536,
       "capabilities": {
@@ -2977,10 +3009,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 2, Output 6, Input (Cache Hit) 0.25\" USD per 1M tokens, one band. Explicit-cache rates (creation 2.5, hit 0.17) are printed too; only the implicit hit rate is recorded, as for Qwen 3.8 Max. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Open-weight release of Qwen's flagship (page: \"launched August 2026\", no day given, so no releaseDate). Context 1M, max output 131,072; text input and output only; thinking mode.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 2, Output 6, Input (Cache Hit) 0.25\" USD per 1M tokens, one band. Explicit-cache rates (creation 2.5, hit 0.17) are printed too; only the implicit hit rate is recorded, as for Qwen 3.8 Max. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Open-weight release of Qwen's flagship (page: \"launched August 2026\", no day given, so no releaseDate). Context 1M, max output 131,072; text input and output only; thinking mode. Release date 2026-08-12 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"### 2026-08-12 / #### qwen3.8-2.4t-a95b / Service deployment scope: International\".",
       "id": "dashscope-qwen3.8-2.4t-a95b",
       "providerId": "alibaba",
       "displayName": "Qwen 3.8 2.4T A95B",
+      "releaseDate": "2026-08-12",
       "contextWindow": 1000000,
       "maxOutput": 131072,
       "capabilities": {
@@ -2998,10 +3031,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.5, Output 3, Input(Implicit Cache) 0.1\" USD per 1M tokens, one band. Explicit-cache rates (creation 0.625, read 0.05) are printed too; only the implicit-cache rate is recorded. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 1M, max output 131,072; image and video input; thinking mode.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.5, Output 3, Input(Implicit Cache) 0.1\" USD per 1M tokens, one band. Explicit-cache rates (creation 0.625, read 0.05) are printed too; only the implicit-cache rate is recorded. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 1M, max output 131,072; image and video input; thinking mode. Release date 2026-08-17 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"### 2026-08-17 / #### qwen3.8-27b / Service deployment scope: International\".",
       "id": "dashscope-qwen3.8-27b",
       "providerId": "alibaba",
       "displayName": "Qwen 3.8 27B",
+      "releaseDate": "2026-08-17",
       "contextWindow": 1000000,
       "maxOutput": 131072,
       "capabilities": {
@@ -3019,10 +3053,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Deployment scope: International): \"Input 0.06, Output 0.36, Input (cache hit) 0.003\" USD per 1M tokens, one band. Explicit-cache creation rates (0.075 for 5m, 0.12 for 1h) are printed too and the explicit hit rate is also 0.003. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Page: \"released in December 2026\" (no day, so no releaseDate). Context 1M; max output 128K in non-thinking mode (recorded as 131,072; thinking mode allows 256K); text, image and video input; deep thinking supported. Capability score 80 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 25 (Qwen4 35B A3B (Xhigh), the highest effort listed; its model page prices it at $0.06 / $0.36 like this row), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/qwen4-35b-a3b) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Deployment scope: International): \"Input 0.06, Output 0.36, Input (cache hit) 0.003\" USD per 1M tokens, one band. Explicit-cache creation rates (0.075 for 5m, 0.12 for 1h) are printed too and the explicit hit rate is also 0.003. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Page: \"released in December 2026\" (no day, so no releaseDate). Context 1M; max output 128K in non-thinking mode (recorded as 131,072; thinking mode allows 256K); text, image and video input; deep thinking supported. Capability score 80 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 25 (Qwen4 35B A3B (Xhigh), the highest effort listed; its model page prices it at $0.06 / $0.36 like this row), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/qwen4-35b-a3b) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages. Release date 2026-12-04 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"### 2026-12-04 / #### qwen4-35b-a3b / Service deployment scope: International\".",
       "id": "dashscope-qwen4-35b-a3b",
       "providerId": "alibaba",
       "displayName": "Qwen 4 35B A3B",
+      "releaseDate": "2026-12-04",
       "capabilityIndex": 80,
       "contextWindow": 1000000,
       "maxOutput": 131072,
@@ -3041,10 +3076,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.375, Output 2.25\" USD per 1M tokens, one band; the page lists Cache as unsupported. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 262,144, max output 65,536; image and video input; thinking mode.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.375, Output 2.25\" USD per 1M tokens, one band; the page lists Cache as unsupported. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 262,144, max output 65,536; image and video input; thinking mode. Release date 2026-04-16 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"2026-04-16 / qwen3.6-35b-a3b (Chinese mainland section)\". The International section lists it on 2026-04-17; the official Hugging Face repo's first public commit is 2026-04-15 UTC, a commit stamp rather than a written date, so the earliest day the maker writes is used.",
       "id": "dashscope-qwen3.6-35b-a3b",
       "providerId": "alibaba",
       "displayName": "Qwen 3.6 35B A3B",
+      "releaseDate": "2026-04-16",
       "contextWindow": 262144,
       "maxOutput": 65536,
       "capabilities": {
@@ -3061,10 +3097,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.6, Output 3.6\" USD per 1M tokens, one band; the page lists Cache as unsupported. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 262,144, max output 65,536; image and video input; thinking mode.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.6, Output 3.6\" USD per 1M tokens, one band; the page lists Cache as unsupported. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 262,144, max output 65,536; image and video input; thinking mode. Release date 2026-04-22 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"### 2026-04-22 / #### qwen3.6-27b / Service deployment scope: International\".",
       "id": "dashscope-qwen3.6-27b",
       "providerId": "alibaba",
       "displayName": "Qwen 3.6 27B",
+      "releaseDate": "2026-04-22",
       "contextWindow": 262144,
       "maxOutput": 65536,
       "capabilities": {
@@ -3081,10 +3118,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.6, Output 3.6\" USD per 1M tokens, one band (the China and Global tables print two bands, at other prices); the page lists Cache as unsupported. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 262,144, max output 65,536; image and video input; thinking mode.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.6, Output 3.6\" USD per 1M tokens, one band (the China and Global tables print two bands, at other prices); the page lists Cache as unsupported. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 262,144, max output 65,536; image and video input; thinking mode. Release date 2026-02-15 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"### 2026-02-15 / #### qwen3.5-397b-a17b / Service deployment scope: International\".",
       "id": "dashscope-qwen3.5-397b-a17b",
       "providerId": "alibaba",
       "displayName": "Qwen 3.5 397B A17B",
+      "releaseDate": "2026-02-15",
       "contextWindow": 262144,
       "maxOutput": 65536,
       "capabilities": {
@@ -3101,10 +3139,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.4, Output 3.2\" USD per 1M tokens, one band; the page lists Cache as unsupported. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 262,144, max output 65,536; image and video input; thinking mode.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.4, Output 3.2\" USD per 1M tokens, one band; the page lists Cache as unsupported. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 262,144, max output 65,536; image and video input; thinking mode. Release date 2026-02-23 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"### 2026-02-23 / #### qwen3.5-122b-a10b / Service deployment scope: International\".",
       "id": "dashscope-qwen3.5-122b-a10b",
       "providerId": "alibaba",
       "displayName": "Qwen 3.5 122B A10B",
+      "releaseDate": "2026-02-23",
       "contextWindow": 262144,
       "maxOutput": 65536,
       "capabilities": {
@@ -3121,10 +3160,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.3, Output 2.4\" USD per 1M tokens, one band (the China and Global tables print two bands, at other prices); the page lists Cache as unsupported. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 262,144, max output 65,536; image and video input; thinking mode.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.3, Output 2.4\" USD per 1M tokens, one band (the China and Global tables print two bands, at other prices); the page lists Cache as unsupported. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 262,144, max output 65,536; image and video input; thinking mode. Release date 2026-02-23 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"### 2026-02-23 / #### qwen3.5-27b / Service deployment scope: International\".",
       "id": "dashscope-qwen3.5-27b",
       "providerId": "alibaba",
       "displayName": "Qwen 3.5 27B",
+      "releaseDate": "2026-02-23",
       "contextWindow": 262144,
       "maxOutput": 65536,
       "capabilities": {
@@ -3141,10 +3181,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.25, Output 2\" USD per 1M tokens, one band; the page lists Cache as unsupported. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 262,144, max output 65,536; image and video input; thinking mode.",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Scope: International): \"Input 0.25, Output 2\" USD per 1M tokens, one band; the page lists Cache as unsupported. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Context 262,144, max output 65,536; image and video input; thinking mode. Release date 2026-02-23 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"### 2026-02-23 / #### qwen3.5-35b-a3b / Service deployment scope: International\".",
       "id": "dashscope-qwen3.5-35b-a3b",
       "providerId": "alibaba",
       "displayName": "Qwen 3.5 35B A3B",
+      "releaseDate": "2026-02-23",
       "contextWindow": 262144,
       "maxOutput": 65536,
       "capabilities": {
@@ -3159,6 +3200,11 @@
         "input": 0.25,
         "output": 2
       }
+    },
+    {
+      "id": "zai-glm-5v-turbo",
+      "releaseDate": "2026-04-02",
+      "$note": "Release date 2026-04-02 from https://docs.bigmodel.cn/cn/update/new-releases (read 2026-12-07): \"2026-04-02: GLM-5V-Turbo 多模态 Coding 基座模型上线\"."
     }
   ],
   "$verificationPasses": "2026-08-01: Anthropic and OpenAI flagship rows read against the first-party pricing pages; all matched the automated feed, and the additions were the modifiers the feed does not carry (cache writes, long-context tiers, batch discounts). 2026-08-03: a second pass covering 27 more rows across Anthropic, OpenAI, Google, xAI and DeepSeek. Every one of the 27 matched the feed exactly, so these entries record provenance ONLY — no `pricing` block — which leaves the rate flowing from the feed and self-correcting. Recording a price we did not need to change would freeze it for no reason. NOT verifiable on 2026-08-03, and deliberately left as `litellm`: Mistral Large 3 and Medium 3.5, Command A, all four Kimi rows, all four MiniMax rows and GLM-5-Code are absent from their vendors' own pricing pages; Gemini 3 Pro Preview, Grok 2/3/4/4.1-fast and DeepSeek R1/V3/V3.2 are not listed on the pages that carry their siblings. An aggregator would have numbers for all of them, which is exactly why this catalog does not accept one. 2026-08-09: Kimi K2.6 read against Moonshot's own per-model pricing page and moved to `vendor`. The 2026-08-03 pass recorded it as not verifiable because no such page existed; the platform has since moved from platform.moonshot.ai to platform.kimi.ai and now publishes a page per model. The vendor's figures match the feed exactly — $0.95 input on a cache miss, $4.00 output, $0.16 on a cache hit — so this row records provenance ONLY and its rate keeps flowing from the feed. That also settles the standing cross-source flag on it: OpenRouter's $0.58/$2.44 is a reseller-routed price, the 20-50% adrift case `$coverage` describes, and the published number was the right one all along. NOT verified in this pass and deliberately still `litellm`: Kimi K2.5 and K2-thinking, which the vendor's pricing index no longer lists — it now carries K3, K2.7 Code, K2.6 and the sunsetting Moonshot V1. The vendor publishes K3 and K2.7 Code, which the feed does not yet carry; per `$coverage` those are left to arrive on their own rather than hand-added. 2026-09-02: a pass over all 23 standing flags, clearing 16. Fourteen were `vendor-verification-stale` — the 30-day re-read rule coming due at once on ten Anthropic and OpenAI rows and four Z.ai rows. All three vendor pages were re-read in full and EVERY figure still matched what was published, so only the dates move; no rate changed. Two more cleared by first-party confirmation of newly arrived models: Claude Fable 5.1 (note the 0.025x cache-hit exception, which the house 0.1x multiplier would have got fourfold wrong) and GLM-5.2. Also recorded, though they were not flagged: xAI retired grok-3, grok-4-0709 and grok-4-1-fast on 2026-05-15 and now bills all of them at grok-4.3's $1.25/$2.50, which is why three unrelated rows share one figure — it looks exactly like a feed placeholder and is not; those rows move from `litellm` to `vendor` and are marked legacy. Grok 4.20 gains the long-context tier the feed omits. NOT cleared, each now carrying a note saying why so the next pass does not re-tread it: DeepSeek R1 (the `deepseek-reasoner` name was discontinued 2026-07-24, so no current first-party price exists), Mistral Medium 3 (absent from Mistral's own page, with the feed and OpenRouter 73% apart and no way to adjudicate), Grok 2 (retirement confirmed from xAI's model list, but removing the row is a human's call), and Kimi K2.5, Gemini 3.6/3.7 Flash and GPT-5.6 Sol, whose flags are correct by design — a live promotional rate reported by the feed as if it were the base. 2026-09-16: a pass aimed only at the two rows the daily vendor-page check was calling mismatches, which are a different animal from the OpenRouter cross-check flags and were worth separating. One was a real price cut: DeepSeek's own page has renamed its cheap model to `deepseek-flash` (DeepSeek-V4.1-Flash) and cut the peak rate to $0.30/$1.20 with a $0.006 cache hit, down from $0.44/$1.32/$0.014, while stating that the legacy `deepseek-v4-flash` name is still accepted and billed at the Flash price - so the row keeps its id and takes the new figures. The column mapping was proved rather than assumed: the page's other column is V4 Pro at $1.32/$3.96/$0.044, matching this catalog's separately verified V4 Pro row on all three figures. The other was not a price problem at all: Qwen 3.7 Max's recorded $2.5/$7.5 is exactly what Alibaba's Singapore (International) table prints, and the $1.65/$4.951 the checker kept reporting is the China (Beijing) table on the same page. The page renders six regional tables and the reader had no way to tell them apart, so this pass added an optional `verifyHint` to an override - one sentence naming where on a page to read, handed to the reader verbatim, narrowing where to look and never saying what to find - and set it on that row. Deliberately NOT re-attempted, because each already carries a note saying why it cannot be settled: DeepSeek R1, Mistral Medium 3, Kimi K2.5 and Grok 2.",

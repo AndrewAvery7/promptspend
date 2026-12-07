@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T15:24:02.838Z",
+  "generatedAt": "2026-12-07T17:14:54.719Z",
   "providers": [
     {
       "id": "anthropic",
@@ -275,6 +275,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://aws.amazon.com/nova/pricing/"
       },
+      "releaseDate": "2025-04-30",
       "maxOutput": 10000
     },
     {
@@ -425,6 +426,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
+      "releaseDate": "2024-12-12",
       "maxOutput": 16384
     },
     {
@@ -452,6 +454,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
+      "releaseDate": "2025-02-26",
       "maxOutput": 4096
     },
     {
@@ -479,6 +482,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
+      "releaseDate": "2025-04-30",
       "maxOutput": 131072
     },
     {
@@ -506,6 +510,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
+      "releaseDate": "2025-02-26",
       "maxOutput": 4096
     },
     {
@@ -533,6 +538,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
+      "releaseDate": "2025-04-30",
       "maxOutput": 32768
     },
     {
@@ -560,6 +566,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
+      "releaseDate": "2025-04-30",
       "maxOutput": 4096
     },
     {
@@ -1246,6 +1253,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-122b-a10b"
       },
+      "releaseDate": "2026-02-23",
       "maxOutput": 65536
     },
     {
@@ -1272,6 +1280,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-27b"
       },
+      "releaseDate": "2026-02-23",
       "maxOutput": 65536
     },
     {
@@ -1298,6 +1307,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-35b-a3b"
       },
+      "releaseDate": "2026-02-23",
       "maxOutput": 65536
     },
     {
@@ -1324,6 +1334,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-397b-a17b"
       },
+      "releaseDate": "2026-02-15",
       "maxOutput": 65536
     },
     {
@@ -1350,6 +1361,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-flash"
       },
+      "releaseDate": "2026-02-23",
       "maxOutput": 65536
     },
     {
@@ -1381,6 +1393,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-plus"
       },
+      "releaseDate": "2026-02-15",
       "maxOutput": 65536
     },
     {
@@ -1407,6 +1420,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-27b"
       },
+      "releaseDate": "2026-04-22",
       "maxOutput": 65536
     },
     {
@@ -1433,6 +1447,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-35b-a3b"
       },
+      "releaseDate": "2026-04-16",
       "maxOutput": 65536
     },
     {
@@ -1464,6 +1479,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-flash"
       },
+      "releaseDate": "2026-04-16",
       "maxOutput": 65536
     },
     {
@@ -1495,6 +1511,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-plus"
       },
+      "releaseDate": "2026-04-01",
       "maxOutput": 65536
     },
     {
@@ -1557,6 +1574,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-plus"
       },
+      "releaseDate": "2026-06-01",
       "maxOutput": 131072
     },
     {
@@ -1584,6 +1602,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-2-4t-a95b"
       },
+      "releaseDate": "2026-08-12",
       "maxOutput": 131072
     },
     {
@@ -1611,6 +1630,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-27b"
       },
+      "releaseDate": "2026-08-17",
       "maxOutput": 131072
     },
     {
@@ -1723,6 +1743,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b"
       },
+      "releaseDate": "2026-12-04",
       "maxOutput": 131072,
       "capabilityIndex": 80
     },
@@ -1752,6 +1773,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max"
       },
+      "releaseDate": "2026-11-16",
       "maxOutput": 131072,
       "capabilityIndex": 88
     },
@@ -3396,6 +3418,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://docs.inceptionlabs.ai/get-started/models"
       },
+      "releaseDate": "2026-10-19",
       "maxOutput": 131072
     },
     {
@@ -3423,6 +3446,7 @@
         "source": "litellm",
         "lastVerified": "2026-12-07"
       },
+      "releaseDate": "2026-11-09",
       "maxOutput": 524288,
       "capabilityIndex": 85
     },
@@ -3627,6 +3651,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://platform.minimax.io/docs/pricing/overview"
       },
+      "releaseDate": "2026-10-19",
       "capabilityIndex": 81
     },
     {
@@ -3655,6 +3680,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://platform.minimax.io/docs/guides/pricing"
       },
+      "releaseDate": "2026-12-03",
       "maxOutput": 128000,
       "capabilityIndex": 90
     },
@@ -3712,6 +3738,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://docs.mistral.ai/models/ministral-3-14b-25-12"
       },
+      "releaseDate": "2025-12-02",
       "maxOutput": 262144
     },
     {
@@ -3740,6 +3767,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://docs.mistral.ai/models/ministral-3-3b-25-12"
       },
+      "releaseDate": "2025-12-02",
       "maxOutput": 131072
     },
     {
@@ -3768,6 +3796,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://docs.mistral.ai/models/ministral-3-8b-25-12"
       },
+      "releaseDate": "2025-12-02",
       "maxOutput": 262144
     },
     {
@@ -3938,6 +3967,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://docs.mistral.ai/models/model-cards/mistral-small-4-0-26-03"
       },
+      "releaseDate": "2026-03-16",
       "maxOutput": 262144
     },
     {
@@ -4144,6 +4174,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
       },
+      "releaseDate": "2026-10-24",
       "maxOutput": 1048576
     },
     {
@@ -4326,7 +4357,8 @@
         "source": "vendor",
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://console.sakana.ai/pricing"
-      }
+      },
+      "releaseDate": "2026-09-11"
     },
     {
       "id": "sakana-fugu-ultra-v2.0",
@@ -4359,7 +4391,8 @@
         "source": "vendor",
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://console.sakana.ai/pricing"
-      }
+      },
+      "releaseDate": "2026-09-11"
     },
     {
       "id": "sakana-sakana-namazu-v1.0",
@@ -4386,7 +4419,8 @@
         "source": "vendor",
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://sakana.ai/namazu/"
-      }
+      },
+      "releaseDate": "2026-08-03"
     },
     {
       "id": "stepfun-step-1o-turbo-vision",
@@ -4440,7 +4474,8 @@
         "source": "vendor",
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md"
-      }
+      },
+      "releaseDate": "2026-02-02"
     },
     {
       "id": "stepfun-step-3.7-flash",
@@ -4467,7 +4502,8 @@
         "source": "vendor",
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md"
-      }
+      },
+      "releaseDate": "2026-05-29"
     },
     {
       "id": "stepfun-step-5",
@@ -4552,6 +4588,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937.md"
       },
+      "releaseDate": "2026-07-06",
       "maxOutput": 128000
     },
     {
@@ -4586,6 +4623,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937.md"
       },
+      "releaseDate": "2026-11-04",
       "maxOutput": 64000,
       "capabilityIndex": 84
     },
@@ -4615,6 +4653,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937.md"
       },
+      "releaseDate": "2026-11-16",
       "maxOutput": 64000,
       "capabilityIndex": 79
     },
@@ -5111,6 +5150,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://mimo.mi.com/docs/en-US/price/pay-as-you-go"
       },
+      "releaseDate": "2026-09-22",
       "maxOutput": 131072
     },
     {
@@ -5591,6 +5631,7 @@
         "lastVerified": "2026-12-07",
         "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
       },
+      "releaseDate": "2026-12-02",
       "maxOutput": 128000,
       "capabilityIndex": 87
     },
@@ -5619,6 +5660,7 @@
         "source": "litellm",
         "lastVerified": "2026-12-07"
       },
+      "releaseDate": "2026-04-02",
       "maxOutput": 128000
     }
   ]
