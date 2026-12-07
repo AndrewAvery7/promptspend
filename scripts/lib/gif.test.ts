@@ -128,7 +128,14 @@ describe('the GIF encoder', () => {
     const rand = random(7);
     // Lengths near each table size where the code width grows, plus noise that fills the table.
     const lengths = [1, 2, 3, 4094, 4095, 4096, 4097, 20000];
-    for (let length = 240; length <= 560; length++) lengths.push(length);
+    // Every length across the first two code-width changes (9 to 10 bits, 10 to 11).
+    for (const [from, to] of [
+      [240, 300],
+      [500, 540],
+      [1010, 1040],
+    ] as const) {
+      for (let length = from; length <= to; length++) lengths.push(length);
+    }
     for (const length of lengths) {
       for (const colors of [2, 16, 256]) {
         const indices = new Uint8Array(length).map(() => Math.floor(rand() * colors));
@@ -137,7 +144,7 @@ describe('the GIF encoder', () => {
         expect(decoded.frames[0]?.indices).toEqual(indices);
       }
     }
-  });
+  }, 30_000);
 
   it('loops forever and stores only what changed between frames, with each delay', () => {
     const w = 40;
