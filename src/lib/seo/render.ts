@@ -90,6 +90,7 @@ import {
   APP_PAGE_PATH,
   APP_STORE_ID,
   APP_STORE_URL,
+  FAQ_PATH,
   GOOGLE_PLAY_URL,
   NAV_LABELS,
   OPEN_VSX_URL,
@@ -621,6 +622,7 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
             <h2 id="footer-col-about">About</h2>
             <ul>
               <li><a href="${escapeHtml(href(ctx, WRITING_INDEX_PATH))}">Writing</a></li>
+              <li><a href="${escapeHtml(href(ctx, FAQ_PATH))}">Questions (FAQ)</a></li>
               <li><a href="${escapeHtml(href(ctx, SUPPORT_PATH))}">Support</a></li>
               <li><a href="${escapeHtml(href(ctx, PRIVACY_PATH))}">Privacy</a></li>
               <li><!--email_off--><a href="mailto:info@promptspend.com">info@promptspend.com</a><!--/email_off--></li>
@@ -2561,6 +2563,8 @@ export interface InformationPage {
   /** ISO date (`YYYY-MM-DD`) the information was last reviewed. */
   updatedDate: string;
   bodyHtml: string;
+  /** Questions shown after the body and described as FAQPage markup (the `/faq/` page). */
+  faqs?: Faq[];
 }
 
 export function renderInformationPage(page: InformationPage, ctx: RenderContext): string {
@@ -2574,7 +2578,7 @@ export function renderInformationPage(page: InformationPage, ctx: RenderContext)
         <article>
           <h1>${escapeHtml(page.heading)}</h1>
           <p class="lede">Last reviewed ${escapeHtml(page.updatedDate)}</p>
-${page.bodyHtml}
+${page.bodyHtml}${faqSection(page.faqs ?? [])}
         </article>
       </main>`;
 
@@ -2592,6 +2596,7 @@ ${page.bodyHtml}
         url: absolute(ctx, page.path),
         dateModified: page.updatedDate,
       },
+      ...faqLd(page.faqs ?? []),
     ],
     body,
   });

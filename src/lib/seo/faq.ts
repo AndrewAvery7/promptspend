@@ -20,6 +20,7 @@
  * record, no free-tier question.
  */
 import { formatContext, formatMoney } from '../engine/format';
+import { SUGGESTED_CACHE_SHARE } from '../engine/cost';
 import type { PriceHistory } from '../pricing/history';
 import type { FreeTierRecord, FreeTierVerdict } from '../free-tiers/types';
 import type { ComparisonPage, ModelPage, ProviderPage } from './pages';
@@ -281,6 +282,77 @@ export function tokenCounterFaq(): Faq[] {
       question: 'How much will this text cost?',
       answer:
         "The counter shows the cost of sending the text as input at the model's current rate. The reply is billed separately as output tokens, usually at a higher rate, and cached input, batch discounts, long-context tiers and tool fees are not included. The calculator on the home page includes them.",
+    },
+  ];
+}
+
+/**
+ * The site-wide questions page (`/faq/`).
+ *
+ * Written after an outside audit (December 2026) asked for one place that
+ * answers the objections a careful buyer raises: how the estimate treats
+ * caching, batch discounts and reasoning tokens, and whether a pasted prompt
+ * leaves the browser. Each answer restates what the code does, so a change to
+ * the engine's defaults (`packages/core/src/engine/cost.ts`) or to the
+ * estimator's controls (`EstimateView.tsx`) means a change here too;
+ * `faq.test.ts` pins the figures that would drift.
+ */
+export function siteFaq(): Faq[] {
+  const cacheShare = Math.round(SUGGESTED_CACHE_SHARE * 100);
+  return [
+    {
+      question: 'What is PromptSpend?',
+      answer:
+        'A free calculator and reference for what large language model (LLM) APIs cost. You describe a workload or paste a real prompt, pick up to four models, and see each bill side by side at your scale. It is open source under the MIT license, needs no account and shows no ads.',
+    },
+    {
+      question: 'Where do the prices come from?',
+      answer:
+        "From the vendor's own pricing page wherever one can be read, and otherwise from the LiteLLM community price list, labeled as feed-sourced. OpenRouter is used only as a cross-check: it can raise a flag but never changes a number. Every price names its source and the date it was last confirmed.",
+    },
+    {
+      question: 'How often are prices checked?',
+      answer:
+        "Every morning. A scheduled job re-reads the sources and a separate check re-reads each vendor's pricing page. If a source goes missing the job publishes nothing rather than a partial list, and when two sources disagree the price is marked as disputed instead of being quietly resolved.",
+    },
+    {
+      question: 'Does the estimate include prompt caching?',
+      answer: `Not unless you switch it on. Caching is off by default, because a cache-hit rate depends on your traffic, not on the model. Switching it on assumes ${cacheShare}% of input tokens hit the cache, which you can then adjust. Cached tokens are billed at the provider's published cached rate, one cache write per conversation is billed at the published write rate, and a model with no published cached rate is billed at the full input rate. Separate cache storage charges are named in the results but not added, because they depend on how long you keep the cache.`,
+    },
+    {
+      question: 'Does it apply batch API discounts?',
+      answer:
+        "Only if you ask. Under Advanced assumptions, the batch option applies each provider's published batch discount, typically about 50% off, for work that can wait. Where a provider publishes no batch discount, full rates are used and the results say so.",
+    },
+    {
+      question: 'How are reasoning tokens counted?',
+      answer:
+        "Thinking models bill their hidden reasoning as output tokens. The reasoning-token multiplier, under Advanced assumptions, bills output at 1x to 5x the visible answer to model that; it starts at 1x, meaning no hidden reasoning. The same total is checked against the model's context window and output limit, so the results warn you when a response could not actually run.",
+    },
+    {
+      question: 'What about long prompts and multi-turn conversations?',
+      answer:
+        "Each turn of a conversation re-sends the history before it, so cost compounds with every turn, and the estimate prices each turn separately. A turn whose input passes a model's long-context threshold is billed at that model's long-context rates, and the results say how many turns did. Where a model publishes no long-context tier, very large requests carry a note that the real bill may be higher.",
+    },
+    {
+      question: 'Are the token counts exact?',
+      answer:
+        "For OpenAI-family models the real tokenizer runs in your browser, so a pasted prompt's count is exact. For other families the vendor's tokenizer is not available in a browser, so the count is an estimate from a calibrated characters-per-token ratio and is labeled as one.",
+    },
+    {
+      question: 'Does my prompt leave my device?',
+      answer:
+        'No. Pasted text is processed in your browser and is not sent, stored, or put in the page address. The address carries only your model choices and numeric workload values, so a link can recreate the estimate. The website does count visits with analytics and advertising tags, and the privacy page lists each one and what it receives.',
+    },
+    {
+      question: 'Do promotional prices count?',
+      answer:
+        'Yes, until they end. A dated introductory price is used while it is in force and the standard rate is shown beside it; after the end date the standard rate applies on its own. The results say when a promotional price was used.',
+    },
+    {
+      question: 'What if a price is wrong?',
+      answer:
+        'Tell us through the support page, with the model and the page that shows the right price. Corrections are logged in public on the corrections page and labeled apart from real vendor price changes on the price changes page.',
     },
   ];
 }

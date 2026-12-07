@@ -177,6 +177,16 @@ jobs:
         if: steps.sync.outputs.degraded != 'true'
         run: npx tsx scripts/validate-catalog.ts
 
+      # The download totals under the homepage hero (data/adoption.json). Read
+      # from npm and Open VSX, which publish them openly; a registry that cannot
+      # be read keeps yesterday's figure and date, and the script only warns.
+      # `continue-on-error` as well, so a social-proof number can never hold
+      # back the day's prices. Both commit steps below add the file.
+      - name: Refresh the public download counts
+        if: steps.sync.outputs.degraded != 'true'
+        continue-on-error: true
+        run: npx tsx scripts/sync-adoption.ts
+
       # A run that moved no price still read every source, and that reading is
       # the product. `isEmpty` deliberately ignores `lastVerified`, so a stable
       # morning produced a catalog that is materially identical but genuinely
@@ -196,7 +206,7 @@ jobs:
           echo "Sources stable — recording the verification."
           git config user.name "promptspend-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add public/data/pricing.json public/data/sync-status.json public/data/vendor-check.json public/data/shutdown-check.json public/data/free-tier-check.json data/pricing-overrides.json data/published-pages.json README.md docs/PAGES.md src/lib/seo/pages.ts
+          git add public/data/pricing.json public/data/sync-status.json public/data/vendor-check.json public/data/shutdown-check.json public/data/free-tier-check.json data/pricing-overrides.json data/published-pages.json data/adoption.json README.md docs/PAGES.md src/lib/seo/pages.ts
           if git diff --staged --quiet; then
             echo "Nothing staged — nothing to record."
           else
@@ -237,7 +247,7 @@ jobs:
         run: |
           git config user.name "promptspend-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add public/data/pricing.json public/data/sync-status.json public/data/vendor-check.json public/data/shutdown-check.json public/data/free-tier-check.json data/pricing-overrides.json data/published-pages.json docs/pricing-changelog.md README.md docs/PAGES.md src/lib/seo/pages.ts
+          git add public/data/pricing.json public/data/sync-status.json public/data/vendor-check.json public/data/shutdown-check.json public/data/free-tier-check.json data/pricing-overrides.json data/published-pages.json data/adoption.json docs/pricing-changelog.md README.md docs/PAGES.md src/lib/seo/pages.ts
           note=""
           if [ "$NEEDS_REVIEW" = "true" ]; then note=" (flagged)"; fi
           git commit -m "data: $SYNC_SUMMARY$note"

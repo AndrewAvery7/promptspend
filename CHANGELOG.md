@@ -7,6 +7,16 @@ on their own schedule and are not releases.
 
 ## Unreleased
 
+### Added
+
+- **Social proof under the homepage hero, and a questions page** (owner decision 2026-12-07, after an outside
+  audit marked the site down for having neither). A "Works with" row links each tool PromptSpend plugs into to its
+  install page, and the MCP server's npm and the extension's Open VSX download totals are shown with a link to each
+  registry, the date they were counted and a note that they include automated installs. The morning sync refreshes
+  them (`scripts/sync-adoption.ts`); a registry that cannot be read keeps its last figure and date. The new `/faq/`
+  page answers how the estimate treats caching, batch discounts, reasoning tokens, long prompts and pasted text,
+  with FAQPage markup, and is linked from both footers.
+
 ### Changed
 
 - **Models are listed from the vendor's own pricing page, not only from the price feed** (owner decision 2026-12-03).
