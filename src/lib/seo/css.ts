@@ -262,8 +262,8 @@ article :not(pre) > code {
   background: var(--accent-soft); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px;
 }
 .footer__apps-text { flex: 1 1 280px; }
-.footer__apps-title { margin: 0; font-size: 0.95rem; font-weight: 650; letter-spacing: -0.01em; color: var(--ink); }
-.footer__apps-sub { margin: 2px 0 0; line-height: 1.45; }
+.footer__apps-title { margin: 0; font-size: clamp(1.05rem, 0.9rem + 0.6vw, 1.25rem); line-height: 1.25; font-weight: 650; letter-spacing: -0.015em; color: var(--ink); }
+.footer__apps-sub { margin: 4px 0 0; line-height: 1.45; }
 .footer__apps .store-badges { margin: 0; gap: 10px; }
 .footer__apps .store-qr { margin: 0; gap: 12px; }
 .footer .store-qr__code { color: var(--muted); font-size: max(0.75rem, 12px); }

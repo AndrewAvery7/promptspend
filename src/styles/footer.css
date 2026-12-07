@@ -265,15 +265,18 @@
 .footer__apps-text {
   flex: 1 1 280px;
 }
+/* Sized as the band's headline, not a label: about 20px on a computer, easing
+   to about 17px on a phone so it stays on one or two tidy lines there. */
 .footer__apps-title {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: clamp(1.05rem, 0.9rem + 0.6vw, 1.25rem);
+  line-height: 1.25;
   font-weight: 650;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--ink);
 }
 .footer__apps-sub {
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   line-height: 1.45;
 }
 /* The footer paints every link in the accent; the code's label is a caption. */
