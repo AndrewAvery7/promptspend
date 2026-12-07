@@ -6,7 +6,8 @@
  * Reads docs/pricing-changelog.md and public/data/pricing.json as they are in
  * this checkout, so run it after `git pull` on main. Writes, into <folder>:
  *   weekly-additions.json  the week, the models, and the caption
- *   weekly-additions.png   the 1200x1500 image (4:5, LinkedIn's portrait size)
+ *   weekly-additions.png   the 1200x1500 image (4:5, LinkedIn's portrait size), or
+ *   weekly-additions.gif   a looping animation of several such pages, when one is not enough
  * and prints the JSON. With no additions it writes the JSON (models: []) and no
  * image, and exits 0: a quiet week posts nothing.
  */
@@ -14,7 +15,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { PricingCatalog } from '../src/lib/pricing/types';
-import { caption, renderWeeklyCard, weeklyAdditions } from './lib/weekly-additions';
+import { caption, renderWeeklyImage, weeklyAdditions } from './lib/weekly-additions';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -40,13 +41,15 @@ async function main(): Promise<void> {
     catalog: JSON.parse(await readFile(resolve(ROOT, 'public/data/pricing.json'), 'utf8')) as PricingCatalog,
   });
   await mkdir(out, { recursive: true });
-  const image = resolve(out, 'weekly-additions.png');
+  const render = week.models.length > 0 ? renderWeeklyImage(week) : null;
+  const image = render ? resolve(out, `weekly-additions.${render.format}`) : null;
   const result = {
     ...week,
     caption: week.models.length > 0 ? caption(week) : null,
-    image: week.models.length > 0 ? image : null,
+    image,
+    imageFormat: render?.format ?? null,
   };
-  if (week.models.length > 0) await writeFile(image, renderWeeklyCard(week));
+  if (render && image) await writeFile(image, render.bytes);
   await writeFile(resolve(out, 'weekly-additions.json'), `${JSON.stringify(result, null, 2)}\n`);
   console.log(JSON.stringify(result, null, 2));
 }
