@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T07:22:00.830Z",
+  "generatedAt": "2026-12-08T15:23:58.988Z",
   "providers": [
     {
       "id": "anthropic",
@@ -4543,7 +4543,13 @@
       "pricing": {
         "input": 0.1,
         "output": 0.5,
-        "cachedInput": 0.01
+        "cachedInput": 0.01,
+        "intro": {
+          "input": 0,
+          "output": 0,
+          "cachedInput": 0,
+          "until": "2026-12-13"
+        }
       },
       "tokenizer": {
         "kind": "approx",
@@ -4557,7 +4563,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-07",
+        "lastVerified": "2026-12-08",
         "verifiedUrl": "https://docs.subq.ai/markdown/using-the-api/models.md",
         "needsReview": true,
         "reviewNote": "the vendor's own page disagrees with the record — page lists $0/$0 vs recorded $0.1/$0.5; cached input $0 vs recorded $0.01",
@@ -4752,6 +4758,7 @@
         "lastVerified": "2026-12-08",
         "verifiedUrl": "https://dev.writer.com/home/pricing.md"
       },
+      "releaseDate": "2026-08-13",
       "maxOutput": 8192
     },
     {

@@ -2053,7 +2053,7 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Subquadratic's models page (read 2026-12-03) prints \"Pricing: Input ($0.10 / 1M tokens), Cached input ($0.01 / 1M tokens), Output ($0.50 / 1M tokens)\" and says the rates are the same at any prompt length. The homepage (subq.ai) prints the same three figures. Context 4,000,000 tokens. It always reasons before answering (effort low, high or max; cannot be turned off; reasoning tokens bill as output) and takes image input. The docs call it a preview (release notes: \"early access\"), but anyone can create an API key and buy it at this price, so it is listed. Release: the docs' release notes date SubQ Savant 1.4 2026-11-11 (it was \"SubQ Preview\" before); the public launch announcement is 2026-12-02. SubQ Snap 1.2 is not added: it answers through a separate Decisions API with typed yes/no, choice and score answers and free output, so it is not a chat model with a comparable cost. Not on OpenRouter on 2026-12-03.",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Subquadratic's models page (read 2026-12-03) prints \"Pricing: Input ($0.10 / 1M tokens), Cached input ($0.01 / 1M tokens), Output ($0.50 / 1M tokens)\" and says the rates are the same at any prompt length. The homepage (subq.ai) prints the same three figures. Context 4,000,000 tokens. It always reasons before answering (effort low, high or max; cannot be turned off; reasoning tokens bill as output) and takes image input. The docs call it a preview (release notes: \"early access\"), but anyone can create an API key and buy it at this price, so it is listed. Release: the docs' release notes date SubQ Savant 1.4 2026-11-11 (it was \"SubQ Preview\" before); the public launch announcement is 2026-12-02. SubQ Snap 1.2 is not added: it answers through a separate Decisions API with typed yes/no, choice and score answers and free output, so it is not a chat model with a comparable cost. Not on OpenRouter on 2026-12-03. Launch promotion (read by hand 2026-12-08): the homepage https://subq.ai prints \"SubQ Savant is free to use until December 13 · 6 days left\" and, in its Pricing section, \"Free until December 13\" beside the unchanged list rates $0.10 input, $0.50 output, $0.01 cached input per 1M tokens; the docs models page now prints only \"Pricing: Text input (Free), Image input (Free), Cached input (Free), Output (Free)\". So the base price stays $0.10/$0.50/$0.01 and the free window is the `intro` block, in force through 2026-12-13 (6 days left on 2026-12-08), after which the row returns to the list price on its own.",
       "id": "subq-subq-savant-1.4",
       "providerId": "subquadratic",
       "displayName": "SubQ Savant 1.4",
@@ -2070,14 +2070,20 @@
         "note": "Estimate — SubQ tokenizer; Subquadratic publishes no ratio"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-07",
+      "lastVerified": "2026-12-08",
       "verifiedUrl": "https://docs.subq.ai/markdown/using-the-api/models.md",
       "verifiedAs": "subq-savant-1.4",
       "verifyHint": "Read the SubQ Savant 1.4 pricing line only (input, cached input, output per 1M tokens). Ignore SubQ Snap, which uses a different API.",
       "pricing": {
         "input": 0.1,
         "output": 0.5,
-        "cachedInput": 0.01
+        "cachedInput": 0.01,
+        "intro": {
+          "input": 0,
+          "output": 0,
+          "cachedInput": 0,
+          "until": "2026-12-13"
+        }
       }
     },
     {
@@ -2378,10 +2384,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Writer's API pricing page (read 2026-12-03, plain fetch of its .md twin) prints \"Palmyra X6 · `palmyra-x6` · $2.00 · $8.00\" (input, output per 1M). No cached-input or batch price is published. Context 1M, max output 8,192. Writer does not state reasoning; its chat-with-images guide names only Palmyra X5 for image input, so vision is off. Palmyra X5 ($0.60 / $6) and X4 ($2.50 / $10) are not added: both are deprecated on 2026-12-14, eleven days after this date. Not on OpenRouter on 2026-12-03.",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Writer's API pricing page (read 2026-12-03, plain fetch of its .md twin) prints \"Palmyra X6 · `palmyra-x6` · $2.00 · $8.00\" (input, output per 1M). No cached-input or batch price is published. Context 1M, max output 8,192. Writer does not state reasoning; its chat-with-images guide names only Palmyra X5 for image input, so vision is off. Palmyra X5 ($0.60 / $6) and X4 ($2.50 / $10) are not added: both are deprecated on 2026-12-14, eleven days after this date. Not on OpenRouter on 2026-12-03. Release date 2026-08-13 from https://writer.com/blog/palmyra-x6-major-harness-release/ (read 2026-12-08): \"SAN FRANCISCO — August 13, 2026— WRITER ... today released Palmyra X6, its new flagship model\".",
       "id": "writer-palmyra-x6",
       "providerId": "writer",
       "displayName": "Palmyra X6",
+      "releaseDate": "2026-08-13",
       "contextWindow": 1000000,
       "maxOutput": 8192,
       "capabilities": {

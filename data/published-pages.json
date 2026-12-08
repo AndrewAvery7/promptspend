@@ -1765,8 +1765,8 @@
     },
     "/models/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-07",
-      "fingerprint": "1b48e541734626"
+      "lastmod": "2026-12-08",
+      "fingerprint": "16f5d99e685d12"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2510,8 +2510,8 @@
     },
     "/models/subq-savant-1-4/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "02b86daab2901f"
+      "lastmod": "2026-12-08",
+      "fingerprint": "0603a7868b823d"
     },
     "/models/tencent-hy3/": {
       "published": "2026-12-03",
@@ -2540,8 +2540,8 @@
     },
     "/models/writer-palmyra-x6/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "0e04354725cfe9"
+      "lastmod": "2026-12-08",
+      "fingerprint": "110beef23de62d"
     },
     "/models/xai-grok-2/": {
       "published": "2026-08-02",
@@ -2700,8 +2700,8 @@
     },
     "/providers/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-07",
-      "fingerprint": "0707f873de6029"
+      "lastmod": "2026-12-08",
+      "fingerprint": "118c233631fec4"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2780,8 +2780,8 @@
     },
     "/providers/subquadratic/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "06ac23468935ed"
+      "lastmod": "2026-12-08",
+      "fingerprint": "075be97056a8f5"
     },
     "/providers/tencent/": {
       "published": "2026-12-03",
@@ -2795,8 +2795,8 @@
     },
     "/providers/writer/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "079707ff4fdbab"
+      "lastmod": "2026-12-08",
+      "fingerprint": "1293d26ac7fb8e"
     },
     "/providers/xai/": {
       "published": "2026-08-02",
