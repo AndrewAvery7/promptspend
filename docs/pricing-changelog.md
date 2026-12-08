@@ -1975,3 +1975,8 @@ value that moves in the same run as its source URL is a correction.
 - **Metadata** `xiaomi-mimo-mimo-v2.6-pro-ultraspeed` — releaseDate: — → 2026-09-22
 - **Metadata** `zai-glm-5.4` — releaseDate: — → 2026-12-02
 - **Metadata** `zai-glm-5v-turbo` — releaseDate: — → 2026-04-02
+
+## 2026-12-08
+
+- **Review** `subq-subq-savant-1.4` — provenance.needsReview: — → true
+- **Review** `subq-subq-savant-1.4` — provenance.reviewNote: — → the vendor's own page disagrees with the record — page lists $0/$0 vs recorded $0.1/$0.5; cached input $0 vs recorded $0.01
