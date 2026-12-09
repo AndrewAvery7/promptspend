@@ -1987,3 +1987,9 @@ value that moves in the same run as its source URL is a correction.
 - **Coverage** `subq-subq-savant-1.4` — intro.output now tracked: — → 0
 - **Coverage** `subq-subq-savant-1.4` — intro.until now tracked: — → 2026-12-13
 - **Metadata** `writer-palmyra-x6` — releaseDate: — → 2026-08-13
+
+## 2026-12-09
+
+- **Metadata** `dashscope-qwen3.5-flash` — tokenizer.charsPerToken: 3.8 → 3.5
+- **Review** `subq-subq-savant-1.4` — provenance.needsReview: true → —
+- **Review** `subq-subq-savant-1.4` — provenance.reviewNote: the vendor's own page disagrees with the record — page lists $0/$0 vs recorded $0.1/$0.5; cached input $0 vs recorded $0.01 → —

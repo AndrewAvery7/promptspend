@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-08T07:21:59.828Z",
+  "checkedAt": "2026-12-09T07:21:16.210Z",
   "sources": [
     {
       "url": "https://developers.openai.com/api/docs/deprecations.md",
@@ -15,7 +15,7 @@
     {
       "url": "https://aistudio.google.com/docs/deprecations.md",
       "ok": true,
-      "notices": 55
+      "notices": 56
     },
     {
       "url": "https://docs.cohere.com/docs/deprecations.md",
@@ -25,7 +25,7 @@
     {
       "url": "https://docs.mistral.ai/models/",
       "ok": true,
-      "notices": 51
+      "notices": 52
     }
   ],
   "items": [

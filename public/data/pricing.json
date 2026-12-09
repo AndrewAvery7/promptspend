@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T15:23:58.988Z",
+  "generatedAt": "2026-12-09T07:21:17.421Z",
   "providers": [
     {
       "id": "anthropic",
@@ -159,7 +159,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://aws.amazon.com/nova/pricing/"
       },
       "maxOutput": 64000,
@@ -188,7 +188,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "lastChanged": "2026-10-03",
         "verifiedUrl": "https://aws.amazon.com/nova/pricing/"
       },
@@ -218,7 +218,7 @@
       },
       "provenance": {
         "source": "litellm",
-        "lastVerified": "2026-12-08"
+        "lastVerified": "2026-12-09"
       },
       "maxOutput": 10000
     },
@@ -245,7 +245,7 @@
       },
       "provenance": {
         "source": "litellm",
-        "lastVerified": "2026-12-08"
+        "lastVerified": "2026-12-09"
       },
       "maxOutput": 10000
     },
@@ -272,7 +272,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://aws.amazon.com/nova/pricing/"
       },
       "releaseDate": "2025-04-30",
@@ -301,7 +301,7 @@
       },
       "provenance": {
         "source": "litellm",
-        "lastVerified": "2026-12-08"
+        "lastVerified": "2026-12-09"
       },
       "maxOutput": 10000
     },
@@ -334,7 +334,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing"
       },
       "maxOutput": 128000
@@ -368,7 +368,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing"
       },
       "maxOutput": 128000
@@ -396,7 +396,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
       "maxOutput": 64000
@@ -423,7 +423,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
       "releaseDate": "2024-12-12",
@@ -451,7 +451,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
       "releaseDate": "2025-02-26",
@@ -479,7 +479,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
       "releaseDate": "2025-04-30",
@@ -507,7 +507,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
       "releaseDate": "2025-02-26",
@@ -535,7 +535,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
       "releaseDate": "2025-04-30",
@@ -563,7 +563,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
       "releaseDate": "2025-04-30",
@@ -595,7 +595,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
       },
       "maxOutput": 128000,
@@ -627,7 +627,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
       },
       "maxOutput": 128000,
@@ -656,7 +656,7 @@
       },
       "provenance": {
         "source": "litellm",
-        "lastVerified": "2026-12-08"
+        "lastVerified": "2026-12-09"
       },
       "maxOutput": 128000,
       "capabilityIndex": 98
@@ -687,7 +687,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
       },
       "maxOutput": 64000,
@@ -726,7 +726,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
       },
       "maxOutput": 128000,
@@ -784,7 +784,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
       },
       "maxOutput": 64000,
@@ -813,7 +813,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
       },
       "maxOutput": 128000,
@@ -842,7 +842,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
       },
       "maxOutput": 128000,
@@ -874,7 +874,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
       },
       "maxOutput": 128000,
@@ -906,7 +906,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
       },
       "maxOutput": 128000,
@@ -938,7 +938,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
       },
       "maxOutput": 128000,
@@ -996,7 +996,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
       },
       "maxOutput": 128000,
@@ -1028,7 +1028,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "lastChanged": "2026-09-01",
         "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
       },
@@ -1061,7 +1061,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "lastChanged": "2026-10-21",
         "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
       },
@@ -1090,7 +1090,7 @@
       },
       "provenance": {
         "source": "litellm",
-        "lastVerified": "2026-12-08"
+        "lastVerified": "2026-12-09"
       },
       "maxOutput": 8000,
       "capabilityIndex": 55
@@ -1117,7 +1117,7 @@
       },
       "provenance": {
         "source": "litellm",
-        "lastVerified": "2026-12-08"
+        "lastVerified": "2026-12-09"
       },
       "maxOutput": 4096
     },
@@ -1143,7 +1143,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://cohere.com/pricing"
       },
       "maxOutput": 4096
@@ -1250,7 +1250,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-122b-a10b"
       },
       "releaseDate": "2026-02-23",
@@ -1277,7 +1277,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-27b"
       },
       "releaseDate": "2026-02-23",
@@ -1304,7 +1304,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-35b-a3b"
       },
       "releaseDate": "2026-02-23",
@@ -1331,7 +1331,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-397b-a17b"
       },
       "releaseDate": "2026-02-15",
@@ -1349,8 +1349,9 @@
       },
       "tokenizer": {
         "kind": "approx",
-        "charsPerToken": 3.8,
-        "cjkCharsPerToken": 1.5
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.5,
+        "note": "Estimate — Qwen tokenizer, calibrated for mixed English/Chinese"
       },
       "capabilities": {
         "reasoning": true,
@@ -1358,7 +1359,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-flash"
       },
       "releaseDate": "2026-02-23",
@@ -1390,7 +1391,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-plus"
       },
       "releaseDate": "2026-02-15",
@@ -1417,7 +1418,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-27b"
       },
       "releaseDate": "2026-04-22",
@@ -1444,7 +1445,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-35b-a3b"
       },
       "releaseDate": "2026-04-16",
@@ -1476,7 +1477,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-flash"
       },
       "releaseDate": "2026-04-16",
@@ -1508,7 +1509,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-plus"
       },
       "releaseDate": "2026-04-01",
@@ -1537,7 +1538,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-max"
       },
       "maxOutput": 65536,
@@ -1571,7 +1572,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-plus"
       },
       "releaseDate": "2026-06-01",
@@ -1599,7 +1600,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-2-4t-a95b"
       },
       "releaseDate": "2026-08-12",
@@ -1627,7 +1628,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-27b"
       },
       "releaseDate": "2026-08-17",
@@ -1656,7 +1657,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash"
       },
       "maxOutput": 131072
@@ -1684,7 +1685,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-max"
       },
       "maxOutput": 131072,
@@ -1713,7 +1714,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1"
       },
       "maxOutput": 131072
@@ -1740,7 +1741,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b"
       },
       "releaseDate": "2026-12-04",
@@ -1770,7 +1771,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max"
       },
       "releaseDate": "2026-11-16",
@@ -1883,7 +1884,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "lastChanged": "2026-09-16",
         "verifiedUrl": "https://api-docs.deepseek.com/quick_start/pricing"
       },
@@ -1913,7 +1914,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "lastChanged": "2026-08-16",
         "verifiedUrl": "https://api-docs.deepseek.com/quick_start/pricing"
       },
@@ -1973,7 +1974,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       "maxOutput": 65536
@@ -2038,7 +2039,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       "maxOutput": 65536
@@ -2094,7 +2095,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       "maxOutput": 65536
@@ -2155,7 +2156,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       "maxOutput": 65536,
@@ -2213,7 +2214,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       "maxOutput": 65536,
@@ -2249,7 +2250,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       "maxOutput": 65536,
@@ -2321,7 +2322,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       "maxOutput": 65536,
@@ -2350,7 +2351,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       "maxOutput": 1048576,
@@ -2379,7 +2380,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       "maxOutput": 1048576,
@@ -2408,7 +2409,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       "maxOutput": 1048576,
@@ -2437,7 +2438,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       "maxOutput": 1048576,
@@ -2466,7 +2467,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://aws.amazon.com/products/ergo/pricing/"
       },
       "releaseDate": "2026-12-01",
@@ -2494,7 +2495,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 32768
@@ -2520,7 +2521,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 32768
@@ -2546,7 +2547,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 16384
@@ -2572,7 +2573,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 16384
@@ -2598,7 +2599,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000
@@ -2624,7 +2625,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000
@@ -2650,7 +2651,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000
@@ -2676,7 +2677,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 272000
@@ -2702,7 +2703,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000,
@@ -2729,7 +2730,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000,
@@ -2756,7 +2757,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000
@@ -2789,7 +2790,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000,
@@ -2817,7 +2818,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000,
@@ -2845,7 +2846,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000,
@@ -2877,7 +2878,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000
@@ -2910,7 +2911,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000,
@@ -2942,7 +2943,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000
@@ -2968,7 +2969,7 @@
       },
       "provenance": {
         "source": "litellm",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "lastChanged": "2026-12-01",
         "verifiedUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-sol"
       },
@@ -3005,7 +3006,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000,
@@ -3041,7 +3042,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000,
@@ -3078,7 +3079,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000,
@@ -3114,7 +3115,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000,
@@ -3150,7 +3151,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000,
@@ -3186,7 +3187,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000,
@@ -3222,7 +3223,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000,
@@ -3258,7 +3259,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000,
@@ -3294,7 +3295,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000,
@@ -3330,7 +3331,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000,
@@ -3359,7 +3360,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.inceptionlabs.ai/get-started/models"
       },
       "maxOutput": 50000
@@ -3387,7 +3388,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.inceptionlabs.ai/get-started/models"
       },
       "maxOutput": 65536
@@ -3415,7 +3416,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.inceptionlabs.ai/get-started/models"
       },
       "releaseDate": "2026-10-19",
@@ -3444,7 +3445,7 @@
       },
       "provenance": {
         "source": "litellm",
-        "lastVerified": "2026-12-08"
+        "lastVerified": "2026-12-09"
       },
       "releaseDate": "2026-11-09",
       "maxOutput": 524288,
@@ -3473,7 +3474,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://dev.meta.ai/docs/pricing-rate-limits"
       },
       "maxOutput": 131072
@@ -3501,7 +3502,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://dev.meta.ai/docs/pricing-rate-limits"
       },
       "maxOutput": 131072,
@@ -3619,7 +3620,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.minimax.io/docs/guides/pricing"
       },
       "maxOutput": 128000,
@@ -3648,7 +3649,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.minimax.io/docs/pricing/overview"
       },
       "releaseDate": "2026-10-19",
@@ -3677,7 +3678,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.minimax.io/docs/guides/pricing"
       },
       "releaseDate": "2026-12-03",
@@ -3735,7 +3736,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.mistral.ai/models/ministral-3-14b-25-12"
       },
       "releaseDate": "2025-12-02",
@@ -3764,7 +3765,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.mistral.ai/models/ministral-3-3b-25-12"
       },
       "releaseDate": "2025-12-02",
@@ -3793,7 +3794,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.mistral.ai/models/ministral-3-8b-25-12"
       },
       "releaseDate": "2025-12-02",
@@ -3822,7 +3823,7 @@
       },
       "provenance": {
         "source": "litellm",
-        "lastVerified": "2026-12-08"
+        "lastVerified": "2026-12-09"
       },
       "maxOutput": 262144,
       "capabilityIndex": 57
@@ -3850,7 +3851,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "lastChanged": "2026-11-11",
         "verifiedUrl": "https://docs.mistral.ai/models/mistral-large-4"
       },
@@ -3880,7 +3881,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "lastChanged": "2026-11-11",
         "verifiedUrl": "https://docs.mistral.ai/models/mistral-large-4"
       },
@@ -3936,7 +3937,7 @@
       },
       "provenance": {
         "source": "litellm",
-        "lastVerified": "2026-12-08"
+        "lastVerified": "2026-12-09"
       },
       "maxOutput": 262144,
       "capabilityIndex": 61
@@ -3964,7 +3965,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.mistral.ai/models/model-cards/mistral-small-4-0-26-03"
       },
       "releaseDate": "2026-03-16",
@@ -4048,7 +4049,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
       },
       "maxOutput": 262144,
@@ -4078,7 +4079,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
       },
       "maxOutput": 262144
@@ -4109,7 +4110,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
       },
       "maxOutput": 1048576
@@ -4140,7 +4141,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
       },
       "maxOutput": 1048576,
@@ -4171,7 +4172,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
       },
       "releaseDate": "2026-10-24",
@@ -4248,7 +4249,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 100000
@@ -4300,7 +4301,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 100000
@@ -4355,7 +4356,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://console.sakana.ai/pricing"
       },
       "releaseDate": "2026-09-11"
@@ -4389,7 +4390,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://console.sakana.ai/pricing"
       },
       "releaseDate": "2026-09-11"
@@ -4417,7 +4418,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://sakana.ai/namazu/"
       },
       "releaseDate": "2026-08-03"
@@ -4445,7 +4446,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md"
       }
     },
@@ -4472,7 +4473,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md"
       },
       "releaseDate": "2026-02-02"
@@ -4500,7 +4501,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md"
       },
       "releaseDate": "2026-05-29"
@@ -4528,7 +4529,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md"
       },
       "maxOutput": 64000,
@@ -4563,13 +4564,8 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
-        "verifiedUrl": "https://docs.subq.ai/markdown/using-the-api/models.md",
-        "needsReview": true,
-        "reviewNote": "the vendor's own page disagrees with the record — page lists $0/$0 vs recorded $0.1/$0.5; cached input $0 vs recorded $0.01",
-        "reviewCodes": [
-          "vendor-page-mismatch"
-        ]
+        "lastVerified": "2026-12-09",
+        "verifiedUrl": "https://docs.subq.ai/markdown/using-the-api/models.md"
       },
       "releaseDate": "2026-11-11"
     },
@@ -4596,7 +4592,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937.md"
       },
       "releaseDate": "2026-07-06",
@@ -4631,7 +4627,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937.md"
       },
       "releaseDate": "2026-11-04",
@@ -4661,7 +4657,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937.md"
       },
       "releaseDate": "2026-11-16",
@@ -4697,7 +4693,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://console.upstage.ai/docs/models/solar-mini-4-5.md"
       },
       "releaseDate": "2026-12-03",
@@ -4726,7 +4722,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://console.upstage.ai/docs/models/solar-pro-4.md"
       },
       "releaseDate": "2026-08-06",
@@ -4755,7 +4751,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://dev.writer.com/home/pricing.md"
       },
       "releaseDate": "2026-08-13",
@@ -4810,7 +4806,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "lastChanged": "2026-08-30",
         "verifiedUrl": "https://docs.x.ai/developers/migration/may-15-retirement"
       },
@@ -4839,7 +4835,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "lastChanged": "2026-08-30",
         "verifiedUrl": "https://docs.x.ai/developers/migration/may-15-retirement"
       },
@@ -4868,7 +4864,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "lastChanged": "2026-08-30",
         "verifiedUrl": "https://docs.x.ai/developers/migration/may-15-retirement"
       },
@@ -4904,7 +4900,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.x.ai/developers/pricing"
       },
       "maxOutput": 1000000
@@ -4938,7 +4934,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.x.ai/developers/pricing"
       },
       "maxOutput": 1000000,
@@ -4973,7 +4969,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.x.ai/developers/pricing"
       },
       "maxOutput": 500000,
@@ -5008,7 +5004,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.x.ai/developers/pricing"
       },
       "maxOutput": 500000,
@@ -5037,7 +5033,7 @@
       },
       "provenance": {
         "source": "litellm",
-        "lastVerified": "2026-12-08"
+        "lastVerified": "2026-12-09"
       },
       "maxOutput": 500000,
       "capabilityIndex": 87
@@ -5100,7 +5096,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://mimo.mi.com/docs/en-US/price/pay-as-you-go"
       },
       "maxOutput": 131072,
@@ -5130,7 +5126,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://mimo.mi.com/docs/en-US/price/pay-as-you-go"
       },
       "maxOutput": 131072,
@@ -5159,7 +5155,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://mimo.mi.com/docs/en-US/price/pay-as-you-go"
       },
       "releaseDate": "2026-09-22",
@@ -5187,7 +5183,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
       },
       "maxOutput": 32000
@@ -5215,7 +5211,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
       },
       "maxOutput": 32000
@@ -5243,7 +5239,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
       },
       "maxOutput": 32000
@@ -5271,7 +5267,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
       },
       "maxOutput": 32000
@@ -5299,7 +5295,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
       },
       "maxOutput": 32000
@@ -5327,7 +5323,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
       },
       "maxOutput": 128000
@@ -5355,7 +5351,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
       },
       "maxOutput": 128000
@@ -5383,7 +5379,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
       },
       "maxOutput": 128000
@@ -5411,7 +5407,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
       },
       "maxOutput": 128000,
@@ -5440,7 +5436,7 @@
       },
       "provenance": {
         "source": "litellm",
-        "lastVerified": "2026-12-08"
+        "lastVerified": "2026-12-09"
       },
       "maxOutput": 128000,
       "capabilityIndex": 71
@@ -5468,7 +5464,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
       },
       "maxOutput": 128000,
@@ -5497,7 +5493,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
       },
       "maxOutput": 128000,
@@ -5526,7 +5522,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
       },
       "maxOutput": 128000,
@@ -5555,7 +5551,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
       },
       "maxOutput": 128000,
@@ -5584,7 +5580,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
       },
       "maxOutput": 128000
@@ -5612,7 +5608,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
       },
       "maxOutput": 128000
@@ -5640,7 +5636,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-08",
+        "lastVerified": "2026-12-09",
         "verifiedUrl": "https://docs.z.ai/guides/overview/pricing"
       },
       "releaseDate": "2026-12-02",
@@ -5670,7 +5666,7 @@
       },
       "provenance": {
         "source": "litellm",
-        "lastVerified": "2026-12-08"
+        "lastVerified": "2026-12-09"
       },
       "releaseDate": "2026-04-02",
       "maxOutput": 128000

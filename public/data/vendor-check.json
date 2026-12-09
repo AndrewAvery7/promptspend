@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-08T07:17:52.790Z",
+  "checkedAt": "2026-12-09T07:17:54.699Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -62,7 +62,7 @@
     {
       "url": "https://ai.google.dev/gemini-api/docs/pricing",
       "ok": true,
-      "note": "111937 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "115189 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "gemini-gemini-3.1-pro-preview",
         "gemini-gemini-3.6-flash",
@@ -89,7 +89,7 @@
     {
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "ok": true,
-      "note": "52456 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "52758 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "moonshot-kimi-k2.6",
         "moonshot-kimi-k3",
@@ -197,7 +197,7 @@
     {
       "url": "https://dev.meta.ai/docs/pricing-rate-limits",
       "ok": true,
-      "note": "12667 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "13579 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "meta-muse-spark-1.3",
         "meta-muse-wonder-1.0"
@@ -249,7 +249,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
       "ok": true,
-      "note": "15864 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "16711 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.8-flash"
       ]
@@ -346,7 +346,7 @@
     {
       "url": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
       "ok": true,
-      "note": "8510 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "8087 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "stepfun-step-5",
         "stepfun-step-3.7-flash",
@@ -357,7 +357,7 @@
     {
       "url": "https://www.tencentcloud.com/document/product/1300/78937.md",
       "ok": true,
-      "note": "34635 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "83482 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "tencent-hy4",
         "tencent-hy4-flash",
@@ -367,7 +367,7 @@
     {
       "url": "https://dev.writer.com/home/pricing.md",
       "ok": true,
-      "note": "11330 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "10405 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "writer-palmyra-x6"
       ]
@@ -375,7 +375,7 @@
     {
       "url": "https://console.upstage.ai/docs/models/solar-pro-4.md",
       "ok": true,
-      "note": "4583 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "4698 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "upstage-solar-pro-4"
       ]
@@ -383,7 +383,7 @@
     {
       "url": "https://console.upstage.ai/docs/models/solar-mini-4-5.md",
       "ok": true,
-      "note": "2873 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "2974 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "upstage-solar-mini-4-5"
       ]
@@ -391,7 +391,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-plus",
       "ok": true,
-      "note": "34235 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "35813 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.7-plus"
       ]
@@ -1219,8 +1219,8 @@
     {
       "id": "subq-subq-savant-1.4",
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
-      "status": "mismatch",
-      "detail": "page lists $0/$0 vs recorded $0.1/$0.5; cached input $0 vs recorded $0.01"
+      "status": "confirmed",
+      "detail": "page shows only the promotional rate $0/$0 until 2026-12-13, which agrees; the standard rate $0.1/$0.5 is not printed and stays unverified until the window closes"
     },
     {
       "id": "sakana-fugu-ultra-v2.0",
@@ -1385,7 +1385,7 @@
       "detail": "page lists $0.25/$2"
     }
   ],
-  "confirmed": 146,
-  "mismatched": 1,
+  "confirmed": 147,
+  "mismatched": 0,
   "unconfirmed": 0
 }

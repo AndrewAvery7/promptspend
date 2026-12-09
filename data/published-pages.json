@@ -1765,8 +1765,8 @@
     },
     "/models/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-08",
-      "fingerprint": "16f5d99e685d12"
+      "lastmod": "2026-12-09",
+      "fingerprint": "164c76bff9a5d6"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -1960,8 +1960,8 @@
     },
     "/models/dashscope-qwen3-5-flash/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-07",
-      "fingerprint": "179572a5256bbf"
+      "lastmod": "2026-12-09",
+      "fingerprint": "1dac6c36ff823b"
     },
     "/models/dashscope-qwen3-5-plus/": {
       "published": "2026-12-04",
@@ -2700,13 +2700,13 @@
     },
     "/providers/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-08",
-      "fingerprint": "118c233631fec4"
+      "lastmod": "2026-12-09",
+      "fingerprint": "0fb22dd160eef6"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-07",
-      "fingerprint": "0d860c853f88bc"
+      "lastmod": "2026-12-09",
+      "fingerprint": "1c1d70ca8d9429"
     },
     "/providers/amazon/": {
       "published": "2026-08-02",
