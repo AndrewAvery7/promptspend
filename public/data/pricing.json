@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T07:21:17.421Z",
+  "generatedAt": "2026-12-09T15:23:42.192Z",
   "providers": [
     {
       "id": "anthropic",
@@ -4532,6 +4532,7 @@
         "lastVerified": "2026-12-09",
         "verifiedUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md"
       },
+      "releaseDate": "2026-12-01",
       "maxOutput": 64000,
       "capabilityIndex": 86
     },

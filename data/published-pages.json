@@ -1766,7 +1766,7 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-09",
-      "fingerprint": "164c76bff9a5d6"
+      "fingerprint": "1bd9ce546b4697"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2505,8 +2505,8 @@
     },
     "/models/stepfun-step-5/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-03",
-      "fingerprint": "137cec851d1a41"
+      "lastmod": "2026-12-09",
+      "fingerprint": "169a091951b1ee"
     },
     "/models/subq-savant-1-4/": {
       "published": "2026-12-03",
@@ -2701,7 +2701,7 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-09",
-      "fingerprint": "0fb22dd160eef6"
+      "fingerprint": "0309232445feb1"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2775,8 +2775,8 @@
     },
     "/providers/stepfun/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-07",
-      "fingerprint": "0cfdd6df169cac"
+      "lastmod": "2026-12-09",
+      "fingerprint": "0785a84b8f9d23"
     },
     "/providers/subquadratic/": {
       "published": "2026-12-03",
