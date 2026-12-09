@@ -9,7 +9,7 @@
       "training": "yes",
       "trainingNote": "not in the EEA, Switzerland or the UK, where paid-tier data terms apply",
       "whatsFree": "Gemini Flash and Flash-Lite, Gemini 2.5 Pro, Gemma 4 and more, up to per-model limits",
-      "updated": "2026-12-06",
+      "updated": "2026-12-09",
       "basis": {
         "verdict": ["google-free-tier"],
         "card": ["google-free-requirement", "google-card"],
@@ -65,10 +65,10 @@
           "id": "google-free-requirement",
           "topic": "card",
           "statement": "The free tier requires an active project or free trial; some projects also need verification.",
-          "quote": "Free · Active project or free trial; some projects need verification · N/A",
+          "quote": "Free · Active project or free trial; some projects need verification · Same as Prepay · N/A",
           "url": "https://ai.google.dev/gemini-api/docs/rate-limits",
           "readUrl": "https://ai.google.dev/gemini-api/docs/rate-limits.md.txt",
-          "readOn": "2026-12-06"
+          "readOn": "2026-12-09"
         },
         {
           "id": "google-limits",
@@ -127,11 +127,11 @@
         {
           "id": "google-tiers",
           "topic": "upgrade",
-          "statement": "Limits rise with spend: Tier 1 needs a linked billing account, Tier 2 needs $100 paid and 3 days, Tier 3 needs $1,000 paid and 30 days (counted across all Google Cloud spend on the linked billing account).",
-          "quote": "Tier 2 · Paid $100 + 3 days from first successful payment",
+          "statement": "Limits rise with what you pay. Tier 2 needs $100 added to a Prepay balance, with no waiting period, or on Postpay $100 paid and 3 days since the first payment; Tier 3 is the same at $1,000, with 30 days on Postpay.",
+          "quote": "Tier 2 · Add $100 total to your Prepay balance (no waiting period) · Paid $100 + 3 days from first successful payment · $2,000 … Tier 3 · Add $1,000 total to your Prepay balance (no waiting period) · Paid $1,000 + 30 days from first successful payment",
           "url": "https://ai.google.dev/gemini-api/docs/rate-limits",
           "readUrl": "https://ai.google.dev/gemini-api/docs/rate-limits.md.txt",
-          "readOn": "2026-10-05"
+          "readOn": "2026-12-09"
         }
       ],
       "unpublished": [
@@ -219,8 +219,9 @@
       "answer": "Yes, for three models. Z.ai prices GLM-4.7-Flash, GLM-4.5-Flash and GLM-4.6V-Flash at $0; every other model is paid.",
       "card": "unclear",
       "training": "no",
+      "trainingNote": "except to prevent abuse, keep the service safe, or handle feedback and troubleshooting you submit",
       "whatsFree": "GLM-4.7-Flash, GLM-4.5-Flash and the GLM-4.6V-Flash vision model",
-      "updated": "2026-10-05",
+      "updated": "2026-12-09",
       "basis": {
         "verdict": ["zai-free-models"],
         "card": ["zai-top-up"],
@@ -275,29 +276,29 @@
         {
           "id": "zai-data-not-stored",
           "topic": "data",
-          "statement": "The privacy policy says Z.ai does not store what you send or generate through its services.",
-          "quote": "The Company do not store any of the content the Customer or its End Users provide or generate while using our Services.",
+          "statement": "The privacy policy says Z.ai keeps API inputs and outputs only as long as needed to run the API, handle abuse, fraud or security incidents, meet the law, or answer feedback and troubleshooting you submit.",
+          "quote": "The Company retains Business User Data in API inputs and outputs only to the extent necessary to provide the API Services, detect, prevent, or address abuse, fraud, security incidents, or violations of its policies, comply with applicable law or valid legal process, or address feedback or troubleshooting requests submitted by the Business User.",
           "url": "https://docs.z.ai/legal-agreement/privacy-policy",
           "readUrl": "https://docs.z.ai/legal-agreement/privacy-policy.md",
-          "readOn": "2026-10-05"
+          "readOn": "2026-12-09"
         },
         {
           "id": "zai-data-individual",
           "topic": "data",
-          "statement": "The terms of use say Z.ai may use individual users' content to improve its services; a separate clause covers API users.",
-          "quote": "For individual users, we may use User Content to provide, maintain, develop, and improve our Services",
+          "statement": "The terms of use say Z.ai may use consumer users' content to improve its services; API use is covered by a separate clause, whether the API user is a person or a company.",
+          "quote": "For Consumer Users, we may use User Content to provide, maintain, develop, and improve our Services, comply with laws, enforce our terms, and ensure Service safety.",
           "url": "https://docs.z.ai/legal-agreement/terms-of-use",
           "readUrl": "https://docs.z.ai/legal-agreement/terms-of-use.md",
-          "readOn": "2026-10-05"
+          "readOn": "2026-12-09"
         },
         {
           "id": "zai-data-api",
           "topic": "data",
-          "statement": "For developers using the API, Z.ai does not use your content to develop or improve its services unless you explicitly agree.",
-          "quote": "For enterprises and developers using API Services, we will not use your User Content for developing or improving Services unless you explicitly agree to such use.",
+          "statement": "For API users, Z.ai uses your content only to provide, run and improve the API and for abuse and legal needs, and does not train models on it except for safety, abuse prevention, or feedback and troubleshooting you submit.",
+          "quote": "For Business Users using API Services, we will only use User Content submitted through API Services as necessary to provide the API Services, comply with applicable law, enforce our policies, prevent abuse, operate, maintain and improve the Services. We will not train models on such User Content, except as necessary to prevent abuse, maintain the safety and security of the Services, improve our safety mechanisms, or address feedback and troubleshooting requests you submit.",
           "url": "https://docs.z.ai/legal-agreement/terms-of-use",
           "readUrl": "https://docs.z.ai/legal-agreement/terms-of-use.md",
-          "readOn": "2026-10-05"
+          "readOn": "2026-12-09"
         },
         {
           "id": "zai-regions",
@@ -878,13 +879,13 @@
     },
     "xai": {
       "verdict": "none",
-      "answer": "No. xAI bills API use per token from prepaid credit; only the Console Playground is free to try.",
+      "answer": "No. xAI bills API use per token, from prepaid credits or by invoice. Every account also gets the Console Playground for trying models.",
       "card": "yes",
       "training": "no",
-      "whatsFree": "The Console Playground only, not the API",
-      "updated": "2026-12-06",
+      "whatsFree": "Not the API; every account gets the Console Playground",
+      "updated": "2026-12-09",
       "basis": {
-        "verdict": ["xai-not-free"],
+        "verdict": ["xai-not-free", "xai-playground"],
         "card": ["xai-load-credits", "xai-rejected"],
         "training": ["xai-data"]
       },
@@ -892,10 +893,18 @@
         {
           "id": "xai-not-free",
           "topic": "free",
-          "statement": "API use is billed per token. Every Console account can try models in the Playground before adding billing.",
-          "quote": "API usage is billed per token rather than free, but the Playground comes with every Console account, so you can test the latest Grok models before adding billing.",
-          "url": "https://x.ai/api",
-          "readOn": "2026-10-05"
+          "statement": "API use is billed per token, paid from prepaid credits or by invoice.",
+          "quote": "Usage-based, billed per token. … Prepaid credits or invoicing.",
+          "url": "https://grok.com/product/api",
+          "readOn": "2026-12-09"
+        },
+        {
+          "id": "xai-playground",
+          "topic": "free",
+          "statement": "Every account gets the Console Playground, for chatting with and testing models before you integrate.",
+          "quote": "Every account gets the Playground: chat, generate images and video, and test models before you integrate.",
+          "url": "https://grok.com/product/api",
+          "readOn": "2026-12-09"
         },
         {
           "id": "xai-load-credits",
@@ -942,7 +951,10 @@
           "readOn": "2026-12-06"
         }
       ],
-      "unpublished": ["The amount and terms of the 'free credits in exchange for training' offer."]
+      "unpublished": [
+        "The amount and terms of the 'free credits in exchange for training' offer.",
+        "Whether using the Playground needs credit or billing. The API page now says only that every account gets it."
+      ]
     },
     "moonshot": {
       "verdict": "none",
@@ -1848,7 +1860,7 @@
       "training": "no",
       "trainingNote": "Terms of Use and trust page both say customer Materials/inputs/outputs are not used to train Writer's models. (The privacy policy separately says models are trained on public and licensed data.)",
       "whatsFree": "Free sign-up stated; free API usage not stated",
-      "updated": "2026-12-03",
+      "updated": "2026-12-09",
       "basis": {
         "verdict": ["writer-free-account"],
         "card": ["writer-free-account"],
@@ -1889,10 +1901,10 @@
         {
           "id": "writer-trust-no-train",
           "topic": "data",
-          "statement": "Writer's trust page says it does not train on your data, inputs or outputs.",
-          "quote": "WRITER does not train its models on your data, nor does it train on user inputs or any outputs.",
+          "statement": "Writer's trust page says it does not train its models on your data, including model inputs and outputs.",
+          "quote": "WRITER does not train its models on your data, including model inputs and outputs.",
           "url": "https://writer.com/trust",
-          "readOn": "2026-12-03"
+          "readOn": "2026-12-09"
         }
       ]
     },
