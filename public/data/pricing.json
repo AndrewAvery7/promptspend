@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T17:45:37.955Z",
+  "generatedAt": "2026-12-09T18:09:41.688Z",
   "providers": [
     {
       "id": "anthropic",
@@ -3431,7 +3431,13 @@
       "pricing": {
         "input": 0.1,
         "output": 0.5,
-        "cachedInput": 0.004
+        "cachedInput": 0.004,
+        "longContext": {
+          "thresholdTokens": 200000,
+          "input": 0.3,
+          "output": 1.5,
+          "cachedInput": 0.012
+        }
       },
       "tokenizer": {
         "kind": "approx",
@@ -3444,8 +3450,9 @@
         "vision": true
       },
       "provenance": {
-        "source": "litellm",
-        "lastVerified": "2026-12-09"
+        "source": "vendor",
+        "lastVerified": "2026-12-09",
+        "verifiedUrl": "https://dev.meta.ai/docs/pricing-rate-limits"
       },
       "releaseDate": "2026-11-09",
       "maxOutput": 524288,

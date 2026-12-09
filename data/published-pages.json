@@ -1766,7 +1766,7 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-09",
-      "fingerprint": "1cfc08a8a57f53"
+      "fingerprint": "18a3123e51ca94"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2315,8 +2315,8 @@
     },
     "/models/meta-muse-ember-1-0/": {
       "published": "2026-12-02",
-      "lastmod": "2026-12-07",
-      "fingerprint": "02cd63bdbdb0d4"
+      "lastmod": "2026-12-09",
+      "fingerprint": "17e795a2d7892a"
     },
     "/models/meta-muse-ember-1-1/": {
       "published": "2026-12-09",
@@ -2706,7 +2706,7 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-09",
-      "fingerprint": "1828b1ab252315"
+      "fingerprint": "1007aa0c49697d"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2746,7 +2746,7 @@
     "/providers/meta/": {
       "published": "2026-10-24",
       "lastmod": "2026-12-09",
-      "fingerprint": "037735c794e50e"
+      "fingerprint": "19c32ab8c6661c"
     },
     "/providers/microsoft/": {
       "published": "2026-10-24",

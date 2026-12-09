@@ -1958,11 +1958,27 @@
       }
     },
     {
-      "$note": "Capability score 85 (2026-12-03): Artificial Analysis Intelligence Index v5.0.2 36 (Muse Ember (Max), the highest effort listed), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/muse-ember, which prices it at $0.10 / $0.50 like this row) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so no new comparison pages. Release date 2026-11-09 from https://research.meta.ai/blog/muse-ember (read 2026-12-07): \"Muse Ember is available today on Muse Code and Meta Model API as muse-ember-1.0.\".",
+      "$note": "Capability score 85 (2026-12-03): Artificial Analysis Intelligence Index v5.0.2 36 (Muse Ember (Max), the highest effort listed), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/muse-ember, which prices it at $0.10 / $0.50 like this row) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so no new comparison pages. Release date 2026-11-09 from https://research.meta.ai/blog/muse-ember (read 2026-12-07): \"Muse Ember is available today on Muse Code and Meta Model API as muse-ember-1.0.\". Long-context tier (added 2026-12-09): Meta's pricing page (dev.meta.ai/docs/pricing-rate-limits, read 2026-12-09) prints \"Muse Ember 1.0 ( muse-ember-1.0 ) bills requests with more than 200K input tokens at higher long-context rates\" and a two-column table \"Up to 200K input tokens ... Over 200K input tokens ... Cached input $0.004 $0.012 Input $0.10 $0.30 Output $0.50 $1.50\", and says \"A request with more is billed at the long-context rates in full, not only for the tokens past 200K\" (cached tokens count toward the 200K). That is the `longContext` block (threshold 200,000); the cost engine already bills a whole request over the threshold at the tier. The base matches the feed. Muse Ember 1.1 has no such tier.",
       "id": "meta-muse-ember-1.0",
       "displayName": "Muse Ember 1.0",
       "releaseDate": "2026-11-09",
-      "capabilityIndex": 85
+      "capabilityIndex": 85,
+      "vendorVerified": true,
+      "lastVerified": "2026-12-09",
+      "verifiedUrl": "https://dev.meta.ai/docs/pricing-rate-limits",
+      "verifiedAs": "muse-ember-1.0",
+      "verifyHint": "Read the Muse Ember 1.0 (muse-ember-1.0) table only: the 'Up to 200K input tokens' column is the base price and the 'Over 200K input tokens' column is the long-context tier. Ignore Muse Ember 1.1, Muse Spark, Muse Wonder and the Contributor-mode column.",
+      "pricing": {
+        "input": 0.1,
+        "output": 0.5,
+        "cachedInput": 0.004,
+        "longContext": {
+          "thresholdTokens": 200000,
+          "input": 0.3,
+          "output": 1.5,
+          "cachedInput": 0.012
+        }
+      }
     },
     {
       "$note": "Added 2026-12-09 from the vendor's own page (see `$coverage`): the price feed does not carry it yet, and the daily vendor-page check re-reads the page below every morning. Meta's pricing page (dev.meta.ai/docs/pricing-rate-limits, read 2026-12-09, plain fetch) prints \"Muse Ember 1.1 ( muse-ember-1.1 ) rates: Usage Standard mode (per 1M tokens) Cached input $0.002 Input $0.07 Output $0.35\" and \"Muse Ember 1.1 has no long-context rates: it charges the same rate at any context length.\" Launch promotion: the same page prints \"Muse Ember 1.1 ( muse-ember-1.1 ) is free on Model API from December 8 until 11:59pm Pacific Time on December 15, 2026. After that, the rates below apply.\" So the base price is the list rate and the free week is the `intro` block (0/0/0, until 2026-12-15), after which the row returns to the list price on its own. Meta's developer post (dev.meta.ai/resources/blog/build-with-muse-ember-1-1, read 2026-12-09) gives the same three rates. Meta's Muse Ember docs page (dev.meta.ai/docs/muse-ember, read 2026-12-09): context window 1,048,576 tokens, max output 524,288 tokens, input text, image, video, audio and PDF, reasoning effort minimal to max. Muse Ember 1.0 stays listed: Meta still sells it (same docs page). Release date 2026-12-08 from https://research.meta.ai/blog/muse-ember-1-1 (read 2026-12-09, published 2026-12-08): \"Muse Ember 1.1 is available today on Muse Code and the Meta Model API as `muse-ember-1.1`.\" Capability score 87 (2026-12-09): Artificial Analysis Intelligence Index v5.0.2 41 (Muse Ember 1.1 (Max), the default and highest effort), read on its model page (artificialanalysis.ai/models/muse-ember-1-1, which prices it at $0.07 / $0.35 like this row); Meta's research post shows the same 41. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88): 68.44 + 18.41 = 86.85, rounded to 87; anchors last read 2026-12-08 unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so no new comparison pages.",

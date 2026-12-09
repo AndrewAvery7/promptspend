@@ -2001,3 +2001,12 @@ value that moves in the same run as its source URL is a correction.
 ## 2026-12-09
 
 - **Added** `meta-muse-ember-1.1` — Muse Ember 1.1 ($0.07 in / $0.35 out per 1M)
+
+## 2026-12-09
+
+- **Coverage** `meta-muse-ember-1.0` — longContext.thresholdTokens now tracked: — → 200000
+- **Coverage** `meta-muse-ember-1.0` — longContext.input now tracked: — → 0.3
+- **Coverage** `meta-muse-ember-1.0` — longContext.output now tracked: — → 1.5
+- **Coverage** `meta-muse-ember-1.0` — longContext.cachedInput now tracked: — → 0.012
+- **Review** `meta-muse-ember-1.0` — provenance.source: litellm → vendor
+- **Review** `meta-muse-ember-1.0` — provenance.verifiedUrl: — → https://dev.meta.ai/docs/pricing-rate-limits
