@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T15:23:42.192Z",
+  "generatedAt": "2026-12-09T17:45:37.955Z",
   "providers": [
     {
       "id": "anthropic",
@@ -3450,6 +3450,42 @@
       "releaseDate": "2026-11-09",
       "maxOutput": 524288,
       "capabilityIndex": 85
+    },
+    {
+      "id": "meta-muse-ember-1.1",
+      "providerId": "meta",
+      "displayName": "Muse Ember 1.1",
+      "status": "current",
+      "contextWindow": 1048576,
+      "pricing": {
+        "input": 0.07,
+        "output": 0.35,
+        "cachedInput": 0.002,
+        "intro": {
+          "input": 0,
+          "output": 0,
+          "cachedInput": 0,
+          "until": "2026-12-15"
+        }
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Muse tokenizer; Meta publishes no ratio"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-09",
+        "verifiedUrl": "https://dev.meta.ai/docs/pricing-rate-limits"
+      },
+      "releaseDate": "2026-12-08",
+      "maxOutput": 524288,
+      "capabilityIndex": 87
     },
     {
       "id": "meta-muse-spark-1.3",

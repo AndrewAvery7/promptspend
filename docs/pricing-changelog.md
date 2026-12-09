@@ -1997,3 +1997,7 @@ value that moves in the same run as its source URL is a correction.
 ## 2026-12-09
 
 - **Metadata** `stepfun-step-5` — releaseDate: — → 2026-12-01
+
+## 2026-12-09
+
+- **Added** `meta-muse-ember-1.1` — Muse Ember 1.1 ($0.07 in / $0.35 out per 1M)
