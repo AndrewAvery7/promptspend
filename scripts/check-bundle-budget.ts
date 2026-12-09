@@ -42,7 +42,10 @@ const BUDGETS = {
   // 111 from 2026-12-03: hand-drawn flags for Japan and South Korea (Sakana AI and
   // Upstage, listed in #448) so every listed country shows its flag, about 0.3 KB,
   // taking the sum to a measured 110.3.
-  initialJs: 111,
+  // 112 from 2026-12-09: models listed since then (the catalog's model ids and
+  // names ride in the calculator's load) took the sum to a measured 111.01 when
+  // Muse Ember 1.1 was added; a whole kilobyte of headroom, as before.
+  initialJs: 112,
   initialCss: 40,
   tokenizer: 2048,
 };

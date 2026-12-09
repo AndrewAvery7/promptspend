@@ -1965,6 +1965,42 @@
       "capabilityIndex": 85
     },
     {
+      "$note": "Added 2026-12-09 from the vendor's own page (see `$coverage`): the price feed does not carry it yet, and the daily vendor-page check re-reads the page below every morning. Meta's pricing page (dev.meta.ai/docs/pricing-rate-limits, read 2026-12-09, plain fetch) prints \"Muse Ember 1.1 ( muse-ember-1.1 ) rates: Usage Standard mode (per 1M tokens) Cached input $0.002 Input $0.07 Output $0.35\" and \"Muse Ember 1.1 has no long-context rates: it charges the same rate at any context length.\" Launch promotion: the same page prints \"Muse Ember 1.1 ( muse-ember-1.1 ) is free on Model API from December 8 until 11:59pm Pacific Time on December 15, 2026. After that, the rates below apply.\" So the base price is the list rate and the free week is the `intro` block (0/0/0, until 2026-12-15), after which the row returns to the list price on its own. Meta's developer post (dev.meta.ai/resources/blog/build-with-muse-ember-1-1, read 2026-12-09) gives the same three rates. Meta's Muse Ember docs page (dev.meta.ai/docs/muse-ember, read 2026-12-09): context window 1,048,576 tokens, max output 524,288 tokens, input text, image, video, audio and PDF, reasoning effort minimal to max. Muse Ember 1.0 stays listed: Meta still sells it (same docs page). Release date 2026-12-08 from https://research.meta.ai/blog/muse-ember-1-1 (read 2026-12-09, published 2026-12-08): \"Muse Ember 1.1 is available today on Muse Code and the Meta Model API as `muse-ember-1.1`.\" Capability score 87 (2026-12-09): Artificial Analysis Intelligence Index v5.0.2 41 (Muse Ember 1.1 (Max), the default and highest effort), read on its model page (artificialanalysis.ai/models/muse-ember-1-1, which prices it at $0.07 / $0.35 like this row); Meta's research post shows the same 41. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88): 68.44 + 18.41 = 86.85, rounded to 87; anchors last read 2026-12-08 unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so no new comparison pages.",
+      "id": "meta-muse-ember-1.1",
+      "providerId": "meta",
+      "displayName": "Muse Ember 1.1",
+      "releaseDate": "2026-12-08",
+      "contextWindow": 1048576,
+      "maxOutput": 524288,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — Muse tokenizer; Meta publishes no ratio"
+      },
+      "capabilityIndex": 87,
+      "vendorVerified": true,
+      "lastVerified": "2026-12-09",
+      "verifiedUrl": "https://dev.meta.ai/docs/pricing-rate-limits",
+      "verifiedAs": "muse-ember-1.1",
+      "verifyHint": "Read the Muse Ember 1.1 (muse-ember-1.1) Standard mode rates only: cached input, input, output per 1M tokens. Ignore Muse Ember 1.0's two-tier table, Muse Spark, Muse Wonder and the Contributor-mode column. While the free week runs, the page also says it is free until December 15; that is the intro block.",
+      "pricing": {
+        "input": 0.07,
+        "output": 0.35,
+        "cachedInput": 0.002,
+        "intro": {
+          "input": 0,
+          "output": 0,
+          "cachedInput": 0,
+          "until": "2026-12-15"
+        }
+      }
+    },
+    {
       "$note": "Added 2026-12-02 by vendor-wide capture (the minimax maker rule). MiniMax's pricing overview (read 2026-12-02, through a helper): \"MiniMax-M3.1-Flash | $0.15 | $0.60 | $0.015\" (input, output, cache read per 1M), matching the feed. The page's \"Permanent 50% off\" applies to MiniMax-M3, not to this model. Capability score 81 (2026-12-03): Artificial Analysis Intelligence Index v5.0.2 29 (MiniMax-M3.1-Flash), read on the leaderboard (artificialanalysis.ai/leaderboards/models) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so no new comparison pages. Release date 2026-10-19 from https://minimax.io/blog/minimax-m31f (read 2026-12-07): \"Today, we officially roll out MiniMax M3.1 Flash.\".",
       "id": "minimax-minimax-m3.1-flash",
       "displayName": "MiniMax M3.1 Flash",

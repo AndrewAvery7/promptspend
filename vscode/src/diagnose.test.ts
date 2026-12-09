@@ -5,6 +5,8 @@ import { Catalog } from '@/lib/pricing/catalog';
 import type { Model, PricingCatalog } from '@/lib/pricing/types';
 import { ModelIndex, type ModelMatch } from './scan';
 import { diagnose } from './diagnose';
+import { compareModels } from '@/lib/engine/cost';
+import { DEFAULT_SCALE, DEFAULT_WORKLOAD } from '@/lib/select/cheaper';
 
 let catalog: Catalog;
 let index: ModelIndex;
@@ -90,8 +92,18 @@ describe('noise control', () => {
 
   it('does not suggest an alternative when the saving is not material', () => {
     // The cheapest scored model has nothing meaningfully cheaper above its bar.
-    const scored = catalog.primaryModels.filter((m) => m.capabilityIndex !== undefined);
-    const cheapest = [...scored].sort((a, b) => a.pricing.output - b.pricing.output)[0];
+    // "Cheapest" is measured the way the suggestion measures it: today's cost on
+    // the standard workload, promotional rates included. Sorting by list output
+    // price picked a model a free launch week had already undercut (2026-12-09).
+    const scored = catalog.primaryModels.filter(
+      (m) =>
+        m.capabilityIndex !== undefined &&
+        m.status === 'current' &&
+        !m.aliasOf &&
+        m.provenance.stale !== true,
+    );
+    const rows = compareModels(scored, DEFAULT_WORKLOAD, DEFAULT_SCALE);
+    const cheapest = [...rows].sort((a, b) => a.scaled.perMonth - b.scaled.perMonth)[0]?.model;
     if (!cheapest) return;
     expect(kinds([matchFor(cheapest)])).not.toContain('cheaper-available');
   });
