@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-10T07:21:22.399Z",
+  "checkedAt": "2026-12-11T00:07:12.699Z",
   "sources": [
     {
       "url": "https://developers.openai.com/api/docs/deprecations.md",
@@ -61,7 +61,7 @@
       "providerId": "openai",
       "vendorName": "gpt-5",
       "date": "2026-12-11",
-      "shutDown": false,
+      "shutDown": true,
       "source": "OpenAI's deprecations page",
       "url": "https://developers.openai.com/api/docs/deprecations.md"
     },
@@ -70,7 +70,7 @@
       "providerId": "openai",
       "vendorName": "gpt-5-mini",
       "date": "2026-12-11",
-      "shutDown": false,
+      "shutDown": true,
       "source": "OpenAI's deprecations page",
       "url": "https://developers.openai.com/api/docs/deprecations.md"
     },
@@ -79,7 +79,7 @@
       "providerId": "openai",
       "vendorName": "gpt-5-nano",
       "date": "2026-12-11",
-      "shutDown": false,
+      "shutDown": true,
       "source": "OpenAI's deprecations page",
       "url": "https://developers.openai.com/api/docs/deprecations.md"
     },
@@ -88,7 +88,7 @@
       "providerId": "openai",
       "vendorName": "gpt-5-pro",
       "date": "2026-12-11",
-      "shutDown": false,
+      "shutDown": true,
       "source": "OpenAI's deprecations page",
       "url": "https://developers.openai.com/api/docs/deprecations.md"
     },
@@ -133,7 +133,7 @@
       "providerId": "openai",
       "vendorName": "o3",
       "date": "2026-12-11",
-      "shutDown": false,
+      "shutDown": true,
       "source": "OpenAI's deprecations page",
       "url": "https://developers.openai.com/api/docs/deprecations.md"
     },
@@ -142,7 +142,7 @@
       "providerId": "openai",
       "vendorName": "o3-pro",
       "date": "2026-12-11",
-      "shutDown": false,
+      "shutDown": true,
       "source": "OpenAI's deprecations page",
       "url": "https://developers.openai.com/api/docs/deprecations.md"
     }

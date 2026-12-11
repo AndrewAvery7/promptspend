@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-10T07:17:58.535Z",
+  "checkedAt": "2026-12-11T00:03:06.518Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
       "url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "ok": true,
-      "note": "41726 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "41950 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "claude-fable-5-1",
         "claude-fable-5",
@@ -26,7 +26,7 @@
     {
       "url": "https://developers.openai.com/api/docs/pricing",
       "ok": true,
-      "note": "25558 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "25582 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "gpt-5.6-sol",
         "gpt-5.6-terra",
@@ -62,7 +62,7 @@
     {
       "url": "https://ai.google.dev/gemini-api/docs/pricing",
       "ok": true,
-      "note": "115189 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "116439 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "gemini-gemini-3.1-pro-preview",
         "gemini-gemini-3.6-flash",
@@ -228,7 +228,7 @@
     {
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "ok": true,
-      "note": "11438 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "11944 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "azure-ai-mai-thinking-1",
         "azure-ai-phi-4",
@@ -299,7 +299,7 @@
     {
       "url": "https://docs.mistral.ai/models/ministral-3-3b-25-12",
       "ok": true,
-      "note": "11118 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "6659 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-ministral-3-3b-2512"
       ]
@@ -307,7 +307,7 @@
     {
       "url": "https://docs.mistral.ai/models/ministral-3-8b-25-12",
       "ok": true,
-      "note": "11120 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "6661 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-ministral-3-8b-2512"
       ]
@@ -315,7 +315,7 @@
     {
       "url": "https://docs.mistral.ai/models/ministral-3-14b-25-12",
       "ok": true,
-      "note": "11131 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "6672 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-ministral-3-14b-2512"
       ]
@@ -377,7 +377,7 @@
     {
       "url": "https://console.upstage.ai/docs/models/solar-pro-4.md",
       "ok": true,
-      "note": "4698 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "4583 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "upstage-solar-pro-4"
       ]
@@ -385,7 +385,7 @@
     {
       "url": "https://console.upstage.ai/docs/models/solar-mini-4-5.md",
       "ok": true,
-      "note": "2974 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "2873 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "upstage-solar-mini-4-5"
       ]

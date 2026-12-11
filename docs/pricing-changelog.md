@@ -2010,3 +2010,18 @@ value that moves in the same run as its source URL is a correction.
 - **Coverage** `meta-muse-ember-1.0` — longContext.cachedInput now tracked: — → 0.012
 - **Review** `meta-muse-ember-1.0` — provenance.source: litellm → vendor
 - **Review** `meta-muse-ember-1.0` — provenance.verifiedUrl: — → https://dev.meta.ai/docs/pricing-rate-limits
+
+## 2026-12-11
+
+- **Review** `gpt-5` — provenance.needsReview: — → true
+- **Review** `gpt-5` — provenance.reviewNote: — → OpenAI's deprecations page lists `gpt-5` as shut down on 2026-12-11 — archive it (status "deprecated" with a $note quoting the page)
+- **Review** `gpt-5-mini` — provenance.needsReview: — → true
+- **Review** `gpt-5-mini` — provenance.reviewNote: — → OpenAI's deprecations page lists `gpt-5-mini` as shut down on 2026-12-11 — archive it (status "deprecated" with a $note quoting the page)
+- **Review** `gpt-5-nano` — provenance.needsReview: — → true
+- **Review** `gpt-5-nano` — provenance.reviewNote: — → OpenAI's deprecations page lists `gpt-5-nano` as shut down on 2026-12-11 — archive it (status "deprecated" with a $note quoting the page)
+- **Review** `gpt-5-pro` — provenance.needsReview: — → true
+- **Review** `gpt-5-pro` — provenance.reviewNote: — → OpenAI's deprecations page lists `gpt-5-pro` as shut down on 2026-12-11 — archive it (status "deprecated" with a $note quoting the page)
+- **Review** `o3` — provenance.needsReview: — → true
+- **Review** `o3` — provenance.reviewNote: — → OpenAI's deprecations page lists `o3` as shut down on 2026-12-11 — archive it (status "deprecated" with a $note quoting the page)
+- **Review** `o3-pro` — provenance.needsReview: — → true
+- **Review** `o3-pro` — provenance.reviewNote: — → OpenAI's deprecations page lists `o3-pro` as shut down on 2026-12-11 — archive it (status "deprecated" with a $note quoting the page)
