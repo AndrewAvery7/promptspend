@@ -144,7 +144,7 @@
       "card": "unclear",
       "training": "opt-out",
       "whatsFree": "Vibe usage only; Free mode no longer includes an API allowance",
-      "updated": "2026-12-06",
+      "updated": "2026-12-11",
       "basis": {
         "verdict": ["mistral-default", "mistral-shared-allowance"],
         "card": ["mistral-shared-allowance", "mistral-tiers"],
@@ -162,10 +162,10 @@
         {
           "id": "mistral-shared-allowance",
           "topic": "credits",
-          "statement": "Pro, Education and Team plans have two separate monthly allowances, one for Vibe and one for the API. Free mode includes only Vibe usage.",
-          "quote": "Pro, Education, and Team plans include both Vibe usage and API usage, as two separate monthly allowances. Free mode includes only Vibe usage, and Enterprise allowances depend on your contract. Usage consumes these allowances first.",
+          "statement": "Pro and Team plans have two separate monthly allowances, one for Vibe and one for the API. Free mode includes only Vibe usage.",
+          "quote": "Pro and Team plans include both Vibe usage and API usage, as two separate monthly allowances. Free mode includes only Vibe usage. Enterprise allowances depend on your contract. Usage consumes these allowances first.",
           "url": "https://docs.mistral.ai/admin/billing-usage/subscriptions",
-          "readOn": "2026-12-06"
+          "readOn": "2026-12-11"
         },
         {
           "id": "mistral-limits",
@@ -433,7 +433,7 @@
       "card": "unclear",
       "training": "no",
       "whatsFree": "Typically 1 million tokens per participating model for 90 days, Singapore region only",
-      "updated": "2026-12-06",
+      "updated": "2026-12-11",
       "basis": {
         "verdict": ["alibaba-quota", "alibaba-validity"],
         "card": ["alibaba-account-info", "alibaba-signup", "alibaba-free-trial-signup"],
@@ -518,11 +518,11 @@
         {
           "id": "alibaba-data",
           "topic": "data",
-          "statement": "Without separate consent, Alibaba does not use your inputs, outputs or files to train its models.",
-          "quote": "Without your separate consent, we will not use your business data (including inputs, outputs, and files) to train, fine-tune or improve any foundation model.",
+          "statement": "Without your authorization, Alibaba does not use your inputs, outputs or files to train, fine-tune or improve its foundation models.",
+          "quote": "Without your authorization, we will not use your business data (including inputs, outputs, and files) to train, fine-tune, or improve any foundation models.",
           "url": "https://www.alibabacloud.com/help/en/model-studio/data-retention-policy",
           "readUrl": "https://www.alibabacloud.com/help/en/model-studio/data-retention-policy.md",
-          "readOn": "2026-10-05"
+          "readOn": "2026-12-11"
         },
         {
           "id": "alibaba-region",
