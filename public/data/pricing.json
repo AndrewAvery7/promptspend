@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-12T14:50:35.501Z",
+  "generatedAt": "2026-12-12T20:39:22.161Z",
   "providers": [
     {
       "id": "anthropic",
@@ -2583,7 +2583,7 @@
       "providerId": "openai",
       "displayName": "GPT-5",
       "status": "deprecated",
-      "contextWindow": 272000,
+      "contextWindow": 400000,
       "pricing": {
         "input": 1.25,
         "output": 10,
@@ -2602,14 +2602,16 @@
         "lastVerified": "2026-12-11",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
-      "maxOutput": 128000
+      "maxOutput": 128000,
+      "maxInput": 272000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5"
     },
     {
       "id": "gpt-5-mini",
       "providerId": "openai",
       "displayName": "GPT-5 Mini",
       "status": "deprecated",
-      "contextWindow": 272000,
+      "contextWindow": 400000,
       "pricing": {
         "input": 0.25,
         "output": 2,
@@ -2628,14 +2630,16 @@
         "lastVerified": "2026-12-11",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
-      "maxOutput": 128000
+      "maxOutput": 128000,
+      "maxInput": 272000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5-mini"
     },
     {
       "id": "gpt-5-nano",
       "providerId": "openai",
       "displayName": "GPT-5 Nano",
       "status": "deprecated",
-      "contextWindow": 272000,
+      "contextWindow": 400000,
       "pricing": {
         "input": 0.05,
         "output": 0.4,
@@ -2654,7 +2658,9 @@
         "lastVerified": "2026-12-11",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
-      "maxOutput": 128000
+      "maxOutput": 128000,
+      "maxInput": 272000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5-nano"
     },
     {
       "id": "gpt-5-pro",
@@ -2687,7 +2693,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.1",
       "status": "legacy",
-      "contextWindow": 272000,
+      "contextWindow": 400000,
       "pricing": {
         "input": 1.25,
         "output": 10,
@@ -2706,6 +2712,7 @@
         "lastVerified": "2026-12-12",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5.1",
       "maxOutput": 128000,
       "capabilityIndex": 70
     },
@@ -2714,7 +2721,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.2",
       "status": "current",
-      "contextWindow": 272000,
+      "contextWindow": 400000,
       "pricing": {
         "input": 1.75,
         "output": 14,
@@ -2733,6 +2740,7 @@
         "lastVerified": "2026-12-12",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5.2",
       "maxOutput": 128000,
       "capabilityIndex": 74
     },
@@ -2741,7 +2749,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.2 Pro",
       "status": "current",
-      "contextWindow": 272000,
+      "contextWindow": 400000,
       "pricing": {
         "input": 21,
         "output": 168,
@@ -2760,6 +2768,7 @@
         "lastVerified": "2026-12-12",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5.2-pro",
       "maxOutput": 128000
     },
     {
@@ -2801,7 +2810,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.4 Mini",
       "status": "current",
-      "contextWindow": 272000,
+      "contextWindow": 400000,
       "pricing": {
         "input": 0.75,
         "output": 4.5,
@@ -2821,6 +2830,8 @@
         "lastVerified": "2026-12-12",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "maxInput": 272000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5.4-mini",
       "maxOutput": 128000,
       "capabilityIndex": 69
     },
@@ -2829,7 +2840,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.4 Nano",
       "status": "legacy",
-      "contextWindow": 272000,
+      "contextWindow": 400000,
       "pricing": {
         "input": 0.2,
         "output": 1.25,
@@ -2849,6 +2860,8 @@
         "lastVerified": "2026-12-12",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "maxInput": 272000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5.4-nano",
       "maxOutput": 128000,
       "capabilityIndex": 67
     },
@@ -2953,7 +2966,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.6 (routes to Sol)",
       "status": "current",
-      "contextWindow": 922000,
+      "contextWindow": 1050000,
       "pricing": {
         "input": 5,
         "output": 30,
@@ -2974,6 +2987,8 @@
         "verifiedUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-sol"
       },
       "aliasOf": "gpt-5.6-sol",
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5.6",
       "maxOutput": 128000
     },
     {
@@ -2981,7 +2996,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.6 Luna",
       "status": "current",
-      "contextWindow": 922000,
+      "contextWindow": 1050000,
       "pricing": {
         "input": 0.2,
         "output": 1.2,
@@ -3009,6 +3024,8 @@
         "lastVerified": "2026-12-12",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
       "maxOutput": 128000,
       "capabilityIndex": 80
     },
@@ -3017,7 +3034,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.6 Sol",
       "status": "current",
-      "contextWindow": 922000,
+      "contextWindow": 1050000,
       "pricing": {
         "input": 5,
         "output": 30,
@@ -3045,6 +3062,8 @@
         "lastVerified": "2026-12-12",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
       "maxOutput": 128000,
       "capabilityIndex": 88
     },
@@ -3053,7 +3072,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.6 Terra",
       "status": "current",
-      "contextWindow": 922000,
+      "contextWindow": 1050000,
       "pricing": {
         "input": 2,
         "output": 12,
@@ -3082,6 +3101,8 @@
         "lastVerified": "2026-12-12",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5.6-terra",
       "maxOutput": 128000,
       "capabilityIndex": 86
     },
@@ -3090,7 +3111,7 @@
       "providerId": "openai",
       "displayName": "GPT-6 Astra",
       "status": "current",
-      "contextWindow": 922000,
+      "contextWindow": 1050000,
       "pricing": {
         "input": 10,
         "output": 50,
@@ -3118,6 +3139,8 @@
         "lastVerified": "2026-12-12",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6-astra",
       "maxOutput": 128000,
       "capabilityIndex": 90
     },
@@ -3126,7 +3149,7 @@
       "providerId": "openai",
       "displayName": "GPT-6 Luna",
       "status": "current",
-      "contextWindow": 922000,
+      "contextWindow": 1050000,
       "pricing": {
         "input": 0.1,
         "output": 0.5,
@@ -3154,6 +3177,8 @@
         "lastVerified": "2026-12-12",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6-luna",
       "maxOutput": 128000,
       "capabilityIndex": 81
     },
@@ -3162,7 +3187,7 @@
       "providerId": "openai",
       "displayName": "GPT-6 Sol",
       "status": "current",
-      "contextWindow": 922000,
+      "contextWindow": 1050000,
       "pricing": {
         "input": 2,
         "output": 10,
@@ -3190,6 +3215,8 @@
         "lastVerified": "2026-12-12",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6-sol",
       "maxOutput": 128000,
       "capabilityIndex": 89
     },
@@ -3198,7 +3225,7 @@
       "providerId": "openai",
       "displayName": "GPT-6.1 Sol",
       "status": "current",
-      "contextWindow": 922000,
+      "contextWindow": 1050000,
       "pricing": {
         "input": 2,
         "output": 10,
@@ -3226,6 +3253,8 @@
         "lastVerified": "2026-12-12",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
       "maxOutput": 128000,
       "capabilityIndex": 90
     },
@@ -3234,7 +3263,7 @@
       "providerId": "openai",
       "displayName": "GPT-6.1 Terra",
       "status": "current",
-      "contextWindow": 922000,
+      "contextWindow": 1050000,
       "pricing": {
         "input": 1,
         "output": 5,
@@ -3262,6 +3291,8 @@
         "lastVerified": "2026-12-12",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
       "maxOutput": 128000,
       "capabilityIndex": 88
     },
@@ -3270,7 +3301,7 @@
       "providerId": "openai",
       "displayName": "GPT-6.2 Astra",
       "status": "current",
-      "contextWindow": 922000,
+      "contextWindow": 1050000,
       "pricing": {
         "input": 8,
         "output": 40,
@@ -3298,6 +3329,8 @@
         "lastVerified": "2026-12-12",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
       "maxOutput": 128000,
       "capabilityIndex": 96
     },
@@ -3306,7 +3339,7 @@
       "providerId": "openai",
       "displayName": "GPT-6.2 Sol",
       "status": "current",
-      "contextWindow": 922000,
+      "contextWindow": 1050000,
       "pricing": {
         "input": 2,
         "output": 10,
@@ -3334,6 +3367,8 @@
         "lastVerified": "2026-12-12",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
       "maxOutput": 128000,
       "capabilityIndex": 94
     },
@@ -3342,7 +3377,7 @@
       "providerId": "openai",
       "displayName": "GPT-6.3 Astra",
       "status": "current",
-      "contextWindow": 922000,
+      "contextWindow": 1050000,
       "pricing": {
         "input": 8,
         "output": 40,
@@ -3371,6 +3406,8 @@
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "releaseDate": "2026-12-11",
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
       "maxOutput": 128000,
       "capabilityIndex": 97
     },

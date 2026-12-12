@@ -27,7 +27,9 @@ const RAW: PricingCatalog = {
       displayName: 'GPT Test Pro',
       status: 'current',
       contextWindow: 400_000,
+      maxInput: 272_000,
       maxOutput: 100_000,
+      limitsSource: 'https://openai.example/limits',
       pricing: { input: 10, output: 40, cachedInput: 1, cacheWrite: 12.5 },
       tokenizer: { kind: 'tiktoken', encoding: 'o200k_base' },
       capabilities: { reasoning: true, vision: true },
@@ -321,6 +323,11 @@ describe('tool argument validation', () => {
 describe('the caveats the site publishes travel with the numbers', () => {
   it('states what list prices exclude', () => {
     const r = getPrice(catalog, AT, 'gpt-test-pro') as { note: string };
+    expect(r).toMatchObject({
+      context_window: 400_000,
+      max_input: 272_000,
+      limits_source: 'https://openai.example/limits',
+    });
     expect(r.note).toContain('regional');
     expect(r.note).toContain('negotiated');
   });

@@ -79,7 +79,7 @@ export function modelFaq(page: ModelPage, input: ModelFaqInput): Faq[] {
   if (page.alternatives.length === 0) {
     faqs.push({
       question: `Is there a cheaper alternative to ${name}?`,
-      answer: `No. Nothing in the catalog is cheaper than ${name} on a blended rate (75% input, 25% output).`,
+      answer: `No. No current, non-stale model in the catalog is cheaper than ${name} on a blended rate (75% input, 25% output).`,
     });
   } else {
     const top = page.alternatives
@@ -100,9 +100,9 @@ export function modelFaq(page: ModelPage, input: ModelFaqInput): Faq[] {
 
   faqs.push({
     question: `How large is the context window of ${name}?`,
-    answer: `${name} accepts up to ${formatContext(model.contextWindow)} tokens of context${
-      model.maxOutput ? ` and can produce up to ${formatContext(model.maxOutput)} tokens of output` : ''
-    }.`,
+    answer: `${name} has a ${formatContext(model.contextWindow)}-token total context window${
+      model.maxInput ? `, with a maximum of ${formatContext(model.maxInput)} input tokens per request` : ''
+    }${model.maxOutput ? ` and up to ${formatContext(model.maxOutput)} output tokens` : ''}.`,
   });
 
   if (input.history) {

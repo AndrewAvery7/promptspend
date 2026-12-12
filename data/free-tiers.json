@@ -433,7 +433,7 @@
       "card": "unclear",
       "training": "no",
       "whatsFree": "Typically 1 million tokens per participating model for 90 days, Singapore region only",
-      "updated": "2026-12-11",
+      "updated": "2026-12-12",
       "basis": {
         "verdict": ["alibaba-quota", "alibaba-validity"],
         "card": ["alibaba-account-info", "alibaba-signup", "alibaba-free-trial-signup"],
@@ -443,10 +443,10 @@
         {
           "id": "alibaba-quota",
           "topic": "credits",
-          "statement": "Each model has its own free quota, typically 1,000,000 tokens, which cannot be combined or moved between models.",
+          "statement": "Participating models each have their own free quota, typically 1,000,000 tokens, which cannot be combined or moved between models.",
           "quote": "Each model has its own independent free quota (typically 1 million tokens), which cannot be merged or transferred across models.",
           "url": "https://www.alibabacloud.com/help/en/model-studio/new-free-quota",
-          "readOn": "2026-12-06"
+          "readOn": "2026-12-12"
         },
         {
           "id": "alibaba-validity",
@@ -962,7 +962,7 @@
       "card": "yes",
       "training": "yes",
       "whatsFree": "Nothing up front; a $5 voucher after $5 of top-ups",
-      "updated": "2026-10-29",
+      "updated": "2026-12-12",
       "basis": {
         "verdict": ["moonshot-minimum"],
         "card": ["moonshot-minimum", "moonshot-payment"],
@@ -975,7 +975,7 @@
           "statement": "You must top up at least $1 to start, and receive a $5 voucher once your top-ups reach $5.",
           "quote": "To prevent abuse, a minimum recharge of $1 is required to start using the API; when your cumulative recharge reaches $5, you receive a $5 voucher.",
           "url": "https://platform.kimi.ai/docs/pricing/limits",
-          "readOn": "2026-10-29"
+          "readOn": "2026-12-12"
         },
         {
           "id": "moonshot-k3",
@@ -1018,7 +1018,7 @@
           "statement": "Rate limits rise with your total top-ups, from Tier0 at $1 up to Tier5 at $3,000.",
           "quote": "Rate limits are applied based on each account’s cumulative recharge amount",
           "url": "https://platform.kimi.ai/docs/pricing/limits",
-          "readOn": "2026-10-29"
+          "readOn": "2026-12-12"
         },
         {
           "id": "moonshot-region",

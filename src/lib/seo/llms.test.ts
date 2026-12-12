@@ -48,6 +48,22 @@ const SET = buildPages(
   { asOf: ASOF },
 );
 
+describe('renderLlmsFullTxt promotion sorting', () => {
+  it('sorts by the effective displayed rate, not the future list rate', () => {
+    const set = buildPages(
+      catalog([
+        model('paid', { pricing: { input: 0.1, output: 0.4 } }),
+        model('promo', {
+          pricing: { input: 1, output: 4, intro: { input: 0, output: 0, until: '2026-08-31' } },
+        }),
+      ]),
+      { asOf: ASOF },
+    );
+    const text = renderLlmsFullTxt(set, INPUT);
+    expect(text.indexOf('/models/promo/')).toBeLessThan(text.indexOf('/models/paid/'));
+  });
+});
+
 describe('renderLlmsTxt', () => {
   it('is an index, not a data dump', () => {
     const text = renderLlmsTxt(SET, INPUT);

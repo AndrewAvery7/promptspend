@@ -18,6 +18,17 @@ function model(overrides: Partial<Model> = {}): Model {
 }
 
 describe('observedSessionCost', () => {
+  it('checks input independently from the total context', () => {
+    const result = observedSessionCost(
+      model({ contextWindow: 1050000, maxInput: 922000, maxOutput: 128000 }),
+      {
+        requests: [{ inputTokens: 922001, outputTokens: 1, reasoningTokens: 0 }],
+      },
+    );
+    expect(result.warnings.join(' ')).toMatch(/input ceiling/);
+    expect(result.warnings.join(' ')).not.toMatch(/context window/);
+  });
+
   it('prices observed request totals without synthesizing conversation history again', () => {
     const result = observedSessionCost(model(), {
       requests: [

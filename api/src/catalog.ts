@@ -263,7 +263,9 @@ export interface PriceRow {
   cacheWrite1h: number | null;
   cacheStoragePerMillionTokenHour: number | null;
   contextWindow: number;
+  maxInput: number | null;
   maxOutput: number | null;
+  limitsSource: string | null;
   status: string;
   lastVerified: string;
   promotionalUntil: string | null;
@@ -286,7 +288,9 @@ export function priceRows(catalog: PricingCatalog, asOf: Date = new Date()): Pri
       cacheWrite1h: model.pricing.cacheWrite1h ?? null,
       cacheStoragePerMillionTokenHour: model.pricing.cacheStoragePerMillionTokenHour ?? null,
       contextWindow: model.contextWindow,
+      maxInput: model.maxInput ?? null,
       maxOutput: model.maxOutput ?? null,
+      limitsSource: model.limitsSource ?? null,
       status: model.status,
       lastVerified: model.provenance.lastVerified,
       promotionalUntil: promoted ? (model.pricing.intro?.until ?? null) : null,
@@ -315,6 +319,8 @@ const CSV_COLUMNS: (keyof PriceRow)[] = [
   'standardOutput',
   'cacheStoragePerMillionTokenHour',
   'cacheWrite1h',
+  'maxInput',
+  'limitsSource',
 ];
 
 /** RFC 4180: quote anything containing a comma, quote or newline; double the quotes. */

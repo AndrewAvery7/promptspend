@@ -15,7 +15,7 @@
  * is worse than no number at all.
  */
 
-import { blendedRate, type PageSet } from './pages';
+import { blendedPricing, type PageSet } from './pages';
 import { VERDICT_LABEL, type FreeTierPageSet } from './free-tier-pages';
 import {
   APP_PAGE_PATH,
@@ -230,7 +230,7 @@ Check the vendor before committing money to a number.`;
 export function renderLlmsFullTxt(set: PageSet, input: LlmsTxtInput): string {
   const { siteUrl, apiUrl, generatedAt } = input;
   const rows = [...set.models]
-    .sort((a, b) => blendedRate(a.model) - blendedRate(b.model) || a.id.localeCompare(b.id))
+    .sort((a, b) => blendedPricing(a.effective) - blendedPricing(b.effective) || a.id.localeCompare(b.id))
     .map((page) => {
       const { model, effective } = page;
       const notes: string[] = [];

@@ -296,6 +296,11 @@ export function conversationCost(
       `The largest turn needs ${formatTokens(tokens.peakRequestTokens + generated)} tokens${withReasoning}, past ${model.displayName}’s ${formatTokens(model.contextWindow)} context window — this conversation could not actually run.`,
     );
   }
+  if (model.maxInput !== undefined && tokens.peakRequestTokens > model.maxInput) {
+    warnings.push(
+      `The largest turn needs ${formatTokens(tokens.peakRequestTokens)} input tokens, past ${model.displayName}’s ${formatTokens(model.maxInput)} input ceiling.`,
+    );
+  }
   if (model.maxOutput !== undefined && generated > model.maxOutput) {
     warnings.push(
       `A ${formatTokens(generated)}-token response${withReasoning} is past ${model.displayName}’s ${formatTokens(model.maxOutput)} output ceiling.`,

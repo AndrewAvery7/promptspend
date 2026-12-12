@@ -112,7 +112,7 @@ describe('hoverMarkdown', () => {
     const markdown = hoverMarkdown(matchIn('"claude-sonnet-5"'), catalog);
     expect(markdown).toContain('| Input |');
     expect(markdown).toContain('| Output |');
-    expect(markdown).toContain('| Context |');
+    expect(markdown).toContain('| Total context |');
   });
 
   it('always says where the number came from and when', () => {

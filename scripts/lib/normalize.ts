@@ -217,7 +217,10 @@ export function fromLiteLLM(catalog: Record<string, unknown>, allowlist: Allowli
       inputPerMillion: round6(input * 1e6),
       outputPerMillion: round6(output * 1e6),
       ...(typeof cached === 'number' && cached > 0 ? { cachedInputPerMillion: round6(cached * 1e6) } : {}),
-      ...(typeof entry.max_input_tokens === 'number'
+      // LiteLLM's maximum input is not the total context window. Preserve the
+      // existing fallback for other vendors, but never overwrite a verified
+      // OpenAI total with this input-only figure.
+      ...(family.providerId !== 'openai' && typeof entry.max_input_tokens === 'number'
         ? { contextWindow: Math.round(entry.max_input_tokens) }
         : {}),
       ...(typeof entry.max_output_tokens === 'number'
@@ -287,6 +290,9 @@ export interface Override {
   aliasOf?: string;
   releaseDate?: string;
   contextWindow?: number;
+  /** A vendor-documented input ceiling, separate from the total context. */
+  maxInput?: number;
+  limitsSource?: string;
   maxOutput?: number;
   capabilityIndex?: number;
   capabilities?: { reasoning: boolean; vision: boolean };

@@ -117,7 +117,7 @@ describe('modelFaq', () => {
     expect(faqs[0]!.answer).toContain('$1 per 1M input tokens and $4 per 1M output tokens');
     expect(faqs[0]!.answer).toContain('2026-08-01');
     expect(faqs[2]!.answer).toContain('gpt-5-mini');
-    expect(faqs[3]!.answer).toContain('400K tokens');
+    expect(faqs[3]!.answer).toContain('400K-token total context window');
   });
 
   it('says plainly when nothing is cheaper', () => {

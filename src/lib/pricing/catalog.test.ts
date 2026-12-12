@@ -184,6 +184,18 @@ describe('validateCatalog', () => {
     expect(validateCatalog(broken)).toContainEqual(expect.stringContaining('is not a known model'));
   });
 
+  it('rejects invalid input limits and non-HTTPS limits sources', () => {
+    const broken = {
+      ...CATALOG,
+      models: [
+        { ...CATALOG.models[0]!, contextWindow: 1000, maxInput: 2000, limitsSource: 'http://example.com' },
+      ],
+    };
+    const errors = validateCatalog(broken);
+    expect(errors).toContainEqual(expect.stringContaining('maxInput (2000) exceeds contextWindow'));
+    expect(errors).toContainEqual(expect.stringContaining('limitsSource must be an HTTPS URL'));
+  });
+
   it('rejects maxOutput larger than the context window', () => {
     const broken = {
       ...CATALOG,

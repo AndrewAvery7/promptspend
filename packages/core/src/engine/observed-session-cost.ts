@@ -165,6 +165,11 @@ export function observedSessionCost(
         `Request ${requestNumber} totals ${formatTokens(input + output + reasoning)} tokens, past ${model.displayName}'s ${formatTokens(model.contextWindow)} context window.`,
       );
     }
+    if (model.maxInput !== undefined && input > model.maxInput) {
+      warnings.push(
+        `Request ${requestNumber} uses ${formatTokens(input)} input tokens, past ${model.displayName}'s ${formatTokens(model.maxInput)} input ceiling.`,
+      );
+    }
     if (model.maxOutput !== undefined && output + reasoning > model.maxOutput) {
       warnings.push(
         `Request ${requestNumber} uses ${formatTokens(output + reasoning)} output tokens, past ${model.displayName}'s ${formatTokens(model.maxOutput)} output ceiling.`,

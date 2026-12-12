@@ -89,6 +89,8 @@ const METADATA_FIELDS = [
   'aliasOf',
   'releaseDate',
   'contextWindow',
+  'maxInput',
+  'limitsSource',
   'maxOutput',
   'capabilityIndex',
   'capabilities.reasoning',

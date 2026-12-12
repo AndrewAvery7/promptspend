@@ -97,6 +97,37 @@ describe('escapeHtml', () => {
 });
 
 describe('rendered pages', () => {
+  it('distinguishes total context from a separately sourced maximum input', () => {
+    const limited = model('limited', {
+      contextWindow: 1050000,
+      maxInput: 922000,
+      maxOutput: 128000,
+      limitsSource: 'https://example.com/limits',
+    });
+    const set = buildPages(catalog([limited]), { asOf: ASOF });
+    const html = renderModelPage(set.models[0]!, recordingContext());
+    expect(html).toContain('Maximum input');
+    expect(html).toContain('922K');
+    expect(html).toContain('https://example.com/limits');
+  });
+
+  it('sorts active free promotions first and never recommends paid alternatives to them', () => {
+    const promo = model('promo', {
+      pricing: { input: 1, output: 4, intro: { input: 0, output: 0, until: '2026-08-31' } },
+      capabilityIndex: undefined,
+    });
+    const paid = model('paid', { pricing: { input: 0.1, output: 0.4 } });
+    const set = buildPages(catalog([paid, promo]), { asOf: ASOF });
+    const index = renderModelsIndex(set, recordingContext());
+    expect(index.indexOf('/models/promo/')).toBeLessThan(index.indexOf('/models/paid/'));
+    const html = renderModelPage(
+      set.models.find((page) => page.id === 'promo')!,
+      recordingContext(),
+    );
+    expect(html).toContain('No current, non-stale model in the catalog is cheaper');
+    expect(html).not.toContain('simply the cheaper options, best-scored first');
+  });
+
   it('escapes a display name that arrived from upstream carrying markup', () => {
     const hostile = model('evil', { displayName: '<script>alert(1)</script>' });
     const set = buildPages(catalog([hostile]), { asOf: ASOF });
