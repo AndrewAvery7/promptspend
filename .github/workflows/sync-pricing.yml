@@ -364,6 +364,13 @@ jobs:
           gh workflow run deploy.yml --ref main
           gh workflow run notify-alerts.yml --ref main
 
+      # A bot commit dispatches Pages asynchronously. Wait for both public
+      # surfaces even on a no-op sync; failures flow to the existing /fail ping.
+      - name: Verify public API catalog parity
+        if: steps.sync.outputs.degraded != 'true'
+        id: api-parity
+        run: python3 scripts/check-public-api-parity.py public/data/pricing.json
+
       # Last, so the manifest above is committed first: a degraded run should
       # still be loud.
       - name: Fail the run if the sources were degraded

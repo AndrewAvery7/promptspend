@@ -31,6 +31,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 # One deployment at a time, never cancelling one in flight: an interrupted
 # `wrangler deploy` is the thing to avoid, not a slow queue.
@@ -141,6 +142,25 @@ jobs:
           echo "::error::promptspend.dev did not answer after the deploy."
           exit 1
 
+      - name: Verify public API catalog parity
+        if: steps.creds.outputs.ready == 'true'
+        id: api-parity
+        continue-on-error: true
+        working-directory: ${{ github.workspace }}
+        run: python3 scripts/check-public-api-parity.py public/data/pricing.json
+
+      - name: Alert on API catalog parity failure
+        if: steps.api-parity.outcome == 'failure'
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/report-api-parity-failure.sh
+
+      - name: Fail if public API parity failed
+        if: steps.api-parity.outcome == 'failure'
+        run: exit 1
+
   alerts:
     needs: changes
     if: needs.changes.outputs.worker == 'true'
@@ -208,3 +228,22 @@ jobs:
           done
           echo "::error::api.promptspend.dev did not answer after the deploy."
           exit 1
+
+      - name: Verify public API catalog parity
+        if: steps.creds.outputs.ready == 'true'
+        id: api-parity
+        continue-on-error: true
+        working-directory: ${{ github.workspace }}
+        run: python3 scripts/check-public-api-parity.py public/data/pricing.json
+
+      - name: Alert on API catalog parity failure
+        if: steps.api-parity.outcome == 'failure'
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/report-api-parity-failure.sh
+
+      - name: Fail if public API parity failed
+        if: steps.api-parity.outcome == 'failure'
+        run: exit 1
