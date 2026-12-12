@@ -95,12 +95,50 @@ function tableCells(line: string): string[] {
 const TABLE_RULE = /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$/;
 
 /**
+ * What a column holds, read from its header, so a price table can be drawn
+ * as one: the old price muted and struck through, the new one in bold, dates
+ * quiet, a "Change" column as colored labels. Anything unrecognised is plain.
+ */
+function columnRole(header: string): string | null {
+  const h = header.toLowerCase();
+  if (/^(before|was|old)\b/.test(h)) return 'was';
+  if (/^(now|after|new price)\b/.test(h)) return 'now';
+  if (/^(change|status|what changed)\b/.test(h)) return 'change';
+  if (/(confirmed|date|added|updated|until)/.test(h)) return 'date';
+  if (/(price|cost)/.test(h)) return 'price';
+  return null;
+}
+
+/** The color of a "Change" label: a cut reads green, an increase red, an ended deal amber. */
+function changeTone(text: string): string {
+  if (/\b(cut|drop|drops|dropped|lower|lowered|cheaper|decrease|free)\b/i.test(text)) return 'down';
+  if (/\b(rise|rises|raised|increase|increased|higher|hike)\b/i.test(text)) return 'up';
+  if (/\b(ended|ends|expired|expires|ending|retired|deprecated)\b/i.test(text)) return 'ended';
+  return 'info';
+}
+
+/** A cell's HTML; in a price column a "(intro ... until ...)" note goes on its own quieter line. */
+function cellHtml(cell: string, role: string | null, base: string): string {
+  const html = inline(cell, base);
+  if (role === 'change') return `<span class="tag tag-${changeTone(cell)}">${html}</span>`;
+  // Only price columns carry notes like "(intro $0.50 / $2.50 until 2027-05-16)".
+  if (role !== 'price' && role !== 'was' && role !== 'now') return html;
+  if (/<a |<code>/.test(html)) return html;
+  const note = /\s*\(([^()]+)\)\s*$/.exec(html);
+  const main = note ? html.slice(0, note.index) : html;
+  // The old price is struck through on its own, so its note stays readable.
+  const price = role === 'was' ? `<s>${main}</s>` : main;
+  return note ? `${price} <span class="cell-note">(${note[1]})</span>` : price;
+}
+
+/**
  * A pipe table: a header row, a `| --- | ---: |` rule, then body rows, every
  * line starting with `|`. A `---:` rule right-aligns that column (prices,
- * counts). The table sits in a focusable scroll box because a wide one scrolls
- * sideways on a phone (axe: scrollable-region-focusable). Returns null for
- * anything that isn't a well-formed table, which then falls through to a
- * paragraph and shows up in review.
+ * counts). The first cell of each row is its row header (the model name). The
+ * table sits in a focusable scroll box because a wide one scrolls sideways on
+ * a phone (axe: scrollable-region-focusable). Returns null for anything that
+ * isn't a well-formed table, which then falls through to a paragraph and shows
+ * up in review.
  */
 function renderTable(lines: string[], base: string): string | null {
   if (lines.length < 2 || !lines.every((line) => line.trim().startsWith('|'))) return null;
@@ -109,12 +147,25 @@ function renderTable(lines: string[], base: string): string | null {
   const numeric = tableCells(lines[1]!).map((rule) => rule.endsWith(':') && !rule.startsWith(':'));
   const rows = lines.slice(2).map(tableCells);
   if (rows.some((row) => row.length !== header.length)) return null;
-  const cls = (i: number) => (numeric[i] ? ' class="num"' : '');
+  const roles = header.map(columnRole);
+  const cls = (i: number) => {
+    const names = [numeric[i] ? 'num' : '', roles[i] ? `col-${roles[i]}` : ''].filter(Boolean);
+    return names.length ? ` class="${names.join(' ')}"` : '';
+  };
   const head = header.map((cell, i) => `<th scope="col"${cls(i)}>${inline(cell, base)}</th>`).join('');
   const body = rows
-    .map((row) => `<tr>${row.map((cell, i) => `<td${cls(i)}>${inline(cell, base)}</td>`).join('')}</tr>`)
+    .map(
+      (row) =>
+        `<tr>${row
+          .map((cell, i) =>
+            i === 0
+              ? `<th scope="row"${cls(i)}>${cellHtml(cell, roles[i] ?? null, base)}</th>`
+              : `<td${cls(i)}>${cellHtml(cell, roles[i] ?? null, base)}</td>`,
+          )
+          .join('')}</tr>`,
+    )
     .join('');
-  return `<div class="tablewrap" tabindex="0"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  return `<div class="tablewrap data-table" tabindex="0"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 /** Markdown body to HTML. See the module doc for exactly what's supported. */

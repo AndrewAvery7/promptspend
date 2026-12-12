@@ -76,10 +76,29 @@ describe('renderMarkdown', () => {
       '| Model | Price |\n| ----- | ----: |\n| **Mistral Large 4** | $0.70 / $2.10 |\n| GPT-5.6 Sol | $5 / $30 |',
     );
     expect(html).toBe(
-      '<div class="tablewrap" tabindex="0"><table><thead><tr><th scope="col">Model</th><th scope="col" class="num">Price</th></tr></thead>' +
-        '<tbody><tr><td><strong>Mistral Large 4</strong></td><td class="num">$0.70 / $2.10</td></tr>' +
-        '<tr><td>GPT-5.6 Sol</td><td class="num">$5 / $30</td></tr></tbody></table></div>',
+      '<div class="tablewrap data-table" tabindex="0"><table><thead><tr><th scope="col">Model</th><th scope="col" class="num col-price">Price</th></tr></thead>' +
+        '<tbody><tr><th scope="row"><strong>Mistral Large 4</strong></th><td class="num col-price">$0.70 / $2.10</td></tr>' +
+        '<tr><th scope="row">GPT-5.6 Sol</th><td class="num col-price">$5 / $30</td></tr></tbody></table></div>',
     );
+  });
+
+  it('marks a price table by its headers: old price struck, new price bold, change as a colored label, notes quieter', () => {
+    const html = renderMarkdown(
+      '| Model | Change | Before | Now | Last confirmed |\n| --- | --- | --- | --- | --- |\n' +
+        '| Mistral Large 4 | Price cut | $1.36 / $4.18 | $0.70 / $2.10 | 2026-12-12 |\n' +
+        '| Gemini 4 Carbon | Launch rate ended | $2 / $10 (until Nov 30) | $4 / $20 | 2026-12-12 |\n' +
+        '| GPT-X | Price increase | $1 / $2 | $2 / $4 | 2026-12-12 |\n' +
+        '| New One | Added | - | $1 / $5 | 2026-12-12 |',
+    );
+    expect(html).toContain(
+      '<td class="col-was"><s>$1.36 / $4.18</s></td><td class="col-now">$0.70 / $2.10</td>',
+    );
+    expect(html).toContain('<td class="col-change"><span class="tag tag-down">Price cut</span></td>');
+    expect(html).toContain('<span class="tag tag-ended">Launch rate ended</span>');
+    expect(html).toContain('<span class="tag tag-up">Price increase</span>');
+    expect(html).toContain('<span class="tag tag-info">Added</span>');
+    expect(html).toContain('<s>$2 / $10</s> <span class="cell-note">(until Nov 30)</span>');
+    expect(html).toContain('<td class="col-date">2026-12-12</td>');
   });
 
   it('leaves a malformed table (no rule line, or a ragged row) as a paragraph', () => {
