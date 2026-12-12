@@ -281,7 +281,10 @@ async function main(): Promise<void> {
   // page the date its content last changed rather than today's. See
   // src/lib/seo/ledger.ts.
   const ledger = await readLedger();
-  const set = buildPages(catalog, { asOf, ledger, maxComparisons: COMPARISON_GROWTH_FROZEN });
+  const featured = new Set<string>(
+    (JSON.parse(await readFile(FEATURED, 'utf8')) as { slugs: string[] }).slugs,
+  );
+  const set = buildPages(catalog, { asOf, ledger, featured, maxComparisons: COMPARISON_GROWTH_FROZEN });
 
   // Free-tier pages: hand-verified facts plus this morning's re-check of their
   // sources. The facts must cover exactly the catalog's providers; the report
@@ -344,9 +347,6 @@ async function main(): Promise<void> {
     rows,
   };
 
-  const featured = new Set<string>(
-    (JSON.parse(await readFile(FEATURED, 'utf8')) as { slugs: string[] }).slugs,
-  );
   const unknownFeatured = [...featured].filter((slug) => !set.comparisons.some((page) => page.slug === slug));
   if (unknownFeatured.length > 0)
     throw new Error(`featured comparisons not built: ${unknownFeatured.join(', ')}`);
@@ -443,7 +443,11 @@ async function main(): Promise<void> {
   await writeFileAt(fileFor(set.modelsIndex.path), renderModelsIndex(set, ctx));
   await writeFileAt(fileFor(set.providersIndex.path), renderProvidersIndex(set, ctx, freeTierLinks));
   await writeFileAt(fileFor(set.comparisonsIndex.path), renderComparisonsIndex(set, ctx));
-  for (const page of set.models) await writeFileAt(fileFor(page.path), renderModelPage(page, ctx));
+  for (const page of set.models)
+    await writeFileAt(
+      fileFor(page.path),
+      renderModelPage(page, ctx, freeTierLinks.get(page.model.providerId)),
+    );
   for (const page of set.providers) {
     await writeFileAt(fileFor(page.path), renderProviderPage(page, ctx, freeTierLinks.get(page.id)));
   }

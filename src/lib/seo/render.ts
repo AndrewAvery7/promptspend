@@ -976,7 +976,22 @@ ${rows}
 
 // -------------------------------------------------------------- model page
 
-export function renderModelPage(page: ModelPage, ctx: RenderContext): string {
+/**
+ * A model's sourced benchmark figure, when `data/benchmarks.json` has one: the
+ * same independent index the featured comparisons use, with its source and the
+ * date it was read. Nothing is shown for a model without a row, rather than a
+ * figure from memory.
+ */
+function modelBenchmark(page: ModelPage, ctx: RenderContext): string {
+  const entry = ctx.benchmarks?.get(page.model.id);
+  if (!entry || entry.score === null) return '';
+  const name = escapeHtml(page.model.displayName);
+  return `<h2>Independent benchmark</h2>
+        <p>${name} scores ${escapeHtml(String(entry.score))}${escapeHtml(entry.unit)} on the ${escapeHtml(entry.benchmark)}, ${escapeHtml(entry.reportedBy)}. <a href="${escapeHtml(entry.url)}" rel="nofollow noopener">Source</a>, read ${escapeHtml(entry.readOn)}.</p>
+        <p class="muted">One benchmark is a narrow view of quality; test on your own prompts before switching.</p>`;
+}
+
+export function renderModelPage(page: ModelPage, ctx: RenderContext, freeTier?: FreeTierLink): string {
   const { model, effective } = page;
   const faqs = modelFaq(page, { sourceLabel: sourceLabel(model), history: ctx.history });
   const crumbs: Crumb[] = [
@@ -1039,6 +1054,14 @@ ${page.alternatives
       'Provider',
       `<a href="${escapeHtml(href(ctx, page.providerPath))}">${escapeHtml(page.providerName)}</a>`,
     ],
+    ...(freeTier
+      ? ([
+          [
+            'Free tier',
+            `<a href="${escapeHtml(href(ctx, freeTier.path))}">${escapeHtml(VERDICT_LABEL[freeTier.verdict])}</a> &middot; ${escapeHtml(page.providerName)}&rsquo;s free-use terms, in its own words`,
+          ],
+        ] as [string, string][])
+      : []),
     [
       'Status',
       model.status === 'current' ? 'Current' : model.status === 'legacy' ? 'Legacy' : 'Retired by its vendor',
@@ -1121,6 +1144,8 @@ ${page.comparisons.map((link) => `          <li><a href="${escapeHtml(href(ctx, 
         </ul>`
             : ''
         }
+
+        ${modelBenchmark(page, ctx)}
 
         <h2>Specification</h2>
         <div class="card tablewrap" tabindex="0">

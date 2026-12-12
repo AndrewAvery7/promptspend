@@ -50,6 +50,26 @@ describe('buildPages', () => {
     expect(new Set(set.all.map((page) => page.path)).size).toBe(set.all.length);
   });
 
+  it("lists a model's featured comparisons first among its comparison links", () => {
+    const raw = () =>
+      catalog([
+        model('gpt-5', { providerId: 'openai' }),
+        model('gpt-5-mini', { providerId: 'openai' }),
+        model('claude', { providerId: 'anthropic' }),
+      ]);
+    const plain = buildPages(raw(), { asOf: ASOF });
+    const links = plain.models.find((page) => page.id === 'claude')!.comparisons;
+    expect(links).toHaveLength(2);
+    const last = links[1]!;
+    const slug = plain.comparisons.find((page) => page.path === last.path)!.slug;
+
+    const set = buildPages(raw(), { asOf: ASOF, featured: new Set([slug]) });
+    expect(set.models.find((page) => page.id === 'claude')!.comparisons.map((link) => link.path)).toEqual([
+      last.path,
+      links[0]!.path,
+    ]);
+  });
+
   it('leaves routing aliases without a page of their own', () => {
     // Two URLs for one purchasable model would compete with each other, and
     // the alias is listed on the model it routes to instead.
