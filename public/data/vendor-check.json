@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-12T14:07:38.583Z",
+  "checkedAt": "2026-12-12T14:47:25.987Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -352,9 +352,9 @@
       ]
     },
     {
-      "url": "https://www.tencentcloud.com/document/product/1300/78937.md",
+      "url": "https://www.tencentcloud.com/document/product/1300/78937",
       "ok": true,
-      "note": "274 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "44761 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "tencent-hy4",
         "tencent-hy4-flash",
@@ -1245,21 +1245,21 @@
     },
     {
       "id": "tencent-hy4",
-      "url": "https://www.tencentcloud.com/document/product/1300/78937.md",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (page has no pricing content)"
+      "url": "https://www.tencentcloud.com/document/product/1300/78937",
+      "status": "confirmed",
+      "detail": "page lists $0.834/$2.501 (cached $0.042)"
     },
     {
       "id": "tencent-hy4-flash",
-      "url": "https://www.tencentcloud.com/document/product/1300/78937.md",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (page has no pricing content)"
+      "url": "https://www.tencentcloud.com/document/product/1300/78937",
+      "status": "confirmed",
+      "detail": "page lists $0.07/$0.281 (cached $0.003)"
     },
     {
       "id": "tencent-hy3",
-      "url": "https://www.tencentcloud.com/document/product/1300/78937.md",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (page has no pricing content)"
+      "url": "https://www.tencentcloud.com/document/product/1300/78937",
+      "status": "confirmed",
+      "detail": "page lists $0.132/$0.528 (cached $0.033)"
     },
     {
       "id": "writer-palmyra-x6",
@@ -1364,7 +1364,7 @@
       "detail": "page lists $0.25/$2"
     }
   ],
-  "confirmed": 141,
+  "confirmed": 144,
   "mismatched": 0,
-  "unconfirmed": 3
+  "unconfirmed": 0
 }

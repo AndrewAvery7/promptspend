@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-12T14:10:51.522Z",
+  "checkedAt": "2026-12-12T14:50:34.691Z",
   "sources": [
     {
       "url": "https://developers.openai.com/api/docs/deprecations.md",
@@ -57,42 +57,6 @@
       "url": "https://aistudio.google.com/docs/deprecations.md"
     },
     {
-      "id": "gpt-5",
-      "providerId": "openai",
-      "vendorName": "gpt-5",
-      "date": "2026-12-11",
-      "shutDown": true,
-      "source": "OpenAI's deprecations page",
-      "url": "https://developers.openai.com/api/docs/deprecations.md"
-    },
-    {
-      "id": "gpt-5-mini",
-      "providerId": "openai",
-      "vendorName": "gpt-5-mini",
-      "date": "2026-12-11",
-      "shutDown": true,
-      "source": "OpenAI's deprecations page",
-      "url": "https://developers.openai.com/api/docs/deprecations.md"
-    },
-    {
-      "id": "gpt-5-nano",
-      "providerId": "openai",
-      "vendorName": "gpt-5-nano",
-      "date": "2026-12-11",
-      "shutDown": true,
-      "source": "OpenAI's deprecations page",
-      "url": "https://developers.openai.com/api/docs/deprecations.md"
-    },
-    {
-      "id": "gpt-5-pro",
-      "providerId": "openai",
-      "vendorName": "gpt-5-pro",
-      "date": "2026-12-11",
-      "shutDown": true,
-      "source": "OpenAI's deprecations page",
-      "url": "https://developers.openai.com/api/docs/deprecations.md"
-    },
-    {
       "id": "gpt-5.1",
       "providerId": "openai",
       "vendorName": "gpt-5.1",
@@ -127,24 +91,6 @@
       "shutDown": false,
       "source": "Mistral's models page",
       "url": "https://docs.mistral.ai/models/"
-    },
-    {
-      "id": "o3",
-      "providerId": "openai",
-      "vendorName": "o3",
-      "date": "2026-12-11",
-      "shutDown": true,
-      "source": "OpenAI's deprecations page",
-      "url": "https://developers.openai.com/api/docs/deprecations.md"
-    },
-    {
-      "id": "o3-pro",
-      "providerId": "openai",
-      "vendorName": "o3-pro",
-      "date": "2026-12-11",
-      "shutDown": true,
-      "source": "OpenAI's deprecations page",
-      "url": "https://developers.openai.com/api/docs/deprecations.md"
     }
   ]
 }

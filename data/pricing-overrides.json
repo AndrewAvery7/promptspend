@@ -2386,7 +2386,7 @@
         "note": "Estimate — Hy tokenizer, calibrated for mixed English/Chinese"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937",
       "verifiedAs": "hy4",
       "verifyHint": "Read the Singapore table row whose API name is exactly `hy4` (not hy4-flash, not hy4-preview). The page also hosts other labs' models; ignore them. The list price is the base; the limited-time 50% discount note is the intro block.",
@@ -2422,7 +2422,7 @@
         "note": "Estimate — Hy tokenizer, calibrated for mixed English/Chinese"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937",
       "verifiedAs": "hy4-flash",
       "verifyHint": "Read the Singapore table row whose API name is exactly `hy4-flash`.",
@@ -2451,7 +2451,7 @@
         "note": "Estimate — Hy tokenizer, calibrated for mixed English/Chinese"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937",
       "verifiedAs": "hy3",
       "verifyHint": "Read the Singapore table row whose API name is exactly `hy3`.",
