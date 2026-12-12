@@ -81,9 +81,7 @@ type TrackingModule = typeof import('expo-tracking-transparency');
 const SUPPORTED = Platform.OS === 'ios' || Platform.OS === 'android';
 
 let firebase:
-  | { mod: AnalyticsModule; instance: ReturnType<AnalyticsModule['getAnalytics']> }
-  | null
-  | undefined;
+  { mod: AnalyticsModule; instance: ReturnType<AnalyticsModule['getAnalytics']> } | null | undefined;
 let enabled = false;
 let ready: Promise<void> | null = null;
 
