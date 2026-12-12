@@ -3,8 +3,8 @@
   "pages": {
     "/compare/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-05",
-      "fingerprint": "1b64622361f181"
+      "lastmod": "2026-12-12",
+      "fingerprint": "132b9b5b596bb4"
     },
     "/compare/amazon-nova-2-lite-v1-0-vs-claude-haiku-4-5/": {
       "published": "2026-10-29",
@@ -166,6 +166,13 @@
       "fingerprint": "020367f0fb18e9",
       "left": "claude-fable-5-2",
       "right": "gpt-6-2-astra"
+    },
+    "/compare/claude-fable-5-2-vs-gpt-6-3-astra/": {
+      "published": "2026-12-12",
+      "lastmod": "2026-12-12",
+      "fingerprint": "197af29691987d",
+      "left": "claude-fable-5-2",
+      "right": "gpt-6-3-astra"
     },
     "/compare/claude-fable-5-2-vs-meta-muse-wonder-1-0/": {
       "published": "2026-12-04",
@@ -502,6 +509,13 @@
       "fingerprint": "1efa67d6012812",
       "left": "claude-opus-5-5",
       "right": "gpt-6-2-astra"
+    },
+    "/compare/claude-opus-5-5-vs-gpt-6-3-astra/": {
+      "published": "2026-12-12",
+      "lastmod": "2026-12-12",
+      "fingerprint": "1c51958ec5b6b3",
+      "left": "claude-opus-5-5",
+      "right": "gpt-6-3-astra"
     },
     "/compare/claude-opus-5-5-vs-meta-muse-wonder-1-0/": {
       "published": "2026-10-24",
@@ -1273,6 +1287,13 @@
       "left": "gemini-4-carbon",
       "right": "gpt-6-2-sol"
     },
+    "/compare/gemini-4-carbon-vs-gpt-6-3-astra/": {
+      "published": "2026-12-12",
+      "lastmod": "2026-12-12",
+      "fingerprint": "1203a03c2e9bd3",
+      "left": "gemini-4-carbon",
+      "right": "gpt-6-3-astra"
+    },
     "/compare/gemini-4-hydrogen-vs-gpt-6-1-sol/": {
       "published": "2026-11-25",
       "lastmod": "2026-12-06",
@@ -1314,6 +1335,13 @@
       "fingerprint": "04a5113bc16e4e",
       "left": "gemini-4-neon",
       "right": "gpt-6-2-sol"
+    },
+    "/compare/gemini-4-neon-vs-gpt-6-3-astra/": {
+      "published": "2026-12-12",
+      "lastmod": "2026-12-12",
+      "fingerprint": "186d8c29cb4d23",
+      "left": "gemini-4-neon",
+      "right": "gpt-6-3-astra"
     },
     "/compare/gpt-5-1-vs-xai-grok-4-3/": {
       "published": "2026-08-02",
@@ -1766,7 +1794,7 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-12",
-      "fingerprint": "04fcc375075b48"
+      "fingerprint": "093896dfc11ad3"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2245,23 +2273,23 @@
     },
     "/models/gpt-5-mini/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-04",
-      "fingerprint": "19776408c73976"
+      "lastmod": "2026-12-12",
+      "fingerprint": "0e3e7ca508dd47"
     },
     "/models/gpt-5-nano/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-04",
-      "fingerprint": "18080beab6ad9f"
+      "lastmod": "2026-12-12",
+      "fingerprint": "0aaab364d56a67"
     },
     "/models/gpt-5-pro/": {
       "published": "2026-10-29",
-      "lastmod": "2026-10-29",
-      "fingerprint": "03c58064eeaec1"
+      "lastmod": "2026-12-12",
+      "fingerprint": "1dd728b6d6f4aa"
     },
     "/models/gpt-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-04",
-      "fingerprint": "1c4638748d3463"
+      "lastmod": "2026-12-12",
+      "fingerprint": "17074c1f55ef93"
     },
     "/models/gpt-6-1-sol/": {
       "published": "2026-10-24",
@@ -2286,7 +2314,7 @@
     "/models/gpt-6-3-astra/": {
       "published": "2026-12-12",
       "lastmod": "2026-12-12",
-      "fingerprint": "1cfd2e655fdd00"
+      "fingerprint": "0b1c9b60c9253f"
     },
     "/models/gpt-6-astra/": {
       "published": "2026-10-24",
@@ -2470,13 +2498,13 @@
     },
     "/models/o3-pro/": {
       "published": "2026-10-29",
-      "lastmod": "2026-10-29",
-      "fingerprint": "1a91b79b6ca2f0"
+      "lastmod": "2026-12-12",
+      "fingerprint": "1491896b62bce4"
     },
     "/models/o3/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-04",
-      "fingerprint": "13da06ef526c29"
+      "lastmod": "2026-12-12",
+      "fingerprint": "0c2bab04fed839"
     },
     "/models/o4-mini/": {
       "published": "2026-08-02",
@@ -2711,7 +2739,7 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-12",
-      "fingerprint": "1a82a9f3c5efb0"
+      "fingerprint": "14d660bebd495f"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2776,7 +2804,7 @@
     "/providers/openai/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-12",
-      "fingerprint": "03dc39c2f21b5c"
+      "fingerprint": "1bc264eb5eded0"
     },
     "/providers/sakana/": {
       "published": "2026-12-03",

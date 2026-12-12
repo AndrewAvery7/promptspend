@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-12T00:29:15.673Z",
+  "checkedAt": "2026-12-12T14:09:51.344Z",
   "facts": {
     "alibaba-account-info": {
       "status": "confirmed",
@@ -10,9 +10,8 @@
       "lastConfirmed": "2026-12-12"
     },
     "alibaba-data": {
-      "status": "missing",
-      "lastConfirmed": "2026-12-09",
-      "changedOn": "2026-12-10"
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-12"
     },
     "alibaba-free-trial-signup": {
       "status": "confirmed",
@@ -387,9 +386,8 @@
       "lastConfirmed": "2026-12-12"
     },
     "mistral-shared-allowance": {
-      "status": "missing",
-      "lastConfirmed": "2026-12-09",
-      "changedOn": "2026-12-10"
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-12"
     },
     "mistral-tiers": {
       "status": "confirmed",

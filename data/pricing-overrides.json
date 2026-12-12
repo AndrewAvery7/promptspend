@@ -1173,7 +1173,7 @@
       "providerId": "openai",
       "displayName": "GPT-6.2 Astra",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "pricing": {
         "input": 8,
