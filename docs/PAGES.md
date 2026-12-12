@@ -5,8 +5,8 @@ for a tool and the wrong shape for search: nobody types "LLM cost estimator" int
 Google. They type **"gpt-5.6 pricing"** and **"claude opus vs gemini pro cost"**.
 
 `scripts/build-pages.ts` gives every one of those questions a real page, built
-from the same catalog and costed by the same engine as the app. 464 of them
-today: 188 models, 22 providers, 251 comparisons, 3 indexes.
+from the same catalog and costed by the same engine as the app. 468 of them
+today: 188 models, 22 providers, 255 comparisons, 3 indexes.
 
 `/receipt/` is also a real crawlable page, but it is a product route rather than a catalog-generated page and
 is therefore not included in the page arithmetic below. Vite builds it from `receipt/index.html`; the
@@ -31,7 +31,7 @@ if an indexable page has no link pointing to it from another page.
 | `/providers/`          | 1     | Every provider, model counts, cheapest model                        |
 | `/providers/<slug>/`   | 22    | That provider's models, cheapest first                              |
 | `/compare/`            | 1     | Every head-to-head                                                  |
-| `/compare/<a>-vs-<b>/` | 251   | Two models side by side on the same three workloads                 |
+| `/compare/<a>-vs-<b>/` | 255   | Two models side by side on the same three workloads                 |
 
 Beside these, and outside the counts above because they are built from
 `data/free-tiers.json` rather than from the catalog, the build writes the

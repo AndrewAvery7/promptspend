@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-12T00:27:18.580Z",
+  "checkedAt": "2026-12-12T14:07:38.583Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -37,10 +37,7 @@
         "gpt-5.4-nano",
         "gpt-5.2",
         "gpt-5.1",
-        "gpt-5",
-        "gpt-5-mini",
-        "gpt-5-nano",
-        "o3",
+        "gpt-6.3-astra",
         "gpt-6.2-astra",
         "gpt-6.2-sol",
         "gpt-6-astra",
@@ -54,9 +51,7 @@
         "gpt-4o-mini",
         "gpt-5.5-pro",
         "gpt-5.4-pro",
-        "gpt-5.2-pro",
-        "gpt-5-pro",
-        "o3-pro"
+        "gpt-5.2-pro"
       ]
     },
     {
@@ -89,7 +84,7 @@
     {
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "ok": true,
-      "note": "158685 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "158676 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "moonshot-kimi-k2.6",
         "moonshot-kimi-k3",
@@ -242,7 +237,7 @@
     {
       "url": "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing",
       "ok": true,
-      "note": "25181 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "25760 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "azure-ai-mai-code-2",
         "azure-ai-mai-code-2-flash"
@@ -267,7 +262,7 @@
     {
       "url": "https://cohere.com/pricing",
       "ok": true,
-      "note": "21686 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "20374 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "command-r-plus-08-2024"
       ]
@@ -348,7 +343,7 @@
     {
       "url": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
       "ok": true,
-      "note": "8471 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "8896 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "stepfun-step-5",
         "stepfun-step-3.7-flash",
@@ -369,7 +364,7 @@
     {
       "url": "https://dev.writer.com/home/pricing.md",
       "ok": true,
-      "note": "10779 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "11706 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "writer-palmyra-x6"
       ]
@@ -637,34 +632,16 @@
       "detail": "page lists $1.25/$10 (cached $0.125)"
     },
     {
-      "id": "gpt-5",
+      "id": "gpt-6.3-astra",
       "url": "https://developers.openai.com/api/docs/pricing",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (no GPT-5 row on the page)"
-    },
-    {
-      "id": "gpt-5-mini",
-      "url": "https://developers.openai.com/api/docs/pricing",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (no GPT-5 Mini row on the page)"
-    },
-    {
-      "id": "gpt-5-nano",
-      "url": "https://developers.openai.com/api/docs/pricing",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (no GPT-5 Nano row on the page)"
-    },
-    {
-      "id": "o3",
-      "url": "https://developers.openai.com/api/docs/pricing",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (no o3 row on the page)"
+      "status": "confirmed",
+      "detail": "page lists $8/$40 (cached $0.4)"
     },
     {
       "id": "gpt-6.2-astra",
       "url": "https://developers.openai.com/api/docs/pricing",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (only gpt-6.3-astra is listed; no gpt-6.2-astra row in the Standard table)"
+      "status": "confirmed",
+      "detail": "page lists $8/$40 (cached $0.4)"
     },
     {
       "id": "gpt-6.2-sol",
@@ -743,18 +720,6 @@
       "url": "https://developers.openai.com/api/docs/pricing",
       "status": "confirmed",
       "detail": "page lists $21/$168"
-    },
-    {
-      "id": "gpt-5-pro",
-      "url": "https://developers.openai.com/api/docs/pricing",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (no GPT-5 Pro row on the page)"
-    },
-    {
-      "id": "o3-pro",
-      "url": "https://developers.openai.com/api/docs/pricing",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (no o3-pro row on the page)"
     },
     {
       "id": "gemini-gemini-3.1-pro-preview",
@@ -1399,7 +1364,7 @@
       "detail": "page lists $0.25/$2"
     }
   ],
-  "confirmed": 139,
+  "confirmed": 141,
   "mismatched": 0,
-  "unconfirmed": 10
+  "unconfirmed": 3
 }

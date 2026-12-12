@@ -1143,10 +1143,12 @@
       "status": "deprecated"
     },
     {
-      "$note": "Arrived from the feed on 2026-12-12 as GPT 6.3 Astra with a new-model flag; read 2026-12-12 against OpenAI's pricing page (developers.openai.com/api/docs/pricing and its .md twin), Flagship models. Short context (<=272K input tokens), Standard: \"gpt-6.3-astra | $8.00 | $40.00 | $0.40 | $10.00 | $20.00\" (input, output, cached input, 30m write, 12h write) - the feed's three figures match exactly. Long context (>272K): \"$16.00 | $60.00 | $0.80 | $20.00 | $40.00\", which the feed does not carry. The Batch table prints exactly half ($4.00 / $20.00 short context). Same rates as GPT-6.2 Astra, which the page still lists. No capability score yet.",
+      "$note": "Arrived from the feed on 2026-12-12 as GPT 6.3 Astra with a new-model flag; read 2026-12-12 against OpenAI's pricing page (developers.openai.com/api/docs/pricing and its .md twin), Flagship models. Short context (<=272K input tokens), Standard: \"gpt-6.3-astra | $8.00 | $40.00 | $0.40 | $10.00 | $20.00\" (input, output, cached input, 30m write, 12h write) - the feed's three figures match exactly. Long context (>272K): \"$16.00 | $60.00 | $0.80 | $20.00 | $40.00\", which the feed does not carry. The Batch table prints exactly half ($4.00 / $20.00 short context). Same rates as GPT-6.2 Astra, which the page still lists. Release date 2026-12-11: OpenAI's launch post (openai.com/index/introducing-gpt-6-3-astra, read 2026-12-12) says \"GPT‑6.3 Astra is rolling out starting today in ChatGPT and Codex ... as well as in the API as `gpt-6.3-astra`\", and OpenAI's GPT-6 Astra page carries the note \"Update on December 11, 2026: Learn about GPT‑6.3 Astra\". Capability score 97 (2026-12-12): Artificial Analysis Intelligence Index v5.0.2 64 (GPT-6.3 Astra (Max)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) the same day; OpenAI's launch post shows the same 64.0. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = round(68.44 + 0.449 x v5) = round(97.18)); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts).",
       "id": "gpt-6.3-astra",
       "providerId": "openai",
       "displayName": "GPT-6.3 Astra",
+      "releaseDate": "2026-12-11",
+      "capabilityIndex": 97,
       "vendorVerified": true,
       "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
@@ -1171,7 +1173,7 @@
       "providerId": "openai",
       "displayName": "GPT-6.2 Astra",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "pricing": {
         "input": 8,

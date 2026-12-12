@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-12T00:30:17.093Z",
+  "generatedAt": "2026-12-12T14:10:52.827Z",
   "providers": [
     {
       "id": "anthropic",
@@ -2582,7 +2582,7 @@
       "id": "gpt-5",
       "providerId": "openai",
       "displayName": "GPT-5",
-      "status": "legacy",
+      "status": "deprecated",
       "contextWindow": 272000,
       "pricing": {
         "input": 1.25,
@@ -2600,12 +2600,7 @@
       "provenance": {
         "source": "vendor",
         "lastVerified": "2026-12-11",
-        "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
-        "needsReview": true,
-        "reviewNote": "OpenAI's deprecations page lists `gpt-5` as shut down on 2026-12-11 — archive it (status \"deprecated\" with a $note quoting the page)",
-        "reviewCodes": [
-          "vendor-shutdown"
-        ]
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000
     },
@@ -2613,7 +2608,7 @@
       "id": "gpt-5-mini",
       "providerId": "openai",
       "displayName": "GPT-5 Mini",
-      "status": "legacy",
+      "status": "deprecated",
       "contextWindow": 272000,
       "pricing": {
         "input": 0.25,
@@ -2631,12 +2626,7 @@
       "provenance": {
         "source": "vendor",
         "lastVerified": "2026-12-11",
-        "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
-        "needsReview": true,
-        "reviewNote": "OpenAI's deprecations page lists `gpt-5-mini` as shut down on 2026-12-11 — archive it (status \"deprecated\" with a $note quoting the page)",
-        "reviewCodes": [
-          "vendor-shutdown"
-        ]
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000
     },
@@ -2644,7 +2634,7 @@
       "id": "gpt-5-nano",
       "providerId": "openai",
       "displayName": "GPT-5 Nano",
-      "status": "legacy",
+      "status": "deprecated",
       "contextWindow": 272000,
       "pricing": {
         "input": 0.05,
@@ -2662,12 +2652,7 @@
       "provenance": {
         "source": "vendor",
         "lastVerified": "2026-12-11",
-        "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
-        "needsReview": true,
-        "reviewNote": "OpenAI's deprecations page lists `gpt-5-nano` as shut down on 2026-12-11 — archive it (status \"deprecated\" with a $note quoting the page)",
-        "reviewCodes": [
-          "vendor-shutdown"
-        ]
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000
     },
@@ -2675,7 +2660,7 @@
       "id": "gpt-5-pro",
       "providerId": "openai",
       "displayName": "GPT-5 Pro",
-      "status": "legacy",
+      "status": "deprecated",
       "contextWindow": 400000,
       "pricing": {
         "input": 15,
@@ -2693,12 +2678,7 @@
       "provenance": {
         "source": "vendor",
         "lastVerified": "2026-12-11",
-        "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
-        "needsReview": true,
-        "reviewNote": "OpenAI's deprecations page lists `gpt-5-pro` as shut down on 2026-12-11 — archive it (status \"deprecated\" with a $note quoting the page)",
-        "reviewCodes": [
-          "vendor-shutdown"
-        ]
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 272000
     },
@@ -3315,7 +3295,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-11",
+        "lastVerified": "2026-12-12",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 128000,
@@ -3360,13 +3340,22 @@
     {
       "id": "gpt-6.3-astra",
       "providerId": "openai",
-      "displayName": "GPT 6.3 Astra",
+      "displayName": "GPT-6.3 Astra",
       "status": "current",
       "contextWindow": 922000,
       "pricing": {
         "input": 8,
         "output": 40,
-        "cachedInput": 0.4
+        "cachedInput": 0.4,
+        "cacheWrite": 10,
+        "batchDiscount": 0.5,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 16,
+          "output": 60,
+          "cachedInput": 0.8,
+          "cacheWrite": 20
+        }
       },
       "tokenizer": {
         "kind": "tiktoken",
@@ -3377,15 +3366,13 @@
         "vision": true
       },
       "provenance": {
-        "source": "litellm",
+        "source": "vendor",
         "lastVerified": "2026-12-12",
-        "needsReview": true,
-        "reviewNote": "new model discovered by pattern match — confirm name and rates",
-        "reviewCodes": [
-          "new-model"
-        ]
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
-      "maxOutput": 128000
+      "releaseDate": "2026-12-11",
+      "maxOutput": 128000,
+      "capabilityIndex": 97
     },
     {
       "id": "inception-mercury-2",
@@ -4325,7 +4312,7 @@
       "id": "o3",
       "providerId": "openai",
       "displayName": "o3",
-      "status": "legacy",
+      "status": "deprecated",
       "contextWindow": 200000,
       "pricing": {
         "input": 2,
@@ -4343,12 +4330,7 @@
       "provenance": {
         "source": "vendor",
         "lastVerified": "2026-12-11",
-        "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
-        "needsReview": true,
-        "reviewNote": "OpenAI's deprecations page lists `o3` as shut down on 2026-12-11 — archive it (status \"deprecated\" with a $note quoting the page)",
-        "reviewCodes": [
-          "vendor-shutdown"
-        ]
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 100000
     },
@@ -4382,7 +4364,7 @@
       "id": "o3-pro",
       "providerId": "openai",
       "displayName": "o3-pro",
-      "status": "legacy",
+      "status": "deprecated",
       "contextWindow": 200000,
       "pricing": {
         "input": 20,
@@ -4400,12 +4382,7 @@
       "provenance": {
         "source": "vendor",
         "lastVerified": "2026-12-11",
-        "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
-        "needsReview": true,
-        "reviewNote": "OpenAI's deprecations page lists `o3-pro` as shut down on 2026-12-11 — archive it (status \"deprecated\" with a $note quoting the page)",
-        "reviewCodes": [
-          "vendor-shutdown"
-        ]
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxOutput": 100000
     },

@@ -2029,3 +2029,38 @@ value that moves in the same run as its source URL is a correction.
 ## 2026-12-12
 
 - **Added** `gpt-6.3-astra` — GPT 6.3 Astra ($8 in / $40 out per 1M)
+
+## 2026-12-12
+
+- **Coverage** `gpt-6.3-astra` — cacheWrite now tracked: — → 10
+- **Coverage** `gpt-6.3-astra` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gpt-6.3-astra` — longContext.thresholdTokens now tracked: — → 272000
+- **Coverage** `gpt-6.3-astra` — longContext.input now tracked: — → 16
+- **Coverage** `gpt-6.3-astra` — longContext.output now tracked: — → 60
+- **Coverage** `gpt-6.3-astra` — longContext.cachedInput now tracked: — → 0.8
+- **Coverage** `gpt-6.3-astra` — longContext.cacheWrite now tracked: — → 20
+- **Metadata** `gpt-5` — status: legacy → deprecated
+- **Metadata** `gpt-5-mini` — status: legacy → deprecated
+- **Metadata** `gpt-5-nano` — status: legacy → deprecated
+- **Metadata** `gpt-5-pro` — status: legacy → deprecated
+- **Metadata** `gpt-6.3-astra` — displayName: GPT 6.3 Astra → GPT-6.3 Astra
+- **Metadata** `gpt-6.3-astra` — releaseDate: — → 2026-12-11
+- **Metadata** `gpt-6.3-astra` — capabilityIndex: — → 97
+- **Metadata** `o3` — status: legacy → deprecated
+- **Metadata** `o3-pro` — status: legacy → deprecated
+- **Review** `gpt-5` — provenance.needsReview: true → —
+- **Review** `gpt-5` — provenance.reviewNote: OpenAI's deprecations page lists `gpt-5` as shut down on 2026-12-11 — archive it (status "deprecated" with a $note quoting the page) → —
+- **Review** `gpt-5-mini` — provenance.needsReview: true → —
+- **Review** `gpt-5-mini` — provenance.reviewNote: OpenAI's deprecations page lists `gpt-5-mini` as shut down on 2026-12-11 — archive it (status "deprecated" with a $note quoting the page) → —
+- **Review** `gpt-5-nano` — provenance.needsReview: true → —
+- **Review** `gpt-5-nano` — provenance.reviewNote: OpenAI's deprecations page lists `gpt-5-nano` as shut down on 2026-12-11 — archive it (status "deprecated" with a $note quoting the page) → —
+- **Review** `gpt-5-pro` — provenance.needsReview: true → —
+- **Review** `gpt-5-pro` — provenance.reviewNote: OpenAI's deprecations page lists `gpt-5-pro` as shut down on 2026-12-11 — archive it (status "deprecated" with a $note quoting the page) → —
+- **Review** `gpt-6.3-astra` — provenance.source: litellm → vendor
+- **Review** `gpt-6.3-astra` — provenance.needsReview: true → —
+- **Review** `gpt-6.3-astra` — provenance.reviewNote: new model discovered by pattern match — confirm name and rates → —
+- **Review** `gpt-6.3-astra` — provenance.verifiedUrl: — → https://developers.openai.com/api/docs/pricing
+- **Review** `o3` — provenance.needsReview: true → —
+- **Review** `o3` — provenance.reviewNote: OpenAI's deprecations page lists `o3` as shut down on 2026-12-11 — archive it (status "deprecated" with a $note quoting the page) → —
+- **Review** `o3-pro` — provenance.needsReview: true → —
+- **Review** `o3-pro` — provenance.reviewNote: OpenAI's deprecations page lists `o3-pro` as shut down on 2026-12-11 — archive it (status "deprecated" with a $note quoting the page) → —
