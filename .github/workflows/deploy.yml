@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
   pages: write
   id-token: write
 
@@ -76,7 +77,10 @@ jobs:
       # compares against what the site is actually serving.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          sparse-checkout: public/data/pricing.json
+          sparse-checkout: |
+            public/data/pricing.json
+            scripts/check-public-api-parity.py
+            scripts/report-api-parity-failure.sh
           sparse-checkout-cone-mode: false
 
       - id: deployment
@@ -147,3 +151,21 @@ jobs:
 
           echo "::error title=Deploy::The site is still serving revision=$live_revision generatedAt=$live, not revision=$expected_revision generatedAt=$expected, 20 minutes after publication."
           exit 1
+
+      # The Worker deploy and Pages deploy run independently. A green Pages
+      # build alone does not prove the API has picked up the new catalog.
+      - name: Verify public API catalog parity
+        id: api-parity
+        continue-on-error: true
+        run: python3 scripts/check-public-api-parity.py public/data/pricing.json
+
+      - name: Alert on API catalog parity failure
+        if: steps.api-parity.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/report-api-parity-failure.sh
+
+      - name: Fail if public API parity failed
+        if: steps.api-parity.outcome == 'failure'
+        run: exit 1

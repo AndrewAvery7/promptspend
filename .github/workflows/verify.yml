@@ -109,6 +109,9 @@ jobs:
           key: share-images-${{ hashFiles('scripts/lib/raster.ts', 'scripts/lib/share-card-image.ts') }}-${{ github.run_id }}
           restore-keys: share-images-${{ hashFiles('scripts/lib/raster.ts', 'scripts/lib/share-card-image.ts') }}-
 
+      - name: Test public API parity monitor
+        run: python3 scripts/test-public-api-parity.py
+
       # Includes the color-vision palette guarantee and the pricing-pipeline
       # rules, so a change that breaks either fails the build.
       - name: Verify
