@@ -1143,6 +1143,29 @@
       "status": "deprecated"
     },
     {
+      "$note": "Arrived from the feed on 2026-12-12 as GPT 6.3 Astra with a new-model flag; read 2026-12-12 against OpenAI's pricing page (developers.openai.com/api/docs/pricing and its .md twin), Flagship models. Short context (<=272K input tokens), Standard: \"gpt-6.3-astra | $8.00 | $40.00 | $0.40 | $10.00 | $20.00\" (input, output, cached input, 30m write, 12h write) - the feed's three figures match exactly. Long context (>272K): \"$16.00 | $60.00 | $0.80 | $20.00 | $40.00\", which the feed does not carry. The Batch table prints exactly half ($4.00 / $20.00 short context). Same rates as GPT-6.2 Astra, which the page still lists. No capability score yet.",
+      "id": "gpt-6.3-astra",
+      "providerId": "openai",
+      "displayName": "GPT-6.3 Astra",
+      "vendorVerified": true,
+      "lastVerified": "2026-12-12",
+      "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
+      "pricing": {
+        "input": 8,
+        "output": 40,
+        "cachedInput": 0.4,
+        "cacheWrite": 10,
+        "batchDiscount": 0.5,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 16,
+          "output": 60,
+          "cachedInput": 0.8,
+          "cacheWrite": 20
+        }
+      }
+    },
+    {
       "$note": "Arrived from the feed on 2026-11-17 as GPT 6.2 Astra with a new-model flag; read 2026-11-18 against OpenAI's pricing page (developers.openai.com/api/docs/pricing and its .md twin), Flagship models. Short context (<=272K input tokens), Standard: $8.00 input, $40.00 output, $0.40 cached input, $10.00 '30m write' - the feed's three figures match exactly. Long context (>272K): $16.00 / $60.00 / $0.80 / $20.00, which the feed does not carry. Batch prints exactly half of both. On the same page GPT-6.1 Sol's long-context row still reads $4/$15/$0.20/$5, matching its recorded override, so the column mapping holds. Capability score 96 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 62 (GPT-6.2 Astra (Max)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts).",
       "id": "gpt-6.2-astra",
       "providerId": "openai",
