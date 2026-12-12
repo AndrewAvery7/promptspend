@@ -194,8 +194,47 @@ article pre {
   padding: 0.85rem 1rem; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; margin: 0 0 1.1rem;
 }
 /* Article tables, numbered lists and figures (src/lib/seo/prose.ts). */
-article > .tablewrap { margin: 0 0 1.1rem; border: 1px solid var(--border); border-radius: 8px; }
-article > .tablewrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* An article table is drawn as a card: an accent stripe and tinted header,
+ * banded rows, the model name as a sticky row header on phones, old prices
+ * struck through, new prices bold, and "Change" values as colored labels. */
+article > .data-table {
+  margin: 1.4rem 0 1.6rem; background: var(--surface); border: 1px solid var(--border);
+  border-top: 4px solid var(--accent); border-radius: 12px; box-shadow: var(--shadow);
+}
+article > .data-table:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.data-table table { font-size: 0.95rem; }
+.data-table thead th {
+  background: var(--accent-soft); color: var(--accent); font-size: 0.74rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; padding: 0.8rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+.data-table td, .data-table tbody th { padding: 0.8rem 0.9rem; vertical-align: middle; }
+.data-table tbody tr:nth-child(even) > * { background: var(--surface-2); }
+.data-table tbody tr:hover > * { background: var(--accent-soft); }
+.data-table tbody th {
+  position: sticky; left: 0; z-index: 1; background: var(--surface); color: var(--ink);
+  font-weight: 700; white-space: nowrap;
+  width: auto;
+}
+.data-table .col-price, .data-table .col-was, .data-table .col-now, .data-table .col-date {
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.data-table td.col-price, .data-table td.col-now { font-weight: 700; color: var(--ink); }
+.data-table td.col-now { font-size: 1.02rem; }
+.data-table td.col-was { color: var(--muted); }
+.data-table td.col-was s { text-decoration-color: var(--cost); text-decoration-thickness: 2px; }
+.data-table td.col-date { color: var(--muted); font-size: 0.88rem; }
+.data-table .cell-note {
+  display: block; margin-top: 0.15rem; color: var(--muted); font-size: 0.8em; font-weight: 500; white-space: nowrap;
+}
+.data-table .tag {
+  display: inline-block; padding: 0.22rem 0.6rem; border-radius: 999px; font-size: 0.8rem;
+  font-weight: 700; white-space: nowrap;
+}
+.data-table .tag-down { background: var(--save-soft); color: var(--save); }
+.data-table .tag-up { background: var(--warn-soft); color: var(--cost); }
+.data-table .tag-ended { background: var(--warn-soft); color: var(--warn); }
+.data-table .tag-info { background: var(--accent-soft); color: var(--accent); }
 article ol { margin: 0 0 1.1rem; padding-left: 1.4rem; max-width: 42rem; }
 article ol li { margin-bottom: 0.35rem; }
 article > figure { margin: 0 0 1.1rem; }
