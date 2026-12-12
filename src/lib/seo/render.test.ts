@@ -20,6 +20,7 @@ import {
   renderProviderPage,
   renderProvidersIndex,
   renderRetiredComparisonPage,
+  renderTokenCounterPage,
   type RenderContext,
 } from './render';
 
@@ -875,5 +876,48 @@ describe('share metadata', () => {
     );
     expect(html).toContain('<meta property="og:image:width" content="1280" />');
     expect(html).not.toContain('og:image:alt');
+  });
+});
+
+describe('the token counter page', () => {
+  const approx = { kind: 'approx', charsPerToken: 4, cjkCharsPerToken: 1 } as const;
+  const exact = { kind: 'tiktoken', encoding: 'o200k_base' } as const;
+  const counter = (id: string, tokenizer: typeof approx | typeof exact, current: boolean) => ({
+    id,
+    name: id,
+    providerName: 'Acme',
+    input: 1,
+    contextWindow: 1000,
+    tokenizer,
+    current,
+    path: `/models/${id}/`,
+  });
+  const selected = (html: string) => /<option value="([^"]+)"[^>]* selected>/.exec(html)?.[1];
+
+  it('opens on a current model that is counted exactly, not on whichever sorts first', () => {
+    const html = renderTokenCounterPage(
+      {
+        models: [
+          counter('aaa-estimate', approx, true),
+          counter('bbb-exact-legacy', exact, false),
+          counter('ccc-exact-current', exact, true),
+        ],
+      },
+      recordingContext(),
+    );
+    expect(selected(html)).toBe('ccc-exact-current');
+  });
+
+  it('falls back to any exact model, then to the first', () => {
+    const legacyOnly = renderTokenCounterPage(
+      { models: [counter('aaa-estimate', approx, true), counter('bbb-exact-legacy', exact, false)] },
+      recordingContext(),
+    );
+    expect(selected(legacyOnly)).toBe('bbb-exact-legacy');
+    const none = renderTokenCounterPage(
+      { models: [counter('aaa-estimate', approx, true)] },
+      recordingContext(),
+    );
+    expect(selected(none)).toBe('aaa-estimate');
   });
 });

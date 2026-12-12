@@ -2265,7 +2265,12 @@ export function renderTokenCounterPage(input: TokenCounterInput, ctx: RenderCont
     { label: 'PromptSpend', path: '/' },
     { label: 'Token counter', path: null },
   ];
-  const first = input.models.find((m) => m.id === 'gpt-5') ?? input.models[0];
+  // Open on a current model that is counted exactly, so the first number a
+  // visitor sees is a real count. A fixed id went stale when its model was
+  // retired (gpt-5, shut down 2026-12-11) and the page silently opened elsewhere.
+  const exact = (m: (typeof input.models)[number]) => m.tokenizer.kind === 'tiktoken';
+  const first =
+    input.models.find((m) => m.current && exact(m)) ?? input.models.find(exact) ?? input.models[0];
 
   const options = input.models
     .map(

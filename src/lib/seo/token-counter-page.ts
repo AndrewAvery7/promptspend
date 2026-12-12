@@ -18,6 +18,8 @@ export interface CounterModel {
   input: number;
   contextWindow: number;
   tokenizer: TokenizerSpec;
+  /** Still offered by its vendor (not legacy). The counter opens on one of these. */
+  current?: boolean;
   /** The model's own page, for the link in the table. */
   path: string;
 }
@@ -36,6 +38,7 @@ export function tokenCounterInput(set: PageSet): TokenCounterInput {
       input: page.effective.input,
       contextWindow: page.model.contextWindow,
       tokenizer: page.model.tokenizer,
+      current: page.model.status === 'current',
       path: page.path,
     }))
     .sort((a, b) => a.providerName.localeCompare(b.providerName) || a.name.localeCompare(b.name));
