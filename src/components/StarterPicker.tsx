@@ -96,7 +96,7 @@ export const STARTERS: readonly Starter[] = [
     turns: 1,
     conversationsPerDay: 50000,
     modelIds: [
-      'gpt-5-nano',
+      'gpt-6-luna',
       'gemini-gemini-3.1-flash-lite',
       'claude-haiku-5-5',
       'deepseek-deepseek-v4-flash',

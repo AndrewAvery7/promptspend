@@ -2265,7 +2265,13 @@ export function renderTokenCounterPage(input: TokenCounterInput, ctx: RenderCont
     { label: 'PromptSpend', path: '/' },
     { label: 'Token counter', path: null },
   ];
-  const first = input.models.find((m) => m.id === 'gpt-5') ?? input.models[0];
+  // Opens on an OpenAI model so a first paste is counted exactly, not estimated.
+  // Named, because the list sorts by provider; if that model is ever retired the
+  // first exactly-counted model takes its place (gpt-5 was, on 2026-12-11).
+  const first =
+    input.models.find((m) => m.id === 'gpt-6.2-sol') ??
+    input.models.find((m) => m.tokenizer.kind === 'tiktoken' && m.tokenizer.encoding === 'o200k_base') ??
+    input.models[0];
 
   const options = input.models
     .map(
