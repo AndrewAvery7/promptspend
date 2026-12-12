@@ -118,6 +118,28 @@ describe('rendered pages', () => {
     expect(renderModelPage(page, recordingContext())).not.toContain('<th scope="row">Free tier</th>');
   });
 
+  it("shows a model's sourced benchmark, and nothing for a model without one", () => {
+    const set = buildPages(catalog([model('plain', { displayName: 'Plain Model' })]), { asOf: ASOF });
+    const entry = {
+      modelId: 'plain',
+      benchmark: 'Artificial Analysis Intelligence Index',
+      score: 42,
+      unit: '',
+      url: 'https://artificialanalysis.ai/leaderboards/models',
+      quote: 'Plain Model | 42',
+      reportedBy: 'independent (Artificial Analysis)',
+      readOn: '2026-10-30',
+    };
+    const withRow = renderModelPage(
+      set.models[0]!,
+      recordingContext({ benchmarks: new Map([['plain', entry]]) }),
+    );
+    expect(withRow).toContain('<h2>Independent benchmark</h2>');
+    expect(withRow).toContain('scores 42 on the Artificial Analysis Intelligence Index');
+    expect(withRow).toContain('read 2026-10-30');
+    expect(renderModelPage(set.models[0]!, recordingContext())).not.toContain('Independent benchmark');
+  });
+
   it('puts the estimate action and the source ahead of the long explanations, and keeps the old route', () => {
     const set = buildPages(catalog([model('plain', { displayName: 'Plain Model' })]), { asOf: ASOF });
     const html = renderModelPage(set.models[0]!, recordingContext());

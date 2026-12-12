@@ -233,6 +233,10 @@ export interface BuildOptions {
    * that builds or counts the real site passes it.
    */
   ledger?: PageLedger;
+  /** Slugs of the featured comparisons (`data/featured-comparisons.json`). A
+   *  model page lists these first among its comparison links, since they are
+   *  the ones with full analysis. */
+  featured?: ReadonlySet<string>;
 }
 
 /**
@@ -740,7 +744,7 @@ function modelFacts(model: Model, effective: Pricing, providerName: string, alia
 }
 
 export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet {
-  const { asOf, maxComparisons = 160, ledger } = options;
+  const { asOf, maxComparisons = 160, ledger, featured } = options;
   const catalog = new Catalog(raw);
   const today = isoDate(asOf);
 
@@ -794,6 +798,13 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
       comparisonsByModel.set(model.id, list);
     }
   }
+  // Featured comparisons first (a stable sort keeps the rest in their order), so
+  // the six links on a model page reach the pages with the full analysis.
+  const featuredPaths = new Set(
+    comparisons.filter((page) => featured?.has(page.slug)).map((page) => page.path),
+  );
+  for (const list of comparisonsByModel.values())
+    list.sort((a, b) => Number(featuredPaths.has(b.path)) - Number(featuredPaths.has(a.path)));
 
   const models: ModelPage[] = pageable.map((model) => {
     const slug = slugById.get(model.id)!;

@@ -976,6 +976,21 @@ ${rows}
 
 // -------------------------------------------------------------- model page
 
+/**
+ * A model's sourced benchmark figure, when `data/benchmarks.json` has one: the
+ * same independent index the featured comparisons use, with its source and the
+ * date it was read. Nothing is shown for a model without a row, rather than a
+ * figure from memory.
+ */
+function modelBenchmark(page: ModelPage, ctx: RenderContext): string {
+  const entry = ctx.benchmarks?.get(page.model.id);
+  if (!entry || entry.score === null) return '';
+  const name = escapeHtml(page.model.displayName);
+  return `<h2>Independent benchmark</h2>
+        <p>${name} scores ${escapeHtml(String(entry.score))}${escapeHtml(entry.unit)} on the ${escapeHtml(entry.benchmark)}, ${escapeHtml(entry.reportedBy)}. <a href="${escapeHtml(entry.url)}" rel="nofollow noopener">Source</a>, read ${escapeHtml(entry.readOn)}.</p>
+        <p class="muted">One benchmark is a narrow view of quality; test on your own prompts before switching.</p>`;
+}
+
 export function renderModelPage(page: ModelPage, ctx: RenderContext, freeTier?: FreeTierLink): string {
   const { model, effective } = page;
   const faqs = modelFaq(page, { sourceLabel: sourceLabel(model), history: ctx.history });
@@ -1129,6 +1144,8 @@ ${page.comparisons.map((link) => `          <li><a href="${escapeHtml(href(ctx, 
         </ul>`
             : ''
         }
+
+        ${modelBenchmark(page, ctx)}
 
         <h2>Specification</h2>
         <div class="card tablewrap" tabindex="0">
