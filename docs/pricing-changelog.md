@@ -2025,3 +2025,7 @@ value that moves in the same run as its source URL is a correction.
 - **Review** `o3` — provenance.reviewNote: — → OpenAI's deprecations page lists `o3` as shut down on 2026-12-11 — archive it (status "deprecated" with a $note quoting the page)
 - **Review** `o3-pro` — provenance.needsReview: — → true
 - **Review** `o3-pro` — provenance.reviewNote: — → OpenAI's deprecations page lists `o3-pro` as shut down on 2026-12-11 — archive it (status "deprecated" with a $note quoting the page)
+
+## 2026-12-12
+
+- **Added** `gpt-6.3-astra` — GPT 6.3 Astra ($8 in / $40 out per 1M)

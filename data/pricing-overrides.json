@@ -14,7 +14,7 @@
       "displayName": "Claude Fable 5.1",
       "capabilityIndex": 90,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
       "pricing": {
         "input": 10,
@@ -31,7 +31,7 @@
       "providerId": "anthropic",
       "displayName": "Claude Fable 5",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
       "contextWindow": 1000000,
       "maxOutput": 128000,
@@ -51,7 +51,7 @@
       "providerId": "anthropic",
       "displayName": "Claude Opus 5",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
       "contextWindow": 1000000,
       "maxOutput": 128000,
@@ -71,7 +71,7 @@
       "providerId": "anthropic",
       "displayName": "Claude Opus 5.5",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
       "contextWindow": 1000000,
       "maxOutput": 128000,
@@ -91,7 +91,7 @@
       "providerId": "anthropic",
       "displayName": "Claude Opus 4.8",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
       "contextWindow": 1000000,
       "maxOutput": 128000,
@@ -111,7 +111,7 @@
       "providerId": "anthropic",
       "displayName": "Claude Sonnet 5",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
       "contextWindow": 1000000,
       "maxOutput": 128000,
@@ -131,7 +131,7 @@
       "providerId": "anthropic",
       "displayName": "Claude Sonnet 5.5",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
       "contextWindow": 1000000,
       "maxOutput": 128000,
@@ -151,7 +151,7 @@
       "providerId": "anthropic",
       "displayName": "Claude Haiku 4.5",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
       "contextWindow": 200000,
       "maxOutput": 64000,
@@ -171,7 +171,7 @@
       "displayName": "Claude Opus 4.7",
       "capabilityIndex": 85,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
     },
     {
@@ -180,7 +180,7 @@
       "displayName": "Claude Opus 4.6",
       "capabilityIndex": 82,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
     },
     {
@@ -190,7 +190,7 @@
       "status": "legacy",
       "capabilityIndex": 79,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
     },
     {
@@ -209,7 +209,7 @@
       "displayName": "Claude Sonnet 4.6",
       "capabilityIndex": 76,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
     },
     {
@@ -235,7 +235,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.6 Sol",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "verifyHint": "Read the Standard tier only. This page lists every model under several processing tiers — Batch, Flex, Standard, and Fast (formerly Priority) — and Batch and Flex print lower figures for the same model; ignore every tier except Standard. Read both the short-context and long-context Standard rows.",
       "capabilityIndex": 88,
@@ -266,7 +266,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.6 Terra",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "capabilityIndex": 86,
       "pricing": {
@@ -291,7 +291,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.6 Luna",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "capabilityIndex": 80,
       "pricing": {
@@ -315,7 +315,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.5",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "capabilityIndex": 81,
       "pricing": {
@@ -337,7 +337,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.4",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "capabilityIndex": 81,
       "pricing": {
@@ -359,7 +359,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.4 Mini",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "capabilityIndex": 69,
       "pricing": {
@@ -376,7 +376,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.4 Nano",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "capabilityIndex": 67,
       "pricing": {
@@ -392,7 +392,7 @@
       "displayName": "GPT-5.2",
       "capabilityIndex": 74,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
@@ -402,7 +402,7 @@
       "displayName": "GPT-5.1",
       "capabilityIndex": 70,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
@@ -486,7 +486,7 @@
         }
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
     },
     {
@@ -507,7 +507,7 @@
         }
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
     },
     {
@@ -550,7 +550,7 @@
         }
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing",
       "capabilityIndex": 95
     },
@@ -562,7 +562,7 @@
         "cacheStoragePerMillionTokenHour": 1
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
     },
     {
@@ -599,7 +599,7 @@
         "cachedInput": 0.044
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://api-docs.deepseek.com/quick_start/pricing"
     },
     {
@@ -615,7 +615,7 @@
         "cachedInput": 0.006
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://api-docs.deepseek.com/quick_start/pricing"
     },
     {
@@ -651,7 +651,7 @@
         "cachedInput": 0.16
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
     },
     {
@@ -659,7 +659,7 @@
       "id": "moonshot-kimi-k3",
       "displayName": "Kimi K3",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat",
       "pricing": {
         "input": 3,
@@ -683,7 +683,7 @@
       "displayName": "Qwen 3.7 Max",
       "capabilityIndex": 74,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-max",
       "verifyHint": "Read the Pricing section at the top of the page (not the snapshot-version sections below it). It renders one table per region in this order: China (Beijing), Singapore, Germany (Frankfurt), US (Virginia), Japan (Tokyo), Hong Kong (China). Use only the Singapore table, the one labelled \"Scope: International\": its Input and Output rows. Ignore every table labelled Global or US, which list other prices.",
       "pricing": {
@@ -730,7 +730,7 @@
       "displayName": "GLM-5.1",
       "capabilityIndex": 71,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
       "pricing": {
         "input": 1.4,
@@ -744,7 +744,7 @@
       "displayName": "GLM-5.2",
       "capabilityIndex": 79,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
       "pricing": {
         "input": 1.4,
@@ -758,7 +758,7 @@
       "displayName": "GLM-5.3",
       "capabilityIndex": 87,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
       "pricing": {
         "input": 1.4,
@@ -772,7 +772,7 @@
       "displayName": "GLM-5",
       "capabilityIndex": 71,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
       "pricing": {
         "input": 1,
@@ -784,7 +784,7 @@
       "id": "zai-glm-4.7",
       "displayName": "GLM-4.7",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
       "pricing": {
         "input": 0.6,
@@ -796,7 +796,7 @@
       "id": "zai-glm-4.6",
       "displayName": "GLM-4.6",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
       "pricing": {
         "input": 0.6,
@@ -817,7 +817,7 @@
       "displayName": "MiniMax M3",
       "capabilityIndex": 72,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.minimax.io/docs/guides/pricing",
       "verifiedAs": "MiniMax-M3",
       "verifyHint": "Read the Standard tab only (ignore Priority). Under \"Legacy Models\", read the MiniMax-M3 \"≤ 512k input tokens\" row (input, output, prompt-caching read per 1M). Its struck-through figures are the old list price; the lower figures are a permanent cut and are the standard rate, not a promotion.",
@@ -859,7 +859,7 @@
       "capabilityIndex": 85,
       "contextWindow": 500000,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.x.ai/developers/pricing",
       "pricing": {
         "input": 2,
@@ -878,7 +878,7 @@
       "displayName": "Grok 4.5",
       "capabilityIndex": 84,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.x.ai/developers/pricing",
       "pricing": {
         "input": 2,
@@ -898,7 +898,7 @@
       "displayName": "Grok 4.3",
       "capabilityIndex": 70,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.x.ai/developers/pricing",
       "pricing": {
         "input": 1.25,
@@ -925,7 +925,7 @@
       "status": "legacy",
       "capabilityIndex": 66,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.x.ai/developers/migration/may-15-retirement",
       "verifiedAs": "grok-4-1-fast-reasoning",
       "pricing": {
@@ -940,7 +940,7 @@
       "displayName": "Grok 3",
       "status": "legacy",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.x.ai/developers/migration/may-15-retirement",
       "pricing": {
         "input": 1.25,
@@ -954,7 +954,7 @@
       "displayName": "Grok 4",
       "status": "legacy",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.x.ai/developers/migration/may-15-retirement",
       "verifiedAs": "grok-4-0709",
       "pricing": {
@@ -968,7 +968,7 @@
       "id": "xai-grok-4.20",
       "displayName": "Grok 4.20",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.x.ai/developers/pricing",
       "verifiedAs": "grok-4.20-0309-reasoning",
       "pricing": {
@@ -996,7 +996,7 @@
       "displayName": "Mistral Large 4",
       "capabilityIndex": 81,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.mistral.ai/models/mistral-large-4",
       "pricing": {
         "input": 0.7,
@@ -1009,7 +1009,7 @@
       "id": "mistral-mistral-large-4-0",
       "displayName": "Mistral Large 4.0",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.mistral.ai/models/mistral-large-4",
       "pricing": {
         "input": 0.7,
@@ -1045,7 +1045,7 @@
       "maxOutput": 131072,
       "capabilityIndex": 81,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://aws.amazon.com/products/ergo/pricing/",
       "verifiedAs": "Global Cross-region Inference",
       "verifyHint": "Read the Standard tier's Global Cross-region Inference row only; ignore the US Cross-region Inference rows (10% higher) and the Flex and Batch sections.",
@@ -1061,7 +1061,7 @@
       "displayName": "Nova 2 Pro",
       "capabilityIndex": 61,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://aws.amazon.com/nova/pricing/",
       "verifiedAs": "Amazon Nova 2 Pro (Preview)",
       "verifyHint": "Read the Global cross-Region inference section's Standard Tier table only (\"Input modalities Text, Image, Video\" for Nova 2 Lite; the \"Text, Image, Video, Audio\" table's text columns for Nova 2 Pro). Ignore the Geo cross-Region and in-region tables, which are 10% higher, and the Priority, Flex and Batch tiers.",
@@ -1076,7 +1076,7 @@
       "displayName": "Nova 2 Lite",
       "capabilityIndex": 60,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://aws.amazon.com/nova/pricing/",
       "verifiedAs": "Amazon Nova 2 Lite",
       "verifyHint": "Read the Global cross-Region inference section's Standard Tier table only (\"Input modalities Text, Image, Video\" for Nova 2 Lite; the \"Text, Image, Video, Audio\" table's text columns for Nova 2 Pro). Ignore the Geo cross-Region and in-region tables, which are 10% higher, and the Priority, Flex and Batch tiers.",
@@ -1106,7 +1106,7 @@
         "cacheStoragePerMillionTokenHour": 1
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
     },
     {
@@ -1117,7 +1117,7 @@
         "cacheStoragePerMillionTokenHour": 1
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
     },
     {
@@ -1172,7 +1172,7 @@
       "providerId": "openai",
       "displayName": "GPT-6.2 Sol",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "pricing": {
         "input": 2,
@@ -1197,7 +1197,7 @@
       "displayName": "GPT-6 Astra",
       "capabilityIndex": 90,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "pricing": {
         "input": 10,
@@ -1221,7 +1221,7 @@
       "displayName": "GPT-6.1 Sol",
       "capabilityIndex": 90,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "pricing": {
         "input": 2,
@@ -1245,7 +1245,7 @@
       "displayName": "GPT-6.1 Terra",
       "capabilityIndex": 88,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "pricing": {
         "input": 1,
@@ -1269,7 +1269,7 @@
       "displayName": "GPT-6 Sol",
       "capabilityIndex": 89,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "pricing": {
         "input": 2,
@@ -1293,7 +1293,7 @@
       "displayName": "GPT-6 Luna",
       "capabilityIndex": 81,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "pricing": {
         "input": 0.1,
@@ -1317,7 +1317,7 @@
       "displayName": "GPT-4.1",
       "status": "legacy",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
@@ -1326,7 +1326,7 @@
       "displayName": "GPT-4.1 Mini",
       "status": "legacy",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
@@ -1335,7 +1335,7 @@
       "displayName": "GPT-4o",
       "status": "legacy",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
@@ -1344,7 +1344,7 @@
       "displayName": "GPT-4o Mini",
       "status": "legacy",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
@@ -1355,7 +1355,7 @@
       "status": "legacy",
       "capabilityIndex": 90,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing",
       "pricing": {
         "input": 4,
@@ -1376,7 +1376,7 @@
       "displayName": "Gemini 2.5 Flash-Lite",
       "status": "legacy",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing",
       "pricing": {
         "input": 0.1,
@@ -1413,7 +1413,7 @@
       "displayName": "GLM-5.3 Flash",
       "capabilityIndex": 86,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
       "pricing": {
         "input": 0.15,
@@ -1428,7 +1428,7 @@
       "displayName": "GLM-4.5",
       "status": "legacy",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
       "pricing": {
         "input": 0.6,
@@ -1442,7 +1442,7 @@
       "displayName": "GLM-4.5-X",
       "status": "legacy",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
       "pricing": {
         "input": 2.2,
@@ -1456,7 +1456,7 @@
       "displayName": "GLM-4.5-Air",
       "status": "legacy",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
       "pricing": {
         "input": 0.2,
@@ -1470,7 +1470,7 @@
       "displayName": "GLM-4.5-AirX",
       "status": "legacy",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
       "pricing": {
         "input": 1.1,
@@ -1484,7 +1484,7 @@
       "displayName": "GLM-4 32B",
       "status": "legacy",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
       "pricing": {
         "input": 0.1,
@@ -1498,7 +1498,7 @@
       "displayName": "Qwen 3.8 Max",
       "capabilityIndex": 87,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-max",
       "verifyHint": "Read the Singapore (International) table only. This page renders a separate pricing table for each region (Singapore, China (Beijing), Germany (Frankfurt), US (Virginia), Japan (Tokyo) and others) and they list this model at different prices. The Singapore table is the one whose rows carry International as their deployment scope; ignore every other table.",
       "pricing": {
@@ -1513,7 +1513,7 @@
       "providerId": "meta",
       "displayName": "Muse Spark 1.3",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://dev.meta.ai/docs/pricing-rate-limits"
     },
     {
@@ -1523,7 +1523,7 @@
       "displayName": "Muse Wonder 1.0",
       "capabilityIndex": 90,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://dev.meta.ai/docs/pricing-rate-limits"
     },
     {
@@ -1533,7 +1533,7 @@
       "displayName": "MiMo V2.6 Pro",
       "capabilityIndex": 87,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://mimo.mi.com/docs/en-US/price/pay-as-you-go",
       "verifiedAs": "mimo-v2.6-pro",
       "verifyHint": "Read the 'Overseas Pricing of the Model' section only, whose prices are in US dollars ($). The Domestic table above it lists the same model names in yuan (¥); ignore it. Use the Real-time API rows, not the Batch API rows.",
@@ -1551,7 +1551,7 @@
       "displayName": "MiMo V2.6 Flash",
       "capabilityIndex": 81,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://mimo.mi.com/docs/en-US/price/pay-as-you-go",
       "verifiedAs": "mimo-v2.6-flash",
       "verifyHint": "Read the 'Overseas Pricing of the Model' section only, whose prices are in US dollars ($). The Domestic table above it lists the same model names in yuan (¥); ignore it. Use the Real-time API rows, not the Batch API rows.",
@@ -1568,7 +1568,7 @@
       "providerId": "inception",
       "displayName": "Mercury 2",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.inceptionlabs.ai/get-started/models"
     },
     {
@@ -1577,7 +1577,7 @@
       "providerId": "inception",
       "displayName": "Mercury 2.5",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.inceptionlabs.ai/get-started/models",
       "pricing": {
         "input": 0.2,
@@ -1591,7 +1591,7 @@
       "providerId": "microsoft",
       "displayName": "MAI-Thinking-1",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "verifiedAs": "MAI-Thinking-1 Global",
       "verifyHint": "Read the MAI-Thinking-1 Global row only. The same table prices other models and has Regional rows for some; ignore those."
@@ -1613,7 +1613,7 @@
         "note": "Estimate — MAI tokenizer; Microsoft publishes no ratio"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing",
       "verifiedAs": "MAI Code 2",
       "verifyHint": "Read the MAI Code 2 row (not MAI Code 2 Flash) and its footnote only. The table shows the promotional rate; the footnote gives the standard rate from May 17, 2027, which is the base here. Ignore every other model on the page.",
@@ -1636,7 +1636,7 @@
       "displayName": "MAI-Code-2-Flash",
       "maxOutput": 128000,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing",
       "verifiedAs": "MAI Code 2 Flash",
       "verifyHint": "Read the MAI Code 2 Flash row and its footnote only. The table shows the promotional rate; the footnote gives the standard rate from May 17, 2027, which is the base here. Ignore every other model on the page.",
@@ -1659,7 +1659,7 @@
       "displayName": "Claude Haiku 5.5",
       "capabilityIndex": 86,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
       "verifyHint": "Read the row \"Claude Haiku 5.5 (for prompts up to 100,000 tokens)\" in the model pricing table for the standard input, cache-hit and output prices; the \"over 100,000 tokens\" row is the long-prompt tier, not a promotion.",
       "contextWindow": 1000000,
@@ -1685,7 +1685,7 @@
       "id": "gemini-gemini-3.8-flash",
       "capabilityIndex": 85,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing",
       "pricing": {
         "input": 1.5,
@@ -1711,7 +1711,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.5 Pro",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "pricing": {
         "input": 30,
@@ -1730,7 +1730,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.4 Pro",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "pricing": {
         "input": 30,
@@ -1749,7 +1749,7 @@
       "providerId": "openai",
       "displayName": "GPT-5.2 Pro",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "pricing": {
         "input": 21,
@@ -1816,7 +1816,7 @@
       "providerId": "moonshot",
       "displayName": "Kimi K3.1 Pro",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat",
       "pricing": {
         "input": 2,
@@ -1834,7 +1834,7 @@
       "displayName": "Kimi K2.7 Code",
       "status": "legacy",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat",
       "pricing": {
         "input": 0.95,
@@ -1849,7 +1849,7 @@
       "providerId": "alibaba",
       "displayName": "Qwen 3.8 Flash",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
       "verifyHint": "Read the Singapore (International) table only. This page renders a separate pricing table for each region and they list this model at different prices; the Singapore rows carry International as their deployment scope.",
       "pricing": {
@@ -1864,7 +1864,7 @@
       "providerId": "alibaba",
       "displayName": "Qwen 3.8 Omni Flash",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1",
       "verifyHint": "This is Alibaba's Qwen Cloud model page with the Singapore region selected (region=ap-southeast-1). Read the Pricing section: Input, Output, and Input(Implicit Cache), each per 1M tokens. Ignore the Built-in Tools tab.",
       "pricing": {
@@ -1880,7 +1880,7 @@
       "displayName": "Command R+",
       "status": "legacy",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://cohere.com/pricing",
       "verifiedAs": "Command R+ 08-2024",
       "pricing": {
@@ -1926,7 +1926,7 @@
       "displayName": "Gemini 4 Neon",
       "capabilityIndex": 96,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
     },
     {
@@ -1935,7 +1935,7 @@
       "displayName": "Gemini 4 Hydrogen",
       "capabilityIndex": 93,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
     },
     {
@@ -1949,7 +1949,7 @@
         "vision": true
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
       "verifyHint": "Read the International deployment row only (0<Token<=1M); ignore the Global (Singapore), US (Virginia) and Chinese Mainland rows and every batch discount.",
       "pricing": {
@@ -1964,7 +1964,7 @@
       "releaseDate": "2026-11-09",
       "capabilityIndex": 85,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://dev.meta.ai/docs/pricing-rate-limits",
       "verifiedAs": "muse-ember-1.0",
       "verifyHint": "Read the Muse Ember 1.0 (muse-ember-1.0) table only: the 'Up to 200K input tokens' column is the base price and the 'Over 200K input tokens' column is the long-context tier. Ignore Muse Ember 1.1, Muse Spark, Muse Wonder and the Contributor-mode column.",
@@ -2000,7 +2000,7 @@
       },
       "capabilityIndex": 87,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://dev.meta.ai/docs/pricing-rate-limits",
       "verifiedAs": "muse-ember-1.1",
       "verifyHint": "Read the Muse Ember 1.1 (muse-ember-1.1) Standard mode rates only: cached input, input, output per 1M tokens. Ignore Muse Ember 1.0's two-tier table, Muse Spark, Muse Wonder and the Contributor-mode column. While the free week runs, the page also says it is free until December 15; that is the intro block.",
@@ -2023,7 +2023,7 @@
       "releaseDate": "2026-10-19",
       "capabilityIndex": 81,
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.minimax.io/docs/pricing/overview",
       "verifyHint": "Read the MiniMax-M3.1-Flash row only; ignore MiniMax-M3 and its discount.",
       "pricing": {
@@ -2038,7 +2038,7 @@
       "displayName": "Mistral Small 4",
       "releaseDate": "2026-03-16",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.mistral.ai/models/model-cards/mistral-small-4-0-26-03",
       "verifyHint": "Read this model card's own Input and Output price in USD only.",
       "pricing": {
@@ -2052,7 +2052,7 @@
       "displayName": "Ministral 3 3B",
       "releaseDate": "2025-12-02",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.mistral.ai/models/ministral-3-3b-25-12",
       "verifyHint": "Read this model card's own Input and Output price in USD only.",
       "pricing": {
@@ -2067,7 +2067,7 @@
       "displayName": "Ministral 3 8B",
       "releaseDate": "2025-12-02",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.mistral.ai/models/ministral-3-8b-25-12",
       "verifyHint": "Read this model card's own Input and Output price in USD only.",
       "pricing": {
@@ -2081,7 +2081,7 @@
       "displayName": "Ministral 3 14B",
       "releaseDate": "2025-12-02",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.mistral.ai/models/ministral-3-14b-25-12",
       "verifyHint": "Read this model card's own Input and Output price in USD only.",
       "pricing": {
@@ -2095,7 +2095,7 @@
       "displayName": "Nova Premier",
       "releaseDate": "2025-04-30",
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://aws.amazon.com/nova/pricing/",
       "verifiedAs": "Amazon Nova Premier",
       "verifyHint": "Read the Geo cross-Region inference and in-region section's Standard Tier table (Nova Premier is not sold through global inference); ignore its Priority, Flex and Batch tables.",
@@ -2122,7 +2122,7 @@
         "note": "Estimate — SubQ tokenizer; Subquadratic publishes no ratio"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.subq.ai/markdown/using-the-api/models.md",
       "verifiedAs": "subq-savant-1.4",
       "verifyHint": "Read the SubQ Savant 1.4 pricing line only (input, cached input, output per 1M tokens). Ignore SubQ Snap, which uses a different API.",
@@ -2156,7 +2156,7 @@
         "note": "Estimate — Sakana tokenizer, calibrated for mixed English/Japanese; Sakana publishes no ratio"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://console.sakana.ai/pricing",
       "verifiedAs": "fugu-ultra-v2.0",
       "verifyHint": "Read the fugu-ultra-v2.0 table: Standard price column for the base, the \"Context > 272K\" column for the long-context tier. Ignore fugu-max, the fugu alias and Fugu Cyber.",
@@ -2190,7 +2190,7 @@
         "note": "Estimate — Sakana tokenizer, calibrated for mixed English/Japanese; Sakana publishes no ratio"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://console.sakana.ai/pricing",
       "verifiedAs": "fugu-max-v1.0",
       "verifyHint": "Read the fugu-max-v1.0 fixed-pricing table only. Ignore its web_search and web_fetch per-call fees.",
@@ -2218,7 +2218,7 @@
         "note": "Estimate — Sakana tokenizer, calibrated for mixed English/Japanese; Sakana publishes no ratio"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://sakana.ai/namazu/",
       "verifiedAs": "Namazu",
       "verifyHint": "Read the Namazu API price block (Input, Output, Cached input per 1M tokens). The page is bilingual; use the dollar figures.",
@@ -2248,7 +2248,7 @@
         "note": "Estimate — Step tokenizer, calibrated for mixed English/Chinese"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
       "verifiedAs": "step-5",
       "verifyHint": "Read the `step-5` row only (columns: context, input, cached input, output, USD per 1M). Other rows with a longer or shorter name (step-5-preview) are different entries.",
@@ -2276,7 +2276,7 @@
         "note": "Estimate — Step tokenizer, calibrated for mixed English/Chinese"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
       "verifiedAs": "step-3.7-flash",
       "verifyHint": "Read the `step-3.7-flash` row only (columns: context, input, cached input, output, USD per 1M). Other rows with a longer or shorter name (the other step models) are different entries.",
@@ -2304,7 +2304,7 @@
         "note": "Estimate — Step tokenizer, calibrated for mixed English/Chinese"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
       "verifiedAs": "step-3.5-flash",
       "verifyHint": "Read the `step-3.5-flash` row only (columns: context, input, cached input, output, USD per 1M). Other rows with a longer or shorter name (step-3.5-flash-2603) are different entries.",
@@ -2331,7 +2331,7 @@
         "note": "Estimate — Step tokenizer, calibrated for mixed English/Chinese"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
       "verifiedAs": "step-1o-turbo-vision",
       "verifyHint": "Read the `step-1o-turbo-vision` row only (columns: context, input, cached input, output, USD per 1M). Other rows with a longer or shorter name (the other step models) are different entries.",
@@ -2455,7 +2455,7 @@
         "note": "Estimate — Palmyra tokenizer; Writer publishes no ratio"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://dev.writer.com/home/pricing.md",
       "verifiedAs": "palmyra-x6",
       "verifyHint": "Read the Palmyra X6 (`palmyra-x6`) row of the API pricing table only. Ignore WRITER Agent prices and deprecated models.",
@@ -2484,7 +2484,7 @@
         "note": "Estimate — Solar tokenizer, calibrated for mixed English/Korean"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://console.upstage.ai/docs/models/solar-pro-4.md",
       "verifiedAs": "solar-pro-4",
       "verifyHint": "Read the \"List price\" line for solar-pro-4 (input / output / cached per 1M). The page's \"Price\" bullets show a promotional price with no end date; that is NOT the base. Ignore solar-pro-4-contributor.",
@@ -2518,7 +2518,7 @@
         "note": "Estimate — Solar tokenizer, calibrated for mixed English/Korean"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://console.upstage.ai/docs/models/solar-mini-4-5.md",
       "verifiedAs": "solar-mini-4-5",
       "verifyHint": "Read the \"List price\" line for solar-mini-4-5 as the base. The 90% launch discount is the intro block, ending 2026-12-15 (UTC).",
@@ -2553,7 +2553,7 @@
         "note": "Estimate — Mercury tokenizer; Inception publishes no ratio"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.inceptionlabs.ai/get-started/models",
       "verifiedAs": "Mercury 3",
       "verifyHint": "Read the Mercury 3 row. It prints the regular price struck through and the launch price after an arrow; the struck-through regular price is the base. Ignore Mercury 2, Mercury 2.5 and Mercury Edit.",
@@ -2587,7 +2587,7 @@
         "note": "Estimate — MiMo tokenizer, calibrated for mixed English/Chinese"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://mimo.mi.com/docs/en-US/price/pay-as-you-go",
       "verifiedAs": "mimo-v2.6-pro-ultraspeed",
       "verifyHint": "Read the dollar \"Overseas Pricing\" table, row mimo-v2.6-pro-ultraspeed (columns: input cache hit, input cache miss, output). Ignore the yuan table and the plain mimo-v2.6-pro row.",
@@ -2615,7 +2615,7 @@
         "note": "Estimate — GLM tokenizer, calibrated for mixed English/Chinese"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
       "verifiedAs": "GLM-5.3-FlashX",
       "verifyHint": "Read the row named exactly GLM-5.3-FlashX (not GLM-5.3-FlashX-Legal, not GLM-5.3-Flash). Columns: input, cached input, cached input storage, output.",
@@ -2643,7 +2643,7 @@
         "note": "Estimate — GLM tokenizer, calibrated for mixed English/Chinese"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
       "verifiedAs": "GLM-5.3-FlashX-Legal",
       "verifyHint": "Read the row named exactly GLM-5.3-FlashX-Legal.",
@@ -2672,7 +2672,7 @@
         "note": "Estimate — GLM tokenizer, calibrated for mixed English/Chinese"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
       "verifiedAs": "GLM-4.7-FlashX",
       "verifyHint": "Read the row named GLM-4.7-FlashX in the \"Other Pricing\" (older models) section. Ignore GLM-4.6V-FlashX.",
@@ -2702,7 +2702,7 @@
         "note": "Estimate — MiniMax tokenizer"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.minimax.io/docs/guides/pricing",
       "verifiedAs": "MiniMax-M4",
       "verifyHint": "Read the MiniMax-M4 row of the text-model pay-as-you-go table (input, output, prompt-caching read per 1M). Ignore M3, M3.1-Flash and retired models.",
@@ -2731,7 +2731,7 @@
         "note": "Estimate — Moonshot tokenizer, calibrated for mixed English/Chinese"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat",
       "verifiedAs": "kimi-k3.1-pro-highspeed",
       "verifyHint": "Read the kimi-k3.1-pro-highspeed row (input, output, cached input, 5-minute and 1-hour cache writes). Not kimi-k3.1-pro. The table renders in a browser.",
@@ -2763,7 +2763,7 @@
         "note": "Estimate — GLM tokenizer, calibrated for mixed English/Chinese"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://docs.z.ai/guides/overview/pricing",
       "verifiedAs": "GLM-5.4",
       "verifyHint": "Read the row named exactly GLM-5.4 in the Latest Models table (not GLM-5.3 or a Flash variant). Columns: input, cached input, cached input storage, output.",
@@ -2792,7 +2792,7 @@
         "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "verifiedAs": "Phi-4",
       "verifyHint": "Read the row in the Phi / Language models table whose Models cell is exactly \"Phi-4\" (not a longer name that starts with it). The table has no Global/Regional split, so that single row is the standard rate.",
@@ -2820,7 +2820,7 @@
         "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "verifiedAs": "Phi-4-mini",
       "verifyHint": "Read the row in the Phi / Language models table whose Models cell is exactly \"Phi-4-mini\" (not a longer name that starts with it). The table has no Global/Regional split, so that single row is the standard rate. The label Phi-4-mini-reasoning is a different row.",
@@ -2848,7 +2848,7 @@
         "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "verifiedAs": "Phi-4-multimodal, text and image",
       "verifyHint": "Read the row in the Phi / Language models table whose Models cell is exactly \"Phi-4-multimodal, text and image\" (not a longer name that starts with it). The table has no Global/Regional split, so that single row is the standard rate. Read the \"text and image\" row, not the \"audio\" row.",
@@ -2876,7 +2876,7 @@
         "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "verifiedAs": "Phi-4-mini-reasoning",
       "verifyHint": "Read the row in the Phi / Language models table whose Models cell is exactly \"Phi-4-mini-reasoning\" (not a longer name that starts with it). The table has no Global/Regional split, so that single row is the standard rate.",
@@ -2904,7 +2904,7 @@
         "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "verifiedAs": "Phi-4-reasoning",
       "verifyHint": "Read the row in the Phi / Language models table whose Models cell is exactly \"Phi-4-reasoning\" (not a longer name that starts with it). The table has no Global/Regional split, so that single row is the standard rate. Phi-4-reasoning-plus is a different row.",
@@ -2932,7 +2932,7 @@
         "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "verifiedAs": "Phi-4-reasoning-plus",
       "verifyHint": "Read the row in the Phi / Language models table whose Models cell is exactly \"Phi-4-reasoning-plus\" (not a longer name that starts with it). The table has no Global/Regional split, so that single row is the standard rate.",
@@ -2954,7 +2954,7 @@
         "vision": true
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-plus",
       "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
       "pricing": {
@@ -2982,7 +2982,7 @@
         "vision": true
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-plus",
       "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
       "pricing": {
@@ -3008,7 +3008,7 @@
         "vision": true
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-flash",
       "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
       "pricing": {
@@ -3034,7 +3034,7 @@
         "vision": true
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-plus",
       "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
       "pricing": {
@@ -3060,7 +3060,7 @@
         "vision": true
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-flash",
       "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
       "pricing": {
@@ -3081,7 +3081,7 @@
         "vision": false
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-2-4t-a95b",
       "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
       "pricing": {
@@ -3103,7 +3103,7 @@
         "vision": true
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-27b",
       "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
       "pricing": {
@@ -3126,7 +3126,7 @@
         "vision": true
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b",
       "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
       "pricing": {
@@ -3148,7 +3148,7 @@
         "vision": true
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-35b-a3b",
       "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
       "pricing": {
@@ -3169,7 +3169,7 @@
         "vision": true
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-27b",
       "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
       "pricing": {
@@ -3190,7 +3190,7 @@
         "vision": true
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-397b-a17b",
       "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
       "pricing": {
@@ -3211,7 +3211,7 @@
         "vision": true
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-122b-a10b",
       "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
       "pricing": {
@@ -3232,7 +3232,7 @@
         "vision": true
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-27b",
       "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
       "pricing": {
@@ -3253,7 +3253,7 @@
         "vision": true
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-11",
+      "lastVerified": "2026-12-12",
       "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-35b-a3b",
       "verifyHint": "Read the Singapore table, the one labelled \"Scope: International\" (or \"Deployment scope: International\"), in the Pricing section only; ignore the China (Beijing), Germany, US, Japan, Hong Kong and every Global table.",
       "pricing": {

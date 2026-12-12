@@ -1765,8 +1765,8 @@
     },
     "/models/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-09",
-      "fingerprint": "18a3123e51ca94"
+      "lastmod": "2026-12-12",
+      "fingerprint": "04fcc375075b48"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2283,6 +2283,11 @@
       "lastmod": "2026-11-18",
       "fingerprint": "10555909cfe378"
     },
+    "/models/gpt-6-3-astra/": {
+      "published": "2026-12-12",
+      "lastmod": "2026-12-12",
+      "fingerprint": "1cfd2e655fdd00"
+    },
     "/models/gpt-6-astra/": {
       "published": "2026-10-24",
       "lastmod": "2026-10-24",
@@ -2705,8 +2710,8 @@
     },
     "/providers/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-09",
-      "fingerprint": "1007aa0c49697d"
+      "lastmod": "2026-12-12",
+      "fingerprint": "1a82a9f3c5efb0"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2770,8 +2775,8 @@
     },
     "/providers/openai/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-04",
-      "fingerprint": "109cd5019a17f4"
+      "lastmod": "2026-12-12",
+      "fingerprint": "03dc39c2f21b5c"
     },
     "/providers/sakana/": {
       "published": "2026-12-03",

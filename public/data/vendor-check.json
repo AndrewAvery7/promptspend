@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-11T00:03:06.518Z",
+  "checkedAt": "2026-12-12T00:27:18.580Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -26,7 +26,7 @@
     {
       "url": "https://developers.openai.com/api/docs/pricing",
       "ok": true,
-      "note": "25582 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "26897 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "gpt-5.6-sol",
         "gpt-5.6-terra",
@@ -62,7 +62,7 @@
     {
       "url": "https://ai.google.dev/gemini-api/docs/pricing",
       "ok": true,
-      "note": "116439 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "116870 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "gemini-gemini-3.1-pro-preview",
         "gemini-gemini-3.6-flash",
@@ -89,7 +89,7 @@
     {
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "ok": true,
-      "note": "157817 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "158685 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "moonshot-kimi-k2.6",
         "moonshot-kimi-k3",
@@ -109,7 +109,7 @@
     {
       "url": "https://docs.z.ai/guides/overview/pricing",
       "ok": true,
-      "note": "3073 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "3442 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "zai-glm-5.1",
         "zai-glm-5.2",
@@ -132,7 +132,7 @@
     {
       "url": "https://platform.minimax.io/docs/guides/pricing",
       "ok": true,
-      "note": "25581 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "25965 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "minimax-minimax-m3",
         "minimax-minimax-m4"
@@ -162,7 +162,7 @@
     {
       "url": "https://docs.mistral.ai/models/mistral-large-4",
       "ok": true,
-      "note": "11167 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "6562 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-mistral-large-4",
         "mistral-mistral-large-4-0"
@@ -218,7 +218,7 @@
     {
       "url": "https://docs.inceptionlabs.ai/get-started/models",
       "ok": true,
-      "note": "14190 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "14571 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "inception-mercury-2",
         "inception-mercury-2.5",
@@ -275,7 +275,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
       "ok": true,
-      "note": "48831 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "48849 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen4-max"
       ]
@@ -283,7 +283,7 @@
     {
       "url": "https://platform.minimax.io/docs/pricing/overview",
       "ok": true,
-      "note": "25581 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "25965 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "minimax-minimax-m3.1-flash"
       ]
@@ -291,7 +291,7 @@
     {
       "url": "https://docs.mistral.ai/models/model-cards/mistral-small-4-0-26-03",
       "ok": true,
-      "note": "10887 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "6282 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-mistral-small-2603"
       ]
@@ -348,7 +348,7 @@
     {
       "url": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
       "ok": true,
-      "note": "8510 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "8471 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "stepfun-step-5",
         "stepfun-step-3.7-flash",
@@ -359,7 +359,7 @@
     {
       "url": "https://www.tencentcloud.com/document/product/1300/78937.md",
       "ok": true,
-      "note": "34635 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "274 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "tencent-hy4",
         "tencent-hy4-flash",
@@ -369,7 +369,7 @@
     {
       "url": "https://dev.writer.com/home/pricing.md",
       "ok": true,
-      "note": "11330 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "10779 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "writer-palmyra-x6"
       ]
@@ -377,7 +377,7 @@
     {
       "url": "https://console.upstage.ai/docs/models/solar-pro-4.md",
       "ok": true,
-      "note": "4583 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "4698 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "upstage-solar-pro-4"
       ]
@@ -385,7 +385,7 @@
     {
       "url": "https://console.upstage.ai/docs/models/solar-mini-4-5.md",
       "ok": true,
-      "note": "2873 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "2974 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "upstage-solar-mini-4-5"
       ]
@@ -639,32 +639,32 @@
     {
       "id": "gpt-5",
       "url": "https://developers.openai.com/api/docs/pricing",
-      "status": "confirmed",
-      "detail": "page lists $1.25/$10 (cached $0.125)"
+      "status": "unconfirmed",
+      "detail": "not priced on the page (no GPT-5 row on the page)"
     },
     {
       "id": "gpt-5-mini",
       "url": "https://developers.openai.com/api/docs/pricing",
-      "status": "confirmed",
-      "detail": "page lists $0.25/$2 (cached $0.025)"
+      "status": "unconfirmed",
+      "detail": "not priced on the page (no GPT-5 Mini row on the page)"
     },
     {
       "id": "gpt-5-nano",
       "url": "https://developers.openai.com/api/docs/pricing",
-      "status": "confirmed",
-      "detail": "page lists $0.05/$0.4 (cached $0.005)"
+      "status": "unconfirmed",
+      "detail": "not priced on the page (no GPT-5 Nano row on the page)"
     },
     {
       "id": "o3",
       "url": "https://developers.openai.com/api/docs/pricing",
-      "status": "confirmed",
-      "detail": "page lists $2/$8 (cached $0.5)"
+      "status": "unconfirmed",
+      "detail": "not priced on the page (no o3 row on the page)"
     },
     {
       "id": "gpt-6.2-astra",
       "url": "https://developers.openai.com/api/docs/pricing",
-      "status": "confirmed",
-      "detail": "page lists $8/$40 (cached $0.4)"
+      "status": "unconfirmed",
+      "detail": "not priced on the page (only gpt-6.3-astra is listed; no gpt-6.2-astra row in the Standard table)"
     },
     {
       "id": "gpt-6.2-sol",
@@ -747,14 +747,14 @@
     {
       "id": "gpt-5-pro",
       "url": "https://developers.openai.com/api/docs/pricing",
-      "status": "confirmed",
-      "detail": "page lists $15/$120"
+      "status": "unconfirmed",
+      "detail": "not priced on the page (no GPT-5 Pro row on the page)"
     },
     {
       "id": "o3-pro",
       "url": "https://developers.openai.com/api/docs/pricing",
-      "status": "confirmed",
-      "detail": "page lists $20/$80"
+      "status": "unconfirmed",
+      "detail": "not priced on the page (no o3-pro row on the page)"
     },
     {
       "id": "gemini-gemini-3.1-pro-preview",
@@ -1281,20 +1281,20 @@
     {
       "id": "tencent-hy4",
       "url": "https://www.tencentcloud.com/document/product/1300/78937.md",
-      "status": "confirmed",
-      "detail": "page lists $0.834/$2.501 (cached $0.042)"
+      "status": "unconfirmed",
+      "detail": "not priced on the page (page has no pricing content)"
     },
     {
       "id": "tencent-hy4-flash",
       "url": "https://www.tencentcloud.com/document/product/1300/78937.md",
-      "status": "confirmed",
-      "detail": "page lists $0.07/$0.281 (cached $0.003)"
+      "status": "unconfirmed",
+      "detail": "not priced on the page (page has no pricing content)"
     },
     {
       "id": "tencent-hy3",
       "url": "https://www.tencentcloud.com/document/product/1300/78937.md",
-      "status": "confirmed",
-      "detail": "page lists $0.132/$0.528 (cached $0.033)"
+      "status": "unconfirmed",
+      "detail": "not priced on the page (page has no pricing content)"
     },
     {
       "id": "writer-palmyra-x6",
@@ -1399,7 +1399,7 @@
       "detail": "page lists $0.25/$2"
     }
   ],
-  "confirmed": 149,
+  "confirmed": 139,
   "mismatched": 0,
-  "unconfirmed": 0
+  "unconfirmed": 10
 }
