@@ -70,4 +70,33 @@ describe('renderMarkdown', () => {
   it('escapes HTML-significant characters in prose, not just in code', () => {
     expect(renderMarkdown('5 < 10 & "quoted"')).toBe('<p>5 &lt; 10 &amp; &quot;quoted&quot;</p>');
   });
+
+  it('renders a pipe table with a header row, inline markdown and right-aligned columns', () => {
+    const html = renderMarkdown(
+      '| Model | Price |\n| ----- | ----: |\n| **Mistral Large 4** | $0.70 / $2.10 |\n| GPT-5.6 Sol | $5 / $30 |',
+    );
+    expect(html).toBe(
+      '<div class="tablewrap" tabindex="0"><table><thead><tr><th scope="col">Model</th><th scope="col" class="num">Price</th></tr></thead>' +
+        '<tbody><tr><td><strong>Mistral Large 4</strong></td><td class="num">$0.70 / $2.10</td></tr>' +
+        '<tr><td>GPT-5.6 Sol</td><td class="num">$5 / $30</td></tr></tbody></table></div>',
+    );
+  });
+
+  it('leaves a malformed table (no rule line, or a ragged row) as a paragraph', () => {
+    expect(renderMarkdown('| a | b |\n| c | d |')).toMatch(/^<p>/);
+    expect(renderMarkdown('| a | b |\n| --- | --- |\n| only one |')).toMatch(/^<p>/);
+  });
+
+  it('renders a numbered list', () => {
+    expect(renderMarkdown('1. Review: 80.\n2. Price: **9**.')).toBe(
+      '<ol><li>Review: 80.</li><li>Price: <strong>9</strong>.</li></ol>',
+    );
+  });
+
+  it('renders a site image on its own line under the base path, and leaves a remote one literal', () => {
+    expect(renderMarkdown('![Price chart](/writing/img/chart.png)', '/promptspend/')).toBe(
+      '<figure><img src="/promptspend/writing/img/chart.png" alt="Price chart" loading="lazy" decoding="async"></figure>',
+    );
+    expect(renderMarkdown('![x](https://example.com/a.png)')).toMatch(/^<p>/);
+  });
 });

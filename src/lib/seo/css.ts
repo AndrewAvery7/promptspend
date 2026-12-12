@@ -193,6 +193,13 @@ article pre {
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
   padding: 0.85rem 1rem; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; margin: 0 0 1.1rem;
 }
+/* Article tables, numbered lists and figures (src/lib/seo/prose.ts). */
+article > .tablewrap { margin: 0 0 1.1rem; border: 1px solid var(--border); border-radius: 8px; }
+article > .tablewrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+article ol { margin: 0 0 1.1rem; padding-left: 1.4rem; max-width: 42rem; }
+article ol li { margin-bottom: 0.35rem; }
+article > figure { margin: 0 0 1.1rem; }
+article > figure img { display: block; max-width: 100%; height: auto; border-radius: 8px; }
 article code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 article :not(pre) > code {
   background: var(--surface-2); padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.88em;

@@ -4,8 +4,10 @@
  *
  * Deliberately not a general-purpose parser or a new dependency: the pieces
  * used here are `## ` headings, blank-line-separated paragraphs, fenced code
- * blocks, unordered lists, links, `**bold**` and `` `code` `` spans. Nothing
- * else is supported, and anything outside that set (blockquotes, images) passes
+ * blocks, unordered and numbered lists, pipe tables, images on a line of their
+ * own (`![alt](/path.png)`, site paths only), links, `**bold**` and
+ * `` `code` `` spans. Nothing else is supported, and anything outside that
+ * set (blockquotes, inline images, remote images) passes
  * through as a literal paragraph rather than silently vanishing — a markdown
  * feature nobody wrote a renderer for should fail loud in review, not render
  * as plain, un-styled text with no explanation.
@@ -82,6 +84,39 @@ export function parseFrontmatter(raw: string): ParsedContent {
   return { meta, body: body!.trim() };
 }
 
+/** The cells of one `| a | b |` row, outer pipes optional. */
+function tableCells(line: string): string[] {
+  let row = line.trim();
+  if (row.startsWith('|')) row = row.slice(1);
+  if (row.endsWith('|')) row = row.slice(0, -1);
+  return row.split('|').map((cell) => cell.trim());
+}
+
+const TABLE_RULE = /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$/;
+
+/**
+ * A pipe table: a header row, a `| --- | ---: |` rule, then body rows, every
+ * line starting with `|`. A `---:` rule right-aligns that column (prices,
+ * counts). The table sits in a focusable scroll box because a wide one scrolls
+ * sideways on a phone (axe: scrollable-region-focusable). Returns null for
+ * anything that isn't a well-formed table, which then falls through to a
+ * paragraph and shows up in review.
+ */
+function renderTable(lines: string[], base: string): string | null {
+  if (lines.length < 2 || !lines.every((line) => line.trim().startsWith('|'))) return null;
+  if (!TABLE_RULE.test(lines[1]!.trim())) return null;
+  const header = tableCells(lines[0]!);
+  const numeric = tableCells(lines[1]!).map((rule) => rule.endsWith(':') && !rule.startsWith(':'));
+  const rows = lines.slice(2).map(tableCells);
+  if (rows.some((row) => row.length !== header.length)) return null;
+  const cls = (i: number) => (numeric[i] ? ' class="num"' : '');
+  const head = header.map((cell, i) => `<th scope="col"${cls(i)}>${inline(cell, base)}</th>`).join('');
+  const body = rows
+    .map((row) => `<tr>${row.map((cell, i) => `<td${cls(i)}>${inline(cell, base)}</td>`).join('')}</tr>`)
+    .join('');
+  return `<div class="tablewrap" tabindex="0"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
 /** Markdown body to HTML. See the module doc for exactly what's supported. */
 export function renderMarkdown(markdown: string, basePath = '/'): string {
   const base = basePath.endsWith('/') ? basePath : `${basePath}/`;
@@ -109,7 +144,34 @@ export function renderMarkdown(markdown: string, basePath = '/'): string {
       continue;
     }
 
-    const listItems = trimmed.split(/\r?\n/);
+    const lines = trimmed.split(/\r?\n/);
+
+    const table = renderTable(lines, base);
+    if (table) {
+      html.push(table);
+      continue;
+    }
+
+    // An image alone on its line. Site paths only: the page's Content Security
+    // Policy admits images from this site, so a remote address would show as a
+    // broken image rather than fail in review.
+    const image = /^!\[([^\]]*)\]\((\/(?!\/)[^\s)]+)\)$/.exec(trimmed);
+    if (image) {
+      const src = `${base}${image[2]!.slice(1)}`;
+      html.push(
+        `<figure><img src="${escapeHtml(src)}" alt="${escapeHtml(image[1]!)}" loading="lazy" decoding="async"></figure>`,
+      );
+      continue;
+    }
+
+    if (lines.every((line) => /^\d+\.\s+\S/.test(line))) {
+      html.push(
+        `<ol>${lines.map((line) => `<li>${inline(line.replace(/^\d+\.\s+/, ''), base)}</li>`).join('')}</ol>`,
+      );
+      continue;
+    }
+
+    const listItems = lines;
     if (listItems.every((line) => /^-\s+\S/.test(line))) {
       html.push(
         `<ul>${listItems.map((line) => `<li>${inline(line.replace(/^-\s+/, ''), base)}</li>`).join('')}</ul>`,
