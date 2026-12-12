@@ -406,27 +406,27 @@
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
-      "$note": "Marked legacy 2026-12-04: OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-04) lists `gpt-5`, `gpt-5-2025-08-07` as Deprecated with shutdown date Dec 11, 2026 and replacement `gpt-6.2-sol`. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
+      "$note": "ARCHIVED 2026-12-11 (status `deprecated`): shut down by OpenAI. Its deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-11) lists `gpt-5`, `gpt-5-2025-08-07` with shutdown date Dec 11, 2026, status Deprecated, and recommended replacement `gpt-6.2-sol`. The row keeps its last confirmed figures as a record and is hidden from every picker. Earlier note: Marked legacy 2026-12-04: OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-04) lists `gpt-5`, `gpt-5-2025-08-07` as Deprecated with shutdown date Dec 11, 2026 and replacement `gpt-6.2-sol`. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
       "id": "gpt-5",
-      "status": "legacy",
+      "status": "deprecated",
       "displayName": "GPT-5",
       "vendorVerified": true,
       "lastVerified": "2026-12-11",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
-      "$note": "Marked legacy 2026-12-04: OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-04) lists `gpt-5-mini`, `gpt-5-mini-2025-08-07` as Deprecated with shutdown date Dec 11, 2026 and replacement `gpt-6.1-terra`. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
+      "$note": "ARCHIVED 2026-12-11 (status `deprecated`): shut down by OpenAI. Its deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-11) lists `gpt-5-mini`, `gpt-5-mini-2025-08-07` with shutdown date Dec 11, 2026, status Deprecated, and recommended replacement `gpt-6.1-terra`. The row keeps its last confirmed figures as a record and is hidden from every picker. Earlier note: Marked legacy 2026-12-04: OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-04) lists `gpt-5-mini`, `gpt-5-mini-2025-08-07` as Deprecated with shutdown date Dec 11, 2026 and replacement `gpt-6.1-terra`. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
       "id": "gpt-5-mini",
-      "status": "legacy",
+      "status": "deprecated",
       "displayName": "GPT-5 Mini",
       "vendorVerified": true,
       "lastVerified": "2026-12-11",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
-      "$note": "Marked legacy 2026-12-04: OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-04) lists `gpt-5-nano`, `gpt-5-nano-2025-08-07` as Deprecated with shutdown date Dec 11, 2026 and replacement `gpt-6-luna`. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
+      "$note": "ARCHIVED 2026-12-11 (status `deprecated`): shut down by OpenAI. Its deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-11) lists `gpt-5-nano`, `gpt-5-nano-2025-08-07` with shutdown date Dec 11, 2026, status Deprecated, and recommended replacement `gpt-6-luna`. The row keeps its last confirmed figures as a record and is hidden from every picker. Earlier note: Marked legacy 2026-12-04: OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-04) lists `gpt-5-nano`, `gpt-5-nano-2025-08-07` as Deprecated with shutdown date Dec 11, 2026 and replacement `gpt-6-luna`. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
       "id": "gpt-5-nano",
-      "status": "legacy",
+      "status": "deprecated",
       "displayName": "GPT-5 Nano",
       "vendorVerified": true,
       "lastVerified": "2026-12-11",
@@ -443,9 +443,9 @@
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
-      "$note": "Marked legacy 2026-12-04: OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-04) lists `o3`, `o3-2025-04-16` as Deprecated with shutdown date Dec 11, 2026 and replacement `gpt-6.2-sol`. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
+      "$note": "ARCHIVED 2026-12-11 (status `deprecated`): shut down by OpenAI. Its deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-11) lists `o3`, `o3-2025-04-16` with shutdown date Dec 11, 2026, status Deprecated, and recommended replacement `gpt-6.2-sol`. The row keeps its last confirmed figures as a record and is hidden from every picker. Earlier note: Marked legacy 2026-12-04: OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-04) lists `o3`, `o3-2025-04-16` as Deprecated with shutdown date Dec 11, 2026 and replacement `gpt-6.2-sol`. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
       "id": "o3",
-      "status": "legacy",
+      "status": "deprecated",
       "displayName": "o3",
       "vendorVerified": true,
       "lastVerified": "2026-12-11",
@@ -1758,11 +1758,11 @@
       }
     },
     {
-      "$note": "Added 2026-10-29 as legacy: OpenAI's model page says \"Status: Deprecated\" and its deprecations page schedules shutdown on Dec 11, 2026, replaced by gpt-5.6-sol in pro mode. Still sold until then at \"gpt-5-pro | $15.00 | $120.00 | -\"; batch 50%. Archive it (status deprecated) after Dec 11, 2026.",
+      "$note": "ARCHIVED 2026-12-11 (status `deprecated`): shut down by OpenAI. Its deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-11) lists `gpt-5-pro`, `gpt-5-pro-2025-10-06` with shutdown date Dec 11, 2026, status Deprecated, and recommended replacement `gpt-6.2-sol` (`reasoning.mode: pro`) in the Responses API. The row keeps its last confirmed figures as a record and is hidden from every picker. Earlier note: Added 2026-10-29 as legacy: OpenAI's model page says \"Status: Deprecated\" and its deprecations page schedules shutdown on Dec 11, 2026, replaced by gpt-5.6-sol in pro mode. Still sold until then at \"gpt-5-pro | $15.00 | $120.00 | -\"; batch 50%. Archive it (status deprecated) after Dec 11, 2026.",
       "id": "gpt-5-pro",
       "providerId": "openai",
       "displayName": "GPT-5 Pro",
-      "status": "legacy",
+      "status": "deprecated",
       "vendorVerified": true,
       "lastVerified": "2026-12-11",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
@@ -1773,11 +1773,11 @@
       }
     },
     {
-      "$note": "Added 2026-10-29 as legacy: OpenAI's model page says \"Status: Deprecated\", shutdown Dec 11, 2026. Priced until then at \"o3-pro | $20.00 | $80.00 | -\"; batch 50%. Archive it after Dec 11, 2026.",
+      "$note": "ARCHIVED 2026-12-11 (status `deprecated`): shut down by OpenAI. Its deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-11) lists `o3-pro`, `o3-pro-2025-06-10` with shutdown date Dec 11, 2026, status Deprecated, and recommended replacement `gpt-6.2-sol` (`reasoning.mode: pro`) in the Responses API. The row keeps its last confirmed figures as a record and is hidden from every picker. Earlier note: Added 2026-10-29 as legacy: OpenAI's model page says \"Status: Deprecated\", shutdown Dec 11, 2026. Priced until then at \"o3-pro | $20.00 | $80.00 | -\"; batch 50%. Archive it after Dec 11, 2026.",
       "id": "o3-pro",
       "providerId": "openai",
       "displayName": "o3-pro",
-      "status": "legacy",
+      "status": "deprecated",
       "vendorVerified": true,
       "lastVerified": "2026-12-11",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
