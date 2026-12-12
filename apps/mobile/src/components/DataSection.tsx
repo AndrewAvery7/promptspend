@@ -12,7 +12,13 @@ import { type Catalog } from '@promptspend/core';
 import type { MobileTheme } from '@/theme/tokens';
 import { modelRateDisplay } from '@/lib/pricingDisplay';
 import { useMobileTheme } from '@/theme/useMobileTheme';
-import { getUsageStatsEnabled, type LinkName, setUsageStatsEnabled, trackEvent } from '@/lib/usageStats';
+import {
+  getUsageStatsEnabled,
+  type LinkName,
+  setUsageStatsEnabled,
+  trackEvent,
+  markRecordingNoticeSeen,
+} from '@/lib/usageStats';
 
 const REPO_URL = 'https://github.com/AndrewAvery7/promptspend';
 const FEED_URL = `${REPO_URL}/commits/main/public/data/pricing.json.atom`;
@@ -242,7 +248,9 @@ export function DataSection({
             ios_backgroundColor={theme.border}
             onValueChange={(value) => {
               setUsageStats(value);
-              void setUsageStatsEnabled(value);
+              // The switch's own text names Clarity's recordings, so turning it
+              // on here counts as having seen the recording notice.
+              void setUsageStatsEnabled(value).then(() => (value ? markRecordingNoticeSeen() : undefined));
             }}
             trackColor={{ false: theme.border, true: theme.accent }}
             value={usageStats ?? false}

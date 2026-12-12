@@ -7,6 +7,9 @@ import { Platform } from 'react-native';
 import { CLARITY_PROJECT_ID, pauseRecordingWhileOpen, skipRecordingThisLaunch } from '../adTools';
 import {
   initUsageStats,
+  markRecordingNoticeSeen,
+  RECORDING_NOTICE_STORAGE_KEY,
+  recordingNoticeDue,
   refreshAdConsent,
   resetUsageStatsForTests,
   setUsageStatsEnabled,
@@ -36,6 +39,9 @@ beforeEach(async () => {
   resetUsageStatsForTests();
   jest.clearAllMocks();
   await AsyncStorage.clear();
+  // Most tests start after the one-time recording notice was answered; the
+  // notice's own tests clear this.
+  await AsyncStorage.setItem(RECORDING_NOTICE_STORAGE_KEY, 'seen');
   setOS(originalOS as 'ios' | 'android');
   tracking.getTrackingPermissionsAsync.mockResolvedValue(answer('undetermined'));
 });
@@ -73,6 +79,37 @@ describe('Microsoft Clarity', () => {
     end();
     await settle();
     expect(clarity.resume).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('screen-recording notice', () => {
+  beforeEach(async () => {
+    await AsyncStorage.removeItem(RECORDING_NOTICE_STORAGE_KEY);
+  });
+
+  it('keeps Clarity from starting until the notice is answered', async () => {
+    await initUsageStats();
+    expect(clarity.initialize).not.toHaveBeenCalled();
+    expect(await recordingNoticeDue()).toBe(true);
+    await markRecordingNoticeSeen();
+    expect(clarity.initialize).toHaveBeenCalledTimes(1);
+    expect(await AsyncStorage.getItem(RECORDING_NOTICE_STORAGE_KEY)).toBe('seen');
+    expect(await recordingNoticeDue()).toBe(false);
+  });
+
+  it('is not due while statistics are off, and answering it then starts nothing', async () => {
+    await AsyncStorage.setItem(USAGE_STATS_STORAGE_KEY, 'off');
+    expect(await recordingNoticeDue()).toBe(false);
+    await markRecordingNoticeSeen();
+    expect(clarity.initialize).not.toHaveBeenCalled();
+  });
+
+  it('remembers the answer on the next launch', async () => {
+    await markRecordingNoticeSeen();
+    resetUsageStatsForTests();
+    jest.clearAllMocks();
+    await initUsageStats();
+    expect(clarity.initialize).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -12,6 +12,9 @@ import { Platform } from 'react-native';
  *   prompts, email addresses and prices are never visible in a recording.
  *   Recording is paused on top of that while the price-alert management view
  *   is open, and never starts in a launch that came from a price-alert link.
+ *   It also never starts until the person has seen the one-time recording
+ *   notice (`recordingNotice.ts`, owner decision 2026-12-12), which says that
+ *   screens are recorded and how to turn it off (App Review Guideline 2.5.14).
  * - **Facebook SDK** reports installs and app opens (its automatic app
  *   events), and one event of our own: a price-alert sign-up, sent as Meta's
  *   standard "complete registration" event with no details, so it can count
@@ -71,9 +74,21 @@ let facebookStarted = false;
 let noRecordingThisLaunch = false;
 /** How many price-alert management views are open right now. */
 let privateViews = 0;
+/** Whether the person has seen the one-time screen-recording notice. */
+let recordingNoticeSeen = false;
 
 function recordingWanted(): boolean {
-  return on && !noRecordingThisLaunch && privateViews === 0;
+  return on && recordingNoticeSeen && !noRecordingThisLaunch && privateViews === 0;
+}
+
+/**
+ * Records whether the screen-recording notice has been shown. Clarity starts
+ * only once it has; `usageStats.ts` reads the saved answer at launch and the
+ * notice sets it when the person answers.
+ */
+export async function setRecordingNoticeSeen(seen: boolean): Promise<void> {
+  recordingNoticeSeen = seen;
+  await syncClarity();
 }
 
 async function syncClarity(): Promise<void> {
@@ -176,4 +191,5 @@ export function resetAdToolsForTests(): void {
   facebookStarted = false;
   noRecordingThisLaunch = false;
   privateViews = 0;
+  recordingNoticeSeen = false;
 }

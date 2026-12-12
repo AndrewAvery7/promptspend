@@ -92,6 +92,11 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+      # Google Play's 16 KB page (2027-02-01) and code-size (2027-02-15) rules.
+      # After the upload, so a failure here still leaves the bundle to inspect.
+      - name: Play size and 16 KB check
+        run: node scripts/check-aab.mjs "$RUNNER_TEMP/promptspend.aab"
+
       - name: Summary
         env:
           REASON: ${{ inputs.reason }}

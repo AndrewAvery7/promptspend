@@ -25,6 +25,13 @@ on their own schedule and are not releases.
   (SubQ Savant), Sakana AI, StepFun, Tencent (Hy), Writer and Upstage. Faster versions sold under their own model
   name (Kimi K3.1 Pro Highspeed, MiMo V2.6 Pro Ultraspeed) are now listed as models of their own. A launch price
   with no published end date is recorded beside the list price so the daily check can confirm both.
+- **The iOS and Android apps tell people about screen recordings before they start** (app 0.2.4, owner decision
+  2026-12-12). Microsoft Clarity and the Facebook SDK stay. On first launch after onboarding, before Apple's
+  tracking prompt, a one-time notice says the app records how its screens are used with Clarity, with every word,
+  number and image hidden, and offers "Turn off", which switches all usage statistics off. Clarity does not start
+  until the notice is answered (App Review Guideline 2.5.14); turning statistics on in Data & Alerts counts as
+  seeing it. The release also carries the Japan and South Korea country names and the dependency updates merged
+  since 0.2.3.
 - **The iOS and Android apps name Grok Build, the new name of the Cursor code editor** (app 0.2.3, 2026-12-02).
   The release also carries the Expo SDK 58 patch updates merged since 0.2.2.
 - **The iOS and Android apps add Microsoft Clarity and the Facebook SDK** (app 0.2.2, owner decision 2026-11-29).
