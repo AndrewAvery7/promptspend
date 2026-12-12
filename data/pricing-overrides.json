@@ -2367,7 +2367,7 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03, plain fetch of the .md twin) prints \"Hy4 · hy4 · - · - · 0.834 · 2.501 · 0.042\" (USD per 1M: input, output, cached input; Singapore and Guangzhou tables agree). The same page: \"Hy4 Limited-Time Discount Notes: From the date of this notice until 23:59:59 on December 31, 2026 (Beijing Time), Hy4 model inference fees are settled at 50% of the list price.\" So the list price is the base and half of it is an intro block whose inclusive last day is 2026-12-31 (the halved figures are arithmetic; OpenRouter shows exactly them). hy4-preview, same price, is marked \"To Be Discontinued\" and not added. Context 1M, max output 64K; deep reasoning and image understanding per Tencent's model list. Only Tencent's own Hy models are added; the other labs' models it hosts are not Tencent's prices. Capability score 84 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 35 (Tencent Hy4), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/tencent-hy4) the same day; one effort level listed. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages. Release date 2026-11-04 from https://www.tencent.com/tencent-launches-hy4-joining-the-ranks-of-the-worlds-leading-open-source-ai-models/ (read 2026-12-07): \"November 4, 2026 Tencent today announced the release of Tencent Hy4 ... Hy4 is currently available across Tencent Cloud TokenHub\".",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03, plain fetch of the .md twin) prints \"Hy4 · hy4 · - · - · 0.834 · 2.501 · 0.042\" (USD per 1M: input, output, cached input; Singapore and Guangzhou tables agree). The same page: \"Hy4 Limited-Time Discount Notes: From the date of this notice until 23:59:59 on December 31, 2026 (Beijing Time), Hy4 model inference fees are settled at 50% of the list price.\" So the list price is the base and half of it is an intro block whose inclusive last day is 2026-12-31 (the halved figures are arithmetic; OpenRouter shows exactly them). hy4-preview, same price, is marked \"To Be Discontinued\" and not added. Context 1M, max output 64K; deep reasoning and image understanding per Tencent's model list. Only Tencent's own Hy models are added; the other labs' models it hosts are not Tencent's prices. Capability score 84 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 35 (Tencent Hy4), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/tencent-hy4) the same day; one effort level listed. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages. Release date 2026-11-04 from https://www.tencent.com/tencent-launches-hy4-joining-the-ranks-of-the-worlds-leading-open-source-ai-models/ (read 2026-12-07): \"November 4, 2026 Tencent today announced the release of Tencent Hy4 ... Hy4 is currently available across Tencent Cloud TokenHub\". Since 2026-12-12 Tencent answers the .md twin with 404 (\"Sorry, this document does not have markdown content yet.\"), which the daily check read as a page with no prices; verifiedUrl now names the human page, which the check renders. Its price list (rendered 2026-12-12) still prints the same row.",
       "id": "tencent-hy4",
       "providerId": "tencent",
       "displayName": "Hy4",
@@ -2387,7 +2387,7 @@
       },
       "vendorVerified": true,
       "lastVerified": "2026-12-11",
-      "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937.md",
+      "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937",
       "verifiedAs": "hy4",
       "verifyHint": "Read the Singapore table row whose API name is exactly `hy4` (not hy4-flash, not hy4-preview). The page also hosts other labs' models; ignore them. The list price is the base; the limited-time 50% discount note is the intro block.",
       "pricing": {
@@ -2403,7 +2403,7 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03) prints \"Hy4 flash · hy4-flash · - · - · 0.07 · 0.281 · 0.003\". The Hy4 50% discount note names Hy4 only, and OpenRouter lists Hy4 Flash at the full price, so no intro block. Context 1M, max output 64K; deep reasoning and image understanding per Tencent's model list. Capability score 79 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 24 (Tencent Hy4 Flash), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/tencent-hy4-flash) the same day; one effort level listed. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages. Release date 2026-11-16 from https://www.tencent.com/tencent-launches-hy4-flash-to-power-high-speed-cost-efficient-ai-deployment-for-everyday-workflows/ (read 2026-12-07): \"November 16, 2026 Tencent today announced the release of Hy4 flash ... Hy4 flash is now available across Tencent Cloud TokenHub\".",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03) prints \"Hy4 flash · hy4-flash · - · - · 0.07 · 0.281 · 0.003\". The Hy4 50% discount note names Hy4 only, and OpenRouter lists Hy4 Flash at the full price, so no intro block. Context 1M, max output 64K; deep reasoning and image understanding per Tencent's model list. Capability score 79 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 24 (Tencent Hy4 Flash), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/tencent-hy4-flash) the same day; one effort level listed. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages. Release date 2026-11-16 from https://www.tencent.com/tencent-launches-hy4-flash-to-power-high-speed-cost-efficient-ai-deployment-for-everyday-workflows/ (read 2026-12-07): \"November 16, 2026 Tencent today announced the release of Hy4 flash ... Hy4 flash is now available across Tencent Cloud TokenHub\". Since 2026-12-12 Tencent answers the .md twin with 404 (\"Sorry, this document does not have markdown content yet.\"), which the daily check read as a page with no prices; verifiedUrl now names the human page, which the check renders. Its price list (rendered 2026-12-12) still prints the same row.",
       "id": "tencent-hy4-flash",
       "providerId": "tencent",
       "displayName": "Hy4 Flash",
@@ -2423,7 +2423,7 @@
       },
       "vendorVerified": true,
       "lastVerified": "2026-12-11",
-      "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937.md",
+      "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937",
       "verifiedAs": "hy4-flash",
       "verifyHint": "Read the Singapore table row whose API name is exactly `hy4-flash`.",
       "pricing": {
@@ -2433,7 +2433,7 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03) prints \"Hy3 · hy3 · - · - · 0.132 · 0.528 · 0.033\". Context 256K, max output 128K; deep reasoning per Tencent's model list, image input not listed. OpenRouter applies its own time-of-day discount to this model; its first rate matches Tencent's list. Release date 2026-07-06 from https://www.tencent.com/en-us/articles/2202386.html (read 2026-12-07): \"Tencent today officially launched Hy3. ... Its API is now available on Tencent Cloud TokenHub\". General release; a preview came out in April.",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03) prints \"Hy3 · hy3 · - · - · 0.132 · 0.528 · 0.033\". Context 256K, max output 128K; deep reasoning per Tencent's model list, image input not listed. OpenRouter applies its own time-of-day discount to this model; its first rate matches Tencent's list. Release date 2026-07-06 from https://www.tencent.com/en-us/articles/2202386.html (read 2026-12-07): \"Tencent today officially launched Hy3. ... Its API is now available on Tencent Cloud TokenHub\". General release; a preview came out in April. Since 2026-12-12 Tencent answers the .md twin with 404 (\"Sorry, this document does not have markdown content yet.\"), which the daily check read as a page with no prices; verifiedUrl now names the human page, which the check renders. Its price list (rendered 2026-12-12) still prints the same row.",
       "id": "tencent-hy3",
       "providerId": "tencent",
       "displayName": "Hy3",
@@ -2452,7 +2452,7 @@
       },
       "vendorVerified": true,
       "lastVerified": "2026-12-11",
-      "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937.md",
+      "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937",
       "verifiedAs": "hy3",
       "verifyHint": "Read the Singapore table row whose API name is exactly `hy3`.",
       "pricing": {
