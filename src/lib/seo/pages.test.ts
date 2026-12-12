@@ -146,6 +146,24 @@ describe('buildPages', () => {
     expect(byId.get('dear')).toMatchObject({ position: 3, total: 3 });
   });
 
+  it('ranks and compares effective promotion rates, then switches back after expiry', () => {
+    const promo = model('promo', {
+      pricing: { input: 1, output: 4, intro: { input: 0, output: 0, until: '2026-08-31' } },
+    });
+    const paid = model('paid', { pricing: { input: 0.5, output: 2 } });
+    const during = buildPages(catalog([paid, promo]), { asOf: ASOF });
+    const freePage = during.models.find((page) => page.id === 'promo')!;
+    const paidPage = during.models.find((page) => page.id === 'paid')!;
+    expect(freePage.rank?.position).toBe(1);
+    expect(freePage.alternatives).toEqual([]);
+    expect(paidPage.alternatives[0]).toMatchObject({ blended: 0, saving: 1 });
+    expect(during.providers.find((page) => page.id === 'openai')!.cheapest?.id).toBe('promo');
+
+    const after = buildPages(catalog([paid, promo]), { asOf: new Date('2026-09-01T00:00:00Z') });
+    expect(after.models.find((page) => page.id === 'promo')!.alternatives[0]!.model.id).toBe('paid');
+    expect(after.providers.find((page) => page.id === 'openai')!.cheapest?.id).toBe('paid');
+  });
+
   it('separates "cheaper and at least as capable" from merely "cheaper"', () => {
     const set = buildPages(
       catalog([
@@ -522,7 +540,7 @@ describe('pairDifferences', () => {
     });
 
     expect(pairDifferences(left, right, left.pricing, right.pricing)).toEqual([
-      'Alpha reads up to 1M tokens of context in one request; Beta stops at 200K.',
+      'Alpha has a 1M-token total context window; Beta has 200K.',
       'Only Alpha is a reasoning model, so its output bill also pays for the thinking it does before it answers.',
       'Only Beta accepts images as input.',
       'Only Alpha publishes a cached-input rate, which cuts the cost of resending a long, unchanging prompt.',

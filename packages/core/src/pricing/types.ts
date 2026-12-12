@@ -117,7 +117,11 @@ export interface Model {
   aliasOf?: string;
   releaseDate?: string;
   contextWindow: number;
+  /** Maximum input per request, when separately documented. */
+  maxInput?: number;
   maxOutput?: number;
+  /** First-party documentation for context and input/output limits. */
+  limitsSource?: string;
   pricing: Pricing;
   tokenizer: TokenizerSpec;
   capabilities: { reasoning: boolean; vision: boolean };
@@ -231,6 +235,20 @@ export function validateCatalog(value: unknown): string[] {
     }
     if (!Number.isInteger(model?.contextWindow) || (model?.contextWindow ?? 0) <= 0) {
       errors.push(`${label}: contextWindow must be a positive integer`);
+    }
+    if (model?.maxInput !== undefined) {
+      if (!Number.isInteger(model.maxInput) || model.maxInput <= 0) {
+        errors.push(`${label}: maxInput must be a positive integer`);
+      } else if (Number.isInteger(model.contextWindow) && model.maxInput > model.contextWindow) {
+        errors.push(`${label}: maxInput (${model.maxInput}) exceeds contextWindow`);
+      }
+    }
+    if (model?.limitsSource !== undefined) {
+      try {
+        if (new URL(model.limitsSource).protocol !== 'https:') throw new Error('not HTTPS');
+      } catch {
+        errors.push(`${label}: limitsSource must be an HTTPS URL`);
+      }
     }
     if (model?.maxOutput !== undefined) {
       if (!Number.isInteger(model.maxOutput) || model.maxOutput <= 0) {

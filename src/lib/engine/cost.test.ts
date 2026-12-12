@@ -274,6 +274,22 @@ describe('long-context tiers', () => {
 });
 
 describe('scenarios that could not actually run', () => {
+  it('enforces a separate input ceiling even when total context fits', () => {
+    const capped = model({
+      id: 'capped',
+      contextWindow: 1050000,
+      maxInput: 922000,
+      pricing: { input: 1, output: 2 },
+    });
+    const cost = conversationCost(
+      capped,
+      { systemTokens: 922001, userTokens: 0, outputTokens: 100, turns: 1 },
+      NO_CACHE,
+    );
+    expect(cost.warnings.join(' ')).toMatch(/input ceiling/);
+    expect(cost.warnings.join(' ')).not.toMatch(/context window/);
+  });
+
   it('warns when the largest turn does not fit the context window', () => {
     const small = model({ id: 'small', contextWindow: 8_000, pricing: { input: 1, output: 2 } });
     const cost = conversationCost(small, { ...WORKLOAD, turns: 20 }, NO_CACHE);

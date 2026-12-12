@@ -49,7 +49,9 @@ export interface PriceBlock {
   cache_write_per_million_usd?: number;
   cache_write_1h_per_million_usd?: number;
   context_window: number;
+  max_input?: number;
   max_output?: number;
+  limits_source?: string;
   promotional_pricing?: {
     in_force_until: string;
     standard_input_per_million_usd: number;
@@ -81,7 +83,9 @@ function priceBlock(catalog: Catalog, model: Model, asOf: Date): PriceBlock {
   if (p.cacheWrite !== undefined) block.cache_write_per_million_usd = p.cacheWrite;
   if (model.pricing.cacheWrite1h !== undefined)
     block.cache_write_1h_per_million_usd = model.pricing.cacheWrite1h;
+  if (model.maxInput !== undefined) block.max_input = model.maxInput;
   if (model.maxOutput !== undefined) block.max_output = model.maxOutput;
+  if (model.limitsSource !== undefined) block.limits_source = model.limitsSource;
   // A promoted rate that silently differs from the vendor's headline number is
   // the kind of unexplained discrepancy this server exists to avoid, so say
   // both figures and when the cheaper one lapses.

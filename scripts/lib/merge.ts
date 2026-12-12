@@ -177,6 +177,9 @@ export function mergeCatalog(input: MergeInput): MergeResult {
       models.push({
         ...before,
         ...(override.displayName ? { displayName: override.displayName } : {}),
+        ...(override.contextWindow !== undefined ? { contextWindow: override.contextWindow } : {}),
+        ...(override.maxInput !== undefined ? { maxInput: override.maxInput } : {}),
+        ...(override.limitsSource ? { limitsSource: override.limitsSource } : {}),
         status: 'deprecated',
         provenance,
       });
@@ -213,6 +216,11 @@ export function mergeCatalog(input: MergeInput): MergeResult {
     const providerId = override?.providerId ?? feed?.providerId ?? before?.providerId;
     if (!providerId) continue;
 
+    // Do not invent a total context from an input-only upstream value, or the
+    // generic 128K fallback, for a newly captured OpenAI model.
+    if (providerId === 'openai' && !override?.contextWindow && !before?.contextWindow) {
+      throw new Error(`${id}: first-party context window required before adding a new OpenAI model`);
+    }
     const input_ = override?.pricing?.input ?? feed?.inputPerMillion;
     const output = override?.pricing?.output ?? feed?.outputPerMillion;
     if (typeof input_ !== 'number' || typeof output !== 'number') continue;
@@ -447,6 +455,12 @@ export function mergeCatalog(input: MergeInput): MergeResult {
       },
       ...(override?.aliasOf ? { aliasOf: override.aliasOf } : {}),
       ...(override?.releaseDate ? { releaseDate: override.releaseDate } : {}),
+      ...((override?.maxInput ?? before?.maxInput) !== undefined
+        ? { maxInput: override?.maxInput ?? before?.maxInput }
+        : {}),
+      ...((override?.limitsSource ?? before?.limitsSource)
+        ? { limitsSource: override?.limitsSource ?? before?.limitsSource }
+        : {}),
       ...((override?.maxOutput ?? feed?.maxOutput ?? before?.maxOutput)
         ? { maxOutput: override?.maxOutput ?? feed?.maxOutput ?? before?.maxOutput }
         : {}),

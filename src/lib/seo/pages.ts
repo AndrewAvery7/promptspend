@@ -283,8 +283,12 @@ const RELATED_PER_SIDE = 3;
  *  each other, and a page comparing them answers a question nobody asked. */
 const MAX_PRICE_RATIO = 3;
 
-export function blendedRate(model: Model): number {
-  return Catalog.blendedRate(model);
+export function blendedPricing(pricing: Pricing): number {
+  return 0.75 * pricing.input + 0.25 * pricing.output;
+}
+
+export function blendedRate(model: Model, asOf?: Date): number {
+  return blendedPricing(asOf ? effectivePricing(model.pricing, asOf) : model.pricing);
 }
 
 /** Models that can carry a page: real products, currently sold, still listed. */
@@ -519,7 +523,7 @@ export function pairDifferences(
   if (formatContext(left.contextWindow) !== formatContext(right.contextWindow)) {
     const [big, small] = left.contextWindow > right.contextWindow ? [left, right] : [right, left];
     out.push(
-      `${name(big)} reads up to ${formatContext(big.contextWindow)} tokens of context in one request; ${name(small)} stops at ${formatContext(small.contextWindow)}.`,
+      `${name(big)} has a ${formatContext(big.contextWindow)}-token total context window; ${name(small)} has ${formatContext(small.contextWindow)}.`,
     );
   }
   if (
@@ -733,6 +737,8 @@ function modelFacts(model: Model, effective: Pricing, providerName: string, alia
     status: model.status,
     releaseDate: model.releaseDate,
     contextWindow: model.contextWindow,
+    maxInput: model.maxInput,
+    limitsSource: model.limitsSource,
     maxOutput: model.maxOutput,
     capabilities: model.capabilities,
     tokenizer: model.tokenizer,
@@ -776,7 +782,7 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
   );
 
   const ranked = [...pageable.filter(isRankable)].sort(
-    (a, b) => blendedRate(a) - blendedRate(b) || a.id.localeCompare(b.id),
+    (a, b) => blendedRate(a, asOf) - blendedRate(b, asOf) || a.id.localeCompare(b.id),
   );
   const rankIndex = new Map(ranked.map((m, index) => [m.id, index]));
 
@@ -812,17 +818,20 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
     const providerName = catalog.providerName(model);
     const examples = WORKLOAD_PROFILES.map((profile) => workedExample(model, profile, asOf));
     const position = rankIndex.get(model.id);
-    const blended = blendedRate(model);
+    const blended = blendedRate(model, asOf);
 
     const scored = typeof model.capabilityIndex === 'number';
-    const cheaper = ranked.filter((other) => other.id !== model.id && blendedRate(other) < blended);
+    const cheaper = ranked.filter((other) => other.id !== model.id && blendedRate(other, asOf) < blended);
     const comparable = scored
       ? cheaper.filter((other) => (other.capabilityIndex ?? -1) >= (model.capabilityIndex ?? 0))
       : [];
     const pool = comparable.length > 0 ? comparable : cheaper;
 
     const alternatives: Alternative[] = pool
-      .sort((a, b) => (b.capabilityIndex ?? 0) - (a.capabilityIndex ?? 0) || blendedRate(a) - blendedRate(b))
+      .sort(
+        (a, b) =>
+          (b.capabilityIndex ?? 0) - (a.capabilityIndex ?? 0) || blendedRate(a, asOf) - blendedRate(b, asOf),
+      )
       .slice(0, 5)
       .map((other) => {
         const otherSlug = slugById.get(other.id)!;
@@ -832,8 +841,8 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
           model: other,
           slug: otherSlug,
           effective: effectivePricing(other.pricing, asOf),
-          blended: blendedRate(other),
-          saving: blended > 0 ? 1 - blendedRate(other) / blended : 0,
+          blended: blendedRate(other, asOf),
+          saving: blended > 0 ? 1 - blendedRate(other, asOf) / blended : 0,
           comparisonPath: hasPage ? `${COMPARE_ROOT}${pairSlug}/` : null,
         };
       });
@@ -889,13 +898,13 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
       const slug = providerSlugs.get(provider.id)!;
       const owned = pageable
         .filter((m) => m.providerId === provider.id)
-        .sort((a, b) => blendedRate(a) - blendedRate(b) || a.id.localeCompare(b.id))
+        .sort((a, b) => blendedRate(a, asOf) - blendedRate(b, asOf) || a.id.localeCompare(b.id))
         .map((model) => ({
           model,
           slug: slugById.get(model.id)!,
           path: `${MODELS_ROOT}${slugById.get(model.id)!}/`,
           effective: effectivePricing(model.pricing, asOf),
-          blended: blendedRate(model),
+          blended: blendedRate(model, asOf),
         }));
 
       // Retired rows stay in the provider's table as records, but "from X at

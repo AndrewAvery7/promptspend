@@ -85,6 +85,60 @@ describe('matchFamily', () => {
   });
 });
 
+describe('OpenAI context limits', () => {
+  const allowlist: Allowlist = {
+    providers: [{ id: 'openai', name: 'OpenAI', country: 'US' }],
+    globalExclude: [],
+    families: [
+      {
+        id: 'openai',
+        providerId: 'openai',
+        include: ['^gpt-6'],
+        tokenizer: { kind: 'approx', charsPerToken: 4, cjkCharsPerToken: 1.5 },
+        capabilities: { reasoning: true, vision: true },
+      },
+    ],
+  };
+  const litellm = fromLiteLLM(
+    {
+      'gpt-6-test': {
+        mode: 'chat',
+        input_cost_per_token: 1e-6,
+        output_cost_per_token: 2e-6,
+        max_input_tokens: 922000,
+        max_output_tokens: 128000,
+      },
+    },
+    allowlist,
+  );
+  const base = { litellm, openrouter: new Map(), allowlist, generatedAt: new Date('2026-12-12T00:00:00Z') };
+
+  it('never mistakes the input ceiling for a total context window', () => {
+    expect(litellm[0]!.contextWindow).toBeUndefined();
+    expect(() => mergeCatalog({ ...base, overrides: [] })).toThrow(/first-party context window required/);
+  });
+
+  it('keeps independently sourced limits across repeated syncs', () => {
+    const overrides = [
+      {
+        id: 'gpt-6-test',
+        contextWindow: 1050000,
+        maxInput: 922000,
+        limitsSource: 'https://developers.openai.com/api/docs/models/gpt-6-test',
+      },
+    ];
+    const first = mergeCatalog({ ...base, overrides }).catalog;
+    const second = mergeCatalog({ ...base, overrides, previous: first }).catalog;
+    expect(second.models[0]).toMatchObject({
+      contextWindow: 1050000,
+      maxInput: 922000,
+      maxOutput: 128000,
+      limitsSource: overrides[0]!.limitsSource,
+    });
+    expect(validateCatalog(second)).toEqual([]);
+  });
+});
+
 describe('fromLiteLLM', () => {
   const rates = fromLiteLLM(LITELLM, ALLOWLIST);
 

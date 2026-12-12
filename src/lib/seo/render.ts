@@ -99,7 +99,7 @@ import {
   VSCODE_MARKETPLACE_URL,
 } from '../links';
 import {
-  blendedRate,
+  blendedPricing,
   type ComparisonPage,
   type IndexPage,
   type ModelPage,
@@ -1015,7 +1015,7 @@ export function renderModelPage(page: ModelPage, ctx: RenderContext, freeTier?: 
 
   const alternatives =
     page.alternatives.length === 0
-      ? `<p class="muted">Nothing in the catalog is cheaper — on a blended rate, this is the least expensive model tracked.</p>`
+      ? `<p class="muted">No current, non-stale model in the catalog is cheaper on a blended rate.</p>`
       : `<div class="tablewrap" tabindex="0"><table>
           <thead><tr><th>Model</th><th class="num">Input</th><th class="num">Output</th><th class="num">Blended saving</th><th></th></tr></thead>
           <tbody>
@@ -1039,14 +1039,26 @@ ${page.alternatives
   const alternativesHeading = page.alternativesAreComparable
     ? 'Cheaper, and scored at least as capable'
     : 'Cheaper models in the catalog';
-  const alternativesLede = page.alternativesAreComparable
-    ? `Every model below costs less on a blended rate and carries a capability score at least as high as ${escapeHtml(model.displayName)}&rsquo;s. The score is a rough estimate, not a benchmark — treat it as a shortlist, not a verdict.`
-    : model.capabilityIndex === undefined
-      ? `${escapeHtml(model.displayName)} has no capability score yet, so there is nothing to rank these against: they are simply the cheaper options, best-scored first. Check that a cheaper model can do the job before switching.`
-      : `Nothing cheaper is scored as highly as ${escapeHtml(model.displayName)}, so these are simply the cheaper options, best-scored first. Trading down here is a real trade.`;
+  const alternativesLede =
+    page.alternatives.length === 0
+      ? 'Compared using current rates on a blend of 75% input and 25% output.'
+      : page.alternativesAreComparable
+        ? `Every model below costs less on a blended rate and carries a capability score at least as high as ${escapeHtml(model.displayName)}&rsquo;s. The score is a rough estimate, not a benchmark — treat it as a shortlist, not a verdict.`
+        : model.capabilityIndex === undefined
+          ? `${escapeHtml(model.displayName)} has no capability score yet, so there is nothing to rank these against: they are simply the cheaper options, best-scored first. Check that a cheaper model can do the job before switching.`
+          : `Nothing cheaper is scored as highly as ${escapeHtml(model.displayName)}, so these are simply the cheaper options, best-scored first. Trading down here is a real trade.`;
 
   const specRows: [string, string][] = [
-    ['Context window', `${formatContext(model.contextWindow)} tokens`],
+    ['Context window', `${formatContext(model.contextWindow)} tokens total`],
+    ...(model.maxInput
+      ? ([['Maximum input', `${formatContext(model.maxInput)} tokens`]] as [string, string][])
+      : []),
+    ...(model.limitsSource
+      ? ([['Limits source', `<a href="${escapeHtml(model.limitsSource)}">Vendor documentation</a>`]] as [
+          string,
+          string,
+        ][])
+      : []),
     ...(model.maxOutput
       ? ([['Maximum output', `${formatContext(model.maxOutput)} tokens`]] as [string, string][])
       : []),
@@ -1728,7 +1740,7 @@ export function renderModelsIndex(set: PageSet, ctx: RenderContext): string {
   // current and would have quietly dumped the legacy models at the bottom in id
   // order. A table that claims to be sorted by price has to be.
   const ordered = [...set.models].sort(
-    (a, b) => blendedRate(a.model) - blendedRate(b.model) || a.id.localeCompare(b.id),
+    (a, b) => blendedPricing(a.effective) - blendedPricing(b.effective) || a.id.localeCompare(b.id),
   );
 
   const rows = ordered

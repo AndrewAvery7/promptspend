@@ -19,7 +19,9 @@ const CATALOG: PricingCatalog = {
       displayName: 'GPT-5',
       status: 'current',
       contextWindow: 400_000,
+      maxInput: 272_000,
       maxOutput: 128_000,
+      limitsSource: 'https://developers.openai.com/api/docs/models/gpt-5',
       pricing: { input: 1.25, output: 10, cachedInput: 0.125 },
       tokenizer: { kind: 'tiktoken', encoding: 'o200k_base' },
       capabilities: { reasoning: true, vision: true },
@@ -369,6 +371,11 @@ describe('catalog endpoints', () => {
   it('returns one model, and 404 for an id it does not have', async () => {
     const model = (await (await get('/v1/models/gpt-5')).json()) as { id: string; pricing: unknown };
     expect(model.id).toBe('gpt-5');
+    expect(model).toMatchObject({
+      contextWindow: 400_000,
+      maxInput: 272_000,
+      limitsSource: 'https://developers.openai.com/api/docs/models/gpt-5',
+    });
     expect(model.pricing).toEqual({ input: 1.25, output: 10, cachedInput: 0.125 });
 
     expect((await get('/v1/models/does-not-exist')).status).toBe(404);
@@ -398,7 +405,7 @@ describe('catalog endpoints', () => {
   it('quotes a display name containing a comma and a quote, per RFC 4180', async () => {
     const csv = await (await get('/v1/prices.csv')).text();
     expect(csv.split('\r\n')[0]).toBe(
-      'id,provider,displayName,input,output,cachedInput,cacheWrite,contextWindow,maxOutput,status,lastVerified,promotionalUntil,standardInput,standardOutput,cacheStoragePerMillionTokenHour,cacheWrite1h',
+      'id,provider,displayName,input,output,cachedInput,cacheWrite,contextWindow,maxOutput,status,lastVerified,promotionalUntil,standardInput,standardOutput,cacheStoragePerMillionTokenHour,cacheWrite1h,maxInput,limitsSource',
     );
     expect(csv).toContain('"Claude, ""the Opus"" 5"');
   });

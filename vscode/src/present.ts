@@ -124,7 +124,8 @@ export function hoverMarkdown(
   if (pricing.cacheWrite !== undefined) {
     rows.push(`| Cache write | ${formatRate(pricing.cacheWrite)} per 1M |`);
   }
-  rows.push(`| Context | ${formatContext(model.contextWindow)} |`);
+  rows.push(`| Total context | ${formatContext(model.contextWindow)} |`);
+  if (model.maxInput !== undefined) rows.push(`| Max input | ${formatTokens(model.maxInput)} |`);
   if (model.maxOutput !== undefined) rows.push(`| Max output | ${formatTokens(model.maxOutput)} |`);
 
   out.push(['| | |', '| --- | --- |', ...rows].join('\n'));
