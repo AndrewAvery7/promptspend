@@ -976,7 +976,7 @@ ${rows}
 
 // -------------------------------------------------------------- model page
 
-export function renderModelPage(page: ModelPage, ctx: RenderContext): string {
+export function renderModelPage(page: ModelPage, ctx: RenderContext, freeTier?: FreeTierLink): string {
   const { model, effective } = page;
   const faqs = modelFaq(page, { sourceLabel: sourceLabel(model), history: ctx.history });
   const crumbs: Crumb[] = [
@@ -1039,6 +1039,14 @@ ${page.alternatives
       'Provider',
       `<a href="${escapeHtml(href(ctx, page.providerPath))}">${escapeHtml(page.providerName)}</a>`,
     ],
+    ...(freeTier
+      ? ([
+          [
+            'Free tier',
+            `<a href="${escapeHtml(href(ctx, freeTier.path))}">${escapeHtml(VERDICT_LABEL[freeTier.verdict])}</a> &middot; ${escapeHtml(page.providerName)}&rsquo;s free-use terms, in its own words`,
+          ],
+        ] as [string, string][])
+      : []),
     [
       'Status',
       model.status === 'current' ? 'Current' : model.status === 'legacy' ? 'Legacy' : 'Retired by its vendor',

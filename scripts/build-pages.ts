@@ -443,7 +443,11 @@ async function main(): Promise<void> {
   await writeFileAt(fileFor(set.modelsIndex.path), renderModelsIndex(set, ctx));
   await writeFileAt(fileFor(set.providersIndex.path), renderProvidersIndex(set, ctx, freeTierLinks));
   await writeFileAt(fileFor(set.comparisonsIndex.path), renderComparisonsIndex(set, ctx));
-  for (const page of set.models) await writeFileAt(fileFor(page.path), renderModelPage(page, ctx));
+  for (const page of set.models)
+    await writeFileAt(
+      fileFor(page.path),
+      renderModelPage(page, ctx, freeTierLinks.get(page.model.providerId)),
+    );
   for (const page of set.providers) {
     await writeFileAt(fileFor(page.path), renderProviderPage(page, ctx, freeTierLinks.get(page.id)));
   }

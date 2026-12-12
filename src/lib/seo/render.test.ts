@@ -106,6 +106,18 @@ describe('rendered pages', () => {
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
   });
 
+  it("links a model page to its provider's free-tier page when one exists, and only then", () => {
+    const set = buildPages(catalog([model('plain', { displayName: 'Plain Model' })]), { asOf: ASOF });
+    const page = set.models[0]!;
+    const free = renderModelPage(page, recordingContext(), {
+      verdict: 'ongoing',
+      path: '/providers/acme/free/',
+    });
+    expect(free).toContain('<th scope="row">Free tier</th>');
+    expect(free).toContain('<a href="/providers/acme/free/">Ongoing free tier</a>');
+    expect(renderModelPage(page, recordingContext())).not.toContain('<th scope="row">Free tier</th>');
+  });
+
   it('puts the estimate action and the source ahead of the long explanations, and keeps the old route', () => {
     const set = buildPages(catalog([model('plain', { displayName: 'Plain Model' })]), { asOf: ASOF });
     const html = renderModelPage(set.models[0]!, recordingContext());
