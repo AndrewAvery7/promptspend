@@ -1,7 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
-import { logAlertSignupConversion, resetAdToolsForTests, syncAdTools } from './adTools';
+import {
+  logAlertSignupConversion,
+  resetAdToolsForTests,
+  setRecordingNoticeSeen,
+  syncAdTools,
+} from './adTools';
 
 /**
  * App usage statistics, reported to the PromptSpend Google Analytics property
@@ -29,6 +34,8 @@ import { logAlertSignupConversion, resetAdToolsForTests, syncAdTools } from './a
  */
 
 export const USAGE_STATS_STORAGE_KEY = 'promptspend.usageStats.v1';
+/** Set to 'seen' once the one-time screen-recording notice has been answered. */
+export const RECORDING_NOTICE_STORAGE_KEY = 'promptspend.recordingNotice.v1';
 
 export const USAGE_SCREENS = ['home', 'estimate', 'compare', 'data', 'learn', 'receipt'] as const;
 export type UsageScreen = (typeof USAGE_SCREENS)[number];
@@ -74,7 +81,9 @@ type TrackingModule = typeof import('expo-tracking-transparency');
 const SUPPORTED = Platform.OS === 'ios' || Platform.OS === 'android';
 
 let firebase:
-  { mod: AnalyticsModule; instance: ReturnType<AnalyticsModule['getAnalytics']> } | null | undefined;
+  | { mod: AnalyticsModule; instance: ReturnType<AnalyticsModule['getAnalytics']> }
+  | null
+  | undefined;
 let enabled = false;
 let ready: Promise<void> | null = null;
 
@@ -169,11 +178,14 @@ export async function refreshAdConsent(): Promise<void> {
 export function initUsageStats(): Promise<void> {
   ready ??= (async () => {
     let saved: string | null = null;
+    let notice: string | null = null;
     try {
       saved = await AsyncStorage.getItem(USAGE_STATS_STORAGE_KEY);
+      notice = await AsyncStorage.getItem(RECORDING_NOTICE_STORAGE_KEY);
     } catch {
-      // Unreadable storage keeps the default.
+      // Unreadable storage keeps the defaults: statistics on, notice not seen.
     }
+    await setRecordingNoticeSeen(notice === 'seen');
     await apply(saved !== 'off');
   })();
   return ready;
@@ -206,6 +218,28 @@ export async function setUsageStatsEnabled(on: boolean): Promise<void> {
     // The choice still applies for this session.
   }
   await apply(on);
+}
+
+/** Whether the one-time screen-recording notice still has to be shown. */
+export async function recordingNoticeDue(): Promise<boolean> {
+  await initUsageStats();
+  if (!SUPPORTED || !enabled) return false;
+  try {
+    return (await AsyncStorage.getItem(RECORDING_NOTICE_STORAGE_KEY)) !== 'seen';
+  } catch {
+    return false;
+  }
+}
+
+/** Saves that the notice was answered; Clarity may start from now on. */
+export async function markRecordingNoticeSeen(): Promise<void> {
+  await initUsageStats();
+  try {
+    await AsyncStorage.setItem(RECORDING_NOTICE_STORAGE_KEY, 'seen');
+  } catch {
+    // The answer still applies for this session.
+  }
+  await setRecordingNoticeSeen(true);
 }
 
 /** Maps an Expo Router pathname to a screen name, or null for anything not on the list. */
