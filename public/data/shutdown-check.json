@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-12T14:50:34.691Z",
+  "checkedAt": "2026-12-13T07:21:38.395Z",
   "sources": [
     {
       "url": "https://developers.openai.com/api/docs/deprecations.md",
       "ok": true,
-      "notices": 189
+      "notices": 193
     },
     {
       "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md",
@@ -55,6 +55,42 @@
       "shutDown": false,
       "source": "Google's Gemini API deprecations page",
       "url": "https://aistudio.google.com/docs/deprecations.md"
+    },
+    {
+      "id": "gpt-4.1",
+      "providerId": "openai",
+      "vendorName": "gpt-4.1",
+      "date": "2027-01-14",
+      "shutDown": false,
+      "source": "OpenAI's deprecations page",
+      "url": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "id": "gpt-4.1-mini",
+      "providerId": "openai",
+      "vendorName": "gpt-4.1-mini",
+      "date": "2027-01-14",
+      "shutDown": false,
+      "source": "OpenAI's deprecations page",
+      "url": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "id": "gpt-4o",
+      "providerId": "openai",
+      "vendorName": "gpt-4o",
+      "date": "2027-01-14",
+      "shutDown": false,
+      "source": "OpenAI's deprecations page",
+      "url": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "id": "gpt-4o-mini",
+      "providerId": "openai",
+      "vendorName": "gpt-4o-mini",
+      "date": "2027-01-14",
+      "shutDown": false,
+      "source": "OpenAI's deprecations page",
+      "url": "https://developers.openai.com/api/docs/deprecations.md"
     },
     {
       "id": "gpt-5.1",

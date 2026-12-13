@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-12T14:47:25.987Z",
+  "checkedAt": "2026-12-13T07:17:48.996Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -84,7 +84,7 @@
     {
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "ok": true,
-      "note": "158676 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "158808 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "moonshot-kimi-k2.6",
         "moonshot-kimi-k3",
@@ -166,7 +166,7 @@
     {
       "url": "https://aws.amazon.com/products/ergo/pricing/",
       "ok": true,
-      "note": "4944 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "4906 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "global.amazon.ergo-1.0"
       ]
@@ -318,7 +318,7 @@
     {
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
       "ok": true,
-      "note": "3981 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "4096 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "subq-subq-savant-1.4"
       ]
@@ -372,7 +372,7 @@
     {
       "url": "https://console.upstage.ai/docs/models/solar-pro-4.md",
       "ok": true,
-      "note": "4698 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "4583 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "upstage-solar-pro-4"
       ]
@@ -380,7 +380,7 @@
     {
       "url": "https://console.upstage.ai/docs/models/solar-mini-4-5.md",
       "ok": true,
-      "note": "2974 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "2873 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "upstage-solar-mini-4-5"
       ]
