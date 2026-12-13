@@ -23,7 +23,10 @@ built in, and anyone with the link always gets the latest version.
 A Claude cloud scheduled task (runs on Anthropic's servers, so it works with the PC off)
 does this twice a day, after the daily price sync:
 
-1. `node tools/explore-artifact/build.mjs --live <sha256 of the live page>`.
+1. `node tools/explore-artifact/build.mjs --live-file <saved copy of the live page>`.
+   (The cloud's artifact tool publishes the page inside an outer page of its own, so the
+   live page's fingerprint never matches the built file; `--live-file` sets that outer
+   page aside before comparing. The outer page changes nothing a visitor sees.)
    It reads `https://promptspend.com/data/pricing.json`, or the same file on GitHub when
    the site is out of reach, and refuses a file that is malformed, has fewer than 80
    current models, has a model without a price or checked date, or is more than 4 days

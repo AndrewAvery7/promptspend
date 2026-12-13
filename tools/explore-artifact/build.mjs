@@ -3,12 +3,19 @@
 //
 // Usage:
 //   node build.mjs                      build from today's prices (see SOURCES below)
-//   node build.mjs --live <sha256>      same, and compare with the page now live
+//   node build.mjs --live <sha256>      same, and compare with the page now live by fingerprint
+//   node build.mjs --live-file <path>   same, and compare with a saved copy of the live page
 //   node build.mjs <file-or-url>        build from one particular pricing.json
+//
+// Use --live-file for pages published from a cloud session: the cloud's artifact tool puts
+// the page inside an outer page of its own (a doctype, a base style and a <body>), so the
+// live fingerprint never matches the built file even when nothing changed. --live-file sets
+// that outer page aside before comparing. The outer page changes nothing visible: the
+// calculator's own styles (colors, fonts, margins, dark mode) come later and win.
 //
 // The last line printed is always one of:
 //   RESULT: changed     index.html differs from the live page (or no --live given): publish it
-//   RESULT: unchanged   index.html is byte-for-byte the live page: nothing to publish
+//   RESULT: unchanged   index.html matches the live page: nothing to publish
 //   RESULT: failed      no usable price file; index.html was NOT touched
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -32,6 +39,12 @@ const liveAt = args.indexOf('--live');
 if (liveAt !== -1) {
   live = (args[liveAt + 1] ?? '').toLowerCase();
   args.splice(liveAt, 2);
+}
+let liveFile = '';
+const liveFileAt = args.indexOf('--live-file');
+if (liveFileAt !== -1) {
+  liveFile = args[liveFileAt + 1] ?? '';
+  args.splice(liveFileAt, 2);
 }
 const sources = args.length ? [args[0]] : SOURCES;
 
@@ -163,7 +176,37 @@ async function main() {
   console.log(
     `index.html: ${M.length} models, ${Object.keys(P).length} labs, prices as of ${generated}, ${Buffer.byteLength(html)} bytes, sha256 ${sha}`,
   );
-  console.log(live && live === sha ? 'RESULT: unchanged' : 'RESULT: changed');
+  const same = (live && live === sha) || (liveFile && sameAsLive(html, liveFile));
+  console.log(same ? 'RESULT: unchanged' : 'RESULT: changed');
+}
+
+// The outer page the cloud artifact tool adds starts like this and ends with </body></html>.
+const SHELL_START = '<!doctype html><html><head>';
+const SHELL_HEAD_END = '</head><body>';
+
+// True when the saved live page is the built page, either as is or inside the cloud's
+// outer page. An unreadable file counts as different, so the job publishes.
+function sameAsLive(html, path) {
+  let page;
+  try {
+    page = readFileSync(path, 'utf8');
+  } catch {
+    console.log(`Could not read the live page at ${path}; treating it as changed.`);
+    return false;
+  }
+  if (page === html) return true;
+  if (page.startsWith(SHELL_START)) {
+    const at = page.indexOf(SHELL_HEAD_END);
+    if (at !== -1) {
+      let inner = page.slice(at + SHELL_HEAD_END.length);
+      inner = inner.replace(/<\/body><\/html>\s*$/, '');
+      if (inner.trim() === html.trim()) {
+        console.log("The live page is this build inside the cloud tool's outer page.");
+        return true;
+      }
+    }
+  }
+  return false;
 }
 
 try {
