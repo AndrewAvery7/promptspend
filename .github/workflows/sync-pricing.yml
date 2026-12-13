@@ -211,7 +211,7 @@ jobs:
             echo "Nothing staged — nothing to record."
           else
             git commit -m "chore: re-verified, no price changes"
-            git push
+            bash .github/scripts/push-with-retry.sh
             echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -228,7 +228,7 @@ jobs:
             echo "Nothing staged — the manifest is unchanged."
           else
             git commit -m "chore: record degraded pricing sync"
-            git push
+            bash .github/scripts/push-with-retry.sh
             echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -251,7 +251,7 @@ jobs:
           note=""
           if [ "$NEEDS_REVIEW" = "true" ]; then note=" (flagged)"; fi
           git commit -m "data: $SYNC_SUMMARY$note"
-          git push
+          bash .github/scripts/push-with-retry.sh
           echo "pushed=true" >> "$GITHUB_OUTPUT"
 
       # After the push, not instead of it. The data is already live by the time
