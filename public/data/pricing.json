@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-13T07:21:39.238Z",
+  "generatedAt": "2026-12-13T15:24:13.487Z",
   "providers": [
     {
       "id": "anthropic",
@@ -4086,7 +4086,8 @@
         "verifiedUrl": "https://docs.mistral.ai/models/model-cards/mistral-small-4-0-26-03"
       },
       "releaseDate": "2026-03-16",
-      "maxOutput": 262144
+      "maxOutput": 262144,
+      "capabilityIndex": 70
     },
     {
       "id": "moonshot-kimi-k2-thinking",
@@ -4815,7 +4816,8 @@
         "verifiedUrl": "https://console.upstage.ai/docs/models/solar-mini-4-5.md"
       },
       "releaseDate": "2026-12-03",
-      "maxOutput": 131072
+      "maxOutput": 131072,
+      "capabilityIndex": 79
     },
     {
       "id": "upstage-solar-pro-4",

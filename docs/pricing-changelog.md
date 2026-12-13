@@ -2130,3 +2130,8 @@ value that moves in the same run as its source URL is a correction.
 - **Metadata** `gpt-6.3-astra` — contextWindow: 922000 → 1050000
 - **Metadata** `gpt-6.3-astra` — maxInput: — → 922000
 - **Metadata** `gpt-6.3-astra` — limitsSource: — → https://developers.openai.com/api/docs/models/gpt-6.3-astra
+
+## 2026-12-13
+
+- **Metadata** `mistral-mistral-small-2603` — capabilityIndex: — → 70
+- **Metadata** `upstage-solar-mini-4-5` — capabilityIndex: — → 79
