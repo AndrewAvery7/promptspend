@@ -340,6 +340,13 @@ export interface LayoutInput {
   ogType?: 'website' | 'article';
   /** `article:published_time`, for an `article` page. */
   publishedTime?: string;
+  /** `article:modified_time`, for an `article` page that was revised after publication. */
+  modifiedTime?: string;
+  /**
+   * The page's own share picture, named by the page rather than drawn by the
+   * build: an article's cover. Wins over a drawn card and the site-wide card.
+   */
+  ogImage?: ArticleImage;
   /** Nodes for the JSON-LD `@graph`. */
   graph: unknown[];
   body: string;
@@ -368,9 +375,16 @@ export function layout(ctx: RenderContext, input: LayoutInput): string {
   // site-wide card's alt text lives in index.html, where check:social-card holds
   // its figures to the catalog, so it is not repeated here.
   const share = ctx.shareImages?.get(input.path);
-  const image = share
-    ? { url: absolute(ctx, share.url), width: 1200, height: 630, alt: share.alt }
-    : { url: absolute(ctx, SITE_CARD_PATH), width: 1280, height: 640, alt: '' };
+  const image = input.ogImage
+    ? {
+        url: absolute(ctx, input.ogImage.url),
+        width: input.ogImage.width,
+        height: input.ogImage.height,
+        alt: input.ogImage.alt,
+      }
+    : share
+      ? { url: absolute(ctx, share.url), width: 1200, height: 630, alt: share.alt }
+      : { url: absolute(ctx, SITE_CARD_PATH), width: 1280, height: 640, alt: '' };
   const ld = jsonForScript({ '@context': 'https://schema.org', '@graph': input.graph });
   const scripts = input.scripts ?? [];
   // The header's typefaces are asked for first, ahead of every stylesheet, so
@@ -439,7 +453,7 @@ ${input.robots ? `    <meta name="robots" content="${escapeHtml(input.robots)}" 
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="${PAGE_TYPE_META}" content="${escapeHtml(input.pageType)}" />
 ${input.extraHead ?? ''}    <meta property="og:type" content="${ogType}" />
-${input.publishedTime && ogType === 'article' ? `    <meta property="article:published_time" content="${escapeHtml(input.publishedTime)}" />\n` : ''}    <meta property="og:site_name" content="PromptSpend" />
+${input.publishedTime && ogType === 'article' ? `    <meta property="article:published_time" content="${escapeHtml(input.publishedTime)}" />\n` : ''}${input.modifiedTime && ogType === 'article' ? `    <meta property="article:modified_time" content="${escapeHtml(input.modifiedTime)}" />\n` : ''}    <meta property="og:site_name" content="PromptSpend" />
     <meta property="og:url" content="${escapeHtml(canonical)}" />
     <meta property="og:title" content="${escapeHtml(input.title)}" />
     <meta property="og:description" content="${escapeHtml(input.description)}" />
@@ -1928,6 +1942,14 @@ ${items}
  * consistent wrapper: same `layout()`, same breadcrumb and CSP handling as
  * every other page, none of the markdown-to-HTML concern mixed in.
  */
+/** A picture an article names for itself: its cover, a site path under `/writing/`. */
+export interface ArticleImage {
+  url: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
 export interface WritingPage {
   path: string;
   title: string;
@@ -1935,8 +1957,19 @@ export interface WritingPage {
   heading: string;
   /** ISO date (`YYYY-MM-DD`) the article was published. */
   publishedDate: string;
+  /** ISO date of the last revision, when the article was changed after publication. */
+  updatedDate?: string;
+  /**
+   * The article's cover: its share picture (`og:image`) and the `image` Google
+   * asks for before it shows an article as a rich result. Without one the page
+   * falls back to the site-wide card for both.
+   */
+  image?: ArticleImage;
   bodyHtml: string;
 }
+
+/** The site-wide card as an Article `image` when an article names no cover. */
+const SITE_CARD_IMAGE = { url: SITE_CARD_PATH, width: 1280, height: 640 };
 
 export function renderWritingPage(page: WritingPage, ctx: RenderContext): string {
   const crumbs: Crumb[] = [
@@ -1960,6 +1993,8 @@ ${page.bodyHtml}
     description: page.description,
     ogType: 'article',
     publishedTime: page.publishedDate,
+    ...(page.updatedDate ? { modifiedTime: page.updatedDate } : {}),
+    ...(page.image ? { ogImage: page.image } : {}),
     graph: [
       breadcrumbLd(ctx, crumbs, page.path),
       {
@@ -1967,8 +2002,22 @@ ${page.bodyHtml}
         headline: page.heading,
         description: page.description,
         url: absolute(ctx, page.path),
+        mainEntityOfPage: absolute(ctx, page.path),
+        image: {
+          '@type': 'ImageObject',
+          url: absolute(ctx, (page.image ?? SITE_CARD_IMAGE).url),
+          width: (page.image ?? SITE_CARD_IMAGE).width,
+          height: (page.image ?? SITE_CARD_IMAGE).height,
+        },
         datePublished: page.publishedDate,
-        author: { '@type': 'Organization', name: 'PromptSpend' },
+        dateModified: page.updatedDate ?? page.publishedDate,
+        author: { '@type': 'Organization', name: 'PromptSpend', url: absolute(ctx, '/') },
+        publisher: {
+          '@type': 'Organization',
+          name: 'PromptSpend',
+          url: absolute(ctx, '/'),
+          logo: { '@type': 'ImageObject', url: absolute(ctx, '/icon-512.png'), width: 512, height: 512 },
+        },
       },
     ],
     body,

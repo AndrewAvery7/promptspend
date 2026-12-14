@@ -2,7 +2,9 @@
 slug: ai-support-chatbot-cost-per-month
 title: How Much Does an AI Support Chatbot Cost per Month?
 description: A support bot handling 1,000 chats a day costs $52 to $4,152 a month in API fees across nine current models, at list prices confirmed December 14, 2026.
-published: 2026-12-15
+published: 2026-12-14
+image: /writing/ai-support-chatbot-cost-per-month/cover.png
+imageAlt: Bar chart of monthly API cost for a support chatbot handling 1,000 four-turn conversations a day, with and without prompt caching, on nine models: $51.90 for Claude Haiku 5.5 and GPT-6 Luna up to $4,152 for GPT-6.3 Astra
 ---
 
 A customer support chatbot that handles 1,000 four-turn conversations a day costs between $51.90 and $4,152 a month in model API fees, depending on which model answers. The two cheapest options today, Claude Haiku 5.5 and GPT-6 Luna, land at $51.90; the popular mid-tier models, Claude Sonnet 5.5 and GPT-6.2 Sol, land at $1,038; and OpenAI's flagship, GPT-6.3 Astra, lands at $4,152. Every price below was confirmed against the vendor's own pricing page on December 14, 2026.
