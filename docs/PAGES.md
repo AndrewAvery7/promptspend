@@ -238,6 +238,11 @@ verification model is that it is readable at
 fails if it is missing, because without it every submission is refused and the
 only sign is a 403 in a job nobody reads.
 
+The developer hub (`promptspend.dev`) serves the same key at its own root
+(`api/src/indexnow.ts`), and its deploy job submits its one indexable page,
+`https://promptspend.dev/`, after each successful deploy. Ahrefs' audit of the
+hub lists "changed pages not submitted to IndexNow" until that is in place.
+
 A rejected submission is a warning, never a failed build. IndexNow is an
 optimization on top of ordinary crawling, and it must not be able to turn a
 perfectly good pricing update into a red deploy.

@@ -142,6 +142,28 @@ jobs:
           echo "::error::promptspend.dev did not answer after the deploy."
           exit 1
 
+      # The hub has one indexable page (see /sitemap.xml), and a deploy is when
+      # it changes, so that is the one URL submitted — a few times a month, not
+      # a flood. The key is served by the Worker itself (api/src/indexnow.ts).
+      # Bing, Yandex, Seznam and Naver read IndexNow; Google does not. Like the
+      # website's submission, a refusal is a warning, never a failed deploy.
+      - name: Tell IndexNow the hub page changed
+        if: steps.creds.outputs.ready == 'true'
+        continue-on-error: true
+        run: |
+          key=$(sed -n "s/^export const INDEXNOW_KEY = '\([a-f0-9]*\)';$/\1/p" src/indexnow.ts)
+          if [ -z "$key" ]; then
+            echo "::warning title=IndexNow not notified::Could not read the key from api/src/indexnow.ts."
+            exit 0
+          fi
+          status=$(curl -sS -o /tmp/indexnow.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            -d "{\"host\":\"promptspend.dev\",\"key\":\"$key\",\"keyLocation\":\"https://promptspend.dev/$key.txt\",\"urlList\":[\"https://promptspend.dev/\"]}")
+          case "$status" in
+            200|202) echo "IndexNow accepted https://promptspend.dev/ ($status)." ;;
+            *) echo "::warning title=IndexNow refused the hub ping::HTTP $status — $(head -c 300 /tmp/indexnow.txt)" ;;
+          esac
+
       - name: Verify public API catalog parity
         if: steps.creds.outputs.ready == 'true'
         id: api-parity

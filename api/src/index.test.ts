@@ -2,6 +2,7 @@ import { SELF, env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PricingCatalog } from '../../src/lib/pricing/types';
 import { CACHE_KEY, HISTORY_CACHE_KEY, SYNC_CACHE_KEY, priceRows } from './catalog';
+import { INDEXNOW_KEY } from './indexnow';
 
 const API = 'https://promptspend.dev';
 
@@ -302,6 +303,13 @@ describe('documents that do not need the catalog', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('Content-Type')).toContain('text/plain');
     expect(await res.text()).toBe('X6v-P82Ht6YzH4k340wrdQK-WIOkVp22tz9RuKt88Ws');
+  });
+
+  it('serves its IndexNow key file, so the deploy job’s ping is accepted', async () => {
+    const res = await get(`/${INDEXNOW_KEY}.txt`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type')).toContain('text/plain');
+    expect(await res.text()).toBe(INDEXNOW_KEY);
   });
 
   it('leaves the documents indexable — they are the point', async () => {

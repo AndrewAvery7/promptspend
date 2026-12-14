@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE, submitUrls } from './indexnow';
 
@@ -9,6 +10,14 @@ describe('INDEXNOW_KEY', () => {
   it('is the hex string the protocol requires, and names its own key file', () => {
     expect(INDEXNOW_KEY).toMatch(/^[a-f0-9]{8,128}$/);
     expect(INDEXNOW_KEY_FILE).toBe(`${INDEXNOW_KEY}.txt`);
+  });
+
+  it('is the same key the developer hub (promptspend.dev) serves', () => {
+    // The hub's deploy job pings IndexNow with the key it serves at its own
+    // root; if the two copies drift, one host's submissions start failing
+    // with nothing but a 403 in a job log to say so.
+    const hub = readFileSync('api/src/indexnow.ts', 'utf8');
+    expect(hub).toContain(`export const INDEXNOW_KEY = '${INDEXNOW_KEY}';`);
   });
 });
 
