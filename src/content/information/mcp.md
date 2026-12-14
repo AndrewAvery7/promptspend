@@ -3,7 +3,7 @@ slug: mcp
 title: LLM pricing MCP server for Claude Code and Cursor | PromptSpend
 description: Give Claude Code, Cursor, Windsurf or any MCP client current LLM prices with the source and check date on each, plus monthly cost estimates. Free, no API key.
 heading: LLM pricing MCP server for coding agents
-updated: 2026-12-02
+updated: 2026-12-14
 ---
 
 To give a coding agent current AI model prices, add the PromptSpend MCP server: `claude mcp add promptspend -- npx -y @promptspend/mcp`. It is free and needs no API key or account, and every price it returns names the vendor page it was read from and the date it was last confirmed, so the agent can say "as of this date, per this page" instead of repeating a bare number.
@@ -70,3 +70,4 @@ The server adds about 900 tokens to every turn: three tools with short descripti
 - The same prices over plain HTTP: the [free pricing API](/api/).
 - How each price is gathered and checked: [How PromptSpend checks prices](/about/).
 - The package on [npm](https://www.npmjs.com/package/@promptspend/mcp) and the code on [GitHub](https://github.com/AndrewAvery7/promptspend), MIT licensed.
+- Listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=promptspend) and on [Glama](https://glama.ai/mcp/connectors/io.github.AndrewAvery7/promptspend).
