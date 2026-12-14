@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-13T07:17:48.996Z",
+  "checkedAt": "2026-12-14T07:17:55.185Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -26,7 +26,7 @@
     {
       "url": "https://developers.openai.com/api/docs/pricing",
       "ok": true,
-      "note": "26897 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "27517 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "gpt-5.6-sol",
         "gpt-5.6-terra",
@@ -84,7 +84,7 @@
     {
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "ok": true,
-      "note": "158808 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "159889 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "moonshot-kimi-k2.6",
         "moonshot-kimi-k3",
@@ -127,7 +127,7 @@
     {
       "url": "https://platform.minimax.io/docs/guides/pricing",
       "ok": true,
-      "note": "25965 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "26021 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "minimax-minimax-m3",
         "minimax-minimax-m4"
@@ -278,7 +278,7 @@
     {
       "url": "https://platform.minimax.io/docs/pricing/overview",
       "ok": true,
-      "note": "25965 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "26021 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "minimax-minimax-m3.1-flash"
       ]
@@ -318,7 +318,7 @@
     {
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
       "ok": true,
-      "note": "4096 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "4270 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "subq-subq-savant-1.4"
       ]
@@ -343,7 +343,7 @@
     {
       "url": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
       "ok": true,
-      "note": "8896 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "8471 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "stepfun-step-5",
         "stepfun-step-3.7-flash",
@@ -372,7 +372,7 @@
     {
       "url": "https://console.upstage.ai/docs/models/solar-pro-4.md",
       "ok": true,
-      "note": "4583 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "4698 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "upstage-solar-pro-4"
       ]
@@ -380,7 +380,7 @@
     {
       "url": "https://console.upstage.ai/docs/models/solar-mini-4-5.md",
       "ok": true,
-      "note": "2873 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "2974 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "upstage-solar-mini-4-5"
       ]
@@ -1198,8 +1198,8 @@
     {
       "id": "subq-subq-savant-1.4",
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
-      "status": "confirmed",
-      "detail": "page shows only the promotional rate $0/$0 until 2026-12-13, which agrees; the standard rate $0.1/$0.5 is not printed and stays unverified until the window closes"
+      "status": "mismatch",
+      "detail": "page lists $0/$0 vs recorded $0.1/$0.5; cached input $0 vs recorded $0.01"
     },
     {
       "id": "sakana-fugu-ultra-v2.0",
@@ -1364,7 +1364,7 @@
       "detail": "page lists $0.25/$2"
     }
   ],
-  "confirmed": 144,
-  "mismatched": 0,
+  "confirmed": 143,
+  "mismatched": 1,
   "unconfirmed": 0
 }

@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-13T07:21:38.395Z",
+  "checkedAt": "2026-12-14T07:21:53.178Z",
   "sources": [
     {
       "url": "https://developers.openai.com/api/docs/deprecations.md",
       "ok": true,
-      "notices": 193
+      "notices": 187
     },
     {
       "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md",

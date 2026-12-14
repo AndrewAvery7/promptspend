@@ -2135,3 +2135,11 @@ value that moves in the same run as its source URL is a correction.
 
 - **Metadata** `mistral-mistral-small-2603` — capabilityIndex: — → 70
 - **Metadata** `upstage-solar-mini-4-5` — capabilityIndex: — → 79
+
+## 2026-12-14
+
+- **Coverage** `subq-subq-savant-1.4` — intro.input no longer published: 0 → —
+- **Coverage** `subq-subq-savant-1.4` — intro.output no longer published: 0 → —
+- **Coverage** `subq-subq-savant-1.4` — intro.until no longer published: 2026-12-13 → —
+- **Review** `subq-subq-savant-1.4` — provenance.needsReview: — → true
+- **Review** `subq-subq-savant-1.4` — provenance.reviewNote: — → the vendor's own page disagrees with the record — page lists $0/$0 vs recorded $0.1/$0.5; cached input $0 vs recorded $0.01
