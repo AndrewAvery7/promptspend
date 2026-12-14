@@ -1,6 +1,6 @@
 # PromptSpend on Claude Explore
 
-The "AI model cost calculator" Claude artifact:
+The "AI Model Cost Calculator: Compare LLM API Prices" Claude artifact (renamed 14 Dec 2026 from "AI model cost calculator"):
 https://claude.ai/artifact/RbzTd7wKbKXA4tB7aY4AHb (slug `c73e06c1-cc54-44ae-a420-34e4afc2aa8e`).
 It prices one workload across every current model, cheapest first, and links each model
 back to its promptspend.com page.

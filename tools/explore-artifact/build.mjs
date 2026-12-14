@@ -1,4 +1,4 @@
-// Builds index.html for the "AI model cost calculator" Claude artifact
+// Builds index.html for the "AI Model Cost Calculator: Compare LLM API Prices" Claude artifact
 // (https://claude.ai/artifact/RbzTd7wKbKXA4tB7aY4AHb) from PromptSpend's published prices.
 //
 // Usage:
