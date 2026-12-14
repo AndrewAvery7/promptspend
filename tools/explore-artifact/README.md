@@ -31,7 +31,16 @@ What a visitor can do:
 
 Artifact pages cannot fetch other websites, and an artifact's own database only works for
 signed-in visitors. So the page itself is rebuilt and republished with that day's prices
-built in, and anyone with the link always gets the latest version.
+built in.
+
+Visitors do not get a republished version straight away. Once the artifact is shared and
+on the Claude profile, the public link and profile show a pinned version (checked
+13 Dec 2026). A new version reaches them only after the owner opens Share > Profile, clicks
+"Update to latest version", and Anthropic approves it (shown as "Pending" until then).
+Neither the cloud task nor the artifact tools can press that button. So the cloud task keeps
+the owner's copy current, and the public copy moves forward each time the owner submits
+an update. The page says how old its prices are, and once they are more than a day old it
+tells visitors to check promptspend.com.
 
 A Claude cloud scheduled task (runs on Anthropic's servers, so it works with the PC off)
 does this twice a day, after the daily price sync:
@@ -45,7 +54,8 @@ does this twice a day, after the daily price sync:
    current models, has a model without a price or checked date, or is more than 4 days
    old. A refused file leaves the live page as it was. (The 80 counts current models only;
    the older models switch adds on top.)
-2. Only when the last line is `RESULT: changed`, it republishes `index.html` to the artifact.
+2. Only when the last line is `RESULT: changed`, it republishes `index.html` to the artifact
+   (the owner's copy; see above for the public one).
 
 A new lab from a country with no drawn flag still builds, with a `WARNING` line: add the
 flag to `FLAGS` and `COUNTRY` in `template.html`.
