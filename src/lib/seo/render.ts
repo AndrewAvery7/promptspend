@@ -1213,6 +1213,16 @@ ${faqSection(faqs)}      </main>`;
     graph: [
       breadcrumbLd(ctx, crumbs, page.path),
       ...faqLd(faqs),
+      // The page itself, so it can carry a date: `dateModified` is not a
+      // property of `Product` (Ahrefs, 2026-12-12: model pages had no
+      // machine-readable date). The ledger date, never the build date.
+      {
+        '@type': 'WebPage',
+        url: absolute(ctx, page.path),
+        name: page.title,
+        dateModified: page.lastmod,
+        mainEntity: { '@id': productId(ctx, page.path) },
+      },
       {
         '@type': 'Product',
         '@id': productId(ctx, page.path),
@@ -1460,6 +1470,8 @@ ${faqSection(faqs)}      </main>`;
         name: page.heading,
         url: absolute(ctx, page.path),
         description: page.description,
+        // When the content last changed, from the page ledger (never the build date).
+        dateModified: page.lastmod,
         mainEntity: {
           '@type': 'ItemList',
           numberOfItems: page.models.length,
@@ -1682,6 +1694,7 @@ ${faqSection(faqs)}      </main>`;
         name: page.heading,
         url: absolute(ctx, page.path),
         description: page.description,
+        dateModified: page.lastmod,
         // References, not copies: a bare `Product` here, with no price, is what
         // Search Console flagged ("Either offers, review, or aggregateRating
         // should be specified"). The full product, offers included, lives on
@@ -1807,6 +1820,8 @@ ${rows}
         name: page.heading,
         url: absolute(ctx, page.path),
         description: page.description,
+        // When the content last changed, from the page ledger (never the build date).
+        dateModified: page.lastmod,
         mainEntity: {
           '@type': 'ItemList',
           numberOfItems: ordered.length,
@@ -1882,6 +1897,8 @@ ${rows}
         name: page.heading,
         url: absolute(ctx, page.path),
         description: page.description,
+        // When the content last changed, from the page ledger (never the build date).
+        dateModified: page.lastmod,
       },
     ],
     body,
@@ -1927,6 +1944,8 @@ ${items}
         name: page.heading,
         url: absolute(ctx, page.path),
         description: page.description,
+        // When the content last changed, from the page ledger (never the build date).
+        dateModified: page.lastmod,
       },
     ],
     body,
