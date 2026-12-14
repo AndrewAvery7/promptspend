@@ -19,6 +19,7 @@ import { DOCS_CSS, docsPage, llmsTxt } from './docs';
 import type { Env } from './env';
 import { TRACKING_JS, TRACKING_SCRIPT_PATH } from './tracking';
 import { ApiError, badRequest, corsHeaders, etagFor, html, json, notFound, notModified, text } from './http';
+import { INDEXNOW_KEY } from './indexnow';
 import { mcpResponse } from './mcp';
 import { mcptryBadgeResponse } from './mcptry';
 import { openApiDocument } from './openapi';
@@ -156,6 +157,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       // Proves to SealKeeper that this host is ours. It reads the file daily,
       // so it has to stay.
       return text(SEALKEEPER_CLAIM_TOKEN, 'text/plain; charset=utf-8', { maxAge: 300 });
+    case `/${INDEXNOW_KEY}.txt`:
+      return text(INDEXNOW_KEY, 'text/plain; charset=utf-8', { maxAge: 86_400 });
     case '/sitemap.xml':
       // One URL, and that is the honest answer: the hub is the only page here.
       // Everything else this Worker serves is data. `/v1/` is omitted from the
