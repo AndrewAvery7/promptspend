@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI model cost calculator</title>
-<meta name="claude:search" content="A calculator for what an AI model will cost each month. Pick a workload or type your own requests per day and tokens per request, and it prices the same job across {{COUNT}} current models from Anthropic, OpenAI, Google and other labs, ranked as bars from cheapest to most expensive. Every price shows the date it was last checked and a link to its source. Also called an LLM API pricing comparison or token cost estimator, by PromptSpend.">
+<meta name="claude:search" content="A calculator for what an AI model will cost each month. Pick a workload or type your own requests per day and tokens per request, and it prices the same job across {{COUNT}} current models from Anthropic, OpenAI, Google and other labs, ranked as bars from cheapest to most expensive. Compare up to three models side by side, sort by best value for the capability score, filter by context window, add older models still on sale, or enter a monthly budget to see which models fit. Every price shows the date it was last checked and a link to its source. Also called an LLM API pricing comparison or token cost estimator, by PromptSpend.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;600&display=swap">
@@ -33,6 +33,21 @@ a{color:var(--acc)}
 .hero .brand{color:var(--ink)}.brand b{color:var(--acc);font-weight:inherit}
 .brand svg{width:28px;height:28px}
 .hero h1{font-size:clamp(32px,5vw,52px);margin:22px 0 12px;max-width:16ch}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:end}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+.glance{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:clamp(16px,2.4vw,24px);display:grid;gap:10px}
+.eyebrow{margin:0;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.range{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font:600 clamp(28px,3.4vw,38px)/1.05 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.01em}
+.range .to{font:500 16px "IBM Plex Sans",system-ui,sans-serif;color:var(--muted)}
+.glance p{margin:0}
+.top3{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.top3 li{display:grid;grid-template-columns:1.4em minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:15px}
+.top3 .k{color:var(--muted);font-size:13px}
+.top3 button,.pickname{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.top3 button:hover,.pickname:hover{text-decoration-color:var(--acc)}
+.top3 button:focus-visible,.pickname:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top3 .lab{display:block;font-weight:400;font-size:13px;color:var(--muted);text-decoration:none}
+.fitnote{font-size:15px}.fitnote b{color:var(--save)}.fitnote .over{color:var(--warn);font-weight:600}
 .hero p{margin:0;max-width:62ch;color:var(--muted)}
 .hero .asof{margin-top:10px;font-size:14px}
 .hero a{color:var(--acc)}
@@ -62,6 +77,15 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,su
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
 .find{border-top:1px solid var(--line);padding-top:14px;font-size:15px}
 .find b{color:var(--save)}
+.money{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.money span{color:var(--muted)}
+.money input{border:0;padding:8px 0;min-height:42px}
+.money input:focus-visible{outline:0}
+.money:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.fit{font-size:15px}.fit b{color:var(--save)}.fit .over{color:var(--warn);font-weight:600}
+.addcmp{justify-self:start;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--acc);background:transparent;color:var(--acc);font-size:14px;font-weight:600;cursor:pointer}
+.addcmp[aria-pressed=true]{background:var(--acc-soft)}
+.addcmp:disabled{opacity:.5;cursor:not-allowed}
 .find button{all:unset;cursor:pointer;color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .find button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .prov{font-size:13px;color:var(--muted)}
@@ -70,7 +94,9 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,su
 .rank>.wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:clamp(18px,3vw,28px)}
 .rank h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}
 .filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin:18px 0 8px}
+.filters .opts{display:flex;flex-wrap:wrap;gap:0 20px;align-items:end}
 @media(max-width:700px){.filters{grid-template-columns:minmax(0,1fr)}}
+.check input:disabled+span{color:var(--muted)}
 ol{list-style:none;margin:0;padding:0}
 .m{display:grid;grid-template-columns:2.2em minmax(0,15em) minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .m.me{background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:8px;padding-inline:8px;margin-inline:-8px}
@@ -83,11 +109,34 @@ ol{list-style:none;margin:0;padding:0}
 .track i{display:block;height:100%;background:var(--bar);border-radius:6px;min-width:3px}
 .m.me .track i{background:var(--acc)}
 .m .c{font-weight:500;text-align:right;white-space:nowrap}
-.m .meta{grid-column:2/-1;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 14px}
+.m .meta{grid-column:2/-1;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px}
+.m.over .nm,.m.over .c,.m.over .track{opacity:.5}
+.tag{display:inline-block;padding:0 7px;border-radius:999px;border:1px solid var(--line);font-size:12px;line-height:1.6;color:var(--muted)}
+.tag.warn{color:var(--warn);border-color:currentColor}
+.cmpb{min-height:32px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--acc);font-size:13px;font-weight:600;cursor:pointer}
+.cmpb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.cmpb:disabled{opacity:.45;cursor:not-allowed}
+/* side by side */
+.cmpband{padding-bottom:0}
+.cmpband>.wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:clamp(18px,3vw,28px)}
+.cmpband h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+.tscroll{overflow-x:auto;margin-top:14px}
+.ctab{width:100%;border-collapse:collapse;font-size:15px}
+.ctab td,.ctab thead th:not(:first-child){min-width:11em}
+.ctab tbody th,.ctab thead th:first-child{position:sticky;left:0;z-index:1;background:var(--card)}
+@media(max-width:560px){.ctab{font-size:14px}.ctab tbody th{width:7.5em;min-width:7.5em}.ctab td,.ctab thead th:not(:first-child){min-width:9.5em}.ctab .bigc{font-size:20px}}
+.ctab th,.ctab td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.ctab thead th{vertical-align:bottom;font-size:16px}
+.ctab tbody th{font-weight:500;color:var(--muted);font-size:14px;width:13em}
+.ctab td.best{color:var(--save);font-weight:600}
+.ctab .bigc{font:600 24px/1.1 "Space Grotesk",system-ui,sans-serif}
+.ctab .rm{all:unset;cursor:pointer;display:inline-block;margin-top:6px;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.ctab .rm:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .intro{color:var(--warn)}
 @media(max-width:560px){.m{grid-template-columns:2em minmax(0,1fr) auto}.m .track{grid-column:2/-1;grid-row:2}.m .meta{grid-row:3}}
 .more{margin-top:16px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
 .empty{padding:18px 0;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* freshness + claude */
 .fresh{background:var(--card);border-top:1px solid var(--line)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
@@ -109,10 +158,15 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 <body>
 <header class="band hero">
   <div class="wrap">
-    <a class="brand" href="https://promptspend.com/" target="_blank" rel="noopener"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1.5" y="1.5" width="23" height="23" rx="6" fill="none" stroke="var(--acc)" stroke-width="2"/><path d="M7 9.5h12M7 13.5h8M7 17.5h10" stroke="var(--acc)" stroke-width="2" stroke-linecap="round"/></svg><span>Prompt<b>Spend</b></span></a>
-    <h1>What will your AI model cost each month?</h1>
-    <p>Describe the job once and see it priced on {{COUNT}} current models from {{LABS}} labs, cheapest first. Every price comes with the date it was last checked and a link to its source. Costs use each lab's regular price; promotions are noted beside the model.</p>
-    <p class="asof" id="asof"></p>
+    <div class="top">
+      <div>
+        <a class="brand" href="https://promptspend.com/" target="_blank" rel="noopener"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1.5" y="1.5" width="23" height="23" rx="6" fill="none" stroke="var(--acc)" stroke-width="2"/><path d="M7 9.5h12M7 13.5h8M7 17.5h10" stroke="var(--acc)" stroke-width="2" stroke-linecap="round"/></svg><span>Prompt<b>Spend</b></span></a>
+        <h1>What will your AI model cost each month?</h1>
+        <p>Describe the job once and see it priced on {{COUNT}} current models from {{LABS}} labs, cheapest first, plus {{OLDER}} older models still on sale if you want them. Every price comes with the date it was last checked and a link to its source. Costs use each lab's regular price; promotions are noted beside the model.</p>
+        <p class="asof" id="asof"></p>
+      </div>
+      <aside class="glance" id="glance" aria-label="This job at a glance"></aside>
+    </div>
 
     <form class="calc" id="calc" autocomplete="off">
       <div class="inputs">
@@ -135,6 +189,11 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
         </div>
         <p class="hint">About 750 English words make 1,000 tokens. A month here is 30 days.</p>
         <label class="check"><input type="checkbox" id="batch"> Use the batch service (slower, cheaper where offered)</label>
+        <div>
+          <label for="budget">Monthly budget (optional)</label>
+          <div class="money"><span aria-hidden="true">$</span><input id="budget" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 500"></div>
+          <p class="hint">Enter what you can spend a month to see which models fit and how many requests it buys.</p>
+        </div>
       </div>
       <div class="out" aria-live="polite">
         <div class="sub" id="who"></div>
@@ -143,6 +202,8 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
         <div class="split" id="split" aria-hidden="true"></div>
         <div class="legend" id="legend"></div>
         <div class="prov" id="prov"></div>
+        <div class="fit" id="fit" hidden></div>
+        <button type="button" class="addcmp" id="addcmp"></button>
         <div class="find" id="find"></div>
       </div>
     </form>
@@ -150,6 +211,14 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 </header>
 
 <main>
+<section class="band cmpband" id="compare" hidden>
+  <div class="wrap">
+    <h2>Side by side</h2>
+    <p class="sub" id="cmpSub"></p>
+    <div class="tscroll"><table class="ctab" id="ctab"></table></div>
+  </div>
+</section>
+
 <section class="band rank" id="ranking">
   <div class="wrap">
     <h2 id="rankTitle">The same job on every model</h2>
@@ -160,8 +229,18 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
       <div><label for="cap">Capability score</label>
         <select id="cap"><option value="0">Any</option><option value="60">60 or higher</option><option value="75">75 or higher</option><option value="85">85 or higher</option></select>
       </div>
+      <div><label for="ctx">Context window</label>
+        <select id="ctx"><option value="0">Any size</option><option value="128000">128K tokens or more</option><option value="200000">200K tokens or more</option><option value="400000">400K tokens or more</option><option value="1000000">1M tokens or more</option></select>
+      </div>
+      <div><label for="sort">Sort by</label>
+        <select id="sort"><option value="cost">Cheapest first</option><option value="value">Best value (cost per score point)</option><option value="score">Highest score first</option></select>
+      </div>
+      <div class="opts">
+        <label class="check"><input type="checkbox" id="old"> <span>Include {{OLDER}} older models</span></label>
+        <label class="check"><input type="checkbox" id="fits"> <span>Hide models over budget</span></label>
+      </div>
     </div>
-    <p class="hint">Capability scores come from Artificial Analysis's intelligence index, where one is published. Click a model's name to price it above.</p>
+    <p class="hint">Capability scores come from Artificial Analysis's intelligence index, where one is published. Best value divides the monthly cost by that score; models without a score go last. Bars use a log scale: each step longer is a multiple of the price, so the cheap models stay visible. Click a model's name to price it above, or Compare to set up to three side by side.</p>
     <ol id="list"></ol>
     <button type="button" class="more" id="more" hidden></button>
   </div>
@@ -221,7 +300,7 @@ const COUNTRY = {US:'United States',CN:'China',FR:'France',CA:'Canada',JP:'Japan
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const flag = cc => FLAGS[cc] ? `<svg class="flag" viewBox="0 0 16 12" aria-hidden="true" focusable="false">${FLAGS[cc]}<rect x=".25" y=".25" width="15.5" height="11.5" rx="1" fill="none" stroke="var(--line)" stroke-width=".5"/></svg>` : '';
 
-const models = DATA.M.map(r => ({slug:r[0], name:r[1], prov:r[2], input:r[3], output:r[4], cached:r[5], batch:r[6], lc:r[7], intro:r[8], verified:r[9], src:r[10], cap:r[11], ctx:r[12]}));
+const models = DATA.M.map(r => ({slug:r[0], name:r[1], prov:r[2], input:r[3], output:r[4], cached:r[5], batch:r[6], lc:r[7], intro:r[8], verified:r[9], src:r[10], cap:r[11], ctx:r[12], old:r[13] === 1}));
 const bySlug = Object.fromEntries(models.map(m => [m.slug, m]));
 const labName = id => DATA.P[id][0];
 const labCC = id => DATA.P[id][1];
@@ -241,6 +320,9 @@ const money = v => {
 const each = v => v === 0 ? '$0' : v >= 0.01 ? '$' + v.toFixed(2) : '$' + String(+v.toPrecision(2));
 const rate = v => { const t = +v.toPrecision(3); return '$' + t.toFixed(Math.max(2, (String(t).split('.')[1] || '').length)); };
 const tok = n => n >= 1e6 ? (n/1e6).toLocaleString('en-US') + 'M' : n >= 1e3 ? (n/1e3).toLocaleString('en-US') + 'K' : String(n);
+const ctxFmt = n => n >= 1e6 ? +(n/1e6).toFixed(1) + 'M' : Math.round(n/1e3) + 'K';
+const times = v => (v < 10 ? +v.toFixed(1) : Math.round(v)).toLocaleString('en-US');
+const perDay = n => n >= 1e9 ? 'over a billion' : Math.floor(n).toLocaleString('en-US');
 
 const PRESETS = [
   {id:'chat', label:'Support chatbot', req:2000, tin:1500, tout:300, cache:0.5, batch:false},
@@ -249,12 +331,24 @@ const PRESETS = [
   {id:'tags', label:'Classify tickets', req:20000, tin:300, tout:10, cache:0, batch:true},
 ];
 const CACHE = [0, 0.25, 0.5, 0.8, 0.9];
+const SORTS = ['cost', 'value', 'score'];
+const CTXS = [0, 128000, 200000, 400000, 1000000];
+const MAXCMP = 3;
 
 const $ = id => document.getElementById(id);
-const state = {preset:'chat', model:null, req:2000, tin:1500, tout:300, cache:0.5, batch:false, q:'', lab:'', cap:0, showAll:false};
-try { Object.assign(state, JSON.parse(localStorage.getItem('ps-explore') || '{}'), {showAll:false}); } catch {}
+const state = {preset:'chat', model:null, req:2000, tin:1500, tout:300, cache:0.5, batch:false, q:'', lab:'', cap:0, ctx:0, sort:'cost', old:false, budget:0, fits:false, cmp:[], showAll:false};
+try {
+  const saved = JSON.parse(localStorage.getItem('ps-explore') || '{}');
+  Object.assign(state, saved, {showAll:false});
+} catch {}
+// A saved copy may come from an older version of this page: keep only values it still understands.
+if (!SORTS.includes(state.sort)) state.sort = 'cost';
+if (!CTXS.includes(Number(state.ctx))) state.ctx = 0;
+state.budget = Math.max(0, Number(state.budget) || 0);
+state.old = state.old === true; state.fits = state.fits === true;
+state.cmp = (Array.isArray(state.cmp) ? state.cmp : []).filter((s, i, a) => bySlug[s] && a.indexOf(s) === i).slice(0, MAXCMP);
 if (!bySlug[state.model]) {
-  const claude = models.filter(m => m.prov === 'anthropic');
+  const claude = models.filter(m => m.prov === 'anthropic' && !m.old);
   state.model = (claude.find(m => /sonnet/i.test(m.name)) || claude[0] || models[0]).slug;
 }
 const save = () => { try { localStorage.setItem('ps-explore', JSON.stringify(state)); } catch {} };
@@ -281,32 +375,63 @@ function cost(m) {
   const month = per * state.req * 30;
   return {r, per, month, parts:[inFresh, inCached, out].map(v => v * state.req * 30)};
 }
+// Monthly cost per capability point: lower is better value. Null when the model has no score.
+const perPoint = x => x.m.cap ? x.c.month / x.m.cap : null;
+const fits = x => !state.budget || x.c.month <= state.budget;
+// How many requests a day the budget pays for, at this model's cost per request.
+const budgetReqs = c => c.per > 0 ? state.budget / (c.per * 30) : Infinity;
 
 // Controls
 $('presets').innerHTML = PRESETS.map(p => `<button type="button" class="chip" data-p="${p.id}">${esc(p.label)}</button>`).join('');
 $('cache').innerHTML = CACHE.map(c => `<option value="${c}">${c === 0 ? 'None' : Math.round(c*100) + '%'}</option>`).join('');
 const labs = Object.keys(DATA.P).sort((a,b) => labName(a).localeCompare(labName(b)));
-$('model').innerHTML = labs.map(l => `<optgroup label="${esc(labName(l))}">` + models.filter(m => m.prov === l).sort((a,b) => a.name.localeCompare(b.name)).map(m => `<option value="${esc(m.slug)}">${esc(m.name)}</option>`).join('') + '</optgroup>').join('');
-$('lab').innerHTML = '<option value="">All labs</option>' + labs.map(l => `<option value="${esc(l)}">${esc(labName(l))}</option>`).join('');
+const olderOnly = l => models.every(m => m.prov !== l || m.old);
+$('model').innerHTML = labs.map(l => `<optgroup label="${esc(labName(l))}">` + models.filter(m => m.prov === l).sort((a,b) => a.old - b.old || a.name.localeCompare(b.name)).map(m => `<option value="${esc(m.slug)}">${esc(m.name)}${m.old ? ' (older)' : ''}</option>`).join('') + '</optgroup>').join('');
+$('lab').innerHTML = '<option value="">All labs</option>' + labs.map(l => `<option value="${esc(l)}">${esc(labName(l))}${olderOnly(l) ? ' (older models only)' : ''}</option>`).join('');
 
-$('asof').innerHTML = `Prices as of ${esc(fmtDate(DATA.generated, true))}, updated every morning. <a href="#fresh">About these prices</a>`;
+$('asof').innerHTML = `Prices as of ${esc(fmtDate(DATA.generated, true))}. This page checks PromptSpend for new prices twice a day. <a href="#fresh">About these prices</a>`;
 const age = daysOld(DATA.generated);
 $('freshText').textContent = age <= 0
-  ? `These prices were taken from PromptSpend on ${fmtDate(DATA.generated, true)}, today. This page is rebuilt with PromptSpend's prices every morning, but a lab can change a price at any time, so check the live page before you commit to a budget.`
+  ? `These prices were taken from PromptSpend on ${fmtDate(DATA.generated, true)}, today. This page checks PromptSpend for new prices twice a day, but a lab can change a price at any time, so check the live page before you commit to a budget.`
   : age <= 1
-  ? `These prices were taken from PromptSpend on ${fmtDate(DATA.generated, true)}, yesterday. This page is rebuilt with PromptSpend's prices every morning, so today's update may still be on its way. Check the live page before you commit to a budget.`
-  : `These prices were taken from PromptSpend on ${fmtDate(DATA.generated, true)}, ${age} days ago. This page is normally rebuilt every morning, so you may be looking at a copy, which keeps the prices from the day it was made. Check the live page before you commit to a budget.`;
+  ? `These prices were taken from PromptSpend on ${fmtDate(DATA.generated, true)}, yesterday. This page checks PromptSpend for new prices twice a day, so today's update may still be on its way. Check the live page before you commit to a budget.`
+  : `These prices were taken from PromptSpend on ${fmtDate(DATA.generated, true)}, ${age} days ago. This page normally checks for new prices twice a day, so you may be looking at a copy, which keeps the prices from the day it was made. Check the live page before you commit to a budget.`;
 
 function syncInputs() {
   for (const b of $('presets').children) b.setAttribute('aria-pressed', String(b.dataset.p === state.preset));
   $('model').value = state.model; $('req').value = state.req; $('tin').value = state.tin; $('tout').value = state.tout;
   $('cache').value = String(state.cache); $('batch').checked = state.batch;
+  $('budget').value = state.budget ? String(state.budget) : '';
   $('q').value = state.q; $('lab').value = state.lab; $('cap').value = String(state.cap);
+  $('ctx').value = String(state.ctx); $('sort').value = state.sort; $('old').checked = state.old; $('fits').checked = state.fits;
+}
+
+const cmpLabel = slug => state.cmp.includes(slug) ? 'In comparison ✓' : 'Compare';
+function cmpButton(m, cls) {
+  const on = state.cmp.includes(m.slug), full = !on && state.cmp.length >= MAXCMP;
+  const text = cls === 'addcmp' ? (on ? 'In the side-by-side ✓' : full ? 'Side-by-side is full (3)' : '+ Add to side-by-side') : cmpLabel(m.slug);
+  return {on, full, text};
+}
+
+function renderGlance(all) {
+  const n = all.length, lo = all[0], hi = all[n - 1];
+  const rank = all.findIndex(x => x.m.slug === state.model) + 1;
+  const mine = bySlug[state.model];
+  const parts = [`<p class="eyebrow">This job on ${n} models</p>`,
+    `<div class="range num"><span>${esc(money(lo.c.month))}</span><span class="to">to</span><span>${esc(money(hi.c.month))}</span></div>`,
+    `<p class="sub">a month, from the cheapest model to the most expensive.${lo.c.month > 0 ? ` The top price is ${esc(times(hi.c.month / lo.c.month))} times the bottom one.` : ''}</p>`,
+    '<ol class="top3">' + all.slice(0, 3).map((x, i) => `<li><span class="k num">${i + 1}</span><span><button type="button" data-pick="${esc(x.m.slug)}">${esc(x.m.name)}</button><span class="lab">${flag(labCC(x.m.prov))}${esc(labName(x.m.prov))}</span></span><span class="num">${esc(money(x.c.month))}</span></li>`).join('') + '</ol>'];
+  parts.push(rank ? `<p class="sub">Your pick, ${esc(mine.name)}, ranks ${rank} of ${n}.</p>` : `<p class="sub">Your pick, ${esc(mine.name)}, is an older model; switch on older models below to rank it.</p>`);
+  if (state.budget) {
+    const k = all.filter(fits).length;
+    parts.push(`<p class="fitnote">${k ? `<b>${k} of ${n}</b> models fit` : '<span class="over">No model fits</span>'} your ${esc(money(state.budget))} a month.</p>`);
+  }
+  $('glance').innerHTML = parts.join('');
 }
 
 function renderHero(all) {
   const m = bySlug[state.model], c = cost(m);
-  $('who').innerHTML = `${flag(labCC(m.prov))}${esc(labName(m.prov))} · <strong>${esc(m.name)}</strong>`;
+  $('who').innerHTML = `${flag(labCC(m.prov))}${esc(labName(m.prov))} · <strong>${esc(m.name)}</strong>${m.old ? ' <span class="tag">older model</span>' : ''}`;
   $('total').innerHTML = `${esc(money(c.month))}<small> a month</small>`;
   const reqs = state.req * 30;
   $('per').textContent = `${each(c.per)} per request · ${reqs.toLocaleString('en-US')} requests a month`;
@@ -319,9 +444,22 @@ function renderHero(all) {
   if (c.r.long) notes.push(`long-request rate (over ${tok(m.lc[0])} tokens in)`);
   if (state.batch) notes.push(c.r.batch ? `batch price, ${Math.round((1 - m.batch) * 100)}% off` : 'no batch discount published');
   if (state.cache > 0 && m.cached == null) notes.push('no cache price published, full input rate used');
+  notes.push(`${ctxFmt(m.ctx)} context window`);
   notes.push(`checked ${esc(fmtDate(m.verified))}` + (m.src ? ` at <a href="${esc(m.src)}" target="_blank" rel="noopener">the lab's price page</a>` : ''));
   notes.push(`<a href="${SITE}${esc(m.slug)}/" target="_blank" rel="noopener">Today's price</a>`);
   $('prov').innerHTML = notes.join(' · ');
+  // Budget: does this job fit, and how many requests a day would the budget pay for here?
+  const fit = $('fit');
+  fit.hidden = !state.budget;
+  if (state.budget) {
+    const n = budgetReqs(c);
+    const cover = n === Infinity ? 'This model is free at these rates, so any number of requests fits.' : `${esc(money(state.budget))} a month pays for about <b>${esc(perDay(n))} requests a day</b> on this model.`;
+    fit.innerHTML = (c.month <= state.budget
+      ? `<b>Fits your budget</b> with ${esc(money(state.budget - c.month))} a month to spare. `
+      : `<span class="over">Over your budget</span> by ${esc(money(c.month - state.budget))} a month. `) + cover;
+  }
+  const b = cmpButton(m, 'addcmp'), add = $('addcmp');
+  add.textContent = b.text; add.setAttribute('aria-pressed', String(b.on)); add.disabled = b.full; add.dataset.cmp = m.slug;
   // The finding: the cheapest model scoring at least as well, where scores exist.
   let find = '';
   if (m.cap != null) {
@@ -334,34 +472,87 @@ function renderHero(all) {
   $('find').innerHTML = find;
 }
 
+function renderCompare() {
+  const sec = $('compare');
+  sec.hidden = !state.cmp.length;
+  if (!state.cmp.length) return;
+  const xs = state.cmp.map(s => ({m: bySlug[s], c: cost(bySlug[s])}));
+  const low = Math.min(...xs.map(x => x.c.month));
+  const pts = xs.map(perPoint).filter(v => v != null);
+  const bestPt = pts.length ? Math.min(...pts) : null;
+  const cells = (label, f) => `<tr><th scope="row">${label}</th>${xs.map(f).join('')}</tr>`;
+  const head = '<thead><tr><th scope="col"><span class="sr">Model</span></th>' + xs.map(x =>
+    `<th scope="col"><button type="button" class="pickname" data-pick="${esc(x.m.slug)}">${esc(x.m.name)}</button>${x.m.old ? ' <span class="tag">older</span>' : ''}<br><button type="button" class="rm" data-cmp="${esc(x.m.slug)}" aria-label="Remove ${esc(x.m.name)} from the side-by-side">Remove</button></th>`).join('') + '</tr></thead>';
+  const rows = [
+    cells('Lab', x => `<td>${flag(labCC(x.m.prov))}${esc(labName(x.m.prov))}</td>`),
+    cells('Cost a month', x => `<td class="num bigc${xs.length > 1 && x.c.month === low ? ' best' : ''}">${esc(money(x.c.month))}</td>`),
+    xs.length > 1 ? cells('Against the cheapest here', x => x.c.month === low ? '<td class="best">Cheapest</td>' : `<td>${low > 0 ? esc(times(x.c.month / low)) + '× the cost, ' : ''}${esc(money(x.c.month - low))} more a month</td>`) : '',
+    cells('Per request', x => `<td class="num">${esc(each(x.c.per))}</td>`),
+    cells('Input / output per 1M tokens', x => `<td class="num">${esc(rate(x.c.r.input))} / ${esc(rate(x.c.r.output))}</td>`),
+    cells('Cached input per 1M', x => `<td class="num">${x.c.r.cached == null ? 'not published' : esc(rate(x.c.r.cached))}</td>`),
+    cells('Batch discount', x => `<td>${x.m.batch ? Math.round((1 - x.m.batch) * 100) + '% off' : 'none published'}</td>`),
+    cells('Context window', x => `<td class="num">${esc(ctxFmt(x.m.ctx))} tokens</td>`),
+    cells('Capability score', x => `<td class="num">${x.m.cap ?? 'not published'}</td>`),
+    cells('Cost per score point', x => { const v = perPoint(x); return v == null ? '<td>no score</td>' : `<td class="num${xs.length > 1 && v === bestPt ? ' best' : ''}">${esc(money(v))} a month</td>`; }),
+    state.budget ? cells(`Your ${esc(money(state.budget))} budget`, x => { const n = budgetReqs(x.c); return `<td>${x.c.month <= state.budget ? '<b>fits</b>' : '<span class="over">over</span>'}; about ${n === Infinity ? 'unlimited' : esc(perDay(n))} requests a day</td>`; }) : '',
+    xs.some(x => promo(x.m)) ? cells('Promotion', x => `<td class="intro">${promo(x.m) ? esc(promo(x.m)) : '—'}</td>`) : '',
+    cells('Price checked', x => `<td>${esc(fmtDate(x.m.verified))}${x.m.src ? ` · <a href="${esc(x.m.src)}" target="_blank" rel="noopener">source</a>` : ''} · <a href="${SITE}${esc(x.m.slug)}/" target="_blank" rel="noopener">today's price</a></td>`),
+  ];
+  $('ctab').innerHTML = head + '<tbody>' + rows.join('') + '</tbody>';
+  $('cmpSub').textContent = xs.length < 2
+    ? `Add one or two more models with their Compare buttons to see them next to ${xs[0].m.name}. Same job as above.`
+    : `The same job on ${xs.length} models. Click a name to price it above, or Remove to drop it.`;
+}
+
+// Bar lengths on a log scale between the cheapest and dearest model shown: a linear scale turns every
+// cheap model into a dot once one expensive model is on the list.
+function barWidth(v, lo, hi) {
+  if (!(v > 0)) return 2;
+  if (!(hi > lo)) return 100;
+  return 6 + 94 * Math.log(v / lo) / Math.log(hi / lo);
+}
+
 function renderList(all) {
   const q = state.q.trim().toLowerCase();
   let rows = all.filter(x => (!state.lab || x.m.prov === state.lab) && (!state.cap || (x.m.cap ?? -1) >= state.cap) &&
+    (!state.ctx || x.m.ctx >= state.ctx) && (!state.fits || fits(x)) &&
     (!q || x.m.name.toLowerCase().includes(q) || labName(x.m.prov).toLowerCase().includes(q)));
+  if (state.sort === 'value') rows = rows.slice().sort((a, b) => (perPoint(a) ?? Infinity) - (perPoint(b) ?? Infinity) || a.c.month - b.c.month);
+  else if (state.sort === 'score') rows = rows.slice().sort((a, b) => (b.m.cap ?? -1) - (a.m.cap ?? -1) || a.c.month - b.c.month);
   const total = rows.length;
   const me = rows.findIndex(x => x.m.slug === state.model);
   const LIMIT = 25;
   let shown = state.showAll ? rows : rows.slice(0, LIMIT);
   if (!state.showAll && me >= LIMIT) shown = [...shown, rows[me]];
-  const max = Math.max(...shown.map(x => x.c.month), 1e-9);
-  $('rankSub').textContent = total ? `${total} model${total === 1 ? '' : 's'}, cheapest first, for ${state.req.toLocaleString('en-US')} requests a day of ${state.tin.toLocaleString('en-US')} tokens in and ${state.tout.toLocaleString('en-US')} out.` : '';
+  const vals = shown.map(x => x.c.month).filter(v => v > 0);
+  const lo = vals.length ? Math.min(...vals) : 0, hi = vals.length ? Math.max(...vals) : 0;
+  const order = {cost:'cheapest first', value:'best value first (lowest cost per score point)', score:'highest score first'}[state.sort];
+  $('rankSub').textContent = total ? `${total} model${total === 1 ? '' : 's'}, ${order}, for ${state.req.toLocaleString('en-US')} requests a day of ${state.tin.toLocaleString('en-US')} tokens in and ${state.tout.toLocaleString('en-US')} out.${state.cmp.length ? ` ${state.cmp.length} of ${MAXCMP} in the side-by-side above.` : ''}` : '';
   $('list').innerHTML = shown.length ? shown.map(x => {
     const m = x.m, r = x.c.r, rank = rows.indexOf(x) + 1;
-    const meta = [`${flag(labCC(m.prov))}${esc(labName(m.prov))}`, `${rate(r.input)} in / ${rate(r.output)} out per 1M`];
+    const b = cmpButton(m, 'cmpb');
+    const meta = [`<button type="button" class="cmpb" data-cmp="${esc(m.slug)}" aria-pressed="${b.on}"${b.full ? ' disabled title="The side-by-side holds three models. Remove one to add another."' : ''} aria-label="${b.on ? 'Remove' : 'Add'} ${esc(m.name)} ${b.on ? 'from' : 'to'} the side-by-side">${b.text}</button>`,
+      `${flag(labCC(m.prov))}${esc(labName(m.prov))}`, `${rate(r.input)} in / ${rate(r.output)} out per 1M`];
+    if (m.old) meta.push('<span class="tag">older model</span>');
     if (m.cap != null) meta.push(`score ${m.cap}`);
+    if (state.sort === 'value' && m.cap) meta.push(`${esc(money(perPoint(x)))} a month per score point`);
+    meta.push(`${ctxFmt(m.ctx)} context`);
+    if (state.budget) meta.push(fits(x) ? `within budget, about ${esc(perDay(budgetReqs(x.c)))} requests a day` : '<span class="tag warn">over budget</span>');
     if (promo(m)) meta.push(`<span class="intro">${esc(promo(m))}</span>`);
     meta.push(`checked ${esc(fmtDate(m.verified))}`);
     meta.push(`<a href="${SITE}${esc(m.slug)}/" target="_blank" rel="noopener">Today's price</a>`);
-    return `<li class="m${m.slug === state.model ? ' me' : ''}"><span class="k num">${rank}</span><span class="nm"><button type="button" data-pick="${esc(m.slug)}">${esc(m.name)}</button></span><span class="track"><i style="width:${(x.c.month / max * 100).toFixed(2)}%"></i></span><span class="c num">${esc(money(x.c.month))}</span><span class="meta">${meta.join('<span aria-hidden="true">·</span>')}</span></li>`;
-  }).join('') : '<li class="empty">No model matches. Clear the search or pick another lab.</li>';
+    return `<li class="m${m.slug === state.model ? ' me' : ''}${fits(x) ? '' : ' over'}"><span class="k num">${rank}</span><span class="nm"><button type="button" data-pick="${esc(m.slug)}">${esc(m.name)}</button></span><span class="track"><i style="width:${barWidth(x.c.month, lo, hi).toFixed(2)}%"></i></span><span class="c num">${esc(money(x.c.month))}</span><span class="meta">${meta.join('<span aria-hidden="true">·</span>')}</span></li>`;
+  }).join('') : '<li class="empty">No model matches. Clear the search or loosen a filter.</li>';
   const more = $('more');
   more.hidden = total <= LIMIT;
-  more.textContent = state.showAll ? 'Show the 25 cheapest' : `Show all ${total} models`;
+  more.textContent = state.showAll ? 'Show the first 25' : `Show all ${total} models`;
+  const fb = $('fits');
+  fb.disabled = !state.budget;
 }
 
 function render() {
-  const all = models.map(m => ({m, c: cost(m)})).sort((a, b) => a.c.month - b.c.month || a.m.name.localeCompare(b.m.name));
-  renderHero(all); renderList(all); save();
+  const all = models.filter(m => state.old || !m.old).map(m => ({m, c: cost(m)})).sort((a, b) => a.c.month - b.c.month || a.m.name.localeCompare(b.m.name));
+  renderGlance(all); renderHero(all); renderCompare(); renderList(all); save();
 }
 
 const int = v => Math.max(0, Math.min(1e9, Math.round(Number(v) || 0)));
@@ -377,6 +568,7 @@ $('calc').addEventListener('input', e => {
   if (t.id === 'model') state.model = t.value;
   else if (t.id === 'batch') { state.batch = t.checked; state.preset = ''; }
   else if (t.id === 'cache') { state.cache = Number(t.value); state.preset = ''; }
+  else if (t.id === 'budget') state.budget = Math.max(0, Math.min(1e12, Number(t.value) || 0));
   else if (['req','tin','tout'].includes(t.id)) { state[t.id] = int(t.value); state.preset = ''; }
   for (const b of $('presets').children) b.setAttribute('aria-pressed', String(b.dataset.p === state.preset));
   render();
@@ -384,10 +576,26 @@ $('calc').addEventListener('input', e => {
 $('q').addEventListener('input', e => { state.q = e.target.value; render(); });
 $('lab').addEventListener('change', e => { state.lab = e.target.value; render(); });
 $('cap').addEventListener('change', e => { state.cap = Number(e.target.value); render(); });
+$('ctx').addEventListener('change', e => { state.ctx = Number(e.target.value); render(); });
+$('sort').addEventListener('change', e => { state.sort = e.target.value; render(); });
+$('old').addEventListener('change', e => { state.old = e.target.checked; render(); });
+$('fits').addEventListener('change', e => { state.fits = e.target.checked; render(); });
 $('more').addEventListener('click', () => { state.showAll = !state.showAll; render(); });
 document.addEventListener('click', e => {
   const pick = e.target.closest('[data-pick]');
   if (pick) { state.model = pick.dataset.pick; $('model').value = state.model; render(); $('calc').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'}); return; }
+  const cmp = e.target.closest('[data-cmp]');
+  if (cmp && !cmp.disabled) {
+    const s = cmp.dataset.cmp, i = state.cmp.indexOf(s);
+    if (i !== -1) state.cmp.splice(i, 1);
+    else if (state.cmp.length < MAXCMP) state.cmp.push(s);
+    const keep = cmp.id || (cmp.classList.contains('cmpb') ? s : '');
+    render();
+    // Re-rendering replaces the list's buttons: put focus back on the one that was pressed.
+    const again = cmp.id ? $(cmp.id) : keep ? document.querySelector(`.cmpb[data-cmp="${CSS.escape(keep)}"]`) : null;
+    if (again) again.focus();
+    return;
+  }
   const cp = e.target.closest('[data-copy]');
   if (cp) {
     const el = $(cp.dataset.copy);

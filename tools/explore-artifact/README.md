@@ -5,6 +5,19 @@ https://claude.ai/artifact/RbzTd7wKbKXA4tB7aY4AHb (slug `c73e06c1-cc54-44ae-a420
 It prices one workload across every current model, cheapest first, and links each model
 back to its promptspend.com page.
 
+What a visitor can do:
+
+- Pick a workload or type their own numbers, and see the monthly cost on one model, with a
+  summary card (price range for the job, three cheapest models, where their pick ranks).
+- Enter a monthly budget: the page says whether the job fits, how many requests a day the
+  budget buys on each model, and can hide models over budget.
+- Put up to three models side by side (monthly cost, rates, cache and batch prices,
+  context window, score, cost per score point, budget fit).
+- Sort the full list by price, best value (monthly cost per capability score point) or
+  score, and filter by lab, score and minimum context window.
+- Switch on older models a lab still sells (status `legacy` in `pricing.json`). Retired
+  models are never included. The list's bars use a log scale so cheap models stay visible.
+
 - `template.html` is the page. `build.mjs` fills it with prices and writes `index.html`
   (not committed: it is generated on every run).
 - Colors are the website's own (`src/styles/tokens.css`, cobalt accent, light and dark).
@@ -30,7 +43,8 @@ does this twice a day, after the daily price sync:
    It reads `https://promptspend.com/data/pricing.json`, or the same file on GitHub when
    the site is out of reach, and refuses a file that is malformed, has fewer than 80
    current models, has a model without a price or checked date, or is more than 4 days
-   old. A refused file leaves the live page as it was.
+   old. A refused file leaves the live page as it was. (The 80 counts current models only;
+   the older models switch adds on top.)
 2. Only when the last line is `RESULT: changed`, it republishes `index.html` to the artifact.
 
 A new lab from a country with no drawn flag still builds, with a `WARNING` line: add the

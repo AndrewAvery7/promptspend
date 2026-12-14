@@ -103,8 +103,11 @@ async function main() {
       .replace(/^-+|-+$/g, '')
       .replace(/^([a-z0-9]+)-\1-/, '$1-');
 
-  const models = d.models.filter((m) => m.status === 'current' && !m.aliasOf);
-  if (models.length < 80) fail(`only ${models.length} current models (expected 80+)`);
+  // Current models, plus older ones a lab still sells (status "legacy"). The page shows the
+  // older ones only when a visitor switches them on. Retired models are left out: nobody can buy them.
+  const models = d.models.filter((m) => (m.status === 'current' || m.status === 'legacy') && !m.aliasOf);
+  const currentCount = models.filter((m) => m.status === 'current').length;
+  if (currentCount < 80) fail(`only ${currentCount} current models (expected 80+)`);
   const bad = models.filter(
     (m) =>
       !(
@@ -147,6 +150,7 @@ async function main() {
       m.provenance.verifiedUrl ?? null,
       n(m.capabilityIndex),
       m.contextWindow,
+      m.status === 'legacy' ? 1 : 0,
     ];
   });
 
@@ -166,15 +170,18 @@ async function main() {
 
   const generated = d.generatedAt.slice(0, 10);
   const data = JSON.stringify({ generated, P, M }).replace(/</g, '\\u003c');
+  const olderCount = M.length - currentCount;
+  const currentLabs = new Set(models.filter((m) => m.status === 'current').map((m) => m.providerId));
   const html = template
     .replace('/*DATA*/null', data)
-    .replaceAll('{{COUNT}}', String(M.length))
-    .replaceAll('{{LABS}}', String(Object.keys(P).length));
+    .replaceAll('{{COUNT}}', String(currentCount))
+    .replaceAll('{{OLDER}}', String(olderCount))
+    .replaceAll('{{LABS}}', String(currentLabs.size));
 
   writeFileSync(OUT, html);
   const sha = createHash('sha256').update(html).digest('hex');
   console.log(
-    `index.html: ${M.length} models, ${Object.keys(P).length} labs, prices as of ${generated}, ${Buffer.byteLength(html)} bytes, sha256 ${sha}`,
+    `index.html: ${currentCount} models (+${olderCount} older), ${currentLabs.size} labs, prices as of ${generated}, ${Buffer.byteLength(html)} bytes, sha256 ${sha}`,
   );
   const same = (live && live === sha) || (liveFile && sameAsLive(html, liveFile));
   console.log(same ? 'RESULT: unchanged' : 'RESULT: changed');
