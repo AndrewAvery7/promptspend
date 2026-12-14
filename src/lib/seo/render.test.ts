@@ -234,6 +234,47 @@ describe('rendered pages', () => {
     }
   });
 
+  it('dates every model, provider, comparison and index page from the ledger', () => {
+    // Ahrefs, 2026-12-12: ~250 of these pages had no machine-readable date.
+    // The date is the ledger's `lastmod` (when the content last changed), so a
+    // page re-dated from a ledger must say that date, not the build date.
+    const base = buildPages(catalog(SAMPLE), { asOf: ASOF });
+    const all = [
+      base.modelsIndex,
+      base.providersIndex,
+      base.comparisonsIndex,
+      ...base.models,
+      ...base.providers,
+      ...base.comparisons,
+    ];
+    const ledger = Object.fromEntries(
+      all.map((page) => [
+        page.path,
+        { published: '2026-01-02', lastmod: '2026-01-03', fingerprint: page.fingerprint },
+      ]),
+    );
+    const set = buildPages(catalog(SAMPLE), { asOf: ASOF, ledger });
+    const ctx = recordingContext();
+    const rendered = [
+      renderModelsIndex(set, ctx),
+      renderProvidersIndex(set, ctx),
+      renderComparisonsIndex(set, ctx),
+      ...set.models.map((page) => renderModelPage(page, ctx)),
+      ...set.providers.map((page) => renderProviderPage(page, ctx)),
+      ...set.comparisons.map((page) => renderComparisonPage(page, ctx)),
+    ];
+    expect(rendered.length).toBeGreaterThan(5);
+    for (const html of rendered) {
+      const graph = (
+        JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1]!) as {
+          '@graph': { '@type': string; dateModified?: string }[];
+        }
+      )['@graph'];
+      const node = graph.find((n) => n['@type'] === 'WebPage' || n['@type'] === 'CollectionPage');
+      expect(node?.dateModified).toBe('2026-01-03');
+    }
+  });
+
   it('points comparison pages at the model pages’ own Product ids', () => {
     const set = buildPages(catalog(SAMPLE), { asOf: ASOF });
     const versus = set.comparisons[0]!;
