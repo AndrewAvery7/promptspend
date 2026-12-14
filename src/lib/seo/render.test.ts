@@ -917,6 +917,45 @@ describe('share metadata', () => {
     expect(html).toContain('<meta property="article:published_time" content="2026-09-01" />');
   });
 
+  it('gives an article its own cover and a full Article record', () => {
+    const html = renderWritingPage(
+      {
+        path: '/writing/report/',
+        title: 'Report | PromptSpend',
+        description: 'A report.',
+        heading: 'Report',
+        publishedDate: '2026-12-14',
+        updatedDate: '2026-12-20',
+        image: { url: '/writing/report/cover.png', width: 1200, height: 630, alt: 'A bar chart' },
+        bodyHtml: '<p>Body.</p>',
+      },
+      recordingContext(),
+    );
+    const url = 'https://promptspend.com/writing/report/cover.png';
+    expect(html).toContain(`<meta property="og:image" content="${url}" />`);
+    expect(html).toContain('<meta property="og:image:alt" content="A bar chart" />');
+    expect(html).toContain('<meta property="article:modified_time" content="2026-12-20" />');
+    expect(html).toContain(`"image":{"@type":"ImageObject","url":"${url}","width":1200,"height":630}`);
+    expect(html).toContain('"dateModified":"2026-12-20"');
+    expect(html).toContain('"publisher":{"@type":"Organization","name":"PromptSpend"');
+  });
+
+  it('falls back to the site card as an article image when no cover is named', () => {
+    const html = renderWritingPage(
+      {
+        path: '/writing/old/',
+        title: 'Old | PromptSpend',
+        description: 'Old.',
+        heading: 'Old',
+        publishedDate: '2026-09-01',
+        bodyHtml: '<p>Body.</p>',
+      },
+      recordingContext(),
+    );
+    expect(html).toContain('"image":{"@type":"ImageObject","url":"https://promptspend.com/social-card.png');
+    expect(html).toContain('"dateModified":"2026-09-01"');
+  });
+
   it('uses the page’s own card, with its size and alt text, when the build drew one', () => {
     const page = set.models[0]!;
     const ctx = recordingContext({

@@ -16,9 +16,10 @@
  */
 
 import { createHash } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { articleMeta, imageSize } from '@/lib/seo/article-meta';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -230,6 +231,10 @@ async function loadWritingPages(): Promise<WritingPage[]> {
         description: meta.description!,
         heading: meta.title!,
         publishedDate: meta.published!,
+        ...articleMeta(meta, file, (sitePath) => {
+          const onDisk = resolve(ROOT, 'public', sitePath.replace(/^\//, ''));
+          return existsSync(onDisk) ? imageSize(readFileSync(onDisk)) : null;
+        }),
         bodyHtml: renderMarkdown(body, basePath),
       };
     }),
