@@ -7,6 +7,7 @@ import { useAppearance, ACCENTS } from '@/state/useAppearance';
 import { useEstimator } from '@/state/useEstimator';
 import { Header, VIEWS, type ViewId } from '@/components/Header';
 import { alertsLinkToken } from '@/lib/alerts/link-token';
+import { trackKeyEvent } from '@/lib/analytics/events';
 import { markAppReady } from '@/lib/app-ready';
 import { removeStaticShell, staticShellPainted } from '@/lib/static-shell';
 
@@ -17,6 +18,7 @@ function viewFromHash(): ViewId | null {
 }
 import { Ticker } from '@/components/Ticker';
 import { EstimateView } from '@/components/EstimateView';
+import { jumpTo } from '@/components/jumpTo';
 import { CompareView } from '@/components/CompareView';
 import { LearnView } from '@/components/LearnView';
 import { DataView } from '@/components/DataView';
@@ -139,6 +141,18 @@ function Workspace({ catalog }: { catalog: Catalog }) {
   const [toast, setToast] = useState<string | null>(null);
 
   /**
+   * Models the results' "Get price alerts for these models" button hands to the
+   * alerts form, which starts on "Just these" with them ticked. Kept only while
+   * Data & Alerts is open: reaching the tab any other way later shows the usual
+   * "Everything" default, not a selection from some earlier estimate. Cleared
+   * during render (React's adjust-state-on-change pattern) because the cards
+   * that read it mount only after the alerts service answers, so it cannot be
+   * dropped the moment the tab opens.
+   */
+  const [alertFollow, setAlertFollow] = useState<readonly string[] | null>(null);
+  if (view !== 'data' && alertFollow !== null) setAlertFollow(null);
+
+  /**
    * An id to scroll to once the view holding it has rendered.
    *
    * Switching view and scrolling cannot happen in the same statement: the target
@@ -156,19 +170,11 @@ function Workspace({ catalog }: { catalog: Catalog }) {
     const id = scrollTarget.current;
     if (id === null) return;
     scrollTarget.current = null;
-    const target = document.getElementById(id);
-    if (!target) return;
-
-    // Focus as well as scroll. Scrolling alone leaves a keyboard user's focus on
-    // the link they just used — now off screen — and their next Tab carries on
-    // from somewhere they cannot see. `preventScroll` because the smooth scroll
-    // below owns the movement; without it the browser jumps there first.
-    target.focus({ preventScroll: true });
-
-    // The same rule the guided tour follows: `prefers-reduced-motion` has to be
-    // honored in JavaScript too, since no CSS rule reaches `scrollIntoView`.
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    // Focus and scroll by the estimator's shared rule (see jumpTo.ts), which
+    // also clears the sticky header at its real height. The plain
+    // `scrollIntoView` this used before left the target heading underneath a
+    // header that wraps to two rows, as it does below about 1000px wide.
+    jumpTo(id);
   }, [view]);
   // The other pages' "Guided tour" button links here as `/#tour`. It is read
   // while the first render is under way, because the estimator rewrites the
@@ -355,6 +361,12 @@ function Workspace({ catalog }: { catalog: Catalog }) {
               scrollTarget.current = 'build-title';
               setView('data');
             }}
+            onFollowAlerts={(modelIds) => {
+              trackKeyEvent({ name: 'alerts_from_results', models: modelIds.length });
+              setAlertFollow(modelIds);
+              scrollTarget.current = 'alerts-title';
+              setView('data');
+            }}
           />
         )}
         {view === 'compare' && (
@@ -372,7 +384,14 @@ function Workspace({ catalog }: { catalog: Catalog }) {
           />
         )}
         {view === 'learn' && <LearnView catalog={catalog} />}
-        {view === 'data' && <DataView catalog={catalog} theme={appearance.theme} onToast={showToast} />}
+        {view === 'data' && (
+          <DataView
+            catalog={catalog}
+            theme={appearance.theme}
+            onToast={showToast}
+            followModels={alertFollow ?? undefined}
+          />
+        )}
       </main>
 
       <SiteFooter catalog={catalog} theme={appearance.theme} />

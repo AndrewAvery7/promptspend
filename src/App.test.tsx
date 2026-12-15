@@ -525,6 +525,25 @@ describe('home page order', () => {
     expect(window.location.hash).toBe('');
   });
 
+  it("offers an example as the welcome banner's fastest way in, landing focus on step 1", async () => {
+    const user = userEvent.setup();
+    await renderApp();
+    const banner = screen.getByText(/First time here\?/).closest('.welcome') as HTMLElement;
+    await user.click(within(banner).getByRole('button', { name: 'Use an example' }));
+    expect(screen.getByRole('heading', { level: 2, name: /1 · Models/ })).toHaveFocus();
+    expect(screen.getByRole('group', { name: /Start from an example/ })).toBeInTheDocument();
+    // Using an example is not a reason to withdraw the tour.
+    expect(within(banner).getByRole('button', { name: 'Take the tour' })).toBeInTheDocument();
+  });
+
+  it('takes the results straight to price alerts for the compared models', async () => {
+    const user = userEvent.setup();
+    await renderApp();
+    await user.click(screen.getByRole('button', { name: /Get price alerts for (this model|these models)/ }));
+    const heading = await screen.findByRole('heading', { level: 2, name: 'Price alerts' });
+    expect(heading).toHaveFocus();
+  });
+
   it('has no app announcement box at the top of any view, and keeps the QR codes in the footer', async () => {
     const user = userEvent.setup();
     await renderApp();

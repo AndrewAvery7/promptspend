@@ -128,6 +128,10 @@ describe('renderChangesPage', () => {
     expect(html).toContain('PromptSpend had been reading the wrong page');
   });
 
+  it('offers price alerts to a reader who wants to hear about the next change', () => {
+    expect(html).toContain('<a href="/alerts/">Free price alerts</a>');
+  });
+
   it('links models that have a page and prints the size of each change', () => {
     expect(html).toContain('<a href="/models/model-one/">Model One</a>');
     expect(html).toContain('Model Two');

@@ -16,6 +16,7 @@ import { Rate, useAsOf } from './PromoRate';
 import { rateOn } from '@/lib/pricing/promo';
 import { StarterPicker } from './StarterPicker';
 import { MobileCostBar } from './MobileCostBar';
+import { jumpTo } from './jumpTo';
 
 type Estimator = ReturnType<typeof useEstimator>;
 
@@ -30,6 +31,8 @@ interface EstimateViewProps {
   onDismissWelcome: () => void;
   /** Opens Data & Alerts, where the editor/API story is told in full. */
   onOpenData: () => void;
+  /** Opens the alerts form with these models already picked. */
+  onFollowAlerts: (modelIds: readonly string[]) => void;
 }
 
 const FIELD_COPY: Record<
@@ -78,6 +81,7 @@ export function EstimateView({
   onStartTour,
   onDismissWelcome,
   onOpenData,
+  onFollowAlerts,
 }: EstimateViewProps) {
   const { scenario, fields, rows, insights } = estimator;
   /* Local, like the search box beside it, and deliberately not persisted: a
@@ -101,10 +105,17 @@ export function EstimateView({
 
       {showWelcome && (
         <div className="welcome">
+          {/* Two ways in, fastest first. An example gives a newcomer a real
+              number in one press; the tour explains why the numbers behave as
+              they do. Before, the banner offered only the tour, and the example
+              row it now points to was easy to scroll past. */}
           <span>
-            <b>First time here?</b> The 60-second guided tour walks you from prompt to side-by-side costs —
-            and explains why the numbers behave the way they do.
+            <b>First time here?</b> Pick an example workload for a first number in one tap, or take the
+            60-second guided tour from prompt to side-by-side costs.
           </span>
+          <button type="button" className="welcome__example" onClick={() => jumpTo('models-title')}>
+            Use an example
+          </button>
           <button type="button" className="welcome__start" onClick={onStartTour}>
             Take the tour
           </button>
@@ -560,6 +571,16 @@ export function EstimateView({
             >
               Export CSV
             </button>
+            {/* The comparison is the moment someone knows which models they
+                care about, so the way to hear when those prices move sits
+                beside Share and Export rather than only on another tab. */}
+            {scenario.modelIds.length > 0 && (
+              <button type="button" className="button" onClick={() => onFollowAlerts(scenario.modelIds)}>
+                {scenario.modelIds.length === 1
+                  ? 'Get price alerts for this model'
+                  : 'Get price alerts for these models'}
+              </button>
+            )}
             <button type="button" className="button" onClick={estimator.reset}>
               Reset
             </button>

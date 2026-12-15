@@ -37,9 +37,16 @@ interface AlertsPanelProps {
   onToast: (message: string) => void;
   /** The zero-infrastructure options, stacked above the push card. */
   children?: ReactNode;
+  /**
+   * Model ids to start "Just these" with, from the calculator's results
+   * ("Get price alerts for these models"). Empty means the usual default of
+   * watching everything. Only a starting point: the visitor can still change
+   * the scope or the picks before signing up.
+   */
+  followModels?: readonly string[];
 }
 
-export function AlertsPanel({ catalog, theme, onToast, children }: AlertsPanelProps) {
+export function AlertsPanel({ catalog, theme, onToast, children, followModels = [] }: AlertsPanelProps) {
   const [config, setConfig] = useState<AlertsConfig | null>(null);
   const [configError, setConfigError] = useState<string | null>(null);
   const [manageToken, setManageToken] = useState<string | null>(null);
@@ -116,8 +123,14 @@ export function AlertsPanel({ catalog, theme, onToast, children }: AlertsPanelPr
         />
       )}
       {layout(
-        <PushCard config={config} catalog={catalog} onToast={onToast} />,
-        <EmailCard config={config} catalog={catalog} theme={theme} onToast={onToast} />,
+        <PushCard config={config} catalog={catalog} onToast={onToast} followModels={followModels} />,
+        <EmailCard
+          config={config}
+          catalog={catalog}
+          theme={theme}
+          onToast={onToast}
+          followModels={followModels}
+        />,
       )}
     </>
   );
@@ -147,18 +160,20 @@ function PushCard({
   config,
   catalog,
   onToast,
+  followModels,
 }: {
   config: AlertsConfig;
   catalog: Catalog;
   onToast: (message: string) => void;
+  followModels: readonly string[];
 }) {
   // Lazy `useState` rather than `useMemo`: browser capability is fixed for the
   // life of the tab, and `useMemo` is a performance hint React is free to
   // discard and recompute. This is a value that must be computed exactly once.
   const [support] = useState(detectPushSupport);
   const [state, setState] = useState<PushState>('idle');
-  const [scope, setScope] = useState<Scope>('all');
-  const [models, setModels] = useState<string[]>([]);
+  const [scope, setScope] = useState<Scope>(() => initialScope(followModels));
+  const [models, setModels] = useState<string[]>(() => initialModels(followModels));
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -312,16 +327,18 @@ function EmailCard({
   catalog,
   theme,
   onToast,
+  followModels,
 }: {
   config: AlertsConfig;
   catalog: Catalog;
   theme: 'light' | 'dark';
   onToast: (message: string) => void;
+  followModels: readonly string[];
 }) {
   const [email, setEmail] = useState('');
   const [cadence, setCadence] = useState<Cadence>('weekly');
-  const [scope, setScope] = useState<Scope>('all');
-  const [models, setModels] = useState<string[]>([]);
+  const [scope, setScope] = useState<Scope>(() => initialScope(followModels));
+  const [models, setModels] = useState<string[]>(() => initialModels(followModels));
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -754,6 +771,16 @@ function ScopeChoice({
 }
 
 const MAX_FOLLOWS = 40;
+
+/** "Just these" when the calculator handed over models to follow, else "Everything". */
+function initialScope(followModels: readonly string[]): Scope {
+  return followModels.length > 0 ? 'followed' : 'all';
+}
+
+/** The handed-over ids, deduplicated and capped at the picker's own limit. */
+function initialModels(followModels: readonly string[]): string[] {
+  return [...new Set(followModels)].slice(0, MAX_FOLLOWS);
+}
 
 function ModelPicker({
   catalog,

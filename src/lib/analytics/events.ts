@@ -42,7 +42,9 @@ export type InstallTool = (typeof INSTALL_TOOLS)[number];
 export type KeyEvent =
   | { name: 'store_click'; store: 'app_store' | 'google_play' }
   | { name: 'install_copy'; tool: InstallTool }
-  | { name: 'model_added'; model_id: string };
+  | { name: 'model_added'; model_id: string }
+  /** The results' "Get price alerts" button, with how many models it handed over. */
+  | { name: 'alerts_from_results'; models: number };
 
 /** Which store an address points at, or null for any other address. */
 export function storeForAddress(address: string): 'app_store' | 'google_play' | null {
