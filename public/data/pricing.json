@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-15T03:37:07.606Z",
+  "generatedAt": "2026-12-15T15:01:38.821Z",
   "providers": [
     {
       "id": "anthropic",
@@ -2332,7 +2332,7 @@
       "id": "gemini-gemini-4-argon",
       "providerId": "google",
       "displayName": "Gemini 4 Argon",
-      "status": "legacy",
+      "status": "deprecated",
       "contextWindow": 1048576,
       "pricing": {
         "input": 4,
@@ -2352,12 +2352,7 @@
       "provenance": {
         "source": "vendor",
         "lastVerified": "2026-12-15",
-        "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-        "needsReview": true,
-        "reviewNote": "Google's Gemini API deprecations page lists `gemini-4-argon` as shut down on 2026-12-15 — archive it (status \"deprecated\" with a $note quoting the page)",
-        "reviewCodes": [
-          "vendor-shutdown"
-        ]
+        "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       "maxOutput": 1048576,
       "capabilityIndex": 90
