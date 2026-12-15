@@ -7,15 +7,15 @@
       "registry": "npm",
       "url": "https://www.npmjs.com/package/@promptspend/mcp",
       "total": 4509,
-      "countedOn": "2026-12-14"
+      "countedOn": "2026-12-15"
     },
     {
       "id": "openvsx-extension",
       "label": "VS Code extension downloads",
       "registry": "Open VSX",
       "url": "https://open-vsx.org/extension/promptspend/promptspend",
-      "total": 8352,
-      "countedOn": "2026-12-14"
+      "total": 8372,
+      "countedOn": "2026-12-15"
     }
   ]
 }

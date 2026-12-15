@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-14T07:21:53.178Z",
+  "checkedAt": "2026-12-15T03:37:06.455Z",
   "sources": [
     {
       "url": "https://developers.openai.com/api/docs/deprecations.md",
@@ -52,7 +52,7 @@
       "providerId": "google",
       "vendorName": "gemini-4-argon",
       "date": "2026-12-15",
-      "shutDown": false,
+      "shutDown": true,
       "source": "Google's Gemini API deprecations page",
       "url": "https://aistudio.google.com/docs/deprecations.md"
     },
