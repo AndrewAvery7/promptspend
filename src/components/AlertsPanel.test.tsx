@@ -217,6 +217,42 @@ describe('email subscription', () => {
   });
 });
 
+describe('models handed over from the calculator', () => {
+  it('starts on "Just these" with those models ticked, and sends them', async () => {
+    const user = userEvent.setup();
+    handlers.push((url) =>
+      url.endsWith('/v1/email/subscribe') ? { body: { ok: true, pending: true } } : undefined,
+    );
+    render(
+      <AlertsPanel
+        catalog={CATALOG}
+        theme="light"
+        onToast={() => {}}
+        followModels={['deepseek-v3.2', 'deepseek-v3.2']}
+      />,
+    );
+
+    const email = await screen.findByLabelText('Email address');
+    const emailCard = email.closest('article')!;
+    expect(within(emailCard).getByRole('radio', { name: /Just these/ })).toBeChecked();
+    expect(within(emailCard).getByRole('checkbox', { name: /DeepSeek V3.2/ })).toBeChecked();
+    expect(within(emailCard).getByRole('checkbox', { name: /Claude Sonnet 5/ })).not.toBeChecked();
+
+    await user.type(email, 'reader@example.com');
+    await user.click(within(emailCard).getByRole('button', { name: /Send me the confirmation/ }));
+    await waitFor(() => expect(screen.getByText(/Almost there/)).toBeInTheDocument());
+    const sent = requests.find((request) => request.url.endsWith('/v1/email/subscribe'));
+    expect(sent?.body).toMatchObject({ scope: 'followed', models: ['deepseek-v3.2'] });
+  });
+
+  it('keeps the usual "Everything" default when nothing was handed over', async () => {
+    renderPanel();
+    const email = await screen.findByLabelText('Email address');
+    const emailCard = email.closest('article')!;
+    expect(within(emailCard).getByRole('radio', { name: /Everything/ })).toBeChecked();
+  });
+});
+
 describe('bot protection', () => {
   /**
    * Turnstile is the cost control, not a nicety: without it a script posting

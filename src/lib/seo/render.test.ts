@@ -891,6 +891,9 @@ describe('the price history sections', () => {
     expect(html).toContain('The vendor changed the rate');
     expect(html).toContain('PromptSpend corrected a misreading');
     expect(html).toContain('price-history.csv');
+    // The reader of a price history is the one most likely to want the next change.
+    const section = html.slice(html.indexOf('id="price-history"'), html.indexOf('id="source"'));
+    expect(section).toContain('<a href="/alerts/">set up a free price alert</a>');
   });
 
   it('says plainly that nothing has changed, without drawing a flat line', () => {
@@ -956,6 +959,8 @@ describe('share metadata', () => {
     );
     expect(html).toContain('<meta property="og:type" content="article" />');
     expect(html).toContain('<meta property="article:published_time" content="2026-09-01" />');
+    expect(html).toContain('<a href="/alerts/">Free price alerts</a>');
+    expect(html).toContain('<a href="/changes/">the price changes page</a>');
   });
 
   it('gives an article its own cover and a full Article record', () => {

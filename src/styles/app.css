@@ -1993,6 +1993,20 @@ table.catalog tbody tr:hover {
   font-size: 0.86rem;
   white-space: nowrap;
 }
+.welcome__example {
+  margin-left: auto;
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 7px 15px;
+  font-weight: 600;
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+.welcome__example + .welcome__start {
+  margin-left: 0;
+}
 .welcome__dismiss {
   background: none;
   border: none;

@@ -936,7 +936,15 @@ ${chart}
 ${table}
         ${delisted}
         <p class="muted small">Every row, with the commit that published it, is in the <a href="${escapeHtml(csv)}">price-history dataset</a>; price news is also available as an <a href="${escapeHtml(href(ctx, '/feed.xml'))}">Atom feed</a>.</p>
-`;
+${
+  /* Someone reading a model's price history is the reader most likely to want
+     the next change, so the way to hear about it sits here, not only in the
+     footer. Left off a retired model: there is no next change to announce. */
+  view.delistedOn === null
+    ? `        <p>To hear when ${escapeHtml(name)} changes price, <a href="${escapeHtml(href(ctx, '/alerts/'))}">set up a free price alert</a>: email, browser notification, feed or a failing CI check, no account.</p>
+`
+    : ''
+}`;
 }
 
 /** The latest vendor repricings across the catalog, linked to the models they concern. */
@@ -2002,6 +2010,7 @@ export function renderWritingPage(page: WritingPage, ctx: RenderContext): string
           <h1>${escapeHtml(page.heading)}</h1>
           <p class="lede">Published ${escapeHtml(page.publishedDate)}</p>
 ${page.bodyHtml}
+          <p class="muted small">Prices move. <a href="${escapeHtml(href(ctx, '/alerts/'))}">Free price alerts</a> tell you when a model you use changes price; every recorded change is on <a href="${escapeHtml(href(ctx, CHANGES_PATH))}">the price changes page</a>.</p>
         </article>
       </main>`;
 
@@ -2313,6 +2322,10 @@ ${parts.join('\n')}
             Every row, with the commit that published it:
             <a href="${escapeHtml(absolute(ctx, '/data/price-history.csv'))}">the price-history dataset</a>.
             Current prices with their sources are on <a href="${escapeHtml(href(ctx, '/models/'))}">the models page</a>.
+          </p>
+          <p>
+            <strong>Hear about the next one.</strong> <a href="${escapeHtml(href(ctx, '/alerts/'))}">Free price alerts</a>
+            by email or browser notification can watch every model or only the ones you use; no account needed.
           </p>
         </div>
         <span id="${NEW_MODELS_ANCHOR}" class="change-filter-target"></span>

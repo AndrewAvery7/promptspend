@@ -24,9 +24,11 @@ interface DataViewProps {
   catalog: Catalog;
   theme: 'light' | 'dark';
   onToast: (message: string) => void;
+  /** Models the calculator's "Get price alerts for these models" handed over. */
+  followModels?: readonly string[];
 }
 
-export function DataView({ catalog, theme, onToast }: DataViewProps) {
+export function DataView({ catalog, theme, onToast, followModels }: DataViewProps) {
   const flagged = catalog.models.filter((model) => model.provenance.needsReview);
   // One denominator and one definition everywhere on the site: primary models
   // (aliases are the same price under another name), and a price counts as
@@ -107,7 +109,8 @@ export function DataView({ catalog, theme, onToast }: DataViewProps) {
 
         <section className="panel span-2" aria-labelledby="alerts-title">
           <div className="panel__head">
-            <h2 className="panel__title" id="alerts-title">
+            {/* `tabIndex={-1}` so the results' "Get price alerts" button can move focus here. */}
+            <h2 className="panel__title" id="alerts-title" tabIndex={-1}>
               Price alerts
             </h2>
           </div>
@@ -118,7 +121,7 @@ export function DataView({ catalog, theme, onToast }: DataViewProps) {
                 the panel rather than placed beside it so all three short
                 options stack in one column against the email form, which is
                 three times their height on its own. */}
-            <AlertsPanel catalog={catalog} theme={theme} onToast={onToast}>
+            <AlertsPanel catalog={catalog} theme={theme} onToast={onToast} followModels={followModels}>
               <article className="alert-option">
                 <h4>
                   <FeedIcon />
