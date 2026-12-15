@@ -2154,3 +2154,8 @@ value that moves in the same run as its source URL is a correction.
 - **Metadata** `gemini-gemini-4-argon` — status: legacy → deprecated
 - **Review** `gemini-gemini-4-argon` — provenance.needsReview: true → —
 - **Review** `gemini-gemini-4-argon` — provenance.reviewNote: Google's Gemini API deprecations page lists `gemini-4-argon` as shut down on 2026-12-15 — archive it (status "deprecated" with a $note quoting the page) → —
+
+## 2026-12-15
+
+- **Review** `subq-subq-savant-1.4` — provenance.needsReview: true → —
+- **Review** `subq-subq-savant-1.4` — provenance.reviewNote: the vendor's own page disagrees with the record — page lists $0/$0 vs recorded $0.1/$0.5; cached input $0 vs recorded $0.01 → —

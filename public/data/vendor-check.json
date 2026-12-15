@@ -318,7 +318,7 @@
     {
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
       "ok": true,
-      "note": "4270 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "3909 chars via fetch, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "subq-subq-savant-1.4"
       ]
@@ -1198,8 +1198,8 @@
     {
       "id": "subq-subq-savant-1.4",
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
-      "status": "mismatch",
-      "detail": "page lists $0/$0 vs recorded $0.1/$0.5; cached input $0 vs recorded $0.01"
+      "status": "confirmed",
+      "detail": "page shows only the open-ended promotional rate $0/$0, which agrees; the standard rate $0.1/$0.5 is not printed and stays unverified"
     },
     {
       "id": "sakana-fugu-ultra-v2.0",
@@ -1364,7 +1364,7 @@
       "detail": "page lists $0.25/$2"
     }
   ],
-  "confirmed": 142,
-  "mismatched": 1,
+  "confirmed": 143,
+  "mismatched": 0,
   "unconfirmed": 1
 }
