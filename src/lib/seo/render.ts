@@ -58,6 +58,7 @@ import { isPageType, PAGE_TYPE_META, pageTypeForPath, type PageType } from '../a
 import { formatContext, formatMoney, formatPercent } from '../engine/format';
 import type { PriceHistory } from '../pricing/history';
 import type { Model, Pricing } from '../pricing/types';
+import { specialtyInfo } from '../pricing/specialty';
 import {
   changesFaq,
   comparisonFaq,
@@ -1013,6 +1014,14 @@ function modelBenchmark(page: ModelPage, ctx: RenderContext): string {
         <p class="muted">One benchmark is a narrow view of quality; test on your own prompts before switching.</p>`;
 }
 
+/** The group badge after a specialized model's name in a table, or nothing. */
+function specialtyBadgeHtml(model: Model): string {
+  const info = specialtyInfo(model);
+  return info
+    ? ` <span class="spec-badge" data-specialty="${escapeHtml(info.id)}">${escapeHtml(info.label)}</span>`
+    : '';
+}
+
 export function renderModelPage(page: ModelPage, ctx: RenderContext, freeTier?: FreeTierLink): string {
   const { model, effective } = page;
   const faqs = modelFaq(page, { sourceLabel: sourceLabel(model), history: ctx.history });
@@ -1035,9 +1044,12 @@ export function renderModelPage(page: ModelPage, ctx: RenderContext, freeTier?: 
     )
     .join('\n');
 
+  const spec = page.specialty;
   const alternatives =
     page.alternatives.length === 0
-      ? `<p class="muted">No current, non-stale model in the catalog is cheaper on a blended rate.</p>`
+      ? spec
+        ? `<p class="muted">No other current ${escapeHtml(spec.label.toLowerCase())} model in the catalog is cheaper on a blended rate.</p>`
+        : `<p class="muted">No current, non-stale model in the catalog is cheaper on a blended rate.</p>`
       : `<div class="tablewrap" tabindex="0"><table>
           <thead><tr><th>Model</th><th class="num">Input</th><th class="num">Output</th><th class="num">Blended saving</th><th></th></tr></thead>
           <tbody>
@@ -1058,11 +1070,14 @@ ${page.alternatives
   .join('\n')}
           </tbody></table></div>`;
 
-  const alternativesHeading = page.alternativesAreComparable
-    ? 'Cheaper, and scored at least as capable'
-    : 'Cheaper models in the catalog';
-  const alternativesLede =
-    page.alternatives.length === 0
+  const alternativesHeading = spec
+    ? `Cheaper ${spec.label.toLowerCase()} models`
+    : page.alternativesAreComparable
+      ? 'Cheaper, and scored at least as capable'
+      : 'Cheaper models in the catalog';
+  const alternativesLede = spec
+    ? `Only other ${escapeHtml(spec.label.toLowerCase())} models are listed here. A general-purpose model is never offered as a cheaper swap for a specialized one, or the other way round: they are sold for different work, often to different customers. Compared using current rates on a blend of 75% input and 25% output.`
+    : page.alternatives.length === 0
       ? 'Compared using current rates on a blend of 75% input and 25% output.'
       : page.alternativesAreComparable
         ? `Every model below costs less on a blended rate and carries a capability score at least as high as ${escapeHtml(model.displayName)}&rsquo;s. The score is a rough estimate, not a benchmark — treat it as a shortlist, not a verdict.`
@@ -1070,10 +1085,20 @@ ${page.alternatives
           ? `${escapeHtml(model.displayName)} has no capability score yet, so there is nothing to rank these against: they are simply the cheaper options, best-scored first. Check that a cheaper model can do the job before switching.`
           : `Nothing cheaper is scored as highly as ${escapeHtml(model.displayName)}, so these are simply the cheaper options, best-scored first. Trading down here is a real trade.`;
 
+  const estimate = model.limitsEstimated ? ' (estimate)' : '';
   const specRows: [string, string][] = [
-    ['Context window', `${formatContext(model.contextWindow)} tokens total`],
+    ...(spec
+      ? ([
+          [
+            'Specialized model',
+            `<span class="spec-badge" data-specialty="${escapeHtml(spec.id)}">${escapeHtml(spec.label)}</span> ${escapeHtml(spec.note)}`,
+          ],
+          ['Who can use it', escapeHtml(spec.access)],
+        ] as [string, string][])
+      : []),
+    ['Context window', `${formatContext(model.contextWindow)} tokens total${estimate}`],
     ...(model.maxInput
-      ? ([['Maximum input', `${formatContext(model.maxInput)} tokens`]] as [string, string][])
+      ? ([['Maximum input', `${formatContext(model.maxInput)} tokens${estimate}`]] as [string, string][])
       : []),
     ...(model.limitsSource
       ? ([['Limits source', `<a href="${escapeHtml(model.limitsSource)}">Vendor documentation</a>`]] as [
@@ -1082,7 +1107,10 @@ ${page.alternatives
         ][])
       : []),
     ...(model.maxOutput
-      ? ([['Maximum output', `${formatContext(model.maxOutput)} tokens`]] as [string, string][])
+      ? ([['Maximum output', `${formatContext(model.maxOutput)} tokens${estimate}`]] as [string, string][])
+      : []),
+    ...(model.limitsNote
+      ? ([['About these limits', escapeHtml(model.limitsNote)]] as [string, string][])
       : []),
     [
       'Provider',
@@ -1133,10 +1161,19 @@ ${page.alternatives
         <p class="lede">
           <a href="${escapeHtml(href(ctx, page.providerPath))}">${escapeHtml(page.providerName)}</a> &middot;
           <code>${escapeHtml(model.id)}</code> &middot;
-          ${escapeHtml(formatContext(model.contextWindow))} context
+          ${escapeHtml(formatContext(model.contextWindow))} context${estimate}
           ${page.rank ? ` &middot; ${ordinal(page.rank.position)} cheapest of ${page.rank.total} current models` : ''}
         </p>
-
+${
+  spec
+    ? `        <p class="spec-note"><span class="spec-badge" data-specialty="${escapeHtml(spec.id)}">${escapeHtml(spec.label)}</span> ${escapeHtml(spec.note)}${
+        spec.twin
+          ? ` See <a href="${escapeHtml(href(ctx, spec.twin.path))}">${escapeHtml(spec.twin.name)}</a>.`
+          : ''
+      } ${escapeHtml(spec.access)} <a href="${escapeHtml(spec.pricingUrl)}">OpenAI&rsquo;s Specialized models pricing</a>.</p>
+`
+    : ''
+}
         ${page.promotional ? `<p class="note">These are promotional rates, in force until ${escapeHtml(model.pricing.intro?.until ?? '')}. The standard rates are ${escapeHtml(rate(model.pricing.input))} in / ${escapeHtml(rate(model.pricing.output))} out per 1M tokens.</p>` : ''}
         ${model.provenance.needsReview ? `<p class="note">This row is flagged for review: ${escapeHtml(model.provenance.reviewNote ?? 'sources disagree')}. Check the vendor&rsquo;s own page before relying on it.</p>` : ''}
 
@@ -1422,7 +1459,7 @@ export function renderProviderPage(page: ProviderPage, ctx: RenderContext, freeT
   const rows = page.models
     .map(
       (entry) => `            <tr>
-              <td><a href="${escapeHtml(href(ctx, entry.path))}">${escapeHtml(entry.model.displayName)}</a>${
+              <td><a href="${escapeHtml(href(ctx, entry.path))}">${escapeHtml(entry.model.displayName)}</a>${specialtyBadgeHtml(entry.model)}${
                 entry.model.status === 'current'
                   ? ''
                   : ` <span class="pill">${escapeHtml(statusPill(entry.model))}</span>`
@@ -1781,7 +1818,7 @@ export function renderModelsIndex(set: PageSet, ctx: RenderContext): string {
   const rows = ordered
     .map(
       (entry) => `            <tr>
-              <td><a href="${escapeHtml(href(ctx, entry.path))}">${escapeHtml(entry.model.displayName)}</a>${
+              <td><a href="${escapeHtml(href(ctx, entry.path))}">${escapeHtml(entry.model.displayName)}</a>${specialtyBadgeHtml(entry.model)}${
                 entry.model.status === 'current'
                   ? ''
                   : ` <span class="pill">${escapeHtml(statusPill(entry.model))}</span>`

@@ -37,6 +37,7 @@ describe('mobile appearance and contrast', () => {
           theme.information,
           theme.savings,
           theme.warning,
+          ...Object.values(theme.specialty),
         ]) {
           expect(contrast(foreground, theme.background)).toBeGreaterThanOrEqual(4.5);
           expect(contrast(foreground, theme.surface)).toBeGreaterThanOrEqual(4.5);

@@ -98,8 +98,7 @@ describe('data/models-allowlist.json', () => {
 
   it('leaves out what is not a comparable chat model or is not sold in the open', () => {
     const excluded = [
-      'gpt-5.5-cyber', // approval-only
-      'gpt-rosalind-research', // approval-only
+      'gpt-5.5-cyber', // not on OpenAI's page; gpt-5.5-cyber-preview is the priced one (coverage-ignore)
       'claude-mythos-5', // limited availability
       'gpt-4.1-nano', // retired in the feed while the page still lists it
       'gpt-4o-2024-08-06', // dated snapshot
@@ -206,6 +205,12 @@ describe('data/models-allowlist.json', () => {
     for (const key of line.feedKeys) expect(familyOf(key), key).toBeUndefined();
   });
 
+  it("captures OpenAI's Specialized models, including ones not yet released (owner decision 2026-12-17)", () => {
+    for (const key of ['gpt-rosalind-research', 'gpt-7-cyber', 'gpt-7-luna-healthcare', 'gpt-7-astra-law']) {
+      expect(familyOf(key), key).toBeDefined();
+    }
+  });
+
   it('keeps priority tiers, snapshots, non-chat products and other labs out of vendor-wide capture', () => {
     for (const key of [
       'ft:gpt-6-sol', // a fine-tune
@@ -220,7 +225,6 @@ describe('data/models-allowlist.json', () => {
       'mistral/zai-glm-6', // another lab hosted by Mistral
       'dashscope/deepseek-v5', // another lab hosted by Alibaba
       'claude-mythos-6', // limited availability
-      'gpt-7-cyber', // approval-only
       'gpt-7-codex', // a product-specific agent model
     ]) {
       expect(familyOf(key), key).toBeUndefined();

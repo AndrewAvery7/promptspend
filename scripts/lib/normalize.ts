@@ -16,6 +16,10 @@ export interface RawRate {
   outputPerMillion: number;
   cachedInputPerMillion?: number;
   contextWindow?: number;
+  /** The feed's input ceiling. Kept apart from `contextWindow` because for
+   *  OpenAI it is not the total context; used only to replace limits a
+   *  reviewer recorded as an estimate (`Override.limitsEstimated`). */
+  maxInput?: number;
   maxOutput?: number;
   /** Set only for a row captured by a maker rule: the feed's own flags, which
    *  describe that one model better than a vendor-wide default can. */
@@ -223,6 +227,7 @@ export function fromLiteLLM(catalog: Record<string, unknown>, allowlist: Allowli
       ...(family.providerId !== 'openai' && typeof entry.max_input_tokens === 'number'
         ? { contextWindow: Math.round(entry.max_input_tokens) }
         : {}),
+      ...(typeof entry.max_input_tokens === 'number' ? { maxInput: Math.round(entry.max_input_tokens) } : {}),
       ...(typeof entry.max_output_tokens === 'number'
         ? { maxOutput: Math.round(entry.max_output_tokens) }
         : {}),
@@ -294,6 +299,17 @@ export interface Override {
   maxInput?: number;
   limitsSource?: string;
   maxOutput?: number;
+  /** The vendor publishes no limits for this model, so the ones given are a
+   *  conservative estimate. Shown as an estimate, and replaced by the feed's
+   *  figures the morning the feed carries them (flagged for a person). */
+  limitsEstimated?: boolean;
+  /** Plain-English note on where the limits came from. */
+  limitsNote?: string;
+  /** A specialized model's group (src/lib/pricing/specialty.ts). Set here to
+   *  decide it by hand; otherwise an OpenAI id is tagged from its own name. */
+  specialty?: string;
+  /** The general model this one is a configuration of. */
+  basedOn?: string;
   capabilityIndex?: number;
   capabilities?: { reasoning: boolean; vision: boolean };
   tokenizer?: TokenizerSpec;

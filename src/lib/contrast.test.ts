@@ -119,6 +119,42 @@ describe('money and status colors', () => {
   }
 });
 
+describe('specialized-model badges', () => {
+  // Badge ink sits on a 12% tint of itself (`.badge--specialty` in app.css),
+  // laid over whichever surface the row is on.
+  const tint = (fg: string, bg: string, share: number) =>
+    '#' +
+    [1, 3, 5]
+      .map((i) =>
+        Math.round(parseInt(fg.slice(i, i + 2), 16) * share + parseInt(bg.slice(i, i + 2), 16) * (1 - share))
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('');
+  const groups = ['healthcare', 'legal', 'life-sciences', 'cybersecurity'] as const;
+
+  for (const [themeName, theme] of [
+    ['light', light],
+    ['dark', dark],
+    ['light warm', lightWarm],
+    ['dark warm', darkWarm],
+  ] as const) {
+    for (const group of groups) {
+      it(`the ${group} badge reads on every ${themeName} surface and on its own tint`, () => {
+        const ink = theme[`spec-${group}`]!;
+        expect(ink, `--spec-${group} is missing from ${themeName}`).toMatch(/^#[0-9a-f]{6}$/);
+        for (const surface of surfaces(theme)) {
+          expect(contrastRatio(ink, surface), `on ${surface}`).toBeGreaterThanOrEqual(AA_NORMAL);
+          expect(
+            contrastRatio(ink, tint(ink, surface, 0.12)),
+            `on its tint over ${surface}`,
+          ).toBeGreaterThanOrEqual(AA_NORMAL);
+        }
+      });
+    }
+  }
+});
+
 describe('accent fills stay legible', () => {
   it('every accent-ink reads against its own accent', () => {
     const pairs: [string, string][] = [

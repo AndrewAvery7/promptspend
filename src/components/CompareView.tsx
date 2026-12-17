@@ -6,6 +6,9 @@ import type { ComparisonRow } from '@/lib/engine/cost';
 import { HelpTip, ReviewBadge } from './Disclosure';
 import { CountryFilter } from './CountryFilter';
 import { CountryTag, countryName } from './Flag';
+import { SpecialtyBadge } from './SpecialtyBadge';
+import { SpecializedFilter } from './SpecializedFilter';
+import { isSpecialized } from '@/lib/pricing/specialty';
 import { Rate, useAsOf } from './PromoRate';
 import { rateOn } from '@/lib/pricing/promo';
 import { FREE_TIERS_URL } from '@/config';
@@ -202,7 +205,12 @@ function ValueMap({ catalog, selectedIds, onToggle, countries, asOf }: CompareVi
     // against one edge of a scale drawn for models that are no longer shown.
     // Every point on the map is a click that adds a model to the estimate, so
     // only models that are still sold are plotted.
-    const inScope = catalog.selectableModels.filter((m) => catalog.inCountries(m, countries));
+    // Specialized models (healthcare, legal, …) are never scored or plotted:
+    // the map compares general-purpose models, and counting them as "unscored"
+    // would suggest a score is merely missing.
+    const inScope = catalog.selectableModels.filter(
+      (m) => catalog.inCountries(m, countries) && !isSpecialized(m),
+    );
     const models = inScope.filter((m) => Catalog.blendedRate(m) > 0 && m.capabilityIndex !== undefined);
     if (models.length === 0) return null;
 
@@ -565,6 +573,9 @@ function CatalogTable({
      the visit is one somebody has to recall setting to explain a short list. */
   const [query, setQuery] = useState('');
   const [minContext, setMinContext] = useState(0);
+  /* Specialized models are listed, labeled, unless the reader hides them; a
+     search still finds them, as it does in the Estimate picker. */
+  const [showSpecialized, setShowSpecialized] = useState(true);
 
   /* The country filter is the outer of the two, and the "(N hidden)" count
      beside the retired checkbox is counted inside it. Measuring that against
@@ -613,8 +624,11 @@ function CatalogTable({
       (m) =>
         (showRetired || (m.status === 'current' && m.provenance.stale !== true)) &&
         m.contextWindow >= minContext &&
+        (needle !== '' || showSpecialized || !isSpecialized(m)) &&
         (needle === '' ||
-          `${m.displayName} ${m.id} ${catalog.providerName(m)}`.toLowerCase().includes(needle)),
+          `${m.displayName} ${m.id} ${catalog.providerName(m)} ${m.specialty ?? ''}`
+            .toLowerCase()
+            .includes(needle)),
     );
     return visible.sort((a, b) => {
       const va = value(a);
@@ -623,14 +637,20 @@ function CatalogTable({
         typeof va === 'string' && typeof vb === 'string' ? va.localeCompare(vb) : Number(va) - Number(vb);
       return comparison * (sort.asc ? 1 : -1);
     });
-  }, [catalog, inScope, sort, showRetired, asOf, monthly, query, minContext]);
+  }, [catalog, inScope, sort, showRetired, asOf, monthly, query, minContext, showSpecialized]);
 
   // Counted against the status filter alone, so the checkbox's "(N hidden)"
   // keeps meaning "retired and unlisted" and is not inflated by a search.
   const hidden = inScope.filter((m) => m.status !== 'current' || m.provenance.stale === true).length;
   const filtered = query.trim() !== '' || minContext > 0;
   // What the status checkbox leaves in play, before a search or context floor.
-  const eligible = showRetired ? inScope.length : inScope.length - hidden;
+  const statusEligible = showRetired
+    ? inScope
+    : inScope.filter((m) => m.status === 'current' && m.provenance.stale !== true);
+  const eligible =
+    showSpecialized || query.trim() !== ''
+      ? statusEligible.length
+      : statusEligible.filter((m) => !isSpecialized(m)).length;
 
   const header = (key: SortKey, label: string, alignLeft = false) => (
     <th
@@ -694,6 +714,13 @@ function CatalogTable({
           selected={countries}
           onChange={onCountries}
           label="Show models from these countries, repeated beside the table"
+        />
+        <SpecializedFilter
+          catalog={catalog}
+          checked={showSpecialized}
+          onChange={setShowSpecialized}
+          searching={query.trim() !== ''}
+          among={statusEligible}
         />
         <label className="check-inline">
           <input
@@ -781,7 +808,7 @@ function CatalogTable({
                     />
                   </td>
                   <td className="align-left">
-                    <span className="model-name">{model.displayName}</span>{' '}
+                    <span className="model-name">{model.displayName}</span> <SpecialtyBadge model={model} />{' '}
                     {rateOn(model, 'input', asOf).promo && (
                       <span className="badge badge--intro">INTRO PRICE</span>
                     )}

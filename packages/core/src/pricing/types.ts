@@ -128,6 +128,22 @@ export interface Model {
   /** Rough 0–100 capability estimate, used only for the value map's Y axis.
    *  Absent means "not scored" — the UI must not substitute a number. */
   capabilityIndex?: number;
+  /** Set for a model the vendor sells for one field (healthcare, legal, life
+   *  sciences, cybersecurity) rather than for general use; see
+   *  `./specialty.ts`. Additive and optional: older app and extension builds
+   *  ignore it, and app code must treat a value it does not know as a generic
+   *  specialized model, never as an error. A plain string here on purpose. */
+  specialty?: string;
+  /** The general model this one is a configuration of, where that is true
+   *  (`gpt-6-luna-healthcare` is based on `gpt-6-luna`). */
+  basedOn?: string;
+  /** Who can use a specialized model, in one plain sentence. */
+  access?: string;
+  /** True when the vendor publishes no limits for this model and the figures
+   *  shown are a conservative estimate; `limitsNote` says so in words. */
+  limitsEstimated?: boolean;
+  /** Where the limits came from, when that is not simply `limitsSource`. */
+  limitsNote?: string;
   provenance: Provenance;
 }
 

@@ -129,7 +129,7 @@
     "customtools",
     "@"
   ],
-  "$makers": "Vendor-wide capture (added 2026-12-02). Each maker rule matches its vendor's own label, not a model name, so a model sold under a new product name arrives the first morning the feed carries it, flagged for review. Named families below still run first and keep their exact behavior. A maker rule never captures a key listed in data/feed-start-line.json (the rows that already existed on 2026-12-02, decided once), a key matching makerExclude, or one recorded in data/coverage-ignore.json. Scope agreed 2026-12-02: every priced text chat model, any size; audio, realtime, image or video generation, and limited-access models stay out. Widened 2026-12-03: a speed version sold under its own model name (-highspeed, -lightning, -ultraspeed) is captured as its own model; a -priority service tier on the same model is not.",
+  "$makers": "Vendor-wide capture (added 2026-12-02). Each maker rule matches its vendor's own label, not a model name, so a model sold under a new product name arrives the first morning the feed carries it, flagged for review. Named families below still run first and keep their exact behavior. A maker rule never captures a key listed in data/feed-start-line.json (the rows that already existed on 2026-12-02, decided once), a key matching makerExclude, or one recorded in data/coverage-ignore.json. Scope agreed 2026-12-02: every priced text chat model, any size; audio, realtime, image or video generation, and limited-access models stay out. Widened 2026-12-03: a speed version sold under its own model name (-highspeed, -lightning, -ultraspeed) is captured as its own model; a -priority service tier on the same model is not. Widened 2026-12-17 (owner decision): OpenAI's four Specialized models groups (healthcare and legal configurations, GPT-Rosalind life-sciences models, Daybreak cyber models) are captured and labeled with their group (src/lib/pricing/specialty.ts), so the OpenAI rule no longer excludes -cyber and also takes gpt-rosalind-*. Other vendors' restricted security models (MAI-Cyber, Claude Mythos, Sakana fugu-cyber) stay out.",
   "makerExclude": [
     "^ft:",
     "-priority$",
@@ -150,8 +150,8 @@
     },
     {
       "providerId": "openai",
-      "include": ["^gpt-\\d", "^o\\d"],
-      "exclude": ["-cyber", "-codex"],
+      "include": ["^gpt-\\d", "^o\\d", "^gpt-rosalind"],
+      "exclude": ["-codex"],
       "defaultsFrom": "openai-gpt",
       "openrouter": ["openai"]
     },

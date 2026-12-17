@@ -45,7 +45,12 @@ const BUDGETS = {
   // 112 from 2026-12-09: models listed since then (the catalog's model ids and
   // names ride in the calculator's load) took the sum to a measured 111.01 when
   // Muse Ember 1.1 was added; a whole kilobyte of headroom, as before.
-  initialJs: 112,
+  // 113 from 2026-12-17: specialized-model labels (OpenAI's healthcare, legal,
+  // life sciences and cybersecurity groups: the group table, the badge, the
+  // "Show specialized models" switch and the same-group swap rule) took the sum
+  // to a measured 112.05 before the 15 models themselves reach the catalog; a
+  // whole kilobyte of headroom, as before.
+  initialJs: 113,
   initialCss: 40,
   tokenizer: 2048,
 };

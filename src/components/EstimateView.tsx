@@ -17,6 +17,8 @@ import { rateOn } from '@/lib/pricing/promo';
 import { StarterPicker } from './StarterPicker';
 import { MobileCostBar } from './MobileCostBar';
 import { jumpTo } from './jumpTo';
+import { SpecialtyBadge } from './SpecialtyBadge';
+import { SpecializedFilter } from './SpecializedFilter';
 
 type Estimator = ReturnType<typeof useEstimator>;
 
@@ -88,7 +90,10 @@ export function EstimateView({
      country filter that survives a reload is a filter somebody has to remember
      setting weeks ago to explain why half the catalog is missing. */
   const [countries, setCountries] = useState<string[]>([]);
-  const groups = catalog.byProvider(search, countries);
+  /* Specialized models (healthcare, legal, …) are listed by default, labeled;
+     this hides them from the resting list. A search still finds them. */
+  const [showSpecialized, setShowSpecialized] = useState(true);
+  const groups = catalog.byProvider(search, countries, { specialized: showSpecialized });
   const primaryModel = catalog.get(scenario.modelIds[0] ?? '');
   const primaryTokens = primaryModel ? estimator.tokensForModel(primaryModel) : null;
   const conversationsPerMonth = scenario.conversationsPerDay * 30;
@@ -172,6 +177,12 @@ export function EstimateView({
                 onChange={setCountries}
                 label="Show models from these countries"
               />
+              <SpecializedFilter
+                catalog={catalog}
+                checked={showSpecialized}
+                onChange={setShowSpecialized}
+                searching={search.trim() !== ''}
+              />
               <div className="model-list" role="group" aria-label="Available models">
                 {groups.map((group) => (
                   <div key={group.provider.id}>
@@ -195,6 +206,7 @@ export function EstimateView({
                             <span className="model-row__name">{model.displayName}</span>
                           </label>
                           <span className="model-row__tags">
+                            <SpecialtyBadge model={model} />
                             {rateOn(model, 'input', asOf).promo && (
                               <span className="badge badge--intro">INTRO PRICE</span>
                             )}

@@ -16,6 +16,8 @@
  *   npm run sync:pricing            # write changes
  *   npm run sync:pricing:dry        # report only
  *   tsx scripts/sync-pricing.ts --litellm-file ./fixture.json   # offline
+ *   npm run sync:pricing:dry -- --preview-out ../preview.json  # dry run, plus the
+ *       merged catalog written to that path (never public/), to look at locally
  */
 import { readFile, writeFile, appendFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -23,6 +25,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { PricingCatalog } from '../src/lib/pricing/types';
 import { validateCatalog } from '../src/lib/pricing/types';
+import { validateSpecialties } from '../src/lib/pricing/specialty';
 import { HEALTH_SCHEMA_VERSION, type SourceReport, type SyncStatus } from '../src/lib/pricing/health';
 import { fromLiteLLM, fromOpenRouter, type Override } from './lib/normalize';
 import { loadCaptureRules } from './lib/capture-rules';
@@ -59,6 +62,8 @@ interface Args {
   dryRun: boolean;
   litellmFile?: string;
   skipOpenRouter: boolean;
+  /** Dry run only: where to write the merged catalog for a local look. */
+  previewOut?: string;
 }
 
 function parseArgs(argv: string[]): Args {
@@ -68,6 +73,13 @@ function parseArgs(argv: string[]): Args {
     if (arg === '--dry-run') args.dryRun = true;
     else if (arg === '--skip-openrouter') args.skipOpenRouter = true;
     else if (arg === '--litellm-file') args.litellmFile = argv[++i];
+    else if (arg === '--preview-out') args.previewOut = argv[++i];
+  }
+  if (args.previewOut !== undefined) {
+    if (!args.dryRun) throw new Error('--preview-out is a dry-run option; add --dry-run');
+    if (resolve(args.previewOut).startsWith(resolve(ROOT, 'public'))) {
+      throw new Error('--preview-out must not write inside public/: that is the published catalog');
+    }
   }
   return args;
 }
@@ -281,7 +293,10 @@ async function main(): Promise<void> {
     for (const id of stale) console.log(`   ${id}`);
   }
 
-  const errors = validateCatalog(catalog);
+  // The app-side schema, plus the pipeline-only rules for specialized models
+  // (a known group, a `basedOn` that names a real model), which installed apps
+  // deliberately do not run (see src/lib/pricing/specialty.ts).
+  const errors = [...validateCatalog(catalog), ...validateSpecialties(catalog)];
   if (errors.length > 0) {
     console.error('\n✗ Refusing to publish — the merged catalog failed validation:');
     for (const error of errors) console.error(`  - ${error}`);
@@ -356,6 +371,10 @@ async function main(): Promise<void> {
   };
 
   if (args.dryRun) {
+    if (args.previewOut) {
+      await writeFile(resolve(args.previewOut), `${JSON.stringify(catalog, null, 2)}\n`, 'utf8');
+      console.log(`\n(dry run — merged catalog written to ${resolve(args.previewOut)} for preview only)`);
+    }
     console.log('\n(dry run — nothing written)');
     return;
   }

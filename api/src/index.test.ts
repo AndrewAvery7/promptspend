@@ -413,7 +413,7 @@ describe('catalog endpoints', () => {
   it('quotes a display name containing a comma and a quote, per RFC 4180', async () => {
     const csv = await (await get('/v1/prices.csv')).text();
     expect(csv.split('\r\n')[0]).toBe(
-      'id,provider,displayName,input,output,cachedInput,cacheWrite,contextWindow,maxOutput,status,lastVerified,promotionalUntil,standardInput,standardOutput,cacheStoragePerMillionTokenHour,cacheWrite1h,maxInput,limitsSource',
+      'id,provider,displayName,input,output,cachedInput,cacheWrite,contextWindow,maxOutput,status,lastVerified,promotionalUntil,standardInput,standardOutput,cacheStoragePerMillionTokenHour,cacheWrite1h,maxInput,limitsSource,specialty,basedOn,access,limitsEstimated',
     );
     expect(csv).toContain('"Claude, ""the Opus"" 5"');
   });
@@ -427,6 +427,29 @@ describe('catalog endpoints', () => {
     });
     expect(rows[0]!.cacheWrite1h).toBe(10);
     expect(priceRows(CATALOG)[0]!.cacheWrite1h).toBeNull();
+  });
+
+  it('labels a specialized model, and leaves a general one null, appended after the older columns', async () => {
+    const rows = priceRows({
+      ...CATALOG,
+      models: [
+        {
+          ...CATALOG.models[0]!,
+          id: 'gpt-6-luna-healthcare',
+          specialty: 'healthcare',
+          basedOn: 'gpt-6-luna',
+          access: 'Check with OpenAI whether your account can use it.',
+        },
+        CATALOG.models[0]!,
+      ],
+    });
+    expect(rows[0]).toMatchObject({
+      specialty: 'healthcare',
+      basedOn: 'gpt-6-luna',
+      access: 'Check with OpenAI whether your account can use it.',
+      limitsEstimated: false,
+    });
+    expect(rows[1]).toMatchObject({ specialty: null, basedOn: null, access: null, limitsEstimated: false });
   });
 
   it('reports freshness in headers as well as the body', async () => {

@@ -72,6 +72,41 @@ const CATALOG = {
 } as unknown as PricingCatalog;
 
 describe('the Monday post of last week’s additions', () => {
+  it('includes specialized models like any other addition (owner decision 2026-12-17)', () => {
+    const catalog = {
+      providers: [{ id: 'openai', name: 'OpenAI' }],
+      models: [
+        {
+          ...model('gpt-6-luna-healthcare', 'openai', 'GPT-6 Luna (Healthcare)', 0.1, 0.5),
+          specialty: 'healthcare',
+          basedOn: 'gpt-6-luna',
+        },
+        {
+          ...model('gpt-6-cyber', 'openai', 'GPT-6 Cyber (Cybersecurity)', 20, 100),
+          specialty: 'cybersecurity',
+        },
+        {
+          ...model('gpt-5.5-cyber-preview', 'openai', 'GPT-5.5 Cyber Preview (Cybersecurity)', 12.5, 75),
+          status: 'legacy',
+          specialty: 'cybersecurity',
+        },
+      ],
+    } as unknown as PricingCatalog;
+    const changelog = [
+      '## 2026-12-18',
+      '',
+      '- **Added** `gpt-6-luna-healthcare` — GPT-6 Luna (Healthcare) ($0.1 in / $0.5 out per 1M)',
+      '- **Added** `gpt-6-cyber` — GPT-6 Cyber (Cybersecurity) ($20 in / $100 out per 1M)',
+      '- **Added** `gpt-5.5-cyber-preview` — GPT-5.5 Cyber Preview (Cybersecurity) ($12.5 in / $75 out per 1M)',
+    ].join('\n');
+    const week = weeklyAdditions({ today: '2026-12-21', changelog, catalog });
+    expect(week.models.map((m) => m.name).sort()).toEqual([
+      'GPT-5.5 Cyber Preview (Cybersecurity)',
+      'GPT-6 Cyber (Cybersecurity)',
+      'GPT-6 Luna (Healthcare)',
+    ]);
+  });
+
   it('covers the Monday to Sunday before the run date', () => {
     expect(previousWeek('2026-12-07')).toEqual({ weekStart: '2026-11-30', weekEnd: '2026-12-06' });
     // A late run on Tuesday still reports the week before, not the one in progress.

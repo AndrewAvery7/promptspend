@@ -1,6 +1,7 @@
 import type { Model, PricingCatalog, Provider } from './types';
 import { assertCatalog } from './types';
 import { isSyncStatus, type SyncStatus } from './health';
+import { isSpecialized, specialtyInfo } from './specialty';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -103,6 +104,12 @@ export class Catalog {
 
   providerName(model: Model): string {
     return this.providerById.get(model.providerId)?.name ?? model.providerId;
+  }
+
+  /** The general model a specialized configuration is based on, when the
+   *  catalog lists it (`gpt-6-luna-healthcare` → `gpt-6-luna`). */
+  twinOf(model: Model): Model | undefined {
+    return model.basedOn ? this.byId.get(model.basedOn) : undefined;
   }
 
   /** Every id that routes to `model`, for the "also known as" line. */
@@ -228,15 +235,27 @@ export class Catalog {
 
   /** Models grouped by provider, in display order, for the picker. Aliases are
    *  left out (one purchasable model should appear once) and so are retired
-   *  models, which cannot be bought at all. */
-  byProvider(filter = '', countries: readonly string[] = []): { provider: Provider; models: Model[] }[] {
+   *  models, which cannot be bought at all.
+   *
+   *  `specialized: false` hides the specialized models (healthcare, legal, …)
+   *  from the resting list, but a search still finds them: a person typing
+   *  "healthcare" or a model's name is asking for it. */
+  byProvider(
+    filter = '',
+    countries: readonly string[] = [],
+    options: { specialized?: boolean } = {},
+  ): { provider: Provider; models: Model[] }[] {
     const needle = filter.trim().toLowerCase();
+    const showSpecialized = options.specialized ?? true;
     const groups = new Map<string, Model[]>();
 
     for (const model of this.selectableModels) {
       if (!this.inCountries(model, countries)) continue;
+      if (!needle && !showSpecialized && isSpecialized(model)) continue;
       if (needle) {
-        const haystack = `${model.displayName} ${this.providerName(model)} ${model.id}`.toLowerCase();
+        const group = specialtyInfo(model)?.label ?? '';
+        const haystack =
+          `${model.displayName} ${this.providerName(model)} ${model.id} ${group}`.toLowerCase();
         if (!haystack.includes(needle)) continue;
       }
       const list = groups.get(model.providerId) ?? [];
@@ -279,8 +298,10 @@ export class Catalog {
     cheapestRate: number;
     priciestRate: number;
   } | null {
+    // General-purpose models only: a specialized model (GPT-6 Cyber at $20/$100)
+    // is not one of the choices this headline is comparing.
     const priced = this.selectableModels.filter(
-      (m) => Catalog.blendedRate(m) > 0 && m.provenance.stale !== true,
+      (m) => Catalog.blendedRate(m) > 0 && m.provenance.stale !== true && !isSpecialized(m),
     );
     if (priced.length < 2) return null;
 

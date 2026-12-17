@@ -33,6 +33,29 @@ export function openApiDocument(origin: string): unknown {
       maxInput: { type: 'integer', example: 872_000, description: 'Separate input ceiling, when known.' },
       maxOutput: { type: 'integer', example: 128_000 },
       limitsSource: { type: 'string', format: 'uri', description: 'Vendor documentation for token limits.' },
+      limitsEstimated: {
+        type: 'boolean',
+        description: 'True when the token limits are an estimate because the vendor has not published them.',
+      },
+      limitsNote: {
+        type: 'string',
+        description: 'Where the token limits come from, when not the vendor page.',
+      },
+      specialty: {
+        type: 'string',
+        example: 'healthcare',
+        description:
+          "Present on a specialized model, one sold for one field (OpenAI's Specialized models): 'healthcare', 'legal', 'life-sciences' or 'cybersecurity'. A later group may add a value. Never suggest a specialized model as a swap for a general one, or the other way round.",
+      },
+      basedOn: {
+        type: 'string',
+        example: 'gpt-6-luna',
+        description: 'The general model this specialized configuration is based on, when known.',
+      },
+      access: {
+        type: 'string',
+        description: 'Who can use this specialized model, in one line.',
+      },
       releaseDate: { type: 'string', format: 'date' },
       capabilityIndex: {
         type: 'number',
@@ -169,6 +192,10 @@ export function openApiDocument(origin: string): unknown {
       'promotionalUntil',
       'standardInput',
       'standardOutput',
+      'specialty',
+      'basedOn',
+      'access',
+      'limitsEstimated',
     ],
     properties: {
       id: { type: 'string' },
@@ -189,6 +216,17 @@ export function openApiDocument(origin: string): unknown {
       promotionalUntil: { type: ['string', 'null'], format: 'date' },
       standardInput: { type: ['number', 'null'] },
       standardOutput: { type: ['number', 'null'] },
+      specialty: {
+        type: ['string', 'null'],
+        description:
+          "Specialized-model group ('healthcare', 'legal', 'life-sciences', 'cybersecurity'), or null for a general-purpose model.",
+      },
+      basedOn: {
+        type: ['string', 'null'],
+        description: 'General model a specialized configuration is based on.',
+      },
+      access: { type: ['string', 'null'], description: 'Who can use a specialized model.' },
+      limitsEstimated: { type: 'boolean', description: 'True when the token limits are an estimate.' },
     },
   };
 

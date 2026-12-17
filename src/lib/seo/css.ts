@@ -36,6 +36,10 @@ export const PAGE_CSS = `:root { color-scheme: light dark; }
   --cost: #c62828;
   --warn: #9a5b08;
   --warn-soft: #f6ebd8;
+  --spec-healthcare: #0b6a72;
+  --spec-legal: #7a3d9e;
+  --spec-life-sciences: #576710;
+  --spec-cybersecurity: #a92d63;
   --shadow: 0 1px 2px rgb(21 24 29 / 5%), 0 6px 24px rgb(21 24 29 / 7%);
 }
 @media (prefers-color-scheme: dark) {
@@ -53,6 +57,10 @@ export const PAGE_CSS = `:root { color-scheme: light dark; }
     --cost: #f97066;
     --warn: #f5b849;
     --warn-soft: rgb(245 184 73 / 13%);
+    --spec-healthcare: #4cc4cb;
+    --spec-legal: #c49be6;
+    --spec-life-sciences: #b3cb4c;
+    --spec-cybersecurity: #f28dbd;
     --shadow: 0 1px 2px rgb(0 0 0 / 50%), 0 10px 30px rgb(0 0 0 / 40%);
   }
 }
@@ -123,6 +131,18 @@ caption.cap { text-align: left; padding-bottom: 0.5rem; }
   background: var(--warn-soft); border-left: 3px solid var(--warn);
   padding: 0.6rem 0.85rem; border-radius: 0 8px 8px 0; font-size: 0.9rem; margin: 0.75rem 0 0;
 }
+/* Specialized models: the same group hues as the calculator (src/styles/tokens.css). */
+.spec-badge {
+  --spec: var(--muted);
+  display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 0.1rem 0.5rem; border-radius: 99px; color: var(--spec);
+  background: color-mix(in srgb, var(--spec) 12%, transparent); vertical-align: 0.1em;
+}
+.spec-badge[data-specialty='healthcare'] { --spec: var(--spec-healthcare); }
+.spec-badge[data-specialty='legal'] { --spec: var(--spec-legal); }
+.spec-badge[data-specialty='life-sciences'] { --spec: var(--spec-life-sciences); }
+.spec-badge[data-specialty='cybersecurity'] { --spec: var(--spec-cybersecurity); }
+.spec-note { margin: 0 0 1rem; font-size: 0.95rem; }
 .cta {
   display: inline-block; background: var(--accent); color: #fff; text-decoration: none;
   padding: 0.6rem 1.1rem; border-radius: 8px; font-weight: 600;

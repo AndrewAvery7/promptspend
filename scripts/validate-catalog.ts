@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateCatalog, type PricingCatalog } from '../src/lib/pricing/types';
+import { validateSpecialties } from '../src/lib/pricing/specialty';
 import type { SyncStatus } from '../src/lib/pricing/health';
 import { catalogHash } from './lib/diff';
 
@@ -14,7 +15,9 @@ const CATALOG_PATH = resolve(ROOT, 'public/data/pricing.json');
 const STATUS_PATH = resolve(ROOT, 'public/data/sync-status.json');
 
 const catalog = JSON.parse(await readFile(CATALOG_PATH, 'utf8')) as PricingCatalog;
-const errors = validateCatalog(catalog);
+// validateSpecialties is the publishing pipeline's strict check for
+// specialized models; installed apps run validateCatalog alone.
+const errors = [...validateCatalog(catalog), ...validateSpecialties(catalog)];
 
 if (errors.length > 0) {
   console.error(`✗ ${CATALOG_PATH} is invalid:`);
