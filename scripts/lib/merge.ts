@@ -69,7 +69,8 @@ export type ReviewCode =
   | 'vendor-page-mismatch'
   | 'vendor-shutdown'
   | 'day-move'
-  | 'new-model';
+  | 'new-model'
+  | 'needs-first-party-limits';
 
 /** One raised reason: a stable code plus its human-facing rendering. */
 interface Reason {
@@ -218,8 +219,17 @@ export function mergeCatalog(input: MergeInput): MergeResult {
 
     // Do not invent a total context from an input-only upstream value, or the
     // generic 128K fallback, for a newly captured OpenAI model.
+    // It is left out and flagged, never added with a guess: one new model must
+    // not stop every other price from refreshing (2026-12-15 to 12-17 it did).
     if (providerId === 'openai' && !override?.contextWindow && !before?.contextWindow) {
-      throw new Error(`${id}: first-party context window required before adding a new OpenAI model`);
+      review.push({
+        id,
+        reason:
+          'new OpenAI model left out until its context window is confirmed from OpenAI (add an override)',
+        code: 'needs-first-party-limits',
+        isNew: true,
+      });
+      continue;
     }
     const input_ = override?.pricing?.input ?? feed?.inputPerMillion;
     const output = override?.pricing?.output ?? feed?.outputPerMillion;
