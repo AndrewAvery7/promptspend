@@ -1864,7 +1864,7 @@
     {
       "id": "deepseek-deepseek-v4-flash",
       "providerId": "deepseek",
-      "displayName": "DeepSeek V4 Flash",
+      "displayName": "DeepSeek V4.1 Flash",
       "status": "current",
       "contextWindow": 1000000,
       "pricing": {

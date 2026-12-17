@@ -3,8 +3,8 @@
   "pages": {
     "/compare/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-12",
-      "fingerprint": "132b9b5b596bb4"
+      "lastmod": "2026-12-17",
+      "fingerprint": "1ed869735f149c"
     },
     "/compare/amazon-nova-2-lite-v1-0-vs-claude-haiku-4-5/": {
       "published": "2026-10-29",
@@ -22,8 +22,8 @@
     },
     "/compare/amazon-nova-2-lite-v1-0-vs-deepseek-v4-flash/": {
       "published": "2026-08-16",
-      "lastmod": "2026-12-02",
-      "fingerprint": "1d9455d2880c59",
+      "lastmod": "2026-12-17",
+      "fingerprint": "17488ba2e293f8",
       "left": "amazon-nova-2-lite-v1-0",
       "right": "deepseek-v4-flash"
     },
@@ -267,8 +267,8 @@
     },
     "/compare/claude-haiku-5-5-vs-deepseek-v4-flash/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-06",
-      "fingerprint": "1c5fe4d6d5c990",
+      "lastmod": "2026-12-17",
+      "fingerprint": "005c59d00caecb",
       "left": "claude-haiku-5-5",
       "right": "deepseek-v4-flash"
     },
@@ -883,8 +883,8 @@
     },
     "/compare/dashscope-qwen3-next-80b-a3b-instruct-vs-deepseek-v4-flash/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-24",
-      "fingerprint": "17cae1bb48c4e4",
+      "lastmod": "2026-12-17",
+      "fingerprint": "106b9882314da9",
       "left": "dashscope-qwen3-next-80b-a3b-instruct",
       "right": "deepseek-v4-flash"
     },
@@ -946,64 +946,64 @@
     },
     "/compare/deepseek-v4-flash-vs-gemini-3-5-flash-lite/": {
       "published": "2026-08-16",
-      "lastmod": "2026-09-16",
-      "fingerprint": "1cc5fd4ec68a66",
+      "lastmod": "2026-12-17",
+      "fingerprint": "0c91b9ff6c56a6",
       "left": "deepseek-v4-flash",
       "right": "gemini-3-5-flash-lite"
     },
     "/compare/deepseek-v4-flash-vs-gpt-5-4-nano/": {
       "published": "2026-08-30",
-      "lastmod": "2026-12-12",
-      "fingerprint": "1106c29011fbe4",
+      "lastmod": "2026-12-17",
+      "fingerprint": "1e6180f0192281",
       "left": "deepseek-v4-flash",
       "right": "gpt-5-4-nano"
     },
     "/compare/deepseek-v4-flash-vs-gpt-5-6-luna/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-12",
-      "fingerprint": "038f8659f7d098",
+      "lastmod": "2026-12-17",
+      "fingerprint": "13e47128c18ce1",
       "left": "deepseek-v4-flash",
       "right": "gpt-5-6-luna"
     },
     "/compare/deepseek-v4-flash-vs-minimax-m3/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-06",
-      "fingerprint": "1f2da2a72c89ea",
+      "lastmod": "2026-12-17",
+      "fingerprint": "10ebf3693d5211",
       "left": "deepseek-v4-flash",
       "right": "minimax-m3"
     },
     "/compare/deepseek-v4-flash-vs-mistral-large-3/": {
       "published": "2026-09-16",
-      "lastmod": "2026-12-04",
-      "fingerprint": "0b13adf3fc100e",
+      "lastmod": "2026-12-17",
+      "fingerprint": "170d0fa272624a",
       "left": "deepseek-v4-flash",
       "right": "mistral-large-3"
     },
     "/compare/deepseek-v4-flash-vs-o4-mini/": {
       "published": "2026-08-16",
-      "lastmod": "2026-10-29",
-      "fingerprint": "167c9cdf191797",
+      "lastmod": "2026-12-17",
+      "fingerprint": "12174b4050f394",
       "left": "deepseek-v4-flash",
       "right": "o4-mini"
     },
     "/compare/deepseek-v4-flash-vs-xai-grok-4-1-fast/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-02",
-      "fingerprint": "1575e89c61f12f",
+      "lastmod": "2026-12-17",
+      "fingerprint": "1e1ffc258ca439",
       "left": "deepseek-v4-flash",
       "right": "xai-grok-4-1-fast"
     },
     "/compare/deepseek-v4-flash-vs-xiaomi-mimo-mimo-v2-6-pro/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "19eb3262715a0e",
+      "lastmod": "2026-12-17",
+      "fingerprint": "12967c8c3ed610",
       "left": "deepseek-v4-flash",
       "right": "xiaomi-mimo-mimo-v2-6-pro"
     },
     "/compare/deepseek-v4-flash-vs-zai-glm-5-3-flash/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-24",
-      "fingerprint": "0962751fafccd8",
+      "lastmod": "2026-12-17",
+      "fingerprint": "02cfe3c50537f6",
       "left": "deepseek-v4-flash",
       "right": "zai-glm-5-3-flash"
     },
@@ -1794,7 +1794,7 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-17",
-      "fingerprint": "0ffe163f52efec"
+      "fingerprint": "163d255fdb7d52"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2093,8 +2093,8 @@
     },
     "/models/deepseek-v4-flash/": {
       "published": "2026-08-02",
-      "lastmod": "2026-09-16",
-      "fingerprint": "05c840c1cbadcd"
+      "lastmod": "2026-12-17",
+      "fingerprint": "08273b044903d4"
     },
     "/models/deepseek-v4-pro/": {
       "published": "2026-08-02",
@@ -2739,7 +2739,7 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-17",
-      "fingerprint": "0e0bcc2fe36343"
+      "fingerprint": "1f107d698a5ee1"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2763,8 +2763,8 @@
     },
     "/providers/deepseek/": {
       "published": "2026-08-02",
-      "lastmod": "2026-09-29",
-      "fingerprint": "129631c98e28e1"
+      "lastmod": "2026-12-17",
+      "fingerprint": "18aab1f187044b"
     },
     "/providers/google/": {
       "published": "2026-08-02",

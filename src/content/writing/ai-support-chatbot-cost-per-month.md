@@ -58,7 +58,7 @@ Anthropic and OpenAI now price in matching pairs. Claude Haiku 5.5 and GPT-6 Lun
 
 The gap from cheapest to most expensive is 80 times: the same thousand daily chats cost $51.90 on one model and $4,152 on another. Any of them is cheap enough to test, but at scale the tier you pick is most of the budget.
 
-One naming note: DeepSeek's Flash model has a new version. DeepSeek's [pricing page](https://api-docs.deepseek.com/quick_start/pricing) now says requests to `deepseek-v4-flash` are served by DeepSeek-V4.1-Flash-1214 and billed at the same Flash price. PromptSpend's catalog still lists it under the V4 Flash name.
+One naming note: DeepSeek's Flash model has a new version. DeepSeek's [pricing page](https://api-docs.deepseek.com/quick_start/pricing) now says requests to `deepseek-v4-flash` are served by DeepSeek-V4.1-Flash-1214 and billed at the same Flash price. PromptSpend's catalog lists it as DeepSeek V4.1 Flash.
 
 ## What prompt caching changes
 
