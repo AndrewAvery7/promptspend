@@ -2659,6 +2659,11 @@ input[type='range'] {
     align-items: center;
     min-height: 44px;
   }
+  /* The "Show specialized models" switch wraps to two lines on a phone and
+     came out 41px tall; the label is the target, like .check-row above. */
+  .check-inline {
+    min-height: 44px;
+  }
   /* "Advanced assumptions" is a disclosure, and a 24px-tall one is a thumb's
      worth of guesswork. `summary` needs `display: flex` explicitly or the
      marker collapses the box back to its text height. */

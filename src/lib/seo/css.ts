@@ -134,7 +134,7 @@ caption.cap { text-align: left; padding-bottom: 0.5rem; }
 /* Specialized models: the same group hues as the calculator (src/styles/tokens.css). */
 .spec-badge {
   --spec: var(--muted);
-  display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  display: inline-block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
   padding: 0.1rem 0.5rem; border-radius: 99px; color: var(--spec);
   background: color-mix(in srgb, var(--spec) 12%, transparent); vertical-align: 0.1em;
 }
