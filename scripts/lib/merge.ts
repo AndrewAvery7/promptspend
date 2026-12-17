@@ -224,7 +224,8 @@ export function mergeCatalog(input: MergeInput): MergeResult {
     if (providerId === 'openai' && !override?.contextWindow && !before?.contextWindow) {
       review.push({
         id,
-        reason: 'new OpenAI model left out until its context window is confirmed from OpenAI (add an override)',
+        reason:
+          'new OpenAI model left out until its context window is confirmed from OpenAI (add an override)',
         code: 'needs-first-party-limits',
         isNew: true,
       });

@@ -117,7 +117,9 @@ describe('OpenAI context limits', () => {
     expect(litellm[0]!.contextWindow).toBeUndefined();
     const { catalog, review } = mergeCatalog({ ...base, overrides: [] });
     expect(catalog.models.find((m) => m.id === 'gpt-6-test')).toBeUndefined();
-    expect(review).toContainEqual(expect.objectContaining({ id: 'gpt-6-test', code: 'needs-first-party-limits', isNew: true }));
+    expect(review).toContainEqual(
+      expect.objectContaining({ id: 'gpt-6-test', code: 'needs-first-party-limits', isNew: true }),
+    );
   });
 
   it('keeps independently sourced limits across repeated syncs', () => {
