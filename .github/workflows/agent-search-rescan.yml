@@ -1,0 +1,47 @@
+name: Agent search rescan (every two weeks)
+
+# Rescans the promptspend.com "Search for Agents" index (Cloudflare AI Search)
+# every other Monday. Cloudflare's own schedule (24 hours at most) is paused in
+# the dashboard to cut ingestion cost; this starts the rescan instead. The
+# script decides whether one is due, so the schedule can stay weekly. See
+# scripts/agent-search-rescan.sh for the full why.
+#
+# Needs the repository secret CLOUDFLARE_AI_SEARCH_TOKEN (a Cloudflare API token
+# with Account > AI Search:Edit and AI Search:Run) and the existing
+# CLOUDFLARE_ACCOUNT_ID. A red run means: the token is missing or refused,
+# Cloudflare's own schedule was resumed, or the search endpoint is down.
+on:
+  schedule:
+    - cron: '15 15 * * 1' # Mondays 15:15 UTC (9:15 AM Central)
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Start a rescan now even if the last one was under 12 days ago
+        type: boolean
+        default: false
+      dry_run:
+        description: Only check and report; start nothing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-search-rescan
+  cancel-in-progress: false
+
+jobs:
+  rescan:
+    if: github.repository == 'AndrewAvery7/promptspend'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Rescan if due
+        env:
+          CF_AI_SEARCH_TOKEN: ${{ secrets.CLOUDFLARE_AI_SEARCH_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          FORCE: ${{ inputs.force && '1' || '0' }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: bash scripts/agent-search-rescan.sh
