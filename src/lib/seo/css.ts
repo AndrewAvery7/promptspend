@@ -131,10 +131,11 @@ caption.cap { text-align: left; padding-bottom: 0.5rem; }
   background: var(--warn-soft); border-left: 3px solid var(--warn);
   padding: 0.6rem 0.85rem; border-radius: 0 8px 8px 0; font-size: 0.9rem; margin: 0.75rem 0 0;
 }
-/* Specialized models: the same group hues as the calculator (src/styles/tokens.css). */
+/* Specialized models: the same group hues as the calculator (src/styles/tokens.css).
+   0.75rem is the 12px phone floor tests/e2e/mobile.spec.ts enforces. */
 .spec-badge {
   --spec: var(--muted);
-  display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  display: inline-block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
   padding: 0.1rem 0.5rem; border-radius: 99px; color: var(--spec);
   background: color-mix(in srgb, var(--spec) 12%, transparent); vertical-align: 0.1em;
 }
