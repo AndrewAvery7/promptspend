@@ -183,6 +183,11 @@ ${rows}
           <li><code>batchDiscount</code> is a multiplier: <code>0.5</code> means half price.</li>
           <li><code>capabilityIndex</code> is a rough estimate and is absent when unscored. Do not
               substitute a number for a missing one.</li>
+          <li><code>specialty</code> marks a specialized model sold for one field (<code>healthcare</code>,
+              <code>legal</code>, <code>life-sciences</code>, <code>cybersecurity</code>; a later group may add a
+              value), with <code>access</code> saying who can use it and <code>basedOn</code> naming the general
+              model it is based on, when known. Never suggest one as a swap for a general-purpose model, or the
+              other way round.</li>
         </ul>
 
         <h2>Freshness</h2>
@@ -371,6 +376,9 @@ excluded by default so one purchasable model is not counted twice.
   adjudicated. Do not present those as settled.
 - \`capabilityIndex\` is a rough estimate and may be absent. Absent means unscored;
   do not substitute a number.
+- \`specialty\` marks a specialized model (\`healthcare\`, \`legal\`, \`life-sciences\`,
+  \`cybersecurity\`), with \`access\` and \`basedOn\`. Never suggest one as a swap for a
+  general-purpose model, or the other way round.
 - No SLA, MIT licensed, attribution appreciated.
 
 ## MCP server

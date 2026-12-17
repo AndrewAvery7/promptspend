@@ -32,6 +32,10 @@
     {
       "feedKey": "^minimax/MiniMax-M2(\\.\\d+)?-lightning$",
       "reason": "Retired. MiniMax's model list (platform.minimax.io/docs/faq/models, read 2026-12-03) marks the M2, M2.1, M2.5 and M2.7 families, their fast variants included, as Retired (M2.5 and M2.7 on 2026-11-18). Speed versions joined the scope on 2026-12-03; these two rows are old feed entries for models no longer sold."
+    },
+    {
+      "feedKey": "^gpt-5\\.5-cyber$",
+      "reason": "Not on OpenAI's pricing page (read 2026-12-17): the priced model is gpt-5.5-cyber-preview, which is listed (as a Cybersecurity specialized model, shutting down 2027-02-01). This undated key carries the same rate in the feed and would list the model twice."
     }
   ]
 }

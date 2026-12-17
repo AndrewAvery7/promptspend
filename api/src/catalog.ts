@@ -271,6 +271,15 @@ export interface PriceRow {
   promotionalUntil: string | null;
   standardInput: number | null;
   standardOutput: number | null;
+  /** Specialized-model group ('healthcare', 'legal', 'life-sciences',
+   *  'cybersecurity'), or null for a general-purpose model. Added 2026-12-17. */
+  specialty: string | null;
+  /** The general model a specialized configuration is based on, when known. */
+  basedOn: string | null;
+  /** Who can use a specialized model, in one line. */
+  access: string | null;
+  /** True when the token limits are an estimate (see the catalog's limitsNote). */
+  limitsEstimated: boolean;
 }
 
 export function priceRows(catalog: PricingCatalog, asOf: Date = new Date()): PriceRow[] {
@@ -296,6 +305,10 @@ export function priceRows(catalog: PricingCatalog, asOf: Date = new Date()): Pri
       promotionalUntil: promoted ? (model.pricing.intro?.until ?? null) : null,
       standardInput: promoted ? model.pricing.input : null,
       standardOutput: promoted ? model.pricing.output : null,
+      specialty: model.specialty ?? null,
+      basedOn: model.basedOn ?? null,
+      access: model.access ?? null,
+      limitsEstimated: model.limitsEstimated === true,
     };
   });
 }
@@ -321,6 +334,10 @@ const CSV_COLUMNS: (keyof PriceRow)[] = [
   'cacheWrite1h',
   'maxInput',
   'limitsSource',
+  'specialty',
+  'basedOn',
+  'access',
+  'limitsEstimated',
 ];
 
 /** RFC 4180: quote anything containing a comma, quote or newline; double the quotes. */

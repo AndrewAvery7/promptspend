@@ -1,5 +1,6 @@
 {
   "$comment": "The start line for vendor-wide capture (see \"$makers\" in data/models-allowlist.json). feedKeys are the feed rows a maker rule would match that already existed on this date and were decided then; a maker rule never captures one. A row that appears after this date is captured the morning the feed carries it, flagged for review. openrouterModels and openrouterVendors are what OpenRouter listed on this date, so the daily early warning names only what is new. Drawn by scripts/build-start-line.ts; to leave out one row later, add it to data/coverage-ignore.json instead of re-drawing.",
+  "$admitted": "Keys taken off the line after it was drawn, decided IN. 2026-12-17 (owner decision, list all four of OpenAI's Specialized models groups): gpt-6-astra-healthcare, gpt-6-astra-law, gpt-6-rosalind, gpt-6.1-sol-healthcare, gpt-6.2-astra-healthcare, gpt-6.2-astra-law, gpt-6.2-sol-healthcare.",
   "date": "2026-12-02",
   "feedKeys": [
     "amazon.titan-text-express-v1",
@@ -36,13 +37,6 @@
     "gpt-4-turbo",
     "gpt-4.1-nano",
     "gpt-5-chat",
-    "gpt-6-astra-healthcare",
-    "gpt-6-astra-law",
-    "gpt-6-rosalind",
-    "gpt-6.1-sol-healthcare",
-    "gpt-6.2-astra-healthcare",
-    "gpt-6.2-astra-law",
-    "gpt-6.2-sol-healthcare",
     "mistral/ministral-14b-2512",
     "mistral/ministral-3b-2512",
     "mistral/ministral-8b-2512",

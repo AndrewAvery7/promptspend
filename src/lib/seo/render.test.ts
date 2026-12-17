@@ -1027,3 +1027,57 @@ describe('share metadata', () => {
     expect(html).not.toContain('og:image:alt');
   });
 });
+
+describe('a specialized model page', () => {
+  const twin = model('gpt-6-luna', { displayName: 'GPT-6 Luna', pricing: { input: 0.1, output: 0.5 } });
+  const health = model('gpt-6-luna-healthcare', {
+    displayName: 'GPT-6 Luna (Healthcare)',
+    pricing: { input: 0.1, output: 0.5 },
+    capabilityIndex: undefined,
+    specialty: 'healthcare',
+    basedOn: 'gpt-6-luna',
+    access: 'Sold by OpenAI under Specialized models. Check with OpenAI whether your account can use it.',
+    limitsSource: 'https://developers.openai.com/api/docs/models/gpt-6-luna',
+    limitsNote: 'OpenAI publishes no separate limits for this configuration; shown with those of GPT-6 Luna.',
+  });
+  const research = model('gpt-rosalind-research', {
+    displayName: 'GPT-Rosalind Research (Life Sciences)',
+    pricing: { input: 5, output: 25 },
+    capabilityIndex: undefined,
+    specialty: 'life-sciences',
+    access: "API use needs OpenAI's GPT-Rosalind approval for your organization.",
+    limitsEstimated: true,
+    limitsNote: "OpenAI has not published this model's limits; shown at a conservative estimate.",
+  });
+  const set = buildPages(catalog([twin, health, research]), { asOf: ASOF });
+  const html = (id: string) =>
+    renderModelPage(
+      set.models.find((p) => p.id === id)!,
+      recordingContext(),
+    );
+
+  it('shows the group badge, the one-line note, who can use it and OpenAI’s pricing link', () => {
+    const page = html('gpt-6-luna-healthcare');
+    expect(page).toContain('<span class="spec-badge" data-specialty="healthcare">Healthcare</span>');
+    expect(page).toContain('A healthcare version of GPT-6 Luna, same price.');
+    expect(page).toContain('href="/models/gpt-6-luna/"');
+    expect(page).toContain('Check with OpenAI whether your account can use it.');
+    expect(page).toContain('https://developers.openai.com/api/docs/pricing#specialized-models');
+    expect(page).toContain('About these limits');
+    expect(page).toContain('Cheaper healthcare models');
+    expect(page).not.toContain('cheapest of');
+  });
+
+  it('marks estimated limits as an estimate and says why', () => {
+    const page = html('gpt-rosalind-research');
+    expect(page).toContain('tokens total (estimate)');
+    expect(page).toContain('shown at a conservative estimate');
+    expect(page).toContain('data-specialty="life-sciences"');
+  });
+
+  it('badges specialized rows in the models index', () => {
+    expect(renderModelsIndex(set, recordingContext())).toContain(
+      '<span class="spec-badge" data-specialty="healthcare">Healthcare</span>',
+    );
+  });
+});

@@ -22,6 +22,13 @@
 
 import type { Model, Pricing, PricingCatalog, Provider } from '../pricing/types';
 import { Catalog } from '../pricing/catalog';
+import {
+  SPECIALIZED_PRICING_URL,
+  isSpecialized,
+  sameSpecialty,
+  specialtyInfo,
+  specialtyNote,
+} from '../pricing/specialty';
 import { conversationCost, costAtScale, effectivePricing } from '../engine/cost';
 import { formatContext } from '../engine/format';
 import { fingerprint, recordedPairs, resolveLastmod, type LedgerPage, type PageLedger } from './ledger';
@@ -84,6 +91,10 @@ export interface ModelPage {
    *  merely "cheaper" — two different claims that must not share a heading. */
   alternativesAreComparable: boolean;
   comparisons: RelatedLink[];
+  /** Set on a specialized model (healthcare, legal, life sciences,
+   *  cybersecurity): the group badge, a one-line note, who can use it, and the
+   *  general model it is based on when the catalog lists that one. */
+  specialty?: SpecialtyFacts;
   /** The date this model's published rates last moved, when we know it. */
   lastChanged: string | undefined;
   /** Hash of the page's material content — see `modelFacts`. */
@@ -91,6 +102,16 @@ export interface ModelPage {
   /** When that content last changed, from the page ledger. Never the build date
    *  on its own: see `./ledger.ts`. */
   lastmod: string;
+}
+
+export interface SpecialtyFacts {
+  id: string;
+  label: string;
+  note: string;
+  access: string;
+  accessSource: string | undefined;
+  pricingUrl: string;
+  twin: { name: string; path: string } | null;
 }
 
 export interface ProviderPage {
@@ -294,6 +315,19 @@ export function blendedRate(model: Model, asOf?: Date): number {
 /** Models that can carry a page: real products, currently sold, still listed. */
 function isRankable(model: Model): boolean {
   return model.aliasOf === undefined && model.status === 'current' && model.provenance.stale !== true;
+}
+
+/**
+ * Models that take part in cross-catalog rankings: the "Nth cheapest" line,
+ * the cheaper-alternatives table of general models and the head-to-head
+ * comparison pages. A specialized model (healthcare, legal, life sciences,
+ * cybersecurity) gets its own page but never a comparison page or a place in
+ * those rankings (owner decision 2026-12-17): it is sold for one field, often
+ * only to approved organizations, so pairing it with a general model invites a
+ * swap nobody can make.
+ */
+function isGeneralRankable(model: Model): boolean {
+  return isRankable(model) && !isSpecialized(model);
 }
 
 export function isoDate(date: Date): string {
@@ -729,6 +763,21 @@ function retiredComparisonPage(
  * models (rank, alternatives), which would re-date every page whenever one
  * model arrived.
  */
+function specialtyFacts(model: Model, catalog: Catalog, slugById: Map<string, string>): SpecialtyFacts {
+  const info = specialtyInfo(model)!;
+  const twin = catalog.twinOf(model);
+  const twinSlug = twin ? slugById.get(twin.id) : undefined;
+  return {
+    id: info.id,
+    label: info.label,
+    note: specialtyNote(model, twin) ?? info.description,
+    access: model.access ?? info.access,
+    accessSource: info.accessSource,
+    pricingUrl: SPECIALIZED_PRICING_URL,
+    twin: twin && twinSlug ? { name: twin.displayName, path: `${MODELS_ROOT}${twinSlug}/` } : null,
+  };
+}
+
 function modelFacts(model: Model, effective: Pricing, providerName: string, aliases: Model[]): unknown {
   return {
     id: model.id,
@@ -746,6 +795,12 @@ function modelFacts(model: Model, effective: Pricing, providerName: string, alia
     effective,
     source: model.provenance.source,
     aliases: aliases.map((alias) => alias.id).sort(),
+    // Undefined on a general model, so its fingerprint (and lastmod) is unchanged.
+    specialty: model.specialty,
+    basedOn: model.basedOn,
+    access: model.access,
+    limitsEstimated: model.limitsEstimated,
+    limitsNote: model.limitsNote,
   };
 }
 
@@ -781,7 +836,7 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
     ]),
   );
 
-  const ranked = [...pageable.filter(isRankable)].sort(
+  const ranked = [...pageable.filter(isGeneralRankable)].sort(
     (a, b) => blendedRate(a, asOf) - blendedRate(b, asOf) || a.id.localeCompare(b.id),
   );
   const rankIndex = new Map(ranked.map((m, index) => [m.id, index]));
@@ -821,7 +876,12 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
     const blended = blendedRate(model, asOf);
 
     const scored = typeof model.capabilityIndex === 'number';
-    const cheaper = ranked.filter((other) => other.id !== model.id && blendedRate(other, asOf) < blended);
+    // A specialized model's cheaper options come from its own group only, and
+    // a general model's never include a specialized one (`ranked` has none).
+    const candidates = isSpecialized(model)
+      ? pageable.filter((other) => isRankable(other) && sameSpecialty(model, other))
+      : ranked;
+    const cheaper = candidates.filter((other) => other.id !== model.id && blendedRate(other, asOf) < blended);
     const comparable = scored
       ? cheaper.filter((other) => (other.capabilityIndex ?? -1) >= (model.capabilityIndex ?? 0))
       : [];
@@ -869,6 +929,7 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
       alternatives,
       alternativesAreComparable: comparable.length > 0,
       comparisons: (comparisonsByModel.get(model.id) ?? []).slice(0, 6),
+      ...(isSpecialized(model) ? { specialty: specialtyFacts(model, catalog, slugById) } : {}),
       lastChanged: model.provenance.lastChanged,
       fingerprint: print,
       lastmod: resolveLastmod(ledger, path, print, today),
@@ -909,7 +970,9 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
 
       // Retired rows stay in the provider's table as records, but "from X at
       // $Y" is an offer to the reader, so it names only a model still sold.
-      const cheapestEntry = owned.find((entry) => Catalog.isSelectable(entry.model));
+      const cheapestEntry = owned.find(
+        (entry) => Catalog.isSelectable(entry.model) && !isSpecialized(entry.model),
+      );
       const cheapest = cheapestEntry?.model;
       const cheapestRate = cheapestEntry?.effective.input;
       const path = `${PROVIDERS_ROOT}${slug}/`;

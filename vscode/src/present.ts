@@ -14,6 +14,7 @@ import type { Catalog } from '@/lib/pricing/catalog';
 import type { Model } from '@/lib/pricing/types';
 import { formatRate, formatContext, formatTokens, formatMoney, formatCount } from '@/lib/engine/format';
 import { effectivePricing } from '@/lib/engine/cost';
+import { specialtyInfo } from '@/lib/pricing/specialty';
 import { encodeScenario, DEFAULT_SCENARIO } from '@/lib/url/scenario';
 import type { ModelMatch } from './scan';
 import type { Ceiling } from './ceiling';
@@ -111,6 +112,7 @@ export function hoverMarkdown(
 
   out.push(`### ${model.displayName}`);
   out.push(`${catalog.providerName(model)}${model.status !== 'current' ? ` · **${model.status}**` : ''}`);
+  out.push(...specialtyLines(model));
 
   for (const warning of warningsFor(match)) out.push(`> ⚠ ${warning}`);
 
@@ -127,6 +129,7 @@ export function hoverMarkdown(
   rows.push(`| Total context | ${formatContext(model.contextWindow)} |`);
   if (model.maxInput !== undefined) rows.push(`| Max input | ${formatTokens(model.maxInput)} |`);
   if (model.maxOutput !== undefined) rows.push(`| Max output | ${formatTokens(model.maxOutput)} |`);
+  if (model.limitsEstimated) rows.push(`| Limits | an estimate: ${model.limitsNote ?? 'not published'} |`);
 
   out.push(['| | |', '| --- | --- |', ...rows].join('\n'));
 
@@ -259,4 +262,19 @@ function provenanceLine(model: Model): string {
   const where = verifiedUrl ? `[${SOURCE_TEXT[source]}](${verifiedUrl})` : SOURCE_TEXT[source];
   const changed = lastChanged ? ` Rates last moved ${lastChanged}.` : '';
   return `${where}, confirmed ${lastVerified}.${changed}`;
+}
+
+/**
+ * The group label on a specialized model (healthcare, legal, life sciences,
+ * cybersecurity), with who can use it. The extension never suggests one as a
+ * swap for a general model or the other way round (see findCheaperModels), and
+ * says so here so a reader does not wonder why no cheaper option is offered.
+ */
+export function specialtyLines(model: Pick<Model, 'specialty' | 'access'>): string[] {
+  const info = specialtyInfo(model);
+  if (!info) return [];
+  return [
+    `**Specialized: ${info.label}.** ${model.access ?? info.access} ` +
+      'PromptSpend compares it only with other models in the same group.',
+  ];
 }

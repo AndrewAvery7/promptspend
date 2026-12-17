@@ -601,3 +601,96 @@ describe('related comparisons', () => {
     expect(set.comparisons[0]!.related).toEqual([]);
   });
 });
+
+describe('specialized models (healthcare, legal, life sciences, cybersecurity)', () => {
+  const general = [
+    model('gpt-6-luna', {
+      displayName: 'GPT-6 Luna',
+      pricing: { input: 0.1, output: 0.5 },
+      capabilityIndex: 60,
+    }),
+    model('gpt-6-astra', {
+      displayName: 'GPT-6 Astra',
+      pricing: { input: 10, output: 50 },
+      capabilityIndex: 90,
+    }),
+    model('claude', { providerId: 'anthropic', pricing: { input: 3, output: 15 }, capabilityIndex: 85 }),
+    model('gemini', { providerId: 'google', pricing: { input: 8, output: 40 }, capabilityIndex: 88 }),
+  ];
+  const specialized = [
+    model('gpt-6-luna-healthcare', {
+      displayName: 'GPT-6 Luna (Healthcare)',
+      pricing: { input: 0.1, output: 0.5 },
+      capabilityIndex: undefined,
+      specialty: 'healthcare',
+      basedOn: 'gpt-6-luna',
+      access: 'Check with OpenAI whether your account can use it.',
+    }),
+    model('gpt-6-astra-healthcare', {
+      displayName: 'GPT-6 Astra (Healthcare)',
+      pricing: { input: 10, output: 50 },
+      capabilityIndex: undefined,
+      specialty: 'healthcare',
+      basedOn: 'gpt-6-astra',
+      access: 'Check with OpenAI whether your account can use it.',
+    }),
+    model('gpt-6-cyber', {
+      displayName: 'GPT-6 Cyber (Cybersecurity)',
+      pricing: { input: 0.05, output: 0.2 },
+      capabilityIndex: undefined,
+      specialty: 'cybersecurity',
+      access: "Needs OpenAI's Daybreak Red approval for your organization.",
+    }),
+  ];
+  const set = buildPages(catalog([...general, ...specialized]), { asOf: ASOF });
+  const page = (id: string) => set.models.find((p) => p.id === id)!;
+
+  it('gives each one its own model page, with its group, note, access and twin', () => {
+    expect(page('gpt-6-luna-healthcare').specialty).toEqual({
+      id: 'healthcare',
+      label: 'Healthcare',
+      note: 'A healthcare version of GPT-6 Luna, same price.',
+      access: 'Check with OpenAI whether your account can use it.',
+      accessSource: expect.stringMatching(/^https:\/\//),
+      pricingUrl: 'https://developers.openai.com/api/docs/pricing#specialized-models',
+      twin: { name: 'GPT-6 Luna', path: '/models/gpt-6-luna/' },
+    });
+    expect(page('gpt-6-cyber').specialty?.twin).toBeNull();
+    expect(page('gpt-6-luna').specialty).toBeUndefined();
+  });
+
+  it('never pairs one in a comparison page', () => {
+    expect(set.comparisons.length).toBeGreaterThan(0);
+    for (const comparison of set.comparisons) {
+      expect(comparison.left.specialty, comparison.slug).toBeUndefined();
+      expect(comparison.right.specialty, comparison.slug).toBeUndefined();
+    }
+    for (const id of specialized.map((m) => m.id)) expect(page(id).comparisons).toEqual([]);
+  });
+
+  it('keeps them out of the general ranking and the cheaper-alternatives tables', () => {
+    for (const id of specialized.map((m) => m.id)) expect(page(id).rank).toBeNull();
+    // gpt-6-cyber is the cheapest row in the catalog, and still never offered.
+    for (const g of general) {
+      expect(page(g.id).alternatives.map((alt) => alt.model.specialty)).not.toContain('cybersecurity');
+      expect(page(g.id).alternatives.every((alt) => alt.model.specialty === undefined)).toBe(true);
+      expect(page(g.id).rank?.total).toBe(general.length);
+    }
+    // A specialized model is offered only cheaper models from its own group.
+    expect(page('gpt-6-astra-healthcare').alternatives.map((alt) => alt.model.id)).toEqual([
+      'gpt-6-luna-healthcare',
+    ]);
+    expect(page('gpt-6-cyber').alternatives).toEqual([]);
+  });
+
+  it("names a provider's cheapest general-purpose model, not a specialized one", () => {
+    expect(set.providers.find((p) => p.id === 'openai')?.cheapest?.id).toBe('gpt-6-luna');
+  });
+
+  it('leaves the fingerprint of every general model page unchanged', () => {
+    const before = buildPages(catalog(general), { asOf: ASOF });
+    for (const g of general) {
+      expect(page(g.id).fingerprint, g.id).toBe(before.models.find((p) => p.id === g.id)!.fingerprint);
+    }
+  });
+});

@@ -15,7 +15,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text } from '@/components/AppText';
 import { CountryBadge } from '@/components/CountryBadge';
-import { Catalog, effectivePricing, formatContext, type Model } from '@promptspend/core';
+import { SpecialtyBadge } from '@/components/SpecialtyBadge';
+import {
+  Catalog,
+  effectivePricing,
+  formatContext,
+  specialtyInfo,
+  specialtyNote,
+  type Model,
+} from '@promptspend/core';
 
 import { CountryFilter, countryName, emptyReason } from '@/components/CountryFilter';
 import { modelRateDisplay } from '@/lib/pricingDisplay';
@@ -65,12 +73,19 @@ export function CatalogExplorer({
       .filter(
         (model) =>
           !needle ||
-          `${model.displayName} ${catalog.providerName(model)} ${model.id}`.toLowerCase().includes(needle),
+          `${model.displayName} ${catalog.providerName(model)} ${model.id} ${specialtyInfo(model)?.label ?? ''}`
+            .toLowerCase()
+            .includes(needle),
       )
       .sort((a, b) => compareModel(a, b, sort, catalog, asOf));
   }, [asOf, catalog, countries, query, showInactive, sort]);
   const inScopePrimary = useMemo(
-    () => catalog.primaryModels.filter((model) => catalog.inCountries(model, countries)),
+    // Specialized models (healthcare, legal, …) are never scored or charted, and
+    // are not counted as "unscored": the chart compares general-purpose models.
+    () =>
+      catalog.primaryModels.filter(
+        (model) => catalog.inCountries(model, countries) && specialtyInfo(model) === undefined,
+      ),
     [catalog, countries],
   );
   const scored = useMemo(
@@ -231,6 +246,7 @@ export function CatalogExplorer({
                     {country ? ` · ${country}` : ''} · {model.status}
                     {model.provenance.stale ? ' · unlisted' : ''}
                   </Text>
+                  <SpecialtyBadge model={model} />
                 </View>
                 <Pressable
                   aria-checked={selected}
@@ -371,6 +387,16 @@ export function CatalogExplorer({
                     {modelRateDisplay(detail, asOf).standardLabel}
                   </Text>
                 )}
+                {specialtyInfo(detail) && (
+                  <>
+                    <SpecialtyBadge model={detail} />
+                    <Text style={styles.body}>
+                      {specialtyNote(detail, catalog.twinOf(detail))}{' '}
+                      {detail.access ?? specialtyInfo(detail)?.access}
+                    </Text>
+                  </>
+                )}
+                {detail.limitsNote && <Text style={styles.body}>{detail.limitsNote}</Text>}
                 <Text style={styles.body}>
                   Source: {detail.provenance.source}. Last verified {detail.provenance.lastVerified}.
                 </Text>

@@ -113,3 +113,85 @@ describe('defaults', () => {
     expect(heavy.targetRow!.scaled.perMonth).toBeGreaterThan(light.targetRow!.scaled.perMonth);
   });
 });
+
+describe('specialized models (healthcare, legal, life sciences, cybersecurity)', () => {
+  /** The published catalog's general models plus specialized test rows built
+   *  from real general ones (the catalog's own specialized rows are set aside,
+   *  so the daily sync adding more cannot change these answers). */
+  function withSpecialized(): Catalog {
+    const raw = JSON.parse(
+      readFileSync(resolve(import.meta.dirname, '../../../public/data/pricing.json'), 'utf8'),
+    ) as PricingCatalog;
+    const luna = raw.models.find((m) => m.id === 'gpt-6-luna')!;
+    const astra = raw.models.find((m) => m.id === 'gpt-6-astra')!;
+    const specialized: Model[] = [
+      // Half the price of its twin, so it would win any cheaper search it entered.
+      {
+        ...luna,
+        id: 'test-luna-healthcare',
+        displayName: 'GPT-6 Luna (Healthcare)',
+        specialty: 'healthcare',
+        basedOn: 'gpt-6-luna',
+        pricing: { ...luna.pricing, input: luna.pricing.input / 2, output: luna.pricing.output / 2 },
+        capabilityIndex: undefined,
+      },
+      {
+        ...astra,
+        id: 'test-astra-healthcare',
+        displayName: 'GPT-6 Astra (Healthcare)',
+        specialty: 'healthcare',
+        basedOn: 'gpt-6-astra',
+        capabilityIndex: undefined,
+      },
+      {
+        ...astra,
+        id: 'test-cyber',
+        displayName: 'GPT-6 Cyber (Cybersecurity)',
+        specialty: 'cybersecurity',
+        pricing: { input: 0.01, output: 0.02 },
+        capabilityIndex: undefined,
+      },
+    ];
+    const general = raw.models.filter((m) => m.specialty === undefined);
+    return new Catalog({ ...raw, models: [...general, ...specialized] });
+  }
+
+  it('never offers a specialized model as a swap for a general one', () => {
+    const cat = withSpecialized();
+    for (const target of cat.selectableModels.filter((m) => m.specialty === undefined)) {
+      for (const row of findCheaperModels(cat, target).cheaper) {
+        expect(row.model.specialty, `${target.id} was offered ${row.model.id}`).toBeUndefined();
+      }
+      // With no capability bar at all, the rule still holds.
+      for (const row of findCheaperModels(cat, target, { minCapability: 0 }).cheaper) {
+        expect(row.model.specialty, `${target.id} was offered ${row.model.id}`).toBeUndefined();
+      }
+    }
+  });
+
+  it('never offers a general model, or another group, as a swap for a specialized one', () => {
+    const cat = withSpecialized();
+    const result = findCheaperModels(cat, cat.get('test-astra-healthcare')!);
+    expect(result.cheaper.map((r) => r.model.id)).toEqual(['test-luna-healthcare']);
+    expect(findCheaperModels(cat, cat.get('test-cyber')!).cheaper).toEqual([]);
+  });
+
+  it('keeps them out of the headline price spread, which compares general-purpose models', () => {
+    const cat = withSpecialized();
+    const spread = cat.rateSpread()!;
+    expect(spread.cheapest.specialty).toBeUndefined();
+    expect(spread.priciest.specialty).toBeUndefined();
+  });
+
+  it('shows them in the picker by default, hides them on request, and search always finds them', () => {
+    const cat = withSpecialized();
+    const ids = (groups: ReturnType<Catalog['byProvider']>) =>
+      groups.flatMap((g) => g.models.map((m) => m.id));
+    expect(ids(cat.byProvider())).toContain('test-luna-healthcare');
+    expect(ids(cat.byProvider('', [], { specialized: false }))).not.toContain('test-luna-healthcare');
+    expect(ids(cat.byProvider('healthcare', [], { specialized: false }))).toEqual(
+      expect.arrayContaining(['test-luna-healthcare', 'test-astra-healthcare']),
+    );
+    expect(ids(cat.byProvider('cybersecurity', [], { specialized: false }))).toContain('test-cyber');
+  });
+});

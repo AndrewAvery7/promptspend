@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 
 import { AppText as Text, TYPE_ROLES } from '@/components/AppText';
-import { effectivePricing, formatRate, type Catalog, type Model } from '@promptspend/core';
+import { effectivePricing, formatRate, isSpecialized, type Catalog, type Model } from '@promptspend/core';
 
 import { HELP_ENTRIES, helpSearchText } from '@/lib/helpCenter';
 import type { AccentName, CanvasName, MobileTheme, ThemeMode } from '@/theme/tokens';
@@ -399,7 +399,10 @@ export function CommandSheet({
 
 export function buildTickerItems(catalog: Catalog, asOf: Date = new Date()): { key: string; text: string }[] {
   const items: { key: string; text: string }[] = [];
-  const cheapest = [...catalog.selectableModels]
+  // General-purpose models only: a specialized one (healthcare, legal, …) is
+  // not a choice these headlines rank.
+  const general = catalog.selectableModels.filter((model) => !isSpecialized(model));
+  const cheapest = [...general]
     .filter((model) => effectivePricing(model.pricing, asOf).input > 0)
     .sort((a, b) => effectivePricing(a.pricing, asOf).input - effectivePricing(b.pricing, asOf).input)[0];
   if (cheapest)
@@ -407,7 +410,7 @@ export function buildTickerItems(catalog: Catalog, asOf: Date = new Date()): { k
       key: 'cheapest',
       text: `CHEAPEST INPUT TODAY · ${cheapest.displayName} ${formatRate(effectivePricing(cheapest.pricing, asOf).input)}/M`,
     });
-  const spread = effectiveSpread(catalog.selectableModels, asOf);
+  const spread = effectiveSpread(general, asOf);
   if (spread)
     items.push({
       key: 'spread',

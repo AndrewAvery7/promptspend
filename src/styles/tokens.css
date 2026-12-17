@@ -41,6 +41,15 @@
   --warn: #9a5b08;
   --warn-soft: #f6ebd8;
 
+  /* Specialized-model groups (OpenAI's healthcare, legal, life sciences and
+   * cybersecurity models). One hue each, none of them a money or status color,
+   * so a group badge never reads as "cheaper" or "check this". Text sits on a
+   * 12% tint of itself; both are checked in src/lib/contrast.test.ts. */
+  --spec-healthcare: #0b6a72;
+  --spec-legal: #7a3d9e;
+  --spec-life-sciences: #576710;
+  --spec-cybersecurity: #a92d63;
+
   /* chart marks — validated color-blind-safe against --surface */
   --c-in: #2166a5;
   --c-out: #0e7b43;
@@ -74,6 +83,11 @@
   --info-soft: rgb(77 147 206 / 14%);
   --warn: #f5b849;
   --warn-soft: rgb(245 184 73 / 13%);
+
+  --spec-healthcare: #4cc4cb;
+  --spec-legal: #c49be6;
+  --spec-life-sciences: #b3cb4c;
+  --spec-cybersecurity: #f28dbd;
 
   --c-in: #4b8fc9;
   --c-out: #33a664;

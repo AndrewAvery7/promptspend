@@ -245,3 +245,29 @@ describe('a promotional rate is the rate', () => {
     expect(text).toContain(`$${model.pricing.input}`);
   });
 });
+
+describe('specialized models in the hover', () => {
+  it('labels the group and who can use it, and marks estimated limits', () => {
+    const base = catalog.get('gpt-6-luna') ?? catalog.selectableModels[0]!;
+    const model = {
+      ...base,
+      id: 'gpt-rosalind-research',
+      displayName: 'GPT-Rosalind Research (Life Sciences)',
+      specialty: 'life-sciences',
+      access: "API use needs OpenAI's GPT-Rosalind approval for your organization.",
+      limitsEstimated: true,
+      limitsNote: "OpenAI has not published this model's limits; shown at a conservative estimate.",
+      capabilityIndex: undefined,
+    };
+    const markdown = hoverMarkdown({ written: model.id, model, start: 0, end: 0 }, catalog);
+    expect(markdown).toContain('**Specialized: Life Sciences.**');
+    expect(markdown).toContain('GPT-Rosalind approval');
+    expect(markdown).toContain('only with other models in the same group');
+    expect(markdown).toContain('| Limits | an estimate:');
+  });
+
+  it('adds nothing to a general model', () => {
+    const markdown = hoverMarkdown(matchIn('"claude-sonnet-5"'), catalog);
+    expect(markdown).not.toContain('Specialized');
+  });
+});

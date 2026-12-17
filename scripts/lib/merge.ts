@@ -22,6 +22,13 @@ import type { Model, PricingCatalog } from '../../src/lib/pricing/types';
 import { SCHEMA_VERSION } from '../../src/lib/pricing/types';
 import { modelSlug } from '../../src/lib/seo/slug';
 import { effectivePricing } from '../../packages/core/src/engine/cost';
+import {
+  SPECIALTIES,
+  inferSpecialty,
+  isSpecialty,
+  samePriceAs,
+  specialtyInfo,
+} from '../../packages/core/src/pricing/specialty';
 import { pricingChanged } from './diff';
 import type { VendorCheckReport } from './vendor-check';
 import type { ShutdownItem } from './shutdowns';
@@ -70,7 +77,9 @@ export type ReviewCode =
   | 'vendor-shutdown'
   | 'day-move'
   | 'new-model'
-  | 'needs-first-party-limits';
+  | 'needs-first-party-limits'
+  | 'specialty-price-differs'
+  | 'estimated-limits-replaced';
 
 /** One raised reason: a stable code plus its human-facing rendering. */
 interface Reason {
@@ -217,11 +226,39 @@ export function mergeCatalog(input: MergeInput): MergeResult {
     const providerId = override?.providerId ?? feed?.providerId ?? before?.providerId;
     if (!providerId) continue;
 
+    // A specialized model's group: decided in the override, or read from an
+    // OpenAI id (`-healthcare`, `-law`, `rosalind`, `-cyber`) so a new one the
+    // feed carries is labeled the morning it arrives.
+    const tag = override?.specialty
+      ? { specialty: override.specialty, basedOn: override.basedOn }
+      : inferSpecialty(id, providerId);
+    const specialty = tag?.specialty;
+    const basedOn = tag?.basedOn;
+
+    // A configuration of a model the catalog lists (`gpt-6-luna-healthcare` of
+    // `gpt-6-luna`) that OpenAI gives no limits of its own takes its twin's,
+    // and says so. Recomputed every run, so it follows the twin.
+    const twin = basedOn
+      ? (previousById.get(basedOn) ?? twinFromOverride(overrideById.get(basedOn)))
+      : undefined;
+    const inherited =
+      !override?.contextWindow && twin && twin.contextWindow > 0
+        ? {
+            contextWindow: twin.contextWindow,
+            ...(twin.maxInput !== undefined ? { maxInput: twin.maxInput } : {}),
+            ...(twin.maxOutput !== undefined ? { maxOutput: twin.maxOutput } : {}),
+            limitsSource: twin.limitsSource ?? `https://developers.openai.com/api/docs/models/${twin.id}`,
+            limitsNote:
+              `OpenAI publishes no separate limits for this configuration; shown with those of ` +
+              `${twin.displayName}, the model it is based on.`,
+          }
+        : undefined;
+
     // Do not invent a total context from an input-only upstream value, or the
     // generic 128K fallback, for a newly captured OpenAI model.
     // It is left out and flagged, never added with a guess: one new model must
     // not stop every other price from refreshing (2026-12-15 to 12-17 it did).
-    if (providerId === 'openai' && !override?.contextWindow && !before?.contextWindow) {
+    if (providerId === 'openai' && !override?.contextWindow && !inherited && !before?.contextWindow) {
       review.push({
         id,
         reason:
@@ -347,11 +384,35 @@ export function mergeCatalog(input: MergeInput): MergeResult {
     } else if (!override && previous) {
       // Only interesting once there is a published catalog to be new *against*;
       // on a cold start every model is "new" and the flag would be noise.
+      const group = specialty ? specialtyInfo({ specialty })?.label : undefined;
       reasons.push({
         code: 'new-model',
-        text: feed?.auto
-          ? "new model captured by its vendor's own label — confirm name and rates"
-          : 'new model discovered by pattern match — confirm name and rates',
+        text: group
+          ? `new specialized model (${group}${basedOn ? `, based on ${basedOn}` : ''}) — confirm name, rates and access`
+          : feed?.auto
+            ? "new model captured by its vendor's own label — confirm name and rates"
+            : 'new model discovered by pattern match — confirm name and rates',
+      });
+    }
+
+    // Limits a reviewer recorded as an estimate give way to the feed's the
+    // morning it publishes both ceilings. OpenAI's model pages give the total
+    // context as input plus output (922,000 + 128,000 = 1,050,000), so the
+    // total is their sum. Flagged once, so a person moves it into the override.
+    const feedLimits =
+      override?.limitsEstimated && feed?.maxInput !== undefined && feed.maxOutput !== undefined
+        ? {
+            maxInput: feed.maxInput,
+            maxOutput: feed.maxOutput,
+            contextWindow: feed.maxInput + feed.maxOutput,
+          }
+        : undefined;
+    if (feedLimits) {
+      reasons.push({
+        code: 'estimated-limits-replaced',
+        text:
+          `the feed now gives limits for this model (${feedLimits.maxInput} in / ${feedLimits.maxOutput} out), ` +
+          'replacing the estimate — confirm against OpenAI and update the override',
       });
     }
 
@@ -443,7 +504,13 @@ export function mergeCatalog(input: MergeInput): MergeResult {
           ? (before.provenance.statusBeforeStale ?? before.status)
           : before?.status) ??
         'current',
-      contextWindow: override?.contextWindow ?? feed?.contextWindow ?? before?.contextWindow ?? 128_000,
+      contextWindow:
+        feedLimits?.contextWindow ??
+        override?.contextWindow ??
+        inherited?.contextWindow ??
+        feed?.contextWindow ??
+        before?.contextWindow ??
+        128_000,
       pricing,
       tokenizer,
       capabilities: override?.capabilities ??
@@ -465,22 +532,98 @@ export function mergeCatalog(input: MergeInput): MergeResult {
       },
       ...(override?.aliasOf ? { aliasOf: override.aliasOf } : {}),
       ...(override?.releaseDate ? { releaseDate: override.releaseDate } : {}),
-      ...((override?.maxInput ?? before?.maxInput) !== undefined
-        ? { maxInput: override?.maxInput ?? before?.maxInput }
+      ...((feedLimits?.maxInput ?? override?.maxInput ?? inherited?.maxInput ?? before?.maxInput) !==
+      undefined
+        ? { maxInput: feedLimits?.maxInput ?? override?.maxInput ?? inherited?.maxInput ?? before?.maxInput }
         : {}),
-      ...((override?.limitsSource ?? before?.limitsSource)
-        ? { limitsSource: override?.limitsSource ?? before?.limitsSource }
+      ...((override?.limitsSource ?? inherited?.limitsSource ?? before?.limitsSource)
+        ? { limitsSource: override?.limitsSource ?? inherited?.limitsSource ?? before?.limitsSource }
         : {}),
-      ...((override?.maxOutput ?? feed?.maxOutput ?? before?.maxOutput)
-        ? { maxOutput: override?.maxOutput ?? feed?.maxOutput ?? before?.maxOutput }
+      ...((feedLimits?.maxOutput ??
+      override?.maxOutput ??
+      inherited?.maxOutput ??
+      feed?.maxOutput ??
+      before?.maxOutput)
+        ? {
+            maxOutput:
+              feedLimits?.maxOutput ??
+              override?.maxOutput ??
+              inherited?.maxOutput ??
+              feed?.maxOutput ??
+              before?.maxOutput,
+          }
         : {}),
-      ...(override?.capabilityIndex !== undefined ? { capabilityIndex: override.capabilityIndex } : {}),
+      ...(feedLimits
+        ? {
+            limitsNote:
+              "OpenAI has not published this model's limits; the input and output ceilings are the LiteLLM " +
+              "feed's, and the context window is their sum, as on OpenAI's own model pages.",
+          }
+        : override?.limitsEstimated
+          ? { limitsEstimated: true, ...(override.limitsNote ? { limitsNote: override.limitsNote } : {}) }
+          : override?.limitsNote
+            ? { limitsNote: override.limitsNote }
+            : inherited && !override?.contextWindow
+              ? { limitsNote: inherited.limitsNote }
+              : {}),
+      // Never scored: a specialized model is not compared on the value map.
+      ...(override?.capabilityIndex !== undefined && !specialty
+        ? { capabilityIndex: override.capabilityIndex }
+        : {}),
+      ...(specialty
+        ? {
+            specialty,
+            ...(basedOn ? { basedOn } : {}),
+            access: isSpecialty(specialty)
+              ? SPECIALTIES[specialty].access
+              : 'Check with the vendor whether your account can use it.',
+          }
+        : {}),
     };
 
     models.push(model);
     for (const reason of reasons) {
       review.push({
         id,
+        reason: reason.text,
+        code: reason.code,
+        isNew: !wasAlreadyRaised(before, reason),
+      });
+    }
+  }
+
+  // Second pass, once every row exists: a configuration must point at a model
+  // that is really there, and a healthcare or legal configuration that costs
+  // something different from the model it is based on is worth a person's
+  // look (flagged, never blocked: OpenAI may price them apart one day).
+  const merged = new Map(models.map((m) => [m.id, m]));
+  for (const model of models) {
+    if (model.basedOn === undefined) continue;
+    const twin = merged.get(model.basedOn);
+    if (!twin || twin.specialty !== undefined) {
+      delete model.basedOn;
+      continue;
+    }
+    if (
+      (model.specialty === 'healthcare' || model.specialty === 'legal') &&
+      model.status !== 'deprecated' &&
+      !samePriceAs(model, twin)
+    ) {
+      const reason: Reason = {
+        code: 'specialty-price-differs',
+        text:
+          `${model.specialty} configuration priced differently from ${twin.id} ` +
+          `($${model.pricing.input}/$${model.pricing.output} vs $${twin.pricing.input}/$${twin.pricing.output}) — confirm on OpenAI's pricing page`,
+      };
+      const before = previousById.get(model.id);
+      model.provenance = {
+        ...model.provenance,
+        needsReview: true,
+        reviewNote: mergeNote(model.provenance.reviewNote, reason.text),
+        reviewCodes: mergeCodes(model.provenance.reviewCodes, [reason.code]),
+      };
+      review.push({
+        id: model.id,
         reason: reason.text,
         code: reason.code,
         isNew: !wasAlreadyRaised(before, reason),
@@ -497,6 +640,19 @@ export function mergeCatalog(input: MergeInput): MergeResult {
   };
 
   return { catalog, review, stale: staleIds, corrections };
+}
+
+/** The limits an override records for a model the catalog has not published yet. */
+function twinFromOverride(override: Override | undefined): Model | undefined {
+  if (!override?.contextWindow) return undefined;
+  return {
+    id: override.id,
+    displayName: override.displayName ?? override.id,
+    contextWindow: override.contextWindow,
+    ...(override.maxInput !== undefined ? { maxInput: override.maxInput } : {}),
+    ...(override.maxOutput !== undefined ? { maxOutput: override.maxOutput } : {}),
+    ...(override.limitsSource ? { limitsSource: override.limitsSource } : {}),
+  } as Model;
 }
 
 /** Keep an existing note but do not repeat a reason already recorded in it. */

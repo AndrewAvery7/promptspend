@@ -29,6 +29,7 @@ import { Catalog } from '@/lib/pricing/catalog';
 import type { Model, Pricing } from '@/lib/pricing/types';
 import { isCalendarDate, priceOn, type PriceHistory } from '@/lib/pricing/history';
 import { provenanceOf } from './provenance';
+import { specialtyInfo } from '@/lib/pricing/specialty';
 
 // The comparison workload and the cheaper-model search moved to the site's lib
 // when the VS Code extension needed them verbatim. Re-exported here so this
@@ -37,6 +38,33 @@ import { provenanceOf } from './provenance';
 import { findCheaperModels, DEFAULT_WORKLOAD, DEFAULT_SCALE } from '@/lib/select/cheaper';
 
 export { DEFAULT_WORKLOAD, DEFAULT_SCALE };
+
+export interface SpecializedBlock {
+  group: string;
+  label: string;
+  based_on?: string;
+  access: string;
+  note: string;
+}
+
+/**
+ * The specialized-model label, for every tool that names a model. The note is
+ * the rule an agent must follow: never offer a specialized model as a swap for
+ * a general one, or the other way round (owner decision 2026-12-17).
+ */
+export function specializedBlock(model: Model): SpecializedBlock | undefined {
+  const info = specialtyInfo(model);
+  if (!info) return undefined;
+  return {
+    group: info.id,
+    label: info.label,
+    ...(model.basedOn ? { based_on: model.basedOn } : {}),
+    access: model.access ?? info.access,
+    note:
+      `A specialized ${info.label.toLowerCase()} model. Do not suggest it as a replacement for a general-purpose ` +
+      'model, or a general-purpose model as a replacement for it.',
+  };
+}
 
 export interface PriceBlock {
   model: string;
@@ -52,6 +80,11 @@ export interface PriceBlock {
   max_input?: number;
   max_output?: number;
   limits_source?: string;
+  /** Set when the limits are an estimate or borrowed from another model. */
+  limits_note?: string;
+  limits_estimated?: boolean;
+  /** Present on a specialized model (healthcare, legal, life sciences, cybersecurity). */
+  specialized?: SpecializedBlock;
   promotional_pricing?: {
     in_force_until: string;
     standard_input_per_million_usd: number;
@@ -86,6 +119,10 @@ function priceBlock(catalog: Catalog, model: Model, asOf: Date): PriceBlock {
   if (model.maxInput !== undefined) block.max_input = model.maxInput;
   if (model.maxOutput !== undefined) block.max_output = model.maxOutput;
   if (model.limitsSource !== undefined) block.limits_source = model.limitsSource;
+  if (model.limitsNote !== undefined) block.limits_note = model.limitsNote;
+  if (model.limitsEstimated === true) block.limits_estimated = true;
+  const specialized = specializedBlock(model);
+  if (specialized) block.specialized = specialized;
   // A promoted rate that silently differs from the vendor's headline number is
   // the kind of unexplained discrepancy this server exists to avoid, so say
   // both figures and when the cheaper one lapses.
@@ -450,9 +487,11 @@ export function findCheaper(catalog: Catalog, generatedAt: string, input: Cheape
     },
   });
 
+  const specialized = specializedBlock(target);
   if (note !== undefined) {
     return {
       model: target.id,
+      ...(specialized ? { specialized } : {}),
       alternatives: [],
       // The shared helper words this for a general caller; the tool's own
       // parameter is what an agent can actually change, so say so.
@@ -464,6 +503,12 @@ export function findCheaper(catalog: Catalog, generatedAt: string, input: Cheape
     model: target.id,
     current_cost_per_month_usd: Number((targetRow?.scaled.perMonth ?? 0).toFixed(2)),
     capability_bar: capabilityBar ?? null,
+    ...(specialized
+      ? {
+          specialized,
+          scope: `Only other ${specialized.label.toLowerCase()} models are compared with a specialized model.`,
+        }
+      : {}),
     alternatives: cheaper.slice(0, 5).map((r) => ({
       model: r.model.id,
       display_name: r.model.displayName,

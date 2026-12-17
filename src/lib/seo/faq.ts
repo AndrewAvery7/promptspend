@@ -76,7 +76,17 @@ export function modelFaq(page: ModelPage, input: ModelFaqInput): Faq[] {
     });
   }
 
-  if (page.alternatives.length === 0) {
+  if (page.specialty) {
+    const group = page.specialty.label.toLowerCase();
+    const top = page.alternatives.slice(0, 3).map((alt) => alt.model.displayName);
+    faqs.push({
+      question: `Is there a cheaper alternative to ${name}?`,
+      answer:
+        top.length === 0
+          ? `${name} is a specialized ${group} model, and no other ${group} model in the catalog is cheaper on a blended rate. PromptSpend never suggests a general-purpose model as a swap for a specialized one.`
+          : `${name} is a specialized ${group} model, so only other ${group} models are compared with it: ${list(top)} cost less on a blended rate. PromptSpend never suggests a general-purpose model as a swap for a specialized one.`,
+    });
+  } else if (page.alternatives.length === 0) {
     faqs.push({
       question: `Is there a cheaper alternative to ${name}?`,
       answer: `No. No current, non-stale model in the catalog is cheaper than ${name} on a blended rate (75% input, 25% output).`,
@@ -146,16 +156,19 @@ export function providerFaq(
 ): Faq[] {
   const name = page.provider.name;
   const faqs: Faq[] = [];
-  const models = page.models;
+  // Cheapest and dearest among the general-purpose models: a specialized one
+  // (healthcare, legal, …) is listed on the page but is not a choice this ranks.
+  const general = page.models.filter((entry) => entry.model.specialty === undefined);
+  const models = general.length > 0 ? general : page.models;
   if (models.length > 0) {
     const cheapest = models[0]!;
     const dearest = models[models.length - 1]!;
     faqs.push({
       question: `How much do ${name} API models cost?`,
       answer:
-        models.length === 1
+        page.models.length === 1
           ? `PromptSpend tracks one ${name} model, ${cheapest.model.displayName}, at ${usd(cheapest.effective.input)} per 1M input tokens and ${usd(cheapest.effective.output)} per 1M output tokens.`
-          : `PromptSpend tracks ${models.length} ${name} models. The cheapest on a blended rate is ${cheapest.model.displayName}, at ${usd(cheapest.effective.input)} per 1M input tokens and ${usd(cheapest.effective.output)} per 1M output tokens; the most expensive is ${dearest.model.displayName}, at ${usd(dearest.effective.input)} in and ${usd(dearest.effective.output)} out.`,
+          : `PromptSpend tracks ${page.models.length} ${name} models. The cheapest${general.length < page.models.length ? ' general-purpose model' : ''} on a blended rate is ${cheapest.model.displayName}, at ${usd(cheapest.effective.input)} per 1M input tokens and ${usd(cheapest.effective.output)} per 1M output tokens; the most expensive is ${dearest.model.displayName}, at ${usd(dearest.effective.input)} in and ${usd(dearest.effective.output)} out.`,
     });
   }
   if (freeTier) {

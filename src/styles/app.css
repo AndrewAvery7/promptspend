@@ -953,6 +953,24 @@ body.tour-active .main {
 [data-theme='dark'] .badge--cheapest {
   color: #04241a;
 }
+/* Specialized models: one badge per group, its own hue on a tint of itself. */
+.badge--specialty {
+  --spec: var(--muted);
+  color: var(--spec);
+  background: color-mix(in srgb, var(--spec) 12%, transparent);
+}
+.badge--specialty[data-specialty='healthcare'] {
+  --spec: var(--spec-healthcare);
+}
+.badge--specialty[data-specialty='legal'] {
+  --spec: var(--spec-legal);
+}
+.badge--specialty[data-specialty='life-sciences'] {
+  --spec: var(--spec-life-sciences);
+}
+.badge--specialty[data-specialty='cybersecurity'] {
+  --spec: var(--spec-cybersecurity);
+}
 .selection-count {
   font-size: 0.78rem;
   color: var(--muted);

@@ -502,3 +502,76 @@ describe('get_price on a past date', () => {
     expect(getPriceOn(catalog, history, 'gpt-test-mini', '2026-08-20')).toHaveProperty('error');
   });
 });
+
+describe('specialized models (healthcare, legal, life sciences, cybersecurity)', () => {
+  const pro = RAW.models[0]!;
+  const withSpecialized = new Catalog({
+    ...RAW,
+    models: [
+      ...RAW.models,
+      {
+        ...pro,
+        id: 'gpt-test-pro-healthcare',
+        displayName: 'GPT Test Pro (Healthcare)',
+        capabilityIndex: undefined,
+        // Far cheaper than anything general, so it would win any search it entered.
+        pricing: { input: 0.01, output: 0.02 },
+        specialty: 'healthcare',
+        basedOn: 'gpt-test-pro',
+        access: 'Check with OpenAI whether your account can use it.',
+      },
+      {
+        ...pro,
+        id: 'gpt-test-cyber',
+        displayName: 'GPT Test Cyber (Cybersecurity)',
+        capabilityIndex: undefined,
+        pricing: { input: 20, output: 100 },
+        specialty: 'cybersecurity',
+        access: "Needs OpenAI's Daybreak Red approval for your organization.",
+        limitsEstimated: true,
+        limitsNote: "OpenAI has not published this model's limits; shown at a conservative estimate.",
+      },
+    ],
+  });
+
+  it('get_price labels the group, the twin, who can use it, and estimated limits', () => {
+    const health = getPrice(withSpecialized, AT, 'gpt-test-pro-healthcare') as {
+      specialized: { group: string; based_on: string; access: string; note: string };
+    };
+    expect(health.specialized).toMatchObject({
+      group: 'healthcare',
+      label: 'Healthcare',
+      based_on: 'gpt-test-pro',
+      access: 'Check with OpenAI whether your account can use it.',
+    });
+    expect(health.specialized.note).toContain('Do not suggest it as a replacement');
+    const cyber = getPrice(withSpecialized, AT, 'gpt-test-cyber') as {
+      limits_estimated?: boolean;
+      limits_note?: string;
+    };
+    expect(cyber.limits_estimated).toBe(true);
+    expect(cyber.limits_note).toContain('estimate');
+    expect(
+      (getPrice(withSpecialized, AT, 'gpt-test-pro') as { specialized?: unknown }).specialized,
+    ).toBeUndefined();
+  });
+
+  it('find_cheaper never offers a specialized model for a general one', () => {
+    const r = findCheaper(withSpecialized, AT, { model: 'gpt-test-pro', min_capability: 0 }) as {
+      alternatives: { model: string }[];
+    };
+    expect(r.alternatives.length).toBeGreaterThan(0);
+    for (const alt of r.alternatives) expect(alt.model).not.toMatch(/healthcare|cyber/);
+  });
+
+  it('find_cheaper never offers a general model, or another group, for a specialized one', () => {
+    const r = findCheaper(withSpecialized, AT, { model: 'gpt-test-cyber', min_capability: 0 }) as {
+      alternatives: unknown[];
+      note: string;
+      specialized: { group: string };
+    };
+    expect(r.alternatives).toEqual([]);
+    expect(r.specialized.group).toBe('cybersecurity');
+    expect(r.note).toContain('never suggested as a swap');
+  });
+});

@@ -9,6 +9,16 @@ on their own schedule and are not releases.
 
 ### Added
 
+- **OpenAI's Specialized models are listed, each labeled with its group** (owner decision 2026-12-17). The 15
+  healthcare, legal, life sciences (GPT-Rosalind) and cybersecurity (Daybreak) models on OpenAI's pricing page are in
+  the catalog with a colored badge per group, a "Show specialized models" switch on Estimate and Compare (search
+  always finds them), and their own model pages with a one-line note, who can use them and a link to OpenAI's
+  pricing. They are never offered as a cheaper swap for a general-purpose model, or the other way round (site, MCP
+  server, VS Code extension), and stay off the value map, the "cheapest" headlines and the comparison pages. Limits
+  are never left blank: a healthcare or legal configuration shows the limits of the model it is based on, and a
+  model OpenAI has not published limits for shows a marked estimate, each saying where the figure came from. The
+  API, the CSV and the MCP server return `specialty`, `basedOn` and `access`; the daily sync labels a new
+  specialized OpenAI model the morning it appears and flags it once for review.
 - **Social proof under the homepage hero, and a questions page** (owner decision 2026-12-07, after an outside
   audit marked the site down for having neither). A "Works with" row links each tool PromptSpend plugs into to its
   install page, and the MCP server's npm and the extension's Open VSX download totals are shown with a link to each

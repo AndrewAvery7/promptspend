@@ -239,6 +239,9 @@ export function renderLlmsFullTxt(set: PageSet, input: LlmsTxtInput): string {
           `Intro rate until ${model.pricing.intro.until}; standard ${rateText(model.pricing.input)} in / ${rateText(model.pricing.output)} out`,
         );
       }
+      if (page.specialty) {
+        notes.push(`Specialized model (${page.specialty.label}): ${page.specialty.access}`);
+      }
       if (model.provenance.needsReview) {
         notes.push(`FLAGGED FOR REVIEW: ${model.provenance.reviewNote ?? 'awaiting a human check'}`);
       }

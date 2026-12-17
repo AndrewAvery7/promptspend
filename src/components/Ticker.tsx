@@ -1,5 +1,6 @@
 import type { Catalog } from '@/lib/pricing/catalog';
 import { Rate, useAsOf } from './PromoRate';
+import { isSpecialized } from '@/lib/pricing/specialty';
 
 /**
  * The freshness strip. Everything on it is derived from the live catalog, so it
@@ -31,7 +32,8 @@ function buildItems(catalog: Catalog, asOf: Date): { key: string; node: React.Re
   const spread = catalog.rateSpread();
 
   const cheapestInput = [...catalog.selectableModels]
-    .filter((m) => m.pricing.input > 0)
+    // General-purpose models only: a specialized model is not a choice this ranks.
+    .filter((m) => m.pricing.input > 0 && !isSpecialized(m))
     .sort((a, b) => a.pricing.input - b.pricing.input)[0];
 
   if (cheapestInput) {

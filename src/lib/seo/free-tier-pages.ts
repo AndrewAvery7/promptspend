@@ -126,7 +126,13 @@ export function buildFreeTierPages(
       }));
 
       const cheapest = catalog.models
-        .filter((m) => m.providerId === providerId && Catalog.isSelectable(m) && modelPages.has(m.id))
+        .filter(
+          (m) =>
+            m.providerId === providerId &&
+            Catalog.isSelectable(m) &&
+            m.specialty === undefined &&
+            modelPages.has(m.id),
+        )
         .sort((a, b) => blendedRate(a, asOf) - blendedRate(b, asOf) || a.id.localeCompare(b.id))[0];
       const after = cheapest
         ? {

@@ -22,6 +22,7 @@ import {
 } from './inventory';
 import { effectivePricing } from '@/lib/engine/cost';
 import { formatRate } from '@/lib/engine/format';
+import { specialtyLines } from './present';
 
 /**
  * Most files the sweep will read.
@@ -143,6 +144,9 @@ export class WorkspaceCostProvider implements vscode.TreeDataProvider<Node> {
         `${fileCount} file${fileCount === 1 ? '' : 's'}`;
       item.tooltip = new vscode.MarkdownString(
         `\`${model.id}\`\n\nConfirmed ${model.provenance.lastVerified}` +
+          specialtyLines(model)
+            .map((line) => `\n\n${line}`)
+            .join('') +
           (model.provenance.needsReview ? '\n\n⚠ This price is disputed.' : ''),
       );
       item.iconPath = new vscode.ThemeIcon(model.provenance.needsReview ? 'warning' : 'symbol-constant');

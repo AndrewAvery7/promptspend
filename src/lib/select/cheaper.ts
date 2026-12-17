@@ -18,6 +18,7 @@
 import { compareModels, type ComparisonRow, type Workload, type Scale } from '../engine/cost';
 import type { Catalog } from '../pricing/catalog';
 import type { Model } from '../pricing/types';
+import { isSpecialized, sameSpecialty, specialtyInfo } from '../pricing/specialty';
 
 /**
  * A mid-sized assistant turn with history, at a thousand conversations a day.
@@ -69,13 +70,21 @@ export interface CheaperResult {
  * Aliases are excluded because a routing alias and its target are one
  * purchasable model, and offering someone `gpt-5.6` as a saving over
  * `gpt-5.6-sol` would be offering them the thing they already have.
+ *
+ * Specialized models (healthcare, legal, life sciences, cybersecurity) are only
+ * ever compared within their own group: a general model is never offered as a
+ * swap for one, nor one for a general model. They need the vendor's approval or
+ * are configured for one field, so "cheaper" across that line is not the same job.
  */
 export function findCheaperModels(
   catalog: Catalog,
   target: Model,
   options: CheaperOptions = {},
 ): CheaperResult {
-  const bar = options.minCapability ?? target.capabilityIndex;
+  // Specialized models are never scored, so a capability bar cannot apply to
+  // their group: compare them on price within the group alone.
+  const specialized = isSpecialized(target);
+  const bar = specialized ? undefined : (options.minCapability ?? target.capabilityIndex);
 
   const candidates = catalog.models.filter(
     (m) =>
@@ -83,6 +92,7 @@ export function findCheaperModels(
       m.status === 'current' &&
       m.id !== target.id &&
       m.provenance.stale !== true &&
+      sameSpecialty(target, m) &&
       (bar === undefined || (m.capabilityIndex !== undefined && m.capabilityIndex >= bar)),
   );
 
@@ -92,8 +102,10 @@ export function findCheaperModels(
       targetRow: undefined,
       capabilityBar: bar,
       cheaper: [],
-      note:
-        bar === undefined
+      note: specialized
+        ? `No other current ${specialtyInfo(target)!.label.toLowerCase()} model to compare with. ` +
+          'A general-purpose model is never suggested as a swap for a specialized one.'
+        : bar === undefined
           ? 'No comparable current models found.'
           : `No current model scores at or above ${bar} on the capability estimate. ` +
             `That estimate is illustrative, not a benchmark — lower the bar to widen the search.`,

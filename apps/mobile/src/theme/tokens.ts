@@ -17,7 +17,15 @@ export type MobileTheme = {
   surfaceRaised: string;
   text: string;
   warning: string;
+  /** Specialized-model group hues (healthcare, legal, life sciences,
+   *  cybersecurity), the same as the website's --spec-* tokens. */
+  specialty: Record<'healthcare' | 'legal' | 'life-sciences' | 'cybersecurity', string>;
 };
+
+const specialtyHues = {
+  light: { healthcare: '#0B6A72', legal: '#7A3D9E', 'life-sciences': '#576710', cybersecurity: '#A92D63' },
+  dark: { healthcare: '#4CC4CB', legal: '#C49BE6', 'life-sciences': '#B3CB4C', cybersecurity: '#F28DBD' },
+} as const;
 
 const base = {
   light: {
@@ -90,6 +98,7 @@ export function createMobileTheme(
     information: isDark ? '#4D93CE' : '#2166A5',
     savings: isDark ? '#3CCB7F' : '#0E7B43',
     warning: isDark ? '#F5B849' : '#9A5B08',
+    specialty: { ...specialtyHues[scheme] },
   };
 }
 
