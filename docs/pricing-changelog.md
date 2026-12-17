@@ -2159,3 +2159,12 @@ value that moves in the same run as its source URL is a correction.
 
 - **Review** `subq-subq-savant-1.4` — provenance.needsReview: true → —
 - **Review** `subq-subq-savant-1.4` — provenance.reviewNote: the vendor's own page disagrees with the record — page lists $0/$0 vs recorded $0.1/$0.5; cached input $0 vs recorded $0.01 → —
+
+## 2026-12-17
+
+- **Coverage** `meta-muse-ember-1.1` — intro.input no longer published: 0 → —
+- **Coverage** `meta-muse-ember-1.1` — intro.output no longer published: 0 → —
+- **Coverage** `meta-muse-ember-1.1` — intro.until no longer published: 2026-12-15 → —
+- **Coverage** `upstage-solar-mini-4-5` — intro.input no longer published: 0.01 → —
+- **Coverage** `upstage-solar-mini-4-5` — intro.output no longer published: 0.04 → —
+- **Coverage** `upstage-solar-mini-4-5` — intro.until no longer published: 2026-12-15 → —

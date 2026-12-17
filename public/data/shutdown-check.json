@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-15T03:37:06.455Z",
+  "checkedAt": "2026-12-17T21:01:18.807Z",
   "sources": [
     {
       "url": "https://developers.openai.com/api/docs/deprecations.md",
       "ok": true,
-      "notices": 187
+      "notices": 188
     },
     {
       "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md",
@@ -14,8 +14,9 @@
     },
     {
       "url": "https://aistudio.google.com/docs/deprecations.md",
-      "ok": true,
-      "notices": 56
+      "ok": false,
+      "notices": 0,
+      "note": "no dated rows found — the page layout may have changed"
     },
     {
       "url": "https://docs.cohere.com/docs/deprecations.md",
@@ -37,24 +38,6 @@
       "shutDown": false,
       "source": "Anthropic's model deprecations page",
       "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
-    },
-    {
-      "id": "gemini-gemini-3.1-flash-lite",
-      "providerId": "google",
-      "vendorName": "gemini-3.1-flash-lite",
-      "date": "2027-05-07",
-      "shutDown": false,
-      "source": "Google's Gemini API deprecations page",
-      "url": "https://aistudio.google.com/docs/deprecations.md"
-    },
-    {
-      "id": "gemini-gemini-4-argon",
-      "providerId": "google",
-      "vendorName": "gemini-4-argon",
-      "date": "2026-12-15",
-      "shutDown": true,
-      "source": "Google's Gemini API deprecations page",
-      "url": "https://aistudio.google.com/docs/deprecations.md"
     },
     {
       "id": "gpt-4.1",
