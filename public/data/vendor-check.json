@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-17T20:58:40.733Z",
+  "checkedAt": "2026-12-17T23:19:16.542Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -45,6 +45,21 @@
         "gpt-6.1-terra",
         "gpt-6-sol",
         "gpt-6-luna",
+        "gpt-6-luna-healthcare",
+        "gpt-6.1-terra-healthcare",
+        "gpt-6.3-astra-healthcare",
+        "gpt-6.2-astra-healthcare",
+        "gpt-6-astra-healthcare",
+        "gpt-6.1-sol-healthcare",
+        "gpt-6.2-sol-healthcare",
+        "gpt-6-astra-law",
+        "gpt-6.2-astra-law",
+        "gpt-6-rosalind",
+        "gpt-rosalind-research",
+        "gpt-rosalind-discovery",
+        "gpt-6-cyber",
+        "gpt-5.6-cyber",
+        "gpt-5.5-cyber-preview",
         "gpt-4.1",
         "gpt-4.1-mini",
         "gpt-4o",
@@ -135,7 +150,7 @@
     {
       "url": "https://docs.x.ai/developers/pricing",
       "ok": true,
-      "note": "10740 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "10748 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "xai-grok-4.6",
         "xai-grok-4.5",
@@ -280,6 +295,17 @@
       "note": "29361 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "minimax-minimax-m3.1-flash"
+      ]
+    },
+    {
+      "url": "https://docs.mistral.ai/inference/pricing",
+      "ok": true,
+      "note": "4590 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "mistral-mistral-5-flash",
+        "mistral-mistral-5-0-flash",
+        "mistral-mistral-5-nano",
+        "mistral-mistral-5-0-nano"
       ]
     },
     {
@@ -677,6 +703,96 @@
       "url": "https://developers.openai.com/api/docs/pricing",
       "status": "confirmed",
       "detail": "page lists $0.1/$0.5 (cached $0.01)"
+    },
+    {
+      "id": "gpt-6-luna-healthcare",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $0.1/$0.5 (cached $0.01)"
+    },
+    {
+      "id": "gpt-6.1-terra-healthcare",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $1/$5 (cached $0.05)"
+    },
+    {
+      "id": "gpt-6.3-astra-healthcare",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $8/$40 (cached $0.4)"
+    },
+    {
+      "id": "gpt-6.2-astra-healthcare",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $8/$40 (cached $0.4)"
+    },
+    {
+      "id": "gpt-6-astra-healthcare",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $10/$50 (cached $1)"
+    },
+    {
+      "id": "gpt-6.1-sol-healthcare",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $2/$10 (cached $0.1)"
+    },
+    {
+      "id": "gpt-6.2-sol-healthcare",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $2/$10 (cached $0.1)"
+    },
+    {
+      "id": "gpt-6-astra-law",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $10/$50 (cached $1)"
+    },
+    {
+      "id": "gpt-6.2-astra-law",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $8/$40 (cached $0.4)"
+    },
+    {
+      "id": "gpt-6-rosalind",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $10/$50 (cached $1)"
+    },
+    {
+      "id": "gpt-rosalind-research",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $5/$25 (cached $0.5)"
+    },
+    {
+      "id": "gpt-rosalind-discovery",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $5/$25 (cached $0.5)"
+    },
+    {
+      "id": "gpt-6-cyber",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $20/$100 (cached $2)"
+    },
+    {
+      "id": "gpt-5.6-cyber",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $12.5/$75 (cached $1.25)"
+    },
+    {
+      "id": "gpt-5.5-cyber-preview",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $12.5/$75 (cached $1.25)"
     },
     {
       "id": "gpt-4.1",
@@ -1165,6 +1281,30 @@
       "detail": "page lists $0.15/$0.6 (cached $0.015)"
     },
     {
+      "id": "mistral-mistral-5-flash",
+      "url": "https://docs.mistral.ai/inference/pricing",
+      "status": "confirmed",
+      "detail": "page lists $0.21/$0.6 (cached $0.025)"
+    },
+    {
+      "id": "mistral-mistral-5-0-flash",
+      "url": "https://docs.mistral.ai/inference/pricing",
+      "status": "confirmed",
+      "detail": "page lists $0.21/$0.6 (cached $0.025)"
+    },
+    {
+      "id": "mistral-mistral-5-nano",
+      "url": "https://docs.mistral.ai/inference/pricing",
+      "status": "confirmed",
+      "detail": "page lists $0.105/$0.3 (cached $0.0125)"
+    },
+    {
+      "id": "mistral-mistral-5-0-nano",
+      "url": "https://docs.mistral.ai/inference/pricing",
+      "status": "confirmed",
+      "detail": "page lists $0.105/$0.3 (cached $0.0125)"
+    },
+    {
       "id": "mistral-mistral-small-2603",
       "url": "https://docs.mistral.ai/models/model-cards/mistral-small-4-0-26-03",
       "status": "confirmed",
@@ -1357,7 +1497,7 @@
       "detail": "page lists $0.25/$2"
     }
   ],
-  "confirmed": 142,
+  "confirmed": 161,
   "mismatched": 0,
   "unconfirmed": 1
 }

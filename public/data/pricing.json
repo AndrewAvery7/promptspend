@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-17T22:39:21.209Z",
+  "generatedAt": "2026-12-17T23:21:57.470Z",
   "providers": [
     {
       "id": "anthropic",
@@ -2931,6 +2931,38 @@
       "capabilityIndex": 81
     },
     {
+      "id": "gpt-5.5-cyber-preview",
+      "providerId": "openai",
+      "displayName": "GPT-5.5 Cyber Preview (Cybersecurity)",
+      "status": "legacy",
+      "contextWindow": 400000,
+      "pricing": {
+        "input": 12.5,
+        "output": 75,
+        "cachedInput": 1.25
+      },
+      "tokenizer": {
+        "kind": "tiktoken",
+        "encoding": "o200k_base"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      },
+      "maxInput": 272000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+      "maxOutput": 128000,
+      "limitsEstimated": true,
+      "limitsNote": "OpenAI publishes no limits for this model; shown as GPT-5.6 Cyber's, its successor (an estimate).",
+      "specialty": "cybersecurity",
+      "access": "Needs OpenAI's Daybreak Red approval for your organization."
+    },
+    {
       "id": "gpt-5.5-pro",
       "providerId": "openai",
       "displayName": "GPT-5.5 Pro",
@@ -2990,6 +3022,44 @@
       "maxInput": 922000,
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5.6",
       "maxOutput": 128000
+    },
+    {
+      "id": "gpt-5.6-cyber",
+      "providerId": "openai",
+      "displayName": "GPT-5.6 Cyber (Cybersecurity)",
+      "status": "current",
+      "contextWindow": 400000,
+      "pricing": {
+        "input": 12.5,
+        "output": 75,
+        "cachedInput": 1.25,
+        "cacheWrite": 15.625,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 25,
+          "output": 112.5,
+          "cachedInput": 2.5,
+          "cacheWrite": 31.25
+        }
+      },
+      "tokenizer": {
+        "kind": "tiktoken",
+        "encoding": "o200k_base"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      },
+      "maxInput": 272000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+      "maxOutput": 128000,
+      "specialty": "cybersecurity",
+      "access": "Needs OpenAI's Daybreak Red approval for your organization."
     },
     {
       "id": "gpt-5.6-luna",
@@ -3145,6 +3215,120 @@
       "capabilityIndex": 90
     },
     {
+      "id": "gpt-6-astra-healthcare",
+      "providerId": "openai",
+      "displayName": "GPT-6 Astra (Healthcare)",
+      "status": "current",
+      "contextWindow": 1050000,
+      "pricing": {
+        "input": 10,
+        "output": 50,
+        "cachedInput": 1,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 20,
+          "output": 75,
+          "cachedInput": 2
+        }
+      },
+      "tokenizer": {
+        "kind": "tiktoken",
+        "encoding": "o200k_base"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+      "maxOutput": 128000,
+      "limitsNote": "OpenAI publishes no separate limits for this configuration; shown with those of GPT-6 Astra, the model it is based on.",
+      "specialty": "healthcare",
+      "basedOn": "gpt-6-astra",
+      "access": "Sold by OpenAI under Specialized models. Check with OpenAI whether your account can use it."
+    },
+    {
+      "id": "gpt-6-astra-law",
+      "providerId": "openai",
+      "displayName": "GPT-6 Astra (Legal)",
+      "status": "current",
+      "contextWindow": 1050000,
+      "pricing": {
+        "input": 10,
+        "output": 50,
+        "cachedInput": 1,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 20,
+          "output": 75,
+          "cachedInput": 2
+        }
+      },
+      "tokenizer": {
+        "kind": "tiktoken",
+        "encoding": "o200k_base"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+      "maxOutput": 128000,
+      "limitsNote": "OpenAI publishes no separate limits for this configuration; shown with those of GPT-6 Astra, the model it is based on.",
+      "specialty": "legal",
+      "basedOn": "gpt-6-astra",
+      "access": "Sold by OpenAI under Specialized models. Check with OpenAI whether your account can use it."
+    },
+    {
+      "id": "gpt-6-cyber",
+      "providerId": "openai",
+      "displayName": "GPT-6 Cyber (Cybersecurity)",
+      "status": "current",
+      "contextWindow": 1050000,
+      "pricing": {
+        "input": 20,
+        "output": 100,
+        "cachedInput": 2,
+        "cacheWrite": 25,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 40,
+          "output": 150,
+          "cachedInput": 4,
+          "cacheWrite": 50
+        }
+      },
+      "tokenizer": {
+        "kind": "tiktoken",
+        "encoding": "o200k_base"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6-cyber",
+      "maxOutput": 128000,
+      "specialty": "cybersecurity",
+      "access": "Needs OpenAI's Daybreak Red approval for your organization."
+    },
+    {
       "id": "gpt-6-luna",
       "providerId": "openai",
       "displayName": "GPT-6 Luna",
@@ -3181,6 +3365,84 @@
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6-luna",
       "maxOutput": 128000,
       "capabilityIndex": 81
+    },
+    {
+      "id": "gpt-6-luna-healthcare",
+      "providerId": "openai",
+      "displayName": "GPT-6 Luna (Healthcare)",
+      "status": "current",
+      "contextWindow": 1050000,
+      "pricing": {
+        "input": 0.1,
+        "output": 0.5,
+        "cachedInput": 0.01,
+        "cacheWrite": 0.125,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 0.2,
+          "output": 0.75,
+          "cachedInput": 0.02,
+          "cacheWrite": 0.25
+        }
+      },
+      "tokenizer": {
+        "kind": "tiktoken",
+        "encoding": "o200k_base"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+      "maxOutput": 128000,
+      "limitsNote": "OpenAI publishes no separate limits for this configuration; shown with those of GPT-6 Luna, the model it is based on.",
+      "specialty": "healthcare",
+      "basedOn": "gpt-6-luna",
+      "access": "Sold by OpenAI under Specialized models. Check with OpenAI whether your account can use it."
+    },
+    {
+      "id": "gpt-6-rosalind",
+      "providerId": "openai",
+      "displayName": "GPT-6 Rosalind (Life Sciences)",
+      "status": "current",
+      "contextWindow": 1050000,
+      "pricing": {
+        "input": 10,
+        "output": 50,
+        "cachedInput": 1,
+        "cacheWrite": 12.5,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 20,
+          "output": 75,
+          "cachedInput": 2,
+          "cacheWrite": 25
+        }
+      },
+      "tokenizer": {
+        "kind": "tiktoken",
+        "encoding": "o200k_base"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      },
+      "maxInput": 922000,
+      "maxOutput": 128000,
+      "limitsNote": "OpenAI publishes no model page for GPT-6 Rosalind. The input and output limits are LiteLLM's, and the total is their sum, as on OpenAI's GPT-6 pages; a third-party report of OpenAI's system card says it shares GPT-6 Astra's weights, which have the same limits.",
+      "specialty": "life-sciences",
+      "access": "API use needs OpenAI's GPT-Rosalind approval for your organization (Trusted Access), for internal research only."
     },
     {
       "id": "gpt-6-sol",
@@ -3259,6 +3521,44 @@
       "capabilityIndex": 90
     },
     {
+      "id": "gpt-6.1-sol-healthcare",
+      "providerId": "openai",
+      "displayName": "GPT-6.1 Sol (Healthcare)",
+      "status": "current",
+      "contextWindow": 1050000,
+      "pricing": {
+        "input": 2,
+        "output": 10,
+        "cachedInput": 0.1,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 4,
+          "output": 15,
+          "cachedInput": 0.2
+        }
+      },
+      "tokenizer": {
+        "kind": "tiktoken",
+        "encoding": "o200k_base"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+      "maxOutput": 128000,
+      "limitsNote": "OpenAI publishes no separate limits for this configuration; shown with those of GPT-6.1 Sol, the model it is based on.",
+      "specialty": "healthcare",
+      "basedOn": "gpt-6.1-sol",
+      "access": "Sold by OpenAI under Specialized models. Check with OpenAI whether your account can use it."
+    },
+    {
       "id": "gpt-6.1-terra",
       "providerId": "openai",
       "displayName": "GPT-6.1 Terra",
@@ -3295,6 +3595,46 @@
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
       "maxOutput": 128000,
       "capabilityIndex": 88
+    },
+    {
+      "id": "gpt-6.1-terra-healthcare",
+      "providerId": "openai",
+      "displayName": "GPT-6.1 Terra (Healthcare)",
+      "status": "current",
+      "contextWindow": 1050000,
+      "pricing": {
+        "input": 1,
+        "output": 5,
+        "cachedInput": 0.05,
+        "cacheWrite": 1.25,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 2,
+          "output": 7.5,
+          "cachedInput": 0.1,
+          "cacheWrite": 2.5
+        }
+      },
+      "tokenizer": {
+        "kind": "tiktoken",
+        "encoding": "o200k_base"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+      "maxOutput": 128000,
+      "limitsNote": "OpenAI publishes no separate limits for this configuration; shown with those of GPT-6.1 Terra, the model it is based on.",
+      "specialty": "healthcare",
+      "basedOn": "gpt-6.1-terra",
+      "access": "Sold by OpenAI under Specialized models. Check with OpenAI whether your account can use it."
     },
     {
       "id": "gpt-6.2-astra",
@@ -3335,6 +3675,86 @@
       "capabilityIndex": 96
     },
     {
+      "id": "gpt-6.2-astra-healthcare",
+      "providerId": "openai",
+      "displayName": "GPT-6.2 Astra (Healthcare)",
+      "status": "current",
+      "contextWindow": 1050000,
+      "pricing": {
+        "input": 8,
+        "output": 40,
+        "cachedInput": 0.4,
+        "cacheWrite": 10,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 16,
+          "output": 60,
+          "cachedInput": 0.8,
+          "cacheWrite": 20
+        }
+      },
+      "tokenizer": {
+        "kind": "tiktoken",
+        "encoding": "o200k_base"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+      "maxOutput": 128000,
+      "limitsNote": "OpenAI publishes no separate limits for this configuration; shown with those of GPT-6.2 Astra, the model it is based on.",
+      "specialty": "healthcare",
+      "basedOn": "gpt-6.2-astra",
+      "access": "Sold by OpenAI under Specialized models. Check with OpenAI whether your account can use it."
+    },
+    {
+      "id": "gpt-6.2-astra-law",
+      "providerId": "openai",
+      "displayName": "GPT-6.2 Astra (Legal)",
+      "status": "current",
+      "contextWindow": 1050000,
+      "pricing": {
+        "input": 8,
+        "output": 40,
+        "cachedInput": 0.4,
+        "cacheWrite": 10,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 16,
+          "output": 60,
+          "cachedInput": 0.8,
+          "cacheWrite": 20
+        }
+      },
+      "tokenizer": {
+        "kind": "tiktoken",
+        "encoding": "o200k_base"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+      "maxOutput": 128000,
+      "limitsNote": "OpenAI publishes no separate limits for this configuration; shown with those of GPT-6.2 Astra, the model it is based on.",
+      "specialty": "legal",
+      "basedOn": "gpt-6.2-astra",
+      "access": "Sold by OpenAI under Specialized models. Check with OpenAI whether your account can use it."
+    },
+    {
       "id": "gpt-6.2-sol",
       "providerId": "openai",
       "displayName": "GPT-6.2 Sol",
@@ -3371,6 +3791,46 @@
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
       "maxOutput": 128000,
       "capabilityIndex": 94
+    },
+    {
+      "id": "gpt-6.2-sol-healthcare",
+      "providerId": "openai",
+      "displayName": "GPT-6.2 Sol (Healthcare)",
+      "status": "current",
+      "contextWindow": 1050000,
+      "pricing": {
+        "input": 2,
+        "output": 10,
+        "cachedInput": 0.1,
+        "cacheWrite": 2.5,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 4,
+          "output": 15,
+          "cachedInput": 0.2,
+          "cacheWrite": 5
+        }
+      },
+      "tokenizer": {
+        "kind": "tiktoken",
+        "encoding": "o200k_base"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+      "maxOutput": 128000,
+      "limitsNote": "OpenAI publishes no separate limits for this configuration; shown with those of GPT-6.2 Sol, the model it is based on.",
+      "specialty": "healthcare",
+      "basedOn": "gpt-6.2-sol",
+      "access": "Sold by OpenAI under Specialized models. Check with OpenAI whether your account can use it."
     },
     {
       "id": "gpt-6.3-astra",
@@ -3410,6 +3870,108 @@
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
       "maxOutput": 128000,
       "capabilityIndex": 97
+    },
+    {
+      "id": "gpt-6.3-astra-healthcare",
+      "providerId": "openai",
+      "displayName": "GPT-6.3 Astra (Healthcare)",
+      "status": "current",
+      "contextWindow": 1050000,
+      "pricing": {
+        "input": 8,
+        "output": 40,
+        "cachedInput": 0.4,
+        "cacheWrite": 10,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 16,
+          "output": 60,
+          "cachedInput": 0.8,
+          "cacheWrite": 20
+        }
+      },
+      "tokenizer": {
+        "kind": "tiktoken",
+        "encoding": "o200k_base"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      },
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+      "maxOutput": 128000,
+      "limitsNote": "OpenAI publishes no separate limits for this configuration; shown with those of GPT-6.3 Astra, the model it is based on.",
+      "specialty": "healthcare",
+      "basedOn": "gpt-6.3-astra",
+      "access": "Sold by OpenAI under Specialized models. Check with OpenAI whether your account can use it."
+    },
+    {
+      "id": "gpt-rosalind-discovery",
+      "providerId": "openai",
+      "displayName": "GPT Rosalind Discovery (Life Sciences)",
+      "status": "current",
+      "contextWindow": 400000,
+      "pricing": {
+        "input": 5,
+        "output": 25,
+        "cachedInput": 0.5
+      },
+      "tokenizer": {
+        "kind": "tiktoken",
+        "encoding": "o200k_base"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      },
+      "maxInput": 272000,
+      "maxOutput": 128000,
+      "limitsEstimated": true,
+      "limitsNote": "OpenAI has not published this model's limits; shown at a conservative estimate.",
+      "specialty": "life-sciences",
+      "access": "API use needs OpenAI's GPT-Rosalind approval for your organization (Trusted Access), for internal research only."
+    },
+    {
+      "id": "gpt-rosalind-research",
+      "providerId": "openai",
+      "displayName": "GPT Rosalind Research (Life Sciences)",
+      "status": "current",
+      "contextWindow": 400000,
+      "pricing": {
+        "input": 5,
+        "output": 25,
+        "cachedInput": 0.5
+      },
+      "tokenizer": {
+        "kind": "tiktoken",
+        "encoding": "o200k_base"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      },
+      "maxInput": 272000,
+      "maxOutput": 128000,
+      "limitsEstimated": true,
+      "limitsNote": "OpenAI has not published this model's limits; shown at a conservative estimate.",
+      "specialty": "life-sciences",
+      "access": "API use needs OpenAI's GPT-Rosalind approval for your organization (Trusted Access), for internal research only."
     },
     {
       "id": "inception-mercury-2",

@@ -2175,3 +2175,21 @@ value that moves in the same run as its source URL is a correction.
 - **Added** `mistral-mistral-5-0-nano` — Mistral 5.0 Nano ($0.105 in / $0.3 out per 1M)
 - **Added** `mistral-mistral-5-flash` — Mistral 5 Flash ($0.21 in / $0.6 out per 1M)
 - **Added** `mistral-mistral-5-nano` — Mistral 5 Nano ($0.105 in / $0.3 out per 1M)
+
+## 2026-12-17
+
+- **Added** `gpt-5.5-cyber-preview` — GPT-5.5 Cyber Preview (Cybersecurity) ($12.5 in / $75 out per 1M)
+- **Added** `gpt-5.6-cyber` — GPT-5.6 Cyber (Cybersecurity) ($12.5 in / $75 out per 1M)
+- **Added** `gpt-6-astra-healthcare` — GPT-6 Astra (Healthcare) ($10 in / $50 out per 1M)
+- **Added** `gpt-6-astra-law` — GPT-6 Astra (Legal) ($10 in / $50 out per 1M)
+- **Added** `gpt-6-cyber` — GPT-6 Cyber (Cybersecurity) ($20 in / $100 out per 1M)
+- **Added** `gpt-6-luna-healthcare` — GPT-6 Luna (Healthcare) ($0.1 in / $0.5 out per 1M)
+- **Added** `gpt-6-rosalind` — GPT-6 Rosalind (Life Sciences) ($10 in / $50 out per 1M)
+- **Added** `gpt-6.1-sol-healthcare` — GPT-6.1 Sol (Healthcare) ($2 in / $10 out per 1M)
+- **Added** `gpt-6.1-terra-healthcare` — GPT-6.1 Terra (Healthcare) ($1 in / $5 out per 1M)
+- **Added** `gpt-6.2-astra-healthcare` — GPT-6.2 Astra (Healthcare) ($8 in / $40 out per 1M)
+- **Added** `gpt-6.2-astra-law` — GPT-6.2 Astra (Legal) ($8 in / $40 out per 1M)
+- **Added** `gpt-6.2-sol-healthcare` — GPT-6.2 Sol (Healthcare) ($2 in / $10 out per 1M)
+- **Added** `gpt-6.3-astra-healthcare` — GPT-6.3 Astra (Healthcare) ($8 in / $40 out per 1M)
+- **Added** `gpt-rosalind-discovery` — GPT Rosalind Discovery (Life Sciences) ($5 in / $25 out per 1M)
+- **Added** `gpt-rosalind-research` — GPT Rosalind Research (Life Sciences) ($5 in / $25 out per 1M)
