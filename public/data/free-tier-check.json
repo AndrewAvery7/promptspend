@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-17T23:20:59.498Z",
+  "checkedAt": "2026-12-17T23:44:35.874Z",
   "facts": {
     "alibaba-account-info": {
       "status": "confirmed",
@@ -642,11 +642,11 @@
       "lastConfirmed": "2026-12-17"
     },
     "xiaomi-changelog-registration-credit": {
-      "status": "unread",
+      "status": "confirmed",
       "lastConfirmed": "2026-12-17"
     },
     "xiaomi-changelog-trial-credit": {
-      "status": "unread",
+      "status": "confirmed",
       "lastConfirmed": "2026-12-17"
     },
     "xiaomi-desktop-privacy-trains": {
@@ -654,11 +654,11 @@
       "lastConfirmed": "2026-12-17"
     },
     "xiaomi-negative-balance-stops-service": {
-      "status": "confirmed",
+      "status": "unread",
       "lastConfirmed": "2026-12-17"
     },
     "xiaomi-overseas-topup-methods": {
-      "status": "confirmed",
+      "status": "unread",
       "lastConfirmed": "2026-12-17"
     },
     "xiaomi-pay-as-you-go-balance": {

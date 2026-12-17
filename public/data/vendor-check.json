@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-17T23:19:16.542Z",
+  "checkedAt": "2026-12-17T23:42:29.575Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -1104,7 +1104,7 @@
       "id": "mistral-mistral-large-4-0",
       "url": "https://docs.mistral.ai/models/mistral-large-4",
       "status": "unconfirmed",
-      "detail": "not priced on the page (only Mistral Large 4 (v26.10) is listed; no mistral-large-4-0 entry appears on the page)"
+      "detail": "not priced on the page (page lists only Mistral Large 4 (v26.10); no mistral-large-4-0 is priced)"
     },
     {
       "id": "global.amazon.ergo-1.0",
@@ -1385,14 +1385,14 @@
     {
       "id": "tencent-hy4-flash",
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
-      "status": "confirmed",
-      "detail": "page lists $0.07/$0.281 (cached $0.003)"
+      "status": "unconfirmed",
+      "detail": "the reading returned no entry for this model"
     },
     {
       "id": "tencent-hy3",
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
-      "status": "confirmed",
-      "detail": "page lists $0.132/$0.528 (cached $0.033)"
+      "status": "unconfirmed",
+      "detail": "the reading returned no entry for this model"
     },
     {
       "id": "writer-palmyra-x6",
@@ -1497,7 +1497,7 @@
       "detail": "page lists $0.25/$2"
     }
   ],
-  "confirmed": 161,
+  "confirmed": 159,
   "mismatched": 0,
-  "unconfirmed": 1
+  "unconfirmed": 3
 }
