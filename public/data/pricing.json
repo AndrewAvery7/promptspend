@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-17T21:01:19.636Z",
+  "generatedAt": "2026-12-17T22:39:21.209Z",
   "providers": [
     {
       "id": "anthropic",
@@ -3910,6 +3910,126 @@
       },
       "releaseDate": "2025-12-02",
       "maxOutput": 262144
+    },
+    {
+      "id": "mistral-mistral-5-0-flash",
+      "providerId": "mistral",
+      "displayName": "Mistral 5.0 Flash",
+      "status": "current",
+      "contextWindow": 1000000,
+      "pricing": {
+        "input": 0.21,
+        "output": 0.6,
+        "cachedInput": 0.025
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.7,
+        "cjkCharsPerToken": 1.8,
+        "note": "Estimate — Mistral tokenizer"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://docs.mistral.ai/inference/pricing"
+      },
+      "releaseDate": "2026-12-17",
+      "maxOutput": 256000,
+      "capabilityIndex": 87
+    },
+    {
+      "id": "mistral-mistral-5-0-nano",
+      "providerId": "mistral",
+      "displayName": "Mistral 5.0 Nano",
+      "status": "current",
+      "contextWindow": 1000000,
+      "pricing": {
+        "input": 0.105,
+        "output": 0.3,
+        "cachedInput": 0.0125
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.7,
+        "cjkCharsPerToken": 1.8,
+        "note": "Estimate — Mistral tokenizer"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://docs.mistral.ai/inference/pricing"
+      },
+      "releaseDate": "2026-12-17",
+      "maxOutput": 256000,
+      "capabilityIndex": 84
+    },
+    {
+      "id": "mistral-mistral-5-flash",
+      "providerId": "mistral",
+      "displayName": "Mistral 5 Flash",
+      "status": "current",
+      "contextWindow": 1000000,
+      "pricing": {
+        "input": 0.21,
+        "output": 0.6,
+        "cachedInput": 0.025
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.7,
+        "cjkCharsPerToken": 1.8,
+        "note": "Estimate — Mistral tokenizer"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://docs.mistral.ai/inference/pricing"
+      },
+      "releaseDate": "2026-12-17",
+      "maxOutput": 256000,
+      "capabilityIndex": 87
+    },
+    {
+      "id": "mistral-mistral-5-nano",
+      "providerId": "mistral",
+      "displayName": "Mistral 5 Nano",
+      "status": "current",
+      "contextWindow": 1000000,
+      "pricing": {
+        "input": 0.105,
+        "output": 0.3,
+        "cachedInput": 0.0125
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.7,
+        "cjkCharsPerToken": 1.8,
+        "note": "Estimate — Mistral tokenizer"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-17",
+        "verifiedUrl": "https://docs.mistral.ai/inference/pricing"
+      },
+      "releaseDate": "2026-12-17",
+      "maxOutput": 256000,
+      "capabilityIndex": 84
     },
     {
       "id": "mistral-mistral-large-3",

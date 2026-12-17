@@ -1794,7 +1794,7 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-17",
-      "fingerprint": "163d255fdb7d52"
+      "fingerprint": "1e3b777afe5c95"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2396,6 +2396,26 @@
       "lastmod": "2026-12-07",
       "fingerprint": "081829f1fb2eb0"
     },
+    "/models/mistral-5-0-flash/": {
+      "published": "2026-12-17",
+      "lastmod": "2026-12-17",
+      "fingerprint": "042661aa1b12c8"
+    },
+    "/models/mistral-5-0-nano/": {
+      "published": "2026-12-17",
+      "lastmod": "2026-12-17",
+      "fingerprint": "0a7c731ebb26b3"
+    },
+    "/models/mistral-5-flash/": {
+      "published": "2026-12-17",
+      "lastmod": "2026-12-17",
+      "fingerprint": "15a1d69a32e6f0"
+    },
+    "/models/mistral-5-nano/": {
+      "published": "2026-12-17",
+      "lastmod": "2026-12-17",
+      "fingerprint": "063a9d7d91e0e2"
+    },
     "/models/mistral-codestral-2508/": {
       "published": "2026-10-29",
       "lastmod": "2026-12-03",
@@ -2739,7 +2759,7 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-17",
-      "fingerprint": "1f107d698a5ee1"
+      "fingerprint": "091b685042f691"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2793,8 +2813,8 @@
     },
     "/providers/mistral/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-07",
-      "fingerprint": "03ff3e38a2db93"
+      "lastmod": "2026-12-17",
+      "fingerprint": "11eb0ef176f21f"
     },
     "/providers/moonshot/": {
       "published": "2026-08-02",

@@ -2115,6 +2115,82 @@
       }
     },
     {
+      "$note": "Added 2026-12-17 (Andrew asked for the Mistral 5 models). Mistral 5 Flash, a 422B (24B active) open-weight mixture-of-experts model co-pretrained with NVIDIA, released in Public Preview 2026-12-17. Sources read 2026-12-17: Mistral's API pricing page (docs.mistral.ai/inference/pricing, rendered in a browser, USD, Standard, Generalist models table) prints \"Mistral 5 Nano $0.105 $0.0125 $0.3\" and \"Mistral 5 Flash $0.21 $0.025 $0.6\" (input, cached input, output per 1M tokens); the launch post (mistral.ai/news/mistral-5, 2026-12-17) gives the same figures: \"Starting today in Preview, Mistral 5 Flash is priced at $0.21 input / M, $0.025 cached input / M, and $0.60 output / M tokens, with Mistral 5 Nano at: $0.105 input / M, $0.0125 cached input / M, and $0.30 output / M tokens.\" No discount, launch or end-date wording on either page, so there is no intro block. The model cards (docs.mistral.ai/models/mistral-5-flash and /mistral-5-nano) mark both Public Preview, v5.0, API ids `mistral-5-flash`/`mistral-5-0-flash` and `mistral-5-nano`/`mistral-5-0-nano`, context window 1M, max output 256K, and print no prices yet, which is why the daily check reads the pricing page instead. The feed (LiteLLM) carries the same input/output. OpenRouter lists both at exactly half ($0.105/$0.3 Flash, $0.0525/$0.15 Nano); that is a reseller's rate and is deliberately not recorded, since the vendor's own pages agree with each other and with the feed. Capability score 87: Artificial Analysis Intelligence Index v5.0.2 = 40.4 for Mistral 5 Flash (Max), not estimated (read 2026-12-17 via artificialanalysis.ai/models/mistral-5-0-flash); round(68.44 + 0.449 x 40.38) = 87. Anchors unchanged (Claude Opus 5.5 59.1, Kimi K3.1 Pro 46.6), so the index was not re-based.",
+      "id": "mistral-mistral-5-flash",
+      "displayName": "Mistral 5 Flash",
+      "capabilityIndex": 87,
+      "releaseDate": "2026-12-17",
+      "contextWindow": 1000000,
+      "maxOutput": 256000,
+      "vendorVerified": true,
+      "lastVerified": "2026-12-17",
+      "verifiedUrl": "https://docs.mistral.ai/inference/pricing",
+      "verifiedAs": "Mistral 5 Flash",
+      "verifyHint": "Read the Generalist models table, Standard tab, USD, the \"Mistral 5 Flash\" row only (not Batch, Priority or Regional inference).",
+      "pricing": {
+        "input": 0.21,
+        "output": 0.6,
+        "cachedInput": 0.025
+      }
+    },
+    {
+      "$note": "Added 2026-12-17. Pinned alias of mistral-mistral-5-flash, kept as its own row on purpose (same treatment as mistral-mistral-large-4-0): Mistral's model card lists both `mistral-5-flash` and `mistral-5-0-flash` as API ids of the same v5.0 model at the same price, and people call it by either id. Also corrects the generated name \"Mistral 5 0 Flash\". See the sibling row for sources and the capability score.",
+      "id": "mistral-mistral-5-0-flash",
+      "displayName": "Mistral 5.0 Flash",
+      "capabilityIndex": 87,
+      "releaseDate": "2026-12-17",
+      "contextWindow": 1000000,
+      "maxOutput": 256000,
+      "vendorVerified": true,
+      "lastVerified": "2026-12-17",
+      "verifiedUrl": "https://docs.mistral.ai/inference/pricing",
+      "verifiedAs": "Mistral 5 Flash",
+      "verifyHint": "Read the Generalist models table, Standard tab, USD, the \"Mistral 5 Flash\" row only (not Batch, Priority or Regional inference).",
+      "pricing": {
+        "input": 0.21,
+        "output": 0.6,
+        "cachedInput": 0.025
+      }
+    },
+    {
+      "$note": "Added 2026-12-17 (Andrew asked for the Mistral 5 models). Mistral 5 Nano, a 95B (6.7B active) open-weight mixture-of-experts model co-pretrained with NVIDIA, released in Public Preview 2026-12-17. Sources read 2026-12-17: Mistral's API pricing page (docs.mistral.ai/inference/pricing, rendered in a browser, USD, Standard, Generalist models table) prints \"Mistral 5 Nano $0.105 $0.0125 $0.3\" and \"Mistral 5 Flash $0.21 $0.025 $0.6\" (input, cached input, output per 1M tokens); the launch post (mistral.ai/news/mistral-5, 2026-12-17) gives the same figures: \"Starting today in Preview, Mistral 5 Flash is priced at $0.21 input / M, $0.025 cached input / M, and $0.60 output / M tokens, with Mistral 5 Nano at: $0.105 input / M, $0.0125 cached input / M, and $0.30 output / M tokens.\" No discount, launch or end-date wording on either page, so there is no intro block. The model cards (docs.mistral.ai/models/mistral-5-flash and /mistral-5-nano) mark both Public Preview, v5.0, API ids `mistral-5-flash`/`mistral-5-0-flash` and `mistral-5-nano`/`mistral-5-0-nano`, context window 1M, max output 256K, and print no prices yet, which is why the daily check reads the pricing page instead. The feed (LiteLLM) carries the same input/output. OpenRouter lists both at exactly half ($0.105/$0.3 Flash, $0.0525/$0.15 Nano); that is a reseller's rate and is deliberately not recorded, since the vendor's own pages agree with each other and with the feed. Capability score 84: Artificial Analysis Intelligence Index v5.0.2 = 35.6 for Mistral 5 Nano (Max), not estimated (read 2026-12-17 via artificialanalysis.ai/models/mistral-5-0-nano); round(68.44 + 0.449 x 35.64) = 84. Anchors unchanged (Claude Opus 5.5 59.1, Kimi K3.1 Pro 46.6), so the index was not re-based.",
+      "id": "mistral-mistral-5-nano",
+      "displayName": "Mistral 5 Nano",
+      "capabilityIndex": 84,
+      "releaseDate": "2026-12-17",
+      "contextWindow": 1000000,
+      "maxOutput": 256000,
+      "vendorVerified": true,
+      "lastVerified": "2026-12-17",
+      "verifiedUrl": "https://docs.mistral.ai/inference/pricing",
+      "verifiedAs": "Mistral 5 Nano",
+      "verifyHint": "Read the Generalist models table, Standard tab, USD, the \"Mistral 5 Nano\" row only (not Batch, Priority or Regional inference).",
+      "pricing": {
+        "input": 0.105,
+        "output": 0.3,
+        "cachedInput": 0.0125
+      }
+    },
+    {
+      "$note": "Added 2026-12-17. Pinned alias of mistral-mistral-5-nano, kept as its own row on purpose (same treatment as mistral-mistral-large-4-0): Mistral's model card lists both `mistral-5-nano` and `mistral-5-0-nano` as API ids of the same v5.0 model at the same price. Also corrects the generated name \"Mistral 5 0 Nano\". See the sibling row for sources and the capability score.",
+      "id": "mistral-mistral-5-0-nano",
+      "displayName": "Mistral 5.0 Nano",
+      "capabilityIndex": 84,
+      "releaseDate": "2026-12-17",
+      "contextWindow": 1000000,
+      "maxOutput": 256000,
+      "vendorVerified": true,
+      "lastVerified": "2026-12-17",
+      "verifiedUrl": "https://docs.mistral.ai/inference/pricing",
+      "verifiedAs": "Mistral 5 Nano",
+      "verifyHint": "Read the Generalist models table, Standard tab, USD, the \"Mistral 5 Nano\" row only (not Batch, Priority or Regional inference).",
+      "pricing": {
+        "input": 0.105,
+        "output": 0.3,
+        "cachedInput": 0.0125
+      }
+    },
+    {
       "$note": "Added 2026-12-02 by vendor-wide capture (the mistral maker rule; the named family covers Large, Medium and Codestral only). Mistral's model card for Mistral Small 4 (v26.03, API id mistral-small-2603; read 2026-12-02): Input $0.15, Output $0.6 per 1M tokens, 256K context, GA, hybrid instruct and reasoning, image input. Matches the feed. Release date 2026-03-16 from https://mistral.ai/news/mistral-small-4/ (read 2026-12-07): \"March 16, 2026 ... Mistral API and AI Studio ... Hugging Face Repository\". Capability score 70 (2026-12-13): Artificial Analysis Intelligence Index 4 (Mistral Small 4, Reasoning, its only listed setting), read on the leaderboard (artificialanalysis.ai/leaderboards/models) on 2026-12-13; the page printed no index version that day, and the anchors show no re-base since the v5.0.2 read of 2026-11-25 (Claude Opus 5.5 59, Kimi K3.1 Pro 47, both unchanged). Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x index, r = 0.88): 68.44 + 1.80 = 70.24, rounded to 70. Below the new-flagship bar of 90, so it publishes no new comparison pages; it feeds the value map.",
       "id": "mistral-mistral-small-2603",
       "displayName": "Mistral Small 4",
