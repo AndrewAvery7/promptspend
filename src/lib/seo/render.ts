@@ -1161,7 +1161,7 @@ ${page.alternatives
         <p class="lede">
           <a href="${escapeHtml(href(ctx, page.providerPath))}">${escapeHtml(page.providerName)}</a> &middot;
           <code>${escapeHtml(model.id)}</code> &middot;
-          ${escapeHtml(formatContext(model.contextWindow))} context
+          ${escapeHtml(formatContext(model.contextWindow))} context${estimate}
           ${page.rank ? ` &middot; ${ordinal(page.rank.position)} cheapest of ${page.rank.total} current models` : ''}
         </p>
 ${
