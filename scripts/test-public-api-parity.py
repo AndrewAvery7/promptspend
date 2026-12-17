@@ -70,6 +70,38 @@ class ParityTest(unittest.TestCase):
                 self.assertEqual(parity.main(), 0)
                 self.assertEqual(fetch.call_count, 4)
 
+    def test_stale_past_ceiling_on_current_site_is_settled(self):
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 15, 0, 0, tzinfo=timezone.utc)  # 52 h after generatedAt
+        errors = ['gpt-5: API reports stale catalog']
+        self.assertTrue(parity.stale_is_settled(self.expected, self.site, errors, now=now))
+
+    def test_stale_while_newer_catalog_deploys_keeps_waiting(self):
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 15, 0, 0, tzinfo=timezone.utc)
+        errors = ['website catalog predates expected catalog', 'gpt-5: API reports stale catalog']
+        self.assertFalse(parity.stale_is_settled(self.expected, self.site, errors, now=now))
+
+    def test_stale_within_ceiling_keeps_waiting(self):
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 13, 0, 0, tzinfo=timezone.utc)  # 4 h old: origin hiccup, may clear
+        errors = ['gpt-5: API reports stale catalog']
+        self.assertFalse(parity.stale_is_settled(self.expected, self.site, errors, now=now))
+        self.assertFalse(parity.stale_is_settled(self.expected, self.site, ['gpt-5: API missing or mismatches maxInput'],
+                                                 now=datetime(2026, 12, 20, tzinfo=timezone.utc)))
+
+    def test_settled_stale_fails_without_retrying(self):
+        stale = {m: (r[0], dict(r[1], **{'x-promptspend-stale': 'true'})) for m, r in self.responses.items()}
+        replies = [(self.site, {}), stale['gpt-6.3-astra'], stale['gpt-5']] * 3
+        with tempfile.TemporaryDirectory() as directory:
+            expected = Path(directory) / 'expected.json'
+            expected.write_text(json.dumps(self.expected), encoding='utf-8')
+            with patch.object(parity.sys, 'argv', ['check', str(expected)]), \
+                 patch.dict(parity.os.environ, {'PARITY_ATTEMPTS': '3', 'PARITY_DELAY_SECONDS': '0'}), \
+                 patch.object(parity, 'get_json', side_effect=replies) as fetch:
+                self.assertEqual(parity.main(), 1)
+                self.assertEqual(fetch.call_count, 3)
+
     def test_bounded_retry_exhaustion_fails(self):
         with tempfile.TemporaryDirectory() as directory:
             expected = Path(directory) / 'expected.json'

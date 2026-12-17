@@ -6,13 +6,15 @@ import sys
 import time
 import urllib.parse
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 MODELS = ('gpt-6.3-astra', 'gpt-5')
 FIELDS = ('contextWindow', 'maxInput')
 SITE_URL = 'https://promptspend.com/data/pricing.json'
 API_URL = 'https://promptspend.dev/v1/models/'
+# Mirrors the ceiling in api/src/index.ts (`catalogAgeHours > 48`).
+STALE_AFTER_HOURS = 48
 
 
 def instant(value):
@@ -52,6 +54,29 @@ def check(expected, site, responses):
     return errors
 
 
+def stale_is_settled(expected, site, errors, now=None):
+    """True when waiting cannot clear the API's stale flag.
+
+    The API marks a catalog stale once it is more than STALE_AFTER_HOURS old
+    (api/src/index.ts). When the website already serves the expected catalog
+    (nothing newer is still deploying) and that catalog is past the ceiling,
+    the flag is the correct answer and stays until a fresh sync publishes.
+    Retrying for twenty minutes then only holds the deploy workflow's `pages`
+    lock, and on 2026-12-17 that delayed the sync's own fresh deploy past the
+    sync's wait window, so the run that would have fixed the catalog failed.
+    The check still fails; it just stops retrying a verdict that cannot change.
+    """
+    if not any('API reports stale catalog' in error for error in errors):
+        return False
+    if any('predates expected' in error for error in errors):
+        return False
+    try:
+        age = (now or datetime.now(timezone.utc)) - instant(site['generatedAt'])
+    except (KeyError, ValueError, TypeError, AttributeError):
+        return False
+    return age.total_seconds() > STALE_AFTER_HOURS * 3600
+
+
 def get_json(url):
     separator = '&' if '?' in url else '?'
     request = urllib.request.Request(url + separator + 'parity_check=' + str(time.time_ns()),
@@ -68,6 +93,7 @@ def main():
     if attempts < 1 or delay < 0:
         raise ValueError('invalid retry settings')
     for attempt in range(1, attempts + 1):
+        site = {}
         try:
             site, _ = get_json(SITE_URL)
             responses = {model_id: get_json(API_URL + urllib.parse.quote(model_id, safe='')) for model_id in MODELS}
@@ -78,6 +104,11 @@ def main():
             print(f'API matches website catalog {site["generatedAt"]} for {", ".join(MODELS)} (attempt {attempt}).')
             return 0
         print(f'Attempt {attempt}/{attempts}: ' + '; '.join(errors), flush=True)
+        if stale_is_settled(expected, site if isinstance(site, dict) else {}, errors):
+            print(f'::error title=API catalog parity::The live catalog {site.get("generatedAt")} is past the API\'s '
+                  f'{STALE_AFTER_HOURS}-hour ceiling, so the API correctly reports it stale. Waiting cannot clear this; '
+                  'only a fresh pricing sync can. Stopping now instead of retrying.', file=sys.stderr)
+            return 1
         if attempt < attempts:
             time.sleep(delay)
     print('::error title=API catalog parity::Public API is stale, incomplete or differs from the website after bounded retries.', file=sys.stderr)
