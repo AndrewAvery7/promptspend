@@ -810,7 +810,7 @@
       "training": "unclear",
       "trainingNote": "its terms allow using inputs to improve its services, but do not mention training",
       "whatsFree": "An unspecified free quota for new pay-as-you-go users",
-      "updated": "2026-10-05",
+      "updated": "2026-12-17",
       "basis": {
         "verdict": ["minimax-free-quota", "minimax-free-tier"],
         "card": ["minimax-top-up"],
@@ -847,11 +847,11 @@
         {
           "id": "minimax-limits",
           "topic": "limits",
-          "statement": "One rate-limit table is published, with no separate free-tier figures: MiniMax-M3 allows 200 requests and 10 million tokens a minute.",
-          "quote": "MiniMax-M3 · 200 · 10,000,000",
+          "statement": "One rate-limit table is published, with no separate free-tier figures: every listed text model, MiniMax-M4 and MiniMax-M3 among them, shares one limit of 200 requests and 10 million tokens a minute.",
+          "quote": "MiniMax-M4 · 200 · 10,000,000 … MiniMax-M3",
           "url": "https://platform.minimax.io/docs/guides/rate-limits",
           "readUrl": "https://platform.minimax.io/docs/guides/rate-limits.md",
-          "readOn": "2026-10-05"
+          "readOn": "2026-12-17"
         },
         {
           "id": "minimax-data",
