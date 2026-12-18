@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-18T07:18:01.011Z",
+  "checkedAt": "2026-12-18T13:08:10.602Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -171,7 +171,7 @@
     {
       "url": "https://docs.mistral.ai/models/mistral-large-4",
       "ok": true,
-      "note": "6038 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "6044 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-mistral-large-4",
         "mistral-mistral-large-4-0"
@@ -311,7 +311,7 @@
     {
       "url": "https://docs.mistral.ai/models/model-cards/mistral-small-4-0-26-03",
       "ok": true,
-      "note": "5730 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "5732 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-mistral-small-2603"
       ]

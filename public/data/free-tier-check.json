@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-18T07:20:24.826Z",
+  "checkedAt": "2026-12-18T13:10:13.155Z",
   "facts": {
     "alibaba-account-info": {
       "status": "confirmed",
@@ -334,8 +334,8 @@
       "lastConfirmed": "2026-12-18"
     },
     "microsoft-mai-thinking-price": {
-      "status": "unread",
-      "lastConfirmed": "2026-12-15"
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-18"
     },
     "microsoft-mai-voice-free-subscription": {
       "status": "confirmed",
@@ -530,32 +530,32 @@
       "lastConfirmed": "2026-12-18"
     },
     "tencent-balance": {
-      "status": "unread",
-      "lastConfirmed": "2026-12-15"
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-18"
     },
     "tencent-claim-once": {
-      "status": "unread",
-      "lastConfirmed": "2026-12-15"
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-18"
     },
     "tencent-free-trial": {
-      "status": "unread",
-      "lastConfirmed": "2026-12-15"
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-18"
     },
     "tencent-freeze": {
-      "status": "unread",
-      "lastConfirmed": "2026-12-15"
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-18"
     },
     "tencent-language-quota": {
-      "status": "unread",
-      "lastConfirmed": "2026-12-15"
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-18"
     },
     "tencent-no-training": {
-      "status": "unread",
-      "lastConfirmed": "2026-12-15"
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-18"
     },
     "tencent-retention": {
-      "status": "unread",
-      "lastConfirmed": "2026-12-15"
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-18"
     },
     "upstage-403-no-credit-no-payment": {
       "status": "confirmed",
@@ -634,8 +634,8 @@
       "lastConfirmed": "2026-12-18"
     },
     "xiaomi-agreement-recharge-in-advance": {
-      "status": "unread",
-      "lastConfirmed": "2026-12-15"
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-18"
     },
     "xiaomi-bonus-expires-40-days": {
       "status": "confirmed",
@@ -654,16 +654,16 @@
       "lastConfirmed": "2026-12-18"
     },
     "xiaomi-negative-balance-stops-service": {
-      "status": "unread",
-      "lastConfirmed": "2026-12-17"
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-18"
     },
     "xiaomi-overseas-topup-methods": {
-      "status": "unread",
-      "lastConfirmed": "2026-12-17"
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-18"
     },
     "xiaomi-pay-as-you-go-balance": {
-      "status": "unread",
-      "lastConfirmed": "2026-12-17"
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-18"
     },
     "xiaomi-privacy-no-training": {
       "status": "confirmed",
@@ -674,12 +674,12 @@
       "lastConfirmed": "2026-12-18"
     },
     "xiaomi-rate-limit-flash": {
-      "status": "unread",
-      "lastConfirmed": "2026-12-15"
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-18"
     },
     "xiaomi-tts-free-limited-time": {
-      "status": "unread",
-      "lastConfirmed": "2026-12-17"
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-18"
     },
     "xiaomi-welcome-bonus-needs-first-recharge": {
       "status": "confirmed",
