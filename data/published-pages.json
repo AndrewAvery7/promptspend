@@ -1793,8 +1793,8 @@
     },
     "/models/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-17",
-      "fingerprint": "1d1e75762f1e36"
+      "lastmod": "2026-12-18",
+      "fingerprint": "079561a6f2b1fb"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2248,8 +2248,8 @@
     },
     "/models/gpt-5-5-cyber-preview/": {
       "published": "2026-12-17",
-      "lastmod": "2026-12-17",
-      "fingerprint": "0cfc550bf65e80"
+      "lastmod": "2026-12-18",
+      "fingerprint": "17935dbf3eb8a0"
     },
     "/models/gpt-5-5-pro/": {
       "published": "2026-10-29",
@@ -2263,8 +2263,8 @@
     },
     "/models/gpt-5-6-cyber/": {
       "published": "2026-12-17",
-      "lastmod": "2026-12-17",
-      "fingerprint": "007279508e8b3d"
+      "lastmod": "2026-12-18",
+      "fingerprint": "1ce2d4f9ecd340"
     },
     "/models/gpt-5-6-luna/": {
       "published": "2026-08-02",
@@ -2303,8 +2303,8 @@
     },
     "/models/gpt-6-1-sol-healthcare/": {
       "published": "2026-12-17",
-      "lastmod": "2026-12-17",
-      "fingerprint": "0bd94213c2378c"
+      "lastmod": "2026-12-18",
+      "fingerprint": "183eb68fb98519"
     },
     "/models/gpt-6-1-sol/": {
       "published": "2026-10-24",
@@ -2313,8 +2313,8 @@
     },
     "/models/gpt-6-1-terra-healthcare/": {
       "published": "2026-12-17",
-      "lastmod": "2026-12-17",
-      "fingerprint": "0e434fae5790f8"
+      "lastmod": "2026-12-18",
+      "fingerprint": "08ec9082880190"
     },
     "/models/gpt-6-1-terra/": {
       "published": "2026-10-27",
@@ -2323,13 +2323,13 @@
     },
     "/models/gpt-6-2-astra-healthcare/": {
       "published": "2026-12-17",
-      "lastmod": "2026-12-17",
-      "fingerprint": "18fe063459ec87"
+      "lastmod": "2026-12-18",
+      "fingerprint": "1989e3ee538234"
     },
     "/models/gpt-6-2-astra-law/": {
       "published": "2026-12-17",
-      "lastmod": "2026-12-17",
-      "fingerprint": "15c8bab7604800"
+      "lastmod": "2026-12-18",
+      "fingerprint": "09dcbf6b76e7dc"
     },
     "/models/gpt-6-2-astra/": {
       "published": "2026-11-17",
@@ -2338,8 +2338,8 @@
     },
     "/models/gpt-6-2-sol-healthcare/": {
       "published": "2026-12-17",
-      "lastmod": "2026-12-17",
-      "fingerprint": "074867a46e1e46"
+      "lastmod": "2026-12-18",
+      "fingerprint": "12342adbdb5c5e"
     },
     "/models/gpt-6-2-sol/": {
       "published": "2026-11-17",
@@ -2348,8 +2348,8 @@
     },
     "/models/gpt-6-3-astra-healthcare/": {
       "published": "2026-12-17",
-      "lastmod": "2026-12-17",
-      "fingerprint": "0edd4fcd3bfb2c"
+      "lastmod": "2026-12-18",
+      "fingerprint": "121b44931c3576"
     },
     "/models/gpt-6-3-astra/": {
       "published": "2026-12-12",
@@ -2358,8 +2358,8 @@
     },
     "/models/gpt-6-astra-healthcare/": {
       "published": "2026-12-17",
-      "lastmod": "2026-12-17",
-      "fingerprint": "0d8f84452c3fe8"
+      "lastmod": "2026-12-18",
+      "fingerprint": "005e4ebe03de1a"
     },
     "/models/gpt-6-astra-law/": {
       "published": "2026-12-17",
@@ -2373,13 +2373,13 @@
     },
     "/models/gpt-6-cyber/": {
       "published": "2026-12-17",
-      "lastmod": "2026-12-17",
-      "fingerprint": "0ede115873eb04"
+      "lastmod": "2026-12-18",
+      "fingerprint": "1499911834f1e9"
     },
     "/models/gpt-6-luna-healthcare/": {
       "published": "2026-12-17",
-      "lastmod": "2026-12-17",
-      "fingerprint": "0eb7583422f71c"
+      "lastmod": "2026-12-18",
+      "fingerprint": "0373344a7086d8"
     },
     "/models/gpt-6-luna/": {
       "published": "2026-10-24",
@@ -2388,8 +2388,8 @@
     },
     "/models/gpt-6-rosalind/": {
       "published": "2026-12-17",
-      "lastmod": "2026-12-17",
-      "fingerprint": "0e18219f03e66c"
+      "lastmod": "2026-12-18",
+      "fingerprint": "1170303689f50e"
     },
     "/models/gpt-6-sol/": {
       "published": "2026-10-24",
@@ -2403,8 +2403,8 @@
     },
     "/models/gpt-rosalind-research/": {
       "published": "2026-12-17",
-      "lastmod": "2026-12-17",
-      "fingerprint": "1cccefc5736dd9"
+      "lastmod": "2026-12-18",
+      "fingerprint": "1ad2e2eb67dd61"
     },
     "/models/inception-mercury-2-5/": {
       "published": "2026-10-24",
@@ -2833,8 +2833,8 @@
     },
     "/providers/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-17",
-      "fingerprint": "0ba3e8125fa0b6"
+      "lastmod": "2026-12-18",
+      "fingerprint": "0fafaf4acb0082"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2898,8 +2898,8 @@
     },
     "/providers/openai/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-17",
-      "fingerprint": "04e7876247dada"
+      "lastmod": "2026-12-18",
+      "fingerprint": "022f4003cb1843"
     },
     "/providers/sakana/": {
       "published": "2026-12-03",

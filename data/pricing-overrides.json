@@ -1397,7 +1397,7 @@
       "lastVerified": "2026-12-18",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "verifyHint": "Read the Standard tier of the Specialized models table only, both its short-context and long-context rows; ignore the Fast tier. The sentence under the table calls some of these figures promotional without printing any other price, so report the Standard table figure as the standard rate.",
-      "$note": "Added 2026-12-17 (owner decision: list all four of OpenAI's Specialized models groups, each labeled). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, under \"Healthcare model configurations\": `gpt-6-luna-healthcare` short context $0.1 input / $0.01 cached / $0.125 30-minute cache write / $0.5 output; long context (over 272K input tokens) $0.2 / $0.02 / $0.25 / $0.75. The same rates as GPT-6 Luna (`gpt-6-luna`), of which it is a configuration (`basedOn`). OpenAI publishes no model page and no limits for it, so the sync shows GPT-6 Luna's limits and says so (merge.ts, inherited limits). No batch price is listed for this group, so no batchDiscount; the 12-hour cache write is not modelled, as for every OpenAI row. Not scored (no capabilityIndex): a specialized model is never put on the value map or offered as a swap. The sentence under the table says promotional pricing for this group is \"available at least through December 31, 2026\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes.",
+      "$note": "Added 2026-12-17 (owner decision: list all four of OpenAI's Specialized models groups, each labeled). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, under \"Healthcare model configurations\": `gpt-6-luna-healthcare` short context $0.1 input / $0.01 cached / $0.125 30-minute cache write / $0.5 output; long context (over 272K input tokens) $0.2 / $0.02 / $0.25 / $0.75. The same rates as GPT-6 Luna (`gpt-6-luna`), of which it is a configuration (`basedOn`). OpenAI publishes no model page and no limits for it, so the sync shows GPT-6 Luna's limits and says so (merge.ts, inherited limits). No batch price is listed for this group, so no batchDiscount; the 12-hour cache write is not modelled, as for every OpenAI row. Not scored (no capabilityIndex): a specialized model is never put on the value map or offered as a swap. The sentence under the table says promotional pricing for this group is \"available at least through December 31, 2026\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes. Release date 2026-12-11 from https://developers.openai.com/api/docs/changelog (read 2026-12-18): \"Dec 11\" entry under \"December, 2026\", listing this model: \"Eligible customers can now use Healthcare model configurations for GPT-6.3 Astra, GPT-6.1 Terra, and GPT-6 Luna in the Responses API.\".",
       "displayName": "GPT-6 Luna (Healthcare)",
       "specialty": "healthcare",
       "basedOn": "gpt-6-luna",
@@ -1413,7 +1413,8 @@
           "cachedInput": 0.02,
           "cacheWrite": 0.25
         }
-      }
+      },
+      "releaseDate": "2026-12-11"
     },
     {
       "id": "gpt-6.1-terra-healthcare",
@@ -1422,7 +1423,7 @@
       "lastVerified": "2026-12-18",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "verifyHint": "Read the Standard tier of the Specialized models table only, both its short-context and long-context rows; ignore the Fast tier. The sentence under the table calls some of these figures promotional without printing any other price, so report the Standard table figure as the standard rate.",
-      "$note": "Added 2026-12-17 (owner decision: list all four of OpenAI's Specialized models groups, each labeled). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, under \"Healthcare model configurations\": `gpt-6.1-terra-healthcare` short context $1 input / $0.05 cached / $1.25 30-minute cache write / $5 output; long context (over 272K input tokens) $2 / $0.1 / $2.5 / $7.5. The same rates as GPT-6.1 Terra (`gpt-6.1-terra`), of which it is a configuration (`basedOn`). OpenAI publishes no model page and no limits for it, so the sync shows GPT-6.1 Terra's limits and says so (merge.ts, inherited limits). No batch price is listed for this group, so no batchDiscount; the 12-hour cache write is not modelled, as for every OpenAI row. Not scored (no capabilityIndex): a specialized model is never put on the value map or offered as a swap. The sentence under the table says promotional pricing for this group is \"available at least through December 31, 2026\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes.",
+      "$note": "Added 2026-12-17 (owner decision: list all four of OpenAI's Specialized models groups, each labeled). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, under \"Healthcare model configurations\": `gpt-6.1-terra-healthcare` short context $1 input / $0.05 cached / $1.25 30-minute cache write / $5 output; long context (over 272K input tokens) $2 / $0.1 / $2.5 / $7.5. The same rates as GPT-6.1 Terra (`gpt-6.1-terra`), of which it is a configuration (`basedOn`). OpenAI publishes no model page and no limits for it, so the sync shows GPT-6.1 Terra's limits and says so (merge.ts, inherited limits). No batch price is listed for this group, so no batchDiscount; the 12-hour cache write is not modelled, as for every OpenAI row. Not scored (no capabilityIndex): a specialized model is never put on the value map or offered as a swap. The sentence under the table says promotional pricing for this group is \"available at least through December 31, 2026\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes. Release date 2026-12-11 from https://developers.openai.com/api/docs/changelog (read 2026-12-18): \"Dec 11\" entry under \"December, 2026\", listing this model: \"Eligible customers can now use Healthcare model configurations for GPT-6.3 Astra, GPT-6.1 Terra, and GPT-6 Luna in the Responses API.\".",
       "displayName": "GPT-6.1 Terra (Healthcare)",
       "specialty": "healthcare",
       "basedOn": "gpt-6.1-terra",
@@ -1438,7 +1439,8 @@
           "cachedInput": 0.1,
           "cacheWrite": 2.5
         }
-      }
+      },
+      "releaseDate": "2026-12-11"
     },
     {
       "id": "gpt-6.3-astra-healthcare",
@@ -1447,7 +1449,7 @@
       "lastVerified": "2026-12-18",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "verifyHint": "Read the Standard tier of the Specialized models table only, both its short-context and long-context rows; ignore the Fast tier. The sentence under the table calls some of these figures promotional without printing any other price, so report the Standard table figure as the standard rate.",
-      "$note": "Added 2026-12-17 (owner decision: list all four of OpenAI's Specialized models groups, each labeled). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, under \"Healthcare model configurations\": `gpt-6.3-astra-healthcare` short context $8 input / $0.4 cached / $10 30-minute cache write / $40 output; long context (over 272K input tokens) $16 / $0.8 / $20 / $60. The same rates as GPT-6.3 Astra (`gpt-6.3-astra`), of which it is a configuration (`basedOn`). OpenAI publishes no model page and no limits for it, so the sync shows GPT-6.3 Astra's limits and says so (merge.ts, inherited limits). No batch price is listed for this group, so no batchDiscount; the 12-hour cache write is not modelled, as for every OpenAI row. Not scored (no capabilityIndex): a specialized model is never put on the value map or offered as a swap. The sentence under the table says promotional pricing for this group is \"available at least through December 31, 2026\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes.",
+      "$note": "Added 2026-12-17 (owner decision: list all four of OpenAI's Specialized models groups, each labeled). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, under \"Healthcare model configurations\": `gpt-6.3-astra-healthcare` short context $8 input / $0.4 cached / $10 30-minute cache write / $40 output; long context (over 272K input tokens) $16 / $0.8 / $20 / $60. The same rates as GPT-6.3 Astra (`gpt-6.3-astra`), of which it is a configuration (`basedOn`). OpenAI publishes no model page and no limits for it, so the sync shows GPT-6.3 Astra's limits and says so (merge.ts, inherited limits). No batch price is listed for this group, so no batchDiscount; the 12-hour cache write is not modelled, as for every OpenAI row. Not scored (no capabilityIndex): a specialized model is never put on the value map or offered as a swap. The sentence under the table says promotional pricing for this group is \"available at least through December 31, 2026\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes. Release date 2026-12-11 from https://developers.openai.com/api/docs/changelog (read 2026-12-18): \"Dec 11\" entry under \"December, 2026\", listing this model: \"Eligible customers can now use Healthcare model configurations for GPT-6.3 Astra, GPT-6.1 Terra, and GPT-6 Luna in the Responses API.\".",
       "displayName": "GPT-6.3 Astra (Healthcare)",
       "specialty": "healthcare",
       "basedOn": "gpt-6.3-astra",
@@ -1463,7 +1465,8 @@
           "cachedInput": 0.8,
           "cacheWrite": 20
         }
-      }
+      },
+      "releaseDate": "2026-12-11"
     },
     {
       "id": "gpt-6.2-astra-healthcare",
@@ -1472,7 +1475,7 @@
       "lastVerified": "2026-12-18",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "verifyHint": "Read the Standard tier of the Specialized models table only, both its short-context and long-context rows; ignore the Fast tier. The sentence under the table calls some of these figures promotional without printing any other price, so report the Standard table figure as the standard rate.",
-      "$note": "Added 2026-12-17 (owner decision: list all four of OpenAI's Specialized models groups, each labeled). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, under \"Healthcare model configurations\": `gpt-6.2-astra-healthcare` short context $8 input / $0.4 cached / $10 30-minute cache write / $40 output; long context (over 272K input tokens) $16 / $0.8 / $20 / $60. The same rates as GPT-6.2 Astra (`gpt-6.2-astra`), of which it is a configuration (`basedOn`). OpenAI publishes no model page and no limits for it, so the sync shows GPT-6.2 Astra's limits and says so (merge.ts, inherited limits). No batch price is listed for this group, so no batchDiscount; the 12-hour cache write is not modelled, as for every OpenAI row. Not scored (no capabilityIndex): a specialized model is never put on the value map or offered as a swap. The sentence under the table says promotional pricing for this group is \"available at least through December 31, 2026\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes.",
+      "$note": "Added 2026-12-17 (owner decision: list all four of OpenAI's Specialized models groups, each labeled). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, under \"Healthcare model configurations\": `gpt-6.2-astra-healthcare` short context $8 input / $0.4 cached / $10 30-minute cache write / $40 output; long context (over 272K input tokens) $16 / $0.8 / $20 / $60. The same rates as GPT-6.2 Astra (`gpt-6.2-astra`), of which it is a configuration (`basedOn`). OpenAI publishes no model page and no limits for it, so the sync shows GPT-6.2 Astra's limits and says so (merge.ts, inherited limits). No batch price is listed for this group, so no batchDiscount; the 12-hour cache write is not modelled, as for every OpenAI row. Not scored (no capabilityIndex): a specialized model is never put on the value map or offered as a swap. The sentence under the table says promotional pricing for this group is \"available at least through December 31, 2026\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes. Release date 2026-11-24 from https://developers.openai.com/api/docs/changelog (read 2026-12-18): \"Nov 24\" entry under \"November, 2026\", listing this model: \"Released Healthcare model configurations for the Responses API, pairing select OpenAI models with a harness tailored to clinical questions.\".",
       "displayName": "GPT-6.2 Astra (Healthcare)",
       "specialty": "healthcare",
       "basedOn": "gpt-6.2-astra",
@@ -1488,7 +1491,8 @@
           "cachedInput": 0.8,
           "cacheWrite": 20
         }
-      }
+      },
+      "releaseDate": "2026-11-24"
     },
     {
       "id": "gpt-6-astra-healthcare",
@@ -1497,7 +1501,7 @@
       "lastVerified": "2026-12-18",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "verifyHint": "Read the Standard tier of the Specialized models table only, both its short-context and long-context rows; ignore the Fast tier. The sentence under the table calls some of these figures promotional without printing any other price, so report the Standard table figure as the standard rate.",
-      "$note": "Added 2026-12-17 (owner decision: list all four of OpenAI's Specialized models groups, each labeled). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, under \"Healthcare model configurations\": `gpt-6-astra-healthcare` short context $10 input / $1 cached / no cache-write price (\"-\") / $50 output; long context (over 272K input tokens) $20 / $2 / - / $75. The same rates as GPT-6 Astra (`gpt-6-astra`), of which it is a configuration (`basedOn`). OpenAI publishes no model page and no limits for it, so the sync shows GPT-6 Astra's limits and says so (merge.ts, inherited limits). No batch price is listed for this group, so no batchDiscount; the 12-hour cache write is not modelled, as for every OpenAI row. Not scored (no capabilityIndex): a specialized model is never put on the value map or offered as a swap. The sentence under the table says promotional pricing for this group is \"available at least through December 31, 2026\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes.",
+      "$note": "Added 2026-12-17 (owner decision: list all four of OpenAI's Specialized models groups, each labeled). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, under \"Healthcare model configurations\": `gpt-6-astra-healthcare` short context $10 input / $1 cached / no cache-write price (\"-\") / $50 output; long context (over 272K input tokens) $20 / $2 / - / $75. The same rates as GPT-6 Astra (`gpt-6-astra`), of which it is a configuration (`basedOn`). OpenAI publishes no model page and no limits for it, so the sync shows GPT-6 Astra's limits and says so (merge.ts, inherited limits). No batch price is listed for this group, so no batchDiscount; the 12-hour cache write is not modelled, as for every OpenAI row. Not scored (no capabilityIndex): a specialized model is never put on the value map or offered as a swap. The sentence under the table says promotional pricing for this group is \"available at least through December 31, 2026\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes. Release date 2026-11-24 from https://developers.openai.com/api/docs/changelog (read 2026-12-18): \"Nov 24\" entry under \"November, 2026\", listing this model: \"Released Healthcare model configurations for the Responses API, pairing select OpenAI models with a harness tailored to clinical questions.\".",
       "displayName": "GPT-6 Astra (Healthcare)",
       "specialty": "healthcare",
       "basedOn": "gpt-6-astra",
@@ -1511,7 +1515,8 @@
           "output": 75,
           "cachedInput": 2
         }
-      }
+      },
+      "releaseDate": "2026-11-24"
     },
     {
       "id": "gpt-6.1-sol-healthcare",
@@ -1520,7 +1525,7 @@
       "lastVerified": "2026-12-18",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "verifyHint": "Read the Standard tier of the Specialized models table only, both its short-context and long-context rows; ignore the Fast tier. The sentence under the table calls some of these figures promotional without printing any other price, so report the Standard table figure as the standard rate.",
-      "$note": "Added 2026-12-17 (owner decision: list all four of OpenAI's Specialized models groups, each labeled). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, under \"Healthcare model configurations\": `gpt-6.1-sol-healthcare` short context $2 input / $0.1 cached / no cache-write price (\"-\") / $10 output; long context (over 272K input tokens) $4 / $0.2 / - / $15. The same rates as GPT-6.1 Sol (`gpt-6.1-sol`), of which it is a configuration (`basedOn`). OpenAI publishes no model page and no limits for it, so the sync shows GPT-6.1 Sol's limits and says so (merge.ts, inherited limits). No batch price is listed for this group, so no batchDiscount; the 12-hour cache write is not modelled, as for every OpenAI row. Not scored (no capabilityIndex): a specialized model is never put on the value map or offered as a swap. The sentence under the table says promotional pricing for this group is \"available at least through December 31, 2026\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes.",
+      "$note": "Added 2026-12-17 (owner decision: list all four of OpenAI's Specialized models groups, each labeled). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, under \"Healthcare model configurations\": `gpt-6.1-sol-healthcare` short context $2 input / $0.1 cached / no cache-write price (\"-\") / $10 output; long context (over 272K input tokens) $4 / $0.2 / - / $15. The same rates as GPT-6.1 Sol (`gpt-6.1-sol`), of which it is a configuration (`basedOn`). OpenAI publishes no model page and no limits for it, so the sync shows GPT-6.1 Sol's limits and says so (merge.ts, inherited limits). No batch price is listed for this group, so no batchDiscount; the 12-hour cache write is not modelled, as for every OpenAI row. Not scored (no capabilityIndex): a specialized model is never put on the value map or offered as a swap. The sentence under the table says promotional pricing for this group is \"available at least through December 31, 2026\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes. Release date 2026-11-24 from https://developers.openai.com/api/docs/changelog (read 2026-12-18): \"Nov 24\" entry under \"November, 2026\", listing this model: \"Released Healthcare model configurations for the Responses API, pairing select OpenAI models with a harness tailored to clinical questions.\".",
       "displayName": "GPT-6.1 Sol (Healthcare)",
       "specialty": "healthcare",
       "basedOn": "gpt-6.1-sol",
@@ -1534,7 +1539,8 @@
           "output": 15,
           "cachedInput": 0.2
         }
-      }
+      },
+      "releaseDate": "2026-11-24"
     },
     {
       "id": "gpt-6.2-sol-healthcare",
@@ -1543,7 +1549,7 @@
       "lastVerified": "2026-12-18",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "verifyHint": "Read the Standard tier of the Specialized models table only, both its short-context and long-context rows; ignore the Fast tier. The sentence under the table calls some of these figures promotional without printing any other price, so report the Standard table figure as the standard rate.",
-      "$note": "Added 2026-12-17 (owner decision: list all four of OpenAI's Specialized models groups, each labeled). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, under \"Healthcare model configurations\": `gpt-6.2-sol-healthcare` short context $2 input / $0.1 cached / $2.5 30-minute cache write / $10 output; long context (over 272K input tokens) $4 / $0.2 / $5 / $15. The same rates as GPT-6.2 Sol (`gpt-6.2-sol`), of which it is a configuration (`basedOn`). OpenAI publishes no model page and no limits for it, so the sync shows GPT-6.2 Sol's limits and says so (merge.ts, inherited limits). No batch price is listed for this group, so no batchDiscount; the 12-hour cache write is not modelled, as for every OpenAI row. Not scored (no capabilityIndex): a specialized model is never put on the value map or offered as a swap. The sentence under the table says promotional pricing for this group is \"available at least through December 31, 2026\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes.",
+      "$note": "Added 2026-12-17 (owner decision: list all four of OpenAI's Specialized models groups, each labeled). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, under \"Healthcare model configurations\": `gpt-6.2-sol-healthcare` short context $2 input / $0.1 cached / $2.5 30-minute cache write / $10 output; long context (over 272K input tokens) $4 / $0.2 / $5 / $15. The same rates as GPT-6.2 Sol (`gpt-6.2-sol`), of which it is a configuration (`basedOn`). OpenAI publishes no model page and no limits for it, so the sync shows GPT-6.2 Sol's limits and says so (merge.ts, inherited limits). No batch price is listed for this group, so no batchDiscount; the 12-hour cache write is not modelled, as for every OpenAI row. Not scored (no capabilityIndex): a specialized model is never put on the value map or offered as a swap. The sentence under the table says promotional pricing for this group is \"available at least through December 31, 2026\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes. Release date 2026-11-24 from https://developers.openai.com/api/docs/changelog (read 2026-12-18): \"Nov 24\" entry under \"November, 2026\", listing this model: \"Released Healthcare model configurations for the Responses API, pairing select OpenAI models with a harness tailored to clinical questions.\".",
       "displayName": "GPT-6.2 Sol (Healthcare)",
       "specialty": "healthcare",
       "basedOn": "gpt-6.2-sol",
@@ -1559,7 +1565,8 @@
           "cachedInput": 0.2,
           "cacheWrite": 5
         }
-      }
+      },
+      "releaseDate": "2026-11-24"
     },
     {
       "id": "gpt-6-astra-law",
@@ -1591,7 +1598,7 @@
       "lastVerified": "2026-12-18",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "verifyHint": "Read the Standard tier of the Specialized models table only, both its short-context and long-context rows; ignore the Fast tier. The sentence under the table calls some of these figures promotional without printing any other price, so report the Standard table figure as the standard rate.",
-      "$note": "Added 2026-12-17 (owner decision: list all four of OpenAI's Specialized models groups, each labeled). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, under \"Legal model configurations\": `gpt-6.2-astra-law` short context $8 input / $0.4 cached / $10 30-minute cache write / $40 output; long context (over 272K input tokens) $16 / $0.8 / $20 / $60. The same rates as GPT-6.2 Astra (`gpt-6.2-astra`), of which it is a configuration (`basedOn`). OpenAI publishes no model page and no limits for it, so the sync shows GPT-6.2 Astra's limits and says so (merge.ts, inherited limits). No batch price is listed for this group, so no batchDiscount; the 12-hour cache write is not modelled, as for every OpenAI row. Not scored (no capabilityIndex): a specialized model is never put on the value map or offered as a swap. The sentence under the table says promotional pricing for this group is \"available at least through December 31, 2026\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes.",
+      "$note": "Added 2026-12-17 (owner decision: list all four of OpenAI's Specialized models groups, each labeled). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, under \"Legal model configurations\": `gpt-6.2-astra-law` short context $8 input / $0.4 cached / $10 30-minute cache write / $40 output; long context (over 272K input tokens) $16 / $0.8 / $20 / $60. The same rates as GPT-6.2 Astra (`gpt-6.2-astra`), of which it is a configuration (`basedOn`). OpenAI publishes no model page and no limits for it, so the sync shows GPT-6.2 Astra's limits and says so (merge.ts, inherited limits). No batch price is listed for this group, so no batchDiscount; the 12-hour cache write is not modelled, as for every OpenAI row. Not scored (no capabilityIndex): a specialized model is never put on the value map or offered as a swap. The sentence under the table says promotional pricing for this group is \"available at least through December 31, 2026\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes. Release date 2026-11-17 from https://openai.com/index/astra-law-6-2/ (read 2026-12-18): the post's dated header \"November 17, 2026\" (the GPT-6.2 Astra configuration of Astra for Law) and its line \"We are also enabling all ChatGPT Enterprise customers to request access through the Trusted Access Program, including through the API.\".",
       "displayName": "GPT-6.2 Astra (Legal)",
       "specialty": "legal",
       "basedOn": "gpt-6.2-astra",
@@ -1607,7 +1614,8 @@
           "cachedInput": 0.8,
           "cacheWrite": 20
         }
-      }
+      },
+      "releaseDate": "2026-11-17"
     },
     {
       "id": "gpt-6-rosalind",
@@ -1616,7 +1624,7 @@
       "lastVerified": "2026-12-18",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "verifyHint": "Read the Standard tier of the Specialized models table only, both its short-context and long-context rows; ignore the Fast tier. The sentence under the table calls some of these figures promotional without printing any other price, so report the Standard table figure as the standard rate.",
-      "$note": "Added 2026-12-17 (owner decision: list all four Specialized models groups). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, \"Life Sciences — Trusted Access: Rosalind\": short context $10 input / $1 cached / $12.50 30-minute cache write / $50 output; long context $20 / $2 / $25 / $75. OpenAI calls it its own model and prices it apart from GPT-6 Astra (cache writes, FedRAMP uplift), so it has no `basedOn`. Limits: OpenAI publishes no model page for it (developers.openai.com/api/docs/models/gpt-6-rosalind.md returned 404 on 2026-12-17). LiteLLM gives 922,000 input / 128,000 output; the 1,050,000 total is their sum, OpenAI's convention on every GPT-6 page, and a third-party report of OpenAI's system card says it shares GPT-6 Astra's weights (1,050,000 / 922,000 / 128,000). Shown with that note, not as first-party. Access: OpenAI's help article (help.openai.com/en/articles/20001193) says API use needs GPT-Rosalind approval for the organization, for internal research. The sentence under the table says promotional pricing for this group is \"available at least through December 31, 2026\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes.",
+      "$note": "Added 2026-12-17 (owner decision: list all four Specialized models groups). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, \"Life Sciences — Trusted Access: Rosalind\": short context $10 input / $1 cached / $12.50 30-minute cache write / $50 output; long context $20 / $2 / $25 / $75. OpenAI calls it its own model and prices it apart from GPT-6 Astra (cache writes, FedRAMP uplift), so it has no `basedOn`. Limits: OpenAI publishes no model page for it (developers.openai.com/api/docs/models/gpt-6-rosalind.md returned 404 on 2026-12-17). LiteLLM gives 922,000 input / 128,000 output; the 1,050,000 total is their sum, OpenAI's convention on every GPT-6 page, and a third-party report of OpenAI's system card says it shares GPT-6 Astra's weights (1,050,000 / 922,000 / 128,000). Shown with that note, not as first-party. Access: OpenAI's help article (help.openai.com/en/articles/20001193) says API use needs GPT-Rosalind approval for the organization, for internal research. The sentence under the table says promotional pricing for this group is \"available at least through December 31, 2026\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes. Release date 2026-10-30 from https://developers.openai.com/api/docs/changelog (read 2026-12-18): \"Oct 30\" entry under \"October, 2026\", listing gpt-6-rosalind: \"Released GPT-6 Rosalind, bringing specialized biological reasoning with scientific tool use to complex life sciences research.\".",
       "displayName": "GPT-6 Rosalind (Life Sciences)",
       "specialty": "life-sciences",
       "contextWindow": 1050000,
@@ -1635,7 +1643,8 @@
           "cachedInput": 2,
           "cacheWrite": 25
         }
-      }
+      },
+      "releaseDate": "2026-10-30"
     },
     {
       "id": "gpt-rosalind-research",
@@ -1644,7 +1653,7 @@
       "lastVerified": "2026-12-18",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "verifyHint": "Read the Standard tier of the Specialized models table only, both its short-context and long-context rows; ignore the Fast tier. The sentence under the table calls some of these figures promotional without printing any other price, so report the Standard table figure as the standard rate.",
-      "$note": "Added 2026-12-17 (owner decision: list all four Specialized models groups; never leave limits blank). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, \"Life Sciences — Trusted Access: Rosalind\": `gpt-rosalind-research` short context $5 input / $0.50 cached / $25 output, no cache-write price and no long-context price (\"-\"). LIMITS ARE AN ESTIMATE: OpenAI (no model page, 404 on 2026-12-17), LiteLLM, OpenRouter and Vercel all publish none. Recorded at a conservative 400,000 total / 272,000 input / 128,000 output (the smallest current OpenAI reasoning-model limits) with `limitsEstimated`, shown as an estimate everywhere; the sync replaces them with the feed's figures the morning the feed carries them, and flags it.",
+      "$note": "Added 2026-12-17 (owner decision: list all four Specialized models groups; never leave limits blank). Read on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), Specialized models, Standard tier, \"Life Sciences — Trusted Access: Rosalind\": `gpt-rosalind-research` short context $5 input / $0.50 cached / $25 output, no cache-write price and no long-context price (\"-\"). LIMITS ARE AN ESTIMATE: OpenAI (no model page, 404 on 2026-12-17), LiteLLM, OpenRouter and Vercel all publish none. Recorded at a conservative 400,000 total / 272,000 input / 128,000 output (the smallest current OpenAI reasoning-model limits) with `limitsEstimated`, shown as an estimate everywhere; the sync replaces them with the feed's figures the morning the feed carries them, and flags it. Release date 2026-09-08 from https://developers.openai.com/api/docs/changelog (read 2026-12-18): \"Sep 8\" entry under \"September, 2026\" (the general-availability day), listing gpt-rosalind-research: \"GPT-Rosalind (`gpt-rosalind-research`) is now generally available through the trusted-access program for approved internal life sciences research.\".",
       "displayName": "GPT Rosalind Research (Life Sciences)",
       "specialty": "life-sciences",
       "contextWindow": 400000,
@@ -1656,7 +1665,8 @@
         "input": 5,
         "output": 25,
         "cachedInput": 0.5
-      }
+      },
+      "releaseDate": "2026-09-08"
     },
     {
       "id": "gpt-rosalind-discovery",
@@ -1686,7 +1696,7 @@
       "lastVerified": "2026-12-18",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "verifyHint": "Read the Standard tier of the Specialized models table only, both its short-context and long-context rows; ignore the Fast tier. The sentence under the table calls some of these figures promotional without printing any other price, so report the Standard table figure as the standard rate.",
-      "$note": "Added 2026-12-17 (owner decision: list all four Specialized models groups; this reverses, for OpenAI's groups only, the earlier choice to leave restricted-access models out). Read on OpenAI's model page (developers.openai.com/api/docs/models/gpt-6-cyber.md, read 2026-12-17): 1,050,000 context window, 922,000 maximum input, 128,000 maximum output; $20 input / $2 cached / $25 cache writes / $100 output up to 272K input; above it $40 / $4 / $150, cache writes $50 for 30 minutes; 12-hour cache writes $50 short and $100 long are not modelled, as for every OpenAI row. Batch: \"Not supported\", so no batchDiscount. The pricing page's \"Cyber — Trusted Access: Daybreak\" rows agree. Access: the model page says the organization \"needs Daybreak Red access and approval\".",
+      "$note": "Added 2026-12-17 (owner decision: list all four Specialized models groups; this reverses, for OpenAI's groups only, the earlier choice to leave restricted-access models out). Read on OpenAI's model page (developers.openai.com/api/docs/models/gpt-6-cyber.md, read 2026-12-17): 1,050,000 context window, 922,000 maximum input, 128,000 maximum output; $20 input / $2 cached / $25 cache writes / $100 output up to 272K input; above it $40 / $4 / $150, cache writes $50 for 30 minutes; 12-hour cache writes $50 short and $100 long are not modelled, as for every OpenAI row. Batch: \"Not supported\", so no batchDiscount. The pricing page's \"Cyber — Trusted Access: Daybreak\" rows agree. Access: the model page says the organization \"needs Daybreak Red access and approval\". Release date 2026-11-05 from https://developers.openai.com/api/docs/changelog (read 2026-12-18): \"Nov 5\" entry under \"November, 2026\", listing gpt-6-cyber: \"Use GPT-6 Cyber to investigate vulnerabilities, reproduce them in an authorized test environment, and verify fixes.\".",
       "displayName": "GPT-6 Cyber (Cybersecurity)",
       "specialty": "cybersecurity",
       "contextWindow": 1050000,
@@ -1705,7 +1715,8 @@
           "cachedInput": 4,
           "cacheWrite": 50
         }
-      }
+      },
+      "releaseDate": "2026-11-05"
     },
     {
       "id": "gpt-5.6-cyber",
@@ -1714,7 +1725,7 @@
       "lastVerified": "2026-12-18",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "verifyHint": "Read the Standard tier of the Specialized models table only, both its short-context and long-context rows; ignore the Fast tier. The sentence under the table calls some of these figures promotional without printing any other price, so report the Standard table figure as the standard rate.",
-      "$note": "Added 2026-12-17 (owner decision: list all four Specialized models groups). Read on OpenAI's model page (developers.openai.com/api/docs/models/gpt-5.6-cyber.md, read 2026-12-17): 400,000 context window, 272,000 maximum input, 128,000 maximum output; $12.50 input / $1.25 cached / $75 output; \"Prompts with >272K input tokens are priced at 2x input and 1.5x output for the full request\" and \"Cache writes are billed at 1.25x the uncached input token rate\", so cache writes $15.625 (the pricing page prints the same) and a long-context tier of $25 / $2.50 / $112.50 / $31.25, written the same way as every GPT-5.x row (the page's long-context row prints \"-\"; with a 272,000 input ceiling it can never apply). Access: available to Daybreak Red customers.",
+      "$note": "Added 2026-12-17 (owner decision: list all four Specialized models groups). Read on OpenAI's model page (developers.openai.com/api/docs/models/gpt-5.6-cyber.md, read 2026-12-17): 400,000 context window, 272,000 maximum input, 128,000 maximum output; $12.50 input / $1.25 cached / $75 output; \"Prompts with >272K input tokens are priced at 2x input and 1.5x output for the full request\" and \"Cache writes are billed at 1.25x the uncached input token rate\", so cache writes $15.625 (the pricing page prints the same) and a long-context tier of $25 / $2.50 / $112.50 / $31.25, written the same way as every GPT-5.x row (the page's long-context row prints \"-\"; with a 272,000 input ceiling it can never apply). Access: available to Daybreak Red customers. Release date 2026-08-07 from https://developers.openai.com/api/docs/changelog (read 2026-12-18): \"Aug 7\" entry under \"August, 2026\", listing gpt-5.6-cyber: \"Daybreak now offers two access tiers for approved defenders: Daybreak Blue and Daybreak Red.\".",
       "displayName": "GPT-5.6 Cyber (Cybersecurity)",
       "specialty": "cybersecurity",
       "contextWindow": 400000,
@@ -1733,7 +1744,8 @@
           "cachedInput": 2.5,
           "cacheWrite": 31.25
         }
-      }
+      },
+      "releaseDate": "2026-08-07"
     },
     {
       "id": "gpt-5.5-cyber-preview",
@@ -1742,7 +1754,7 @@
       "lastVerified": "2026-12-18",
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
       "verifyHint": "Read the Standard tier of the Specialized models table only, both its short-context and long-context rows; ignore the Fast tier. The sentence under the table calls some of these figures promotional without printing any other price, so report the Standard table figure as the standard rate.",
-      "$note": "Added 2026-12-17 as `legacy` (owner decision: list all four Specialized models groups). Pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), \"Cyber — Trusted Access: Daybreak\": $12.50 input / $1.25 cached / $75 output, no cache-write or long-context price (\"-\"). OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-17) lists `gpt-5.5-cyber-preview` as Deprecated, announced Nov 5, 2026, with shutdown date Feb 1, 2027. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes. LIMITS ARE AN ESTIMATE: OpenAI publishes no model page (404) and LiteLLM none; shown with GPT-5.6 Cyber's (400,000 / 272,000 / 128,000), its successor, marked `limitsEstimated`. The feed's separate `gpt-5.5-cyber` key is not on OpenAI's pricing page and is left out (data/coverage-ignore.json).",
+      "$note": "Added 2026-12-17 as `legacy` (owner decision: list all four Specialized models groups). Pricing page (https://developers.openai.com/api/docs/pricing.md, read 2026-12-17), \"Cyber — Trusted Access: Daybreak\": $12.50 input / $1.25 cached / $75 output, no cache-write or long-context price (\"-\"). OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-17) lists `gpt-5.5-cyber-preview` as Deprecated, announced Nov 5, 2026, with shutdown date Feb 1, 2027. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes. LIMITS ARE AN ESTIMATE: OpenAI publishes no model page (404) and LiteLLM none; shown with GPT-5.6 Cyber's (400,000 / 272,000 / 128,000), its successor, marked `limitsEstimated`. The feed's separate `gpt-5.5-cyber` key is not on OpenAI's pricing page and is left out (data/coverage-ignore.json). Release date 2026-05-07 from https://openai.com/index/gpt-5-5-with-trusted-access-for-cyber/ (read 2026-12-18): the post's dated header \"May 7, 2026\" and its line \"Today, we are rolling out GPT-5.5-Cyber in limited preview to defenders responsible for securing critical infrastructure\".",
       "displayName": "GPT-5.5 Cyber Preview (Cybersecurity)",
       "status": "legacy",
       "specialty": "cybersecurity",
@@ -1756,7 +1768,8 @@
         "input": 12.5,
         "output": 75,
         "cachedInput": 1.25
-      }
+      },
+      "releaseDate": "2026-05-07"
     },
     {
       "$note": "Added 2026-10-24. OpenAI still sells the GPT-4.1 and GPT-4o families (listed under 'Other text/chat models' on the pricing page) but they are two generations behind, so they are marked legacy: shown with their rate card, kept out of comparisons. Provenance only: the page's figures match the feed, so the rate keeps flowing from the feed. gpt-4.1-nano is deliberately absent: the feed gives it a deprecation date of 2026-10-23 while the page still lists it, and that conflict is not ours to settle.",
