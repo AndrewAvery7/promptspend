@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_CHECK_REPORT, factCheckFor, isCalendarDate, nextFactCheck, parseCheckReport } from './check';
+import {
+  EMPTY_CHECK_REPORT,
+  factCheckFor,
+  isCalendarDate,
+  isKeyRejection,
+  nextFactCheck,
+  parseCheckReport,
+} from './check';
 
 const READ = '2026-10-05';
 
@@ -115,5 +122,27 @@ describe('parseCheckReport', () => {
   it('returns the empty report for anything that is not an object', () => {
     expect(parseCheckReport(null)).toEqual(EMPTY_CHECK_REPORT);
     expect(parseCheckReport('x')).toEqual(EMPTY_CHECK_REPORT);
+  });
+});
+
+describe('isKeyRejection', () => {
+  it('treats any 401 as the key being refused', () => {
+    expect(isKeyRejection(401, '')).toBe(true);
+  });
+
+  it('treats a 403 about the key or credits as the key being refused', () => {
+    expect(isKeyRejection(403, '{"error":"Unauthorized: Invalid token"}')).toBe(true);
+    expect(isKeyRejection(403, 'Insufficient credits to perform this request')).toBe(true);
+  });
+
+  it('treats a 403 for one site as that page only', () => {
+    expect(isKeyRejection(403, '{"success":false,"error":"This website is no longer supported"}')).toBe(
+      false,
+    );
+    expect(isKeyRejection(403, '')).toBe(false);
+  });
+
+  it('never treats other statuses as a key problem', () => {
+    expect(isKeyRejection(500, 'invalid token')).toBe(false);
   });
 });
