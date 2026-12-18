@@ -1,10 +1,10 @@
 ---
 slug: 2026-10-price-movement-report
-title: 'October 2026 LLM Price Changes: Mistral Discount Ends'
-description: 'Every LLM price change PromptSpend recorded in October 2026: the Mistral Large 4 launch discount ended, Sonnet 5.5 cache reads halved, 45 models joined.'
+title: October 2026 LLM Price Changes: Mistral Discount Ends
+description: Every LLM price change PromptSpend recorded in October 2026: the Mistral Large 4 launch discount ended, Sonnet 5.5 cache reads halved, 45 models joined.
 published: 2026-12-17
 image: /writing/2026-10-price-movement-report/cover.png
-imageAlt: "Before-and-after chart of the three price changes PromptSpend recorded in October 2026 per million tokens: Mistral Large 4 input rose from $0.68 to $1.36 as its launch discount ended, Amazon Nova 2 Pro's recorded output price fell from $17.50 to $10.00 when our feed moved from Priority to Standard tier, and Claude Sonnet 5.5 cache reads fell from $0.20 to $0.10"
+imageAlt: Before-and-after chart of the three price changes PromptSpend recorded in October 2026 per million tokens: Mistral Large 4 input rose from $0.68 to $1.36 as its launch discount ended, Amazon Nova 2 Pro's recorded output price fell from $17.50 to $10.00 when our feed moved from Priority to Standard tier, and Claude Sonnet 5.5 cache reads fell from $0.20 to $0.10
 ---
 
 _A late entry: this report covers October 2026 but was published on
