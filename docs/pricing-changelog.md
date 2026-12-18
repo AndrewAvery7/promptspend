@@ -2193,3 +2193,19 @@ value that moves in the same run as its source URL is a correction.
 - **Added** `gpt-6.3-astra-healthcare` — GPT-6.3 Astra (Healthcare) ($8 in / $40 out per 1M)
 - **Added** `gpt-rosalind-discovery` — GPT Rosalind Discovery (Life Sciences) ($5 in / $25 out per 1M)
 - **Added** `gpt-rosalind-research` — GPT Rosalind Research (Life Sciences) ($5 in / $25 out per 1M)
+
+## 2026-12-18
+
+- **Metadata** `gpt-5.5-cyber-preview` — releaseDate: — → 2026-05-07
+- **Metadata** `gpt-5.6-cyber` — releaseDate: — → 2026-08-07
+- **Metadata** `gpt-6-astra-healthcare` — releaseDate: — → 2026-11-24
+- **Metadata** `gpt-6-cyber` — releaseDate: — → 2026-11-05
+- **Metadata** `gpt-6-luna-healthcare` — releaseDate: — → 2026-12-11
+- **Metadata** `gpt-6-rosalind` — releaseDate: — → 2026-10-30
+- **Metadata** `gpt-6.1-sol-healthcare` — releaseDate: — → 2026-11-24
+- **Metadata** `gpt-6.1-terra-healthcare` — releaseDate: — → 2026-12-11
+- **Metadata** `gpt-6.2-astra-healthcare` — releaseDate: — → 2026-11-24
+- **Metadata** `gpt-6.2-astra-law` — releaseDate: — → 2026-11-17
+- **Metadata** `gpt-6.2-sol-healthcare` — releaseDate: — → 2026-11-24
+- **Metadata** `gpt-6.3-astra-healthcare` — releaseDate: — → 2026-12-11
+- **Metadata** `gpt-rosalind-research` — releaseDate: — → 2026-09-08

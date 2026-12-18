@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-18T13:11:30.381Z",
+  "generatedAt": "2026-12-18T15:26:14.543Z",
   "providers": [
     {
       "id": "anthropic",
@@ -2954,6 +2954,7 @@
         "lastVerified": "2026-12-18",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "releaseDate": "2026-05-07",
       "maxInput": 272000,
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
       "maxOutput": 128000,
@@ -3055,6 +3056,7 @@
         "lastVerified": "2026-12-18",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "releaseDate": "2026-08-07",
       "maxInput": 272000,
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
       "maxOutput": 128000,
@@ -3244,6 +3246,7 @@
         "lastVerified": "2026-12-18",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "releaseDate": "2026-11-24",
       "maxInput": 922000,
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6-astra",
       "maxOutput": 128000,
@@ -3322,6 +3325,7 @@
         "lastVerified": "2026-12-18",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "releaseDate": "2026-11-05",
       "maxInput": 922000,
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6-cyber",
       "maxOutput": 128000,
@@ -3398,6 +3402,7 @@
         "lastVerified": "2026-12-18",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "releaseDate": "2026-12-11",
       "maxInput": 922000,
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6-luna",
       "maxOutput": 128000,
@@ -3438,6 +3443,7 @@
         "lastVerified": "2026-12-18",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "releaseDate": "2026-10-30",
       "maxInput": 922000,
       "maxOutput": 128000,
       "limitsNote": "OpenAI publishes no model page for GPT-6 Rosalind. The input and output limits are LiteLLM's, and the total is their sum, as on OpenAI's GPT-6 pages; a third-party report of OpenAI's system card says it shares GPT-6 Astra's weights, which have the same limits.",
@@ -3550,6 +3556,7 @@
         "lastVerified": "2026-12-18",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "releaseDate": "2026-11-24",
       "maxInput": 922000,
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
       "maxOutput": 128000,
@@ -3628,6 +3635,7 @@
         "lastVerified": "2026-12-18",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "releaseDate": "2026-12-11",
       "maxInput": 922000,
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
       "maxOutput": 128000,
@@ -3706,6 +3714,7 @@
         "lastVerified": "2026-12-18",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "releaseDate": "2026-11-24",
       "maxInput": 922000,
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
       "maxOutput": 128000,
@@ -3746,6 +3755,7 @@
         "lastVerified": "2026-12-18",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "releaseDate": "2026-11-17",
       "maxInput": 922000,
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
       "maxOutput": 128000,
@@ -3824,6 +3834,7 @@
         "lastVerified": "2026-12-18",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "releaseDate": "2026-11-24",
       "maxInput": 922000,
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
       "maxOutput": 128000,
@@ -3903,6 +3914,7 @@
         "lastVerified": "2026-12-18",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "releaseDate": "2026-12-11",
       "maxInput": 922000,
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
       "maxOutput": 128000,
@@ -3966,6 +3978,7 @@
         "lastVerified": "2026-12-18",
         "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
+      "releaseDate": "2026-09-08",
       "maxInput": 272000,
       "maxOutput": 128000,
       "limitsEstimated": true,
