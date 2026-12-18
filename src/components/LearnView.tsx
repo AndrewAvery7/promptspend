@@ -61,10 +61,10 @@ export function LearnView({ catalog }: { catalog: Catalog }) {
           What LLM Cost Calculators Get Wrong
         </a>{' '}
         — nine ways the number on screen can disagree with the invoice, and how this one tries not to.{' '}
-        <a href="https://promptspend.com/writing/2026-09-price-movement-report/">
-          September 2026 Price Movement Report
+        <a href="https://promptspend.com/writing/2026-11-price-movement-report/">
+          November 2026 Price Movement Report
         </a>{' '}
-        — every price change our sync recorded last month, led by DeepSeek's cut to V4 Flash.
+        — every price change our sync recorded in November, led by Mistral Large 4's price cut.
       </p>
     </section>
   );
