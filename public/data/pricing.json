@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-18T16:25:11.076Z",
+  "generatedAt": "2026-12-18T16:37:15.896Z",
   "providers": [
     {
       "id": "anthropic",
@@ -5475,7 +5475,13 @@
       "pricing": {
         "input": 0.1,
         "output": 0.4,
-        "cachedInput": 0.01
+        "cachedInput": 0.01,
+        "intro": {
+          "input": 0.03,
+          "output": 0.12,
+          "cachedInput": 0.003,
+          "until": "2027-01-06"
+        }
       },
       "tokenizer": {
         "kind": "approx",

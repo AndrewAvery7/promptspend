@@ -1794,7 +1794,7 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-18",
-      "fingerprint": "079561a6f2b1fb"
+      "fingerprint": "16d188ed98716a"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2663,8 +2663,8 @@
     },
     "/models/upstage-solar-mini-4-5/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-17",
-      "fingerprint": "0cc2f6209e0c3a"
+      "lastmod": "2026-12-18",
+      "fingerprint": "07b6e88444e17c"
     },
     "/models/upstage-solar-pro-4/": {
       "published": "2026-12-03",
@@ -2834,7 +2834,7 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-18",
-      "fingerprint": "0fafaf4acb0082"
+      "fingerprint": "17a9fe4e6fb641"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2923,8 +2923,8 @@
     },
     "/providers/upstage/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-17",
-      "fingerprint": "09607faeafdacb"
+      "lastmod": "2026-12-18",
+      "fingerprint": "1574a7f53f5119"
     },
     "/providers/writer/": {
       "published": "2026-12-03",

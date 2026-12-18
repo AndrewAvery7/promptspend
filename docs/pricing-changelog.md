@@ -2214,3 +2214,9 @@ value that moves in the same run as its source URL is a correction.
 
 - **Review** `upstage-solar-pro-4` — provenance.needsReview: — → true
 - **Review** `upstage-solar-pro-4` — provenance.reviewNote: — → the vendor's own page disagrees with the record — page no longer shows the open-ended promotion $0.15/$0.6 recorded
+
+## 2026-12-18
+
+- **Coverage** `upstage-solar-mini-4-5` — intro.input now tracked: — → 0.03
+- **Coverage** `upstage-solar-mini-4-5` — intro.output now tracked: — → 0.12
+- **Coverage** `upstage-solar-mini-4-5` — intro.until now tracked: — → 2027-01-06
