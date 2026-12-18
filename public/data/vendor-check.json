@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-18T16:20:51.765Z",
+  "checkedAt": "2026-12-18T16:45:24.436Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -1116,13 +1116,13 @@
       "id": "amazon.nova-2-pro-preview-20251202-v1-0",
       "url": "https://aws.amazon.com/nova/pricing/",
       "status": "confirmed",
-      "detail": "page lists $1.25/$10 (cached $0.3125)"
+      "detail": "page lists $1.25/$10"
     },
     {
       "id": "amazon.nova-2-lite-v1-0",
       "url": "https://aws.amazon.com/nova/pricing/",
       "status": "confirmed",
-      "detail": "page lists $0.3/$2.5 (cached $0.075)"
+      "detail": "page lists $0.3/$2.5"
     },
     {
       "id": "amazon.nova-premier-v1-0",
@@ -1403,8 +1403,8 @@
     {
       "id": "upstage-solar-pro-4",
       "url": "https://console.upstage.ai/docs/models/solar-pro-4.md",
-      "status": "mismatch",
-      "detail": "page no longer shows the open-ended promotion $0.15/$0.6 recorded"
+      "status": "confirmed",
+      "detail": "page lists $0.3/$1.2 (cached $0.06)"
     },
     {
       "id": "upstage-solar-mini-4-5",
@@ -1497,7 +1497,7 @@
       "detail": "page lists $0.25/$2"
     }
   ],
-  "confirmed": 161,
-  "mismatched": 1,
+  "confirmed": 162,
+  "mismatched": 0,
   "unconfirmed": 0
 }

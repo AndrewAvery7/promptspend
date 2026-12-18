@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-18T16:37:15.896Z",
+  "generatedAt": "2026-12-18T16:48:20.424Z",
   "providers": [
     {
       "id": "anthropic",
@@ -5526,12 +5526,7 @@
       "provenance": {
         "source": "vendor",
         "lastVerified": "2026-12-18",
-        "verifiedUrl": "https://console.upstage.ai/docs/models/solar-pro-4.md",
-        "needsReview": true,
-        "reviewNote": "the vendor's own page disagrees with the record — page no longer shows the open-ended promotion $0.15/$0.6 recorded",
-        "reviewCodes": [
-          "vendor-page-mismatch"
-        ]
+        "verifiedUrl": "https://console.upstage.ai/docs/models/solar-pro-4.md"
       },
       "releaseDate": "2026-08-06",
       "maxOutput": 131072,
