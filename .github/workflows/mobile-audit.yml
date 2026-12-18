@@ -82,10 +82,10 @@ jobs:
             echo "Nothing to record."
           elif git diff --staged --quiet -- package-lock.json; then
             git commit -m "chore(mobile): dependency triage re-derived (${{ steps.triage.outputs.summary }})"
-            bash .github/scripts/push-with-retry.sh
+            bash "$GITHUB_WORKSPACE/.github/scripts/push-with-retry.sh"
           else
             git commit -m "fix(mobile): npm audit fix, kept after tests, typecheck and expo-doctor (${{ steps.triage.outputs.summary }})"
-            bash .github/scripts/push-with-retry.sh
+            bash "$GITHUB_WORKSPACE/.github/scripts/push-with-retry.sh"
           fi
 
       # The one case that asks for a person. One open issue at a time: a
