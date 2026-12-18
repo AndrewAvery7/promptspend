@@ -1036,12 +1036,13 @@
       }
     },
     {
-      "$note": "Pinned alias of mistral-mistral-large-4, kept as its own row on purpose: Mistral's model page lists both `mistral-large-4` and `mistral-large-4-0` as API ids of the same model at the same price, people call it by either id, and removing the row would break its page and comparisons. Re-read 2026-11-11: GA on November 5, 2026, $0.7 input, $0.07 cached input, $2.1 output per 1M tokens, no promotion shown (see the sibling row). Previously $1.36/$0.14/$4.18. Also corrects the generated name \"Mistral Large 4 0\".",
+      "$note": "Pinned alias of mistral-mistral-large-4, kept as its own row on purpose: Mistral's model page lists both `mistral-large-4` and `mistral-large-4-0` as API ids of the same model at the same price, people call it by either id, and removing the row would break its page and comparisons. Re-read 2026-11-11: GA on November 5, 2026, $0.7 input, $0.07 cached input, $2.1 output per 1M tokens, no promotion shown (see the sibling row). Previously $1.36/$0.14/$4.18. Also corrects the generated name \"Mistral Large 4 0\". 2026-12-18: added verifiedAs \"Mistral Large 4\": the model page prints only that name (with both API ids), so the daily vendor-page check had reported this row unconfirmed since 2026-12-14 for want of a \"Large 4.0\" entry.",
       "id": "mistral-mistral-large-4-0",
       "displayName": "Mistral Large 4.0",
       "vendorVerified": true,
       "lastVerified": "2026-12-14",
       "verifiedUrl": "https://docs.mistral.ai/models/mistral-large-4",
+      "verifiedAs": "Mistral Large 4",
       "pricing": {
         "input": 0.7,
         "output": 2.1,
