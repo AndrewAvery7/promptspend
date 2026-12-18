@@ -117,3 +117,12 @@ export function nextFactCheck(
   const changedOn = flipped ? today : prior?.changedOn;
   return { status, lastConfirmed, ...(changedOn ? { changedOn } : {}) };
 }
+
+/** Whether a Firecrawl refusal is about the key rather than one page. A 401
+ *  always is; a 403 only when its message names the key, token or credits.
+ *  Firecrawl also answers 403 for a single site it will not read, and that
+ *  must not switch it off for every later page in the run. */
+export function isKeyRejection(status: number, detail: string): boolean {
+  if (status === 401) return true;
+  return status === 403 && /\b(api key|token|unauthori[sz]ed|invalid key|credits?)\b/i.test(detail);
+}

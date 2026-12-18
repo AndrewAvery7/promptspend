@@ -30,7 +30,12 @@ import { fileURLToPath } from 'node:url';
 
 import { assertFreeTiers, type FreeTierFact } from '../src/lib/free-tiers/types';
 import { htmlText, pageContainsQuote } from '../src/lib/free-tiers/quote';
-import { nextFactCheck, parseCheckReport, type FreeTierCheckReport } from '../src/lib/free-tiers/check';
+import {
+  isKeyRejection,
+  nextFactCheck,
+  parseCheckReport,
+  type FreeTierCheckReport,
+} from '../src/lib/free-tiers/check';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const FACTS_PATH = resolve(ROOT, 'data/free-tiers.json');
@@ -96,10 +101,21 @@ async function renderedRead(url: string): Promise<string | undefined> {
       body: JSON.stringify({ url, formats: ['markdown'], onlyMainContent: false, waitFor: 3000 }),
     });
     if (response.status === 401 || response.status === 403) {
-      firecrawlDisabled = true;
-      console.warn(
-        `::warning::Firecrawl rejected the key (${response.status}); reading without it for the rest of this run.`,
-      );
+      const detail = (await response.text().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 200);
+      // Firecrawl answers 403 for one site it will not read ("this website is
+      // no longer supported") as well as for a bad key. Only a key problem
+      // should switch it off for the rest of the run: on 16 Dec one refused
+      // page turned every later free-tier page into a plain read.
+      if (isKeyRejection(response.status, detail)) {
+        firecrawlDisabled = true;
+        console.warn(
+          `::warning::Firecrawl rejected the key (${response.status}: ${detail || 'no detail'}); reading without it for the rest of this run.`,
+        );
+      } else {
+        console.warn(
+          `  · Firecrawl will not read ${url} (${response.status}: ${detail || 'no detail'}); reading it another way`,
+        );
+      }
       return undefined;
     }
     if (!response.ok) return undefined;
