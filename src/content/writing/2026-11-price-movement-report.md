@@ -13,8 +13,9 @@ catalog held its price, while eight new models arrived, including Claude
 Fable 5.2 and GPT-6.2.
 
 This is the November entry in PromptSpend's monthly series, after the
-[August](https://promptspend.com/writing/2026-08-price-movement-report/) and
+[August](https://promptspend.com/writing/2026-08-price-movement-report/),
 [September](https://promptspend.com/writing/2026-09-price-movement-report/)
+and [October](https://promptspend.com/writing/2026-10-price-movement-report/)
 reports. It is sourced entirely from
 [`docs/pricing-changelog.md`](https://github.com/AndrewAvery7/promptspend/blob/main/docs/pricing-changelog.md),
 the append-only log our daily sync writes every time it touches a price, a
