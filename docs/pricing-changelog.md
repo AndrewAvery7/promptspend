@@ -2209,3 +2209,8 @@ value that moves in the same run as its source URL is a correction.
 - **Metadata** `gpt-6.2-sol-healthcare` — releaseDate: — → 2026-11-24
 - **Metadata** `gpt-6.3-astra-healthcare` — releaseDate: — → 2026-12-11
 - **Metadata** `gpt-rosalind-research` — releaseDate: — → 2026-09-08
+
+## 2026-12-18
+
+- **Review** `upstage-solar-pro-4` — provenance.needsReview: — → true
+- **Review** `upstage-solar-pro-4` — provenance.reviewNote: — → the vendor's own page disagrees with the record — page no longer shows the open-ended promotion $0.15/$0.6 recorded

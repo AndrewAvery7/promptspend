@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-18T13:08:10.602Z",
+  "checkedAt": "2026-12-18T16:20:51.765Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -26,7 +26,7 @@
     {
       "url": "https://developers.openai.com/api/docs/pricing",
       "ok": true,
-      "note": "27898 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "28153 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "gpt-5.6-sol",
         "gpt-5.6-terra",
@@ -72,7 +72,7 @@
     {
       "url": "https://ai.google.dev/gemini-api/docs/pricing",
       "ok": true,
-      "note": "119167 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "123598 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "gemini-gemini-3.1-pro-preview",
         "gemini-gemini-3.6-flash",
@@ -141,7 +141,7 @@
     {
       "url": "https://platform.minimax.io/docs/guides/pricing",
       "ok": true,
-      "note": "29361 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "28851 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "minimax-minimax-m3",
         "minimax-minimax-m4"
@@ -188,7 +188,7 @@
     {
       "url": "https://aws.amazon.com/nova/pricing/",
       "ok": true,
-      "note": "12380 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "12670 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "amazon.nova-2-pro-preview-20251202-v1-0",
         "amazon.nova-2-lite-v1-0",
@@ -292,7 +292,7 @@
     {
       "url": "https://platform.minimax.io/docs/pricing/overview",
       "ok": true,
-      "note": "29361 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "28851 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "minimax-minimax-m3.1-flash"
       ]
@@ -379,7 +379,7 @@
     {
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
       "ok": true,
-      "note": "69153 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "68805 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "tencent-hy4",
         "tencent-hy4-flash",
@@ -1103,8 +1103,8 @@
     {
       "id": "mistral-mistral-large-4-0",
       "url": "https://docs.mistral.ai/models/mistral-large-4",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (only Mistral Large 4 (v26.10) is listed; no mistral-large-4-0 entry appears on the page)"
+      "status": "confirmed",
+      "detail": "page lists $0.7/$2.1 (cached $0.07)"
     },
     {
       "id": "global.amazon.ergo-1.0",
@@ -1403,8 +1403,8 @@
     {
       "id": "upstage-solar-pro-4",
       "url": "https://console.upstage.ai/docs/models/solar-pro-4.md",
-      "status": "confirmed",
-      "detail": "page lists $0.3/$1.2 (cached $0.06)"
+      "status": "mismatch",
+      "detail": "page no longer shows the open-ended promotion $0.15/$0.6 recorded"
     },
     {
       "id": "upstage-solar-mini-4-5",
@@ -1498,6 +1498,6 @@
     }
   ],
   "confirmed": 161,
-  "mismatched": 0,
-  "unconfirmed": 1
+  "mismatched": 1,
+  "unconfirmed": 0
 }

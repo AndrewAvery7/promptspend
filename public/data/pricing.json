@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-18T15:26:14.543Z",
+  "generatedAt": "2026-12-18T16:25:11.076Z",
   "providers": [
     {
       "id": "anthropic",
@@ -4687,7 +4687,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-14",
+        "lastVerified": "2026-12-18",
         "lastChanged": "2026-11-11",
         "verifiedUrl": "https://docs.mistral.ai/models/mistral-large-4"
       },
@@ -5520,7 +5520,12 @@
       "provenance": {
         "source": "vendor",
         "lastVerified": "2026-12-18",
-        "verifiedUrl": "https://console.upstage.ai/docs/models/solar-pro-4.md"
+        "verifiedUrl": "https://console.upstage.ai/docs/models/solar-pro-4.md",
+        "needsReview": true,
+        "reviewNote": "the vendor's own page disagrees with the record — page no longer shows the open-ended promotion $0.15/$0.6 recorded",
+        "reviewCodes": [
+          "vendor-page-mismatch"
+        ]
       },
       "releaseDate": "2026-08-06",
       "maxOutput": 131072,
