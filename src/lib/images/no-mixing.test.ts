@@ -48,6 +48,8 @@ const IMAGE_FILE_READERS = new Set([
   'scripts/lib/media-check.ts',
   'src/components/Flag.test.tsx',
   'src/lib/images/no-mixing.test.ts',
+  // The video section's no-mixing test checks that no id is in both media files.
+  'src/lib/video/no-mixing.test.ts',
   'scripts/lib/media-check.test.ts',
   // The image section's own pages: they build, check and describe /images/.
   'scripts/build-pages.ts',

@@ -29,7 +29,7 @@ import { Catalog } from '@/lib/pricing/catalog';
 import type { Model, Pricing } from '@/lib/pricing/types';
 import { isCalendarDate, priceOn, type PriceHistory } from '@/lib/pricing/history';
 import { provenanceOf } from './provenance';
-import { imageSectionPointer, looksLikeImageModel } from './media';
+import { imageSectionPointer, looksLikeImageModel, looksLikeVideoModel, videoSectionPointer } from './media';
 import { specialtyInfo } from '@/lib/pricing/specialty';
 
 // The comparison workload and the cheaper-model search moved to the site's lib
@@ -172,6 +172,26 @@ function isImageQuery(catalog: Catalog, query: string): boolean {
   return looksLikeImageModel(query) && catalog.get(query) === undefined;
 }
 
+/** The same for a video model's name. Checked first: "grok imagine video"
+ *  and "flux video" also look like image families. */
+function isVideoQuery(catalog: Catalog, query: string): boolean {
+  return looksLikeVideoModel(query) && catalog.get(query) === undefined;
+}
+
+/** The media-section pointer for a query, or undefined for a text query. */
+function mediaPointer(catalog: Catalog, query: string) {
+  if (isVideoQuery(catalog, query)) return videoSectionPointer(query);
+  if (isImageQuery(catalog, query)) return imageSectionPointer(query);
+  return undefined;
+}
+
+/** Video models named alongside text ones are listed back, uncosted. */
+function videoNote(videoModels: string[]) {
+  return videoModels.length === 0
+    ? {}
+    : { video_models: videoModels, video_models_see: videoSectionPointer(videoModels.join(', ')).see };
+}
+
 /** Image models named alongside text ones are listed back, uncosted. */
 function imageNote(imageModels: string[]) {
   return imageModels.length === 0
@@ -179,8 +199,10 @@ function imageNote(imageModels: string[]) {
     : { image_models: imageModels, image_models_see: imageSectionPointer(imageModels.join(', ')).see };
 }
 
-function withImageNote<T extends object>(result: T, imageModels: string[]): T {
-  return imageModels.length === 0 ? result : { ...result, ...imageNote(imageModels) };
+function withMediaNote<T extends object>(result: T, imageModels: string[], videoModels: string[]): T {
+  return imageModels.length === 0 && videoModels.length === 0
+    ? result
+    : { ...result, ...imageNote(imageModels), ...videoNote(videoModels) };
 }
 
 function notFound(catalog: Catalog, query: string) {
@@ -198,7 +220,8 @@ function notFound(catalog: Catalog, query: string) {
 // ---------------------------------------------------------------------------
 
 export function getPrice(catalog: Catalog, generatedAt: string, model_name: string, asOf: Date = new Date()) {
-  if (isImageQuery(catalog, model_name)) return imageSectionPointer(model_name);
+  const media = mediaPointer(catalog, model_name);
+  if (media) return media;
   const model = resolveModel(catalog, model_name);
   if (!model) return notFound(catalog, model_name);
   return {
@@ -224,7 +247,8 @@ export function getPrice(catalog: Catalog, generatedAt: string, model_name: stri
 export function getPriceOn(catalog: Catalog, history: PriceHistory, model_name: string, as_of: string) {
   if (typeof as_of !== 'string' || !isCalendarDate(as_of))
     return { error: 'as_of must be a real date written YYYY-MM-DD.' };
-  if (isImageQuery(catalog, model_name)) return imageSectionPointer(model_name);
+  const media = mediaPointer(catalog, model_name);
+  if (media) return media;
   const model = resolveModel(catalog, model_name);
   if (!model) return notFound(catalog, model_name);
   const r = priceOn(history, model.id, as_of);
@@ -327,9 +351,14 @@ export function estimateCost(catalog: Catalog, generatedAt: string, input: Estim
   // `get_price` will say what it cost. It is not costed here: an estimate is a
   // plan to spend money, and nobody can spend it on a model that is gone.
   const retired: string[] = [];
-  // Image models are named back with a pointer, never costed in tokens.
+  // Image and video models are named back with a pointer, never costed in tokens.
   const imageModels: string[] = [];
+  const videoModels: string[] = [];
   for (const name of input.models) {
+    if (isVideoQuery(catalog, name)) {
+      videoModels.push(name);
+      continue;
+    }
     if (isImageQuery(catalog, name)) {
       imageModels.push(name);
       continue;
@@ -339,12 +368,17 @@ export function estimateCost(catalog: Catalog, generatedAt: string, input: Estim
     else if (m.aliasOf === undefined && !Catalog.isSelectable(m)) retired.push(m.id);
     else resolved.push(m);
   }
-  if (resolved.length === 0 && imageModels.length > 0 && unknown.length === 0 && retired.length === 0) {
+  const onlyMedia = unknown.length === 0 && retired.length === 0;
+  if (resolved.length === 0 && onlyMedia && imageModels.length > 0 && videoModels.length === 0) {
     return { ...imageSectionPointer(imageModels.join(', ')), image_models: imageModels };
+  }
+  if (resolved.length === 0 && onlyMedia && videoModels.length > 0 && imageModels.length === 0) {
+    return { ...videoSectionPointer(videoModels.join(', ')), video_models: videoModels };
   }
   if (resolved.length === 0) {
     return {
       image_models: imageModels.length > 0 ? imageModels : undefined,
+      video_models: videoModels.length > 0 ? videoModels : undefined,
       error:
         retired.length > 0 && unknown.length === 0
           ? 'Every requested model has been retired by its vendor and can no longer be used.'
@@ -355,7 +389,11 @@ export function estimateCost(catalog: Catalog, generatedAt: string, input: Estim
   }
 
   if (input.usage !== undefined)
-    return withImageNote(estimateUsage(catalog, generatedAt, resolved, input, unknown, retired), imageModels);
+    return withMediaNote(
+      estimateUsage(catalog, generatedAt, resolved, input, unknown, retired),
+      imageModels,
+      videoModels,
+    );
 
   const workload: Workload = {
     systemTokens: input.system_tokens ?? DEFAULT_WORKLOAD.systemTokens,
@@ -402,6 +440,7 @@ export function estimateCost(catalog: Catalog, generatedAt: string, input: Estim
     unknown_models: unknown.length > 0 ? unknown : undefined,
     retired_models: retired.length > 0 ? retired : undefined,
     ...imageNote(imageModels),
+    ...videoNote(videoModels),
     catalog_generated_at: generatedAt,
     assumptions:
       'Standard-tier list prices. Cache writes are billed where the provider publishes a rate. ' +
@@ -502,7 +541,8 @@ export interface CheaperInput {
 export function findCheaper(catalog: Catalog, generatedAt: string, input: CheaperInput) {
   const invalid = validateCheaperInput(input);
   if (invalid) return { error: invalid };
-  if (isImageQuery(catalog, input.model)) return imageSectionPointer(input.model);
+  const media = mediaPointer(catalog, input.model);
+  if (media) return media;
   const target = resolveModel(catalog, input.model);
   if (!target) return notFound(catalog, input.model);
 
