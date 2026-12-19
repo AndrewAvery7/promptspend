@@ -28,7 +28,7 @@ export function EstimateHero({
   return (
     <>
       {/* The three things PromptSpend prices, above the hero so a visitor
-          looking for image prices sees at once that they live here too. Three
+          looking for image or video prices sees at once that they live here too. Three
           short cards in one row: on a 375px phone each is about a third of the
           screen wide, so the labels are kept to two short lines. */}
       <nav className="section-cards" aria-label="What PromptSpend prices">
@@ -40,10 +40,10 @@ export function EstimateHero({
           <strong>Images</strong>
           <span>Cost per image</span>
         </a>
-        <span className="section-card section-card--soon">
+        <a className="section-card" href={`${base}video/`}>
           <strong>Video</strong>
-          <span>Coming soon</span>
-        </span>
+          <span>Cost per second</span>
+        </a>
       </nav>
       <div className="hero">
         <div className="hero__copy">

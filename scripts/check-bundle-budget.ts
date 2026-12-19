@@ -55,7 +55,11 @@ const BUDGETS = {
   // section switcher, about 0.1 KB) took the sum to a measured 113.7. An
   // earlier draft shared the image catalog validator with the homepage's chunk
   // and cost 3.5 KB; estimate.ts imports types only so that cannot recur.
-  initialJs: 115,
+  // 117 from 2026-12-19: the video section's estimator script (1.8 KB, loaded
+  // only by the /video/ pages, and like the image one importing types only)
+  // took the sum to a measured 116.0; the homepage gains only the switcher's
+  // Video link. A whole kilobyte of headroom, as before.
+  initialJs: 117,
   initialCss: 40,
   tokenizer: 2048,
 };

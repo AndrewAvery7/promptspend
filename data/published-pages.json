@@ -3436,6 +3436,480 @@
       "published": "2026-08-02",
       "lastmod": "2026-12-07",
       "fingerprint": "0cf9fcf1ccea85"
+    },
+    "/video/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1d4ce073fc4ae3"
+    },
+    "/video/alibaba-happyhorse-1-0-t2v/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0f4140d1eaba1d"
+    },
+    "/video/alibaba-happyhorse-1-1-t2v/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0d5d7dc72a2b4b"
+    },
+    "/video/alibaba-happywan-prime/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0934ed3e6e9d85"
+    },
+    "/video/alibaba-happywan/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "145afa7f7abc26"
+    },
+    "/video/alibaba-wan2-2-t2v-plus/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0fe41a7b7b078b"
+    },
+    "/video/alibaba-wan2-5-t2v-preview/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "16b95b187eb69f"
+    },
+    "/video/alibaba-wan2-6-t2v/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1e0704bbad863b"
+    },
+    "/video/alibaba-wan2-7-t2v/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "13e84d6a949461"
+    },
+    "/video/alibaba-wan3-0-video-prime/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "14b13322120e75"
+    },
+    "/video/alibaba-wan3-0-video/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0fd729cf2099fa"
+    },
+    "/video/black-forest-labs-flux-3-1-video-fast/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "18194711ebfc5f"
+    },
+    "/video/black-forest-labs-flux-3-1-video-quality/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1579f4ceb2b9e7"
+    },
+    "/video/bytedance-seedance-1-0-pro-fast/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "09f1e027957a58"
+    },
+    "/video/bytedance-seedance-1-0-pro/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "12efb2e10171b7"
+    },
+    "/video/bytedance-seedance-2-0-fast/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1d3e9ac75d129d"
+    },
+    "/video/bytedance-seedance-2-0-mini/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0291d7bc5612d6"
+    },
+    "/video/bytedance-seedance-2-0/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "18327b33db91fb"
+    },
+    "/video/bytedance-seedance-2-5-flash/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1cc9c4f8eeaaee"
+    },
+    "/video/bytedance-seedance-2-5/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "091b889ce9df81"
+    },
+    "/video/bytedance-seedance-2-6-flash/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "010e22bd664ce1"
+    },
+    "/video/bytedance-seedance-2-6/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "00a95d3412cbdb"
+    },
+    "/video/compare/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1a9af7dc35c13b"
+    },
+    "/video/compare/alibaba-happyhorse-1-0-t2v-vs-bytedance-seedance-2-0/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "16b3f791e29c5b",
+      "left": "alibaba-happyhorse-1-0-t2v",
+      "right": "bytedance-seedance-2-0"
+    },
+    "/video/compare/alibaba-happyhorse-1-0-t2v-vs-bytedance-seedance-2-5-flash/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "08198169fa9aae",
+      "left": "alibaba-happyhorse-1-0-t2v",
+      "right": "bytedance-seedance-2-5-flash"
+    },
+    "/video/compare/alibaba-happyhorse-1-0-t2v-vs-bytedance-seedance-2-5/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0b71b7f4c97462",
+      "left": "alibaba-happyhorse-1-0-t2v",
+      "right": "bytedance-seedance-2-5"
+    },
+    "/video/compare/alibaba-happyhorse-1-0-t2v-vs-bytedance-seedance-2-6/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "09728074bcf22e",
+      "left": "alibaba-happyhorse-1-0-t2v",
+      "right": "bytedance-seedance-2-6"
+    },
+    "/video/compare/alibaba-happyhorse-1-0-t2v-vs-xai-grok-imagine-video-1-5/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1964cad0692618",
+      "left": "alibaba-happyhorse-1-0-t2v",
+      "right": "xai-grok-imagine-video-1-5"
+    },
+    "/video/compare/alibaba-happyhorse-1-1-t2v-vs-bytedance-seedance-2-0/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "053abbc751dabc",
+      "left": "alibaba-happyhorse-1-1-t2v",
+      "right": "bytedance-seedance-2-0"
+    },
+    "/video/compare/alibaba-happyhorse-1-1-t2v-vs-bytedance-seedance-2-5-flash/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "01fa9cd58d9a75",
+      "left": "alibaba-happyhorse-1-1-t2v",
+      "right": "bytedance-seedance-2-5-flash"
+    },
+    "/video/compare/alibaba-happyhorse-1-1-t2v-vs-bytedance-seedance-2-5/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1795163f287dbe",
+      "left": "alibaba-happyhorse-1-1-t2v",
+      "right": "bytedance-seedance-2-5"
+    },
+    "/video/compare/alibaba-happyhorse-1-1-t2v-vs-bytedance-seedance-2-6/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "12a491b8ebac66",
+      "left": "alibaba-happyhorse-1-1-t2v",
+      "right": "bytedance-seedance-2-6"
+    },
+    "/video/compare/alibaba-happyhorse-1-1-t2v-vs-xai-grok-imagine-video-1-5/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "07ace74d788ec5",
+      "left": "alibaba-happyhorse-1-1-t2v",
+      "right": "xai-grok-imagine-video-1-5"
+    },
+    "/video/compare/alibaba-happywan-prime-vs-bytedance-seedance-2-0/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0375591cc837dc",
+      "left": "alibaba-happywan-prime",
+      "right": "bytedance-seedance-2-0"
+    },
+    "/video/compare/alibaba-happywan-prime-vs-xai-grok-imagine-video-1-5/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1883d1ca07dc87",
+      "left": "alibaba-happywan-prime",
+      "right": "xai-grok-imagine-video-1-5"
+    },
+    "/video/compare/alibaba-happywan-vs-black-forest-labs-flux-3-1-video-fast/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1cc445fd1ec90a",
+      "left": "alibaba-happywan",
+      "right": "black-forest-labs-flux-3-1-video-fast"
+    },
+    "/video/compare/alibaba-happywan-vs-bytedance-seedance-2-6-flash/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "027b80098c453a",
+      "left": "alibaba-happywan",
+      "right": "bytedance-seedance-2-6-flash"
+    },
+    "/video/compare/alibaba-happywan-vs-google-veo-3-1-fast/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1da10173223b3c",
+      "left": "alibaba-happywan",
+      "right": "google-veo-3-1-fast"
+    },
+    "/video/compare/alibaba-wan2-2-t2v-plus-vs-bytedance-seedance-1-0-pro-fast/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1b447f137462f6",
+      "left": "alibaba-wan2-2-t2v-plus",
+      "right": "bytedance-seedance-1-0-pro-fast"
+    },
+    "/video/compare/alibaba-wan2-2-t2v-plus-vs-xai-grok-imagine-video-1-5-lite/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "14a6cd19d4c084",
+      "left": "alibaba-wan2-2-t2v-plus",
+      "right": "xai-grok-imagine-video-1-5-lite"
+    },
+    "/video/compare/alibaba-wan2-5-t2v-preview-vs-black-forest-labs-flux-3-1-video-fast/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "18858d0ef2b064",
+      "left": "alibaba-wan2-5-t2v-preview",
+      "right": "black-forest-labs-flux-3-1-video-fast"
+    },
+    "/video/compare/alibaba-wan2-5-t2v-preview-vs-bytedance-seedance-2-6-flash/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "14a1acd7895227",
+      "left": "alibaba-wan2-5-t2v-preview",
+      "right": "bytedance-seedance-2-6-flash"
+    },
+    "/video/compare/alibaba-wan2-5-t2v-preview-vs-google-veo-3-1-fast/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "04268e37fbb7d8",
+      "left": "alibaba-wan2-5-t2v-preview",
+      "right": "google-veo-3-1-fast"
+    },
+    "/video/compare/alibaba-wan2-6-t2v-vs-black-forest-labs-flux-3-1-video-fast/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "10760637401711",
+      "left": "alibaba-wan2-6-t2v",
+      "right": "black-forest-labs-flux-3-1-video-fast"
+    },
+    "/video/compare/alibaba-wan2-6-t2v-vs-google-veo-3-1-fast/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1905fd59f00d26",
+      "left": "alibaba-wan2-6-t2v",
+      "right": "google-veo-3-1-fast"
+    },
+    "/video/compare/alibaba-wan2-7-t2v-vs-black-forest-labs-flux-3-1-video-fast/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "11eb2a91c777fe",
+      "left": "alibaba-wan2-7-t2v",
+      "right": "black-forest-labs-flux-3-1-video-fast"
+    },
+    "/video/compare/alibaba-wan2-7-t2v-vs-google-veo-3-1-fast/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "19fa9700994e59",
+      "left": "alibaba-wan2-7-t2v",
+      "right": "google-veo-3-1-fast"
+    },
+    "/video/compare/alibaba-wan3-0-video-prime-vs-bytedance-seedance-2-0/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "16885856dc2f6d",
+      "left": "alibaba-wan3-0-video-prime",
+      "right": "bytedance-seedance-2-0"
+    },
+    "/video/compare/alibaba-wan3-0-video-prime-vs-xai-grok-imagine-video-1-5/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0554d0cacf563a",
+      "left": "alibaba-wan3-0-video-prime",
+      "right": "xai-grok-imagine-video-1-5"
+    },
+    "/video/compare/alibaba-wan3-0-video-vs-black-forest-labs-flux-3-1-video-fast/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "03dfd9408b6a14",
+      "left": "alibaba-wan3-0-video",
+      "right": "black-forest-labs-flux-3-1-video-fast"
+    },
+    "/video/compare/alibaba-wan3-0-video-vs-google-veo-3-1-fast/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1135f5e03b0ff4",
+      "left": "alibaba-wan3-0-video",
+      "right": "google-veo-3-1-fast"
+    },
+    "/video/compare/black-forest-labs-flux-3-1-video-quality-vs-bytedance-seedance-2-0-fast/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "008e83534e0bae",
+      "left": "black-forest-labs-flux-3-1-video-quality",
+      "right": "bytedance-seedance-2-0-fast"
+    },
+    "/video/compare/black-forest-labs-flux-3-1-video-quality-vs-runway-gen-4-5/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0237432286fd03",
+      "left": "black-forest-labs-flux-3-1-video-quality",
+      "right": "runway-gen-4-5"
+    },
+    "/video/compare/bytedance-seedance-1-0-pro-fast-vs-xai-grok-imagine-video-1-5-lite/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "05551cf2d7e18e",
+      "left": "bytedance-seedance-1-0-pro-fast",
+      "right": "xai-grok-imagine-video-1-5-lite"
+    },
+    "/video/compare/bytedance-seedance-1-0-pro-vs-google-veo-3-1-lite/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "06b51004b72877",
+      "left": "bytedance-seedance-1-0-pro",
+      "right": "google-veo-3-1-lite"
+    },
+    "/video/compare/bytedance-seedance-1-0-pro-vs-runway-gen-4-turbo/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "06dd7a41667198",
+      "left": "bytedance-seedance-1-0-pro",
+      "right": "runway-gen-4-turbo"
+    },
+    "/video/compare/bytedance-seedance-2-0-fast-vs-runway-gen-4-5/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0de01932074800",
+      "left": "bytedance-seedance-2-0-fast",
+      "right": "runway-gen-4-5"
+    },
+    "/video/compare/bytedance-seedance-2-0-mini-vs-google-gemini-omni-1-2-flash/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "18587f72edfb52",
+      "left": "bytedance-seedance-2-0-mini",
+      "right": "google-gemini-omni-1-2-flash"
+    },
+    "/video/compare/bytedance-seedance-2-0-mini-vs-meta-muse-video-2/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1bcaa1e6df155f",
+      "left": "bytedance-seedance-2-0-mini",
+      "right": "meta-muse-video-2"
+    },
+    "/video/compare/bytedance-seedance-2-0-mini-vs-xai-grok-imagine-video/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "09bdeb01b3e17d",
+      "left": "bytedance-seedance-2-0-mini",
+      "right": "xai-grok-imagine-video"
+    },
+    "/video/compare/bytedance-seedance-2-5-vs-google-veo-3-1/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "05984422a7698d",
+      "left": "bytedance-seedance-2-5",
+      "right": "google-veo-3-1"
+    },
+    "/video/compare/bytedance-seedance-2-6-vs-google-veo-3-1/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1bedddc31fc9eb",
+      "left": "bytedance-seedance-2-6",
+      "right": "google-veo-3-1"
+    },
+    "/video/compare/google-gemini-omni-1-2-flash-vs-meta-muse-video-2/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "07222f6fd327e4",
+      "left": "google-gemini-omni-1-2-flash",
+      "right": "meta-muse-video-2"
+    },
+    "/video/compare/google-gemini-omni-1-2-flash-vs-xai-grok-imagine-video/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "15f8659caddb41",
+      "left": "google-gemini-omni-1-2-flash",
+      "right": "xai-grok-imagine-video"
+    },
+    "/video/compare/google-veo-3-1-lite-vs-runway-gen-4-turbo/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "014029a4ec6096",
+      "left": "google-veo-3-1-lite",
+      "right": "runway-gen-4-turbo"
+    },
+    "/video/google-gemini-omni-1-2-flash/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0ac0d0f044b8f6"
+    },
+    "/video/google-veo-2/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1629b6d6d98c91"
+    },
+    "/video/google-veo-3-1-fast/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "04f24d3593cc32"
+    },
+    "/video/google-veo-3-1-lite/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0f3e7243ca9d43"
+    },
+    "/video/google-veo-3-1/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0eaab9c57cca42"
+    },
+    "/video/google-veo-3-fast/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "18078f453b0acf"
+    },
+    "/video/google-veo-3/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0ae291047b5088"
+    },
+    "/video/meta-muse-video-2/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1850a3d26eb4a2"
+    },
+    "/video/runway-gen-4-5/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1f0797eaaab3f1"
+    },
+    "/video/runway-gen-4-turbo/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "04d00c4cb7964b"
+    },
+    "/video/xai-grok-imagine-video-1-5-lite/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0fa6701bf7be97"
+    },
+    "/video/xai-grok-imagine-video-1-5/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "01d7d9913954ae"
+    },
+    "/video/xai-grok-imagine-video/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0dbdeea6139043"
     }
   }
 }

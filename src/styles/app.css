@@ -161,10 +161,6 @@ a.section-card:focus-visible {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
-/* Dashed, not faded: fading the card took its grey text below 4.5:1 contrast. */
-.section-card--soon {
-  border-style: dashed;
-}
 
 /* Hero: copy left, the editor card in the space the copy's measure leaves over.
  * Single column under 1080px, where that space stops existing. */

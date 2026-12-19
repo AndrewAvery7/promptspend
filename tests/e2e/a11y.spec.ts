@@ -41,6 +41,9 @@ const GENERATED = [
     path: '/images/compare/alibaba-qwen-image-2-0-pro-vs-google-nano-banana-2/',
     name: 'an image comparison page',
   },
+  { path: '/video/', name: 'the video prices index' },
+  { path: '/video/google-veo-3-1/', name: 'a video model page' },
+  { path: '/video/compare/', name: 'the video comparison index' },
   { path: '/providers/cohere/free/', name: 'a free-tier page' },
   // Every other kind of page, added in the 2026-10-30 sweep (one of each).
   { path: '/writing/what-llm-cost-calculators-get-wrong/', name: 'an article' },

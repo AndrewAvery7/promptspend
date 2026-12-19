@@ -19,7 +19,8 @@
     "./images/types": "./src/images/types.ts",
     "./images/estimate": "./src/images/estimate.ts",
     "./media/shared": "./src/media/shared.ts",
-    "./video/types": "./src/video/types.ts"
+    "./video/types": "./src/video/types.ts",
+    "./video/estimate": "./src/video/estimate.ts"
   },
   "sideEffects": false,
   "private": true

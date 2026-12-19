@@ -190,6 +190,22 @@ export interface RenderContext {
   tokenCounterScript?: string;
   /** The image estimator's own script, as a site path; without it the estimator shows its default figures. */
   imageEstimatorScript?: string;
+  /** The video estimator's own script, as a site path; without it the estimator shows its default figures. */
+  videoEstimatorScript?: string;
+  /**
+   * The providers that have a page of their own (`/providers/<id>/`). A video
+   * provider with no text models has none, so its name is printed unlinked.
+   */
+  providerPages?: ReadonlySet<string>;
+  /**
+   * Each provider's video models, for the separate Video table on its page:
+   * name, page, "from" price per second and status. Built from the video
+   * catalog, which a text or image table never reads.
+   */
+  videoByProvider?: ReadonlyMap<
+    string,
+    readonly { name: string; path: string; from: string; status: string }[]
+  >;
   /**
    * Each provider's image models, for the separate Images table on its page:
    * name, page, "from" price and status. Built from the image catalog, which a
@@ -517,6 +533,8 @@ ${siteFooter(ctx, input)}
  */
 /** Every page of the image section lives under this path. */
 export const IMAGES_ROOT = '/images/';
+/** Every page of the video section lives under this path. */
+export const VIDEO_ROOT = '/video/';
 
 function siteHeader(ctx: RenderContext, currentPath: string): string {
   const current = currentPath.startsWith(FREE_TIERS_PATH)
@@ -524,7 +542,11 @@ function siteHeader(ctx: RenderContext, currentPath: string): string {
     : currentPath.startsWith('/receipt/')
       ? 'receipt'
       : undefined;
-  const section = currentPath.startsWith(IMAGES_ROOT) ? 'images' : 'text';
+  const section = currentPath.startsWith(IMAGES_ROOT)
+    ? 'images'
+    : currentPath.startsWith(VIDEO_ROOT)
+      ? 'video'
+      : 'text';
   const f = ctx.freshness;
   const markup = renderToStaticMarkup(
     createElement(Header, {
@@ -532,7 +554,7 @@ function siteHeader(ctx: RenderContext, currentPath: string): string {
       view: null,
       current,
       section,
-      imagePath: section === 'images' ? currentPath : undefined,
+      sectionPath: section === 'text' ? undefined : currentPath,
       onView: () => undefined,
       pricesChangedOn: f?.pricesChangedOn ?? null,
       sourcesCheckedOn: f?.sourcesCheckedOn ?? null,
@@ -554,7 +576,7 @@ function siteHeader(ctx: RenderContext, currentPath: string): string {
     ['data-base', ctx.basePath],
     ['data-current', current ?? ''],
     ['data-section', section],
-    ['data-image-path', section === 'images' ? currentPath : ''],
+    ['data-section-path', section === 'text' ? '' : currentPath],
     ['data-prices-changed', f?.pricesChangedOn ?? ''],
     ['data-sources-checked', f?.sourcesCheckedOn ?? ''],
     ['data-degraded', f?.degraded ? '1' : '0'],
@@ -1501,6 +1523,31 @@ ${rows
         <p><a href="${escapeHtml(href(ctx, IMAGES_ROOT))}">Every image model&rsquo;s price</a></p>`;
 }
 
+/**
+ * A provider's video models, in a table of their own: priced per second of
+ * video, so never merged into the per-token or per-image tables above it.
+ */
+function providerVideoTable(providerId: string, providerName: string, ctx: RenderContext): string {
+  const rows = ctx.videoByProvider?.get(providerId) ?? [];
+  if (rows.length === 0) return '';
+  return `        <h2 id="video">${escapeHtml(providerName)}&rsquo;s video models</h2>
+        <div class="card tablewrap" tabindex="0">
+          <table>
+            <caption class="unit cap">USD per second of generated video, the lowest price each model lists</caption>
+            <thead><tr><th>Model</th><th class="num">From, per second</th></tr></thead>
+            <tbody>
+${rows
+  .map(
+    (row) =>
+      `              <tr><td><a href="${escapeHtml(href(ctx, row.path))}">${escapeHtml(row.name)}</a>${row.status === 'deprecated' ? ' <span class="pill">retired</span>' : ''}</td><td class="num">${escapeHtml(row.from)}</td></tr>`,
+  )
+  .join('\n')}
+            </tbody>
+          </table>
+        </div>
+        <p><a href="${escapeHtml(href(ctx, VIDEO_ROOT))}">Every video model&rsquo;s price</a></p>`;
+}
+
 export function renderProviderPage(page: ProviderPage, ctx: RenderContext, freeTier?: FreeTierLink): string {
   const faqs = providerFaq(
     page,
@@ -1556,6 +1603,7 @@ ${rows}
           `Compare ${page.provider.name}’s models on your own workload`,
         )}
 ${providerImagesTable(page.id, page.provider.name, ctx)}
+${providerVideoTable(page.id, page.provider.name, ctx)}
 ${providerDetail(page, ctx)}
 ${faqSection(faqs)}      </main>`;
 

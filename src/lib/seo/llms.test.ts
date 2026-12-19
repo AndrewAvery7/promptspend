@@ -5,6 +5,8 @@ import { buildPages } from './pages';
 import { renderIndexMd, renderLlmsFullTxt, renderLlmsTxt } from './llms';
 import { buildImagePages } from './image-pages';
 import { fixtureImageCatalog } from '@/lib/images/test-fixtures';
+import { fixtureVideoCatalog } from '@/lib/video/test-fixtures';
+import { buildVideoPages } from './video-pages';
 
 const ASOF = new Date('2026-08-02T00:00:00Z');
 const INPUT = {
@@ -274,5 +276,21 @@ describe('the image section in llms.txt', () => {
 
   it('says nothing about images when the build has none', () => {
     expect(renderLlmsTxt(SET, INPUT)).not.toContain('## Image generation prices');
+  });
+});
+
+describe('the video section in llms.txt', () => {
+  it('lists the video pages apart, priced per second', () => {
+    const video = buildVideoPages(fixtureVideoCatalog());
+    const text = renderLlmsTxt(SET, { ...INPUT, video });
+    const section = text.slice(text.indexOf('## Video generation prices')).split('\n## ')[0]!;
+    expect(section).toContain('https://promptspend.com/video/');
+    expect(section).toContain('https://promptspend.com/video/google-veo-3-1-fast/');
+    expect(section).toContain('from $0.08 per second');
+    expect(section).not.toMatch(/per (1M|million) tokens/i);
+  });
+
+  it('says nothing about video when the build has none', () => {
+    expect(renderLlmsTxt(SET, INPUT)).not.toContain('## Video generation prices');
   });
 });

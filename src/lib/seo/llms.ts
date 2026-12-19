@@ -32,6 +32,7 @@ import {
 } from '@/lib/links';
 
 import type { ImagePageSet } from './image-pages';
+import type { VideoPageSet } from './video-pages';
 
 export interface LlmsTxtInput {
   siteUrl: string;
@@ -44,6 +45,8 @@ export interface LlmsTxtInput {
   writing?: readonly { path: string; heading: string; description: string }[];
   /** The image section's pages, when this build has them. Priced per image, never per token. */
   images?: ImagePageSet;
+  /** The video section's pages, when this build has them. Priced per second, never per token. */
+  video?: VideoPageSet;
 }
 
 /** Models worth naming individually, so an agent can jump straight to one. */
@@ -75,8 +78,32 @@ ${images.models
 `;
 }
 
+/** The video section, listed apart because its prices are per second of video, not per token. */
+function videoSection(siteUrl: string, video: VideoPageSet | undefined): string {
+  if (!video || video.models.length === 0) return '';
+  return `
+## Video generation prices
+
+A separate section with its own catalog: **video models are priced per second of
+generated video (USD)**, by resolution and with or without sound, never per
+token, and are never mixed into the text or image tables. Every price is read
+from the vendor's own pricing page.
+
+- [Every video model, by price](${siteUrl}${video.index.path}): ${video.models.length} models, with an estimator (clips a month x seconds x resolution x sound)
+- [Video model comparisons](${siteUrl}${video.compareIndex.path}): ${video.comparisons.length} pairs
+${video.models
+  .map((page) => {
+    const from = Math.min(...page.model.prices.map((p) => p.usdPerSecond));
+    const retired = page.model.status === 'deprecated' ? ' (retired)' : '';
+    return `- [${markdownLabel(page.model.displayName)}](${siteUrl}${page.path}): from $${Number(from.toFixed(4))} per second, ${markdownLabel(page.provider.name)}${retired}`;
+  })
+  .join('\n')}
+- [The raw video catalog](${siteUrl}/data/video.json): every price with its resolution, sound setting, source URL and check date
+`;
+}
+
 export function renderLlmsTxt(set: PageSet, input: LlmsTxtInput): string {
-  const { siteUrl, apiUrl, generatedAt, freeTiers, writing, images } = input;
+  const { siteUrl, apiUrl, generatedAt, freeTiers, writing, images, video } = input;
   const writingSection =
     writing && writing.length > 0
       ? `
@@ -198,7 +225,7 @@ ${highlights}
 
 ${providers}
 
-${freeTierSection}${imagesSection(siteUrl, images)}${writingSection}
+${freeTierSection}${imagesSection(siteUrl, images)}${videoSection(siteUrl, video)}${writingSection}
 ## Reading a price correctly
 
 - \`cachedInput\` is the rate for input served from the provider's prompt cache;

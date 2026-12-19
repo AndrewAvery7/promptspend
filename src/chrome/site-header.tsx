@@ -46,15 +46,15 @@ function SiteHeaderIsland(props: Omit<SiteHeaderProps, 'appearance'>) {
 
 /** Read the mount point's data attributes and draw the header into it. */
 export function mountSiteHeader(mount: HTMLElement): void {
-  const { base, current, section, imagePath, pricesChanged, sourcesChecked, degraded, unknown } =
+  const { base, current, section, sectionPath, pricesChanged, sourcesChecked, degraded, unknown } =
     mount.dataset;
   createRoot(mount).render(
     <StrictMode>
       <SiteHeaderIsland
         base={base ?? '/'}
         current={current === 'receipt' || current === 'freeTiers' ? current : undefined}
-        section={section === 'images' ? 'images' : 'text'}
-        imagePath={imagePath || undefined}
+        section={section === 'images' || section === 'video' ? section : 'text'}
+        sectionPath={sectionPath || undefined}
         freshness={
           unknown === '1'
             ? null
