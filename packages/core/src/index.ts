@@ -8,6 +8,7 @@ export * from './pricing/health';
 export * from './pricing/promo';
 export * from './pricing/specialty';
 export * from './pricing/types';
+export * from './images/types';
 export * from './receipt/share';
 export * from './receipt/spec';
 export * from './tokenize/estimate';

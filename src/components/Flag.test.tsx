@@ -10,17 +10,29 @@ import { CountryTag, Flag, countryName, hasCountryName, hasFlag } from './Flag';
  * written-out name, on the website and in the app. New labs arrive through the
  * provider list, so this reads that list directly. A newly listed country fails
  * here until its flag is drawn in Flag.tsx and its name is added to both
- * Flag.tsx and apps/mobile/src/lib/countries.ts.
+ * Flag.tsx and apps/mobile/src/lib/countries.ts. Media-only labs (listed in
+ * public/data/images.json) are included.
  */
 const allowlist = JSON.parse(
   readFileSync(resolve(__dirname, '../../data/models-allowlist.json'), 'utf8'),
 ) as { providers: { id: string; country: string }[] };
 
-const COUNTRIES = [...new Set(allowlist.providers.map((p) => p.country))].sort();
+/** The image section keeps its own provider list (public/data/images.json); a
+ *  lab listed only for images is held to the same flag rule. */
+const images = JSON.parse(readFileSync(resolve(__dirname, '../../public/data/images.json'), 'utf8')) as {
+  providers: { id: string; country: string }[];
+};
+
+const COUNTRIES = [...new Set([...allowlist.providers, ...images.providers].map((p) => p.country))].sort();
 
 describe('country flags', () => {
   it('reads a real provider list', () => {
     expect(COUNTRIES.length).toBeGreaterThan(3);
+  });
+
+  it('reads the image section providers too', () => {
+    expect(images.providers.length).toBeGreaterThan(0);
+    for (const p of images.providers) expect(COUNTRIES).toContain(p.country);
   });
 
   it.each(COUNTRIES)('%s has a drawn flag on the website', (code) => {

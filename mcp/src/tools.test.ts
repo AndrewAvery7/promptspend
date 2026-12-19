@@ -575,3 +575,64 @@ describe('specialized models (healthcare, legal, life sciences, cybersecurity)',
     expect(r.note).toContain('never suggested as a swap');
   });
 });
+
+describe('image models are pointed to /images/, never priced in tokens', () => {
+  const IMAGE_NAMES = [
+    'gpt-image-2.6-flare',
+    'Nano Banana 2',
+    'gemini-3.1-flash-image',
+    'imagen-4-ultra',
+    'seedream-5-5',
+    'SeedEdit 3.0',
+    'grok-imagine-image-2.0',
+    'qwen-image-3.0-pro',
+    'wan2.7-image-pro',
+    'MAI-Image-2.5',
+    'muse image 2',
+  ];
+
+  it.each(IMAGE_NAMES)('get_price answers %s with a pointer', (name) => {
+    const r = getPrice(catalog, AT, name) as Record<string, unknown>;
+    expect(r.section).toBe('images');
+    expect(r.see).toBe('https://promptspend.com/images/');
+    expect(r).not.toHaveProperty('input_per_million_usd');
+  });
+
+  it('get_price with as_of and find_cheaper point the same way', () => {
+    const history = { generatedAt: AT, firstDate: '2026-08-01', lastDate: '2026-08-03', rows: [] } as never;
+    expect(
+      (getPriceOn(catalog, history, 'nano banana pro', '2026-08-02') as { section?: string }).section,
+    ).toBe('images');
+    expect((findCheaper(catalog, AT, { model: 'seedream-4-0' }) as { section?: string }).section).toBe(
+      'images',
+    );
+  });
+
+  it('estimate_cost costs the text models and lists the image ones back, uncosted', () => {
+    const mixed = estimateCost(catalog, AT, { models: ['gpt-test-pro', 'nano-banana-2'] }) as unknown as {
+      results: { model: string }[];
+      image_models?: string[];
+      image_models_see?: string;
+    };
+    expect(mixed.results.map((m) => m.model)).toEqual(['gpt-test-pro']);
+    expect(mixed.image_models).toEqual(['nano-banana-2']);
+    expect(mixed.image_models_see).toBe('https://promptspend.com/images/');
+    const only = estimateCost(catalog, AT, { models: ['imagen-4'] }) as {
+      section?: string;
+      image_models?: string[];
+    };
+    expect(only.section).toBe('images');
+    expect(only.image_models).toEqual(['imagen-4']);
+    const withUnknown = estimateCost(catalog, AT, { models: ['imagen-4', 'nonsense'] }) as {
+      error?: string;
+      image_models?: string[];
+    };
+    expect(withUnknown.error).toMatch(/None of the requested models/);
+    expect(withUnknown.image_models).toEqual(['imagen-4']);
+  });
+
+  it('a text model is still found by its own name', () => {
+    expect((getPrice(catalog, AT, 'gpt-test-pro') as { model?: string }).model).toBe('gpt-test-pro');
+    expect((getPrice(catalog, AT, 'GPT Test Pro') as { model?: string }).model).toBe('gpt-test-pro');
+  });
+});
