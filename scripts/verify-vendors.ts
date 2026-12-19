@@ -90,6 +90,9 @@ const PAGE_FETCH_TIMEOUT_MS = 60_000;
 const READER_TIMEOUT_MS = 180_000;
 /** Above this a page is not a pricing page; refuse rather than read a fragment. */
 const MAX_PAGE_CHARS = 600_000;
+/** Image rows are checked by pattern, not by a paid reader, so a long page
+ *  costs nothing extra: Alibaba's one price page runs to about 670,000. */
+const MAX_IMAGE_PAGE_CHARS = 2_000_000;
 
 interface Args {
   dryRun: boolean;
@@ -136,8 +139,11 @@ let firecrawlRejected: string | undefined;
  *  A Firecrawl failure is a reason to read the page another way, not a
  *  reason to leave its rows unread — the first live run with a stale key
  *  turned every page into "unconfirmed". */
-async function readPage(url: string): Promise<{ text: string; via: 'firecrawl' | 'markdown' | 'fetch' }> {
-  const markdownTwin = await fetchMarkdownVariant(url);
+async function readPage(
+  url: string,
+  options: { skipMarkdown?: boolean } = {},
+): Promise<{ text: string; via: 'firecrawl' | 'markdown' | 'fetch' }> {
+  const markdownTwin = options.skipMarkdown ? undefined : await fetchMarkdownVariant(url);
   if (markdownTwin) return { text: markdownTwin, via: 'markdown' };
 
   const firecrawlKey = process.env.FIRECRAWL_API_KEY;
@@ -496,9 +502,28 @@ async function checkImagePages(args: Args, checkedAt: Date): Promise<void> {
     process.stdout.write(`\n[images] ${url}\n`);
     const modelIds = rows.map((row) => row.id);
     try {
-      const page = await readPage(url);
-      if (page.text.length > MAX_PAGE_CHARS) throw new Error(`page is ${page.text.length} characters`);
-      const checked = checkImageRows(rows, url, page.text);
+      let page = await readPage(url);
+      if (page.text.length > MAX_IMAGE_PAGE_CHARS) throw new Error(`page is ${page.text.length} characters`);
+      let checked = checkImageRows(rows, url, page.text);
+      // A markdown twin can be a summary: xAI's lists one "from" price per
+      // image model and leaves the size and quality grid to the full page.
+      if (page.via === 'markdown' && checked.some((item) => item.status !== 'confirmed')) {
+        try {
+          const full = await readPage(url, { skipMarkdown: true });
+          if (full.text.length <= MAX_IMAGE_PAGE_CHARS) {
+            const again = checkImageRows(rows, url, full.text);
+            if (
+              again.filter((i) => i.status === 'confirmed').length >
+              checked.filter((i) => i.status === 'confirmed').length
+            ) {
+              page = full;
+              checked = again;
+            }
+          }
+        } catch {
+          // Keep the markdown reading.
+        }
+      }
       items.push(...checked);
       pageReports.push({ url, ok: true, note: `${page.text.length} chars via ${page.via}`, modelIds });
       for (const item of checked)
