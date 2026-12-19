@@ -226,6 +226,24 @@ export const MAKERORA_URL = 'https://themakerora.com/product/promptspend';
 export const MAKERORA_BADGE = `${import.meta.env.BASE_URL}makerora-badge.svg`;
 
 /**
+ * The AI-Powered (ai-powered.com) listing of the MCP server, and its badge,
+ * after the Makerora one. Their bot listed the server on 2026-10-29; it was
+ * claimed as "Verified by maker" on 2026-12-19 through a TXT record on
+ * promptspend.com. The badge is optional there: nothing checks for it.
+ *
+ * Local copies of `ai-powered.com/badge/featured/promptspend.svg` (light, also
+ * their default) and the same with `?theme=dark`, which their embed hot-links
+ * and `img-src 'self'` would block. Their 250x54 "FEATURED ON" card, unedited
+ * and without the vote counter their copied embed adds (`?votes=1`): rects and
+ * text only, no scripts or outside references, drawn at 185x40 to stand the
+ * same 40px tall as the other cards. The link drops the embed's
+ * `?utm_source=badge`, as the listing rules ask.
+ */
+export const AIPOWERED_URL = 'https://ai-powered.com/mcp/promptspend';
+export const AIPOWERED_BADGE_LIGHT = `${import.meta.env.BASE_URL}aipowered-badge-light.svg`;
+export const AIPOWERED_BADGE_DARK = `${import.meta.env.BASE_URL}aipowered-badge-dark.svg`;
+
+/**
  * The mcpservers.org listing of the MCP server, and its badge, after the
  * Product Hunt one.
  *

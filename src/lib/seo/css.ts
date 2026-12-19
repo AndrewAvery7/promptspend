@@ -293,7 +293,7 @@ article :not(pre) > code {
   .footer__brand { grid-column: 1 / -1; }
   .footer__col a { padding: 0; min-height: 44px; display: flex; align-items: center; }
 }
-/* Every badge card 30px tall and each strip 20px, 8px apart: the six cards on
+/* Every badge card 30px tall and each strip 20px, 8px apart: the cards on
  * one line, then the four MCP-directory strips (mcpservers.org, MCP Market,
  * Wellknown, mcptry) on a line of their own, since ten do not fit in one; a
  * grid of two on a phone, each centered in an equal cell. The link carries the

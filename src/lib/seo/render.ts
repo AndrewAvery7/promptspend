@@ -680,6 +680,12 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
             <img src="${escapeHtml(href(ctx, '/peerpush-badge.svg'))}" alt="PromptSpend on PeerPush" width="151" height="40" />
           </a>
           <a href="https://themakerora.com/product/promptspend" target="_blank" rel="noopener noreferrer" title="Listed on Makerora"><img src="${escapeHtml(href(ctx, '/makerora-badge.svg'))}" alt="Listed on Makerora" width="150" height="40"></a>
+          <a href="https://ai-powered.com/mcp/promptspend" target="_blank" rel="noopener noreferrer">
+            <picture>
+              <source srcset="${escapeHtml(href(ctx, '/aipowered-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
+              <img src="${escapeHtml(href(ctx, '/aipowered-badge-light.svg'))}" alt="PromptSpend on AI-Powered" width="185" height="40" />
+            </picture>
+          </a>
           <span class="footer__badge-break" aria-hidden="true"></span>
           <a href="https://mcpservers.org/servers/andrewavery7/promptspend" target="_blank" rel="noopener noreferrer">
             <img class="footer__badge-strip" src="${escapeHtml(href(ctx, '/mcpservers-badge.svg'))}" alt="PromptSpend listed on mcpservers.org" width="228" height="28" />

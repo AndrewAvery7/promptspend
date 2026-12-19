@@ -1,4 +1,7 @@
 import {
+  AIPOWERED_BADGE_DARK,
+  AIPOWERED_BADGE_LIGHT,
+  AIPOWERED_URL,
   ANDROID_ROBOT_CREDIT,
   APP_PAGE_URL,
   COMPARE_INDEX_URL,
@@ -252,6 +255,14 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
           </a>
           <a href={MAKERORA_URL} target="_blank" rel="noopener noreferrer">
             <img src={MAKERORA_BADGE} alt="Listed on Makerora" width={150} height={40} />
+          </a>
+          <a href={AIPOWERED_URL} target="_blank" rel="noopener noreferrer">
+            <img
+              src={theme === 'dark' ? AIPOWERED_BADGE_DARK : AIPOWERED_BADGE_LIGHT}
+              alt="PromptSpend on AI-Powered"
+              width={185}
+              height={40}
+            />
           </a>
           <span className="footer__badge-break" aria-hidden="true" />
           <a href={MCPSERVERS_URL} target="_blank" rel="noopener noreferrer">
