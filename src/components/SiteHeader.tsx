@@ -25,10 +25,10 @@ export interface SiteHeaderProps {
   /** Site base path with its trailing slash. */
   base: string;
   current?: 'receipt' | 'freeTiers';
-  /** The image section's pages pass `images`; everything else is text. */
+  /** The image and video sections' pages pass `images` or `video`; everything else is text. */
   section?: SiteSection;
-  /** On an image page, its own path, to highlight its menu link. */
-  imagePath?: string;
+  /** On an image or video page, its own path, to highlight its menu link. */
+  sectionPath?: string;
   appearance: ReturnType<typeof useAppearance>;
   /** Null while unknown; the line is then drawn empty rather than wrong. */
   freshness: { pricesChangedOn: string | null; sourcesCheckedOn: string | null; degraded: boolean } | null;
@@ -40,7 +40,7 @@ export function SiteHeader({
   base,
   current,
   section,
-  imagePath,
+  sectionPath,
   appearance,
   freshness,
   catalog,
@@ -148,7 +148,7 @@ export function SiteHeader({
         view={null}
         current={current}
         section={section}
-        imagePath={imagePath}
+        sectionPath={sectionPath}
         onView={goToView}
         pricesChangedOn={freshness?.pricesChangedOn ?? null}
         sourcesCheckedOn={freshness?.sourcesCheckedOn ?? null}

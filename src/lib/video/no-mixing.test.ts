@@ -53,6 +53,13 @@ const VIDEO_FILE_READERS = new Set([
   'scripts/validate-catalog.ts',
   'src/components/Flag.test.tsx',
   'src/lib/video/no-mixing.test.ts',
+  // The video section's own pages: they build, check and describe /video/.
+  'scripts/build-pages.ts',
+  'scripts/check-pages.ts',
+  'src/chrome/video-estimator.ts',
+  'src/lib/seo/video-pages.ts',
+  // llms.txt links the video catalog in its own, per-second section.
+  'src/lib/seo/llms.ts',
 ]);
 
 /** The image section's own code, which must not read video prices either. */

@@ -5,13 +5,20 @@ import { NAV_LABELS } from '@/lib/links';
 export type ViewId = 'estimate' | 'compare' | 'learn' | 'data';
 
 /** The priced media the site covers. Each has its own catalog and pages. */
-export type SiteSection = 'text' | 'images';
+export type SiteSection = 'text' | 'images' | 'video';
 
 /** The image section's menu, which replaces the calculator's views there. */
 export const IMAGE_LINKS: { path: string; label: string }[] = [
   { path: 'images/', label: 'Image prices' },
   { path: 'images/#estimate', label: 'Estimate' },
   { path: 'images/compare/', label: 'Compare' },
+];
+
+/** The video section's menu, which replaces the calculator's views there. */
+export const VIDEO_LINKS: { path: string; label: string }[] = [
+  { path: 'video/', label: 'Video prices' },
+  { path: 'video/#estimate', label: 'Estimate' },
+  { path: 'video/compare/', label: 'Compare' },
 ];
 
 export const VIEWS: { id: ViewId; label: string }[] = [
@@ -31,13 +38,14 @@ interface HeaderProps {
   current?: 'receipt' | 'freeTiers';
   /**
    * Which section the page belongs to: text models (the calculator and its
-   * pages, the default) or image models (everything under /images/). It picks
-   * the switcher's highlighted pill and the menu: an image page shows the
-   * image section's links instead of the calculator's views.
+   * pages, the default), image models (everything under /images/) or video
+   * models (everything under /video/). It picks the switcher's highlighted
+   * pill and the menu: an image or video page shows its own section's links
+   * instead of the calculator's views.
    */
   section?: SiteSection;
-  /** The image page this header sits on, as a site path, to highlight its link. */
-  imagePath?: string;
+  /** The image or video page this header sits on, as a site path, to highlight its link. */
+  sectionPath?: string;
   /**
    * The site's base path with its trailing slash (`/` on promptspend.com). A
    * prop rather than an import of `@/config`, which reads `import.meta.env` and
@@ -122,12 +130,12 @@ export function Header(props: HeaderProps) {
         </div>
 
         <nav className="nav" aria-label="Main">
-          {section === 'images' ? (
-            IMAGE_LINKS.map((link) => (
+          {section !== 'text' ? (
+            (section === 'images' ? IMAGE_LINKS : VIDEO_LINKS).map((link) => (
               <a
                 key={link.path}
                 href={`${props.base}${link.path}`}
-                aria-current={props.imagePath === `/${link.path}` ? 'page' : undefined}
+                aria-current={props.sectionPath === `/${link.path}` ? 'page' : undefined}
               >
                 {link.label}
               </a>
@@ -325,8 +333,7 @@ export function Header(props: HeaderProps) {
       </div>
       {/* The section switcher: which kind of AI pricing the page is about. A
           row of its own under the header on every page, short enough to fit a
-          375px phone screen without scrolling sideways. Video is announced but
-          not linked until its section exists. */}
+          375px phone screen without scrolling sideways. */}
       <nav className="sections" aria-label="Pricing sections">
         <a href={props.base} aria-current={section === 'text' ? 'true' : undefined}>
           Text
@@ -334,9 +341,9 @@ export function Header(props: HeaderProps) {
         <a href={`${props.base}images/`} aria-current={section === 'images' ? 'true' : undefined}>
           Images
         </a>
-        <span className="sections__soon">
-          Video <small>soon</small>
-        </span>
+        <a href={`${props.base}video/`} aria-current={section === 'video' ? 'true' : undefined}>
+          Video
+        </a>
       </nav>
     </header>
   );

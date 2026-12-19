@@ -172,17 +172,18 @@ td.when { white-space: nowrap; }
 /* The image estimator: four inputs, up to four models, and a table. The
  * fields wrap onto as many rows as the screen needs, so a 375px phone gets a
  * column of them and never scrolls sideways. */
-.ie { margin: 1.5rem 0; }
-.ie h2 { margin-top: 0; }
-.ie-inputs, .ie-models { display: grid; gap: 0.75rem 1rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); margin: 0 0 1rem; }
-.ie-field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; font-size: 0.9rem; }
-.ie-field span { font-weight: 600; }
-.ie-field input, .ie-field select {
+/* The video estimator (.ve-*) shares every rule: five inputs instead of four. */
+.ie, .ve { margin: 1.5rem 0; }
+.ie h2, .ve h2 { margin-top: 0; }
+.ie-inputs, .ie-models, .ve-inputs, .ve-models { display: grid; gap: 0.75rem 1rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); margin: 0 0 1rem; }
+.ie-field, .ve-field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; font-size: 0.9rem; }
+.ie-field span, .ve-field span { font-weight: 600; }
+.ie-field input, .ie-field select, .ve-field input, .ve-field select {
   width: 100%; min-width: 0; min-height: 44px; font: inherit; color: var(--ink); background: var(--surface-2);
   border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.6rem;
 }
-.ie-field input:focus-visible, .ie-field select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ie-needs-js[hidden] { display: none; }
+.ie-field input:focus-visible, .ie-field select:focus-visible, .ve-field input:focus-visible, .ve-field select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ie-needs-js[hidden], .ve-needs-js[hidden] { display: none; }
 /* Question-and-answer sections: plain headings and paragraphs, nothing to expand. */
 .faq h3 { margin: 1.1rem 0 0.2rem; font-size: 1rem; }
 .faq h3:first-child { margin-top: 0; }

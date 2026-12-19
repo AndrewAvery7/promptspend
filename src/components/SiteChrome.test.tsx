@@ -164,8 +164,13 @@ describe('the header', () => {
     expect(current('/models/')).toBe('Text');
     expect(current('/images/')).toBe('Images');
     expect(current('/images/compare/a-vs-b/')).toBe('Images');
-    // Video is announced, not linked, until it exists.
-    expect(words(generated('/models/'), 'nav[aria-label="Pricing sections"] a')).toEqual(['Text', 'Images']);
+    expect(current('/video/')).toBe('Video');
+    expect(current('/video/compare/a-vs-b/')).toBe('Video');
+    expect(words(generated('/models/'), 'nav[aria-label="Pricing sections"] a')).toEqual([
+      'Text',
+      'Images',
+      'Video',
+    ]);
   });
 
   it('points the two real pages at the same addresses on the calculator and the generated pages', () => {

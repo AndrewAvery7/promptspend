@@ -32,11 +32,15 @@ export const PAGE_TYPES = [
   'image-model',
   /** One pair of image models, `/images/compare/<a>-vs-<b>/`. */
   'image-comparison',
+  /** One video model, `/video/<id>/`. */
+  'video-model',
+  /** One pair of video models, `/video/compare/<a>-vs-<b>/`. */
+  'video-comparison',
   /** One provider's free tier, `/providers/<id>/free/`. */
   'free-tier',
   /** One article, `/writing/<slug>/`. */
   'article',
-  /** A list of other pages: models, providers, comparisons, free tiers, writing, image models, image comparisons. */
+  /** A list of other pages: models, providers, comparisons, free tiers, writing, image and video models, image and video comparisons. */
   'hub',
   /** The open-data page, `/data/`. */
   'data',
@@ -114,6 +118,13 @@ export function pageTypeForPath(pathname: string, basePath = '/'): PageType {
     if (parts.length === 1 || (parts.length === 2 && parts[1] === 'compare')) return 'hub';
     if (parts.length === 2) return 'image-model';
     if (parts.length === 3 && parts[1] === 'compare') return 'image-comparison';
+    return 'other';
+  }
+  // The video section, laid out the same way.
+  if (parts[0] === 'video') {
+    if (parts.length === 1 || (parts.length === 2 && parts[1] === 'compare')) return 'hub';
+    if (parts.length === 2) return 'video-model';
+    if (parts.length === 3 && parts[1] === 'compare') return 'video-comparison';
     return 'other';
   }
   if (parts.length === 1) {

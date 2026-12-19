@@ -455,6 +455,8 @@ export default defineConfig(({ mode }) => {
           tokenCounter: resolve(projectRoot, 'src/chrome/token-counter.ts'),
           // The image estimator's recalculation, loaded by the /images/ pages.
           imageEstimator: resolve(projectRoot, 'src/chrome/image-estimator.ts'),
+          // The video estimator's recalculation, loaded by the /video/ pages.
+          videoEstimator: resolve(projectRoot, 'src/chrome/video-estimator.ts'),
         },
         output: {
           // Keep the tokenizer out of the initial bundle — it is only fetched

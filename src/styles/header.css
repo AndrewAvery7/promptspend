@@ -155,8 +155,7 @@
   font-size: 0.86rem;
   font-weight: 600;
 }
-.sections a,
-.sections__soon {
+.sections a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -175,15 +174,6 @@
   color: var(--accent);
   background: var(--accent-soft);
   border-color: transparent;
-}
-.sections__soon {
-  border-style: dashed;
-}
-.sections__soon small {
-  font-size: max(0.72rem, 12px);
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 /* The freshness line is the only thing allowed to wrap onto a second row.

@@ -41,6 +41,8 @@ import type { PricingCatalog } from '@/lib/pricing/types';
 import { assertCatalog } from '@/lib/pricing/types';
 import { assertImageCatalog } from '@/lib/images/types';
 import { buildImagePages, imageLedgerPages } from '@/lib/seo/image-pages';
+import { assertVideoCatalog } from '@/lib/video/types';
+import { buildVideoPages, videoLedgerPages } from '@/lib/seo/video-pages';
 import { buildPages, isoDate, ledgerPages, COMPARISON_GROWTH_FROZEN } from '@/lib/seo/pages';
 import { ledgerDrift, updateLedger } from '@/lib/seo/ledger';
 import { LEDGER_FILE, readLedger, writeLedger } from './lib/page-ledger';
@@ -94,6 +96,10 @@ const FIX_LEDGER = process.argv.includes('--fix');
 const imageRaw: unknown = JSON.parse(await readFile(resolve(ROOT, 'public/data/images.json'), 'utf8'));
 assertImageCatalog(imageRaw);
 const imageCatalog = imageRaw;
+// The video section's pages share it too (src/lib/seo/video-pages.ts).
+const videoRaw: unknown = JSON.parse(await readFile(resolve(ROOT, 'public/data/video.json'), 'utf8'));
+assertVideoCatalog(videoRaw);
+const videoCatalog = videoRaw;
 let ledger = await readLedger();
 
 /* ── The page ledger ──
@@ -117,11 +123,17 @@ if (FIX_LEDGER) {
     imageLedgerPages(buildImagePages(imageCatalog, { ledger: recorded })),
     imageCatalog.generatedAt.slice(0, 10),
   );
-  if (JSON.stringify(withImages) !== JSON.stringify(ledger)) {
-    await writeLedger(withImages);
+  // And the video pages by the video catalog's day.
+  const withVideo = updateLedger(
+    withImages,
+    videoLedgerPages(buildVideoPages(videoCatalog, { ledger: withImages })),
+    videoCatalog.generatedAt.slice(0, 10),
+  );
+  if (JSON.stringify(withVideo) !== JSON.stringify(ledger)) {
+    await writeLedger(withVideo);
     console.log(`  rewrote ${LEDGER_FILE}`);
   }
-  ledger = withImages;
+  ledger = withVideo;
 }
 
 const set = buildPages(catalog, { asOf, ledger, maxComparisons: COMPARISON_GROWTH_FROZEN });
@@ -142,7 +154,8 @@ if (models + providers + comparisons + INDEXES !== total) {
 }
 
 const imagePages = imageLedgerPages(buildImagePages(imageCatalog, { ledger }));
-const drift = ledgerDrift(ledger, [...ledgerPages(set), ...imagePages]);
+const videoPages = videoLedgerPages(buildVideoPages(videoCatalog, { ledger }));
+const drift = ledgerDrift(ledger, [...ledgerPages(set), ...imagePages, ...videoPages]);
 if (drift.length > 0) {
   fail(
     `${LEDGER_FILE} has not recorded ${drift.length} page(s) as built today (${drift.slice(0, 3).join(', ')}${drift.length > 3 ? ', …' : ''}). ` +
@@ -417,6 +430,7 @@ if (problems.length > 0) {
   );
   console.log(`✓ ${LEDGER_FILE} records every page this catalog builds`);
   console.log(`✓ plus ${imagePages.length} image pages, in the same ledger`);
+  console.log(`✓ plus ${videoPages.length} video pages, in the same ledger`);
   if (set.droppedComparisons > 0) {
     console.log(`  note: ${set.droppedComparisons} qualifying comparison(s) dropped by the page ceiling`);
   }

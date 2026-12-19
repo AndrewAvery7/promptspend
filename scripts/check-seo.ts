@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { INDEXNOW_KEY_FILE } from './lib/indexnow';
 import { pageTypeProblems, UNTYPED_FILES } from './lib/page-types';
 import { imagePageProblems } from './lib/image-seo';
+import { videoPageProblems } from './lib/video-seo';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = resolve(ROOT, 'dist');
@@ -168,6 +169,14 @@ async function checkGeneratedPage(path: string, problems: string[]): Promise<Pag
           title: title.replaceAll('&amp;', '&'),
           description,
           graph: (parsed['@graph'] ?? []) as Parameters<typeof imagePageProblems>[1]['graph'],
+        }),
+      );
+      // The video section's: breadcrumbs, per-second offers, lists, no token wording.
+      problems.push(
+        ...videoPageProblems(path, {
+          title: title.replaceAll('&amp;', '&'),
+          description,
+          graph: (parsed['@graph'] ?? []) as Parameters<typeof videoPageProblems>[1]['graph'],
         }),
       );
       // A FAQPage may only say what the page says. Search engines treat markup

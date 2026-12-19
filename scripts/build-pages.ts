@@ -83,6 +83,15 @@ import { buildHistory, toCsv } from './lib/price-history';
 import { loadCatalogVersions } from './price-history-git';
 import type { PriceHistory } from '../src/lib/pricing/history';
 import { assertImageCatalog } from '@/lib/images/types';
+import { assertVideoCatalog } from '@/lib/video/types';
+import {
+  buildVideoPages,
+  renderVideoCompareIndex,
+  renderVideoComparisonPage,
+  renderVideoIndex,
+  renderVideoModelPage,
+  videoByProvider,
+} from '@/lib/seo/video-pages';
 import {
   buildImagePages,
   imagesByProvider,
@@ -97,6 +106,8 @@ const DIST = resolve(ROOT, 'dist');
 const CATALOG = resolve(ROOT, 'public/data/pricing.json');
 /** The image section's own catalog: never merged with the text one above. */
 const IMAGE_CATALOG = resolve(ROOT, 'public/data/images.json');
+/** The video section's own catalog: never merged with the text or image ones. */
+const VIDEO_CATALOG = resolve(ROOT, 'public/data/video.json');
 const WRITING_DIR = resolve(ROOT, 'src/content/writing');
 const INFORMATION_DIR = resolve(ROOT, 'src/content/information');
 const FREE_TIERS = resolve(ROOT, 'data/free-tiers.json');
@@ -349,12 +360,17 @@ async function main(): Promise<void> {
   const chrome = await headerAssets();
   const tokenCounterScript = await entryFile('src/chrome/token-counter.ts');
   const imageEstimatorScript = await entryFile('src/chrome/image-estimator.ts');
+  const videoEstimatorScript = await entryFile('src/chrome/video-estimator.ts');
 
   // The image section, from its own file. Its pages, sitemap and provider-page
   // tables are built here; nothing in the text pages above reads it.
   const imageRaw: unknown = JSON.parse(await readFile(IMAGE_CATALOG, 'utf8'));
   assertImageCatalog(imageRaw);
   const images = buildImagePages(imageRaw, { ledger: await readLedger() });
+  // The video section likewise, from its own file.
+  const videoRaw: unknown = JSON.parse(await readFile(VIDEO_CATALOG, 'utf8'));
+  assertVideoCatalog(videoRaw);
+  const video = buildVideoPages(videoRaw, { ledger: await readLedger() });
 
   // The price history, replayed from every committed catalog up to the commit
   // being built: the same table as the archived CSV dataset. It feeds the
@@ -453,6 +469,9 @@ async function main(): Promise<void> {
     tokenCounterScript,
     imageEstimatorScript,
     imagesByProvider: imagesByProvider(images),
+    videoEstimatorScript,
+    videoByProvider: videoByProvider(video),
+    providerPages: new Set(set.providers.map((page) => page.id)),
     chrome,
     // The tape above the header, drawn from the same component the calculator
     // runs and dated by the catalog, so a rebuild of one commit is identical.
@@ -551,6 +570,11 @@ async function main(): Promise<void> {
   await writeFileAt(fileFor(images.index.path), renderImagesIndex(images, ctx));
   await writeFileAt(fileFor(images.compareIndex.path), renderImageCompareIndex(images, ctx));
   for (const page of images.models) await writeFileAt(fileFor(page.path), renderImageModelPage(page, ctx));
+  await writeFileAt(fileFor(video.index.path), renderVideoIndex(video, ctx));
+  await writeFileAt(fileFor(video.compareIndex.path), renderVideoCompareIndex(video, ctx));
+  for (const page of video.models) await writeFileAt(fileFor(page.path), renderVideoModelPage(page, ctx));
+  for (const pair of video.comparisons)
+    await writeFileAt(fileFor(pair.path), renderVideoComparisonPage(pair, ctx));
   for (const pair of images.comparisons)
     await writeFileAt(fileFor(pair.path), renderImageComparisonPage(pair, ctx));
 
@@ -604,6 +628,15 @@ async function main(): Promise<void> {
       ],
     },
     {
+      name: 'sitemap-video.xml',
+      entries: [
+        entry(video.index.path, video.index.lastmod),
+        entry(video.compareIndex.path, video.compareIndex.lastmod),
+        ...video.models.map((page) => entry(page.path, page.lastmod)),
+        ...video.comparisons.map((pair) => entry(pair.path, pair.lastmod)),
+      ],
+    },
+    {
       name: 'sitemap-writing.xml',
       entries: writingPages.map((page) => entry(page.path, page.publishedDate)),
     },
@@ -623,6 +656,7 @@ async function main(): Promise<void> {
     freeTiers,
     writing: newestFirstWriting,
     images,
+    video,
   };
   await writeFileAt('llms.txt', renderLlmsTxt(set, llmsInput));
   // The long form and the homepage as markdown, announced in index.html's head.
@@ -638,14 +672,18 @@ async function main(): Promise<void> {
 
   const freeTierCount = freeTiers.pages.length + 1;
   const imagePageCount = 2 + images.models.length + images.comparisons.length;
+  const videoPageCount = 2 + video.models.length + video.comparisons.length;
   console.log(
-    `✓ ${set.all.length + writingPages.length + informationPages.length + freeTierCount + imagePageCount + 3} pages written under ${DIST}`,
+    `✓ ${set.all.length + writingPages.length + informationPages.length + freeTierCount + imagePageCount + videoPageCount + 3} pages written under ${DIST}`,
   );
   console.log(
     `  ${set.models.length} models, ${set.providers.length} providers, ${set.comparisons.length} comparisons, 3 indexes, ${writingPages.length} writing, ${informationPages.length} information, ${freeTierCount} free tier, 1 app, writing index, open-data page, 404`,
   );
   console.log(
     `  images     ${images.models.length} image models, ${images.comparisons.length} image comparisons, 2 indexes`,
+  );
+  console.log(
+    `  video      ${video.models.length} video models, ${video.comparisons.length} video comparisons, 2 indexes`,
   );
   const kept = set.comparisons.filter((page) => page.kept).length;
   if (kept > 0) console.log(`  ${kept} comparison(s) kept because they were published before`);
