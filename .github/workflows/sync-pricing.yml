@@ -302,6 +302,42 @@ jobs:
             echo "  opened a new review issue"
           fi
 
+      # The image section's half of the note above. There is no automated feed
+      # for image prices, so the vendor's own page, read every morning by the
+      # step `vendors`, is the only daily source: when that page names a model
+      # but no longer prints its recorded price, or a row has gone 30 days
+      # without being confirmed, the row is marked for review on its page and
+      # listed here, in the same rolling issue as text rows. Only newly raised
+      # flags are listed, so a standing flag does not comment every morning.
+      - name: Note image rows flagged for review
+        if: steps.vendors.outputs.images_new_review != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NEW_REVIEW: ${{ steps.vendors.outputs.images_new_review }}
+          FLAGGED_COUNT: ${{ steps.vendors.outputs.images_flagged_count }}
+        run: |
+          set -euo pipefail
+          title='Pricing rows flagged for review'
+          body=$(cat <<EOF
+          **Image prices.** This morning's re-read of the vendors' own pricing pages flagged these image rows:
+
+          $NEW_REVIEW
+
+          **Image rows currently flagged:** $FLAGGED_COUNT
+
+          Each is shown as "flagged for review" on its /images/ page. Open the vendor page, and if the price changed, correct the row in \`public/data/images.json\` (price, \`lastChanged\`, \`lastVerified\`), clear \`needsReview\` and \`reviewNote\`, and update \`catalogHash\` (\`npx tsx scripts/validate-catalog.ts\` prints it). If the page only moved its layout, fix the row's \`verifiedUrl\` or the checker instead. A flag this check raised clears itself the morning the page agrees again.
+          EOF
+          )
+          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+            echo "  commented on issue #$existing"
+          else
+            gh issue create --title "$title" --body "$body" --label pricing --label needs-review >/dev/null
+            echo "  opened a new review issue"
+          fi
+
       # Only on the morning a quote disappears, not every morning it stays gone:
       # the page already says "under review", and a bot that repeats itself is
       # a bot people mute. Same rolling-issue discipline as the step above.
