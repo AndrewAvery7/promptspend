@@ -92,7 +92,7 @@ function mentions(page: string, model: ImageModel): number[] {
 
 /** Whether `spelling` appears as a whole number in `text` (so "0.02" does not match inside "0.025"). */
 function containsFigure(text: string, spelling: string): boolean {
-  const escaped = spelling.replace(/\./g, '\\.');
+  const escaped = spelling.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp(`(^|[^0-9.])${escaped}(?![0-9])`).test(text);
 }
 
