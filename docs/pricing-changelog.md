@@ -2225,3 +2225,7 @@ value that moves in the same run as its source URL is a correction.
 
 - **Review** `upstage-solar-pro-4` — provenance.needsReview: true → —
 - **Review** `upstage-solar-pro-4` — provenance.reviewNote: the vendor's own page disagrees with the record — page no longer shows the open-ended promotion $0.15/$0.6 recorded → —
+
+## 2026-12-19
+
+- **Added** `gemini-gemini-4-helium-eap` — Gemini 4 Helium Eap ($1.5 in / $7.5 out per 1M)
