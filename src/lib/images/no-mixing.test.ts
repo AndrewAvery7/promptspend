@@ -56,6 +56,11 @@ const IMAGE_FILE_READERS = new Set([
   'src/lib/seo/image-pages.ts',
   // llms.txt links the image catalog in its own, per-image section.
   'src/lib/seo/llms.ts',
+  // The phone app's Images section: its own loader and the tests that hold
+  // the app's own no-mixing line (apps/mobile/src/lib/__tests__/imageNoMixing-test.ts).
+  'apps/mobile/src/data/imageCatalog.ts',
+  'apps/mobile/src/data/__tests__/imageCatalog-test.ts',
+  'apps/mobile/src/lib/__tests__/imageNoMixing-test.ts',
 ]);
 
 /** Every text tool, by the file that loads its prices. Each must read pricing.json. */

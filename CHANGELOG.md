@@ -9,6 +9,14 @@ on their own schedule and are not releases.
 
 ### Added
 
+- **The iOS and Android apps have the Images section** (Images phase 1, PR 6/6). A Text · Images · Video ("soon")
+  switcher, as on the website, sits under the header of the text screens and the new Images screen. Images lists
+  every image model cheapest at 1K first, with its provider and flag, the 1K standard price and the "from" price;
+  each model's page shows every size and quality, the vendor's page and the day it was checked, and the arithmetic
+  behind each calculated price; the estimator prices images a month × size × quality × input images on up to four
+  models. The app loads `data/images.json` on its own, with the same one-day cache and fail-closed rule as the text
+  catalog, and all prices and sums come from the shared `packages/core/src/images/estimate.ts`. No image model can
+  reach a text screen, picker or comparison (`apps/mobile/src/lib/__tests__/imageNoMixing-test.ts`).
 - **OpenAI's Specialized models are listed, each labeled with its group** (owner decision 2026-12-17). The 15
   healthcare, legal, life sciences (GPT-Rosalind) and cybersecurity (Daybreak) models on OpenAI's pricing page are in
   the catalog with a colored badge per group, a "Show specialized models" switch on Estimate and Compare (search

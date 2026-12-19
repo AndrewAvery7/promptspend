@@ -28,6 +28,7 @@ import {
 } from '@/components/AppChrome';
 import { FreshnessChip } from '@/components/FreshnessChip';
 import { ContextualHelpLink } from '@/components/HelpCenter';
+import { SectionSwitcher } from '@/components/SectionSwitcher';
 import { TourTarget, useGuidedTour } from '@/components/GuidedTour';
 import { SavedScenarioSheet } from '@/components/SavedScenarioSheet';
 import { PersistenceStatus } from '@/components/PersistenceStatus';
@@ -201,6 +202,7 @@ export default function HomeScreen() {
               onTour={startTour}
             />
           </View>
+          <SectionSwitcher current="text" />
 
           {catalog && (
             <PricingTicker

@@ -42,6 +42,7 @@ import { CatalogExplorer } from '@/components/CatalogExplorer';
 import { EstimateResult } from '@/components/EstimateResult';
 import { FreshnessChip } from '@/components/FreshnessChip';
 import { ContextualHelpLink } from '@/components/HelpCenter';
+import { SectionSwitcher } from '@/components/SectionSwitcher';
 import { TourTarget, useGuidedTour } from '@/components/GuidedTour';
 import { LearnSection } from '@/components/LearnSection';
 import { WebDocumentHead } from '@/components/WebDocumentHead';
@@ -358,7 +359,7 @@ export function EstimatorWorkspace({
             keyboardShouldPersistTaps="handled"
             ref={scrollRef}
             stickyHeaderIndices={
-              section === 'estimate' && breakdown && scaled ? [catalog ? 2 : 1] : undefined
+              section === 'estimate' && breakdown && scaled ? [catalog ? 3 : 2] : undefined
             }
             refreshControl={
               <RefreshControl
@@ -391,6 +392,7 @@ export function EstimatorWorkspace({
                 />
               </TourTarget>
             </View>
+            <SectionSwitcher current="text" />
 
             {catalog && (
               <PricingTicker
