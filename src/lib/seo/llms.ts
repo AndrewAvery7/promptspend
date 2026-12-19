@@ -31,6 +31,8 @@ import {
   VSCODE_MARKETPLACE_URL,
 } from '@/lib/links';
 
+import type { ImagePageSet } from './image-pages';
+
 export interface LlmsTxtInput {
   siteUrl: string;
   apiUrl: string;
@@ -40,6 +42,8 @@ export interface LlmsTxtInput {
   freeTiers?: FreeTierPageSet;
   /** The articles and reports, newest first, when this build has them. */
   writing?: readonly { path: string; heading: string; description: string }[];
+  /** The image section's pages, when this build has them. Priced per image, never per token. */
+  images?: ImagePageSet;
 }
 
 /** Models worth naming individually, so an agent can jump straight to one. */
@@ -49,8 +53,30 @@ function markdownLabel(value: string): string {
   return value.replace(/\\/g, '\\\\').replace(/\[/g, '\\[').replace(/\]/g, '\\]');
 }
 
+/** The image section, listed apart because its prices are per image, not per token. */
+function imagesSection(siteUrl: string, images: ImagePageSet | undefined): string {
+  if (!images || images.models.length === 0) return '';
+  return `
+## Image generation prices
+
+A separate section with its own catalog: **image models are priced per generated
+image (USD)**, never per token, and are never mixed into the text tables above.
+Every price is read from the vendor's own pricing page.
+
+- [Every image model, by price](${siteUrl}${images.index.path}): ${images.models.length} models, with an estimator (images a month x size x quality)
+- [Image model comparisons](${siteUrl}${images.compareIndex.path}): ${images.comparisons.length} pairs
+${images.models
+  .map((page) => {
+    const from = Math.min(...page.model.prices.map((p) => p.usd));
+    return `- [${markdownLabel(page.model.displayName)}](${siteUrl}${page.path}): from $${Number(from.toFixed(4))} per image, ${markdownLabel(page.provider.name)}`;
+  })
+  .join('\n')}
+- [The raw image catalog](${siteUrl}/data/images.json): every price with its size, quality, source URL and check date
+`;
+}
+
 export function renderLlmsTxt(set: PageSet, input: LlmsTxtInput): string {
-  const { siteUrl, apiUrl, generatedAt, freeTiers, writing } = input;
+  const { siteUrl, apiUrl, generatedAt, freeTiers, writing, images } = input;
   const writingSection =
     writing && writing.length > 0
       ? `
@@ -172,7 +198,7 @@ ${highlights}
 
 ${providers}
 
-${freeTierSection}${writingSection}
+${freeTierSection}${imagesSection(siteUrl, images)}${writingSection}
 ## Reading a price correctly
 
 - \`cachedInput\` is the rate for input served from the provider's prompt cache;

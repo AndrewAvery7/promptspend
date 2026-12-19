@@ -169,6 +169,20 @@ td.when { white-space: nowrap; }
 .tc-stats dt { color: var(--muted); font-size: 0.8rem; }
 .tc-stats dd { margin: 0; font-size: 1.35rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .tc .note { margin: 0.75rem 0 1rem; }
+/* The image estimator: four inputs, up to four models, and a table. The
+ * fields wrap onto as many rows as the screen needs, so a 375px phone gets a
+ * column of them and never scrolls sideways. */
+.ie { margin: 1.5rem 0; }
+.ie h2 { margin-top: 0; }
+.ie-inputs, .ie-models { display: grid; gap: 0.75rem 1rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); margin: 0 0 1rem; }
+.ie-field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; font-size: 0.9rem; }
+.ie-field span { font-weight: 600; }
+.ie-field input, .ie-field select {
+  width: 100%; min-width: 0; min-height: 44px; font: inherit; color: var(--ink); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.6rem;
+}
+.ie-field input:focus-visible, .ie-field select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ie-needs-js[hidden] { display: none; }
 /* Question-and-answer sections: plain headings and paragraphs, nothing to expand. */
 .faq h3 { margin: 1.1rem 0 0.2rem; font-size: 1rem; }
 .faq h3:first-child { margin-top: 0; }

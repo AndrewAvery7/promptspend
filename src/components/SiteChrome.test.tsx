@@ -155,7 +155,17 @@ describe('the header', () => {
     const nav = generated('/free-tiers/').querySelector('nav[aria-label="Main"]')!;
     expect(words(nav, 'a')).toEqual(['PromptSpend It', 'Free Tiers']);
     expect(nav.querySelector('a[aria-current="page"]')?.textContent).toBe('Free Tiers');
-    expect(generated('/models/').querySelector('nav a[aria-current]')).toBeNull();
+    expect(generated('/models/').querySelector('nav[aria-label="Main"] a[aria-current]')).toBeNull();
+  });
+
+  it('marks the section a page belongs to', () => {
+    const current = (path: string) =>
+      generated(path).querySelector('nav[aria-label="Pricing sections"] a[aria-current]')?.textContent;
+    expect(current('/models/')).toBe('Text');
+    expect(current('/images/')).toBe('Images');
+    expect(current('/images/compare/a-vs-b/')).toBe('Images');
+    // Video is announced, not linked, until it exists.
+    expect(words(generated('/models/'), 'nav[aria-label="Pricing sections"] a')).toEqual(['Text', 'Images']);
   });
 
   it('points the two real pages at the same addresses on the calculator and the generated pages', () => {

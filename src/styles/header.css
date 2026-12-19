@@ -141,6 +141,51 @@
   gap: 8px 12px;
 }
 
+/* The section switcher (Text · Images · Video), a slim row under the header on
+ * every page. Three short pills, so it fits a 375px phone with room to spare
+ * and never scrolls sideways; `flex-wrap` is the backstop for a huge font. */
+.sections {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.sections a,
+.sections__soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.sections a:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+.sections a[aria-current='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+.sections__soon {
+  border-style: dashed;
+}
+.sections__soon small {
+  font-size: max(0.72rem, 12px);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 /* The freshness line is the only thing allowed to wrap onto a second row.
  *
  * It carries two dates now, which is long enough to push the appearance and
@@ -527,6 +572,9 @@ a.tour-toggle:hover {
   .header__inner {
     padding: 16px 14px 8px;
   }
+  .sections {
+    padding: 0 14px 8px;
+  }
   .kbd-button span {
     display: none;
   }
@@ -558,6 +606,9 @@ a.tour-toggle:hover {
   .nav a {
     display: inline-flex;
     align-items: center;
+  }
+  .sections a {
+    min-height: 44px;
   }
   .swatch,
   .canvas-chip {

@@ -49,6 +49,13 @@ const IMAGE_FILE_READERS = new Set([
   'src/components/Flag.test.tsx',
   'src/lib/images/no-mixing.test.ts',
   'scripts/lib/media-check.test.ts',
+  // The image section's own pages: they build, check and describe /images/.
+  'scripts/build-pages.ts',
+  'scripts/check-pages.ts',
+  'src/chrome/image-estimator.ts',
+  'src/lib/seo/image-pages.ts',
+  // llms.txt links the image catalog in its own, per-image section.
+  'src/lib/seo/llms.ts',
 ]);
 
 /** Every text tool, by the file that loads its prices. Each must read pricing.json. */

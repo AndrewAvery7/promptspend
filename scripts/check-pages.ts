@@ -39,6 +39,8 @@ import { fileURLToPath } from 'node:url';
 
 import type { PricingCatalog } from '@/lib/pricing/types';
 import { assertCatalog } from '@/lib/pricing/types';
+import { assertImageCatalog } from '@/lib/images/types';
+import { buildImagePages, imageLedgerPages } from '@/lib/seo/image-pages';
 import { buildPages, isoDate, ledgerPages, COMPARISON_GROWTH_FROZEN } from '@/lib/seo/pages';
 import { ledgerDrift, updateLedger } from '@/lib/seo/ledger';
 import { LEDGER_FILE, readLedger, writeLedger } from './lib/page-ledger';
@@ -87,6 +89,11 @@ assertCatalog(raw);
 const catalog: PricingCatalog = raw;
 const asOf = new Date(catalog.generatedAt);
 const FIX_LEDGER = process.argv.includes('--fix');
+// The image section's pages share the ledger: they are recorded, re-dated and
+// kept published by the same rules as the text pages (src/lib/seo/image-pages.ts).
+const imageRaw: unknown = JSON.parse(await readFile(resolve(ROOT, 'public/data/images.json'), 'utf8'));
+assertImageCatalog(imageRaw);
+const imageCatalog = imageRaw;
 let ledger = await readLedger();
 
 /* ── The page ledger ──
@@ -104,11 +111,17 @@ if (FIX_LEDGER) {
     ledgerPages(buildPages(catalog, { asOf, ledger, maxComparisons: COMPARISON_GROWTH_FROZEN })),
     isoDate(asOf),
   );
-  if (JSON.stringify(recorded) !== JSON.stringify(ledger)) {
-    await writeLedger(recorded);
+  // Dated by the image catalog's own day, as the text pages are by theirs.
+  const withImages = updateLedger(
+    recorded,
+    imageLedgerPages(buildImagePages(imageCatalog, { ledger: recorded })),
+    imageCatalog.generatedAt.slice(0, 10),
+  );
+  if (JSON.stringify(withImages) !== JSON.stringify(ledger)) {
+    await writeLedger(withImages);
     console.log(`  rewrote ${LEDGER_FILE}`);
   }
-  ledger = recorded;
+  ledger = withImages;
 }
 
 const set = buildPages(catalog, { asOf, ledger, maxComparisons: COMPARISON_GROWTH_FROZEN });
@@ -128,7 +141,8 @@ if (models + providers + comparisons + INDEXES !== total) {
   );
 }
 
-const drift = ledgerDrift(ledger, ledgerPages(set));
+const imagePages = imageLedgerPages(buildImagePages(imageCatalog, { ledger }));
+const drift = ledgerDrift(ledger, [...ledgerPages(set), ...imagePages]);
 if (drift.length > 0) {
   fail(
     `${LEDGER_FILE} has not recorded ${drift.length} page(s) as built today (${drift.slice(0, 3).join(', ')}${drift.length > 3 ? ', …' : ''}). ` +
@@ -402,6 +416,7 @@ if (problems.length > 0) {
     '✓ docs/PAGES.md, README.md and the pages.ts doc comment all agree, and the total is the sum of its parts',
   );
   console.log(`✓ ${LEDGER_FILE} records every page this catalog builds`);
+  console.log(`✓ plus ${imagePages.length} image pages, in the same ledger`);
   if (set.droppedComparisons > 0) {
     console.log(`  note: ${set.droppedComparisons} qualifying comparison(s) dropped by the page ceiling`);
   }

@@ -1819,6 +1819,327 @@
       "left": "xiaomi-mimo-mimo-v2-6-pro",
       "right": "zai-glm-5-3-flash"
     },
+    "/images/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "11970b922eaa4b"
+    },
+    "/images/alibaba-qwen-image-2-0-pro/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "12405313e506c3"
+    },
+    "/images/alibaba-qwen-image-2-0/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1df9206a4b9917"
+    },
+    "/images/alibaba-qwen-image-2-1-pro/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "06293896553c3e"
+    },
+    "/images/alibaba-qwen-image-2-1-turbo/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0ad276b5cd44fb"
+    },
+    "/images/alibaba-qwen-image-3-0-pro/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "12ee02018bedb1"
+    },
+    "/images/alibaba-qwen-image-3-0/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0a82e1a5dd9773"
+    },
+    "/images/alibaba-wan-2-7-image-pro/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1c63bf8f48a8b3"
+    },
+    "/images/alibaba-wan-2-7-image/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1f4682a4914877"
+    },
+    "/images/bytedance-seededit-3-0/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1ba11577ac59dc"
+    },
+    "/images/bytedance-seedream-4-0/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "00936ca0ac7acc"
+    },
+    "/images/bytedance-seedream-4-5/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "06b9ac0562a990"
+    },
+    "/images/bytedance-seedream-5-0-flash/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "08b051d8b23340"
+    },
+    "/images/bytedance-seedream-5-0-lite/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "15c26d90ab1550"
+    },
+    "/images/bytedance-seedream-5-0-pro/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "11640ea71df823"
+    },
+    "/images/bytedance-seedream-5-5/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0930643a44a841"
+    },
+    "/images/compare/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1656d8256751a8"
+    },
+    "/images/compare/alibaba-qwen-image-2-0-pro-vs-google-nano-banana-2/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "09ae40e1d00038",
+      "left": "alibaba-qwen-image-2-0-pro",
+      "right": "google-nano-banana-2"
+    },
+    "/images/compare/alibaba-qwen-image-2-0-pro-vs-google-nano-banana-pro/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0d496dedb66ee9",
+      "left": "alibaba-qwen-image-2-0-pro",
+      "right": "google-nano-banana-pro"
+    },
+    "/images/compare/alibaba-qwen-image-2-0-pro-vs-xai-grok-imagine-image-2-0/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "18c44f3dd8a6ec",
+      "left": "alibaba-qwen-image-2-0-pro",
+      "right": "xai-grok-imagine-image-2-0"
+    },
+    "/images/compare/alibaba-qwen-image-2-0-vs-bytedance-seedream-5-0-lite/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1d3a7452de3921",
+      "left": "alibaba-qwen-image-2-0",
+      "right": "bytedance-seedream-5-0-lite"
+    },
+    "/images/compare/alibaba-qwen-image-2-0-vs-google-nano-banana-2-1/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0a74d263db3b9a",
+      "left": "alibaba-qwen-image-2-0",
+      "right": "google-nano-banana-2-1"
+    },
+    "/images/compare/alibaba-qwen-image-2-0-vs-google-nano-banana-2-lite/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "11905b8d51c9de",
+      "left": "alibaba-qwen-image-2-0",
+      "right": "google-nano-banana-2-lite"
+    },
+    "/images/compare/alibaba-qwen-image-2-0-vs-google-nano-banana-3/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "01aee938726eee",
+      "left": "alibaba-qwen-image-2-0",
+      "right": "google-nano-banana-3"
+    },
+    "/images/compare/alibaba-qwen-image-2-1-pro-vs-bytedance-seedream-4-5/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "044ac92ae572cd",
+      "left": "alibaba-qwen-image-2-1-pro",
+      "right": "bytedance-seedream-4-5"
+    },
+    "/images/compare/alibaba-qwen-image-2-1-pro-vs-bytedance-seedream-5-0-lite/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0148e319a34df5",
+      "left": "alibaba-qwen-image-2-1-pro",
+      "right": "bytedance-seedream-5-0-lite"
+    },
+    "/images/compare/alibaba-qwen-image-2-1-pro-vs-bytedance-seedream-5-0-pro/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "14730e3a6c8259",
+      "left": "alibaba-qwen-image-2-1-pro",
+      "right": "bytedance-seedream-5-0-pro"
+    },
+    "/images/compare/alibaba-qwen-image-2-1-turbo-vs-bytedance-seedream-5-0-flash/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1faa75b825e4da",
+      "left": "alibaba-qwen-image-2-1-turbo",
+      "right": "bytedance-seedream-5-0-flash"
+    },
+    "/images/compare/alibaba-qwen-image-2-1-turbo-vs-bytedance-seedream-5-5/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "16140196e11f6b",
+      "left": "alibaba-qwen-image-2-1-turbo",
+      "right": "bytedance-seedream-5-5"
+    },
+    "/images/compare/alibaba-qwen-image-3-0-pro-vs-bytedance-seedream-4-5/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "19d23a3d5bac97",
+      "left": "alibaba-qwen-image-3-0-pro",
+      "right": "bytedance-seedream-4-5"
+    },
+    "/images/compare/alibaba-qwen-image-3-0-pro-vs-bytedance-seedream-5-0-lite/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "05dc40ab429567",
+      "left": "alibaba-qwen-image-3-0-pro",
+      "right": "bytedance-seedream-5-0-lite"
+    },
+    "/images/compare/alibaba-qwen-image-3-0-pro-vs-bytedance-seedream-5-0-pro/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "12190967af3edd",
+      "left": "alibaba-qwen-image-3-0-pro",
+      "right": "bytedance-seedream-5-0-pro"
+    },
+    "/images/compare/alibaba-qwen-image-3-0-vs-bytedance-seedream-4-0/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "091c2b0ad651b0",
+      "left": "alibaba-qwen-image-3-0",
+      "right": "bytedance-seedream-4-0"
+    },
+    "/images/compare/alibaba-qwen-image-3-0-vs-google-nano-banana-2-1/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1d9d697f92226c",
+      "left": "alibaba-qwen-image-3-0",
+      "right": "google-nano-banana-2-1"
+    },
+    "/images/compare/alibaba-wan-2-7-image-pro-vs-google-nano-banana-2/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1ec6a1798b1b93",
+      "left": "alibaba-wan-2-7-image-pro",
+      "right": "google-nano-banana-2"
+    },
+    "/images/compare/alibaba-wan-2-7-image-pro-vs-google-nano-banana-pro/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "12feb2922f21cd",
+      "left": "alibaba-wan-2-7-image-pro",
+      "right": "google-nano-banana-pro"
+    },
+    "/images/compare/alibaba-wan-2-7-image-pro-vs-xai-grok-imagine-image-2-0/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0cc502f0572211",
+      "left": "alibaba-wan-2-7-image-pro",
+      "right": "xai-grok-imagine-image-2-0"
+    },
+    "/images/compare/alibaba-wan-2-7-image-vs-bytedance-seedream-4-0/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "002a8857469e40",
+      "left": "alibaba-wan-2-7-image",
+      "right": "bytedance-seedream-4-0"
+    },
+    "/images/compare/alibaba-wan-2-7-image-vs-google-nano-banana-2-1/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "112e4e2aec1b80",
+      "left": "alibaba-wan-2-7-image",
+      "right": "google-nano-banana-2-1"
+    },
+    "/images/compare/bytedance-seedream-5-0-flash-vs-xai-grok-imagine-image/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0e3c87695dac7b",
+      "left": "bytedance-seedream-5-0-flash",
+      "right": "xai-grok-imagine-image"
+    },
+    "/images/compare/bytedance-seedream-5-0-lite-vs-google-nano-banana-2-1/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "12a860f3440faf",
+      "left": "bytedance-seedream-5-0-lite",
+      "right": "google-nano-banana-2-1"
+    },
+    "/images/compare/bytedance-seedream-5-0-lite-vs-google-nano-banana-2-lite/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0ddc79b3ace1e2",
+      "left": "bytedance-seedream-5-0-lite",
+      "right": "google-nano-banana-2-lite"
+    },
+    "/images/compare/bytedance-seedream-5-0-lite-vs-google-nano-banana-3/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "180f2e9edd9164",
+      "left": "bytedance-seedream-5-0-lite",
+      "right": "google-nano-banana-3"
+    },
+    "/images/compare/bytedance-seedream-5-5-vs-xai-grok-imagine-image/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1a078a46ce8270",
+      "left": "bytedance-seedream-5-5",
+      "right": "xai-grok-imagine-image"
+    },
+    "/images/compare/google-nano-banana-2-vs-xai-grok-imagine-image-2-0/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0f854a4a43ce5e",
+      "left": "google-nano-banana-2",
+      "right": "xai-grok-imagine-image-2-0"
+    },
+    "/images/google-nano-banana-2-1/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1dd6008461547e"
+    },
+    "/images/google-nano-banana-2-lite/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "041398f7cddda6"
+    },
+    "/images/google-nano-banana-2/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "09470bffd7dec8"
+    },
+    "/images/google-nano-banana-3/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "172f66f01e2edd"
+    },
+    "/images/google-nano-banana-pro/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1f3e337568c926"
+    },
+    "/images/google-nano-banana/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "14d41b5ab20ab3"
+    },
+    "/images/xai-grok-imagine-image-2-0/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0f0a1f8961e7da"
+    },
+    "/images/xai-grok-imagine-image/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1f9353f7a8bc86"
+    },
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-19",
