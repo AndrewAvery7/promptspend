@@ -11,10 +11,12 @@ import {
   applyImageConfirmations,
   buildMediaReport,
   checkImageRows,
+  figuresToConfirm,
   groupImageRows,
   priceSpellings,
   unreadImagePage,
 } from './media-check';
+import type { ImageModel } from '../../src/lib/images/types';
 
 const URL = 'https://docs.grok.com/developers/pricing';
 const XAI_PAGE = `Image generation
@@ -93,5 +95,55 @@ describe('media check', () => {
       expect(line).toContain('public/data/images.json');
       expect(line).toContain('public/data/vendor-check-images.json');
     }
+  });
+});
+
+describe('figures a token-billed or per-thousand row must show', () => {
+  const calculated: ImageModel = {
+    ...FIXTURE_TOKEN_BILLED,
+    id: 'openai-gpt-image-2-6-flare',
+    vendorModelId: 'gpt-image-2.6-flare',
+    displayName: 'GPT Image 2.6 Flare',
+    prices: [
+      { size: '1K', quality: 'low', usd: 0.02472, basis: 'calculated', working: '824 x 30 / 1,000,000' },
+    ],
+    tokenRates: { imageOutputPerMillion: 30, imageInputPerMillion: 8, textInputPerMillion: 5 },
+  };
+
+  it('checks the token rates a calculated figure came from, not the figure itself', () => {
+    expect(figuresToConfirm(calculated).map((f) => f.what)).toEqual([
+      'imageOutputPerMillion $30',
+      'imageInputPerMillion $8',
+      'textInputPerMillion $5',
+    ]);
+    const page = 'gpt-image-2.6-flare  Image input $8.00 cached $2.00 output $30.00  Text input $5.00';
+    expect(checkImageRows([calculated], 'https://openai', page)[0]!.status).toBe('confirmed');
+    const repriced = page.replace('$30.00', '$40.00');
+    expect(checkImageRows([calculated], 'https://openai', repriced)[0]!.detail).toContain(
+      'imageOutputPerMillion $30',
+    );
+  });
+
+  it('accepts a price the vendor states per 1,000 images', () => {
+    const mai: ImageModel = {
+      ...FIXTURE_TOKEN_BILLED,
+      id: 'microsoft-mai-image-2-7',
+      vendorModelId: 'MAI-Image-2.7',
+      displayName: 'MAI Image 2.7',
+      prices: [
+        {
+          size: '1K',
+          quality: 'standard',
+          usd: 0.035,
+          basis: 'vendor-stated',
+          label: 'about $35 per 1,000 images at 1024x1024, as Microsoft states',
+        },
+      ],
+    };
+    const page = 'MAI Image 2.7 costs ~$35 per 1,000 images';
+    expect(checkImageRows([mai], 'https://microsoft.ai', page)[0]!.status).toBe('confirmed');
+    expect(checkImageRows([mai], 'https://microsoft.ai', 'MAI Image 2.7 costs ~$45')[0]!.status).toBe(
+      'unconfirmed',
+    );
   });
 });

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "section": "images",
   "generatedAt": "2026-12-19T00:00:00.000Z",
-  "catalogHash": "28d0030d39ba8b93",
+  "catalogHash": "347bd16ccc77fb37",
   "providers": [
     {
       "id": "google",
@@ -767,6 +767,528 @@
         "source": "vendor",
         "lastVerified": "2026-12-19",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+      }
+    },
+    {
+      "id": "openai-gpt-image-2-6-sunburst",
+      "vendorModelId": "gpt-image-2.6-sunburst",
+      "providerId": "openai",
+      "displayName": "GPT Image 2.6 Sunburst",
+      "status": "current",
+      "billing": "per-image-tokens",
+      "prices": [
+        {
+          "size": "1K",
+          "quality": "low",
+          "usd": 0.02472,
+          "basis": "calculated",
+          "label": "1024x1024",
+          "working": "824 output tokens for a low-quality 1024x1024 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 824 x 30 / 1,000,000 = $0.02472. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1.5K",
+          "quality": "low",
+          "usd": 0.01992,
+          "basis": "calculated",
+          "label": "1536x1024 or 1024x1536",
+          "working": "664 output tokens for a low-quality 1536x1024 or 1024x1536 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 664 x 30 / 1,000,000 = $0.01992. Text and input-image tokens are extra."
+        },
+        {
+          "size": "2K",
+          "quality": "low",
+          "usd": 0.05004,
+          "basis": "calculated",
+          "label": "2048x2048",
+          "working": "1,668 output tokens for a low-quality 2048x2048 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 1,668 x 30 / 1,000,000 = $0.05004. Text and input-image tokens are extra."
+        },
+        {
+          "size": "4K",
+          "quality": "low",
+          "usd": 0.04677,
+          "basis": "calculated",
+          "label": "3840x2160",
+          "working": "1,559 output tokens for a low-quality 3840x2160 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 1,559 x 30 / 1,000,000 = $0.04677. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1K",
+          "quality": "medium",
+          "usd": 0.04347,
+          "basis": "calculated",
+          "label": "1024x1024",
+          "working": "1,449 output tokens for a medium-quality 1024x1024 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 1,449 x 30 / 1,000,000 = $0.04347. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1.5K",
+          "quality": "medium",
+          "usd": 0.03396,
+          "basis": "calculated",
+          "label": "1536x1024 or 1024x1536",
+          "working": "1,132 output tokens for a medium-quality 1536x1024 or 1024x1536 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 1,132 x 30 / 1,000,000 = $0.03396. Text and input-image tokens are extra."
+        },
+        {
+          "size": "2K",
+          "quality": "medium",
+          "usd": 0.08832,
+          "basis": "calculated",
+          "label": "2048x2048",
+          "working": "2,944 output tokens for a medium-quality 2048x2048 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 2,944 x 30 / 1,000,000 = $0.08832. Text and input-image tokens are extra."
+        },
+        {
+          "size": "4K",
+          "quality": "medium",
+          "usd": 0.08565,
+          "basis": "calculated",
+          "label": "3840x2160",
+          "working": "2,855 output tokens for a medium-quality 3840x2160 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 2,855 x 30 / 1,000,000 = $0.08565. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1K",
+          "quality": "high",
+          "usd": 0.05268,
+          "basis": "calculated",
+          "label": "1024x1024",
+          "working": "1,756 output tokens for a high-quality 1024x1024 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 1,756 x 30 / 1,000,000 = $0.05268. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1.5K",
+          "quality": "high",
+          "usd": 0.04116,
+          "basis": "calculated",
+          "label": "1536x1024 or 1024x1536",
+          "working": "1,372 output tokens for a high-quality 1536x1024 or 1024x1536 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 1,372 x 30 / 1,000,000 = $0.04116. Text and input-image tokens are extra."
+        },
+        {
+          "size": "2K",
+          "quality": "high",
+          "usd": 0.10704,
+          "basis": "calculated",
+          "label": "2048x2048",
+          "working": "3,568 output tokens for a high-quality 2048x2048 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 3,568 x 30 / 1,000,000 = $0.10704. Text and input-image tokens are extra."
+        },
+        {
+          "size": "4K",
+          "quality": "high",
+          "usd": 0.10008,
+          "basis": "calculated",
+          "label": "3840x2160",
+          "working": "3,336 output tokens for a high-quality 3840x2160 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 3,336 x 30 / 1,000,000 = $0.10008. Text and input-image tokens are extra."
+        }
+      ],
+      "tokenRates": {
+        "imageOutputPerMillion": 30,
+        "imageInputPerMillion": 8,
+        "textInputPerMillion": 5
+      },
+      "batchFactor": 0.5,
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      }
+    },
+    {
+      "id": "openai-gpt-image-2-6-flare",
+      "vendorModelId": "gpt-image-2.6-flare",
+      "providerId": "openai",
+      "displayName": "GPT Image 2.6 Flare",
+      "status": "current",
+      "billing": "per-image-tokens",
+      "prices": [
+        {
+          "size": "1K",
+          "quality": "low",
+          "usd": 0.02472,
+          "basis": "calculated",
+          "label": "1024x1024",
+          "working": "824 output tokens for a low-quality 1024x1024 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 824 x 30 / 1,000,000 = $0.02472. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1.5K",
+          "quality": "low",
+          "usd": 0.01992,
+          "basis": "calculated",
+          "label": "1536x1024 or 1024x1536",
+          "working": "664 output tokens for a low-quality 1536x1024 or 1024x1536 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 664 x 30 / 1,000,000 = $0.01992. Text and input-image tokens are extra."
+        },
+        {
+          "size": "2K",
+          "quality": "low",
+          "usd": 0.05004,
+          "basis": "calculated",
+          "label": "2048x2048",
+          "working": "1,668 output tokens for a low-quality 2048x2048 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 1,668 x 30 / 1,000,000 = $0.05004. Text and input-image tokens are extra."
+        },
+        {
+          "size": "4K",
+          "quality": "low",
+          "usd": 0.04677,
+          "basis": "calculated",
+          "label": "3840x2160",
+          "working": "1,559 output tokens for a low-quality 3840x2160 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 1,559 x 30 / 1,000,000 = $0.04677. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1K",
+          "quality": "medium",
+          "usd": 0.04347,
+          "basis": "calculated",
+          "label": "1024x1024",
+          "working": "1,449 output tokens for a medium-quality 1024x1024 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 1,449 x 30 / 1,000,000 = $0.04347. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1.5K",
+          "quality": "medium",
+          "usd": 0.03396,
+          "basis": "calculated",
+          "label": "1536x1024 or 1024x1536",
+          "working": "1,132 output tokens for a medium-quality 1536x1024 or 1024x1536 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 1,132 x 30 / 1,000,000 = $0.03396. Text and input-image tokens are extra."
+        },
+        {
+          "size": "2K",
+          "quality": "medium",
+          "usd": 0.08832,
+          "basis": "calculated",
+          "label": "2048x2048",
+          "working": "2,944 output tokens for a medium-quality 2048x2048 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 2,944 x 30 / 1,000,000 = $0.08832. Text and input-image tokens are extra."
+        },
+        {
+          "size": "4K",
+          "quality": "medium",
+          "usd": 0.08565,
+          "basis": "calculated",
+          "label": "3840x2160",
+          "working": "2,855 output tokens for a medium-quality 3840x2160 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 2,855 x 30 / 1,000,000 = $0.08565. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1K",
+          "quality": "high",
+          "usd": 0.05268,
+          "basis": "calculated",
+          "label": "1024x1024",
+          "working": "1,756 output tokens for a high-quality 1024x1024 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 1,756 x 30 / 1,000,000 = $0.05268. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1.5K",
+          "quality": "high",
+          "usd": 0.04116,
+          "basis": "calculated",
+          "label": "1536x1024 or 1024x1536",
+          "working": "1,372 output tokens for a high-quality 1536x1024 or 1024x1536 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 1,372 x 30 / 1,000,000 = $0.04116. Text and input-image tokens are extra."
+        },
+        {
+          "size": "2K",
+          "quality": "high",
+          "usd": 0.10704,
+          "basis": "calculated",
+          "label": "2048x2048",
+          "working": "3,568 output tokens for a high-quality 2048x2048 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 3,568 x 30 / 1,000,000 = $0.10704. Text and input-image tokens are extra."
+        },
+        {
+          "size": "4K",
+          "quality": "high",
+          "usd": 0.10008,
+          "basis": "calculated",
+          "label": "3840x2160",
+          "working": "3,336 output tokens for a high-quality 3840x2160 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 3,336 x 30 / 1,000,000 = $0.10008. Text and input-image tokens are extra."
+        }
+      ],
+      "tokenRates": {
+        "imageOutputPerMillion": 30,
+        "imageInputPerMillion": 8,
+        "textInputPerMillion": 5
+      },
+      "batchFactor": 0.5,
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      }
+    },
+    {
+      "id": "openai-gpt-image-2-5-sunburst",
+      "vendorModelId": "gpt-image-2.5-sunburst",
+      "providerId": "openai",
+      "displayName": "GPT Image 2.5 Sunburst",
+      "status": "current",
+      "billing": "per-image-tokens",
+      "prices": [
+        {
+          "size": "1K",
+          "quality": "low",
+          "usd": 0.00588,
+          "basis": "calculated",
+          "label": "1024x1024",
+          "working": "196 output tokens for a low-quality 1024x1024 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 196 x 30 / 1,000,000 = $0.00588. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1.5K",
+          "quality": "low",
+          "usd": 0.00474,
+          "basis": "calculated",
+          "label": "1536x1024 or 1024x1536",
+          "working": "158 output tokens for a low-quality 1536x1024 or 1024x1536 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 158 x 30 / 1,000,000 = $0.00474. Text and input-image tokens are extra."
+        },
+        {
+          "size": "2K",
+          "quality": "low",
+          "usd": 0.01191,
+          "basis": "calculated",
+          "label": "2048x2048",
+          "working": "397 output tokens for a low-quality 2048x2048 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 397 x 30 / 1,000,000 = $0.01191. Text and input-image tokens are extra."
+        },
+        {
+          "size": "4K",
+          "quality": "low",
+          "usd": 0.01113,
+          "basis": "calculated",
+          "label": "3840x2160",
+          "working": "371 output tokens for a low-quality 3840x2160 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 371 x 30 / 1,000,000 = $0.01113. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1K",
+          "quality": "medium",
+          "usd": 0.01317,
+          "basis": "calculated",
+          "label": "1024x1024",
+          "working": "439 output tokens for a medium-quality 1024x1024 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 439 x 30 / 1,000,000 = $0.01317. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1.5K",
+          "quality": "medium",
+          "usd": 0.01029,
+          "basis": "calculated",
+          "label": "1536x1024 or 1024x1536",
+          "working": "343 output tokens for a medium-quality 1536x1024 or 1024x1536 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 343 x 30 / 1,000,000 = $0.01029. Text and input-image tokens are extra."
+        },
+        {
+          "size": "2K",
+          "quality": "medium",
+          "usd": 0.02676,
+          "basis": "calculated",
+          "label": "2048x2048",
+          "working": "892 output tokens for a medium-quality 2048x2048 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 892 x 30 / 1,000,000 = $0.02676. Text and input-image tokens are extra."
+        },
+        {
+          "size": "4K",
+          "quality": "medium",
+          "usd": 0.02595,
+          "basis": "calculated",
+          "label": "3840x2160",
+          "working": "865 output tokens for a medium-quality 3840x2160 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 865 x 30 / 1,000,000 = $0.02595. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1K",
+          "quality": "high",
+          "usd": 0.05268,
+          "basis": "calculated",
+          "label": "1024x1024",
+          "working": "1,756 output tokens for a high-quality 1024x1024 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 1,756 x 30 / 1,000,000 = $0.05268. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1.5K",
+          "quality": "high",
+          "usd": 0.04116,
+          "basis": "calculated",
+          "label": "1536x1024 or 1024x1536",
+          "working": "1,372 output tokens for a high-quality 1536x1024 or 1024x1536 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 1,372 x 30 / 1,000,000 = $0.04116. Text and input-image tokens are extra."
+        },
+        {
+          "size": "2K",
+          "quality": "high",
+          "usd": 0.10704,
+          "basis": "calculated",
+          "label": "2048x2048",
+          "working": "3,568 output tokens for a high-quality 2048x2048 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 3,568 x 30 / 1,000,000 = $0.10704. Text and input-image tokens are extra."
+        },
+        {
+          "size": "4K",
+          "quality": "high",
+          "usd": 0.10008,
+          "basis": "calculated",
+          "label": "3840x2160",
+          "working": "3,336 output tokens for a high-quality 3840x2160 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 3,336 x 30 / 1,000,000 = $0.10008. Text and input-image tokens are extra."
+        }
+      ],
+      "tokenRates": {
+        "imageOutputPerMillion": 30,
+        "imageInputPerMillion": 8,
+        "textInputPerMillion": 5
+      },
+      "batchFactor": 0.5,
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      }
+    },
+    {
+      "id": "openai-gpt-image-2-5-flare",
+      "vendorModelId": "gpt-image-2.5-flare",
+      "providerId": "openai",
+      "displayName": "GPT Image 2.5 Flare",
+      "status": "current",
+      "billing": "per-image-tokens",
+      "prices": [
+        {
+          "size": "1K",
+          "quality": "low",
+          "usd": 0.00588,
+          "basis": "calculated",
+          "label": "1024x1024",
+          "working": "196 output tokens for a low-quality 1024x1024 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 196 x 30 / 1,000,000 = $0.00588. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1.5K",
+          "quality": "low",
+          "usd": 0.00474,
+          "basis": "calculated",
+          "label": "1536x1024 or 1024x1536",
+          "working": "158 output tokens for a low-quality 1536x1024 or 1024x1536 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 158 x 30 / 1,000,000 = $0.00474. Text and input-image tokens are extra."
+        },
+        {
+          "size": "2K",
+          "quality": "low",
+          "usd": 0.01191,
+          "basis": "calculated",
+          "label": "2048x2048",
+          "working": "397 output tokens for a low-quality 2048x2048 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 397 x 30 / 1,000,000 = $0.01191. Text and input-image tokens are extra."
+        },
+        {
+          "size": "4K",
+          "quality": "low",
+          "usd": 0.01113,
+          "basis": "calculated",
+          "label": "3840x2160",
+          "working": "371 output tokens for a low-quality 3840x2160 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 371 x 30 / 1,000,000 = $0.01113. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1K",
+          "quality": "medium",
+          "usd": 0.01317,
+          "basis": "calculated",
+          "label": "1024x1024",
+          "working": "439 output tokens for a medium-quality 1024x1024 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 439 x 30 / 1,000,000 = $0.01317. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1.5K",
+          "quality": "medium",
+          "usd": 0.01029,
+          "basis": "calculated",
+          "label": "1536x1024 or 1024x1536",
+          "working": "343 output tokens for a medium-quality 1536x1024 or 1024x1536 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 343 x 30 / 1,000,000 = $0.01029. Text and input-image tokens are extra."
+        },
+        {
+          "size": "2K",
+          "quality": "medium",
+          "usd": 0.02676,
+          "basis": "calculated",
+          "label": "2048x2048",
+          "working": "892 output tokens for a medium-quality 2048x2048 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 892 x 30 / 1,000,000 = $0.02676. Text and input-image tokens are extra."
+        },
+        {
+          "size": "4K",
+          "quality": "medium",
+          "usd": 0.02595,
+          "basis": "calculated",
+          "label": "3840x2160",
+          "working": "865 output tokens for a medium-quality 3840x2160 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 865 x 30 / 1,000,000 = $0.02595. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1K",
+          "quality": "high",
+          "usd": 0.05268,
+          "basis": "calculated",
+          "label": "1024x1024",
+          "working": "1,756 output tokens for a high-quality 1024x1024 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 1,756 x 30 / 1,000,000 = $0.05268. Text and input-image tokens are extra."
+        },
+        {
+          "size": "1.5K",
+          "quality": "high",
+          "usd": 0.04116,
+          "basis": "calculated",
+          "label": "1536x1024 or 1024x1536",
+          "working": "1,372 output tokens for a high-quality 1536x1024 or 1024x1536 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 1,372 x 30 / 1,000,000 = $0.04116. Text and input-image tokens are extra."
+        },
+        {
+          "size": "2K",
+          "quality": "high",
+          "usd": 0.10704,
+          "basis": "calculated",
+          "label": "2048x2048",
+          "working": "3,568 output tokens for a high-quality 2048x2048 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 3,568 x 30 / 1,000,000 = $0.10704. Text and input-image tokens are extra."
+        },
+        {
+          "size": "4K",
+          "quality": "high",
+          "usd": 0.10008,
+          "basis": "calculated",
+          "label": "3840x2160",
+          "working": "3,336 output tokens for a high-quality 3840x2160 image, from OpenAI's own image-cost calculator, at $30 per million image-output tokens: 3,336 x 30 / 1,000,000 = $0.10008. Text and input-image tokens are extra."
+        }
+      ],
+      "tokenRates": {
+        "imageOutputPerMillion": 30,
+        "imageInputPerMillion": 8,
+        "textInputPerMillion": 5
+      },
+      "batchFactor": 0.5,
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      }
+    },
+    {
+      "id": "microsoft-mai-image-2-7",
+      "vendorModelId": "MAI-Image-2.7",
+      "providerId": "microsoft",
+      "displayName": "MAI Image 2.7",
+      "status": "current",
+      "billing": "per-image-tokens",
+      "prices": [
+        {
+          "size": "1K",
+          "quality": "standard",
+          "usd": 0.035,
+          "basis": "vendor-stated",
+          "label": "about $35 per 1,000 images at 1024x1024, as Microsoft states"
+        }
+      ],
+      "tokenRates": {
+        "imageOutputPerMillion": 34,
+        "imageInputPerMillion": 8,
+        "textInputPerMillion": 5
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://microsoft.ai/news-categories/models/"
+      }
+    },
+    {
+      "id": "microsoft-mai-image-2-7-flash",
+      "vendorModelId": "MAI-Image-2.7-Flash",
+      "providerId": "microsoft",
+      "displayName": "MAI Image 2.7 Flash",
+      "status": "current",
+      "billing": "per-image-tokens",
+      "prices": [
+        {
+          "size": "1K",
+          "quality": "standard",
+          "usd": 0.01,
+          "basis": "vendor-stated",
+          "label": "about $10 per 1,000 images at 1024x1024, as Microsoft states"
+        }
+      ],
+      "tokenRates": {
+        "imageOutputPerMillion": 10,
+        "imageInputPerMillion": 2.5,
+        "textInputPerMillion": 1.75
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://microsoft.ai/news-categories/models/"
       }
     }
   ]

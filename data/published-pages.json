@@ -1822,7 +1822,7 @@
     "/images/": {
       "published": "2026-12-19",
       "lastmod": "2026-12-19",
-      "fingerprint": "11970b922eaa4b"
+      "fingerprint": "094e58e3e9d048"
     },
     "/images/alibaba-qwen-image-2-0-pro/": {
       "published": "2026-12-19",
@@ -1902,7 +1902,7 @@
     "/images/compare/": {
       "published": "2026-12-19",
       "lastmod": "2026-12-19",
-      "fingerprint": "1656d8256751a8"
+      "fingerprint": "0532dd8807eb59"
     },
     "/images/compare/alibaba-qwen-image-2-0-pro-vs-google-nano-banana-2/": {
       "published": "2026-12-19",
@@ -1953,6 +1953,13 @@
       "left": "alibaba-qwen-image-2-0",
       "right": "google-nano-banana-3"
     },
+    "/images/compare/alibaba-qwen-image-2-0-vs-microsoft-mai-image-2-7/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "115474bc8a2c98",
+      "left": "alibaba-qwen-image-2-0",
+      "right": "microsoft-mai-image-2-7"
+    },
     "/images/compare/alibaba-qwen-image-2-1-pro-vs-bytedance-seedream-4-5/": {
       "published": "2026-12-19",
       "lastmod": "2026-12-19",
@@ -1974,6 +1981,20 @@
       "left": "alibaba-qwen-image-2-1-pro",
       "right": "bytedance-seedream-5-0-pro"
     },
+    "/images/compare/alibaba-qwen-image-2-1-pro-vs-openai-gpt-image-2-6-flare/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "15a08f009c6afa",
+      "left": "alibaba-qwen-image-2-1-pro",
+      "right": "openai-gpt-image-2-6-flare"
+    },
+    "/images/compare/alibaba-qwen-image-2-1-pro-vs-openai-gpt-image-2-6-sunburst/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "17d5a84203a156",
+      "left": "alibaba-qwen-image-2-1-pro",
+      "right": "openai-gpt-image-2-6-sunburst"
+    },
     "/images/compare/alibaba-qwen-image-2-1-turbo-vs-bytedance-seedream-5-0-flash/": {
       "published": "2026-12-19",
       "lastmod": "2026-12-19",
@@ -1987,6 +2008,20 @@
       "fingerprint": "16140196e11f6b",
       "left": "alibaba-qwen-image-2-1-turbo",
       "right": "bytedance-seedream-5-5"
+    },
+    "/images/compare/alibaba-qwen-image-2-1-turbo-vs-openai-gpt-image-2-5-flare/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0deaea84527903",
+      "left": "alibaba-qwen-image-2-1-turbo",
+      "right": "openai-gpt-image-2-5-flare"
+    },
+    "/images/compare/alibaba-qwen-image-2-1-turbo-vs-openai-gpt-image-2-5-sunburst/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0711ab298c7e10",
+      "left": "alibaba-qwen-image-2-1-turbo",
+      "right": "openai-gpt-image-2-5-sunburst"
     },
     "/images/compare/alibaba-qwen-image-3-0-pro-vs-bytedance-seedream-4-5/": {
       "published": "2026-12-19",
@@ -2008,6 +2043,13 @@
       "fingerprint": "12190967af3edd",
       "left": "alibaba-qwen-image-3-0-pro",
       "right": "bytedance-seedream-5-0-pro"
+    },
+    "/images/compare/alibaba-qwen-image-3-0-pro-vs-openai-gpt-image-2-6-flare/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0c87b335625df5",
+      "left": "alibaba-qwen-image-3-0-pro",
+      "right": "openai-gpt-image-2-6-flare"
     },
     "/images/compare/alibaba-qwen-image-3-0-vs-bytedance-seedream-4-0/": {
       "published": "2026-12-19",
@@ -2086,6 +2128,27 @@
       "left": "bytedance-seedream-5-0-lite",
       "right": "google-nano-banana-3"
     },
+    "/images/compare/bytedance-seedream-5-0-lite-vs-microsoft-mai-image-2-7/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0c897a13c67f28",
+      "left": "bytedance-seedream-5-0-lite",
+      "right": "microsoft-mai-image-2-7"
+    },
+    "/images/compare/bytedance-seedream-5-0-pro-vs-openai-gpt-image-2-6-flare/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1a19a46f294880",
+      "left": "bytedance-seedream-5-0-pro",
+      "right": "openai-gpt-image-2-6-flare"
+    },
+    "/images/compare/bytedance-seedream-5-0-pro-vs-openai-gpt-image-2-6-sunburst/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1095cbf49dcdba",
+      "left": "bytedance-seedream-5-0-pro",
+      "right": "openai-gpt-image-2-6-sunburst"
+    },
     "/images/compare/bytedance-seedream-5-5-vs-xai-grok-imagine-image/": {
       "published": "2026-12-19",
       "lastmod": "2026-12-19",
@@ -2099,6 +2162,20 @@
       "fingerprint": "0f854a4a43ce5e",
       "left": "google-nano-banana-2",
       "right": "xai-grok-imagine-image-2-0"
+    },
+    "/images/compare/microsoft-mai-image-2-7-flash-vs-openai-gpt-image-2-5-flare/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "13890af5a6d488",
+      "left": "microsoft-mai-image-2-7-flash",
+      "right": "openai-gpt-image-2-5-flare"
+    },
+    "/images/compare/microsoft-mai-image-2-7-flash-vs-openai-gpt-image-2-5-sunburst/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "07229d87a51951",
+      "left": "microsoft-mai-image-2-7-flash",
+      "right": "openai-gpt-image-2-5-sunburst"
     },
     "/images/google-nano-banana-2-1/": {
       "published": "2026-12-19",
@@ -2129,6 +2206,36 @@
       "published": "2026-12-19",
       "lastmod": "2026-12-19",
       "fingerprint": "14d41b5ab20ab3"
+    },
+    "/images/microsoft-mai-image-2-7-flash/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "15d402ad196150"
+    },
+    "/images/microsoft-mai-image-2-7/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "14066eaf88289f"
+    },
+    "/images/openai-gpt-image-2-5-flare/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "01514382b39b2d"
+    },
+    "/images/openai-gpt-image-2-5-sunburst/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "070c6347d4d9b0"
+    },
+    "/images/openai-gpt-image-2-6-flare/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0d5db48925ba7b"
+    },
+    "/images/openai-gpt-image-2-6-sunburst/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1dc715db83a50c"
     },
     "/images/xai-grok-imagine-image-2-0/": {
       "published": "2026-12-19",
