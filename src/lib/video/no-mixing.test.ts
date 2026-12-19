@@ -60,6 +60,11 @@ const VIDEO_FILE_READERS = new Set([
   'src/lib/seo/video-pages.ts',
   // llms.txt links the video catalog in its own, per-second section.
   'src/lib/seo/llms.ts',
+  // The daily vendor-page check reads video.json in its own [video] step
+  // (scripts/lib/video-check.ts), apart from the text and image steps.
+  'scripts/verify-vendors.ts',
+  'scripts/lib/video-check.ts',
+  'scripts/lib/video-check.test.ts',
 ]);
 
 /** The image section's own code, which must not read video prices either. */

@@ -21,6 +21,15 @@
  * text applies: a current row not confirmed for 30 days is flagged too.
  */
 import { imageCatalogHash, type ImageCatalog, type ImageModel } from '../../src/lib/images/types';
+import type { MediaRowBase } from '../../packages/core/src/media/shared';
+
+/** What the reading needs of a row, image or video: its names and its provenance. */
+export type CheckableRow = Pick<
+  MediaRowBase,
+  'id' | 'vendorModelId' | 'displayName' | 'status' | 'provenance'
+>;
+/** The figures a row's page must print, as `figuresToConfirm` returns them. */
+export type FigureList = { what: string; spellings: string[] }[];
 
 export const MEDIA_CHECK_SCHEMA_VERSION = 1;
 /** How far after a mention of the model its prices may sit. Pricing tables
@@ -64,9 +73,14 @@ export interface MediaCheckReport {
 /** Image rows grouped by the page their price was read on, deprecated rows
  *  included: an archived row's page can still be read for its record. */
 export function groupImageRows(catalog: ImageCatalog, only?: string): Map<string, ImageModel[]> {
+  return groupRows(catalog.models, only);
+}
+
+/** Any section's rows grouped by the page their price was read on. */
+export function groupRows<T extends CheckableRow>(rows: readonly T[], only?: string): Map<string, T[]> {
   const needle = only?.toLowerCase();
-  const pages = new Map<string, ImageModel[]>();
-  for (const model of catalog.models) {
+  const pages = new Map<string, T[]>();
+  for (const model of rows) {
     const url = model.provenance.verifiedUrl;
     if (needle && !url.toLowerCase().includes(needle) && !model.id.toLowerCase().includes(needle)) continue;
     pages.set(url, [...(pages.get(url) ?? []), model]);
@@ -88,8 +102,12 @@ function normalize(text: string): string {
 }
 
 /** Every position the page names this model: its API id or its display name. */
-function mentions(page: string, model: ImageModel): number[] {
-  const names = [model.vendorModelId, model.displayName].map(normalize).filter((n) => n.length >= 3);
+function mentions(page: string, model: CheckableRow): number[] {
+  // The display name is also looked for with hyphens for spaces: ByteDance's
+  // worked examples print "Dreamina-Seedance-2.0" for "Seedance 2.0".
+  const names = [model.vendorModelId, model.displayName, model.displayName.replace(/ /g, '-')]
+    .map(normalize)
+    .filter((n, i, all) => n.length >= 3 && all.indexOf(n) === i);
   const found: number[] = [];
   for (const name of names) {
     let at = page.indexOf(name);
@@ -132,6 +150,16 @@ export function figuresToConfirm(model: ImageModel): { what: string; spellings: 
 }
 
 export function checkImageRows(rows: ImageModel[], url: string, pageText: string): MediaCheckItem[] {
+  return checkRows(rows, url, pageText, figuresToConfirm);
+}
+
+/** Any section's rows against one page, with that section's own figures. */
+export function checkRows<T extends CheckableRow>(
+  rows: readonly T[],
+  url: string,
+  pageText: string,
+  figures: (model: T) => FigureList,
+): MediaCheckItem[] {
   const page = normalize(pageText);
   return rows.map((model) => {
     const at = mentions(page, model);
@@ -145,7 +173,7 @@ export function checkImageRows(rows: ImageModel[], url: string, pageText: string
     }
     const windows = at.map((start) => page.slice(start, start + PRICE_WINDOW_CHARS));
     const found = (spellings: string[]) => windows.some((w) => spellings.some((s) => containsFigure(w, s)));
-    const checks = figuresToConfirm(model);
+    const checks = figures(model);
     const missing = checks.filter((check) => !found(check.spellings));
     if (missing.length === 0) {
       return {
@@ -165,6 +193,10 @@ export function checkImageRows(rows: ImageModel[], url: string, pageText: string
 }
 
 export function unreadImagePage(rows: ImageModel[], url: string, reason: string): MediaCheckItem[] {
+  return unreadPage(rows, url, reason);
+}
+
+export function unreadPage(rows: readonly CheckableRow[], url: string, reason: string): MediaCheckItem[] {
   return rows.map((model) => ({
     id: model.id,
     url,
@@ -180,6 +212,15 @@ export function applyImageConfirmations(
   items: MediaCheckItem[],
   checkedAt: Date,
 ): { catalog: ImageCatalog; bumped: string[] } {
+  return applyConfirmations(catalog, items, checkedAt);
+}
+
+/** Any section's catalog: `lastVerified` moves on confirmed rows, nothing else. */
+export function applyConfirmations<C extends { generatedAt: string; models: CheckableRow[] }>(
+  catalog: C,
+  items: MediaCheckItem[],
+  checkedAt: Date,
+): { catalog: C; bumped: string[] } {
   const isoDate = checkedAt.toISOString().slice(0, 10);
   const confirmed = new Set(items.filter((i) => i.status === 'confirmed').map((i) => i.id));
   const bumped: string[] = [];
@@ -209,10 +250,11 @@ export function buildMediaReport(
   };
 }
 
-export interface ImageFlagChange {
+export interface MediaFlagChange {
   id: string;
   note: string;
 }
+export type ImageFlagChange = MediaFlagChange;
 
 function ourNote(note: string | undefined): boolean {
   return note !== undefined && (note.startsWith(MISMATCH_NOTE) || note.startsWith(STALE_NOTE));
@@ -235,9 +277,21 @@ export function applyImageReviewFlags(
   items: MediaCheckItem[],
   checkedAt: Date,
 ): { catalog: ImageCatalog; flagged: ImageFlagChange[]; cleared: string[] } {
+  return applyReviewFlags(catalog, items, checkedAt, imageCatalogHash);
+}
+
+/** Any section's catalog, with that section's own fingerprint (which covers `needsReview`). */
+export function applyReviewFlags<
+  C extends { generatedAt: string; catalogHash: string; models: CheckableRow[] },
+>(
+  catalog: C,
+  items: MediaCheckItem[],
+  checkedAt: Date,
+  hash: (catalog: C) => string,
+): { catalog: C; flagged: MediaFlagChange[]; cleared: string[] } {
   const isoDate = checkedAt.toISOString().slice(0, 10);
   const byId = new Map(items.map((item) => [item.id, item]));
-  const flagged: ImageFlagChange[] = [];
+  const flagged: MediaFlagChange[] = [];
   const cleared: string[] = [];
   const models = catalog.models.map((model) => {
     if (model.status === 'deprecated') return model;
@@ -269,5 +323,5 @@ export function applyImageReviewFlags(
   });
   if (flagged.length === 0 && cleared.length === 0) return { catalog, flagged, cleared };
   const next = { ...catalog, generatedAt: checkedAt.toISOString(), models };
-  return { catalog: { ...next, catalogHash: imageCatalogHash(next) }, flagged, cleared };
+  return { catalog: { ...next, catalogHash: hash(next) }, flagged, cleared };
 }
