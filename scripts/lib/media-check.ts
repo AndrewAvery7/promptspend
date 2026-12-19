@@ -9,22 +9,32 @@
  * per-image prices appear near that name?
  *
  *   all prices found near the name  -> confirmed; `lastVerified` moves to today
- *   name found, a price not found   -> unconfirmed, with the missing figure named
+ *   name found, a price not found   -> mismatch: the page disagrees with the
+ *                                      record, and the row is flagged for review
  *   name not found / page unread    -> unconfirmed; the row keeps its date
  *
  * Like the text check it never writes a price and never fails the morning,
  * and its warnings are its own: an image page that changes layout raises an
- * `[images]` warning and touches no text row. The 30-day staleness backstop is
- * the reader of `lastVerified`, not this file.
+ * `[images]` warning and touches no text row. A disagreement is raised the way
+ * a text `vendor-page-mismatch` is: `needsReview` on the row (shown on its
+ * page) and a note in the morning's review issue. The same 30-day backstop as
+ * text applies: a current row not confirmed for 30 days is flagged too.
  */
-import type { ImageCatalog, ImageModel } from '../../src/lib/images/types';
+import { imageCatalogHash, type ImageCatalog, type ImageModel } from '../../src/lib/images/types';
 
 export const MEDIA_CHECK_SCHEMA_VERSION = 1;
 /** How far after a mention of the model its prices may sit. Pricing tables
  *  put a row's figures within a few hundred characters of its name. */
 export const PRICE_WINDOW_CHARS = 2500;
 
-export type MediaCheckStatus = 'confirmed' | 'unconfirmed';
+export type MediaCheckStatus = 'confirmed' | 'mismatch' | 'unconfirmed';
+
+/** The same limit the text sync uses (`VENDOR_REVIEW_MAX_AGE_DAYS` in merge.ts). */
+export const IMAGE_REVIEW_MAX_AGE_DAYS = 30;
+/** Review notes this check writes, so it clears only its own. A note a person
+ *  wrote by hand is left alone until a person removes it. */
+export const MISMATCH_NOTE = 'vendor-page-mismatch';
+export const STALE_NOTE = 'vendor-verification-stale';
 
 export interface MediaCheckItem {
   id: string;
@@ -45,6 +55,7 @@ export interface MediaCheckReport {
   section: 'images';
   checkedAt: string;
   confirmed: number;
+  mismatched: number;
   unconfirmed: number;
   pages: MediaPageReport[];
   items: MediaCheckItem[];
@@ -147,7 +158,7 @@ export function checkImageRows(rows: ImageModel[], url: string, pageText: string
     return {
       id: model.id,
       url,
-      status: 'unconfirmed',
+      status: 'mismatch',
       detail: `named on the page, but not found near it: ${missing.map((m) => m.what).join(', ')}`,
     };
   });
@@ -191,8 +202,72 @@ export function buildMediaReport(
     section: 'images',
     checkedAt: checkedAt.toISOString(),
     confirmed: items.filter((i) => i.status === 'confirmed').length,
+    mismatched: items.filter((i) => i.status === 'mismatch').length,
     unconfirmed: items.filter((i) => i.status === 'unconfirmed').length,
     pages,
     items,
   };
+}
+
+export interface ImageFlagChange {
+  id: string;
+  note: string;
+}
+
+function ourNote(note: string | undefined): boolean {
+  return note !== undefined && (note.startsWith(MISMATCH_NOTE) || note.startsWith(STALE_NOTE));
+}
+
+/**
+ * Raise and clear review flags from the morning's reading. Run after
+ * `applyImageConfirmations`, so a row confirmed today is not counted stale.
+ *
+ *   mismatch                        -> flagged, with the missing figures
+ *   current, unconfirmed 30+ days   -> flagged as stale
+ *   confirmed, flagged by this check -> flag cleared
+ *
+ * Deprecated rows are frozen and never flagged. A flag a person set by hand
+ * (any other note) is never cleared here. `catalogHash` is recomputed when a
+ * flag moves, because the hash covers `needsReview`.
+ */
+export function applyImageReviewFlags(
+  catalog: ImageCatalog,
+  items: MediaCheckItem[],
+  checkedAt: Date,
+): { catalog: ImageCatalog; flagged: ImageFlagChange[]; cleared: string[] } {
+  const isoDate = checkedAt.toISOString().slice(0, 10);
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const flagged: ImageFlagChange[] = [];
+  const cleared: string[] = [];
+  const models = catalog.models.map((model) => {
+    if (model.status === 'deprecated') return model;
+    const item = byId.get(model.id);
+    const pr = model.provenance;
+    const age = Math.floor(
+      (Date.parse(`${isoDate}T00:00:00Z`) - Date.parse(`${pr.lastVerified}T00:00:00Z`)) / 86_400_000,
+    );
+    let note: string | undefined;
+    if (item?.status === 'mismatch') {
+      note = `${MISMATCH_NOTE}: the vendor page read on ${isoDate} names the model, but not this price (${item.detail.replace(/^named on the page, but not found near it: /, '')})`;
+    } else if (age > IMAGE_REVIEW_MAX_AGE_DAYS) {
+      note = `${STALE_NOTE}: not confirmed on the vendor's page for ${age} days`;
+    }
+    if (note !== undefined) {
+      if (pr.needsReview && !ourNote(pr.reviewNote)) return model;
+      if (pr.needsReview && pr.reviewNote?.split(':')[0] === note.split(':')[0]) return model;
+      flagged.push({ id: model.id, note });
+      return { ...model, provenance: { ...pr, needsReview: true, reviewNote: note } };
+    }
+    if (item?.status === 'confirmed' && pr.needsReview && ourNote(pr.reviewNote)) {
+      cleared.push(model.id);
+      const rest = { ...pr };
+      delete rest.needsReview;
+      delete rest.reviewNote;
+      return { ...model, provenance: rest };
+    }
+    return model;
+  });
+  if (flagged.length === 0 && cleared.length === 0) return { catalog, flagged, cleared };
+  const next = { ...catalog, generatedAt: checkedAt.toISOString(), models };
+  return { catalog: { ...next, catalogHash: imageCatalogHash(next) }, flagged, cleared };
 }

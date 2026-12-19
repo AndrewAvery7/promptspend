@@ -66,6 +66,7 @@ import {
 } from './lib/vendor-check';
 import {
   applyImageConfirmations,
+  applyImageReviewFlags,
   buildMediaReport,
   checkImageRows,
   groupImageRows,
@@ -527,7 +528,9 @@ async function checkImagePages(args: Args, checkedAt: Date): Promise<void> {
       items.push(...checked);
       pageReports.push({ url, ok: true, note: `${page.text.length} chars via ${page.via}`, modelIds });
       for (const item of checked)
-        console.log(`  ${item.status === 'confirmed' ? '✓' : '·'} ${item.id}: ${item.detail}`);
+        console.log(
+          `  ${item.status === 'confirmed' ? '✓' : item.status === 'mismatch' ? '✗' : '·'} ${item.id}: ${item.detail}`,
+        );
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
       console.warn(`  ! could not check this page: ${reason}`);
@@ -536,18 +539,42 @@ async function checkImagePages(args: Args, checkedAt: Date): Promise<void> {
     }
   }
   const report = buildMediaReport(checkedAt, pageReports, items);
-  const { catalog: updated, bumped } = applyImageConfirmations(catalog, items, checkedAt);
+  const confirmedToday = applyImageConfirmations(catalog, items, checkedAt);
+  // A partial run (--only) reads some pages, so it must not judge the others stale.
+  const flags = args.only
+    ? { catalog: confirmedToday.catalog, flagged: [], cleared: [] }
+    : applyImageReviewFlags(confirmedToday.catalog, items, checkedAt);
+  const updated = flags.catalog;
+  const bumped = confirmedToday.bumped;
   console.log(
-    `\n→ [images] ${report.confirmed} confirmed, ${report.unconfirmed} unconfirmed; ${bumped.length} date(s) move`,
+    `\n→ [images] ${report.confirmed} confirmed, ${report.mismatched} mismatched, ${report.unconfirmed} unconfirmed; ` +
+      `${bumped.length} date(s) move, ${flags.flagged.length} newly flagged, ${flags.cleared.length} flag(s) cleared`,
   );
+  if (flags.flagged.length > 0) {
+    console.log(
+      '\n⚠ [images] flagged for review (the vendor page disagrees, or a row went 30 days unconfirmed):',
+    );
+    for (const flag of flags.flagged) console.log(`   ${flag.id}: ${flag.note}`);
+  }
   if (report.unconfirmed > 0) {
     console.log(
       `::warning::[images] ${report.unconfirmed} image row(s) could not be confirmed on their vendor page; they keep their dates.`,
     );
   }
   if (args.dryRun) return;
-  if (bumped.length > 0) await writeFile(IMAGES_PATH, `${JSON.stringify(updated, null, 2)}\n`, 'utf8');
+  if (bumped.length > 0 || flags.flagged.length > 0 || flags.cleared.length > 0)
+    await writeFile(IMAGES_PATH, `${JSON.stringify(updated, null, 2)}\n`, 'utf8');
   await writeFile(IMAGES_REPORT_PATH, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+  await writeOutputs([
+    `images_confirmed=${report.confirmed}`,
+    `images_mismatched=${report.mismatched}`,
+    `images_flagged_count=${updated.models.filter((m) => m.provenance.needsReview).length}`,
+    `images_new_review=${flags.flagged
+      .map((flag) => `${flag.id} (${flag.note})`)
+      .join('; ')
+      .replace(/\s+/g, ' ')
+      .slice(0, 900)}`,
+  ]);
 }
 
 function label(status: VendorCheckItem['status']): string {

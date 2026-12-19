@@ -9,7 +9,9 @@ import {
 } from '../../src/lib/images/test-fixtures';
 import {
   applyImageConfirmations,
+  applyImageReviewFlags,
   buildMediaReport,
+  IMAGE_REVIEW_MAX_AGE_DAYS,
   checkImageRows,
   figuresToConfirm,
   groupImageRows,
@@ -45,7 +47,7 @@ describe('media check', () => {
   it('names the figure it could not find, and never matches 0.02 inside 0.025', () => {
     const page = XAI_PAGE.replace('$0.08', '$0.085');
     const [item] = checkImageRows([FIXTURE_PER_IMAGE], URL, page);
-    expect(item!.status).toBe('unconfirmed');
+    expect(item!.status).toBe('mismatch');
     expect(item!.detail).toMatch(/2K medium \$0.08/);
   });
 
@@ -62,7 +64,7 @@ describe('media check', () => {
   });
 
   it('moves dates on confirmed rows only, and never the fingerprint', () => {
-    const catalog = fixtureImageCatalog();
+    const catalog = structuredClone(fixtureImageCatalog());
     catalog.models[0]!.provenance.lastVerified = '2026-12-10';
     catalog.models[1]!.provenance.lastVerified = '2026-12-10';
     const items = [
@@ -84,7 +86,105 @@ describe('media check', () => {
   it('builds a report that counts its own section', () => {
     const items = checkImageRows([FIXTURE_PER_IMAGE, FIXTURE_TOKEN_BILLED], URL, XAI_PAGE);
     const report = buildMediaReport(new Date('2026-12-20T06:00:00Z'), [], items);
-    expect(report).toMatchObject({ section: 'images', confirmed: 1, unconfirmed: 1, schemaVersion: 1 });
+    expect(report).toMatchObject({
+      section: 'images',
+      confirmed: 1,
+      mismatched: 0,
+      unconfirmed: 1,
+      schemaVersion: 1,
+    });
+  });
+
+  it('flags a row whose vendor page disagrees, and the hash follows the flag', () => {
+    const catalog = structuredClone(fixtureImageCatalog());
+    catalog.models[0]!.provenance.lastVerified = '2026-12-19';
+    catalog.models[1]!.provenance.lastVerified = '2026-12-19';
+    const items = checkImageRows([FIXTURE_PER_IMAGE], URL, XAI_PAGE.replace('$0.08', '$0.09'));
+    const at = new Date('2026-12-20T06:00:00Z');
+    const { catalog: updated, flagged, cleared } = applyImageReviewFlags(catalog, items, at);
+    expect(flagged.map((f) => f.id)).toEqual([FIXTURE_PER_IMAGE.id]);
+    expect(cleared).toEqual([]);
+    const row = updated.models.find((m) => m.id === FIXTURE_PER_IMAGE.id)!;
+    expect(row.provenance.needsReview).toBe(true);
+    expect(row.provenance.reviewNote).toMatch(/^vendor-page-mismatch: .*2K medium \$0.08/);
+    expect(row.prices).toEqual(FIXTURE_PER_IMAGE.prices); // a price is never rewritten
+    expect(updated.catalogHash).toBe(imageCatalogHash(updated));
+    expect(updated.catalogHash).not.toBe(catalog.catalogHash);
+    // The same disagreement the next morning is not announced again.
+    expect(applyImageReviewFlags(updated, items, new Date('2026-12-21T06:00:00Z')).flagged).toEqual([]);
+  });
+
+  it('clears its own flag once the page agrees again, but never a flag a person set', () => {
+    const catalog = structuredClone(fixtureImageCatalog());
+    const mine = catalog.models.find((m) => m.id === FIXTURE_PER_IMAGE.id)!;
+    mine.provenance = {
+      ...mine.provenance,
+      lastVerified: '2026-12-20',
+      needsReview: true,
+      reviewNote: 'vendor-page-mismatch: old',
+    };
+    const items = checkImageRows([FIXTURE_PER_IMAGE], URL, XAI_PAGE);
+    const { catalog: updated, cleared } = applyImageReviewFlags(
+      catalog,
+      items,
+      new Date('2026-12-20T06:00:00Z'),
+    );
+    expect(cleared).toEqual([FIXTURE_PER_IMAGE.id]);
+    const row = updated.models.find((m) => m.id === FIXTURE_PER_IMAGE.id)!;
+    expect(row.provenance.needsReview).toBeUndefined();
+    expect(row.provenance.reviewNote).toBeUndefined();
+
+    const hand = structuredClone(fixtureImageCatalog());
+    const held = hand.models.find((m) => m.id === FIXTURE_PER_IMAGE.id)!;
+    held.provenance = {
+      ...held.provenance,
+      lastVerified: '2026-12-20',
+      needsReview: true,
+      reviewNote: 'checked by hand: intro price',
+    };
+    const kept = applyImageReviewFlags(hand, items, new Date('2026-12-20T06:00:00Z'));
+    expect(kept.cleared).toEqual([]);
+    expect(kept.catalog).toBe(hand);
+  });
+
+  it(`flags a current row left unconfirmed for over ${IMAGE_REVIEW_MAX_AGE_DAYS} days, like text rows`, () => {
+    const catalog = structuredClone(fixtureImageCatalog());
+    for (const m of catalog.models) m.provenance.lastVerified = '2026-11-01';
+    const deprecated = catalog.models[1]!;
+    deprecated.status = 'deprecated';
+    const items = unreadImagePage(catalog.models, URL, 'HTTP 503');
+    const at = new Date('2026-12-02T06:00:00Z'); // 31 days later
+    const { flagged } = applyImageReviewFlags(catalog, items, at);
+    expect(flagged).toEqual([
+      {
+        id: catalog.models[0]!.id,
+        note: "vendor-verification-stale: not confirmed on the vendor's page for 31 days",
+      },
+    ]);
+    // Exactly 30 days is still inside the window.
+    expect(applyImageReviewFlags(catalog, items, new Date('2026-12-01T06:00:00Z')).flagged).toEqual([]);
+  });
+
+  it('the daily run reads every row of the published image catalog', () => {
+    const catalog = JSON.parse(
+      readFileSync(resolve(__dirname, '../../public/data/images.json'), 'utf8'),
+    ) as import('../../src/lib/images/types').ImageCatalog;
+    const checked = [...groupImageRows(catalog).values()]
+      .flat()
+      .map((m) => m.id)
+      .sort();
+    expect(checked).toEqual(catalog.models.map((m) => m.id).sort());
+    expect(checked.length).toBeGreaterThan(0);
+    // The image pages are read before the text readers' key check, so a
+    // morning without a reader key still re-reads them.
+    const script = readFileSync(resolve(__dirname, '../verify-vendors.ts'), 'utf8');
+    const main = script.slice(script.indexOf('async function main'));
+    expect(main.indexOf('checkImagePages(')).toBeGreaterThan(-1);
+    expect(main.indexOf('checkImagePages(')).toBeLessThan(main.indexOf('chooseReaders()'));
+    // And the morning workflow runs that script.
+    const workflow = readFileSync(resolve(__dirname, '../../.github/workflows/sync-pricing.yml'), 'utf8');
+    expect(workflow).toMatch(/run: npm run verify:vendors\b/);
+    expect(workflow).toContain('steps.vendors.outputs.images_new_review');
   });
 
   it('the morning workflow commits the image catalog and its report', () => {
@@ -143,7 +243,7 @@ describe('figures a token-billed or per-thousand row must show', () => {
     const page = 'MAI Image 2.7 costs ~$35 per 1,000 images';
     expect(checkImageRows([mai], 'https://microsoft.ai', page)[0]!.status).toBe('confirmed');
     expect(checkImageRows([mai], 'https://microsoft.ai', 'MAI Image 2.7 costs ~$45')[0]!.status).toBe(
-      'unconfirmed',
+      'mismatch',
     );
   });
 });
