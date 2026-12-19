@@ -10,6 +10,7 @@ import { validateSpecialties } from '../src/lib/pricing/specialty';
 import type { SyncStatus } from '../src/lib/pricing/health';
 import { catalogHash } from './lib/diff';
 import { validateImageSection } from './lib/image-catalog';
+import { validateVideoSection } from './lib/video-catalog';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CATALOG_PATH = resolve(ROOT, 'public/data/pricing.json');
@@ -134,13 +135,28 @@ console.log(`✓ README badges — ${primary} models, ${catalog.providers.length
  * it: `catalogHash` is computed from pricing.json alone, so adding or
  * repricing an image model never changes the text catalog's hash.
  */
-const imageProblems = validateImageSection(
-  JSON.parse(await readFile(resolve(ROOT, 'public/data/images.json'), 'utf8')),
-  catalog,
-);
+const imageFile = JSON.parse(await readFile(resolve(ROOT, 'public/data/images.json'), 'utf8'));
+const imageProblems = validateImageSection(imageFile, catalog);
 if (imageProblems.errors.length > 0) {
   console.error('✗ public/data/images.json is invalid:');
   for (const problem of imageProblems.errors) console.error(`  - ${problem}`);
   process.exit(1);
 }
 console.log(imageProblems.summary);
+
+/**
+ * The video catalog: a third file, with its own validator and fingerprint.
+ * Its ids may not reuse a text or an image id, and a lab it shares with
+ * either section must carry the same name and country.
+ */
+const videoProblems = validateVideoSection(
+  JSON.parse(await readFile(resolve(ROOT, 'public/data/video.json'), 'utf8')),
+  catalog,
+  { section: 'images', models: imageFile.models, providers: imageFile.providers },
+);
+if (videoProblems.errors.length > 0) {
+  console.error('✗ public/data/video.json is invalid:');
+  for (const problem of videoProblems.errors) console.error(`  - ${problem}`);
+  process.exit(1);
+}
+console.log(videoProblems.summary);

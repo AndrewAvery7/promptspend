@@ -636,3 +636,73 @@ describe('image models are pointed to /images/, never priced in tokens', () => {
     expect((getPrice(catalog, AT, 'GPT Test Pro') as { model?: string }).model).toBe('gpt-test-pro');
   });
 });
+
+describe('video models are pointed to /video/, never priced in tokens', () => {
+  const VIDEO_NAMES = [
+    'veo-3.1-generate-001',
+    'Veo 3.1 Fast',
+    'gemini-omni-1.2-flash',
+    'grok-imagine-video-1.5',
+    'wan3.0-video-prime',
+    'wan2.7-t2v',
+    'happywan-prime',
+    'dreamina-seedance-2-6-261215',
+    'Seedance 2.0 Fast',
+    'muse-video-2.0',
+    'FLUX 3.1 Video',
+    'gen4.5',
+    'gen4_turbo',
+    'sora-2-pro',
+  ];
+
+  it.each(VIDEO_NAMES)('get_price answers %s with a pointer', (name) => {
+    const r = getPrice(catalog, AT, name) as Record<string, unknown>;
+    expect(r.section).toBe('video');
+    expect(r.see).toBe('https://promptspend.com/video/');
+    expect(r).not.toHaveProperty('input_per_million_usd');
+  });
+
+  it('get_price with as_of and find_cheaper point the same way', () => {
+    const history = { generatedAt: AT, firstDate: '2026-08-01', lastDate: '2026-08-03', rows: [] } as never;
+    expect((getPriceOn(catalog, history, 'veo 3.1', '2026-08-02') as { section?: string }).section).toBe(
+      'video',
+    );
+    expect((findCheaper(catalog, AT, { model: 'seedance-2-0' }) as { section?: string }).section).toBe(
+      'video',
+    );
+  });
+
+  it('estimate_cost costs the text models and lists the video ones back, uncosted', () => {
+    const mixed = estimateCost(catalog, AT, {
+      models: ['gpt-test-pro', 'veo-3.1-fast', 'nano-banana-2'],
+    }) as unknown as {
+      results: { model: string }[];
+      video_models?: string[];
+      video_models_see?: string;
+      image_models?: string[];
+    };
+    expect(mixed.results.map((m) => m.model)).toEqual(['gpt-test-pro']);
+    expect(mixed.video_models).toEqual(['veo-3.1-fast']);
+    expect(mixed.video_models_see).toBe('https://promptspend.com/video/');
+    expect(mixed.image_models).toEqual(['nano-banana-2']);
+    const only = estimateCost(catalog, AT, { models: ['seedance-2-6'] }) as {
+      section?: string;
+      video_models?: string[];
+    };
+    expect(only.section).toBe('video');
+    expect(only.video_models).toEqual(['seedance-2-6']);
+    const both = estimateCost(catalog, AT, { models: ['seedance-2-6', 'imagen-4'] }) as {
+      error?: string;
+      video_models?: string[];
+      image_models?: string[];
+    };
+    expect(both.error).toMatch(/None of the requested models/);
+    expect(both.video_models).toEqual(['seedance-2-6']);
+    expect(both.image_models).toEqual(['imagen-4']);
+  });
+
+  it('a video family name does not swallow an image or text model', () => {
+    expect((getPrice(catalog, AT, 'grok-imagine-image-2.0') as { section?: string }).section).toBe('images');
+    expect((getPrice(catalog, AT, 'gpt-test-pro') as { model?: string }).model).toBe('gpt-test-pro');
+  });
+});

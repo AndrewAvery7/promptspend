@@ -22,6 +22,20 @@
  *                     arithmetic with the working shown (`calculated`).
  */
 
+import {
+  ID,
+  TOKEN_PRICE_WORDING,
+  fnv1a,
+  isRate,
+  validateMediaProviders,
+  validateMediaRowBase,
+  type MediaIntro,
+  type MediaModelStatus,
+  type MediaOpenPromo,
+  type MediaProvenance,
+  type MediaProvider,
+} from '../media/shared';
+
 export const IMAGE_SCHEMA_VERSION = 1;
 
 /** Output size classes, by the longest edge of a square image. `any` is a
@@ -33,7 +47,7 @@ export type ImageSize = (typeof IMAGE_SIZES)[number];
 export const IMAGE_QUALITIES = ['low', 'medium', 'standard', 'high'] as const;
 export type ImageQuality = (typeof IMAGE_QUALITIES)[number];
 
-export type ImageModelStatus = 'current' | 'preview' | 'deprecated';
+export type ImageModelStatus = MediaModelStatus;
 export type ImageBilling = 'per-image' | 'per-image-tokens';
 
 /**
@@ -75,30 +89,12 @@ export interface ImageInputPrice {
 }
 
 /** A promotion with a published end date. Never folded into the base price. */
-export interface ImageIntro {
-  /** Multiplier the vendor applies until `until` (0.5 = half price). */
-  factor: number;
-  until: string;
-  note?: string;
-}
+export type ImageIntro = MediaIntro;
 
 /** A promotion the vendor has announced without an end date. Shown, never used in estimates. */
-export interface ImageOpenPromo {
-  factor: number;
-  note: string;
-}
+export type ImageOpenPromo = MediaOpenPromo;
 
-export interface ImageProvenance {
-  source: 'vendor';
-  /** The day the vendor's own page was last read and agreed. */
-  lastVerified: string;
-  /** The vendor's own pricing page. */
-  verifiedUrl: string;
-  /** The day a published price last moved. */
-  lastChanged?: string;
-  needsReview?: boolean;
-  reviewNote?: string;
-}
+export type ImageProvenance = MediaProvenance;
 
 export interface ImageModel {
   /** Page slug: `/images/<id>/`. Provider-prefixed, lowercase. */
@@ -125,14 +121,7 @@ export interface ImageModel {
   provenance: ImageProvenance;
 }
 
-export interface ImageProvider {
-  id: string;
-  name: string;
-  /** ISO 3166-1 alpha-2, upper case. Shares the flag rule with text providers. */
-  country: string;
-  /** The page image prices are read from. */
-  pricingUrl: string;
-}
+export type ImageProvider = MediaProvider;
 
 export interface ImageCatalog {
   schemaVersion: number;
@@ -145,28 +134,10 @@ export interface ImageCatalog {
   models: ImageModel[];
 }
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const ID = /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/;
-const STATUSES: ImageModelStatus[] = ['current', 'preview', 'deprecated'];
 const BILLINGS: ImageBilling[] = ['per-image', 'per-image-tokens'];
 const BASES: ImagePriceBasis[] = ['list', 'vendor-stated', 'calculated'];
 /** Above this a per-image price is a typo or a per-million rate in the wrong field. */
 const MAX_IMAGE_USD = 5;
-/** Phrases that belong in the text catalog, never on an image row's prose. */
-const TOKEN_PRICE_WORDING = /per\s+(1m|million)\s+tokens?/i;
-
-function isRate(value: unknown, max = Number.POSITIVE_INFINITY): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= max;
-}
-
-function isHttps(value: unknown): value is string {
-  if (typeof value !== 'string') return false;
-  try {
-    return new URL(value).protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
 
 /** Every problem in the file, as readable sentences. Empty means valid. */
 export function validateImageCatalog(input: unknown): string[] {
@@ -184,17 +155,7 @@ export function validateImageCatalog(input: unknown): string[] {
   if (!Array.isArray(cat.models)) errors.push('models must be an array');
   if (errors.length > 0) return errors;
 
-  const providerIds = new Set<string>();
-  for (const [i, p] of cat.providers!.entries()) {
-    const label = `providers[${i}]${p?.id ? ` (${p.id})` : ''}`;
-    if (typeof p?.id !== 'string' || !ID.test(p.id)) errors.push(`${label}: id must be lowercase`);
-    else if (providerIds.has(p.id)) errors.push(`${label}: duplicate provider id`);
-    else providerIds.add(p.id);
-    if (typeof p?.name !== 'string' || p.name.trim() === '') errors.push(`${label}: name is required`);
-    if (typeof p?.country !== 'string' || !/^[A-Z]{2}$/.test(p.country))
-      errors.push(`${label}: country must be a two-letter upper-case code`);
-    if (!isHttps(p?.pricingUrl)) errors.push(`${label}: pricingUrl must be an https address`);
-  }
+  const providerIds = validateMediaProviders(cat.providers!, errors);
 
   const today = cat.generatedAt!.slice(0, 10);
   const ids = new Set<string>();
@@ -206,22 +167,8 @@ export function validateImageCatalog(input: unknown): string[] {
     }
     if (ids.has(m.id)) errors.push(`${label}: duplicate id`);
     ids.add(m.id);
-    if (!providerIds.has(m.providerId)) errors.push(`${label}: providerId "${m.providerId}" is not listed`);
-    else if (!m.id.startsWith(`${m.providerId}-`))
-      errors.push(`${label}: id must start with its provider ("${m.providerId}-")`);
-    if (typeof m.vendorModelId !== 'string' || m.vendorModelId.trim() === '')
-      errors.push(`${label}: vendorModelId is required`);
-    if (typeof m.displayName !== 'string' || m.displayName.trim() === '')
-      errors.push(`${label}: displayName is required`);
-    if (!STATUSES.includes(m.status)) errors.push(`${label}: status must be one of ${STATUSES.join(', ')}`);
-    if (m.shutdownDate !== undefined && !DATE.test(m.shutdownDate))
-      errors.push(`${label}: shutdownDate must be YYYY-MM-DD`);
+    validateMediaRowBase(m, { label, providerIds, today }, errors);
     if (!BILLINGS.includes(m.billing)) errors.push(`${label}: billing must be one of ${BILLINGS.join(', ')}`);
-
-    // Text-catalog fields on an image row mean a row was pasted into the wrong file.
-    for (const foreign of ['pricing', 'contextWindow', 'tokenizer', 'capabilityIndex'] as const) {
-      if (foreign in (m as object)) errors.push(`${label}: "${foreign}" is a text-catalog field`);
-    }
 
     if (!Array.isArray(m.prices) || m.prices.length === 0) {
       errors.push(`${label}: at least one price is required`);
@@ -273,36 +220,6 @@ export function validateImageCatalog(input: unknown): string[] {
       errors.push(`${label}: inputImage.usd must be a per-image price`);
     if (m.batchFactor !== undefined && !(isRate(m.batchFactor, 1) && m.batchFactor > 0))
       errors.push(`${label}: batchFactor must be between 0 and 1`);
-    if (m.intro !== undefined) {
-      if (!(isRate(m.intro.factor, 1) && m.intro.factor > 0 && m.intro.factor < 1))
-        errors.push(`${label}: intro.factor must be a discount between 0 and 1`);
-      if (typeof m.intro.until !== 'string' || !DATE.test(m.intro.until))
-        errors.push(`${label}: an intro rate must keep its end date (intro.until, YYYY-MM-DD)`);
-      else if (m.intro.until < today) errors.push(`${label}: intro expired on ${m.intro.until}`);
-    }
-    if (m.openPromo !== undefined) {
-      if (!(isRate(m.openPromo.factor, 1) && m.openPromo.factor > 0 && m.openPromo.factor < 1))
-        errors.push(`${label}: openPromo.factor must be a discount between 0 and 1`);
-      if (typeof m.openPromo.note !== 'string' || m.openPromo.note.trim() === '')
-        errors.push(`${label}: openPromo needs a note`);
-    }
-
-    const pr = m.provenance;
-    if (!pr || pr.source !== 'vendor')
-      errors.push(`${label}: provenance.source must be "vendor" (first-party only)`);
-    else {
-      if (typeof pr.lastVerified !== 'string' || !DATE.test(pr.lastVerified))
-        errors.push(`${label}: provenance.lastVerified must be YYYY-MM-DD`);
-      else if (pr.lastVerified > today) errors.push(`${label}: lastVerified is after generatedAt`);
-      if (!isHttps(pr.verifiedUrl)) errors.push(`${label}: provenance.verifiedUrl must be an https address`);
-      if (pr.lastChanged !== undefined) {
-        if (!DATE.test(pr.lastChanged)) errors.push(`${label}: provenance.lastChanged must be YYYY-MM-DD`);
-        else if (typeof pr.lastVerified === 'string' && pr.lastChanged > pr.lastVerified)
-          errors.push(`${label}: changed ${pr.lastChanged} but last verified ${pr.lastVerified}`);
-      }
-      if (pr.needsReview === true && (typeof pr.reviewNote !== 'string' || pr.reviewNote.trim() === ''))
-        errors.push(`${label}: a flagged row needs a reviewNote saying why`);
-    }
   }
   return errors;
 }
@@ -310,18 +227,6 @@ export function validateImageCatalog(input: unknown): string[] {
 export function assertImageCatalog(input: unknown): asserts input is ImageCatalog {
   const errors = validateImageCatalog(input);
   if (errors.length > 0) throw new Error(`Invalid image catalog:\n  - ${errors.join('\n  - ')}`);
-}
-
-/** FNV-1a, 64-bit, 16 hex characters: the same family as the text catalog's hash. */
-function fnv1a(text: string): string {
-  let hash = 0xcbf29ce484222325n;
-  const prime = 0x100000001b3n;
-  const bytes = new TextEncoder().encode(text);
-  for (const byte of bytes) {
-    hash ^= BigInt(byte);
-    hash = (hash * prime) & 0xffffffffffffffffn;
-  }
-  return hash.toString(16).padStart(16, '0');
 }
 
 /**

@@ -17,7 +17,9 @@
     "./url/scenario": "./src/url/scenario.ts",
     "./pricing/specialty": "./src/pricing/specialty.ts",
     "./images/types": "./src/images/types.ts",
-    "./images/estimate": "./src/images/estimate.ts"
+    "./images/estimate": "./src/images/estimate.ts",
+    "./media/shared": "./src/media/shared.ts",
+    "./video/types": "./src/video/types.ts"
   },
   "sideEffects": false,
   "private": true

@@ -11,7 +11,7 @@ import { CountryTag, Flag, countryName, hasCountryName, hasFlag } from './Flag';
  * provider list, so this reads that list directly. A newly listed country fails
  * here until its flag is drawn in Flag.tsx and its name is added to both
  * Flag.tsx and apps/mobile/src/lib/countries.ts. Media-only labs (listed in
- * public/data/images.json) are included.
+ * public/data/images.json or public/data/video.json) are included.
  */
 const allowlist = JSON.parse(
   readFileSync(resolve(__dirname, '../../data/models-allowlist.json'), 'utf8'),
@@ -23,7 +23,15 @@ const images = JSON.parse(readFileSync(resolve(__dirname, '../../public/data/ima
   providers: { id: string; country: string }[];
 };
 
-const COUNTRIES = [...new Set([...allowlist.providers, ...images.providers].map((p) => p.country))].sort();
+/** The video section's provider list, held to the same rule (Black Forest
+ *  Labs, for one, is listed only for video). */
+const video = JSON.parse(readFileSync(resolve(__dirname, '../../public/data/video.json'), 'utf8')) as {
+  providers: { id: string; country: string }[];
+};
+
+const COUNTRIES = [
+  ...new Set([...allowlist.providers, ...images.providers, ...video.providers].map((p) => p.country)),
+].sort();
 
 describe('country flags', () => {
   it('reads a real provider list', () => {
@@ -33,6 +41,11 @@ describe('country flags', () => {
   it('reads the image section providers too', () => {
     expect(images.providers.length).toBeGreaterThan(0);
     for (const p of images.providers) expect(COUNTRIES).toContain(p.country);
+  });
+
+  it('reads the video section providers too', () => {
+    expect(video.providers.length).toBeGreaterThan(0);
+    for (const p of video.providers) expect(COUNTRIES).toContain(p.country);
   });
 
   it.each(COUNTRIES)('%s has a drawn flag on the website', (code) => {
