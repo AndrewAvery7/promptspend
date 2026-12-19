@@ -1822,7 +1822,7 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-19",
-      "fingerprint": "04274139446a58"
+      "fingerprint": "1bcc90637967dc"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -1898,6 +1898,31 @@
       "published": "2026-12-04",
       "lastmod": "2026-12-07",
       "fingerprint": "16adfb13e937eb"
+    },
+    "/models/byteplus-dola-seed-2-1-turbo/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0828ee2b29548d"
+    },
+    "/models/byteplus-seed-2-0-code-preview/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0dfdd46755d0e8"
+    },
+    "/models/byteplus-seed-2-0-lite/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0b2525ad20ebe9"
+    },
+    "/models/byteplus-seed-2-0-mini/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1d742c1da62e83"
+    },
+    "/models/byteplus-seed-2-0-pro/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0e178326ff1f11"
     },
     "/models/claude-fable-5-1/": {
       "published": "2026-09-02",
@@ -2867,7 +2892,7 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-19",
-      "fingerprint": "197bc6f55f4fac"
+      "fingerprint": "0d671592d78478"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2883,6 +2908,11 @@
       "published": "2026-08-02",
       "lastmod": "2026-12-06",
       "fingerprint": "016df46f2ac9b3"
+    },
+    "/providers/bytedance/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "0de6f5d748cad6"
     },
     "/providers/cohere/": {
       "published": "2026-08-02",

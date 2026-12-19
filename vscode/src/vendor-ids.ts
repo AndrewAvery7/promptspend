@@ -36,6 +36,7 @@
  * the id anyone writes. Stripping one yields the vendor-facing id.
  */
 export const ROUTE_PREFIXES: ReadonlySet<string> = new Set([
+  'byteplus',
   'dashscope',
   'deepseek',
   'gemini',

@@ -117,6 +117,12 @@
       "name": "Upstage",
       "country": "KR",
       "pricingUrl": "https://www.upstage.ai/pricing/api"
+    },
+    {
+      "id": "bytedance",
+      "name": "ByteDance",
+      "country": "CN",
+      "pricingUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
     }
   ],
   "globalExclude": [
@@ -299,6 +305,17 @@
       "defaultsFrom": "upstage-solar",
       "stripPrefixes": ["upstage/", "upstage_ai/"],
       "openrouter": ["upstage"]
+    },
+    {
+      "providerId": "bytedance",
+      "include": ["^byteplus/"],
+      "exclude": [
+        "(^|[-/])(seedance|seedream|seed-audio|audio|translation|embedding|skylark)",
+        "^byteplus/(deepseek|glm|kimi)"
+      ],
+      "defaultsFrom": "bytedance-seed",
+      "stripPrefixes": ["byteplus/"],
+      "openrouter": ["bytedance", "bytedance-seed"]
     }
   ],
   "families": [
@@ -651,6 +668,22 @@
       "capabilities": {
         "reasoning": true,
         "vision": false
+      }
+    },
+    {
+      "id": "bytedance-seed",
+      "providerId": "bytedance",
+      "include": ["^byteplus/(dola-)?seed-\\d+-\\d+-(pro|lite|mini|turbo|code-preview)(-\\d{6})?$"],
+      "stripPrefix": "byteplus/",
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — Seed tokenizer, calibrated for mixed English/Chinese; ByteDance publishes no ratio"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
       }
     }
   ]
