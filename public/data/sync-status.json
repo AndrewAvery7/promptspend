@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "attemptedAt": "2026-12-19T07:21:07.808Z",
-  "succeededAt": "2026-12-19T07:21:07.808Z",
+  "attemptedAt": "2026-12-19T16:49:23.701Z",
+  "succeededAt": "2026-12-19T16:49:23.701Z",
   "outcome": "ok",
   "problems": [],
   "sources": [
@@ -14,13 +14,13 @@
     {
       "id": "openrouter",
       "ok": true,
-      "entries": 477
+      "entries": 479
     }
   ],
   "modelCount": 209,
-  "flaggedCount": 1,
+  "flaggedCount": 0,
   "staleCount": 0,
-  "catalogHash": "4406a360d60c593f",
+  "catalogHash": "814d342f9ddd8868",
   "pricesLastChanged": "2026-12-01",
   "vendorCheck": {
     "checkedAt": "2026-12-19T07:17:57.706Z",

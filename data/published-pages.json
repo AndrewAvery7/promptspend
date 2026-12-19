@@ -1794,7 +1794,7 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-19",
-      "fingerprint": "0745f9d08a4a88"
+      "fingerprint": "04274139446a58"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2179,7 +2179,7 @@
     "/models/gemini-4-helium-eap/": {
       "published": "2026-12-19",
       "lastmod": "2026-12-19",
-      "fingerprint": "1d8cb39796bedf"
+      "fingerprint": "0283af3f2bbf9b"
     },
     "/models/gemini-4-hydrogen/": {
       "published": "2026-11-12",
@@ -2839,7 +2839,7 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-19",
-      "fingerprint": "1773d0f8eddf15"
+      "fingerprint": "197bc6f55f4fac"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -2869,7 +2869,7 @@
     "/providers/google/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-19",
-      "fingerprint": "0774bfd7a656c9"
+      "fingerprint": "19f1df65a80d94"
     },
     "/providers/inception/": {
       "published": "2026-10-24",

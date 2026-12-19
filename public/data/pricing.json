@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-19T07:21:07.808Z",
+  "generatedAt": "2026-12-19T16:49:23.701Z",
   "providers": [
     {
       "id": "anthropic",
@@ -2389,7 +2389,7 @@
     {
       "id": "gemini-gemini-4-helium-eap",
       "providerId": "google",
-      "displayName": "Gemini 4 Helium Eap",
+      "displayName": "Gemini Helium",
       "status": "current",
       "contextWindow": 1048576,
       "pricing": {
@@ -2408,14 +2408,11 @@
         "vision": true
       },
       "provenance": {
-        "source": "litellm",
+        "source": "vendor",
         "lastVerified": "2026-12-19",
-        "needsReview": true,
-        "reviewNote": "new model captured by its vendor's own label — confirm name and rates",
-        "reviewCodes": [
-          "new-model"
-        ]
+        "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
+      "releaseDate": "2026-12-18",
       "maxOutput": 1048576
     },
     {

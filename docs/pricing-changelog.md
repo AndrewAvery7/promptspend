@@ -2229,3 +2229,12 @@ value that moves in the same run as its source URL is a correction.
 ## 2026-12-19
 
 - **Added** `gemini-gemini-4-helium-eap` — Gemini 4 Helium Eap ($1.5 in / $7.5 out per 1M)
+
+## 2026-12-19
+
+- **Metadata** `gemini-gemini-4-helium-eap` — displayName: Gemini 4 Helium Eap → Gemini Helium
+- **Metadata** `gemini-gemini-4-helium-eap` — releaseDate: — → 2026-12-18
+- **Review** `gemini-gemini-4-helium-eap` — provenance.source: litellm → vendor
+- **Review** `gemini-gemini-4-helium-eap` — provenance.needsReview: true → —
+- **Review** `gemini-gemini-4-helium-eap` — provenance.reviewNote: new model captured by its vendor's own label — confirm name and rates → —
+- **Review** `gemini-gemini-4-helium-eap` — provenance.verifiedUrl: — → https://ai.google.dev/gemini-api/docs/pricing
