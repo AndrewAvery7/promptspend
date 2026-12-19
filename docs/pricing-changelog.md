@@ -2238,3 +2238,12 @@ value that moves in the same run as its source URL is a correction.
 - **Review** `gemini-gemini-4-helium-eap` — provenance.needsReview: true → —
 - **Review** `gemini-gemini-4-helium-eap` — provenance.reviewNote: new model captured by its vendor's own label — confirm name and rates → —
 - **Review** `gemini-gemini-4-helium-eap` — provenance.verifiedUrl: — → https://ai.google.dev/gemini-api/docs/pricing
+
+## 2026-12-19
+
+- **Added** `byteplus-dola-seed-2-1-turbo` — Seed 2.1 Turbo ($0.5 in / $2.5 out per 1M)
+- **Added** `byteplus-seed-2-0-code-preview` — Seed 2.0 Code (preview) ($0.5 in / $3 out per 1M)
+- **Added** `byteplus-seed-2-0-lite` — Seed 2.0 Lite ($0.25 in / $2 out per 1M)
+- **Added** `byteplus-seed-2-0-mini` — Seed 2.0 Mini ($0.1 in / $0.4 out per 1M)
+- **Added** `byteplus-seed-2-0-pro` — Seed 2.0 Pro ($0.5 in / $3 out per 1M)
+- **Provider** `bytedance` — provider: — → added

@@ -77,6 +77,22 @@ describe('data/models-allowlist.json', () => {
     for (const key of excluded) expect(familyOf(key), key).toBeUndefined();
   });
 
+  it("captures ByteDance's Seed models from its international cloud only (added 2026-12-19)", () => {
+    expect(familyOf('byteplus/dola-seed-2-1-turbo-260628')).toBe('bytedance-seed');
+    expect(familyOf('byteplus/seed-2-0-pro-260328')).toBe('bytedance-seed');
+    expect(familyOf('byteplus/seed-2-0-mini')).toBe('bytedance-seed');
+    for (const key of [
+      'volcengine/doubao-seed-2-1-turbo-260628', // China cloud, priced in yuan
+      'byteplus/dola-seedream-5-5-261028', // image generation
+      'byteplus/dreamina-seedance-2-6-261215', // video generation
+      'byteplus/dola-seed-audio-1-5-261128', // audio generation
+      'byteplus/deepseek-v4-1-flash-261214', // another lab hosted by BytePlus
+      'byteplus/glm-5-4-261123', // another lab hosted by BytePlus
+    ]) {
+      expect(familyOf(key), key).toBeUndefined();
+    }
+  });
+
   it("captures Tencent's own Hy models but not what its cloud resells (since 2026-12-03)", () => {
     expect(familyOf('tencent/hy3')).toBe('tencent-hy');
     expect(familyOf('tencent/hy4-flash')).toBe('tencent-hy');

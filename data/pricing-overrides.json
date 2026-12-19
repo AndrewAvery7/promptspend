@@ -3820,6 +3820,170 @@
       "id": "zai-glm-5v-turbo",
       "releaseDate": "2026-04-02",
       "$note": "Release date 2026-04-02 from https://docs.bigmodel.cn/cn/update/new-releases (read 2026-12-07): \"2026-04-02: GLM-5V-Turbo 多模态 Coding 基座模型上线\"."
+    },
+    {
+      "$note": "Added 2026-12-19 from the vendor's own page (see `$coverage`): the price feed carries ByteDance's Seed models only under volcengine/, which is ByteDance's China cloud (Volcano Engine) priced in yuan and converted, so those keys are not used. BytePlus ModelArk, ByteDance's international cloud, prices in US dollars per 1M tokens (pricing page read 2026-12-19, rendered by Firecrawl; the page has no markdown twin and a plain fetch carries the table only as embedded data, so the daily check needs FIRECRAWL_API_KEY, as for Kimi). Standard table: \"ByteDance | dola-seed-2-1-turbo-260628 | [0, 256] | $0.50 | $0.10 | $0.0083 | $2.50\" (input, cached input, cache storage, output), one rate for prompts up to 256K. Context 256K (max input 256K), max output 256K including reasoning. Released on BytePlus in July 2026 (model releases page, \"202607\"). Seed 2.1 Pro is sold only on ByteDance's China cloud with no dollar price, so it is not listed. BytePlus also charges $0.0083 per 1M tokens per hour to keep a prompt in its context cache; the catalog has no field for that storage fee. Flex (about half price), Batch and Fast tiers exist and are not recorded. Context, max input and max output from the BytePlus model catalog (docs.byteplus.com/en/docs/modelark/model-list, read in a browser 2026-12-19), which marks deep reasoning and visual understanding as supported. No Artificial Analysis score exists for any ByteDance model (searched 2026-12-19), so no capability score. BytePlus's release list gives a month only, so no release date is recorded.",
+      "id": "byteplus-dola-seed-2-1-turbo",
+      "providerId": "bytedance",
+      "displayName": "Seed 2.1 Turbo",
+      "contextWindow": 262144,
+      "maxOutput": 262144,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — Seed tokenizer, calibrated for mixed English/Chinese; ByteDance publishes no ratio"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-19",
+      "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "verifiedAs": "dola-seed-2-1-turbo-260628",
+      "verifyHint": "Read the first table under \"Large language models\" (the Standard tier, the only one with a \"Cache storage\" column), row dola-seed-2-1-turbo-260628 (input, cached input, output per 1M). Later tables listing the same model ID at other prices are the Fast, Flex and Batch tiers; ignore them.",
+      "pricing": {
+        "input": 0.5,
+        "output": 2.5,
+        "cachedInput": 0.1
+      }
+    },
+    {
+      "$note": "Added 2026-12-19 from the vendor's own page (see `$coverage`): the price feed carries ByteDance's Seed models only under volcengine/, which is ByteDance's China cloud (Volcano Engine) priced in yuan and converted, so those keys are not used. BytePlus ModelArk, ByteDance's international cloud, prices in US dollars per 1M tokens (pricing page read 2026-12-19, rendered by Firecrawl; the page has no markdown twin and a plain fetch carries the table only as embedded data, so the daily check needs FIRECRAWL_API_KEY, as for Kimi). Standard table: \"seed-2-0-pro-260328 | [0, 128] | $0.50 | $0.10 | $0.0083 | $3.00\" and \"(128, 256] | $1.00 | $0.20 | $0.0083 | $6.00\" (input, cached input, cache storage, output). The page says \"prices are determined by the prompt length of each request\", so a request over 128K is billed at the second line in full: the `longContext` block. Context 256K, max input 224K, max output 128K including reasoning. BytePlus also charges $0.0083 per 1M tokens per hour to keep a prompt in its context cache; the catalog has no field for that storage fee. Flex (about half price), Batch and Fast tiers exist and are not recorded. Context, max input and max output from the BytePlus model catalog (docs.byteplus.com/en/docs/modelark/model-list, read in a browser 2026-12-19), which marks deep reasoning and visual understanding as supported. No Artificial Analysis score exists for any ByteDance model (searched 2026-12-19), so no capability score. BytePlus's release list gives a month only, so no release date is recorded.",
+      "id": "byteplus-seed-2-0-pro",
+      "providerId": "bytedance",
+      "displayName": "Seed 2.0 Pro",
+      "contextWindow": 262144,
+      "maxOutput": 131072,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — Seed tokenizer, calibrated for mixed English/Chinese; ByteDance publishes no ratio"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-19",
+      "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "verifiedAs": "seed-2-0-pro-260328",
+      "verifyHint": "Read the first table under \"Large language models\" (the Standard tier, the only one with a \"Cache storage\" column), rows for seed-2-0-pro-260328: the [0, 128] line is the standard rate and the (128, 256] line the long-prompt tier (input, cached input, output per 1M). Later tables listing the same model IDs at other prices are the Fast, Flex and Batch tiers and audio-input prices; ignore them.",
+      "pricing": {
+        "input": 0.5,
+        "output": 3,
+        "cachedInput": 0.1,
+        "longContext": {
+          "thresholdTokens": 131072,
+          "input": 1,
+          "output": 6,
+          "cachedInput": 0.2
+        }
+      }
+    },
+    {
+      "$note": "Added 2026-12-19 from the vendor's own page (see `$coverage`): the price feed carries ByteDance's Seed models only under volcengine/, which is ByteDance's China cloud (Volcano Engine) priced in yuan and converted, so those keys are not used. BytePlus ModelArk, ByteDance's international cloud, prices in US dollars per 1M tokens (pricing page read 2026-12-19, rendered by Firecrawl; the page has no markdown twin and a plain fetch carries the table only as embedded data, so the daily check needs FIRECRAWL_API_KEY, as for Kimi). Standard table: \"seed-2-0-code-preview-260328 | [0, 128] | $0.50 | $0.10 | $0.0083 | $3.00\" and \"(128, 256] | $1.00 | $0.20 | $0.0083 | $6.00\" (input, cached input, cache storage, output); a request over 128K is billed at the second line in full. A coding model in public preview, priced and callable by any account. Context 256K, max input 224K, max output 128K including reasoning. BytePlus also charges $0.0083 per 1M tokens per hour to keep a prompt in its context cache; the catalog has no field for that storage fee. Flex (about half price), Batch and Fast tiers exist and are not recorded. Context, max input and max output from the BytePlus model catalog (docs.byteplus.com/en/docs/modelark/model-list, read in a browser 2026-12-19), which marks deep reasoning and visual understanding as supported. No Artificial Analysis score exists for any ByteDance model (searched 2026-12-19), so no capability score. BytePlus's release list gives a month only, so no release date is recorded.",
+      "id": "byteplus-seed-2-0-code-preview",
+      "providerId": "bytedance",
+      "displayName": "Seed 2.0 Code (preview)",
+      "contextWindow": 262144,
+      "maxOutput": 131072,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — Seed tokenizer, calibrated for mixed English/Chinese; ByteDance publishes no ratio"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-19",
+      "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "verifiedAs": "seed-2-0-code-preview-260328",
+      "verifyHint": "Read the first table under \"Large language models\" (the Standard tier, the only one with a \"Cache storage\" column), rows for seed-2-0-code-preview-260328: the [0, 128] line is the standard rate and the (128, 256] line the long-prompt tier (input, cached input, output per 1M). Later tables listing the same model IDs at other prices are the Fast, Flex and Batch tiers and audio-input prices; ignore them.",
+      "pricing": {
+        "input": 0.5,
+        "output": 3,
+        "cachedInput": 0.1,
+        "longContext": {
+          "thresholdTokens": 131072,
+          "input": 1,
+          "output": 6,
+          "cachedInput": 0.2
+        }
+      }
+    },
+    {
+      "$note": "Added 2026-12-19 from the vendor's own page (see `$coverage`): the price feed carries ByteDance's Seed models only under volcengine/, which is ByteDance's China cloud (Volcano Engine) priced in yuan and converted, so those keys are not used. BytePlus ModelArk, ByteDance's international cloud, prices in US dollars per 1M tokens (pricing page read 2026-12-19, rendered by Firecrawl; the page has no markdown twin and a plain fetch carries the table only as embedded data, so the daily check needs FIRECRAWL_API_KEY, as for Kimi). Standard table: \"seed-2-0-lite-260428 | [0, 128] | $0.25 | $0.05 | $0.0083 | $2.00\" and \"(128, 256] | $0.50 | $0.10 | $0.0083 | $4.00\" (input, cached input, cache storage, output); a request over 128K is billed at the second line in full. It also accepts audio, billed at a separate audio-input rate ($3.75 per 1M up to 128K) that is not recorded. Context 256K, max input 224K, max output 128K including reasoning. BytePlus also charges $0.0083 per 1M tokens per hour to keep a prompt in its context cache; the catalog has no field for that storage fee. Flex (about half price), Batch and Fast tiers exist and are not recorded. Context, max input and max output from the BytePlus model catalog (docs.byteplus.com/en/docs/modelark/model-list, read in a browser 2026-12-19), which marks deep reasoning and visual understanding as supported. No Artificial Analysis score exists for any ByteDance model (searched 2026-12-19), so no capability score. BytePlus's release list gives a month only, so no release date is recorded.",
+      "id": "byteplus-seed-2-0-lite",
+      "providerId": "bytedance",
+      "displayName": "Seed 2.0 Lite",
+      "contextWindow": 262144,
+      "maxOutput": 131072,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — Seed tokenizer, calibrated for mixed English/Chinese; ByteDance publishes no ratio"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-19",
+      "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "verifiedAs": "seed-2-0-lite-260428",
+      "verifyHint": "Read the first table under \"Large language models\" (the Standard tier, the only one with a \"Cache storage\" column), rows for seed-2-0-lite-260428: the [0, 128] line is the standard rate and the (128, 256] line the long-prompt tier (input, cached input, output per 1M). Later tables listing the same model IDs at other prices are the Fast, Flex and Batch tiers and audio-input prices; ignore them.",
+      "pricing": {
+        "input": 0.25,
+        "output": 2,
+        "cachedInput": 0.05,
+        "longContext": {
+          "thresholdTokens": 131072,
+          "input": 0.5,
+          "output": 4,
+          "cachedInput": 0.1
+        }
+      }
+    },
+    {
+      "$note": "Added 2026-12-19 from the vendor's own page (see `$coverage`): the price feed carries ByteDance's Seed models only under volcengine/, which is ByteDance's China cloud (Volcano Engine) priced in yuan and converted, so those keys are not used. BytePlus ModelArk, ByteDance's international cloud, prices in US dollars per 1M tokens (pricing page read 2026-12-19, rendered by Firecrawl; the page has no markdown twin and a plain fetch carries the table only as embedded data, so the daily check needs FIRECRAWL_API_KEY, as for Kimi). Standard table: \"seed-2-0-mini-260428 | [0, 128] | $0.10 | $0.02 | $0.0083 | $0.40\" and \"(128, 256] | $0.20 | $0.04 | $0.0083 | $0.80\" (input, cached input, cache storage, output); a request over 128K is billed at the second line in full. It also accepts audio, billed at a separate audio-input rate ($1.50 per 1M up to 128K) that is not recorded. Context 256K, max input 224K, max output 128K including reasoning. BytePlus also charges $0.0083 per 1M tokens per hour to keep a prompt in its context cache; the catalog has no field for that storage fee. Flex (about half price), Batch and Fast tiers exist and are not recorded. Context, max input and max output from the BytePlus model catalog (docs.byteplus.com/en/docs/modelark/model-list, read in a browser 2026-12-19), which marks deep reasoning and visual understanding as supported. No Artificial Analysis score exists for any ByteDance model (searched 2026-12-19), so no capability score. BytePlus's release list gives a month only, so no release date is recorded.",
+      "id": "byteplus-seed-2-0-mini",
+      "providerId": "bytedance",
+      "displayName": "Seed 2.0 Mini",
+      "contextWindow": 262144,
+      "maxOutput": 131072,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — Seed tokenizer, calibrated for mixed English/Chinese; ByteDance publishes no ratio"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-19",
+      "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "verifiedAs": "seed-2-0-mini-260428",
+      "verifyHint": "Read the first table under \"Large language models\" (the Standard tier, the only one with a \"Cache storage\" column), rows for seed-2-0-mini-260428: the [0, 128] line is the standard rate and the (128, 256] line the long-prompt tier (input, cached input, output per 1M). Later tables listing the same model IDs at other prices are the Fast, Flex and Batch tiers and audio-input prices; ignore them.",
+      "pricing": {
+        "input": 0.1,
+        "output": 0.4,
+        "cachedInput": 0.02,
+        "longContext": {
+          "thresholdTokens": 131072,
+          "input": 0.2,
+          "output": 0.8,
+          "cachedInput": 0.04
+        }
+      }
     }
   ],
   "$verificationPasses": "2026-08-01: Anthropic and OpenAI flagship rows read against the first-party pricing pages; all matched the automated feed, and the additions were the modifiers the feed does not carry (cache writes, long-context tiers, batch discounts). 2026-08-03: a second pass covering 27 more rows across Anthropic, OpenAI, Google, xAI and DeepSeek. Every one of the 27 matched the feed exactly, so these entries record provenance ONLY — no `pricing` block — which leaves the rate flowing from the feed and self-correcting. Recording a price we did not need to change would freeze it for no reason. NOT verifiable on 2026-08-03, and deliberately left as `litellm`: Mistral Large 3 and Medium 3.5, Command A, all four Kimi rows, all four MiniMax rows and GLM-5-Code are absent from their vendors' own pricing pages; Gemini 3 Pro Preview, Grok 2/3/4/4.1-fast and DeepSeek R1/V3/V3.2 are not listed on the pages that carry their siblings. An aggregator would have numbers for all of them, which is exactly why this catalog does not accept one. 2026-08-09: Kimi K2.6 read against Moonshot's own per-model pricing page and moved to `vendor`. The 2026-08-03 pass recorded it as not verifiable because no such page existed; the platform has since moved from platform.moonshot.ai to platform.kimi.ai and now publishes a page per model. The vendor's figures match the feed exactly — $0.95 input on a cache miss, $4.00 output, $0.16 on a cache hit — so this row records provenance ONLY and its rate keeps flowing from the feed. That also settles the standing cross-source flag on it: OpenRouter's $0.58/$2.44 is a reseller-routed price, the 20-50% adrift case `$coverage` describes, and the published number was the right one all along. NOT verified in this pass and deliberately still `litellm`: Kimi K2.5 and K2-thinking, which the vendor's pricing index no longer lists — it now carries K3, K2.7 Code, K2.6 and the sunsetting Moonshot V1. The vendor publishes K3 and K2.7 Code, which the feed does not yet carry; per `$coverage` those are left to arrive on their own rather than hand-added. 2026-09-02: a pass over all 23 standing flags, clearing 16. Fourteen were `vendor-verification-stale` — the 30-day re-read rule coming due at once on ten Anthropic and OpenAI rows and four Z.ai rows. All three vendor pages were re-read in full and EVERY figure still matched what was published, so only the dates move; no rate changed. Two more cleared by first-party confirmation of newly arrived models: Claude Fable 5.1 (note the 0.025x cache-hit exception, which the house 0.1x multiplier would have got fourfold wrong) and GLM-5.2. Also recorded, though they were not flagged: xAI retired grok-3, grok-4-0709 and grok-4-1-fast on 2026-05-15 and now bills all of them at grok-4.3's $1.25/$2.50, which is why three unrelated rows share one figure — it looks exactly like a feed placeholder and is not; those rows move from `litellm` to `vendor` and are marked legacy. Grok 4.20 gains the long-context tier the feed omits. NOT cleared, each now carrying a note saying why so the next pass does not re-tread it: DeepSeek R1 (the `deepseek-reasoner` name was discontinued 2026-07-24, so no current first-party price exists), Mistral Medium 3 (absent from Mistral's own page, with the feed and OpenRouter 73% apart and no way to adjudicate), Grok 2 (retirement confirmed from xAI's model list, but removing the row is a human's call), and Kimi K2.5, Gemini 3.6/3.7 Flash and GPT-5.6 Sol, whose flags are correct by design — a live promotional rate reported by the feed as if it were the base. 2026-09-16: a pass aimed only at the two rows the daily vendor-page check was calling mismatches, which are a different animal from the OpenRouter cross-check flags and were worth separating. One was a real price cut: DeepSeek's own page has renamed its cheap model to `deepseek-flash` (DeepSeek-V4.1-Flash) and cut the peak rate to $0.30/$1.20 with a $0.006 cache hit, down from $0.44/$1.32/$0.014, while stating that the legacy `deepseek-v4-flash` name is still accepted and billed at the Flash price - so the row keeps its id and takes the new figures. The column mapping was proved rather than assumed: the page's other column is V4 Pro at $1.32/$3.96/$0.044, matching this catalog's separately verified V4 Pro row on all three figures. The other was not a price problem at all: Qwen 3.7 Max's recorded $2.5/$7.5 is exactly what Alibaba's Singapore (International) table prints, and the $1.65/$4.951 the checker kept reporting is the China (Beijing) table on the same page. The page renders six regional tables and the reader had no way to tell them apart, so this pass added an optional `verifyHint` to an override - one sentence naming where on a page to read, handed to the reader verbatim, narrowing where to look and never saying what to find - and set it on that row. Deliberately NOT re-attempted, because each already carries a note saying why it cannot be settled: DeepSeek R1, Mistral Medium 3, Kimi K2.5 and Grok 2.",
