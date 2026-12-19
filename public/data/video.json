@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "section": "video",
-  "generatedAt": "2026-12-19T00:00:00.000Z",
-  "catalogHash": "67c7aa7a7ae49be0",
+  "generatedAt": "2026-12-19T23:00:00.000Z",
+  "catalogHash": "fb6b51cba0161357",
   "providers": [
     {
       "id": "google",
@@ -33,7 +33,1335 @@
       "name": "Meta",
       "country": "US",
       "pricingUrl": "https://dev.meta.ai/models/muse-video"
+    },
+    {
+      "id": "black-forest-labs",
+      "name": "Black Forest Labs",
+      "country": "DE",
+      "pricingUrl": "https://bfl.ai/pricing"
+    },
+    {
+      "id": "runway",
+      "name": "Runway",
+      "country": "US",
+      "pricingUrl": "https://docs.dev.runwayml.com/guides/pricing/"
     }
   ],
-  "models": []
+  "models": [
+    {
+      "id": "google-veo-3-1",
+      "vendorModelId": "veo-3.1-generate-001",
+      "providerId": "google",
+      "displayName": "Veo 3.1",
+      "status": "current",
+      "generatesAudio": true,
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "720p",
+          "audio": "on",
+          "usdPerSecond": 0.4,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "on",
+          "usdPerSecond": 0.4,
+          "basis": "list"
+        },
+        {
+          "resolution": "4K",
+          "audio": "on",
+          "usdPerSecond": 0.6,
+          "basis": "list"
+        },
+        {
+          "resolution": "720p",
+          "audio": "off",
+          "usdPerSecond": 0.2,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "off",
+          "usdPerSecond": 0.2,
+          "basis": "list"
+        },
+        {
+          "resolution": "4K",
+          "audio": "off",
+          "usdPerSecond": 0.4,
+          "basis": "list"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://cloud.google.com/model-garden/pricing",
+        "needsReview": true,
+        "reviewNote": "Unit not printed: Google prices Veo \"/ 1 count\" and never says what a count is. Google's provisioned-throughput docs count Veo in \"output video seconds\", so PromptSpend shows it per second until the pricing page says so."
+      }
+    },
+    {
+      "id": "google-veo-3-1-fast",
+      "vendorModelId": "veo-3.1-fast-generate-001",
+      "providerId": "google",
+      "displayName": "Veo 3.1 Fast",
+      "status": "current",
+      "generatesAudio": true,
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "720p",
+          "audio": "on",
+          "usdPerSecond": 0.1,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "on",
+          "usdPerSecond": 0.12,
+          "basis": "list"
+        },
+        {
+          "resolution": "4K",
+          "audio": "on",
+          "usdPerSecond": 0.3,
+          "basis": "list"
+        },
+        {
+          "resolution": "720p",
+          "audio": "off",
+          "usdPerSecond": 0.08,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "off",
+          "usdPerSecond": 0.1,
+          "basis": "list"
+        },
+        {
+          "resolution": "4K",
+          "audio": "off",
+          "usdPerSecond": 0.25,
+          "basis": "list"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://cloud.google.com/model-garden/pricing",
+        "needsReview": true,
+        "reviewNote": "Unit not printed: Google prices Veo \"/ 1 count\" and never says what a count is. Google's provisioned-throughput docs count Veo in \"output video seconds\", so PromptSpend shows it per second until the pricing page says so."
+      }
+    },
+    {
+      "id": "google-veo-3-1-lite",
+      "vendorModelId": "veo-3.1-lite-generate-001",
+      "providerId": "google",
+      "displayName": "Veo 3.1 Lite",
+      "status": "current",
+      "generatesAudio": true,
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "720p",
+          "audio": "on",
+          "usdPerSecond": 0.05,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "on",
+          "usdPerSecond": 0.08,
+          "basis": "list"
+        },
+        {
+          "resolution": "720p",
+          "audio": "off",
+          "usdPerSecond": 0.03,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "off",
+          "usdPerSecond": 0.05,
+          "basis": "list"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://cloud.google.com/model-garden/pricing",
+        "needsReview": true,
+        "reviewNote": "Unit not printed: Google prices Veo \"/ 1 count\" and never says what a count is. Google's provisioned-throughput docs count Veo in \"output video seconds\", so PromptSpend shows it per second until the pricing page says so."
+      }
+    },
+    {
+      "id": "google-veo-3",
+      "vendorModelId": "veo-3.0-generate-001",
+      "providerId": "google",
+      "displayName": "Veo 3",
+      "status": "deprecated",
+      "generatesAudio": true,
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "720p",
+          "audio": "on",
+          "usdPerSecond": 0.4,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "on",
+          "usdPerSecond": 0.4,
+          "basis": "list"
+        },
+        {
+          "resolution": "720p",
+          "audio": "off",
+          "usdPerSecond": 0.2,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "off",
+          "usdPerSecond": 0.2,
+          "basis": "list"
+        }
+      ],
+      "shutdownDate": "2026-06-30",
+      "note": "Google's model-versions page lists this model id as retired on 2026-06-30 and points to Veo 3.1 instead; its pricing page still shows the price below.",
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://cloud.google.com/model-garden/pricing",
+        "needsReview": true,
+        "reviewNote": "Unit not printed: Google prices Veo \"/ 1 count\" and never says what a count is. Google's provisioned-throughput docs count Veo in \"output video seconds\", so PromptSpend shows it per second until the pricing page says so."
+      }
+    },
+    {
+      "id": "google-veo-3-fast",
+      "vendorModelId": "veo-3.0-fast-generate-001",
+      "providerId": "google",
+      "displayName": "Veo 3 Fast",
+      "status": "deprecated",
+      "generatesAudio": true,
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "720p",
+          "audio": "on",
+          "usdPerSecond": 0.1,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "on",
+          "usdPerSecond": 0.12,
+          "basis": "list"
+        },
+        {
+          "resolution": "720p",
+          "audio": "off",
+          "usdPerSecond": 0.08,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "off",
+          "usdPerSecond": 0.1,
+          "basis": "list"
+        }
+      ],
+      "shutdownDate": "2026-06-30",
+      "note": "Google's model-versions page lists this model id as retired on 2026-06-30 and points to Veo 3.1 instead; its pricing page still shows the price below.",
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://cloud.google.com/model-garden/pricing",
+        "needsReview": true,
+        "reviewNote": "Unit not printed: Google prices Veo \"/ 1 count\" and never says what a count is. Google's provisioned-throughput docs count Veo in \"output video seconds\", so PromptSpend shows it per second until the pricing page says so."
+      }
+    },
+    {
+      "id": "google-veo-2",
+      "vendorModelId": "veo-2.0-generate-001",
+      "providerId": "google",
+      "displayName": "Veo 2",
+      "status": "deprecated",
+      "generatesAudio": false,
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "720p",
+          "audio": "off",
+          "usdPerSecond": 0.5,
+          "basis": "list"
+        }
+      ],
+      "shutdownDate": "2026-06-30",
+      "note": "Google's model-versions page lists this model id as retired on 2026-06-30 and points to Veo 3.1 instead; its pricing page still shows the price below.",
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://cloud.google.com/model-garden/pricing",
+        "needsReview": true,
+        "reviewNote": "Unit not printed: Google prices Veo \"/ 1 count\" and never says what a count is. Google's provisioned-throughput docs count Veo in \"output video seconds\", so PromptSpend shows it per second until the pricing page says so."
+      }
+    },
+    {
+      "id": "google-gemini-omni-1-2-flash",
+      "vendorModelId": "gemini-omni-1.2-flash",
+      "providerId": "google",
+      "displayName": "Gemini Omni 1.2 Flash",
+      "status": "current",
+      "generatesAudio": true,
+      "billing": "per-video-tokens",
+      "prices": [
+        {
+          "resolution": "360p",
+          "audio": "any",
+          "usdPerSecond": 0.023,
+          "basis": "vendor-stated",
+          "label": "1,931 tokens per second, as Google's pricing page states"
+        },
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.07,
+          "basis": "vendor-stated",
+          "label": "\"approximately $0.07 per second\" at 5,792 tokens per second, as Google's page states"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.104,
+          "basis": "vendor-stated",
+          "label": "upsampled, 8,688 tokens per second, as Google's page states"
+        },
+        {
+          "resolution": "4K",
+          "audio": "any",
+          "usdPerSecond": 0.209,
+          "basis": "vendor-stated",
+          "label": "upsampled, 17,376 tokens per second, as Google's page states"
+        }
+      ],
+      "tokenRates": {
+        "videoPerMillion": 12,
+        "tokenFormula": "output tokens: 5,792 per second of 720p video (sound included)",
+        "textInputPerMillion": 1.5
+      },
+      "maxSeconds": 15,
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://aistudio.google.com/docs/pricing"
+      }
+    },
+    {
+      "id": "xai-grok-imagine-video-1-5",
+      "vendorModelId": "grok-imagine-video-1.5",
+      "providerId": "xai",
+      "displayName": "Grok Imagine Video 1.5",
+      "status": "current",
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "480p",
+          "audio": "any",
+          "usdPerSecond": 0.08,
+          "basis": "list"
+        },
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.14,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.25,
+          "basis": "list"
+        }
+      ],
+      "inputImageUsd": 0.01,
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.grok.com/developers/pricing"
+      }
+    },
+    {
+      "id": "xai-grok-imagine-video-1-5-lite",
+      "vendorModelId": "grok-imagine-video-1.5-lite",
+      "providerId": "xai",
+      "displayName": "Grok Imagine Video 1.5 Lite",
+      "status": "current",
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "480p",
+          "audio": "any",
+          "usdPerSecond": 0.02,
+          "basis": "list"
+        },
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.03,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.14,
+          "basis": "list"
+        }
+      ],
+      "inputImageUsd": 0.01,
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.grok.com/developers/pricing"
+      }
+    },
+    {
+      "id": "xai-grok-imagine-video",
+      "vendorModelId": "grok-imagine-video",
+      "providerId": "xai",
+      "displayName": "Grok Imagine Video",
+      "status": "current",
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "480p",
+          "audio": "any",
+          "usdPerSecond": 0.05,
+          "basis": "list"
+        },
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.07,
+          "basis": "list"
+        }
+      ],
+      "inputImageUsd": 0.002,
+      "inputVideo": {
+        "usdPerSecond": 0.01
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.grok.com/developers/pricing"
+      }
+    },
+    {
+      "id": "alibaba-wan3-0-video-prime",
+      "vendorModelId": "wan3.0-video-prime",
+      "providerId": "alibaba",
+      "displayName": "Wan 3.0 Video Prime",
+      "status": "current",
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "480p",
+          "audio": "any",
+          "usdPerSecond": 0.068,
+          "basis": "list"
+        },
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.14,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.28,
+          "basis": "list"
+        }
+      ],
+      "inputVideo": {
+        "atOutputRate": true,
+        "note": "Input video seconds are billed at the output rate."
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      }
+    },
+    {
+      "id": "alibaba-wan3-0-video",
+      "vendorModelId": "wan3.0-video",
+      "providerId": "alibaba",
+      "displayName": "Wan 3.0 Video",
+      "status": "current",
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "480p",
+          "audio": "any",
+          "usdPerSecond": 0.05,
+          "basis": "list"
+        },
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.1,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.2,
+          "basis": "list"
+        }
+      ],
+      "inputVideo": {
+        "atOutputRate": true,
+        "note": "Input video seconds are billed at the output rate."
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      }
+    },
+    {
+      "id": "alibaba-wan2-7-t2v",
+      "vendorModelId": "wan2.7-t2v",
+      "providerId": "alibaba",
+      "displayName": "Wan 2.7 T2V",
+      "status": "current",
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.1,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.15,
+          "basis": "list"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      }
+    },
+    {
+      "id": "alibaba-wan2-6-t2v",
+      "vendorModelId": "wan2.6-t2v",
+      "providerId": "alibaba",
+      "displayName": "Wan 2.6 T2V",
+      "status": "current",
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.1,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.15,
+          "basis": "list"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      }
+    },
+    {
+      "id": "alibaba-wan2-5-t2v-preview",
+      "vendorModelId": "wan2.5-t2v-preview",
+      "providerId": "alibaba",
+      "displayName": "Wan 2.5 T2V Preview",
+      "status": "preview",
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "480p",
+          "audio": "any",
+          "usdPerSecond": 0.05,
+          "basis": "list"
+        },
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.1,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.15,
+          "basis": "list"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      }
+    },
+    {
+      "id": "alibaba-wan2-2-t2v-plus",
+      "vendorModelId": "wan2.2-t2v-plus",
+      "providerId": "alibaba",
+      "displayName": "Wan 2.2 T2V Plus",
+      "status": "current",
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "480p",
+          "audio": "any",
+          "usdPerSecond": 0.02,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.1,
+          "basis": "list"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      }
+    },
+    {
+      "id": "alibaba-happywan-prime",
+      "vendorModelId": "happywan-prime",
+      "providerId": "alibaba",
+      "displayName": "HappyWan Prime",
+      "status": "current",
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "480p",
+          "audio": "any",
+          "usdPerSecond": 0.068,
+          "basis": "list"
+        },
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.14,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.28,
+          "basis": "list"
+        },
+        {
+          "resolution": "4K",
+          "audio": "any",
+          "usdPerSecond": 0.51,
+          "basis": "list"
+        }
+      ],
+      "inputVideo": {
+        "byResolution": {
+          "480p": 0.0408,
+          "720p": 0.084,
+          "1080p": 0.168,
+          "4K": 0.31
+        },
+        "note": "Input video seconds have their own, lower rate. A 4K HDR output ($0.59/s) is also offered."
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      }
+    },
+    {
+      "id": "alibaba-happywan",
+      "vendorModelId": "happywan",
+      "providerId": "alibaba",
+      "displayName": "HappyWan",
+      "status": "current",
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "480p",
+          "audio": "any",
+          "usdPerSecond": 0.05,
+          "basis": "list"
+        },
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.1,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.2,
+          "basis": "list"
+        }
+      ],
+      "inputVideo": {
+        "atOutputRate": true,
+        "note": "Input video seconds are billed at the output rate."
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      }
+    },
+    {
+      "id": "alibaba-happyhorse-1-1-t2v",
+      "vendorModelId": "happyhorse-1.1-t2v",
+      "providerId": "alibaba",
+      "displayName": "HappyHorse 1.1",
+      "status": "current",
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "480p",
+          "audio": "any",
+          "usdPerSecond": 0.07,
+          "basis": "list"
+        },
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.14,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.18,
+          "basis": "list"
+        }
+      ],
+      "aka": "Same prices for happyhorse-1.1-i2v and -r2v",
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      }
+    },
+    {
+      "id": "alibaba-happyhorse-1-0-t2v",
+      "vendorModelId": "happyhorse-1.0-t2v",
+      "providerId": "alibaba",
+      "displayName": "HappyHorse 1.0",
+      "status": "current",
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.14,
+          "basis": "list"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.24,
+          "basis": "list"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      }
+    },
+    {
+      "id": "bytedance-seedance-2-6",
+      "vendorModelId": "dreamina-seedance-2-6-261215",
+      "providerId": "bytedance",
+      "displayName": "Seedance 2.6",
+      "status": "current",
+      "billing": "per-video-tokens",
+      "prices": [
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.253,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.622,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        },
+        {
+          "resolution": "4K",
+          "audio": "any",
+          "usdPerSecond": 1.011,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        }
+      ],
+      "tokenRates": {
+        "videoPerMillion": 5.2,
+        "byResolution": {
+          "720p": 11.7,
+          "1080p": 12.8,
+          "4K": 5.2
+        },
+        "tokenFormula": "(input + output seconds) × width × height × fps / 1024"
+      },
+      "note": "BytePlus's 4K token rate is lower than its 1080p rate, but a 4K second has four times the pixels, so 4K still costs more per second, as BytePlus's own examples show.",
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+      }
+    },
+    {
+      "id": "bytedance-seedance-2-6-flash",
+      "vendorModelId": "dreamina-seedance-2-6-flash-261215",
+      "providerId": "bytedance",
+      "displayName": "Seedance 2.6 Flash",
+      "status": "current",
+      "billing": "per-video-tokens",
+      "prices": [
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.102,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.204,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        }
+      ],
+      "tokenRates": {
+        "videoPerMillion": 4.2,
+        "byResolution": {
+          "720p": 4.7,
+          "1080p": 4.2
+        },
+        "tokenFormula": "(input + output seconds) × width × height × fps / 1024"
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+      }
+    },
+    {
+      "id": "bytedance-seedance-2-5",
+      "vendorModelId": "dreamina-seedance-2-5-260628",
+      "providerId": "bytedance",
+      "displayName": "Seedance 2.5",
+      "status": "current",
+      "billing": "per-video-tokens",
+      "prices": [
+        {
+          "resolution": "480p",
+          "audio": "any",
+          "usdPerSecond": 0.103,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        },
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.231,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.569,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        },
+        {
+          "resolution": "4K",
+          "audio": "any",
+          "usdPerSecond": 0.914,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        }
+      ],
+      "tokenRates": {
+        "videoPerMillion": 4.7,
+        "byResolution": {
+          "480p": 10.7,
+          "720p": 10.7,
+          "1080p": 11.7,
+          "4K": 4.7
+        },
+        "tokenFormula": "(input + output seconds) × width × height × fps / 1024"
+      },
+      "note": "BytePlus's 4K token rate is lower than its 1080p rate, but a 4K second has four times the pixels, so 4K still costs more per second, as BytePlus's own examples show.",
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+      }
+    },
+    {
+      "id": "bytedance-seedance-2-5-flash",
+      "vendorModelId": "dreamina-seedance-2-5-flash-261115",
+      "providerId": "bytedance",
+      "displayName": "Seedance 2.5 Flash",
+      "status": "current",
+      "billing": "per-video-tokens",
+      "prices": [
+        {
+          "resolution": "480p",
+          "audio": "any",
+          "usdPerSecond": 0.07,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        },
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.15,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        }
+      ],
+      "tokenRates": {
+        "videoPerMillion": 7,
+        "byResolution": {
+          "480p": 7,
+          "720p": 7
+        },
+        "tokenFormula": "(input + output seconds) × width × height × fps / 1024"
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+      }
+    },
+    {
+      "id": "bytedance-seedance-2-0",
+      "vendorModelId": "dreamina-seedance-2-0-260128",
+      "providerId": "bytedance",
+      "displayName": "Seedance 2.0",
+      "status": "current",
+      "billing": "per-video-tokens",
+      "prices": [
+        {
+          "resolution": "480p",
+          "audio": "any",
+          "usdPerSecond": 0.07,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        },
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.15,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.37,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        },
+        {
+          "resolution": "4K",
+          "audio": "any",
+          "usdPerSecond": 0.78,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        }
+      ],
+      "tokenRates": {
+        "videoPerMillion": 4,
+        "byResolution": {
+          "480p": 7,
+          "720p": 7,
+          "1080p": 7.7,
+          "4K": 4
+        },
+        "tokenFormula": "(input + output seconds) × width × height × fps / 1024"
+      },
+      "note": "BytePlus's 4K token rate is lower than its 1080p rate, but a 4K second has four times the pixels, so 4K still costs more per second, as BytePlus's own examples show.",
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+      }
+    },
+    {
+      "id": "bytedance-seedance-2-0-fast",
+      "vendorModelId": "dreamina-seedance-2-0-fast-260128",
+      "providerId": "bytedance",
+      "displayName": "Seedance 2.0 Fast",
+      "status": "current",
+      "billing": "per-video-tokens",
+      "prices": [
+        {
+          "resolution": "480p",
+          "audio": "any",
+          "usdPerSecond": 0.06,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        },
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.12,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        }
+      ],
+      "tokenRates": {
+        "videoPerMillion": 5.6,
+        "byResolution": {
+          "480p": 5.6,
+          "720p": 5.6
+        },
+        "tokenFormula": "(input + output seconds) × width × height × fps / 1024"
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+      }
+    },
+    {
+      "id": "bytedance-seedance-2-0-mini",
+      "vendorModelId": "dreamina-seedance-2-0-mini-260615",
+      "providerId": "bytedance",
+      "displayName": "Seedance 2.0 Mini",
+      "status": "current",
+      "billing": "per-video-tokens",
+      "prices": [
+        {
+          "resolution": "480p",
+          "audio": "any",
+          "usdPerSecond": 0.04,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        },
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.08,
+          "basis": "vendor-stated",
+          "label": "BytePlus's own worked example: 16:9, 24 fps, 5-second clip, no input video"
+        }
+      ],
+      "tokenRates": {
+        "videoPerMillion": 3.5,
+        "byResolution": {
+          "480p": 3.5,
+          "720p": 3.5
+        },
+        "tokenFormula": "(input + output seconds) × width × height × fps / 1024"
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+      }
+    },
+    {
+      "id": "bytedance-seedance-1-0-pro",
+      "vendorModelId": "seedance-1-0-pro-250528",
+      "providerId": "bytedance",
+      "displayName": "Seedance 1.0 Pro",
+      "status": "current",
+      "billing": "per-video-tokens",
+      "prices": [
+        {
+          "resolution": "480p",
+          "audio": "any",
+          "usdPerSecond": 0.024,
+          "basis": "calculated",
+          "working": "BytePlus's example: 864×480, 24 fps, 5 s = 48,600 tokens = $0.12; $0.12 ÷ 5 s = $0.024 a second"
+        },
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.052,
+          "basis": "calculated",
+          "working": "BytePlus's example: 1248×704, 24 fps, 5 s = 102,960 tokens = $0.26; $0.26 ÷ 5 s = $0.052 a second"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.122,
+          "basis": "calculated",
+          "working": "BytePlus's example: 1920×1088, 24 fps, 5 s = 244,800 tokens = $0.61; $0.61 ÷ 5 s = $0.122 a second"
+        }
+      ],
+      "tokenRates": {
+        "videoPerMillion": 2.5,
+        "byResolution": {
+          "480p": 2.5,
+          "720p": 2.5,
+          "1080p": 2.5
+        },
+        "tokenFormula": "(input + output seconds) × width × height × fps / 1024"
+      },
+      "batchFactor": 0.5,
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+      }
+    },
+    {
+      "id": "bytedance-seedance-1-0-pro-fast",
+      "vendorModelId": "seedance-1-0-pro-fast-251015",
+      "providerId": "bytedance",
+      "displayName": "Seedance 1.0 Pro Fast",
+      "status": "current",
+      "billing": "per-video-tokens",
+      "prices": [
+        {
+          "resolution": "480p",
+          "audio": "any",
+          "usdPerSecond": 0.01,
+          "basis": "calculated",
+          "working": "BytePlus's example: 480p, 5 s = $0.05; $0.05 ÷ 5 s = $0.01 a second"
+        },
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.02,
+          "basis": "calculated",
+          "working": "BytePlus's example: 720p, 5 s = $0.10; $0.10 ÷ 5 s = $0.02 a second"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.048,
+          "basis": "calculated",
+          "working": "BytePlus's example: 1920×1088, 24 fps, 5 s = 244,800 tokens = $0.24; $0.24 ÷ 5 s = $0.048 a second"
+        }
+      ],
+      "tokenRates": {
+        "videoPerMillion": 1,
+        "byResolution": {
+          "480p": 1,
+          "720p": 1,
+          "1080p": 1
+        },
+        "tokenFormula": "(input + output seconds) × width × height × fps / 1024"
+      },
+      "batchFactor": 0.5,
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+      }
+    },
+    {
+      "id": "meta-muse-video-2",
+      "vendorModelId": "muse-video-2.0",
+      "providerId": "meta",
+      "displayName": "Muse Video 2",
+      "status": "current",
+      "generatesAudio": true,
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.08,
+          "basis": "list"
+        }
+      ],
+      "inputVideo": {
+        "usdPerSecond": 0.08
+      },
+      "maxSeconds": 30,
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://dev.meta.ai/models/muse-video"
+      }
+    },
+    {
+      "id": "black-forest-labs-flux-3-1-video-quality",
+      "vendorModelId": "flux-3.1-video",
+      "providerId": "black-forest-labs",
+      "displayName": "FLUX 3.1 Video Quality",
+      "aka": "flux-3.1-video with quality \"quality\"",
+      "status": "current",
+      "generatesAudio": true,
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.12,
+          "basis": "list",
+          "label": "HD (0.5–1 MP a frame)"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.22,
+          "basis": "list",
+          "label": "Full HD (1–2 MP)"
+        },
+        {
+          "resolution": "1440p",
+          "audio": "any",
+          "usdPerSecond": 0.28,
+          "basis": "list",
+          "label": "QHD (2–4 MP)"
+        },
+        {
+          "resolution": "4K",
+          "audio": "any",
+          "usdPerSecond": 0.41,
+          "basis": "list",
+          "label": "UHD (4–8 MP)"
+        }
+      ],
+      "maxSeconds": 20,
+      "note": "Text- or image-to-video rate. Black Forest Labs prices reference-to-video higher on the same page.",
+      "intro": {
+        "factor": 0.5,
+        "until": "2026-12-23",
+        "note": "\"50% off until 23 Dec\", as Black Forest Labs' page states"
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://bfl.ai/pricing"
+      }
+    },
+    {
+      "id": "black-forest-labs-flux-3-1-video-fast",
+      "vendorModelId": "flux-3.1-video",
+      "providerId": "black-forest-labs",
+      "displayName": "FLUX 3.1 Video Fast",
+      "aka": "flux-3.1-video with quality \"fast\"",
+      "status": "current",
+      "generatesAudio": true,
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "720p",
+          "audio": "any",
+          "usdPerSecond": 0.1,
+          "basis": "list",
+          "label": "HD (0.5–1 MP a frame)"
+        },
+        {
+          "resolution": "1080p",
+          "audio": "any",
+          "usdPerSecond": 0.2,
+          "basis": "list",
+          "label": "Full HD (1–2 MP)"
+        },
+        {
+          "resolution": "1440p",
+          "audio": "any",
+          "usdPerSecond": 0.26,
+          "basis": "list",
+          "label": "QHD (2–4 MP)"
+        },
+        {
+          "resolution": "4K",
+          "audio": "any",
+          "usdPerSecond": 0.39,
+          "basis": "list",
+          "label": "UHD (4–8 MP)"
+        }
+      ],
+      "maxSeconds": 20,
+      "note": "Text- or image-to-video rate. Black Forest Labs prices reference-to-video higher on the same page.",
+      "intro": {
+        "factor": 0.5,
+        "until": "2026-12-23",
+        "note": "\"50% off until 23 Dec\", as Black Forest Labs' page states"
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://bfl.ai/pricing"
+      }
+    },
+    {
+      "id": "runway-gen-4-5",
+      "vendorModelId": "gen4.5",
+      "providerId": "runway",
+      "displayName": "Gen-4.5",
+      "status": "current",
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "any",
+          "audio": "any",
+          "usdPerSecond": 0.12,
+          "basis": "list",
+          "label": "12 credits a second at $0.01 a credit"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.dev.runwayml.com/guides/pricing/"
+      }
+    },
+    {
+      "id": "runway-gen-4-turbo",
+      "vendorModelId": "gen4_turbo",
+      "providerId": "runway",
+      "displayName": "Gen-4 Turbo",
+      "status": "current",
+      "billing": "per-second",
+      "prices": [
+        {
+          "resolution": "any",
+          "audio": "any",
+          "usdPerSecond": 0.05,
+          "basis": "list",
+          "label": "5 credits a second at $0.01 a credit"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.dev.runwayml.com/guides/pricing/"
+      }
+    }
+  ]
 }

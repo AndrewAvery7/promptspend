@@ -74,13 +74,25 @@ export interface VideoTokenRates {
   /** How the vendor counts tokens, in its own words, e.g. "(input + output
    *  seconds) × width × height × fps / 1024". */
   tokenFormula?: string;
+  /** The rate per resolution, when the vendor prices tokens differently by
+   *  resolution (ByteDance). `videoPerMillion` is then the lowest of them. */
+  byResolution?: Partial<Record<VideoResolution, number>>;
   textInputPerMillion?: number;
 }
 
-/** Feeding a video in (edit, extend, reference). */
+/**
+ * Feeding a video in (edit, extend, reference). Exactly one of the three
+ * ways a vendor states it:
+ *   usdPerSecond   one rate for every input second (0 when free)
+ *   atOutputRate   input seconds cost the same as output seconds at the
+ *                  chosen resolution (Alibaba's Wan 3.0: "billable duration =
+ *                  input video duration + output video duration")
+ *   byResolution   input seconds have their own rate per resolution
+ */
 export interface VideoInputPrice {
-  /** USD per second of input video; 0 when the vendor says it is free. */
-  usdPerSecond: number;
+  usdPerSecond?: number;
+  atOutputRate?: true;
+  byResolution?: Partial<Record<VideoResolution, number>>;
   note?: string;
 }
 
@@ -99,6 +111,9 @@ export interface VideoModel extends MediaRowBase {
   maxSeconds?: number;
   /** Batch / offline price multiplier, when the vendor offers one. */
   batchFactor?: number;
+  /** Something a reader must know to read the prices right, shown on the
+   *  model's page, e.g. why a lower token rate still costs more per second. */
+  note?: string;
 }
 
 export type VideoProvider = MediaProvider;
@@ -207,14 +222,51 @@ export function validateVideoCatalog(input: unknown): string[] {
       const t = m.tokenRates;
       if (!t || !isRate(t.videoPerMillion) || t.videoPerMillion === 0)
         errors.push(`${label}: a token-billed model needs tokenRates.videoPerMillion`);
-      else if (t.textInputPerMillion !== undefined && !isRate(t.textInputPerMillion))
-        errors.push(`${label}: tokenRates.textInputPerMillion must be a rate`);
+      else {
+        if (t.textInputPerMillion !== undefined && !isRate(t.textInputPerMillion))
+          errors.push(`${label}: tokenRates.textInputPerMillion must be a rate`);
+        if (t.byResolution !== undefined) {
+          const rates = Object.entries(t.byResolution);
+          if (rates.length === 0) errors.push(`${label}: tokenRates.byResolution is empty`);
+          for (const [res, rate] of rates) {
+            if (!VIDEO_RESOLUTIONS.includes(res as VideoResolution))
+              errors.push(`${label}: tokenRates.byResolution has an unknown resolution "${res}"`);
+            if (!isRate(rate) || rate === 0)
+              errors.push(`${label}: tokenRates.byResolution.${res} must be a rate`);
+          }
+          if (rates.length > 0 && Math.min(...rates.map(([, r]) => r as number)) !== t.videoPerMillion)
+            errors.push(`${label}: tokenRates.videoPerMillion must be the lowest byResolution rate`);
+        }
+      }
     } else if (m.tokenRates !== undefined) {
       errors.push(`${label}: tokenRates belong only to token-billed models`);
     }
 
-    if (m.inputVideo !== undefined && !isRate(m.inputVideo.usdPerSecond, MAX_USD_PER_SECOND))
-      errors.push(`${label}: inputVideo.usdPerSecond must be a per-second price`);
+    if (m.inputVideo !== undefined) {
+      const iv = m.inputVideo;
+      const ways = [
+        iv.usdPerSecond !== undefined,
+        iv.atOutputRate !== undefined,
+        iv.byResolution !== undefined,
+      ];
+      if (ways.filter(Boolean).length !== 1)
+        errors.push(`${label}: inputVideo needs exactly one of usdPerSecond, atOutputRate or byResolution`);
+      if (iv.usdPerSecond !== undefined && !isRate(iv.usdPerSecond, MAX_USD_PER_SECOND))
+        errors.push(`${label}: inputVideo.usdPerSecond must be a per-second price`);
+      if (iv.atOutputRate !== undefined && iv.atOutputRate !== true)
+        errors.push(`${label}: inputVideo.atOutputRate can only be true`);
+      if (iv.byResolution !== undefined)
+        for (const [res, rate] of Object.entries(iv.byResolution)) {
+          if (!VIDEO_RESOLUTIONS.includes(res as VideoResolution))
+            errors.push(`${label}: inputVideo.byResolution has an unknown resolution "${res}"`);
+          if (!isRate(rate, MAX_USD_PER_SECOND))
+            errors.push(`${label}: inputVideo.byResolution.${res} must be a price`);
+        }
+    }
+    if (m.note !== undefined && (typeof m.note !== 'string' || m.note.trim() === ''))
+      errors.push(`${label}: note must be text`);
+    if (typeof m.note === 'string' && TOKEN_PRICE_WORDING.test(m.note))
+      errors.push(`${label}: per-token wording does not belong in a video row's note`);
     if (m.inputImageUsd !== undefined && !isRate(m.inputImageUsd, MAX_USD_PER_SECOND))
       errors.push(`${label}: inputImageUsd must be a per-image price`);
     if (
@@ -260,8 +312,20 @@ export function videoCatalogHash(
         [...m.prices]
           .sort((a, b) => `${a.resolution}/${a.audio}`.localeCompare(`${b.resolution}/${b.audio}`))
           .map((p) => [p.resolution, p.audio, p.usdPerSecond, p.basis]),
-        m.tokenRates ? [m.tokenRates.videoPerMillion, m.tokenRates.textInputPerMillion ?? null] : null,
-        m.inputVideo?.usdPerSecond ?? null,
+        m.tokenRates
+          ? [
+              m.tokenRates.videoPerMillion,
+              m.tokenRates.textInputPerMillion ?? null,
+              m.tokenRates.byResolution ? Object.entries(m.tokenRates.byResolution).sort() : null,
+            ]
+          : null,
+        m.inputVideo
+          ? [
+              m.inputVideo.usdPerSecond ?? null,
+              m.inputVideo.atOutputRate ?? null,
+              m.inputVideo.byResolution ? Object.entries(m.inputVideo.byResolution).sort() : null,
+            ]
+          : null,
         m.inputImageUsd ?? null,
         m.maxSeconds ?? null,
         m.batchFactor ?? null,

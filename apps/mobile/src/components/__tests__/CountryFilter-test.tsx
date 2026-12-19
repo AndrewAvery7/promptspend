@@ -67,7 +67,7 @@ describe('CountryFilter', () => {
 describe('country-filter copy', () => {
   test('uses understandable country names and falls back safely for new ISO codes', () => {
     expect(countryName('cn')).toBe('China');
-    expect(countryName('DE')).toBe('DE');
+    expect(countryName('BR')).toBe('BR');
     expect(countryFlag('us')).toBe('🇺🇸');
     expect(countryFlag('unknown')).toBe('🌐');
   });
