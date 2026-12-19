@@ -2413,7 +2413,8 @@
         "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       "releaseDate": "2026-12-18",
-      "maxOutput": 1048576
+      "maxOutput": 1048576,
+      "capabilityIndex": 94
     },
     {
       "id": "gemini-gemini-4-hydrogen",

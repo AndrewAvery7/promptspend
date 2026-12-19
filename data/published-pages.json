@@ -3,8 +3,8 @@
   "pages": {
     "/compare/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-17",
-      "fingerprint": "1ed869735f149c"
+      "lastmod": "2026-12-19",
+      "fingerprint": "197154c61a8a86"
     },
     "/compare/amazon-nova-2-lite-v1-0-vs-claude-haiku-4-5/": {
       "published": "2026-10-29",
@@ -475,6 +475,13 @@
       "left": "claude-opus-5-5",
       "right": "gemini-4-carbon"
     },
+    "/compare/claude-opus-5-5-vs-gemini-4-helium-eap/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1e01a633774a9b",
+      "left": "claude-opus-5-5",
+      "right": "gemini-4-helium-eap"
+    },
     "/compare/claude-opus-5-5-vs-gemini-4-neon/": {
       "published": "2026-11-25",
       "lastmod": "2026-12-06",
@@ -642,6 +649,13 @@
       "fingerprint": "1e7f1328fa6cd5",
       "left": "claude-sonnet-5-5",
       "right": "gemini-4-argon"
+    },
+    "/compare/claude-sonnet-5-5-vs-gemini-4-helium-eap/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "14ae36a44ae5d9",
+      "left": "claude-sonnet-5-5",
+      "right": "gemini-4-helium-eap"
     },
     "/compare/claude-sonnet-5-5-vs-gemini-4-hydrogen/": {
       "published": "2026-11-25",
@@ -1293,6 +1307,20 @@
       "fingerprint": "0ab9be2d0402cd",
       "left": "gemini-4-carbon",
       "right": "gpt-6-3-astra"
+    },
+    "/compare/gemini-4-helium-eap-vs-gpt-6-2-sol/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "1180172e85d44a",
+      "left": "gemini-4-helium-eap",
+      "right": "gpt-6-2-sol"
+    },
+    "/compare/gemini-4-helium-eap-vs-minimax-m4/": {
+      "published": "2026-12-19",
+      "lastmod": "2026-12-19",
+      "fingerprint": "00f73d00acf18e",
+      "left": "gemini-4-helium-eap",
+      "right": "minimax-m4"
     },
     "/compare/gemini-4-hydrogen-vs-gpt-6-1-sol/": {
       "published": "2026-11-25",
