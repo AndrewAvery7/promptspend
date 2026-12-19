@@ -1773,7 +1773,7 @@
       "releaseDate": "2026-05-07"
     },
     {
-      "$note": "Added 2026-10-24. OpenAI still sells the GPT-4.1 and GPT-4o families (listed under 'Other text/chat models' on the pricing page) but they are two generations behind, so they are marked legacy: shown with their rate card, kept out of comparisons. Provenance only: the page's figures match the feed, so the rate keeps flowing from the feed. gpt-4.1-nano is deliberately absent: the feed gives it a deprecation date of 2026-10-23 while the page still lists it, and that conflict is not ours to settle.",
+      "$note": "Added 2026-10-24. OpenAI still sells the GPT-4.1 and GPT-4o families (listed under 'Other text/chat models' on the pricing page) but they are two generations behind, so they are marked legacy: shown with their rate card, kept out of comparisons. Provenance only: the page's figures match the feed, so the rate keeps flowing from the feed. gpt-4.1-nano is deliberately absent: the feed gives it a deprecation date of 2026-10-23 while the page still lists it, and that conflict is not ours to settle. Shutdown scheduled (recorded 2026-12-19): OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-19) lists `gpt-4.1`, `gpt-4.1-2025-04-14` as Deprecated with shutdown date Jan 14, 2027 and replacement `gpt-6-luna`, announced Oct 14, 2026; OpenAI emailed API customers the same date on 2026-12-19. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
       "id": "gpt-4.1",
       "providerId": "openai",
       "displayName": "GPT-4.1",
@@ -1783,6 +1783,7 @@
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
+      "$note": "Shutdown scheduled (recorded 2026-12-19): OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-19) lists `gpt-4.1-mini`, `gpt-4.1-mini-2025-04-14` as Deprecated with shutdown date Jan 14, 2027 and replacement `gpt-6-luna`, announced Oct 14, 2026; OpenAI emailed API customers the same date on 2026-12-19. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
       "id": "gpt-4.1-mini",
       "providerId": "openai",
       "displayName": "GPT-4.1 Mini",
@@ -1792,6 +1793,7 @@
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
+      "$note": "Shutdown scheduled (recorded 2026-12-19): OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-19) lists `gpt-4o`, `gpt-4o-2024-08-06`, `gpt-4o-2024-11-20` as Deprecated with shutdown date Jan 14, 2027 and replacement `gpt-6-luna`, announced Oct 14, 2026; OpenAI emailed API customers the same date on 2026-12-19. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
       "id": "gpt-4o",
       "providerId": "openai",
       "displayName": "GPT-4o",
@@ -1801,6 +1803,7 @@
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
+      "$note": "Shutdown scheduled (recorded 2026-12-19): OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-19) lists `gpt-4o-mini`, `gpt-4o-mini-2024-07-18` as Deprecated with shutdown date Jan 14, 2027 and replacement `gpt-6-luna`, announced Oct 14, 2026; OpenAI emailed API customers the same date on 2026-12-19. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
       "id": "gpt-4o-mini",
       "providerId": "openai",
       "displayName": "GPT-4o Mini",
