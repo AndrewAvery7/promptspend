@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "section": "images",
   "generatedAt": "2026-12-19T00:00:00.000Z",
-  "catalogHash": "6bf20da341800cf0",
+  "catalogHash": "28d0030d39ba8b93",
   "providers": [
     {
       "id": "google",
@@ -204,6 +204,7 @@
         "textInputPerMillion": 0.25,
         "imageInputPerMillion": 0.25
       },
+      "batchFactor": 0.5,
       "provenance": {
         "source": "vendor",
         "lastVerified": "2026-12-19",
@@ -279,73 +280,11 @@
         "textInputPerMillion": 0.3,
         "imageInputPerMillion": 0.3
       },
+      "batchFactor": 0.5,
       "provenance": {
         "source": "vendor",
         "lastVerified": "2026-12-19",
         "verifiedUrl": "https://aistudio.google.com/docs/pricing"
-      }
-    },
-    {
-      "id": "google-imagen-4-ultra",
-      "vendorModelId": "Imagen 4 Ultra",
-      "providerId": "google",
-      "displayName": "Imagen 4 Ultra",
-      "status": "current",
-      "billing": "per-image",
-      "prices": [
-        {
-          "size": "any",
-          "quality": "standard",
-          "usd": 0.06,
-          "basis": "list"
-        }
-      ],
-      "provenance": {
-        "source": "vendor",
-        "lastVerified": "2026-12-19",
-        "verifiedUrl": "https://cloud.google.com/model-garden/pricing"
-      }
-    },
-    {
-      "id": "google-imagen-4",
-      "vendorModelId": "Imagen 4",
-      "providerId": "google",
-      "displayName": "Imagen 4",
-      "status": "current",
-      "billing": "per-image",
-      "prices": [
-        {
-          "size": "any",
-          "quality": "standard",
-          "usd": 0.04,
-          "basis": "list"
-        }
-      ],
-      "provenance": {
-        "source": "vendor",
-        "lastVerified": "2026-12-19",
-        "verifiedUrl": "https://cloud.google.com/model-garden/pricing"
-      }
-    },
-    {
-      "id": "google-imagen-4-fast",
-      "vendorModelId": "Imagen 4 Fast",
-      "providerId": "google",
-      "displayName": "Imagen 4 Fast",
-      "status": "current",
-      "billing": "per-image",
-      "prices": [
-        {
-          "size": "any",
-          "quality": "standard",
-          "usd": 0.02,
-          "basis": "list"
-        }
-      ],
-      "provenance": {
-        "source": "vendor",
-        "lastVerified": "2026-12-19",
-        "verifiedUrl": "https://cloud.google.com/model-garden/pricing"
       }
     },
     {
@@ -648,11 +587,11 @@
           "label": "up to 4.62 megapixels"
         },
         {
-          "size": "4K",
+          "size": "3K",
           "quality": "standard",
           "usd": 0.079,
           "basis": "list",
-          "label": "up to 8.29 megapixels (3840x2160)"
+          "label": "up to 2880x2880 (8.29 megapixels)"
         }
       ],
       "inputImage": {
@@ -691,7 +630,7 @@
           "quality": "standard",
           "usd": 0.09,
           "basis": "list",
-          "label": "above 2.61 megapixels"
+          "label": "above 2.61 megapixels (larger than 1.5K)"
         }
       ],
       "inputImage": {
