@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "section": "images",
   "generatedAt": "2026-12-19T00:00:00.000Z",
-  "catalogHash": "0863a1da927eaf60",
+  "catalogHash": "6bf20da341800cf0",
   "providers": [
     {
       "id": "google",
@@ -41,5 +41,794 @@
       "pricingUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
     }
   ],
-  "models": []
+  "models": [
+    {
+      "id": "google-nano-banana-3",
+      "vendorModelId": "gemini-nano-banana-3",
+      "providerId": "google",
+      "displayName": "Nano Banana 3",
+      "status": "current",
+      "billing": "per-image-tokens",
+      "prices": [
+        {
+          "size": "1K",
+          "quality": "standard",
+          "usd": 0.0336,
+          "basis": "vendor-stated",
+          "label": "1,120 output tokens per image, as Google's pricing page states"
+        },
+        {
+          "size": "2K",
+          "quality": "standard",
+          "usd": 0.0504,
+          "basis": "vendor-stated",
+          "label": "1,680 output tokens per image, as Google's pricing page states"
+        },
+        {
+          "size": "4K",
+          "quality": "standard",
+          "usd": 0.113,
+          "basis": "vendor-stated",
+          "label": "3,780 output tokens per image, as Google's pricing page states"
+        },
+        {
+          "size": "8K",
+          "quality": "standard",
+          "usd": 0.3402,
+          "basis": "vendor-stated",
+          "label": "11,340 output tokens per image, as Google's pricing page states"
+        }
+      ],
+      "tokenRates": {
+        "imageOutputPerMillion": 30,
+        "textInputPerMillion": 1.5,
+        "imageInputPerMillion": 1.5
+      },
+      "batchFactor": 0.5,
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://aistudio.google.com/docs/pricing"
+      }
+    },
+    {
+      "id": "google-nano-banana-2-1",
+      "vendorModelId": "gemini-nano-banana-2.1",
+      "providerId": "google",
+      "displayName": "Nano Banana 2.1",
+      "status": "current",
+      "billing": "per-image-tokens",
+      "prices": [
+        {
+          "size": "1K",
+          "quality": "standard",
+          "usd": 0.0336,
+          "basis": "vendor-stated",
+          "label": "1,120 output tokens per image, as Google's pricing page states"
+        },
+        {
+          "size": "2K",
+          "quality": "standard",
+          "usd": 0.0504,
+          "basis": "vendor-stated",
+          "label": "1,680 output tokens per image, as Google's pricing page states"
+        },
+        {
+          "size": "4K",
+          "quality": "standard",
+          "usd": 0.113,
+          "basis": "vendor-stated",
+          "label": "3,780 output tokens per image, as Google's pricing page states"
+        }
+      ],
+      "tokenRates": {
+        "imageOutputPerMillion": 30,
+        "textInputPerMillion": 1.5,
+        "imageInputPerMillion": 1.5
+      },
+      "batchFactor": 0.5,
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://aistudio.google.com/docs/pricing"
+      }
+    },
+    {
+      "id": "google-nano-banana-2",
+      "vendorModelId": "gemini-3.1-flash-image",
+      "providerId": "google",
+      "displayName": "Nano Banana 2",
+      "status": "current",
+      "billing": "per-image-tokens",
+      "prices": [
+        {
+          "size": "0.5K",
+          "quality": "standard",
+          "usd": 0.045,
+          "basis": "vendor-stated",
+          "label": "747 output tokens per image, as Google's pricing page states"
+        },
+        {
+          "size": "1K",
+          "quality": "standard",
+          "usd": 0.067,
+          "basis": "vendor-stated",
+          "label": "1,120 output tokens per image, as Google's pricing page states"
+        },
+        {
+          "size": "2K",
+          "quality": "standard",
+          "usd": 0.101,
+          "basis": "vendor-stated",
+          "label": "1,680 output tokens per image, as Google's pricing page states"
+        },
+        {
+          "size": "4K",
+          "quality": "standard",
+          "usd": 0.151,
+          "basis": "vendor-stated",
+          "label": "2,520 output tokens per image, as Google's pricing page states"
+        }
+      ],
+      "aka": "Gemini 3.1 Flash Image",
+      "tokenRates": {
+        "imageOutputPerMillion": 60,
+        "textInputPerMillion": 0.5,
+        "imageInputPerMillion": 0.5
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://aistudio.google.com/docs/pricing"
+      }
+    },
+    {
+      "id": "google-nano-banana-2-lite",
+      "vendorModelId": "gemini-3.1-flash-lite-image",
+      "providerId": "google",
+      "displayName": "Nano Banana 2 Lite",
+      "status": "current",
+      "billing": "per-image-tokens",
+      "prices": [
+        {
+          "size": "1K",
+          "quality": "standard",
+          "usd": 0.0336,
+          "basis": "vendor-stated",
+          "label": "1,120 output tokens per image, as Google's pricing page states"
+        }
+      ],
+      "aka": "Gemini 3.1 Flash Lite Image",
+      "tokenRates": {
+        "imageOutputPerMillion": 30,
+        "textInputPerMillion": 0.25,
+        "imageInputPerMillion": 0.25
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://aistudio.google.com/docs/pricing"
+      }
+    },
+    {
+      "id": "google-nano-banana-pro",
+      "vendorModelId": "gemini-3-pro-image",
+      "providerId": "google",
+      "displayName": "Nano Banana Pro",
+      "status": "current",
+      "billing": "per-image-tokens",
+      "prices": [
+        {
+          "size": "1K",
+          "quality": "standard",
+          "usd": 0.134,
+          "basis": "vendor-stated",
+          "label": "1,120 output tokens per image, as Google's pricing page states"
+        },
+        {
+          "size": "2K",
+          "quality": "standard",
+          "usd": 0.134,
+          "basis": "vendor-stated",
+          "label": "1,120 output tokens per image, as Google's pricing page states"
+        },
+        {
+          "size": "4K",
+          "quality": "standard",
+          "usd": 0.24,
+          "basis": "vendor-stated",
+          "label": "2,000 output tokens per image, as Google's pricing page states"
+        }
+      ],
+      "aka": "Gemini 3 Pro Image",
+      "tokenRates": {
+        "imageOutputPerMillion": 120,
+        "textInputPerMillion": 2,
+        "imageInputPerMillion": 2
+      },
+      "inputImage": {
+        "usd": 0.0011,
+        "note": "560 tokens per input image, as Google states"
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://aistudio.google.com/docs/pricing"
+      }
+    },
+    {
+      "id": "google-nano-banana",
+      "vendorModelId": "gemini-2.5-flash-image",
+      "providerId": "google",
+      "displayName": "Nano Banana",
+      "status": "deprecated",
+      "billing": "per-image-tokens",
+      "prices": [
+        {
+          "size": "1K",
+          "quality": "standard",
+          "usd": 0.039,
+          "basis": "vendor-stated",
+          "label": "up to 1024x1024; 1,290 output tokens, as Google states"
+        }
+      ],
+      "aka": "Gemini 2.5 Flash Image",
+      "shutdownDate": "2027-03-15",
+      "tokenRates": {
+        "imageOutputPerMillion": 30,
+        "textInputPerMillion": 0.3,
+        "imageInputPerMillion": 0.3
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://aistudio.google.com/docs/pricing"
+      }
+    },
+    {
+      "id": "google-imagen-4-ultra",
+      "vendorModelId": "Imagen 4 Ultra",
+      "providerId": "google",
+      "displayName": "Imagen 4 Ultra",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "any",
+          "quality": "standard",
+          "usd": 0.06,
+          "basis": "list"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://cloud.google.com/model-garden/pricing"
+      }
+    },
+    {
+      "id": "google-imagen-4",
+      "vendorModelId": "Imagen 4",
+      "providerId": "google",
+      "displayName": "Imagen 4",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "any",
+          "quality": "standard",
+          "usd": 0.04,
+          "basis": "list"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://cloud.google.com/model-garden/pricing"
+      }
+    },
+    {
+      "id": "google-imagen-4-fast",
+      "vendorModelId": "Imagen 4 Fast",
+      "providerId": "google",
+      "displayName": "Imagen 4 Fast",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "any",
+          "quality": "standard",
+          "usd": 0.02,
+          "basis": "list"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://cloud.google.com/model-garden/pricing"
+      }
+    },
+    {
+      "id": "xai-grok-imagine-image-2-0",
+      "vendorModelId": "grok-imagine-image-2.0",
+      "providerId": "xai",
+      "displayName": "Grok Imagine Image 2.0",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "1K",
+          "quality": "low",
+          "usd": 0.04,
+          "basis": "list"
+        },
+        {
+          "size": "1.5K",
+          "quality": "low",
+          "usd": 0.05,
+          "basis": "list"
+        },
+        {
+          "size": "2K",
+          "quality": "low",
+          "usd": 0.06,
+          "basis": "list"
+        },
+        {
+          "size": "1K",
+          "quality": "medium",
+          "usd": 0.06,
+          "basis": "list"
+        },
+        {
+          "size": "1.5K",
+          "quality": "medium",
+          "usd": 0.07,
+          "basis": "list"
+        },
+        {
+          "size": "2K",
+          "quality": "medium",
+          "usd": 0.08,
+          "basis": "list"
+        }
+      ],
+      "inputImage": {
+        "usd": 0.01
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.grok.com/developers/pricing"
+      }
+    },
+    {
+      "id": "xai-grok-imagine-image",
+      "vendorModelId": "grok-imagine-image",
+      "providerId": "xai",
+      "displayName": "Grok Imagine Image",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "1K",
+          "quality": "standard",
+          "usd": 0.02,
+          "basis": "list"
+        },
+        {
+          "size": "2K",
+          "quality": "standard",
+          "usd": 0.02,
+          "basis": "list"
+        }
+      ],
+      "inputImage": {
+        "usd": 0.002
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.grok.com/developers/pricing"
+      }
+    },
+    {
+      "id": "alibaba-qwen-image-3-0-pro",
+      "vendorModelId": "qwen-image-3.0-pro",
+      "providerId": "alibaba",
+      "displayName": "Qwen Image 3.0 Pro",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "1K",
+          "quality": "standard",
+          "usd": 0.04,
+          "basis": "list"
+        },
+        {
+          "size": "2K",
+          "quality": "standard",
+          "usd": 0.075,
+          "basis": "list"
+        }
+      ],
+      "inputImage": {
+        "usd": 0.003
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      }
+    },
+    {
+      "id": "alibaba-qwen-image-3-0",
+      "vendorModelId": "qwen-image-3.0",
+      "providerId": "alibaba",
+      "displayName": "Qwen Image 3.0",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "1K",
+          "quality": "standard",
+          "usd": 0.03,
+          "basis": "list"
+        },
+        {
+          "size": "2K",
+          "quality": "standard",
+          "usd": 0.03,
+          "basis": "list"
+        }
+      ],
+      "inputImage": {
+        "usd": 0.003
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      }
+    },
+    {
+      "id": "alibaba-qwen-image-2-1-pro",
+      "vendorModelId": "qwen-image-2.1-pro",
+      "providerId": "alibaba",
+      "displayName": "Qwen Image 2.1 Pro",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "any",
+          "quality": "standard",
+          "usd": 0.04,
+          "basis": "list"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      }
+    },
+    {
+      "id": "alibaba-qwen-image-2-1-turbo",
+      "vendorModelId": "qwen-image-2.1-turbo",
+      "providerId": "alibaba",
+      "displayName": "Qwen Image 2.1 Turbo",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "any",
+          "quality": "standard",
+          "usd": 0.016,
+          "basis": "list"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      }
+    },
+    {
+      "id": "alibaba-qwen-image-2-0-pro",
+      "vendorModelId": "qwen-image-2.0-pro",
+      "providerId": "alibaba",
+      "displayName": "Qwen Image 2.0 Pro",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "any",
+          "quality": "standard",
+          "usd": 0.075,
+          "basis": "list"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      }
+    },
+    {
+      "id": "alibaba-qwen-image-2-0",
+      "vendorModelId": "qwen-image-2.0",
+      "providerId": "alibaba",
+      "displayName": "Qwen Image 2.0",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "any",
+          "quality": "standard",
+          "usd": 0.035,
+          "basis": "list"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      }
+    },
+    {
+      "id": "alibaba-wan-2-7-image-pro",
+      "vendorModelId": "wan2.7-image-pro",
+      "providerId": "alibaba",
+      "displayName": "Wan 2.7 Image Pro",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "any",
+          "quality": "standard",
+          "usd": 0.075,
+          "basis": "list"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      }
+    },
+    {
+      "id": "alibaba-wan-2-7-image",
+      "vendorModelId": "wan2.7-image",
+      "providerId": "alibaba",
+      "displayName": "Wan 2.7 Image",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "any",
+          "quality": "standard",
+          "usd": 0.03,
+          "basis": "list"
+        }
+      ],
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
+      }
+    },
+    {
+      "id": "bytedance-seedream-5-5",
+      "vendorModelId": "dola-seedream-5-5-261028",
+      "providerId": "bytedance",
+      "displayName": "Seedream 5.5",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "1K",
+          "quality": "standard",
+          "usd": 0.02,
+          "basis": "list",
+          "label": "up to 2.60 megapixels"
+        },
+        {
+          "size": "1.5K",
+          "quality": "standard",
+          "usd": 0.02,
+          "basis": "list",
+          "label": "up to 2.60 megapixels"
+        },
+        {
+          "size": "2K",
+          "quality": "standard",
+          "usd": 0.035,
+          "basis": "list",
+          "label": "up to 4.62 megapixels"
+        },
+        {
+          "size": "4K",
+          "quality": "standard",
+          "usd": 0.079,
+          "basis": "list",
+          "label": "up to 8.29 megapixels (3840x2160)"
+        }
+      ],
+      "inputImage": {
+        "usd": 0.008
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+      }
+    },
+    {
+      "id": "bytedance-seedream-5-0-pro",
+      "vendorModelId": "dola-seedream-5-0-pro-260628",
+      "providerId": "bytedance",
+      "displayName": "Seedream 5.0 Pro",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "1K",
+          "quality": "standard",
+          "usd": 0.045,
+          "basis": "list",
+          "label": "up to 2.61 megapixels"
+        },
+        {
+          "size": "1.5K",
+          "quality": "standard",
+          "usd": 0.045,
+          "basis": "list",
+          "label": "up to 2.61 megapixels"
+        },
+        {
+          "size": "2K",
+          "quality": "standard",
+          "usd": 0.09,
+          "basis": "list",
+          "label": "above 2.61 megapixels"
+        }
+      ],
+      "inputImage": {
+        "usd": 0.003,
+        "note": "the first input image is free"
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+      }
+    },
+    {
+      "id": "bytedance-seedream-5-0-flash",
+      "vendorModelId": "dola-seedream-5-0-flash-260915",
+      "providerId": "bytedance",
+      "displayName": "Seedream 5.0 Flash",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "any",
+          "quality": "standard",
+          "usd": 0.018,
+          "basis": "list"
+        }
+      ],
+      "inputImage": {
+        "usd": 0,
+        "note": "input images are free"
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+      }
+    },
+    {
+      "id": "bytedance-seedream-5-0-lite",
+      "vendorModelId": "seedream-5-0-lite-260128",
+      "providerId": "bytedance",
+      "displayName": "Seedream 5.0 Lite",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "any",
+          "quality": "standard",
+          "usd": 0.035,
+          "basis": "list"
+        }
+      ],
+      "inputImage": {
+        "usd": 0,
+        "note": "input images are free"
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+      }
+    },
+    {
+      "id": "bytedance-seedream-4-5",
+      "vendorModelId": "seedream-4-5-251128",
+      "providerId": "bytedance",
+      "displayName": "Seedream 4.5",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "any",
+          "quality": "standard",
+          "usd": 0.04,
+          "basis": "list"
+        }
+      ],
+      "inputImage": {
+        "usd": 0,
+        "note": "input images are free"
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+      }
+    },
+    {
+      "id": "bytedance-seedream-4-0",
+      "vendorModelId": "seedream-4-0-250828",
+      "providerId": "bytedance",
+      "displayName": "Seedream 4.0",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "any",
+          "quality": "standard",
+          "usd": 0.03,
+          "basis": "list"
+        }
+      ],
+      "inputImage": {
+        "usd": 0,
+        "note": "input images are free"
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+      }
+    },
+    {
+      "id": "bytedance-seededit-3-0",
+      "vendorModelId": "seededit-3-0-i2i-250628",
+      "providerId": "bytedance",
+      "displayName": "SeedEdit 3.0",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "any",
+          "quality": "standard",
+          "usd": 0.03,
+          "basis": "list"
+        }
+      ],
+      "editOnly": true,
+      "inputImage": {
+        "usd": 0,
+        "note": "input images are free"
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-19",
+        "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+      }
+    }
+  ]
 }
