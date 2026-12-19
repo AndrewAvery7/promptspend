@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-19T07:17:57.706Z",
+  "checkedAt": "2026-12-19T21:08:29.848Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -83,7 +83,8 @@
         "gemini-gemini-2.5-flash-lite",
         "gemini-gemini-3.8-flash",
         "gemini-gemini-4-neon",
-        "gemini-gemini-4-hydrogen"
+        "gemini-gemini-4-hydrogen",
+        "gemini-gemini-4-helium-eap"
       ]
     },
     {
@@ -521,6 +522,18 @@
       "modelIds": [
         "dashscope-qwen3.5-35b-a3b"
       ]
+    },
+    {
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "ok": true,
+      "note": "41752 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "byteplus-dola-seed-2-1-turbo",
+        "byteplus-seed-2-0-pro",
+        "byteplus-seed-2-0-code-preview",
+        "byteplus-seed-2-0-lite",
+        "byteplus-seed-2-0-mini"
+      ]
     }
   ],
   "items": [
@@ -892,6 +905,12 @@
     },
     {
       "id": "gemini-gemini-4-hydrogen",
+      "url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $1.5/$7.5 (cached $0.075)"
+    },
+    {
+      "id": "gemini-gemini-4-helium-eap",
       "url": "https://ai.google.dev/gemini-api/docs/pricing",
       "status": "confirmed",
       "detail": "page lists $1.5/$7.5 (cached $0.075)"
@@ -1495,9 +1514,39 @@
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-35b-a3b",
       "status": "confirmed",
       "detail": "page lists $0.25/$2"
+    },
+    {
+      "id": "byteplus-dola-seed-2-1-turbo",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "page lists $0.5/$2.5 (cached $0.1)"
+    },
+    {
+      "id": "byteplus-seed-2-0-pro",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "page lists $0.5/$3 (cached $0.1)"
+    },
+    {
+      "id": "byteplus-seed-2-0-code-preview",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "page lists $0.5/$3 (cached $0.1)"
+    },
+    {
+      "id": "byteplus-seed-2-0-lite",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "page lists $0.25/$2 (cached $0.05)"
+    },
+    {
+      "id": "byteplus-seed-2-0-mini",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "page lists $0.1/$0.4 (cached $0.02)"
     }
   ],
-  "confirmed": 162,
+  "confirmed": 168,
   "mismatched": 0,
   "unconfirmed": 0
 }

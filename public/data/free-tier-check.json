@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-19T07:20:09.604Z",
+  "checkedAt": "2026-12-19T21:10:27.860Z",
   "facts": {
     "alibaba-account-info": {
       "status": "confirmed",
@@ -106,6 +106,46 @@
       "lastConfirmed": "2026-12-19"
     },
     "anthropic-tiers": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-19"
+    },
+    "bytedance-500k-tokens": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-19"
+    },
+    "bytedance-auto-pause": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-19"
+    },
+    "bytedance-collab-daily-tokens": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-19"
+    },
+    "bytedance-collab-no-collection": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-19"
+    },
+    "bytedance-collab-seed20-exit": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-19"
+    },
+    "bytedance-free-mode-eligibility": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-19"
+    },
+    "bytedance-new-user-quota": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-19"
+    },
+    "bytedance-no-batch": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-19"
+    },
+    "bytedance-quota-covers": {
+      "status": "confirmed",
+      "lastConfirmed": "2026-12-19"
+    },
+    "bytedance-quota-per-model": {
       "status": "confirmed",
       "lastConfirmed": "2026-12-19"
     },
