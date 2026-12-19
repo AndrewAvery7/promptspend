@@ -29,6 +29,7 @@ import { Catalog } from '@/lib/pricing/catalog';
 import type { Model, Pricing } from '@/lib/pricing/types';
 import { isCalendarDate, priceOn, type PriceHistory } from '@/lib/pricing/history';
 import { provenanceOf } from './provenance';
+import { imageSectionPointer, looksLikeImageModel } from './media';
 import { specialtyInfo } from '@/lib/pricing/specialty';
 
 // The comparison workload and the cheaper-model search moved to the site's lib
@@ -164,6 +165,24 @@ export function resolveModel(catalog: Catalog, query: string): Model | undefined
   );
 }
 
+/** An image model's name, and not the exact id of a text model. Checked before
+ *  the tolerant text match, which would otherwise pair "gpt-image-2" with a
+ *  text model whose id happens to contain part of it. */
+function isImageQuery(catalog: Catalog, query: string): boolean {
+  return looksLikeImageModel(query) && catalog.get(query) === undefined;
+}
+
+/** Image models named alongside text ones are listed back, uncosted. */
+function imageNote(imageModels: string[]) {
+  return imageModels.length === 0
+    ? {}
+    : { image_models: imageModels, image_models_see: imageSectionPointer(imageModels.join(', ')).see };
+}
+
+function withImageNote<T extends object>(result: T, imageModels: string[]): T {
+  return imageModels.length === 0 ? result : { ...result, ...imageNote(imageModels) };
+}
+
 function notFound(catalog: Catalog, query: string) {
   const suggestions = catalog.selectableModels
     .map((m) => m.id)
@@ -179,6 +198,7 @@ function notFound(catalog: Catalog, query: string) {
 // ---------------------------------------------------------------------------
 
 export function getPrice(catalog: Catalog, generatedAt: string, model_name: string, asOf: Date = new Date()) {
+  if (isImageQuery(catalog, model_name)) return imageSectionPointer(model_name);
   const model = resolveModel(catalog, model_name);
   if (!model) return notFound(catalog, model_name);
   return {
@@ -204,6 +224,7 @@ export function getPrice(catalog: Catalog, generatedAt: string, model_name: stri
 export function getPriceOn(catalog: Catalog, history: PriceHistory, model_name: string, as_of: string) {
   if (typeof as_of !== 'string' || !isCalendarDate(as_of))
     return { error: 'as_of must be a real date written YYYY-MM-DD.' };
+  if (isImageQuery(catalog, model_name)) return imageSectionPointer(model_name);
   const model = resolveModel(catalog, model_name);
   if (!model) return notFound(catalog, model_name);
   const r = priceOn(history, model.id, as_of);
@@ -306,14 +327,24 @@ export function estimateCost(catalog: Catalog, generatedAt: string, input: Estim
   // `get_price` will say what it cost. It is not costed here: an estimate is a
   // plan to spend money, and nobody can spend it on a model that is gone.
   const retired: string[] = [];
+  // Image models are named back with a pointer, never costed in tokens.
+  const imageModels: string[] = [];
   for (const name of input.models) {
+    if (isImageQuery(catalog, name)) {
+      imageModels.push(name);
+      continue;
+    }
     const m = resolveModel(catalog, name);
     if (!m) unknown.push(name);
     else if (m.aliasOf === undefined && !Catalog.isSelectable(m)) retired.push(m.id);
     else resolved.push(m);
   }
+  if (resolved.length === 0 && imageModels.length > 0 && unknown.length === 0 && retired.length === 0) {
+    return { ...imageSectionPointer(imageModels.join(', ')), image_models: imageModels };
+  }
   if (resolved.length === 0) {
     return {
+      image_models: imageModels.length > 0 ? imageModels : undefined,
       error:
         retired.length > 0 && unknown.length === 0
           ? 'Every requested model has been retired by its vendor and can no longer be used.'
@@ -324,7 +355,7 @@ export function estimateCost(catalog: Catalog, generatedAt: string, input: Estim
   }
 
   if (input.usage !== undefined)
-    return estimateUsage(catalog, generatedAt, resolved, input, unknown, retired);
+    return withImageNote(estimateUsage(catalog, generatedAt, resolved, input, unknown, retired), imageModels);
 
   const workload: Workload = {
     systemTokens: input.system_tokens ?? DEFAULT_WORKLOAD.systemTokens,
@@ -370,6 +401,7 @@ export function estimateCost(catalog: Catalog, generatedAt: string, input: Estim
     })),
     unknown_models: unknown.length > 0 ? unknown : undefined,
     retired_models: retired.length > 0 ? retired : undefined,
+    ...imageNote(imageModels),
     catalog_generated_at: generatedAt,
     assumptions:
       'Standard-tier list prices. Cache writes are billed where the provider publishes a rate. ' +
@@ -470,6 +502,7 @@ export interface CheaperInput {
 export function findCheaper(catalog: Catalog, generatedAt: string, input: CheaperInput) {
   const invalid = validateCheaperInput(input);
   if (invalid) return { error: invalid };
+  if (isImageQuery(catalog, input.model)) return imageSectionPointer(input.model);
   const target = resolveModel(catalog, input.model);
   if (!target) return notFound(catalog, input.model);
 

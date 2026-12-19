@@ -64,11 +64,24 @@ import {
   type VendorCheckItem,
   type VendorPageReport,
 } from './lib/vendor-check';
+import {
+  applyImageConfirmations,
+  buildMediaReport,
+  checkImageRows,
+  groupImageRows,
+  unreadImagePage,
+  type MediaCheckItem,
+  type MediaPageReport,
+} from './lib/media-check';
+import { assertImageCatalog, type ImageCatalog } from '../src/lib/images/types';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OVERRIDES_PATH = resolve(ROOT, 'data/pricing-overrides.json');
 const CATALOG_PATH = resolve(ROOT, 'public/data/pricing.json');
 const REPORT_PATH = resolve(ROOT, 'public/data/vendor-check.json');
+/** The image section: its own catalog, its own report, its own warnings. */
+const IMAGES_PATH = resolve(ROOT, 'public/data/images.json');
+const IMAGES_REPORT_PATH = resolve(ROOT, 'public/data/vendor-check-images.json');
 
 const FIRECRAWL_URL = 'https://api.firecrawl.dev/v2/scrape';
 const DEEPSEEK_URL = 'https://api.deepseek.com/chat/completions';
@@ -330,6 +343,15 @@ async function main(): Promise<void> {
   const checkedAt = new Date();
   const isoDate = checkedAt.toISOString().slice(0, 10);
 
+  // The image pages first. They need no reader key, so a morning without one
+  // still re-reads them, and a failure here can never touch a text row.
+  try {
+    await checkImagePages(args, checkedAt);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    console.warn(`::warning::[images] the image vendor-page check did not run: ${reason.slice(0, 300)}`);
+  }
+
   const readers = chooseReaders();
   if (readers.length === 0) {
     console.log(
@@ -441,6 +463,66 @@ async function main(): Promise<void> {
       `::warning::${unreadable} of ${pageReports.length} vendor page(s) could not be read; their rows keep their dates.`,
     );
   }
+}
+
+/**
+ * Re-read every page `public/data/images.json` cites and move `lastVerified`
+ * on the rows whose prices are all still printed next to their name. See
+ * scripts/lib/media-check.ts for what counts as agreement.
+ */
+async function checkImagePages(args: Args, checkedAt: Date): Promise<void> {
+  const raw = await readJson<unknown>(IMAGES_PATH);
+  if (raw === undefined) return;
+  assertImageCatalog(raw);
+  const catalog: ImageCatalog = raw;
+  const pages = groupImageRows(catalog, args.only);
+  if (pages.size === 0) {
+    console.log('→ [images] no image rows to check');
+    // The workflow commits the report by name, so it must always exist.
+    if (!args.dryRun && !args.only)
+      await writeFile(
+        IMAGES_REPORT_PATH,
+        `${JSON.stringify(buildMediaReport(checkedAt, [], []), null, 2)}\n`,
+        'utf8',
+      );
+    return;
+  }
+  console.log(
+    `→ [images] ${[...pages.values()].flat().length} image row(s) across ${pages.size} vendor page(s)`,
+  );
+  const pageReports: MediaPageReport[] = [];
+  const items: MediaCheckItem[] = [];
+  for (const [url, rows] of pages) {
+    process.stdout.write(`\n[images] ${url}\n`);
+    const modelIds = rows.map((row) => row.id);
+    try {
+      const page = await readPage(url);
+      if (page.text.length > MAX_PAGE_CHARS) throw new Error(`page is ${page.text.length} characters`);
+      const checked = checkImageRows(rows, url, page.text);
+      items.push(...checked);
+      pageReports.push({ url, ok: true, note: `${page.text.length} chars via ${page.via}`, modelIds });
+      for (const item of checked)
+        console.log(`  ${item.status === 'confirmed' ? '✓' : '·'} ${item.id}: ${item.detail}`);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      console.warn(`  ! could not check this page: ${reason}`);
+      items.push(...unreadImagePage(rows, url, reason));
+      pageReports.push({ url, ok: false, note: reason, modelIds });
+    }
+  }
+  const report = buildMediaReport(checkedAt, pageReports, items);
+  const { catalog: updated, bumped } = applyImageConfirmations(catalog, items, checkedAt);
+  console.log(
+    `\n→ [images] ${report.confirmed} confirmed, ${report.unconfirmed} unconfirmed; ${bumped.length} date(s) move`,
+  );
+  if (report.unconfirmed > 0) {
+    console.log(
+      `::warning::[images] ${report.unconfirmed} image row(s) could not be confirmed on their vendor page; they keep their dates.`,
+    );
+  }
+  if (args.dryRun) return;
+  if (bumped.length > 0) await writeFile(IMAGES_PATH, `${JSON.stringify(updated, null, 2)}\n`, 'utf8');
+  await writeFile(IMAGES_REPORT_PATH, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
 }
 
 function label(status: VendorCheckItem['status']): string {

@@ -9,6 +9,7 @@ import { validateCatalog, type PricingCatalog } from '../src/lib/pricing/types';
 import { validateSpecialties } from '../src/lib/pricing/specialty';
 import type { SyncStatus } from '../src/lib/pricing/health';
 import { catalogHash } from './lib/diff';
+import { validateImageSection } from './lib/image-catalog';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CATALOG_PATH = resolve(ROOT, 'public/data/pricing.json');
@@ -126,3 +127,20 @@ if (stale.length > 0) {
   process.exit(1);
 }
 console.log(`✓ README badges — ${primary} models, ${catalog.providers.length} providers`);
+
+/**
+ * The image catalog is a separate file with its own validator and its own
+ * fingerprint. It is checked after the text catalog, and nothing above reads
+ * it: `catalogHash` is computed from pricing.json alone, so adding or
+ * repricing an image model never changes the text catalog's hash.
+ */
+const imageProblems = validateImageSection(
+  JSON.parse(await readFile(resolve(ROOT, 'public/data/images.json'), 'utf8')),
+  catalog,
+);
+if (imageProblems.errors.length > 0) {
+  console.error('✗ public/data/images.json is invalid:');
+  for (const problem of imageProblems.errors) console.error(`  - ${problem}`);
+  process.exit(1);
+}
+console.log(imageProblems.summary);

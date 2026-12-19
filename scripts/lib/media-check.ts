@@ -1,0 +1,176 @@
+/**
+ * The daily vendor-page check, image section.
+ *
+ * Text rows are read by a model with a strict extraction schema (see
+ * vendor-check.ts). Image prices are simpler to recognize: a short list of
+ * dollar figures next to a model name. So this half needs no model and no key.
+ * It reads each vendor page that `public/data/images.json` cites and asks,
+ * for each row: is the model named on the page, and does every one of its
+ * per-image prices appear near that name?
+ *
+ *   all prices found near the name  -> confirmed; `lastVerified` moves to today
+ *   name found, a price not found   -> unconfirmed, with the missing figure named
+ *   name not found / page unread    -> unconfirmed; the row keeps its date
+ *
+ * Like the text check it never writes a price and never fails the morning,
+ * and its warnings are its own: an image page that changes layout raises an
+ * `[images]` warning and touches no text row. The 30-day staleness backstop is
+ * the reader of `lastVerified`, not this file.
+ */
+import type { ImageCatalog, ImageModel } from '../../src/lib/images/types';
+
+export const MEDIA_CHECK_SCHEMA_VERSION = 1;
+/** How far after a mention of the model its prices may sit. Pricing tables
+ *  put a row's figures within a few hundred characters of its name. */
+export const PRICE_WINDOW_CHARS = 2500;
+
+export type MediaCheckStatus = 'confirmed' | 'unconfirmed';
+
+export interface MediaCheckItem {
+  id: string;
+  url: string;
+  status: MediaCheckStatus;
+  detail: string;
+}
+
+export interface MediaPageReport {
+  url: string;
+  ok: boolean;
+  note: string;
+  modelIds: string[];
+}
+
+export interface MediaCheckReport {
+  schemaVersion: number;
+  section: 'images';
+  checkedAt: string;
+  confirmed: number;
+  unconfirmed: number;
+  pages: MediaPageReport[];
+  items: MediaCheckItem[];
+}
+
+/** Image rows grouped by the page their price was read on, deprecated rows
+ *  included: an archived row's page can still be read for its record. */
+export function groupImageRows(catalog: ImageCatalog, only?: string): Map<string, ImageModel[]> {
+  const needle = only?.toLowerCase();
+  const pages = new Map<string, ImageModel[]>();
+  for (const model of catalog.models) {
+    const url = model.provenance.verifiedUrl;
+    if (needle && !url.toLowerCase().includes(needle) && !model.id.toLowerCase().includes(needle)) continue;
+    pages.set(url, [...(pages.get(url) ?? []), model]);
+  }
+  return pages;
+}
+
+/** The ways a vendor page may print one dollar figure: 0.02 as "0.02" or "0.020". */
+export function priceSpellings(usd: number): string[] {
+  const exact = String(Number(usd.toPrecision(6)));
+  const spellings = new Set([exact]);
+  const [, decimals = ''] = exact.split('.');
+  for (let width = decimals.length + 1; width <= 4; width += 1) spellings.add(usd.toFixed(width));
+  return [...spellings];
+}
+
+function normalize(text: string): string {
+  return text.toLowerCase().replace(/[\s_]+/g, ' ');
+}
+
+/** Every position the page names this model: its API id or its display name. */
+function mentions(page: string, model: ImageModel): number[] {
+  const names = [model.vendorModelId, model.displayName].map(normalize).filter((n) => n.length >= 3);
+  const found: number[] = [];
+  for (const name of names) {
+    let at = page.indexOf(name);
+    while (at !== -1) {
+      found.push(at);
+      at = page.indexOf(name, at + 1);
+    }
+  }
+  return found.sort((a, b) => a - b);
+}
+
+/** Whether `spelling` appears as a whole number in `text` (so "0.02" does not match inside "0.025"). */
+function containsFigure(text: string, spelling: string): boolean {
+  const escaped = spelling.replace(/\./g, '\\.');
+  return new RegExp(`(^|[^0-9.])${escaped}(?![0-9])`).test(text);
+}
+
+export function checkImageRows(rows: ImageModel[], url: string, pageText: string): MediaCheckItem[] {
+  const page = normalize(pageText);
+  return rows.map((model) => {
+    const at = mentions(page, model);
+    if (at.length === 0) {
+      return {
+        id: model.id,
+        url,
+        status: 'unconfirmed',
+        detail: `the page does not name ${model.vendorModelId} or "${model.displayName}"`,
+      };
+    }
+    const windows = at.map((start) => page.slice(start, start + PRICE_WINDOW_CHARS));
+    const missing = model.prices.filter(
+      (price) => !windows.some((w) => priceSpellings(price.usd).some((s) => containsFigure(w, s))),
+    );
+    if (missing.length === 0) {
+      return {
+        id: model.id,
+        url,
+        status: 'confirmed',
+        detail: `all ${model.prices.length} price(s) found next to the model's name`,
+      };
+    }
+    return {
+      id: model.id,
+      url,
+      status: 'unconfirmed',
+      detail: `named on the page, but not found near it: ${missing
+        .map((p) => `${p.size} ${p.quality} $${p.usd}`)
+        .join(', ')}`,
+    };
+  });
+}
+
+export function unreadImagePage(rows: ImageModel[], url: string, reason: string): MediaCheckItem[] {
+  return rows.map((model) => ({
+    id: model.id,
+    url,
+    status: 'unconfirmed',
+    detail: `page could not be read: ${reason}`,
+  }));
+}
+
+/** Moves `lastVerified` to `isoDate` on confirmed rows. Prices are never touched,
+ *  so the catalog's fingerprint stays the same. */
+export function applyImageConfirmations(
+  catalog: ImageCatalog,
+  items: MediaCheckItem[],
+  checkedAt: Date,
+): { catalog: ImageCatalog; bumped: string[] } {
+  const isoDate = checkedAt.toISOString().slice(0, 10);
+  const confirmed = new Set(items.filter((i) => i.status === 'confirmed').map((i) => i.id));
+  const bumped: string[] = [];
+  const models = catalog.models.map((model) => {
+    if (!confirmed.has(model.id) || model.provenance.lastVerified >= isoDate) return model;
+    bumped.push(model.id);
+    return { ...model, provenance: { ...model.provenance, lastVerified: isoDate } };
+  });
+  if (bumped.length === 0) return { catalog, bumped };
+  return { catalog: { ...catalog, generatedAt: checkedAt.toISOString(), models }, bumped };
+}
+
+export function buildMediaReport(
+  checkedAt: Date,
+  pages: MediaPageReport[],
+  items: MediaCheckItem[],
+): MediaCheckReport {
+  return {
+    schemaVersion: MEDIA_CHECK_SCHEMA_VERSION,
+    section: 'images',
+    checkedAt: checkedAt.toISOString(),
+    confirmed: items.filter((i) => i.status === 'confirmed').length,
+    unconfirmed: items.filter((i) => i.status === 'unconfirmed').length,
+    pages,
+    items,
+  };
+}
