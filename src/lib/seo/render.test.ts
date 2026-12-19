@@ -97,6 +97,20 @@ describe('escapeHtml', () => {
 });
 
 describe('rendered pages', () => {
+  it('lists every provider and every comparison as an ItemList on the two indexes', () => {
+    const set = buildPages(catalog(SAMPLE), { asOf: ASOF });
+    expect(set.comparisons.length).toBeGreaterThan(0);
+    const providers = renderProvidersIndex(set, recordingContext());
+    expect(providers).toContain('"ItemList"');
+    expect(providers).toContain(`"numberOfItems":${set.providers.length}`);
+    const compare = renderComparisonsIndex(set, recordingContext());
+    expect(compare).toContain('"ItemList"');
+    expect(compare).toContain(`"numberOfItems":${set.comparisons.length}`);
+    for (const page of set.comparisons) {
+      expect(compare).toContain(`"https://promptspend.com${page.path}"`);
+    }
+  });
+
   it('distinguishes total context from a separately sourced maximum input', () => {
     const limited = model('limited', {
       contextWindow: 1050000,

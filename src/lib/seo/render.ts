@@ -1944,6 +1944,16 @@ ${rows}
         description: page.description,
         // When the content last changed, from the page ledger (never the build date).
         dateModified: page.lastmod,
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: set.providers.length,
+          itemListElement: set.providers.map((entry, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: entry.provider.name,
+            url: absolute(ctx, entry.path),
+          })),
+        },
       },
     ],
     body,
@@ -1991,6 +2001,16 @@ ${items}
         description: page.description,
         // When the content last changed, from the page ledger (never the build date).
         dateModified: page.lastmod,
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: set.comparisons.length,
+          itemListElement: set.comparisons.map((entry, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: `${entry.left.displayName} vs ${entry.right.displayName}`,
+            url: absolute(ctx, entry.path),
+          })),
+        },
       },
     ],
     body,
