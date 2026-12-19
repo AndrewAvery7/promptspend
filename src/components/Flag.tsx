@@ -66,6 +66,16 @@ function Fr() {
   );
 }
 
+function De() {
+  return (
+    <>
+      <rect width="16" height="4" fill="#000" />
+      <rect y="4" width="16" height="4" fill="#DD0000" />
+      <rect y="8" width="16" height="4" fill="#FFCE00" />
+    </>
+  );
+}
+
 function Ca() {
   return (
     <>
@@ -139,7 +149,7 @@ function Kr() {
   );
 }
 
-const FLAGS: Record<string, () => JSX.Element> = { US: Us, CN: Cn, FR: Fr, CA: Ca, JP: Jp, KR: Kr };
+const FLAGS: Record<string, () => JSX.Element> = { US: Us, CN: Cn, FR: Fr, DE: De, CA: Ca, JP: Jp, KR: Kr };
 
 /** True when a flag is drawn for this ISO alpha-2 code. */
 export function hasFlag(code: string): boolean {
@@ -159,6 +169,7 @@ const COUNTRY_NAMES: Record<string, string> = {
   US: 'United States',
   CN: 'China',
   FR: 'France',
+  DE: 'Germany',
   CA: 'Canada',
   JP: 'Japan',
   KR: 'South Korea',

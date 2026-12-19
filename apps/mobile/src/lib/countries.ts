@@ -1,6 +1,7 @@
 const COUNTRY_NAMES: Record<string, string> = {
   CA: 'Canada',
   CN: 'China',
+  DE: 'Germany',
   FR: 'France',
   JP: 'Japan',
   KR: 'South Korea',

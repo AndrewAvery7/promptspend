@@ -125,6 +125,30 @@ describe('validateVideoCatalog', () => {
     ).toMatch(/must show its working/);
   });
 
+  it('checks per-resolution token rates', () => {
+    const rates = (byResolution: object, videoPerMillion = 11.7) =>
+      errorsFor((m) => ({ ...m, tokenRates: { videoPerMillion, byResolution } }), FIXTURE_TOKEN_BILLED);
+    expect(rates({ '720p': 11.7, '1080p': 12.8, '4K': 5.2 }, 5.2)).toBe('');
+    expect(rates({ '720p': 11.7, '1080p': 12.8 }, 12.8)).toMatch(/must be the lowest byResolution rate/);
+    expect(rates({ '8K': 11.7 })).toMatch(/unknown resolution "8K"/);
+    expect(rates({})).toMatch(/byResolution is empty/);
+  });
+
+  it('takes exactly one way of pricing an input video', () => {
+    expect(errorsFor({ inputVideo: { usdPerSecond: 0.08 } })).toBe('');
+    expect(errorsFor({ inputVideo: { atOutputRate: true } })).toBe('');
+    expect(errorsFor({ inputVideo: { byResolution: { '480p': 0.0408, '4K': 0.31 } } })).toBe('');
+    expect(errorsFor({ inputVideo: {} })).toMatch(/exactly one of/);
+    expect(errorsFor({ inputVideo: { usdPerSecond: 0.08, atOutputRate: true } })).toMatch(/exactly one of/);
+    expect(errorsFor({ inputVideo: { byResolution: { '9K': 1 } } } as never)).toMatch(/unknown resolution/);
+  });
+
+  it('keeps a reader note free of per-token wording', () => {
+    expect(errorsFor({ note: '4K costs more per second, as the vendor shows.' })).toBe('');
+    expect(errorsFor({ note: ' ' })).toMatch(/note must be text/);
+    expect(errorsFor({ note: '$5.20 per million tokens at 4K' })).toMatch(/per-token wording/);
+  });
+
   it('checks the extras', () => {
     expect(errorsFor({ inputVideo: { usdPerSecond: -1 } })).toMatch(/inputVideo/);
     expect(errorsFor({ maxSeconds: 2.5 })).toMatch(/maxSeconds/);
