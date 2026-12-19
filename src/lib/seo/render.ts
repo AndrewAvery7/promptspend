@@ -188,6 +188,17 @@ export interface RenderContext {
   benchmarks?: ReadonlyMap<string, BenchmarkEntry>;
   /** The token counter's own script, as a site path; the page has no counting without it. */
   tokenCounterScript?: string;
+  /** The image estimator's own script, as a site path; without it the estimator shows its default figures. */
+  imageEstimatorScript?: string;
+  /**
+   * Each provider's image models, for the separate Images table on its page:
+   * name, page, "from" price and status. Built from the image catalog, which a
+   * text table never reads; absent in a test context and on a build without one.
+   */
+  imagesByProvider?: ReadonlyMap<
+    string,
+    readonly { name: string; path: string; from: string; status: string }[]
+  >;
   /**
    * Each model, provider and comparison page's own share image, by page path:
    * a site path carrying its cache key, and the alt text naming its figures.
@@ -240,11 +251,11 @@ function statusPill(model: Model): string {
   return model.status === 'deprecated' ? 'retired' : model.status;
 }
 
-function href(ctx: RenderContext, path: string): string {
+export function href(ctx: RenderContext, path: string): string {
   return `${ctx.basePath}${path.replace(/^\//, '')}`;
 }
 
-function absolute(ctx: RenderContext, path: string): string {
+export function absolute(ctx: RenderContext, path: string): string {
   return `${ctx.siteUrl}${path}`;
 }
 
@@ -287,12 +298,12 @@ function rateCell(model: Model, effective: Pricing, field: RateField): string {
   return `${escapeHtml(rate(value))}${promoIcon(model, effective, field)}`;
 }
 
-interface Crumb {
+export interface Crumb {
   label: string;
   path: string | null;
 }
 
-function breadcrumbHtml(ctx: RenderContext, crumbs: Crumb[]): string {
+export function breadcrumbHtml(ctx: RenderContext, crumbs: Crumb[]): string {
   const parts = crumbs.map((crumb) =>
     crumb.path === null
       ? `<span aria-current="page">${escapeHtml(crumb.label)}</span>`
@@ -301,7 +312,7 @@ function breadcrumbHtml(ctx: RenderContext, crumbs: Crumb[]): string {
   return `<nav class="crumbs" aria-label="Breadcrumb">${parts.join('<span>/</span>')}</nav>`;
 }
 
-function breadcrumbLd(ctx: RenderContext, crumbs: Crumb[], selfPath: string): unknown {
+export function breadcrumbLd(ctx: RenderContext, crumbs: Crumb[], selfPath: string): unknown {
   return {
     '@type': 'BreadcrumbList',
     itemListElement: crumbs.map((crumb, index) => ({
@@ -504,18 +515,24 @@ ${siteFooter(ctx, input)}
  * The wrapper is `display: contents` (see `css.ts`) so the header still sticks
  * to the top of the window: a sticky box only sticks inside its parent.
  */
+/** Every page of the image section lives under this path. */
+export const IMAGES_ROOT = '/images/';
+
 function siteHeader(ctx: RenderContext, currentPath: string): string {
   const current = currentPath.startsWith(FREE_TIERS_PATH)
     ? 'freeTiers'
     : currentPath.startsWith('/receipt/')
       ? 'receipt'
       : undefined;
+  const section = currentPath.startsWith(IMAGES_ROOT) ? 'images' : 'text';
   const f = ctx.freshness;
   const markup = renderToStaticMarkup(
     createElement(Header, {
       base: ctx.basePath,
       view: null,
       current,
+      section,
+      imagePath: section === 'images' ? currentPath : undefined,
       onView: () => undefined,
       pricesChangedOn: f?.pricesChangedOn ?? null,
       sourcesCheckedOn: f?.sourcesCheckedOn ?? null,
@@ -536,6 +553,8 @@ function siteHeader(ctx: RenderContext, currentPath: string): string {
   const data = [
     ['data-base', ctx.basePath],
     ['data-current', current ?? ''],
+    ['data-section', section],
+    ['data-image-path', section === 'images' ? currentPath : ''],
     ['data-prices-changed', f?.pricesChangedOn ?? ''],
     ['data-sources-checked', f?.sourcesCheckedOn ?? ''],
     ['data-degraded', f?.degraded ? '1' : '0'],
@@ -823,7 +842,7 @@ function rateRows(model: Model, pricing: Pricing): string {
 // ------------------------------------------------------------------- Q&A
 
 /** The visible questions and answers. The same strings go into the markup. */
-function faqSection(faqs: Faq[]): string {
+export function faqSection(faqs: Faq[]): string {
   if (faqs.length === 0) return '';
   return `
         <h2 id="faq">Common questions</h2>
@@ -839,7 +858,7 @@ ${faqs
 }
 
 /** The FAQPage node for the JSON-LD graph: empty when there is nothing to say. */
-function faqLd(faqs: Faq[]): unknown[] {
+export function faqLd(faqs: Faq[]): unknown[] {
   if (faqs.length === 0) return [];
   return [
     {
@@ -1457,6 +1476,31 @@ ${
         <p>Every rate above is read from ${escapeHtml(name)}'s own pricing page${page.provider.pricingUrl ? ` (<a href="${escapeHtml(page.provider.pricingUrl)}" rel="nofollow noopener">linked here</a>)` : ''} and re-checked every morning. A disputed figure is marked rather than hidden; see <a href="${escapeHtml(href(ctx, '/about/'))}">how PromptSpend checks prices</a>.</p>`;
 }
 
+/**
+ * A provider's image models, in a table of their own under its text models:
+ * priced per image, so never merged into the per-token table above it.
+ */
+function providerImagesTable(providerId: string, providerName: string, ctx: RenderContext): string {
+  const rows = ctx.imagesByProvider?.get(providerId) ?? [];
+  if (rows.length === 0) return '';
+  return `        <h2 id="images">${escapeHtml(providerName)}&rsquo;s image models</h2>
+        <div class="card tablewrap" tabindex="0">
+          <table>
+            <caption class="unit cap">USD per generated image, the lowest price each model lists</caption>
+            <thead><tr><th>Model</th><th class="num">From, per image</th></tr></thead>
+            <tbody>
+${rows
+  .map(
+    (row) =>
+      `              <tr><td><a href="${escapeHtml(href(ctx, row.path))}">${escapeHtml(row.name)}</a>${row.status === 'deprecated' ? ' <span class="pill">retired</span>' : ''}</td><td class="num">${escapeHtml(row.from)}</td></tr>`,
+  )
+  .join('\n')}
+            </tbody>
+          </table>
+        </div>
+        <p><a href="${escapeHtml(href(ctx, IMAGES_ROOT))}">Every image model&rsquo;s price</a></p>`;
+}
+
 export function renderProviderPage(page: ProviderPage, ctx: RenderContext, freeTier?: FreeTierLink): string {
   const faqs = providerFaq(
     page,
@@ -1511,6 +1555,7 @@ ${rows}
           page.models.slice(0, 4).map((entry) => entry.model.id),
           `Compare ${page.provider.name}’s models on your own workload`,
         )}
+${providerImagesTable(page.id, page.provider.name, ctx)}
 ${providerDetail(page, ctx)}
 ${faqSection(faqs)}      </main>`;
 

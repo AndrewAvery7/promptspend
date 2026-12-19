@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CommandPalette, type Command } from '@/components/CommandPalette';
-import { Header, VIEWS, type ViewId } from '@/components/Header';
+import { Header, VIEWS, type SiteSection, type ViewId } from '@/components/Header';
 import { ACCENTS, type useAppearance } from '@/state/useAppearance';
 import { loadCatalog, type Catalog } from '@/lib/pricing/catalog';
 import { modelSlug } from '@/lib/seo/slug';
@@ -25,6 +25,10 @@ export interface SiteHeaderProps {
   /** Site base path with its trailing slash. */
   base: string;
   current?: 'receipt' | 'freeTiers';
+  /** The image section's pages pass `images`; everything else is text. */
+  section?: SiteSection;
+  /** On an image page, its own path, to highlight its menu link. */
+  imagePath?: string;
   appearance: ReturnType<typeof useAppearance>;
   /** Null while unknown; the line is then drawn empty rather than wrong. */
   freshness: { pricesChangedOn: string | null; sourcesCheckedOn: string | null; degraded: boolean } | null;
@@ -32,7 +36,15 @@ export interface SiteHeaderProps {
   catalog?: Catalog | null;
 }
 
-export function SiteHeader({ base, current, appearance, freshness, catalog }: SiteHeaderProps) {
+export function SiteHeader({
+  base,
+  current,
+  section,
+  imagePath,
+  appearance,
+  freshness,
+  catalog,
+}: SiteHeaderProps) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [fetched, setFetched] = useState<Catalog | null>(null);
   const models = catalog ?? fetched;
@@ -135,6 +147,8 @@ export function SiteHeader({ base, current, appearance, freshness, catalog }: Si
         base={base}
         view={null}
         current={current}
+        section={section}
+        imagePath={imagePath}
         onView={goToView}
         pricesChangedOn={freshness?.pricesChangedOn ?? null}
         sourcesCheckedOn={freshness?.sourcesCheckedOn ?? null}

@@ -4,6 +4,16 @@ import { NAV_LABELS } from '@/lib/links';
 
 export type ViewId = 'estimate' | 'compare' | 'learn' | 'data';
 
+/** The priced media the site covers. Each has its own catalog and pages. */
+export type SiteSection = 'text' | 'images';
+
+/** The image section's menu, which replaces the calculator's views there. */
+export const IMAGE_LINKS: { path: string; label: string }[] = [
+  { path: 'images/', label: 'Image prices' },
+  { path: 'images/#estimate', label: 'Estimate' },
+  { path: 'images/compare/', label: 'Compare' },
+];
+
 export const VIEWS: { id: ViewId; label: string }[] = [
   { id: 'estimate', label: NAV_LABELS.estimate },
   { id: 'compare', label: NAV_LABELS.compare },
@@ -19,6 +29,15 @@ interface HeaderProps {
   view: ViewId | null;
   /** The page this header sits on, when it is one of the two linked pages. */
   current?: 'receipt' | 'freeTiers';
+  /**
+   * Which section the page belongs to: text models (the calculator and its
+   * pages, the default) or image models (everything under /images/). It picks
+   * the switcher's highlighted pill and the menu: an image page shows the
+   * image section's links instead of the calculator's views.
+   */
+  section?: SiteSection;
+  /** The image page this header sits on, as a site path, to highlight its link. */
+  imagePath?: string;
   /**
    * The site's base path with its trailing slash (`/` on promptspend.com). A
    * prop rather than an import of `@/config`, which reads `import.meta.env` and
@@ -54,6 +73,7 @@ export function Header(props: HeaderProps) {
   const appHref = `${props.base}app/`;
   const receiptHref = `${props.base}receipt/`;
   const freeTiersHref = `${props.base}free-tiers/`;
+  const section = props.section ?? 'text';
   const [paletteOpen, setPaletteOpen] = useState(false);
   const paletteRef = useRef<HTMLDivElement>(null);
 
@@ -102,22 +122,36 @@ export function Header(props: HeaderProps) {
         </div>
 
         <nav className="nav" aria-label="Main">
-          {VIEWS.map((view) => (
-            <button
-              key={view.id}
-              type="button"
-              onClick={() => props.onView(view.id)}
-              aria-current={props.view === view.id ? 'page' : undefined}
-            >
-              {view.label}
-            </button>
-          ))}
-          <a href={receiptHref} aria-current={props.current === 'receipt' ? 'page' : undefined}>
-            {NAV_LABELS.receipt}
-          </a>
-          <a href={freeTiersHref} aria-current={props.current === 'freeTiers' ? 'page' : undefined}>
-            {NAV_LABELS.freeTiers}
-          </a>
+          {section === 'images' ? (
+            IMAGE_LINKS.map((link) => (
+              <a
+                key={link.path}
+                href={`${props.base}${link.path}`}
+                aria-current={props.imagePath === `/${link.path}` ? 'page' : undefined}
+              >
+                {link.label}
+              </a>
+            ))
+          ) : (
+            <>
+              {VIEWS.map((view) => (
+                <button
+                  key={view.id}
+                  type="button"
+                  onClick={() => props.onView(view.id)}
+                  aria-current={props.view === view.id ? 'page' : undefined}
+                >
+                  {view.label}
+                </button>
+              ))}
+              <a href={receiptHref} aria-current={props.current === 'receipt' ? 'page' : undefined}>
+                {NAV_LABELS.receipt}
+              </a>
+              <a href={freeTiersHref} aria-current={props.current === 'freeTiers' ? 'page' : undefined}>
+                {NAV_LABELS.freeTiers}
+              </a>
+            </>
+          )}
         </nav>
 
         <div className="header__spacer" />
@@ -289,6 +323,21 @@ export function Header(props: HeaderProps) {
           </svg>
         </button>
       </div>
+      {/* The section switcher: which kind of AI pricing the page is about. A
+          row of its own under the header on every page, short enough to fit a
+          375px phone screen without scrolling sideways. Video is announced but
+          not linked until its section exists. */}
+      <nav className="sections" aria-label="Pricing sections">
+        <a href={props.base} aria-current={section === 'text' ? 'true' : undefined}>
+          Text
+        </a>
+        <a href={`${props.base}images/`} aria-current={section === 'images' ? 'true' : undefined}>
+          Images
+        </a>
+        <span className="sections__soon">
+          Video <small>soon</small>
+        </span>
+      </nav>
     </header>
   );
 }

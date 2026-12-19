@@ -3,6 +3,8 @@ import type { Model, PricingCatalog } from '@/lib/pricing/types';
 import { SCHEMA_VERSION } from '@/lib/pricing/types';
 import { buildPages } from './pages';
 import { renderIndexMd, renderLlmsFullTxt, renderLlmsTxt } from './llms';
+import { buildImagePages } from './image-pages';
+import { fixtureImageCatalog } from '@/lib/images/test-fixtures';
 
 const ASOF = new Date('2026-08-02T00:00:00Z');
 const INPUT = {
@@ -256,5 +258,21 @@ describe('renderIndexMd', () => {
     expect(text).toContain('@promptspend/mcp');
     const links = [...text.matchAll(/\]\(([^)]+)\)/g)].map((match) => match[1]!);
     for (const link of links) expect(link).toMatch(/^https:\/\//);
+  });
+});
+
+describe('the image section in llms.txt', () => {
+  it('lists the image pages apart, priced per image', () => {
+    const images = buildImagePages(fixtureImageCatalog());
+    const text = renderLlmsTxt(SET, { ...INPUT, images });
+    const section = text.slice(text.indexOf('## Image generation prices'));
+    expect(section).toContain('https://promptspend.com/images/');
+    expect(section).toContain('https://promptspend.com/images/google-nano-banana-2/');
+    expect(section).toContain('per image');
+    expect(section.split('\n## ')[0]).not.toMatch(/per (1M|million) tokens/i);
+  });
+
+  it('says nothing about images when the build has none', () => {
+    expect(renderLlmsTxt(SET, INPUT)).not.toContain('## Image generation prices');
   });
 });

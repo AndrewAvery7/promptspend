@@ -17,6 +17,7 @@ import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { INDEXNOW_KEY_FILE } from './lib/indexnow';
 import { pageTypeProblems, UNTYPED_FILES } from './lib/page-types';
+import { imagePageProblems } from './lib/image-seo';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = resolve(ROOT, 'dist');
@@ -161,6 +162,14 @@ async function checkGeneratedPage(path: string, problems: string[]): Promise<Pag
     const ld = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? '';
     try {
       const parsed = JSON.parse(ld) as { '@graph'?: { '@type'?: string; mainEntity?: unknown }[] };
+      // The image section's own rules: breadcrumbs, per-image offers, lists, no token wording.
+      problems.push(
+        ...imagePageProblems(path, {
+          title: title.replaceAll('&amp;', '&'),
+          description,
+          graph: (parsed['@graph'] ?? []) as Parameters<typeof imagePageProblems>[1]['graph'],
+        }),
+      );
       // A FAQPage may only say what the page says. Search engines treat markup
       // that is not visible on the page as a defect, so every question and every
       // answer in the markup must appear, as written, in the visible text.

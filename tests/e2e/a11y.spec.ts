@@ -34,6 +34,13 @@ const GENERATED = [
   { path: '/free-tiers/', name: 'the free-tier comparison' },
   { path: '/changes/', name: 'the price changes page' },
   { path: '/token-counter/', name: 'the token counter' },
+  { path: '/images/', name: 'the image prices index' },
+  { path: '/images/google-nano-banana-pro/', name: 'an image model page' },
+  { path: '/images/compare/', name: 'the image comparison index' },
+  {
+    path: '/images/compare/alibaba-qwen-image-2-0-pro-vs-google-nano-banana-2/',
+    name: 'an image comparison page',
+  },
   { path: '/providers/cohere/free/', name: 'a free-tier page' },
   // Every other kind of page, added in the 2026-10-30 sweep (one of each).
   { path: '/writing/what-llm-cost-calculators-get-wrong/', name: 'an article' },

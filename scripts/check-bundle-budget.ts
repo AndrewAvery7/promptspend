@@ -50,7 +50,12 @@ const BUDGETS = {
   // "Show specialized models" switch and the same-group swap rule) took the sum
   // to a measured 112.05 before the 15 models themselves reach the catalog; a
   // whole kilobyte of headroom, as before.
-  initialJs: 113,
+  // 115 from 2026-12-19: the image section's estimator script (1.6 KB, loaded
+  // only by the /images/ pages; the homepage gains nothing but the header's
+  // section switcher, about 0.1 KB) took the sum to a measured 113.7. An
+  // earlier draft shared the image catalog validator with the homepage's chunk
+  // and cost 3.5 KB; estimate.ts imports types only so that cannot recur.
+  initialJs: 115,
   initialCss: 40,
   tokenizer: 2048,
 };

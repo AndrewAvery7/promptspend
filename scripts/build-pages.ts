@@ -82,10 +82,21 @@ import { renderFeed } from '../src/lib/seo/feed';
 import { buildHistory, toCsv } from './lib/price-history';
 import { loadCatalogVersions } from './price-history-git';
 import type { PriceHistory } from '../src/lib/pricing/history';
+import { assertImageCatalog } from '@/lib/images/types';
+import {
+  buildImagePages,
+  imagesByProvider,
+  renderImageCompareIndex,
+  renderImageComparisonPage,
+  renderImageModelPage,
+  renderImagesIndex,
+} from '@/lib/seo/image-pages';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = resolve(ROOT, 'dist');
 const CATALOG = resolve(ROOT, 'public/data/pricing.json');
+/** The image section's own catalog: never merged with the text one above. */
+const IMAGE_CATALOG = resolve(ROOT, 'public/data/images.json');
 const WRITING_DIR = resolve(ROOT, 'src/content/writing');
 const INFORMATION_DIR = resolve(ROOT, 'src/content/information');
 const FREE_TIERS = resolve(ROOT, 'data/free-tiers.json');
@@ -337,6 +348,13 @@ async function main(): Promise<void> {
   // cannot write is the theme script, which has to be a plain blocking file.
   const chrome = await headerAssets();
   const tokenCounterScript = await entryFile('src/chrome/token-counter.ts');
+  const imageEstimatorScript = await entryFile('src/chrome/image-estimator.ts');
+
+  // The image section, from its own file. Its pages, sitemap and provider-page
+  // tables are built here; nothing in the text pages above reads it.
+  const imageRaw: unknown = JSON.parse(await readFile(IMAGE_CATALOG, 'utf8'));
+  assertImageCatalog(imageRaw);
+  const images = buildImagePages(imageRaw, { ledger: await readLedger() });
 
   // The price history, replayed from every committed catalog up to the commit
   // being built: the same table as the archived CSV dataset. It feeds the
@@ -433,6 +451,8 @@ async function main(): Promise<void> {
     apiUrl,
     history,
     tokenCounterScript,
+    imageEstimatorScript,
+    imagesByProvider: imagesByProvider(images),
     chrome,
     // The tape above the header, drawn from the same component the calculator
     // runs and dated by the catalog, so a rebuild of one commit is identical.
@@ -526,6 +546,14 @@ async function main(): Promise<void> {
   await writeFileAt(fileFor(TOKEN_COUNTER_PATH), renderTokenCounterPage(tokenCounterInput(set), ctx));
   await writeFileAt('404.html', renderNotFoundPage(ctx));
 
+  // The image section: its index (with the estimator), one page per model,
+  // the comparisons and their index.
+  await writeFileAt(fileFor(images.index.path), renderImagesIndex(images, ctx));
+  await writeFileAt(fileFor(images.compareIndex.path), renderImageCompareIndex(images, ctx));
+  for (const page of images.models) await writeFileAt(fileFor(page.path), renderImageModelPage(page, ctx));
+  for (const pair of images.comparisons)
+    await writeFileAt(fileFor(pair.path), renderImageComparisonPage(pair, ctx));
+
   // The sitemap lives here rather than in `vite.config.ts` because it has to
   // list these pages, and the config has no idea they exist.
   //
@@ -567,6 +595,15 @@ async function main(): Promise<void> {
       entries: freeTiers.pages.map((page) => entry(page.path, page.lastmod)),
     },
     {
+      name: 'sitemap-images.xml',
+      entries: [
+        entry(images.index.path, images.index.lastmod),
+        entry(images.compareIndex.path, images.compareIndex.lastmod),
+        ...images.models.map((page) => entry(page.path, page.lastmod)),
+        ...images.comparisons.map((pair) => entry(pair.path, pair.lastmod)),
+      ],
+    },
+    {
       name: 'sitemap-writing.xml',
       entries: writingPages.map((page) => entry(page.path, page.publishedDate)),
     },
@@ -585,6 +622,7 @@ async function main(): Promise<void> {
     generatedAt: catalog.generatedAt,
     freeTiers,
     writing: newestFirstWriting,
+    images,
   };
   await writeFileAt('llms.txt', renderLlmsTxt(set, llmsInput));
   // The long form and the homepage as markdown, announced in index.html's head.
@@ -599,11 +637,15 @@ async function main(): Promise<void> {
   await rm(resolve(DIST, '.vite'), { recursive: true, force: true });
 
   const freeTierCount = freeTiers.pages.length + 1;
+  const imagePageCount = 2 + images.models.length + images.comparisons.length;
   console.log(
-    `✓ ${set.all.length + writingPages.length + informationPages.length + freeTierCount + 3} pages written under ${DIST}`,
+    `✓ ${set.all.length + writingPages.length + informationPages.length + freeTierCount + imagePageCount + 3} pages written under ${DIST}`,
   );
   console.log(
     `  ${set.models.length} models, ${set.providers.length} providers, ${set.comparisons.length} comparisons, 3 indexes, ${writingPages.length} writing, ${informationPages.length} information, ${freeTierCount} free tier, 1 app, writing index, open-data page, 404`,
+  );
+  console.log(
+    `  images     ${images.models.length} image models, ${images.comparisons.length} image comparisons, 2 indexes`,
   );
   const kept = set.comparisons.filter((page) => page.kept).length;
   if (kept > 0) console.log(`  ${kept} comparison(s) kept because they were published before`);

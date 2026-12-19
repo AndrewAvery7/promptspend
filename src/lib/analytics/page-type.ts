@@ -28,11 +28,15 @@ export const PAGE_TYPES = [
   'provider',
   /** One pair, `/compare/<a>-vs-<b>/`, including retired pairs' signposts. */
   'comparison',
+  /** One image model, `/images/<id>/`. */
+  'image-model',
+  /** One pair of image models, `/images/compare/<a>-vs-<b>/`. */
+  'image-comparison',
   /** One provider's free tier, `/providers/<id>/free/`. */
   'free-tier',
   /** One article, `/writing/<slug>/`. */
   'article',
-  /** A list of other pages: models, providers, comparisons, free tiers, writing. */
+  /** A list of other pages: models, providers, comparisons, free tiers, writing, image models, image comparisons. */
   'hub',
   /** The open-data page, `/data/`. */
   'data',
@@ -105,6 +109,13 @@ export function pageTypeForPath(pathname: string, basePath = '/'): PageType {
   if (rest === '') return 'home';
   if (rest === '404.html') return 'not-found';
   const parts = rest.split('/').filter(Boolean);
+  // The image section: its list pages, then one model or one pair.
+  if (parts[0] === 'images') {
+    if (parts.length === 1 || (parts.length === 2 && parts[1] === 'compare')) return 'hub';
+    if (parts.length === 2) return 'image-model';
+    if (parts.length === 3 && parts[1] === 'compare') return 'image-comparison';
+    return 'other';
+  }
   if (parts.length === 1) {
     const single = SINGLE_PAGES[parts[0]!];
     if (single) return single;
