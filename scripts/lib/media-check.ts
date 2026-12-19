@@ -96,6 +96,30 @@ function containsFigure(text: string, spelling: string): boolean {
   return new RegExp(`(^|[^0-9.])${escaped}(?![0-9])`).test(text);
 }
 
+/**
+ * The figures the vendor's page must show next to a model's name.
+ *
+ * A listed or vendor-stated price is printed as dollars per image, or (where the
+ * vendor's own wording is "per 1,000 images") as dollars per thousand. A
+ * calculated price is PromptSpend's arithmetic, so the page cannot print it:
+ * what must be there instead are the token rates it was calculated from.
+ */
+export function figuresToConfirm(model: ImageModel): { what: string; spellings: string[] }[] {
+  const out: { what: string; spellings: string[] }[] = [];
+  for (const price of model.prices) {
+    if (price.basis === 'calculated') continue;
+    const spellings = priceSpellings(price.usd);
+    if (/per 1,000 images/i.test(price.label ?? '')) spellings.push(...priceSpellings(price.usd * 1000));
+    out.push({ what: `${price.size} ${price.quality} $${price.usd}`, spellings });
+  }
+  if (model.prices.some((price) => price.basis === 'calculated') && model.tokenRates) {
+    for (const [key, value] of Object.entries(model.tokenRates)) {
+      if (typeof value === 'number') out.push({ what: `${key} $${value}`, spellings: priceSpellings(value) });
+    }
+  }
+  return out;
+}
+
 export function checkImageRows(rows: ImageModel[], url: string, pageText: string): MediaCheckItem[] {
   const page = normalize(pageText);
   return rows.map((model) => {
@@ -109,24 +133,22 @@ export function checkImageRows(rows: ImageModel[], url: string, pageText: string
       };
     }
     const windows = at.map((start) => page.slice(start, start + PRICE_WINDOW_CHARS));
-    const missing = model.prices.filter(
-      (price) => !windows.some((w) => priceSpellings(price.usd).some((s) => containsFigure(w, s))),
-    );
+    const found = (spellings: string[]) => windows.some((w) => spellings.some((s) => containsFigure(w, s)));
+    const checks = figuresToConfirm(model);
+    const missing = checks.filter((check) => !found(check.spellings));
     if (missing.length === 0) {
       return {
         id: model.id,
         url,
         status: 'confirmed',
-        detail: `all ${model.prices.length} price(s) found next to the model's name`,
+        detail: `all ${checks.length} figure(s) found next to the model's name`,
       };
     }
     return {
       id: model.id,
       url,
       status: 'unconfirmed',
-      detail: `named on the page, but not found near it: ${missing
-        .map((p) => `${p.size} ${p.quality} $${p.usd}`)
-        .join(', ')}`,
+      detail: `named on the page, but not found near it: ${missing.map((m) => m.what).join(', ')}`,
     };
   });
 }
