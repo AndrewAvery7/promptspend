@@ -41,6 +41,9 @@ import {
   PRODUCTHUNT_URL,
   PROVIDERS_INDEX_URL,
   REPO_URL,
+  SIFTFOX_BADGE_DARK,
+  SIFTFOX_BADGE_LIGHT,
+  SIFTFOX_URL,
   SWB_BADGE_DARK,
   SWB_BADGE_LIGHT,
   SUPPORT_URL,
@@ -261,6 +264,14 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               src={theme === 'dark' ? AIPOWERED_BADGE_DARK : AIPOWERED_BADGE_LIGHT}
               alt="PromptSpend on AI-Powered"
               width={185}
+              height={40}
+            />
+          </a>
+          <a href={SIFTFOX_URL} target="_blank" rel="noopener noreferrer">
+            <img
+              src={theme === 'dark' ? SIFTFOX_BADGE_DARK : SIFTFOX_BADGE_LIGHT}
+              alt="Live on SiftFox"
+              width={120}
               height={40}
             />
           </a>

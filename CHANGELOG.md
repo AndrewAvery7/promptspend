@@ -65,6 +65,9 @@ on their own schedule and are not releases.
   earlier _Turn off_ is ignored, and Global Privacy Control no longer stops Google Analytics or Ahrefs Web
   Analytics. Pages carrying an alert link's private key still skip Ahrefs and Clarity. The privacy policy,
   support page, README and security policy say so.
+- **The footer shows PromptSpend's SiftFox badge** (2026-12-19), after AI-Powered's, on every page.
+  SiftFox turns its listing's link to promptspend.com dofollow for free once it finds this badge on the
+  site; the badge is a saved copy served from this site, so visitors never contact SiftFox.
 - **The footer shows PromptSpend's Makerora badge** (2026-12-06), after PeerPush's, on every page.
   Makerora approves its free listing once it finds this badge on the site; the badge is a saved copy served
   from this site, so visitors never contact Makerora and the privacy promises are unchanged.

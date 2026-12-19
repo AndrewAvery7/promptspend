@@ -244,6 +244,22 @@ export const AIPOWERED_BADGE_LIGHT = `${import.meta.env.BASE_URL}aipowered-badge
 export const AIPOWERED_BADGE_DARK = `${import.meta.env.BASE_URL}aipowered-badge-dark.svg`;
 
 /**
+ * The SiftFox listing, and its badge, after the AI-Powered one (owner request
+ * 2026-12-19). SiftFox links to the site nofollow on a free listing and turns
+ * that link dofollow, free, once it finds its badge on the home page; it
+ * re-checks weekly, so removing the badge flips the link back. The link must
+ * not be nofollow, sponsored or ugc.
+ *
+ * Local copies of `siftfox.com/badges/live-light.svg` and `live-dark.svg`,
+ * which their embed hot-links and `img-src 'self'` would block. Their 168x56
+ * "LIVE ON siftfox" card, unedited: paths, shapes and text only, no scripts or
+ * outside references, drawn at 120x40 to stand 40px tall like the others.
+ */
+export const SIFTFOX_URL = 'https://siftfox.com/tool/promptspend';
+export const SIFTFOX_BADGE_LIGHT = `${import.meta.env.BASE_URL}siftfox-badge-light.svg`;
+export const SIFTFOX_BADGE_DARK = `${import.meta.env.BASE_URL}siftfox-badge-dark.svg`;
+
+/**
  * The mcpservers.org listing of the MCP server, and its badge, after the
  * Product Hunt one.
  *
