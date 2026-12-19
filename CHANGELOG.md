@@ -29,6 +29,9 @@ on their own schedule and are not releases.
 
 ### Changed
 
+- **VS Code extension 0.1.12** (Marketplace and Open VSX, 2026-12-19) recognizes model names from the labs listed
+  since 0.1.11 (ByteDance, Sakana AI, StepFun, Subquadratic, Tencent, Upstage and Writer) and never offers one of
+  OpenAI's Specialized models as a cheaper swap for a general-purpose model, or the other way round.
 - **Models are listed from the vendor's own pricing page, not only from the price feed** (owner decision 2026-12-03).
   A model the feed does not carry is added the day its vendor page can be read, and the daily vendor-page check
   confirms or flags its price every morning. 21 models arrive this way, with six new companies: Subquadratic
