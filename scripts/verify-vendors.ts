@@ -85,6 +85,7 @@ import {
   unreadVideoPage,
 } from './lib/video-check';
 import { assertVideoCatalog, type VideoCatalog } from '../src/lib/video/types';
+import { isKeyRejection } from '../src/lib/free-tiers/check';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OVERRIDES_PATH = resolve(ROOT, 'data/pricing-overrides.json');
@@ -166,7 +167,11 @@ async function readPage(
       return { text: await renderWithFirecrawl(url, firecrawlKey), via: 'firecrawl' };
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
-      if (/responded (401|403)/.test(reason)) {
+      // Firecrawl answers 403 both for a bad key and for one site it will not
+      // read ("we do not support this site"). Only a key problem may switch it
+      // off for the rest of the run: on 20 Dec the Meta page's refusal turned
+      // every later page into a plain read and reported a dead key.
+      if (error instanceof FirecrawlHttpError && isKeyRejection(error.status, error.detail)) {
         firecrawlRejected = reason;
         console.warn(
           `::warning::Firecrawl rejected the key (${reason}) — check FIRECRAWL_API_KEY. Reading every page without it.`,
@@ -188,6 +193,15 @@ async function readPage(
   return { text, via: 'fetch' };
 }
 
+class FirecrawlHttpError extends Error {
+  constructor(
+    readonly status: number,
+    readonly detail: string,
+  ) {
+    super(`Firecrawl responded ${status}${detail ? ` (${detail})` : ''}`);
+  }
+}
+
 async function renderWithFirecrawl(url: string, apiKey: string): Promise<string> {
   const response = await fetchWithTimeout(
     FIRECRAWL_URL,
@@ -198,7 +212,10 @@ async function renderWithFirecrawl(url: string, apiKey: string): Promise<string>
     },
     PAGE_FETCH_TIMEOUT_MS,
   );
-  if (!response.ok) throw new Error(`Firecrawl responded ${response.status}`);
+  if (!response.ok) {
+    const detail = (await response.text().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 200);
+    throw new FirecrawlHttpError(response.status, detail);
+  }
   const payload = (await response.json()) as {
     success?: boolean;
     data?: { markdown?: string };
