@@ -10,6 +10,7 @@ export const APP_ROUTES = {
   images: '/images' as Href,
   learn: '/learn' as Href,
   receipt: '/receipt' as Href,
+  video: '/video' as Href,
 } as const;
 
 export function helpHref(entryId: string): Href {
@@ -19,4 +20,9 @@ export function helpHref(entryId: string): Href {
 /** One image model's page inside the Images section. */
 export function imageModelHref(modelId: string): Href {
   return `${String(APP_ROUTES.images)}?model=${encodeURIComponent(modelId)}` as Href;
+}
+
+/** One video model's page inside the Video section. */
+export function videoModelHref(modelId: string): Href {
+  return `${String(APP_ROUTES.video)}?model=${encodeURIComponent(modelId)}` as Href;
 }

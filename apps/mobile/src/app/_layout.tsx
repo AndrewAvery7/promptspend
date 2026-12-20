@@ -110,6 +110,7 @@ function ThemedTabs() {
         <Tabs.Screen name="index" options={{ href: null }} />
         <Tabs.Screen name="receipt" options={{ href: null, title: 'PromptSpend Receipt' }} />
         <Tabs.Screen name="images" options={{ href: null, title: 'Image prices' }} />
+        <Tabs.Screen name="video" options={{ href: null, title: 'Video prices' }} />
         <Tabs.Screen
           name="home"
           options={{

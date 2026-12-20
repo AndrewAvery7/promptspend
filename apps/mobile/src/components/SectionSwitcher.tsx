@@ -7,11 +7,17 @@ import { APP_ROUTES } from '@/lib/routes';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 
-export type PricingSection = 'text' | 'images';
+export type PricingSection = 'text' | 'images' | 'video';
+
+const SECTION_ROUTES = {
+  text: APP_ROUTES.home,
+  images: APP_ROUTES.images,
+  video: APP_ROUTES.video,
+} as const;
 
 /**
  * Text · Images · Video, as on the website's header (`nav.sections` in
- * src/components/Header.tsx). Video is a label, not a button, until it exists.
+ * src/components/Header.tsx).
  *
  * Three equal segments that shrink with the screen, so it fits a 375-point
  * phone (335 points between the margins) without sideways scrolling, and the
@@ -32,7 +38,7 @@ export function SectionSwitcher({ current }: { current: PricingSection }) {
         accessibilityState={{ selected: active }}
         key={id}
         onPress={() => {
-          if (!active) router.navigate(id === 'text' ? APP_ROUTES.home : APP_ROUTES.images);
+          if (!active) router.navigate(SECTION_ROUTES[id]);
         }}
         style={({ pressed }) => [
           styles.segment,
@@ -52,16 +58,7 @@ export function SectionSwitcher({ current }: { current: PricingSection }) {
     <View accessibilityLabel="Pricing sections" accessibilityRole="tablist" style={styles.bar}>
       {segment('text', 'Text', 'Shows LLM text prices')}
       {segment('images', 'Images', 'Shows image-generation prices')}
-      <View
-        accessibilityLabel="Video prices, coming soon"
-        accessibilityState={{ disabled: true }}
-        style={[styles.segment, styles.soon]}
-        testID="section-video"
-      >
-        <Text numberOfLines={2} style={[styles.label, styles.soonLabel]}>
-          Video <Text style={styles.soonTag}>soon</Text>
-        </Text>
-      </View>
+      {segment('video', 'Video', 'Shows video-generation prices')}
     </View>
   );
 }
@@ -92,10 +89,7 @@ function createStyles(theme: MobileTheme) {
     },
     active: { backgroundColor: theme.accent },
     pressed: { backgroundColor: theme.accentSoft },
-    soon: { opacity: 0.7 },
     label: { color: theme.text, fontSize: 14, fontWeight: '700', lineHeight: 18, textAlign: 'center' },
     activeLabel: { color: theme.onAccent },
-    soonLabel: { color: theme.mutedText },
-    soonTag: { color: theme.mutedText, fontSize: 11, fontWeight: '600' },
   });
 }
