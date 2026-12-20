@@ -1,9 +1,257 @@
 {
   "schemaVersion": 1,
   "section": "images",
-  "checkedAt": "2026-12-19T00:00:00.000Z",
-  "confirmed": 0,
+  "checkedAt": "2026-12-20T07:18:00.635Z",
+  "confirmed": 29,
+  "mismatched": 0,
   "unconfirmed": 0,
-  "pages": [],
-  "items": []
+  "pages": [
+    {
+      "url": "https://aistudio.google.com/docs/pricing",
+      "ok": true,
+      "note": "123588 chars via markdown",
+      "modelIds": [
+        "google-nano-banana-3",
+        "google-nano-banana-2-1",
+        "google-nano-banana-2",
+        "google-nano-banana-2-lite",
+        "google-nano-banana-pro",
+        "google-nano-banana"
+      ]
+    },
+    {
+      "url": "https://docs.grok.com/developers/pricing",
+      "ok": true,
+      "note": "17519 chars via firecrawl",
+      "modelIds": [
+        "xai-grok-imagine-image-2-0",
+        "xai-grok-imagine-image"
+      ]
+    },
+    {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "ok": true,
+      "note": "670539 chars via markdown",
+      "modelIds": [
+        "alibaba-qwen-image-3-0-pro",
+        "alibaba-qwen-image-3-0",
+        "alibaba-qwen-image-2-1-pro",
+        "alibaba-qwen-image-2-1-turbo",
+        "alibaba-qwen-image-2-0-pro",
+        "alibaba-qwen-image-2-0",
+        "alibaba-wan-2-7-image-pro",
+        "alibaba-wan-2-7-image"
+      ]
+    },
+    {
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "ok": true,
+      "note": "41752 chars via firecrawl",
+      "modelIds": [
+        "bytedance-seedream-5-5",
+        "bytedance-seedream-5-0-pro",
+        "bytedance-seedream-5-0-flash",
+        "bytedance-seedream-5-0-lite",
+        "bytedance-seedream-4-5",
+        "bytedance-seedream-4-0",
+        "bytedance-seededit-3-0"
+      ]
+    },
+    {
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "ok": true,
+      "note": "28153 chars via markdown",
+      "modelIds": [
+        "openai-gpt-image-2-6-sunburst",
+        "openai-gpt-image-2-6-flare",
+        "openai-gpt-image-2-5-sunburst",
+        "openai-gpt-image-2-5-flare"
+      ]
+    },
+    {
+      "url": "https://microsoft.ai/news-categories/models/",
+      "ok": true,
+      "note": "1022340 chars via firecrawl",
+      "modelIds": [
+        "microsoft-mai-image-2-7",
+        "microsoft-mai-image-2-7-flash"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "google-nano-banana-3",
+      "url": "https://aistudio.google.com/docs/pricing",
+      "status": "confirmed",
+      "detail": "all 4 figure(s) found next to the model's name"
+    },
+    {
+      "id": "google-nano-banana-2-1",
+      "url": "https://aistudio.google.com/docs/pricing",
+      "status": "confirmed",
+      "detail": "all 3 figure(s) found next to the model's name"
+    },
+    {
+      "id": "google-nano-banana-2",
+      "url": "https://aistudio.google.com/docs/pricing",
+      "status": "confirmed",
+      "detail": "all 4 figure(s) found next to the model's name"
+    },
+    {
+      "id": "google-nano-banana-2-lite",
+      "url": "https://aistudio.google.com/docs/pricing",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    },
+    {
+      "id": "google-nano-banana-pro",
+      "url": "https://aistudio.google.com/docs/pricing",
+      "status": "confirmed",
+      "detail": "all 3 figure(s) found next to the model's name"
+    },
+    {
+      "id": "google-nano-banana",
+      "url": "https://aistudio.google.com/docs/pricing",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    },
+    {
+      "id": "xai-grok-imagine-image-2-0",
+      "url": "https://docs.grok.com/developers/pricing",
+      "status": "confirmed",
+      "detail": "all 6 figure(s) found next to the model's name"
+    },
+    {
+      "id": "xai-grok-imagine-image",
+      "url": "https://docs.grok.com/developers/pricing",
+      "status": "confirmed",
+      "detail": "all 2 figure(s) found next to the model's name"
+    },
+    {
+      "id": "alibaba-qwen-image-3-0-pro",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "status": "confirmed",
+      "detail": "all 2 figure(s) found next to the model's name"
+    },
+    {
+      "id": "alibaba-qwen-image-3-0",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "status": "confirmed",
+      "detail": "all 2 figure(s) found next to the model's name"
+    },
+    {
+      "id": "alibaba-qwen-image-2-1-pro",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    },
+    {
+      "id": "alibaba-qwen-image-2-1-turbo",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    },
+    {
+      "id": "alibaba-qwen-image-2-0-pro",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    },
+    {
+      "id": "alibaba-qwen-image-2-0",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    },
+    {
+      "id": "alibaba-wan-2-7-image-pro",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    },
+    {
+      "id": "alibaba-wan-2-7-image",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    },
+    {
+      "id": "bytedance-seedream-5-5",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "all 4 figure(s) found next to the model's name"
+    },
+    {
+      "id": "bytedance-seedream-5-0-pro",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "all 3 figure(s) found next to the model's name"
+    },
+    {
+      "id": "bytedance-seedream-5-0-flash",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    },
+    {
+      "id": "bytedance-seedream-5-0-lite",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    },
+    {
+      "id": "bytedance-seedream-4-5",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    },
+    {
+      "id": "bytedance-seedream-4-0",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    },
+    {
+      "id": "bytedance-seededit-3-0",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    },
+    {
+      "id": "openai-gpt-image-2-6-sunburst",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "all 3 figure(s) found next to the model's name"
+    },
+    {
+      "id": "openai-gpt-image-2-6-flare",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "all 3 figure(s) found next to the model's name"
+    },
+    {
+      "id": "openai-gpt-image-2-5-sunburst",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "all 3 figure(s) found next to the model's name"
+    },
+    {
+      "id": "openai-gpt-image-2-5-flare",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "all 3 figure(s) found next to the model's name"
+    },
+    {
+      "id": "microsoft-mai-image-2-7",
+      "url": "https://microsoft.ai/news-categories/models/",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    },
+    {
+      "id": "microsoft-mai-image-2-7-flash",
+      "url": "https://microsoft.ai/news-categories/models/",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    }
+  ]
 }

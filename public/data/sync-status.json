@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "attemptedAt": "2026-12-19T21:11:29.009Z",
-  "succeededAt": "2026-12-19T21:11:29.009Z",
+  "attemptedAt": "2026-12-20T07:22:08.977Z",
+  "succeededAt": "2026-12-20T07:22:08.977Z",
   "outcome": "ok",
   "problems": [],
   "sources": [
     {
       "id": "litellm",
       "ok": true,
-      "entries": 7633,
-      "revision": "W/0a6487e437fb7c1e81900739f4ecfde867767e25a496a9dae13b2f7a7ed6592b"
+      "entries": 7635,
+      "revision": "W/fac786ccefd74728e047dbed89a18a2e32972bb8d1d17fe1a043ba684d6fc583"
     },
     {
       "id": "openrouter",
@@ -23,9 +23,9 @@
   "catalogHash": "a5469cb7bff7fbb0",
   "pricesLastChanged": "2026-12-01",
   "vendorCheck": {
-    "checkedAt": "2026-12-19T21:08:29.848Z",
-    "confirmed": 168,
+    "checkedAt": "2026-12-20T07:18:00.635Z",
+    "confirmed": 146,
     "mismatched": 0,
-    "unconfirmed": 0
+    "unconfirmed": 22
   }
 }

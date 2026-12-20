@@ -1,11 +1,307 @@
 {
   "schemaVersion": 1,
   "section": "video",
-  "checkedAt": "2026-12-19T00:00:00.000Z",
-  "confirmed": 0,
+  "checkedAt": "2026-12-20T07:18:00.635Z",
+  "confirmed": 34,
   "mismatched": 0,
   "unconfirmed": 0,
   "introsEnded": [],
-  "pages": [],
-  "items": []
+  "pages": [
+    {
+      "url": "https://cloud.google.com/model-garden/pricing",
+      "ok": true,
+      "note": "96501 chars via firecrawl",
+      "modelIds": [
+        "google-veo-3-1",
+        "google-veo-3-1-fast",
+        "google-veo-3-1-lite",
+        "google-veo-3",
+        "google-veo-3-fast",
+        "google-veo-2"
+      ]
+    },
+    {
+      "url": "https://aistudio.google.com/docs/pricing",
+      "ok": true,
+      "note": "123588 chars via markdown",
+      "modelIds": [
+        "google-gemini-omni-1-2-flash"
+      ]
+    },
+    {
+      "url": "https://docs.grok.com/developers/pricing",
+      "ok": true,
+      "note": "17519 chars via firecrawl",
+      "modelIds": [
+        "xai-grok-imagine-video-1-5",
+        "xai-grok-imagine-video-1-5-lite",
+        "xai-grok-imagine-video"
+      ]
+    },
+    {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "ok": true,
+      "note": "670539 chars via markdown",
+      "modelIds": [
+        "alibaba-wan3-0-video-prime",
+        "alibaba-wan3-0-video",
+        "alibaba-wan2-7-t2v",
+        "alibaba-wan2-6-t2v",
+        "alibaba-wan2-5-t2v-preview",
+        "alibaba-wan2-2-t2v-plus",
+        "alibaba-happywan-prime",
+        "alibaba-happywan",
+        "alibaba-happyhorse-1-1-t2v",
+        "alibaba-happyhorse-1-0-t2v"
+      ]
+    },
+    {
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "ok": true,
+      "note": "41752 chars via firecrawl",
+      "modelIds": [
+        "bytedance-seedance-2-6",
+        "bytedance-seedance-2-6-flash",
+        "bytedance-seedance-2-5",
+        "bytedance-seedance-2-5-flash",
+        "bytedance-seedance-2-0",
+        "bytedance-seedance-2-0-fast",
+        "bytedance-seedance-2-0-mini",
+        "bytedance-seedance-1-0-pro",
+        "bytedance-seedance-1-0-pro-fast"
+      ]
+    },
+    {
+      "url": "https://dev.meta.ai/models/muse-video",
+      "ok": true,
+      "note": "5818 chars via fetch",
+      "modelIds": [
+        "meta-muse-video-2"
+      ]
+    },
+    {
+      "url": "https://bfl.ai/pricing",
+      "ok": true,
+      "note": "16861 chars via fetch",
+      "modelIds": [
+        "black-forest-labs-flux-3-1-video-quality",
+        "black-forest-labs-flux-3-1-video-fast"
+      ]
+    },
+    {
+      "url": "https://docs.dev.runwayml.com/guides/pricing/",
+      "ok": true,
+      "note": "36660 chars via fetch",
+      "modelIds": [
+        "runway-gen-4-5",
+        "runway-gen-4-turbo"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "google-veo-3-1",
+      "url": "https://cloud.google.com/model-garden/pricing",
+      "status": "confirmed",
+      "detail": "all 6 figure(s) found next to the model's name"
+    },
+    {
+      "id": "google-veo-3-1-fast",
+      "url": "https://cloud.google.com/model-garden/pricing",
+      "status": "confirmed",
+      "detail": "all 6 figure(s) found next to the model's name"
+    },
+    {
+      "id": "google-veo-3-1-lite",
+      "url": "https://cloud.google.com/model-garden/pricing",
+      "status": "confirmed",
+      "detail": "all 4 figure(s) found next to the model's name"
+    },
+    {
+      "id": "google-veo-3",
+      "url": "https://cloud.google.com/model-garden/pricing",
+      "status": "confirmed",
+      "detail": "all 4 figure(s) found next to the model's name"
+    },
+    {
+      "id": "google-veo-3-fast",
+      "url": "https://cloud.google.com/model-garden/pricing",
+      "status": "confirmed",
+      "detail": "all 4 figure(s) found next to the model's name"
+    },
+    {
+      "id": "google-veo-2",
+      "url": "https://cloud.google.com/model-garden/pricing",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    },
+    {
+      "id": "google-gemini-omni-1-2-flash",
+      "url": "https://aistudio.google.com/docs/pricing",
+      "status": "confirmed",
+      "detail": "all 4 figure(s) found next to the model's name"
+    },
+    {
+      "id": "xai-grok-imagine-video-1-5",
+      "url": "https://docs.grok.com/developers/pricing",
+      "status": "confirmed",
+      "detail": "all 3 figure(s) found next to the model's name"
+    },
+    {
+      "id": "xai-grok-imagine-video-1-5-lite",
+      "url": "https://docs.grok.com/developers/pricing",
+      "status": "confirmed",
+      "detail": "all 3 figure(s) found next to the model's name"
+    },
+    {
+      "id": "xai-grok-imagine-video",
+      "url": "https://docs.grok.com/developers/pricing",
+      "status": "confirmed",
+      "detail": "all 2 figure(s) found next to the model's name"
+    },
+    {
+      "id": "alibaba-wan3-0-video-prime",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "status": "confirmed",
+      "detail": "all 3 figure(s) found next to the model's name"
+    },
+    {
+      "id": "alibaba-wan3-0-video",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "status": "confirmed",
+      "detail": "all 3 figure(s) found next to the model's name"
+    },
+    {
+      "id": "alibaba-wan2-7-t2v",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "status": "confirmed",
+      "detail": "all 2 figure(s) found next to the model's name"
+    },
+    {
+      "id": "alibaba-wan2-6-t2v",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "status": "confirmed",
+      "detail": "all 2 figure(s) found next to the model's name"
+    },
+    {
+      "id": "alibaba-wan2-5-t2v-preview",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "status": "confirmed",
+      "detail": "all 3 figure(s) found next to the model's name"
+    },
+    {
+      "id": "alibaba-wan2-2-t2v-plus",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "status": "confirmed",
+      "detail": "all 2 figure(s) found next to the model's name"
+    },
+    {
+      "id": "alibaba-happywan-prime",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "status": "confirmed",
+      "detail": "all 4 figure(s) found next to the model's name"
+    },
+    {
+      "id": "alibaba-happywan",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "status": "confirmed",
+      "detail": "all 3 figure(s) found next to the model's name"
+    },
+    {
+      "id": "alibaba-happyhorse-1-1-t2v",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "status": "confirmed",
+      "detail": "all 3 figure(s) found next to the model's name"
+    },
+    {
+      "id": "alibaba-happyhorse-1-0-t2v",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "status": "confirmed",
+      "detail": "all 2 figure(s) found next to the model's name"
+    },
+    {
+      "id": "bytedance-seedance-2-6",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "all 3 figure(s) found next to the model's name"
+    },
+    {
+      "id": "bytedance-seedance-2-6-flash",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "all 2 figure(s) found next to the model's name"
+    },
+    {
+      "id": "bytedance-seedance-2-5",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "all 4 figure(s) found next to the model's name"
+    },
+    {
+      "id": "bytedance-seedance-2-5-flash",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "all 2 figure(s) found next to the model's name"
+    },
+    {
+      "id": "bytedance-seedance-2-0",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "all 4 figure(s) found next to the model's name"
+    },
+    {
+      "id": "bytedance-seedance-2-0-fast",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "all 2 figure(s) found next to the model's name"
+    },
+    {
+      "id": "bytedance-seedance-2-0-mini",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "all 2 figure(s) found next to the model's name"
+    },
+    {
+      "id": "bytedance-seedance-1-0-pro",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "all 3 figure(s) found next to the model's name"
+    },
+    {
+      "id": "bytedance-seedance-1-0-pro-fast",
+      "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
+      "status": "confirmed",
+      "detail": "all 3 figure(s) found next to the model's name"
+    },
+    {
+      "id": "meta-muse-video-2",
+      "url": "https://dev.meta.ai/models/muse-video",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    },
+    {
+      "id": "black-forest-labs-flux-3-1-video-quality",
+      "url": "https://bfl.ai/pricing",
+      "status": "confirmed",
+      "detail": "all 4 figure(s) found next to the model's name"
+    },
+    {
+      "id": "black-forest-labs-flux-3-1-video-fast",
+      "url": "https://bfl.ai/pricing",
+      "status": "confirmed",
+      "detail": "all 4 figure(s) found next to the model's name"
+    },
+    {
+      "id": "runway-gen-4-5",
+      "url": "https://docs.dev.runwayml.com/guides/pricing/",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    },
+    {
+      "id": "runway-gen-4-turbo",
+      "url": "https://docs.dev.runwayml.com/guides/pricing/",
+      "status": "confirmed",
+      "detail": "all 1 figure(s) found next to the model's name"
+    }
+  ]
 }
