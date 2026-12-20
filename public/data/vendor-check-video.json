@@ -24,19 +24,13 @@
       "url": "https://aistudio.google.com/docs/pricing",
       "ok": true,
       "note": "123588 chars via markdown",
-      "modelIds": [
-        "google-gemini-omni-1-2-flash"
-      ]
+      "modelIds": ["google-gemini-omni-1-2-flash"]
     },
     {
       "url": "https://docs.grok.com/developers/pricing",
       "ok": true,
       "note": "17519 chars via firecrawl",
-      "modelIds": [
-        "xai-grok-imagine-video-1-5",
-        "xai-grok-imagine-video-1-5-lite",
-        "xai-grok-imagine-video"
-      ]
+      "modelIds": ["xai-grok-imagine-video-1-5", "xai-grok-imagine-video-1-5-lite", "xai-grok-imagine-video"]
     },
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
@@ -75,27 +69,19 @@
       "url": "https://dev.meta.ai/models/muse-video",
       "ok": true,
       "note": "5948 chars via fetch",
-      "modelIds": [
-        "meta-muse-video-2"
-      ]
+      "modelIds": ["meta-muse-video-2"]
     },
     {
       "url": "https://bfl.ai/pricing",
       "ok": true,
       "note": "16861 chars via fetch",
-      "modelIds": [
-        "black-forest-labs-flux-3-1-video-quality",
-        "black-forest-labs-flux-3-1-video-fast"
-      ]
+      "modelIds": ["black-forest-labs-flux-3-1-video-quality", "black-forest-labs-flux-3-1-video-fast"]
     },
     {
       "url": "https://docs.dev.runwayml.com/guides/pricing/",
       "ok": true,
       "note": "36660 chars via fetch",
-      "modelIds": [
-        "runway-gen-4-5",
-        "runway-gen-4-turbo"
-      ]
+      "modelIds": ["runway-gen-4-5", "runway-gen-4-turbo"]
     }
   ],
   "items": [
