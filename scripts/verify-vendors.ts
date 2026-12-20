@@ -75,6 +75,16 @@ import {
   type MediaPageReport,
 } from './lib/media-check';
 import { assertImageCatalog, type ImageCatalog } from '../src/lib/images/types';
+import {
+  applyVideoConfirmations,
+  applyVideoReviewFlags,
+  buildVideoReport,
+  checkVideoRows,
+  groupVideoRows,
+  stripEndedIntros,
+  unreadVideoPage,
+} from './lib/video-check';
+import { assertVideoCatalog, type VideoCatalog } from '../src/lib/video/types';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OVERRIDES_PATH = resolve(ROOT, 'data/pricing-overrides.json');
@@ -83,6 +93,9 @@ const REPORT_PATH = resolve(ROOT, 'public/data/vendor-check.json');
 /** The image section: its own catalog, its own report, its own warnings. */
 const IMAGES_PATH = resolve(ROOT, 'public/data/images.json');
 const IMAGES_REPORT_PATH = resolve(ROOT, 'public/data/vendor-check-images.json');
+/** The video section: the same, for `public/data/video.json`. */
+const VIDEO_PATH = resolve(ROOT, 'public/data/video.json');
+const VIDEO_REPORT_PATH = resolve(ROOT, 'public/data/vendor-check-video.json');
 
 const FIRECRAWL_URL = 'https://api.firecrawl.dev/v2/scrape';
 const DEEPSEEK_URL = 'https://api.deepseek.com/chat/completions';
@@ -358,6 +371,13 @@ async function main(): Promise<void> {
     const reason = error instanceof Error ? error.message : String(error);
     console.warn(`::warning::[images] the image vendor-page check did not run: ${reason.slice(0, 300)}`);
   }
+  // The video pages next, for the same reasons, and kept apart from both.
+  try {
+    await checkVideoPages(args, checkedAt);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    console.warn(`::warning::[video] the video vendor-page check did not run: ${reason.slice(0, 300)}`);
+  }
 
   const readers = chooseReaders();
   if (readers.length === 0) {
@@ -570,6 +590,115 @@ async function checkImagePages(args: Args, checkedAt: Date): Promise<void> {
     `images_mismatched=${report.mismatched}`,
     `images_flagged_count=${updated.models.filter((m) => m.provenance.needsReview).length}`,
     `images_new_review=${flags.flagged
+      .map((flag) => `${flag.id} (${flag.note})`)
+      .join('; ')
+      .replace(/\s+/g, ' ')
+      .slice(0, 900)}`,
+  ]);
+}
+
+/**
+ * Re-read every page `public/data/video.json` cites, as `checkImagePages` does
+ * for images (see scripts/lib/video-check.ts), and first remove any
+ * introductory offer whose end date has passed.
+ */
+async function checkVideoPages(args: Args, checkedAt: Date): Promise<void> {
+  const raw = await readJson<unknown>(VIDEO_PATH);
+  if (raw === undefined) return;
+  assertVideoCatalog(raw);
+  // An ended intro goes first, and on a partial run too: it is a date, not a reading.
+  const intros = stripEndedIntros(raw as VideoCatalog, checkedAt);
+  const catalog: VideoCatalog = intros.catalog;
+  for (const id of intros.ended) console.log(`→ [video] ${id}: its introductory offer has ended; removed`);
+  const pages = groupVideoRows(catalog, args.only);
+  if (pages.size === 0) {
+    console.log('→ [video] no video rows to check');
+    if (!args.dryRun && intros.ended.length > 0)
+      await writeFile(VIDEO_PATH, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8');
+    if (!args.dryRun && !args.only)
+      await writeFile(
+        VIDEO_REPORT_PATH,
+        `${JSON.stringify(buildVideoReport(checkedAt, [], [], intros.ended), null, 2)}\n`,
+        'utf8',
+      );
+    return;
+  }
+  console.log(
+    `→ [video] ${[...pages.values()].flat().length} video row(s) across ${pages.size} vendor page(s)`,
+  );
+  const pageReports: MediaPageReport[] = [];
+  const items: MediaCheckItem[] = [];
+  for (const [url, rows] of pages) {
+    process.stdout.write(`\n[video] ${url}\n`);
+    const modelIds = rows.map((row) => row.id);
+    try {
+      let page = await readPage(url);
+      if (page.text.length > MAX_IMAGE_PAGE_CHARS) throw new Error(`page is ${page.text.length} characters`);
+      let checked = checkVideoRows(rows, url, page.text);
+      // A markdown twin can be a summary; try the full page before giving up.
+      if (page.via === 'markdown' && checked.some((item) => item.status !== 'confirmed')) {
+        try {
+          const full = await readPage(url, { skipMarkdown: true });
+          if (full.text.length <= MAX_IMAGE_PAGE_CHARS) {
+            const again = checkVideoRows(rows, url, full.text);
+            if (
+              again.filter((i) => i.status === 'confirmed').length >
+              checked.filter((i) => i.status === 'confirmed').length
+            ) {
+              page = full;
+              checked = again;
+            }
+          }
+        } catch {
+          // Keep the markdown reading.
+        }
+      }
+      items.push(...checked);
+      pageReports.push({ url, ok: true, note: `${page.text.length} chars via ${page.via}`, modelIds });
+      for (const item of checked)
+        console.log(
+          `  ${item.status === 'confirmed' ? '✓' : item.status === 'mismatch' ? '✗' : '·'} ${item.id}: ${item.detail}`,
+        );
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      console.warn(`  ! could not check this page: ${reason}`);
+      items.push(...unreadVideoPage(rows, url, reason));
+      pageReports.push({ url, ok: false, note: reason, modelIds });
+    }
+  }
+  const report = buildVideoReport(checkedAt, pageReports, items, intros.ended);
+  const confirmedToday = applyVideoConfirmations(catalog, items, checkedAt);
+  // A partial run (--only) reads some pages, so it must not judge the others stale.
+  const flags = args.only
+    ? { catalog: confirmedToday.catalog, flagged: [], cleared: [] }
+    : applyVideoReviewFlags(confirmedToday.catalog, items, checkedAt);
+  const updated = flags.catalog;
+  const bumped = confirmedToday.bumped;
+  console.log(
+    `\n→ [video] ${report.confirmed} confirmed, ${report.mismatched} mismatched, ${report.unconfirmed} unconfirmed; ` +
+      `${bumped.length} date(s) move, ${flags.flagged.length} newly flagged, ${flags.cleared.length} flag(s) cleared, ` +
+      `${intros.ended.length} ended intro(s) removed`,
+  );
+  if (flags.flagged.length > 0) {
+    console.log(
+      '\n⚠ [video] flagged for review (the vendor page disagrees, or a row went 30 days unconfirmed):',
+    );
+    for (const flag of flags.flagged) console.log(`   ${flag.id}: ${flag.note}`);
+  }
+  if (report.unconfirmed > 0) {
+    console.log(
+      `::warning::[video] ${report.unconfirmed} video row(s) could not be confirmed on their vendor page; they keep their dates.`,
+    );
+  }
+  if (args.dryRun) return;
+  if (bumped.length > 0 || flags.flagged.length > 0 || flags.cleared.length > 0 || intros.ended.length > 0)
+    await writeFile(VIDEO_PATH, `${JSON.stringify(updated, null, 2)}\n`, 'utf8');
+  await writeFile(VIDEO_REPORT_PATH, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+  await writeOutputs([
+    `video_confirmed=${report.confirmed}`,
+    `video_mismatched=${report.mismatched}`,
+    `video_flagged_count=${updated.models.filter((m) => m.provenance.needsReview).length}`,
+    `video_new_review=${flags.flagged
       .map((flag) => `${flag.id} (${flag.note})`)
       .join('; ')
       .replace(/\s+/g, ' ')
