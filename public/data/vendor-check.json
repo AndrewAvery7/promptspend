@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-20T13:15:42.322Z",
+  "checkedAt": "2026-12-20T15:12:46.323Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -1219,43 +1219,43 @@
       "id": "azure-ai-mai-thinking-1",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "status": "unconfirmed",
-      "detail": "not priced on the page (MAI-Thinking-1 Global row is listed but its price cells show only \"$-\" placeholders, no figure printed)"
+      "detail": "not priced on the page (MAI-Thinking-1 Global row is listed but its price cells show only \"$-\" placeholders, no figures)"
     },
     {
       "id": "azure-ai-phi-4",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "status": "unconfirmed",
-      "detail": "not priced on the page (Phi-4 row is listed but its price cells show only \"$-\" placeholders, no figure printed)"
+      "detail": "not priced on the page (Phi-4 row is listed but its price cells show only \"$-\" placeholders, no figures)"
     },
     {
       "id": "azure-ai-phi-4-mini-instruct",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "status": "unconfirmed",
-      "detail": "not priced on the page (Phi-4-mini row is listed but its price cells show only \"$-\" placeholders, no figure printed)"
+      "detail": "not priced on the page (Phi-4-mini row is listed but its price cells show only \"$-\" placeholders, no figures)"
     },
     {
       "id": "azure-ai-phi-4-multimodal-instruct",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "status": "unconfirmed",
-      "detail": "not priced on the page (Phi-4-multimodal, text and image row is listed but its price cells show only \"$-\" placeholders, no figure printed)"
+      "detail": "not priced on the page (Phi-4-multimodal, text and image row is listed but its price cells show only \"$-\" placeholders, no figures)"
     },
     {
       "id": "azure-ai-phi-4-mini-reasoning",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "status": "unconfirmed",
-      "detail": "not priced on the page (Phi-4-mini-reasoning row is listed but its price cells show only \"$-\" placeholders, no figure printed)"
+      "detail": "not priced on the page (Phi-4-mini-reasoning row is listed but its price cells show only \"$-\" placeholders, no figures)"
     },
     {
       "id": "azure-ai-phi-4-reasoning",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "status": "unconfirmed",
-      "detail": "not priced on the page (Phi-4-reasoning row is listed but its price cells show only \"$-\" placeholders, no figure printed)"
+      "detail": "not priced on the page (Phi-4-reasoning row is listed but its price cells show only \"$-\" placeholders, no figures)"
     },
     {
       "id": "azure-ai-phi-4-reasoning-plus",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "status": "unconfirmed",
-      "detail": "not priced on the page (Phi-4-reasoning-plus row is listed but its price cells show only \"$-\" placeholders, no figure printed)"
+      "detail": "not priced on the page (Phi-4-reasoning-plus row is listed but its price cells show only \"$-\" placeholders, no figures)"
     },
     {
       "id": "azure-ai-mai-code-2",
