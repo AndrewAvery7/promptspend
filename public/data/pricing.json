@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-20T15:27:04.991Z",
+  "generatedAt": "2026-12-20T15:58:37.205Z",
   "providers": [
     {
       "id": "anthropic",
@@ -165,7 +165,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://aws.amazon.com/nova/pricing/"
       },
       "maxOutput": 64000,
@@ -194,7 +194,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "lastChanged": "2026-10-03",
         "verifiedUrl": "https://aws.amazon.com/nova/pricing/"
       },
@@ -278,7 +278,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://aws.amazon.com/nova/pricing/"
       },
       "releaseDate": "2025-04-30",
@@ -402,7 +402,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
       "maxOutput": 64000
@@ -429,7 +429,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
       "releaseDate": "2024-12-12",
@@ -457,7 +457,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
       "releaseDate": "2025-02-26",
@@ -485,7 +485,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
       "releaseDate": "2025-04-30",
@@ -513,7 +513,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
       "releaseDate": "2025-02-26",
@@ -541,7 +541,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
       "releaseDate": "2025-04-30",
@@ -569,7 +569,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/"
       },
       "releaseDate": "2025-04-30",
@@ -598,7 +598,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       },
       "maxOutput": 262144
@@ -632,7 +632,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       },
       "maxOutput": 131072
@@ -666,7 +666,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       },
       "maxOutput": 131072
@@ -700,7 +700,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       },
       "maxOutput": 131072
@@ -734,7 +734,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       },
       "maxOutput": 131072
@@ -1885,12 +1885,7 @@
       "provenance": {
         "source": "vendor",
         "lastVerified": "2026-12-20",
-        "verifiedUrl": "https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1&service-site=international",
-        "needsReview": true,
-        "reviewNote": "the vendor's own page disagrees with the record — page lists $0.113/$0.382 vs recorded $0.15/$0.47; cached input $0.014 vs recorded $0.016",
-        "reviewCodes": [
-          "vendor-page-mismatch"
-        ]
+        "verifiedUrl": "https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1&service-site=international"
       },
       "maxOutput": 131072
     },
@@ -5061,7 +5056,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
       },
       "maxOutput": 262144,
@@ -5091,7 +5086,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
       },
       "maxOutput": 262144
@@ -5122,7 +5117,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
       },
       "maxOutput": 1048576
@@ -5153,7 +5148,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
       },
       "maxOutput": 1048576,
@@ -5184,7 +5179,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-19",
+        "lastVerified": "2026-12-20",
         "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
       },
       "releaseDate": "2026-10-24",

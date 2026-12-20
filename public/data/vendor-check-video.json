@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "section": "video",
-  "checkedAt": "2026-12-20T15:12:46.323Z",
+  "checkedAt": "2026-12-20T15:55:08.932Z",
   "confirmed": 34,
   "mismatched": 0,
   "unconfirmed": 0,
@@ -74,13 +74,13 @@
     {
       "url": "https://bfl.ai/pricing",
       "ok": true,
-      "note": "16861 chars via fetch",
+      "note": "6533 chars via firecrawl",
       "modelIds": ["black-forest-labs-flux-3-1-video-quality", "black-forest-labs-flux-3-1-video-fast"]
     },
     {
       "url": "https://docs.dev.runwayml.com/guides/pricing/",
       "ok": true,
-      "note": "36660 chars via fetch",
+      "note": "37408 chars via firecrawl",
       "modelIds": ["runway-gen-4-5", "runway-gen-4-turbo"]
     }
   ],

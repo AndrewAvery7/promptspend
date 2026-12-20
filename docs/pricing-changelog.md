@@ -2256,3 +2256,8 @@ value that moves in the same run as its source URL is a correction.
 ## 2026-12-20
 
 - **Review** `dashscope-qwen3.8-omni-flash` — provenance.verifiedUrl: https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1 → https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1&service-site=international
+
+## 2026-12-20
+
+- **Review** `dashscope-qwen3.8-omni-flash` — provenance.needsReview: true → —
+- **Review** `dashscope-qwen3.8-omni-flash` — provenance.reviewNote: the vendor's own page disagrees with the record — page lists $0.113/$0.382 vs recorded $0.15/$0.47; cached input $0.014 vs recorded $0.016 → —

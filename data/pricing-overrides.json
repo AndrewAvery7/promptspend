@@ -682,7 +682,7 @@
         "cachedInput": 0.16
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat"
     },
     {
@@ -690,7 +690,7 @@
       "id": "moonshot-kimi-k3",
       "displayName": "Kimi K3",
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat",
       "pricing": {
         "input": 3,
@@ -1093,7 +1093,7 @@
       "displayName": "Nova 2 Pro",
       "capabilityIndex": 61,
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://aws.amazon.com/nova/pricing/",
       "verifiedAs": "Amazon Nova 2 Pro (Preview)",
       "verifyHint": "Read the Global cross-Region inference section's Standard Tier table only (\"Input modalities Text, Image, Video\" for Nova 2 Lite; the \"Text, Image, Video, Audio\" table's text columns for Nova 2 Pro). Ignore the Geo cross-Region and in-region tables, which are 10% higher, and the Priority, Flex and Batch tiers.",
@@ -1108,7 +1108,7 @@
       "displayName": "Nova 2 Lite",
       "capabilityIndex": 60,
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://aws.amazon.com/nova/pricing/",
       "verifiedAs": "Amazon Nova 2 Lite",
       "verifyHint": "Read the Global cross-Region inference section's Standard Tier table only (\"Input modalities Text, Image, Video\" for Nova 2 Lite; the \"Text, Image, Video, Audio\" table's text columns for Nova 2 Pro). Ignore the Geo cross-Region and in-region tables, which are 10% higher, and the Priority, Flex and Batch tiers.",
@@ -2056,7 +2056,7 @@
       "providerId": "microsoft",
       "displayName": "MAI-Thinking-1",
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "verifiedAs": "MAI-Thinking-1 Global",
       "verifyHint": "Read the MAI-Thinking-1 Global row only. The same table prices other models and has Regional rows for some; ignore those."
@@ -2283,7 +2283,7 @@
       "providerId": "moonshot",
       "displayName": "Kimi K3.1 Pro",
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat",
       "pricing": {
         "input": 2,
@@ -2301,7 +2301,7 @@
       "displayName": "Kimi K2.7 Code",
       "status": "legacy",
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat",
       "pricing": {
         "input": 0.95,
@@ -2650,7 +2650,7 @@
       "displayName": "Nova Premier",
       "releaseDate": "2025-04-30",
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://aws.amazon.com/nova/pricing/",
       "verifiedAs": "Amazon Nova Premier",
       "verifyHint": "Read the Geo cross-Region inference and in-region section's Standard Tier table (Nova Premier is not sold through global inference); ignore its Priority, Flex and Batch tables.",
@@ -3286,7 +3286,7 @@
         "note": "Estimate — Moonshot tokenizer, calibrated for mixed English/Chinese"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://platform.kimi.ai/docs/pricing/chat",
       "verifiedAs": "kimi-k3.1-pro-highspeed",
       "verifyHint": "Read the kimi-k3.1-pro-highspeed row (input, output, cached input, 5-minute and 1-hour cache writes). Not kimi-k3.1-pro. The table renders in a browser.",
@@ -3347,7 +3347,7 @@
         "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "verifiedAs": "Phi-4",
       "verifyHint": "Read the row in the Phi / Language models table whose Models cell is exactly \"Phi-4\" (not a longer name that starts with it). The table has no Global/Regional split, so that single row is the standard rate.",
@@ -3375,7 +3375,7 @@
         "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "verifiedAs": "Phi-4-mini",
       "verifyHint": "Read the row in the Phi / Language models table whose Models cell is exactly \"Phi-4-mini\" (not a longer name that starts with it). The table has no Global/Regional split, so that single row is the standard rate. The label Phi-4-mini-reasoning is a different row.",
@@ -3403,7 +3403,7 @@
         "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "verifiedAs": "Phi-4-multimodal, text and image",
       "verifyHint": "Read the row in the Phi / Language models table whose Models cell is exactly \"Phi-4-multimodal, text and image\" (not a longer name that starts with it). The table has no Global/Regional split, so that single row is the standard rate. Read the \"text and image\" row, not the \"audio\" row.",
@@ -3431,7 +3431,7 @@
         "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "verifiedAs": "Phi-4-mini-reasoning",
       "verifyHint": "Read the row in the Phi / Language models table whose Models cell is exactly \"Phi-4-mini-reasoning\" (not a longer name that starts with it). The table has no Global/Regional split, so that single row is the standard rate.",
@@ -3459,7 +3459,7 @@
         "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "verifiedAs": "Phi-4-reasoning",
       "verifyHint": "Read the row in the Phi / Language models table whose Models cell is exactly \"Phi-4-reasoning\" (not a longer name that starts with it). The table has no Global/Regional split, so that single row is the standard rate. Phi-4-reasoning-plus is a different row.",
@@ -3487,7 +3487,7 @@
         "note": "Estimate — Phi tokenizer; Microsoft publishes no ratio (MAI block reused)"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "verifiedAs": "Phi-4-reasoning-plus",
       "verifyHint": "Read the row in the Phi / Language models table whose Models cell is exactly \"Phi-4-reasoning-plus\" (not a longer name that starts with it). The table has no Global/Regional split, so that single row is the standard rate.",
@@ -3839,7 +3839,7 @@
         "note": "Estimate — Seed tokenizer, calibrated for mixed English/Chinese; ByteDance publishes no ratio"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "verifiedAs": "dola-seed-2-1-turbo-260628",
       "verifyHint": "Read the first table under \"Large language models\" (the Standard tier, the only one with a \"Cache storage\" column), row dola-seed-2-1-turbo-260628 (input, cached input, output per 1M). Later tables listing the same model ID at other prices are the Fast, Flex and Batch tiers; ignore them.",
@@ -3867,7 +3867,7 @@
         "note": "Estimate — Seed tokenizer, calibrated for mixed English/Chinese; ByteDance publishes no ratio"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "verifiedAs": "seed-2-0-pro-260328",
       "verifyHint": "Read the first table under \"Large language models\" (the Standard tier, the only one with a \"Cache storage\" column), rows for seed-2-0-pro-260328: the [0, 128] line is the standard rate and the (128, 256] line the long-prompt tier (input, cached input, output per 1M). Later tables listing the same model IDs at other prices are the Fast, Flex and Batch tiers and audio-input prices; ignore them.",
@@ -3901,7 +3901,7 @@
         "note": "Estimate — Seed tokenizer, calibrated for mixed English/Chinese; ByteDance publishes no ratio"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "verifiedAs": "seed-2-0-code-preview-260328",
       "verifyHint": "Read the first table under \"Large language models\" (the Standard tier, the only one with a \"Cache storage\" column), rows for seed-2-0-code-preview-260328: the [0, 128] line is the standard rate and the (128, 256] line the long-prompt tier (input, cached input, output per 1M). Later tables listing the same model IDs at other prices are the Fast, Flex and Batch tiers and audio-input prices; ignore them.",
@@ -3935,7 +3935,7 @@
         "note": "Estimate — Seed tokenizer, calibrated for mixed English/Chinese; ByteDance publishes no ratio"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "verifiedAs": "seed-2-0-lite-260428",
       "verifyHint": "Read the first table under \"Large language models\" (the Standard tier, the only one with a \"Cache storage\" column), rows for seed-2-0-lite-260428: the [0, 128] line is the standard rate and the (128, 256] line the long-prompt tier (input, cached input, output per 1M). Later tables listing the same model IDs at other prices are the Fast, Flex and Batch tiers and audio-input prices; ignore them.",
@@ -3969,7 +3969,7 @@
         "note": "Estimate — Seed tokenizer, calibrated for mixed English/Chinese; ByteDance publishes no ratio"
       },
       "vendorVerified": true,
-      "lastVerified": "2026-12-19",
+      "lastVerified": "2026-12-20",
       "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "verifiedAs": "seed-2-0-mini-260428",
       "verifyHint": "Read the first table under \"Large language models\" (the Standard tier, the only one with a \"Cache storage\" column), rows for seed-2-0-mini-260428: the [0, 128] line is the standard rate and the (128, 256] line the long-prompt tier (input, cached input, output per 1M). Later tables listing the same model IDs at other prices are the Fast, Flex and Batch tiers and audio-input prices; ignore them.",
