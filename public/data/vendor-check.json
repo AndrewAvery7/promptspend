@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-20T09:17:58.901Z",
+  "checkedAt": "2026-12-20T13:15:42.322Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -931,31 +931,31 @@
       "id": "moonshot-kimi-k2.6",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "status": "unconfirmed",
-      "detail": "not priced on the page (the K2 series pricing table is not present in the page content; only the section heading and context-window note appear)"
+      "detail": "not priced on the page (the pricing tables did not render in the page content; no kimi-k2.6 row is present)"
     },
     {
       "id": "moonshot-kimi-k3",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "status": "unconfirmed",
-      "detail": "not priced on the page (the K3 series pricing table is not present in the page content; only the section heading and context-window note appear)"
+      "detail": "not priced on the page (the pricing tables did not render in the page content; no kimi-k3 row is present)"
     },
     {
       "id": "moonshot-kimi-k3.1-pro",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "status": "unconfirmed",
-      "detail": "not priced on the page (the K3 series pricing table is not present in the page content; only the section heading and context-window note appear)"
+      "detail": "not priced on the page (the pricing tables did not render in the page content; no kimi-k3.1-pro row is present)"
     },
     {
       "id": "moonshot-kimi-k2.7-code",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "status": "unconfirmed",
-      "detail": "not priced on the page (the K2 series pricing table is not present in the page content; only the section heading and context-window note appear)"
+      "detail": "not priced on the page (the pricing tables did not render in the page content; no kimi-k2.7-code row is present)"
     },
     {
       "id": "moonshot-kimi-k3.1-pro-highspeed",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "status": "unconfirmed",
-      "detail": "not priced on the page (the kimi-k3.1-pro-highspeed row is not present in the page content; the pricing table did not render in the supplied text)"
+      "detail": "not priced on the page (the pricing tables did not render in the page content; no kimi-k3.1-pro-highspeed row is present)"
     },
     {
       "id": "dashscope-qwen3.7-max",
@@ -1135,19 +1135,19 @@
       "id": "amazon.nova-2-pro-preview-20251202-v1-0",
       "url": "https://aws.amazon.com/nova/pricing/",
       "status": "unconfirmed",
-      "detail": "not priced on the page (the page lists Amazon Nova 2 Pro (Preview) in the Global cross-Region Standard Tier table, but every price cell is an unresolved template placeholder, so no figure is printed)"
+      "detail": "not priced on the page (the Global cross-Region Standard Tier table lists Amazon Nova 2 Pro (Preview) but its price cells are unrendered pricing placeholders, so no figure is printed on the page)"
     },
     {
       "id": "amazon.nova-2-lite-v1-0",
       "url": "https://aws.amazon.com/nova/pricing/",
       "status": "unconfirmed",
-      "detail": "not priced on the page (the page lists Amazon Nova 2 Lite in the Global cross-Region Standard Tier table, but every price cell is an unresolved template placeholder, so no figure is printed)"
+      "detail": "not priced on the page (the Global cross-Region Standard Tier table lists Amazon Nova 2 Lite but its price cells are unrendered pricing placeholders, so no figure is printed on the page)"
     },
     {
       "id": "amazon.nova-premier-v1-0",
       "url": "https://aws.amazon.com/nova/pricing/",
       "status": "unconfirmed",
-      "detail": "not priced on the page (the page lists Amazon Nova Premier in the Geo cross-Region and in-region Standard Tier table, but every price cell is an unresolved template placeholder, so no figure is printed)"
+      "detail": "not priced on the page (the Geo cross-Region and in-region Standard Tier table lists Amazon Nova Premier but its price cells are unrendered pricing placeholders, so no figure is printed on the page)"
     },
     {
       "id": "dashscope-qwen3.8-max",
@@ -1219,43 +1219,43 @@
       "id": "azure-ai-mai-thinking-1",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "status": "unconfirmed",
-      "detail": "not priced on the page (MAI-Thinking-1 Global row is listed but its price cells show only \"$-\" placeholders, no figures)"
+      "detail": "not priced on the page (MAI-Thinking-1 Global row is listed but its price cells show only \"$-\" placeholders, no figure printed)"
     },
     {
       "id": "azure-ai-phi-4",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "status": "unconfirmed",
-      "detail": "not priced on the page (Phi-4 row is listed but its price cells show only \"$-\" placeholders, no figures)"
+      "detail": "not priced on the page (Phi-4 row is listed but its price cells show only \"$-\" placeholders, no figure printed)"
     },
     {
       "id": "azure-ai-phi-4-mini-instruct",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "status": "unconfirmed",
-      "detail": "not priced on the page (Phi-4-mini row is listed but its price cells show only \"$-\" placeholders, no figures)"
+      "detail": "not priced on the page (Phi-4-mini row is listed but its price cells show only \"$-\" placeholders, no figure printed)"
     },
     {
       "id": "azure-ai-phi-4-multimodal-instruct",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "status": "unconfirmed",
-      "detail": "not priced on the page (Phi-4-multimodal, text and image row is listed but its price cells show only \"$-\" placeholders, no figures)"
+      "detail": "not priced on the page (Phi-4-multimodal, text and image row is listed but its price cells show only \"$-\" placeholders, no figure printed)"
     },
     {
       "id": "azure-ai-phi-4-mini-reasoning",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "status": "unconfirmed",
-      "detail": "not priced on the page (Phi-4-mini-reasoning row is listed but its price cells show only \"$-\" placeholders, no figures)"
+      "detail": "not priced on the page (Phi-4-mini-reasoning row is listed but its price cells show only \"$-\" placeholders, no figure printed)"
     },
     {
       "id": "azure-ai-phi-4-reasoning",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "status": "unconfirmed",
-      "detail": "not priced on the page (Phi-4-reasoning row is listed but its price cells show only \"$-\" placeholders, no figures)"
+      "detail": "not priced on the page (Phi-4-reasoning row is listed but its price cells show only \"$-\" placeholders, no figure printed)"
     },
     {
       "id": "azure-ai-phi-4-reasoning-plus",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "status": "unconfirmed",
-      "detail": "not priced on the page (Phi-4-reasoning-plus row is listed but its price cells show only \"$-\" placeholders, no figures)"
+      "detail": "not priced on the page (Phi-4-reasoning-plus row is listed but its price cells show only \"$-\" placeholders, no figure printed)"
     },
     {
       "id": "azure-ai-mai-code-2",
@@ -1404,14 +1404,14 @@
     {
       "id": "tencent-hy4-flash",
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
-      "status": "confirmed",
-      "detail": "page lists $0.07/$0.281 (cached $0.003)"
+      "status": "unconfirmed",
+      "detail": "the reading returned no entry for this model"
     },
     {
       "id": "tencent-hy3",
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
-      "status": "confirmed",
-      "detail": "page lists $0.132/$0.528 (cached $0.033)"
+      "status": "unconfirmed",
+      "detail": "the reading returned no entry for this model"
     },
     {
       "id": "writer-palmyra-x6",
@@ -1546,7 +1546,7 @@
       "detail": "not priced on the page (the page content contains no pricing tables; no rate for seed-2-0-mini-260428 is printed)"
     }
   ],
-  "confirmed": 147,
+  "confirmed": 145,
   "mismatched": 1,
-  "unconfirmed": 20
+  "unconfirmed": 22
 }
