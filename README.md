@@ -14,7 +14,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/models-213-2456E6.svg" alt="213 models tracked">
   <img src="https://img.shields.io/badge/providers-23-2456E6.svg" alt="23 providers">
-  <img src="https://img.shields.io/badge/tests-2796-blue.svg" alt="2796 tests">
+  <img src="https://img.shields.io/badge/tests-2799-blue.svg" alt="2799 tests">
   <img src="https://img.shields.io/badge/initial%20payload-116%20KB%20gzip-blue.svg" alt="116 KB gzip initial payload">
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml/badge.svg" alt="Sync pricing"></a>
