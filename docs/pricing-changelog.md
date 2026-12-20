@@ -2247,3 +2247,8 @@ value that moves in the same run as its source URL is a correction.
 - **Added** `byteplus-seed-2-0-mini` — Seed 2.0 Mini ($0.1 in / $0.4 out per 1M)
 - **Added** `byteplus-seed-2-0-pro` — Seed 2.0 Pro ($0.5 in / $3 out per 1M)
 - **Provider** `bytedance` — provider: — → added
+
+## 2026-12-20
+
+- **Review** `dashscope-qwen3.8-omni-flash` — provenance.needsReview: — → true
+- **Review** `dashscope-qwen3.8-omni-flash` — provenance.reviewNote: — → the vendor's own page disagrees with the record — page lists $0.113/$0.382 vs recorded $0.15/$0.47; cached input $0.014 vs recorded $0.016
