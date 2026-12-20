@@ -55,6 +55,7 @@ import {
   EXTRACTION_SYSTEM_PROMPT,
   groupByPage,
   hasHollowTable,
+  markdownTwinUrl,
   htmlToText,
   parseJsonReply,
   parsePageExtraction,
@@ -214,7 +215,7 @@ async function renderWithFirecrawl(url: string, apiKey: string): Promise<string>
 async function fetchMarkdownVariant(url: string): Promise<string | undefined> {
   try {
     const response = await fetchWithTimeout(
-      `${url}.md`,
+      markdownTwinUrl(url),
       { headers: { 'user-agent': 'promptspend-vendor-check', accept: 'text/markdown, text/plain' } },
       PAGE_FETCH_TIMEOUT_MS,
     );
