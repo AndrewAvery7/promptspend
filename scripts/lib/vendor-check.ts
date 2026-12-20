@@ -506,6 +506,17 @@ const ENTITIES: Record<string, string> = {
   nbsp: ' ',
 };
 
+/** The address of a page's markdown twin: `.md` goes on the path, before any
+ *  query string or fragment. Appending it to the whole address corrupted the
+ *  last query value instead: Qwen Cloud was asked for deployment scope
+ *  "international.md" (and earlier region "ap-southeast-1.md"), fell back to
+ *  its default Global scope, and the check reported the cheaper Global price
+ *  as a mismatch on 2026-12-20. */
+export function markdownTwinUrl(url: string): string {
+  const cut = url.search(/[?#]/);
+  return cut === -1 ? `${url}.md` : `${url.slice(0, cut)}.md${url.slice(cut)}`;
+}
+
 /** True when a vendor's markdown twin (`<url>.md`) carries a table with no
  *  body rows: a docs site that fills its price tables in the browser exports
  *  them as empty frames (`<tbody />`). Reading such a twin reports every row

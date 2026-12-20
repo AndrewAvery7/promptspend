@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-20T15:16:39.323Z",
+  "generatedAt": "2026-12-20T15:27:04.991Z",
   "providers": [
     {
       "id": "anthropic",
@@ -1885,7 +1885,7 @@
       "provenance": {
         "source": "vendor",
         "lastVerified": "2026-12-20",
-        "verifiedUrl": "https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1",
+        "verifiedUrl": "https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1&service-site=international",
         "needsReview": true,
         "reviewNote": "the vendor's own page disagrees with the record — page lists $0.113/$0.382 vs recorded $0.15/$0.47; cached input $0.014 vs recorded $0.016",
         "reviewCodes": [
