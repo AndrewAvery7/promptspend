@@ -50,6 +50,10 @@ on their own schedule and are not releases.
 
 ### Changed
 
+- **App 0.2.5 goes to the App Store and Google Play** (owner decision 2026-12-20) carrying the Images and Video
+  sections. Phones on 0.2.4 cannot receive them over the air, because the expo-doctor drift update of 2026-12-18
+  (`3f948f2`) changed native packages (react-native 0.88.2, react-native-screens 4.31, expo 58.1.4, expo-router
+  58.1) after the 0.2.4 store builds. Store release notes rewritten for the two new sections.
 - **VS Code extension 0.1.12** (Marketplace and Open VSX, 2026-12-19) recognizes model names from the labs listed
   since 0.1.11 (ByteDance, Sakana AI, StepFun, Subquadratic, Tencent, Upstage and Writer) and never offers one of
   OpenAI's Specialized models as a cheaper swap for a general-purpose model, or the other way round.
