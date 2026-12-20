@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "section": "images",
-  "checkedAt": "2026-12-20T13:15:42.322Z",
+  "checkedAt": "2026-12-20T15:12:46.323Z",
   "confirmed": 29,
   "mismatched": 0,
   "unconfirmed": 0,
@@ -23,10 +23,7 @@
       "url": "https://docs.grok.com/developers/pricing",
       "ok": true,
       "note": "17519 chars via firecrawl",
-      "modelIds": [
-        "xai-grok-imagine-image-2-0",
-        "xai-grok-imagine-image"
-      ]
+      "modelIds": ["xai-grok-imagine-image-2-0", "xai-grok-imagine-image"]
     },
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
@@ -72,10 +69,7 @@
       "url": "https://microsoft.ai/news-categories/models/",
       "ok": true,
       "note": "1022340 chars via firecrawl",
-      "modelIds": [
-        "microsoft-mai-image-2-7",
-        "microsoft-mai-image-2-7-flash"
-      ]
+      "modelIds": ["microsoft-mai-image-2-7", "microsoft-mai-image-2-7-flash"]
     }
   ],
   "items": [
