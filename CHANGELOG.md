@@ -9,6 +9,19 @@ on their own schedule and are not releases.
 
 ### Added
 
+- **The iOS and Android apps have the Video section** (Video phase 2, PR 7). Video is now a real segment of the
+  Text · Images · Video switcher. The Video screen lists every video model priced per second, cheapest at 720p
+  first (models with a 720p price before those without, as on the website), with its provider and flag, the 720p
+  price with sound and silent, the "from" price and the resolutions it is priced at; each model's page shows the
+  resolution × sound price grid, what an 8-second clip costs at each, any introductory offer, the review flag, the
+  vendor's page and the day it was checked, and the working behind each calculated figure; the estimator prices
+  clips a month × seconds × resolution × sound × input video on up to four models, opening on the website's default
+  (100 clips of 8 seconds at 720p with sound) and the same four flagships. Retired and edit-only models are listed
+  but left out of the estimator. The app loads `data/video.json` on its own, with the same one-day cache and
+  fail-closed rule as the other catalogs, and all prices and sums come from the shared
+  `packages/core/src/video/estimate.ts`. No video price can reach a text or image screen, and the Video files never
+  read the text or image catalog (`apps/mobile/src/lib/__tests__/videoNoMixing-test.ts`). JavaScript only: it ships
+  as an over-the-air update, with no native change.
 - **The iOS and Android apps have the Images section** (Images phase 1, PR 6/6). A Text · Images · Video ("soon")
   switcher, as on the website, sits under the header of the text screens and the new Images screen. Images lists
   every image model cheapest at 1K first, with its provider and flag, the 1K standard price and the "from" price;

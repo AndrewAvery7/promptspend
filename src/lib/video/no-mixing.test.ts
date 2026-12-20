@@ -60,6 +60,11 @@ const VIDEO_FILE_READERS = new Set([
   'src/lib/seo/video-pages.ts',
   // llms.txt links the video catalog in its own, per-second section.
   'src/lib/seo/llms.ts',
+  // The phone app's Video section: its own loader and the tests that hold
+  // the app's own no-mixing line (apps/mobile/src/lib/__tests__/videoNoMixing-test.ts).
+  'apps/mobile/src/data/videoCatalog.ts',
+  'apps/mobile/src/data/__tests__/videoCatalog-test.ts',
+  'apps/mobile/src/lib/__tests__/videoNoMixing-test.ts',
   // The daily vendor-page check reads video.json in its own [video] step
   // (scripts/lib/video-check.ts), apart from the text and image steps.
   'scripts/verify-vendors.ts',

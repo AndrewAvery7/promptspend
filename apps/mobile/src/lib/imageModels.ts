@@ -102,16 +102,4 @@ export function statusLabel(model: ImageModel): string | null {
   return null;
 }
 
-/** "2026-12-19" as "Dec 19, 2026", read as a calendar day (no time zone shift). */
-export function formatCheckDate(day: string): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
-  if (!match) return day;
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const month = months[Number(match[2]) - 1];
-  return month ? `${month} ${Number(match[3])}, ${match[1]}` : day;
-}
-
-/** A whole number from a form field, clamped; blank or negative is zero. */
-export function wholeNumber(raw: number, max: number): number {
-  return Number.isFinite(raw) && raw > 0 ? Math.min(Math.floor(raw), max) : 0;
-}
+export { formatCheckDate, wholeNumber } from '@/lib/mediaFormat';

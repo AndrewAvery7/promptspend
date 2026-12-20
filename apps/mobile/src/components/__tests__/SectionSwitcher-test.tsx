@@ -13,13 +13,15 @@ describe('SectionSwitcher', () => {
   beforeEach(() => mockNavigate.mockClear());
   afterEach(cleanup);
 
-  test('shows Text, Images and a Video label marked soon, like the website', async () => {
+  test('shows Text, Images and Video as three tabs, like the website', async () => {
     const view = await render(<SectionSwitcher current="text" />);
     expect(view.getByText('Text')).toBeTruthy();
     expect(view.getByText('Images')).toBeTruthy();
-    expect(view.getByText('soon')).toBeTruthy();
+    expect(view.getByText('Video')).toBeTruthy();
+    expect(view.queryByText('soon')).toBeNull();
     expect(view.getByRole('tab', { name: 'Text prices' })).toBeSelected();
     expect(view.getByRole('tab', { name: 'Images prices' })).not.toBeSelected();
+    expect(view.getByRole('tab', { name: 'Video prices' })).not.toBeSelected();
   });
 
   test('Images opens the Images section and Text returns to the text prices', async () => {
@@ -39,12 +41,21 @@ describe('SectionSwitcher', () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  test('Video is not tappable', async () => {
-    const view = await render(<SectionSwitcher current="text" />);
-    const video = view.getByTestId('section-video');
-    expect(video.props.onPress).toBeUndefined();
-    expect(view.queryByRole('tab', { name: /Video/ })).toBeNull();
-    expect(video.props.accessibilityState).toEqual({ disabled: true });
+  test('Video opens the Video section, and Text and Images leave it', async () => {
+    const text = await render(<SectionSwitcher current="text" />);
+    await fireEvent.press(text.getByTestId('section-video'));
+    expect(mockNavigate).toHaveBeenLastCalledWith('/video');
+    await text.unmount();
+
+    const video = await render(<SectionSwitcher current="video" />);
+    expect(video.getByRole('tab', { name: 'Video prices' })).toBeSelected();
+    await fireEvent.press(video.getByTestId('section-images'));
+    expect(mockNavigate).toHaveBeenLastCalledWith('/images');
+    await fireEvent.press(video.getByTestId('section-text'));
+    expect(mockNavigate).toHaveBeenLastCalledWith('/home');
+    mockNavigate.mockClear();
+    await fireEvent.press(video.getByTestId('section-video'));
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   test('fits a 375-point phone: three equal segments that shrink, no fixed widths', async () => {

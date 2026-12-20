@@ -11,6 +11,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText as Text, TYPE_ROLES } from '@/components/AppText';
 import { CountryBadge } from '@/components/CountryBadge';
 import { NumericField } from '@/components/NumericField';
+import { sourceHost } from '@/lib/mediaFormat';
 import {
   DEFAULT_IMAGE_ESTIMATE,
   ESTIMATOR_QUALITIES,
@@ -42,11 +43,7 @@ import {
   type EstimatorSize,
 } from '@promptspend/core/images/estimate';
 
-/** The page's host, e.g. "openai.com": a whole address can be too long for a phone line. */
-export function sourceHost(url: string): string {
-  const match = /^https?:\/\/(?:www\.)?([^/?#]+)/i.exec(url);
-  return match?.[1] ?? url;
-}
+export { sourceHost };
 
 function useStyles() {
   const { theme } = useMobileTheme();
