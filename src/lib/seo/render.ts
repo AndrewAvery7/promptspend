@@ -541,7 +541,9 @@ function siteHeader(ctx: RenderContext, currentPath: string): string {
     ? 'freeTiers'
     : currentPath.startsWith('/receipt/')
       ? 'receipt'
-      : undefined;
+      : currentPath.startsWith(WRITING_INDEX_PATH)
+        ? 'articles'
+        : undefined;
   const section = currentPath.startsWith(IMAGES_ROOT)
     ? 'images'
     : currentPath.startsWith(VIDEO_ROOT)
@@ -677,7 +679,7 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
           <nav class="footer__col" aria-labelledby="footer-col-about">
             <h2 id="footer-col-about">About</h2>
             <ul>
-              <li><a href="${escapeHtml(href(ctx, WRITING_INDEX_PATH))}">Writing</a></li>
+              <li><a href="${escapeHtml(href(ctx, WRITING_INDEX_PATH))}">${escapeHtml(NAV_LABELS.articles)}</a></li>
               <li><a href="${escapeHtml(href(ctx, FAQ_PATH))}">Questions (FAQ)</a></li>
               <li><a href="${escapeHtml(href(ctx, SUPPORT_PATH))}">Support</a></li>
               <li><a href="${escapeHtml(href(ctx, PRIVACY_PATH))}">Privacy</a></li>
@@ -2184,6 +2186,7 @@ const SITE_CARD_IMAGE = { url: SITE_CARD_PATH, width: 1280, height: 640 };
 export function renderWritingPage(page: WritingPage, ctx: RenderContext): string {
   const crumbs: Crumb[] = [
     { label: 'PromptSpend', path: '/' },
+    { label: NAV_LABELS.articles, path: WRITING_INDEX_PATH },
     { label: page.heading, path: null },
   ];
 
@@ -2251,7 +2254,7 @@ export const WRITING_INDEX_PATH = '/writing/';
 export function renderWritingIndex(pages: readonly WritingPage[], ctx: RenderContext): string {
   const crumbs: Crumb[] = [
     { label: 'PromptSpend', path: '/' },
-    { label: 'Writing', path: null },
+    { label: NAV_LABELS.articles, path: null },
   ];
   const newestFirst = [...pages].sort(
     (a, b) => b.publishedDate.localeCompare(a.publishedDate) || a.path.localeCompare(b.path),
@@ -2265,7 +2268,7 @@ export function renderWritingIndex(pages: readonly WritingPage[], ctx: RenderCon
 
   const body = `      ${breadcrumbHtml(ctx, crumbs)}
       <main id="main">
-        <h1>Writing</h1>
+        <h1>Articles</h1>
         <p class="lede">
           The monthly price-movement reports and notes on how LLM API costs are really counted. Every figure
           names the vendor page it came from and the date it was checked.
@@ -2281,13 +2284,13 @@ ${items}
   return layout(ctx, {
     pageType: 'hub',
     path: WRITING_INDEX_PATH,
-    title: 'Writing: LLM price reports and notes on what AI really costs',
+    title: 'Articles: LLM price reports and notes on what AI really costs',
     description,
     graph: [
       breadcrumbLd(ctx, crumbs, WRITING_INDEX_PATH),
       {
         '@type': 'CollectionPage',
-        name: 'Writing',
+        name: 'Articles',
         url: absolute(ctx, WRITING_INDEX_PATH),
         description,
       },

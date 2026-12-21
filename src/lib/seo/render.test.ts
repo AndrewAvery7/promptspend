@@ -838,9 +838,9 @@ describe('the open-data page', () => {
 });
 
 describe('the shared footer and comparison links', () => {
-  it('links Writing and Open data from every generated page', () => {
+  it('links Articles and Open data from every generated page', () => {
     for (const { html } of everyPage(SAMPLE)) {
-      expect(html).toContain('<a href="/writing/">Writing</a>');
+      expect(html).toContain('<a href="/writing/">Articles</a>');
       expect(html).toContain('<a href="/data/">Open data</a>');
     }
   });
@@ -975,6 +975,24 @@ describe('share metadata', () => {
     expect(html).toContain('<meta property="article:published_time" content="2026-09-01" />');
     expect(html).toContain('<a href="/alerts/">Free price alerts</a>');
     expect(html).toContain('<a href="/changes/">the price changes page</a>');
+  });
+
+  it("leads an article's breadcrumb back to the articles list", () => {
+    const html = renderWritingPage(
+      {
+        path: '/writing/report/',
+        title: 'Report | PromptSpend',
+        description: 'A report.',
+        heading: 'Report',
+        publishedDate: '2026-09-01',
+        bodyHtml: '<p>Body.</p>',
+      },
+      recordingContext(),
+    );
+    expect(html).toContain(
+      '<nav class="crumbs" aria-label="Breadcrumb"><a href="/">PromptSpend</a><span>/</span><a href="/writing/">Articles</a><span>/</span><span aria-current="page">Report</span></nav>',
+    );
+    expect(html).toContain('"name":"Articles","item":"https://promptspend.com/writing/"');
   });
 
   it('gives an article its own cover and a full Article record', () => {

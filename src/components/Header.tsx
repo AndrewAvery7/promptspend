@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { ACCENTS, type Accent, type Canvas, type Theme } from '@/state/useAppearance';
 import { NAV_LABELS } from '@/lib/links';
 
@@ -35,7 +35,7 @@ interface HeaderProps {
    */
   view: ViewId | null;
   /** The page this header sits on, when it is one of the two linked pages. */
-  current?: 'receipt' | 'freeTiers';
+  current?: 'receipt' | 'freeTiers' | 'articles';
   /**
    * Which section the page belongs to: text models (the calculator and its
    * pages, the default), image models (everything under /images/) or video
@@ -81,6 +81,7 @@ export function Header(props: HeaderProps) {
   const appHref = `${props.base}app/`;
   const receiptHref = `${props.base}receipt/`;
   const freeTiersHref = `${props.base}free-tiers/`;
+  const articlesHref = `${props.base}writing/`;
   const section = props.section ?? 'text';
   const [paletteOpen, setPaletteOpen] = useState(false);
   const paletteRef = useRef<HTMLDivElement>(null);
@@ -143,14 +144,23 @@ export function Header(props: HeaderProps) {
           ) : (
             <>
               {VIEWS.map((view) => (
-                <button
-                  key={view.id}
-                  type="button"
-                  onClick={() => props.onView(view.id)}
-                  aria-current={props.view === view.id ? 'page' : undefined}
-                >
-                  {view.label}
-                </button>
+                <Fragment key={view.id}>
+                  <button
+                    type="button"
+                    onClick={() => props.onView(view.id)}
+                    aria-current={props.view === view.id ? 'page' : undefined}
+                  >
+                    {view.label}
+                  </button>
+                  {/* The articles index sits next to Learn: before 2026-12-21 its only
+                      link was "Writing" in the footer, so a reader who left an article
+                      had no way back to the list. */}
+                  {view.id === 'learn' && (
+                    <a href={articlesHref} aria-current={props.current === 'articles' ? 'page' : undefined}>
+                      {NAV_LABELS.articles}
+                    </a>
+                  )}
+                </Fragment>
               ))}
               <a href={receiptHref} aria-current={props.current === 'receipt' ? 'page' : undefined}>
                 {NAV_LABELS.receipt}

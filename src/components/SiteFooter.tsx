@@ -196,7 +196,7 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
             <h2 id="footer-col-about">About</h2>
             <ul>
               <li>
-                <a href={WRITING_INDEX_URL}>Writing</a>
+                <a href={WRITING_INDEX_URL}>{NAV_LABELS.articles}</a>
               </li>
               <li>
                 <a href={FAQ_URL}>Questions (FAQ)</a>

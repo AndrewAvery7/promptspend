@@ -81,6 +81,7 @@ export const NAV_LABELS = {
   data: 'Data & Alerts',
   receipt: 'PromptSpend It',
   freeTiers: 'Free Tiers',
+  articles: 'Articles',
 } as const;
 
 /** The two policy pages, relative to the site root. */

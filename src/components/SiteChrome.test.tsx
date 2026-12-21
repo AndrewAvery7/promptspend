@@ -118,7 +118,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const SIX = ['Estimate', 'Compare', 'Learn', 'Data & Alerts', 'PromptSpend It', 'Free Tiers'];
+const SEVEN = ['Estimate', 'Compare', 'Learn', 'Articles', 'Data & Alerts', 'PromptSpend It', 'Free Tiers'];
 
 /** Every control in a header, by the name a person would hear: label or words. */
 function controls(root: ParentNode): string[] {
@@ -128,10 +128,10 @@ function controls(root: ParentNode): string[] {
 }
 
 describe('the header', () => {
-  it('has the same six links, with Tiers capitalized, on the calculator', () => {
+  it('has the same seven links, with Tiers capitalized, on the calculator', () => {
     calculatorHeader();
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    expect(words(nav, 'button, a')).toEqual(SIX);
+    expect(words(nav, 'button, a')).toEqual(SEVEN);
   });
 
   it('is the calculator header, control for control, on a generated page', () => {
@@ -153,8 +153,13 @@ describe('the header', () => {
 
   it('marks the page it is on', () => {
     const nav = generated('/free-tiers/').querySelector('nav[aria-label="Main"]')!;
-    expect(words(nav, 'a')).toEqual(['PromptSpend It', 'Free Tiers']);
+    expect(words(nav, 'a')).toEqual(['Articles', 'PromptSpend It', 'Free Tiers']);
     expect(nav.querySelector('a[aria-current="page"]')?.textContent).toBe('Free Tiers');
+    for (const path of ['/writing/', '/writing/report/']) {
+      expect(
+        generated(path).querySelector('nav[aria-label="Main"] a[aria-current="page"]')?.textContent,
+      ).toBe('Articles');
+    }
     expect(generated('/models/').querySelector('nav[aria-label="Main"] a[aria-current]')).toBeNull();
   });
 
@@ -173,11 +178,11 @@ describe('the header', () => {
     ]);
   });
 
-  it('points the two real pages at the same addresses on the calculator and the generated pages', () => {
+  it('points the three real pages at the same addresses on the calculator and the generated pages', () => {
     calculatorHeader();
     const nav = screen.getByRole('navigation', { name: 'Main' });
     const onGenerated = textLinks(generated().querySelector('nav[aria-label="Main"]')!);
-    for (const label of ['PromptSpend It', 'Free Tiers']) {
+    for (const label of ['Articles', 'PromptSpend It', 'Free Tiers']) {
       const mine = within(nav).getByRole('link', { name: label }).getAttribute('href');
       expect(onGenerated.find(([text]) => text === label)?.[1]).toBe(mine);
     }
@@ -189,7 +194,7 @@ describe('the header', () => {
     const receipt = render(<ReceiptPage />);
     await waitFor(() => expect(fetch).toHaveBeenCalled());
     const nav = within(receipt.container).getByRole('navigation', { name: 'Main' });
-    expect(words(nav, 'button, a')).toEqual(SIX);
+    expect(words(nav, 'button, a')).toEqual(SEVEN);
     expect(within(nav).getByRole('link', { name: 'Free Tiers' })).toHaveAttribute('href', '/free-tiers/');
     expect(within(nav).getByRole('link', { name: 'PromptSpend It' })).toHaveAttribute('aria-current', 'page');
     expect(controls(receipt.container)).toEqual(calculator);
