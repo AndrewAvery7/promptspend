@@ -733,6 +733,27 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
               <img src="${escapeHtml(href(ctx, '/siftfox-badge-light.svg'))}" alt="Live on SiftFox" width="120" height="40" />
             </picture>
           </a>
+          <a href="https://smollaunch.com" target="_blank" rel="noopener noreferrer">
+            <picture>
+              <source srcset="${escapeHtml(href(ctx, '/smollaunch-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
+              <img src="${escapeHtml(href(ctx, '/smollaunch-badge-light.svg'))}" alt="PromptSpend — Featured on Smol Launch" width="167" height="40" />
+            </picture>
+          </a>
+          <a href="https://launchdir.com/launches/promptspend/?utm_source=badge&amp;utm_medium=referral" target="_blank" rel="noopener noreferrer">
+            <picture>
+              <source srcset="${escapeHtml(href(ctx, '/launchdir-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
+              <img src="${escapeHtml(href(ctx, '/launchdir-badge-light.svg'))}" alt="PromptSpend — Featured on LaunchDir" width="185" height="40" />
+            </picture>
+          </a>
+          <a href="https://openhunts.com" target="_blank" rel="noopener noreferrer">
+            <img src="${escapeHtml(href(ctx, '/openhunts-badge.webp'))}" alt="OpenHunts Club Member" width="185" height="40" />
+          </a>
+          <a href="https://turbo0.com/item/promptspend" target="_blank" rel="noopener noreferrer">
+            <picture>
+              <source srcset="${escapeHtml(href(ctx, '/turbo0-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
+              <img src="${escapeHtml(href(ctx, '/turbo0-badge-light.svg'))}" alt="Listed on Turbo0" width="120" height="40" />
+            </picture>
+          </a>
           <span class="footer__badge-break" aria-hidden="true"></span>
           <a href="https://mcpservers.org/servers/andrewavery7/promptspend" target="_blank" rel="noopener noreferrer">
             <img class="footer__badge-strip" src="${escapeHtml(href(ctx, '/mcpservers-badge.svg'))}" alt="PromptSpend listed on mcpservers.org" width="228" height="28" />
