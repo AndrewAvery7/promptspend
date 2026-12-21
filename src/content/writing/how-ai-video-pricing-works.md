@@ -3,6 +3,7 @@ slug: how-ai-video-pricing-works
 title: How AI Video Pricing Works
 description: AI video is billed per second, per credit or per million video tokens. One second of 720p costs $0.02 to $0.40 on ten models (prices of December 19, 2026).
 published: 2026-12-19
+category: pricing
 image: /writing/how-ai-video-pricing-works/cover.png
 imageAlt: Bar chart of the price of one second of 720p video on ten AI video models, from $0.020 for Seedance 1.0 Pro Fast to $0.400 for Veo 3.1, with the token-billed models marked as worked out from the vendor's examples
 ---

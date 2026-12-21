@@ -244,7 +244,7 @@ async function loadWritingPages(): Promise<WritingPage[]> {
     files.map(async (file) => {
       const raw = await readFile(resolve(WRITING_DIR, file), 'utf8');
       const { meta, body } = parseFrontmatter(raw);
-      for (const field of ['slug', 'title', 'description', 'published']) {
+      for (const field of ['slug', 'title', 'description', 'published', 'category']) {
         if (!meta[field]) throw new Error(`${file}: frontmatter is missing "${field}"`);
       }
       return {

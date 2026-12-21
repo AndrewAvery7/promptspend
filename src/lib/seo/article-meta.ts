@@ -4,12 +4,17 @@
  *   image: /writing/<slug>/cover.png
  *   imageAlt: What the picture shows, in words
  *   updated: YYYY-MM-DD   (only when the article was revised after publication)
+ *   category: report | cost-guide | pricing | how-to   (required)
+ *
+ * `category` is the colored label on the Articles page (Monthly price report,
+ * Cost guide, How pricing works, How-to). Every article must name one, so the
+ * list never shows a row without its label.
  *
  * `image` becomes the page's share picture and the Article `image` Google asks
  * for. Articles published from {@link COVER_REQUIRED_FROM} on must name one, so
  * a new article can never go out with the generic site card by accident.
  */
-import type { ArticleImage } from './render';
+import { ARTICLE_CATEGORY_LABELS, type ArticleCategory, type ArticleImage } from './render';
 
 /** The first article published under the cover rule. Older ones fall back to the site card. */
 export const COVER_REQUIRED_FROM = '2026-12-14';
@@ -19,6 +24,11 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 export interface ArticleMeta {
   image?: ArticleImage;
   updatedDate?: string;
+  category: ArticleCategory;
+}
+
+function isCategory(value: string): value is ArticleCategory {
+  return Object.prototype.hasOwnProperty.call(ARTICLE_CATEGORY_LABELS, value);
 }
 
 /**
@@ -32,9 +42,15 @@ export function articleMeta(
   file: string,
   sizeOf: (sitePath: string) => { width: number; height: number } | null,
 ): ArticleMeta {
-  const out: ArticleMeta = {};
   const published = meta.published ?? '';
   if (!ISO_DATE.test(published)) throw new Error(`${file}: "published" must be YYYY-MM-DD`);
+  const category = meta.category ?? '';
+  if (!isCategory(category)) {
+    throw new Error(
+      `${file}: "category" must be one of ${Object.keys(ARTICLE_CATEGORY_LABELS).join(', ')}, got "${category}"`,
+    );
+  }
+  const out: ArticleMeta = { category };
 
   if (meta.updated !== undefined) {
     if (!ISO_DATE.test(meta.updated)) throw new Error(`${file}: "updated" must be YYYY-MM-DD`);

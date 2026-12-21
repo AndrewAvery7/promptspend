@@ -773,9 +773,35 @@ describe('the writing index', () => {
       description: 'The newer one.',
       heading: 'Newer report',
       publishedDate: '2026-09-01',
+      category: 'cost-guide' as const,
+      image: { url: '/writing/newer/cover.png', width: 1200, height: 630, alt: 'A chart' },
       bodyHtml: '',
     },
   ];
+
+  it('features the newest article with its cover, label and date', () => {
+    const html = renderWritingIndex(articles, recordingContext());
+    const feature = html.slice(html.indexOf('class="art-feature"'), html.indexOf('class="art-list"'));
+    expect(feature).toContain('href="/writing/newer/"');
+    expect(feature).toContain(
+      '<img src="/writing/newer/cover.png" alt="A chart" width="1200" height="630" />',
+    );
+    expect(feature).toContain('<span class="art-chip" data-category="cost-guide">Cost guide</span>');
+    expect(feature).toContain('<time datetime="2026-09-01">Sep 1, 2026</time>');
+    expect(feature).toContain('<h2>Newer report</h2>');
+    expect(feature).not.toContain('/writing/older/');
+  });
+
+  it('lists every other article as a row with its date and a Read cue', () => {
+    const html = renderWritingIndex(articles, recordingContext());
+    const list = html.slice(html.indexOf('class="art-list"'));
+    expect(list).toContain('<a class="art-row" href="/writing/older/">');
+    expect(list).toContain('<time class="art-date" datetime="2026-08-01">Aug 1, 2026</time>');
+    expect(list).toContain('<span class="art-row__title">Older report</span>');
+    expect(list).toContain('Read &rarr;');
+    // An article with no category shows no empty label.
+    expect(list).not.toContain('art-chip');
+  });
 
   it('links every article, newest first', () => {
     const html = renderWritingIndex(articles, recordingContext());

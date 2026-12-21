@@ -3,6 +3,7 @@ slug: 2026-11-price-movement-report
 title: November 2026 LLM Price Changes: Mistral Large 4 Cut in Half
 description: Every LLM price change PromptSpend recorded in November 2026: Mistral Large 4 halved, Gemini 4 Carbon's launch rate ended, and eight models joined.
 published: 2026-12-12
+category: report
 updated: 2026-12-17
 ---
 

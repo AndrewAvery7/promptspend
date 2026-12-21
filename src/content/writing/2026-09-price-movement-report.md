@@ -3,6 +3,7 @@ slug: 2026-09-price-movement-report
 title: September 2026 Price Movement Report
 description: Every LLM price change recorded in September 2026: one real cut, to DeepSeek V4 Flash, a Sonnet 5 drop nobody paid less for, and an August correction.
 published: 2026-10-01
+category: report
 ---
 
 This is the second entry in the monthly series that started with the
