@@ -268,27 +268,30 @@ export const SIFTFOX_BADGE_DARK = `${import.meta.env.BASE_URL}siftfox-badge-dark
  *
  * Every picture is a local copy of the directory's own file, unedited, for the
  * same reason as the rest: `img-src 'self'` would block the original. Copies
- * kept: `smollaunch-badge-*.svg` (their "featured" badge, 250x60), the LaunchDir
+ * kept: `smollaunch-featured-*.svg` (their "featured" badge, 250x60), the LaunchDir
  * card from `launchdir.com/badge/promptspend.svg?theme=light|dark` (250x54),
- * `openhunts-badge.webp` ("Club Member", 486x105, one picture for both themes)
- * and `turbo0-badge-*.svg` ("Listed", 481x161). Each is drawn 40px tall with the
+ * `openhunts-club.webp` ("Club Member", 486x105, one picture for both themes)
+ * and `turbo0-badge-listed-*.svg` ("Listed", 481x161). Each is drawn 40px tall with the
  * width its own proportions give, the height the other badges stand at. The
  * pictures are static art, so a copy cannot go stale. The links carry no
  * `nofollow`, `sponsored` or `ugc`, which the verifiers reject. All four links
- * are also in `index.html`, for verifiers that do not run this code.
+ * are also in `index.html`, for verifiers that do not run this code. Keep the
+ * directories' own words ("featured", "club", "listed") in the file names:
+ * Smol Launch's checker looks for its picture by name, and failed on the
+ * older `smollaunch-badge-*.svg` names (2026-12-21).
  */
 export const SMOLLAUNCH_URL = 'https://smollaunch.com';
-export const SMOLLAUNCH_BADGE_LIGHT = `${import.meta.env.BASE_URL}smollaunch-badge-light.svg`;
-export const SMOLLAUNCH_BADGE_DARK = `${import.meta.env.BASE_URL}smollaunch-badge-dark.svg`;
+export const SMOLLAUNCH_BADGE_LIGHT = `${import.meta.env.BASE_URL}smollaunch-featured-light.svg`;
+export const SMOLLAUNCH_BADGE_DARK = `${import.meta.env.BASE_URL}smollaunch-featured-dark.svg`;
 export const LAUNCHDIR_URL =
   'https://launchdir.com/launches/promptspend/?utm_source=badge&utm_medium=referral';
 export const LAUNCHDIR_BADGE_LIGHT = `${import.meta.env.BASE_URL}launchdir-badge-light.svg`;
 export const LAUNCHDIR_BADGE_DARK = `${import.meta.env.BASE_URL}launchdir-badge-dark.svg`;
 export const OPENHUNTS_URL = 'https://openhunts.com';
-export const OPENHUNTS_BADGE = `${import.meta.env.BASE_URL}openhunts-badge.webp`;
+export const OPENHUNTS_BADGE = `${import.meta.env.BASE_URL}openhunts-club.webp`;
 export const TURBO0_URL = 'https://turbo0.com/item/promptspend';
-export const TURBO0_BADGE_LIGHT = `${import.meta.env.BASE_URL}turbo0-badge-light.svg`;
-export const TURBO0_BADGE_DARK = `${import.meta.env.BASE_URL}turbo0-badge-dark.svg`;
+export const TURBO0_BADGE_LIGHT = `${import.meta.env.BASE_URL}turbo0-badge-listed-light.svg`;
+export const TURBO0_BADGE_DARK = `${import.meta.env.BASE_URL}turbo0-badge-listed-dark.svg`;
 
 /**
  * The mcpservers.org listing of the MCP server, and its badge, after the
