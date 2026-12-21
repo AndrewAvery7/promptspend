@@ -3,6 +3,7 @@ slug: cheapest-llm-api
 title: What Is the Cheapest LLM API? December 2026 Prices
 description: Amazon Nova Micro is the cheapest LLM API at list price, $0.035 in and $0.14 out per million tokens. 141 models from 23 labs compared, prices as of Dec 21.
 published: 2026-12-21
+category: cost-guide
 image: /writing/cheapest-llm-api/cover.png
 imageAlt: Bar chart of the cost of 10,000 typical requests on the cheapest current model from each of ten major labs, at list prices confirmed December 21, 2026: Amazon Nova Micro $1.40, Mistral Ministral 3 3B $2.50, Microsoft Phi-4-mini $3.00, Alibaba Qwen 4 35B A3B $3.00, Meta Muse Ember 1.1 $3.15, OpenAI GPT-6 Luna $4.50, Anthropic Claude Haiku 5.5 $4.50, DeepSeek V4.1 Flash $12.00 at peak-hour rates, Google Gemini 3.1 Flash Lite $12.50, xAI Grok 4.20 $37.50
 ---

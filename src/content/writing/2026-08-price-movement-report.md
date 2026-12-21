@@ -3,6 +3,7 @@ slug: 2026-08-price-movement-report
 title: August 2026 Price Movement Report
 description: Every LLM price change our sync recorded in August 2026, led by DeepSeek's overnight repricing of V4 Flash and V4 Pro — sourced from our public changelog.
 published: 2026-09-01
+category: report
 ---
 
 **Correction, 1 October 2026:** this report's tally stopped at 27 August and

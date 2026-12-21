@@ -3,6 +3,7 @@ slug: what-llm-cost-calculators-get-wrong
 title: What LLM Cost Calculators Get Wrong
 description: Nine specific ways LLM cost calculators get the number wrong, one story about getting it wrong on our own product, and how to catch either.
 published: 2026-08-12
+category: pricing
 ---
 
 Is the number these calculators show you actually right? Not whether the

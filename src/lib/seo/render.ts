@@ -2162,6 +2162,16 @@ export interface ArticleImage {
   alt: string;
 }
 
+/** An article's type, shown as a colored label on the Articles page. */
+export type ArticleCategory = 'report' | 'cost-guide' | 'pricing' | 'how-to';
+
+export const ARTICLE_CATEGORY_LABELS: Readonly<Record<ArticleCategory, string>> = {
+  report: 'Monthly price report',
+  'cost-guide': 'Cost guide',
+  pricing: 'How pricing works',
+  'how-to': 'How-to',
+};
+
 export interface WritingPage {
   path: string;
   title: string;
@@ -2177,6 +2187,8 @@ export interface WritingPage {
    * falls back to the site-wide card for both.
    */
   image?: ArticleImage;
+  /** The article's type, for its label on the Articles page. */
+  category?: ArticleCategory;
   bodyHtml: string;
 }
 
@@ -2259,10 +2271,41 @@ export function renderWritingIndex(pages: readonly WritingPage[], ctx: RenderCon
   const newestFirst = [...pages].sort(
     (a, b) => b.publishedDate.localeCompare(a.publishedDate) || a.path.localeCompare(b.path),
   );
-  const items = newestFirst
+  // The newest article leads as a feature, with its cover; every other one is a
+  // row with its date, type label, title, summary and a "Read" cue. Chosen by
+  // Andrew on 2026-12-21 over a card grid and a grouped layout: a plain list of
+  // underlined links looked flat.
+  const [latest, ...rest] = newestFirst;
+  const dateLabel = (iso: string): string =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+  const chip = (page: WritingPage): string =>
+    page.category
+      ? `<span class="art-chip" data-category="${page.category}">${escapeHtml(ARTICLE_CATEGORY_LABELS[page.category])}</span>`
+      : '';
+  const feature = latest
+    ? `        <a class="art-feature" href="${escapeHtml(href(ctx, latest.path))}">
+          ${
+            latest.image
+              ? `<img src="${escapeHtml(href(ctx, latest.image.url))}" alt="${escapeHtml(latest.image.alt)}" width="${latest.image.width}" height="${latest.image.height}" />`
+              : ''
+          }
+          <div class="art-feature__text">
+            <div class="art-meta">${chip(latest)}<span class="art-date">Latest &middot; <time datetime="${escapeHtml(latest.publishedDate)}">${escapeHtml(dateLabel(latest.publishedDate))}</time></span></div>
+            <h2>${escapeHtml(latest.heading)}</h2>
+            <p>${escapeHtml(latest.description)}</p>
+            <span class="art-go">Read the article &rarr;</span>
+          </div>
+        </a>`
+    : '';
+  const items = rest
     .map(
       (page) =>
-        `          <li><a href="${escapeHtml(href(ctx, page.path))}">${escapeHtml(page.heading)}</a> <span class="unit">${escapeHtml(page.publishedDate)}</span><br /><span class="muted">${escapeHtml(page.description)}</span></li>`,
+        `          <li><a class="art-row" href="${escapeHtml(href(ctx, page.path))}"><time class="art-date" datetime="${escapeHtml(page.publishedDate)}">${escapeHtml(dateLabel(page.publishedDate))}</time><span class="art-row__text">${chip(page)}<span class="art-row__title">${escapeHtml(page.heading)}</span><span class="art-row__desc">${escapeHtml(page.description)}</span></span><span class="art-go" aria-hidden="true">Read &rarr;</span></a></li>`,
     )
     .join('\n');
 
@@ -2273,7 +2316,8 @@ export function renderWritingIndex(pages: readonly WritingPage[], ctx: RenderCon
           The monthly price-movement reports and notes on how LLM API costs are really counted. Every figure
           names the vendor page it came from and the date it was checked.
         </p>
-        <ul class="links">
+${feature}
+        <ul class="art-list">
 ${items}
         </ul>
         <p>The same price changes as they happen: <a href="${escapeHtml(href(ctx, '/feed.xml'))}">the Atom feed</a>.</p>
