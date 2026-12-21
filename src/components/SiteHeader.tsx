@@ -24,7 +24,7 @@ import { NAV_LABELS } from '@/lib/links';
 export interface SiteHeaderProps {
   /** Site base path with its trailing slash. */
   base: string;
-  current?: 'receipt' | 'freeTiers';
+  current?: 'receipt' | 'freeTiers' | 'articles';
   /** The image and video sections' pages pass `images` or `video`; everything else is text. */
   section?: SiteSection;
   /** On an image or video page, its own path, to highlight its menu link. */

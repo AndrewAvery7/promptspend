@@ -500,6 +500,30 @@ a.tour-toggle:hover {
   animation: none;
 }
 
+/* Laptop widths: the menu gained an Articles link on 2026-12-21, which pushed
+ * the one-row header past 1280px and dropped the appearance and dark-mode
+ * buttons onto a row of their own. Between the wrap breakpoint and 1400px the
+ * menu items sit a little closer and the search button shows only its key
+ * hint; its words stay readable by screen readers (clipped, not removed). */
+@media (min-width: 1021px) and (max-width: 1400px) {
+  .nav {
+    gap: 0;
+  }
+  .nav button,
+  .nav a {
+    padding: 8px 8px;
+  }
+  .kbd-button > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 /* The header needs about 1000px to lay out in one row, so it wraps from the
  * same breakpoint the workspace does. It used to scroll sideways instead, which
  * put the theme and appearance controls off the edge of the screen with nothing
