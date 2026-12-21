@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-21T07:21:55.180Z",
+  "generatedAt": "2026-12-21T15:24:57.698Z",
   "providers": [
     {
       "id": "anthropic",
@@ -601,6 +601,7 @@
         "lastVerified": "2026-12-21",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       },
+      "releaseDate": "2026-06-23",
       "maxOutput": 262144
     },
     {
@@ -635,6 +636,7 @@
         "lastVerified": "2026-12-21",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       },
+      "releaseDate": "2026-02-14",
       "maxOutput": 131072
     },
     {
@@ -669,6 +671,7 @@
         "lastVerified": "2026-12-21",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       },
+      "releaseDate": "2026-02-14",
       "maxOutput": 131072
     },
     {
@@ -703,6 +706,7 @@
         "lastVerified": "2026-12-21",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       },
+      "releaseDate": "2026-02-14",
       "maxOutput": 131072
     },
     {
@@ -737,6 +741,7 @@
         "lastVerified": "2026-12-21",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       },
+      "releaseDate": "2026-02-14",
       "maxOutput": 131072
     },
     {

@@ -2249,8 +2249,8 @@
     },
     "/models/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-19",
-      "fingerprint": "1bcc90637967dc"
+      "lastmod": "2026-12-21",
+      "fingerprint": "1350d0bb1645c7"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2329,28 +2329,28 @@
     },
     "/models/byteplus-dola-seed-2-1-turbo/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "0828ee2b29548d"
+      "lastmod": "2026-12-21",
+      "fingerprint": "18a9dac1c1670e"
     },
     "/models/byteplus-seed-2-0-code-preview/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "0dfdd46755d0e8"
+      "lastmod": "2026-12-21",
+      "fingerprint": "09209ab4bcf6be"
     },
     "/models/byteplus-seed-2-0-lite/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "0b2525ad20ebe9"
+      "lastmod": "2026-12-21",
+      "fingerprint": "04edddeefd23e8"
     },
     "/models/byteplus-seed-2-0-mini/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "1d742c1da62e83"
+      "lastmod": "2026-12-21",
+      "fingerprint": "014b1292ac2fd8"
     },
     "/models/byteplus-seed-2-0-pro/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "0e178326ff1f11"
+      "lastmod": "2026-12-21",
+      "fingerprint": "0303d8ba764d6d"
     },
     "/models/claude-fable-5-1/": {
       "published": "2026-09-02",
@@ -3319,8 +3319,8 @@
     },
     "/providers/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-19",
-      "fingerprint": "0d671592d78478"
+      "lastmod": "2026-12-21",
+      "fingerprint": "17950284297869"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -3339,8 +3339,8 @@
     },
     "/providers/bytedance/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "0de6f5d748cad6"
+      "lastmod": "2026-12-21",
+      "fingerprint": "01e603b6a9c9a4"
     },
     "/providers/cohere/": {
       "published": "2026-08-02",
