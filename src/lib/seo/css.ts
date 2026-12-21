@@ -152,6 +152,9 @@ caption.cap { text-align: left; padding-bottom: 0.5rem; }
 .cta:hover { opacity: 0.92; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; margin: 1rem 0 0.25rem; }
 ul.links { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
+/* Label tint is 8%, not more: at 13% the green label measured 4.46:1 against
+ * its own tint (axe needs 4.5). 8% keeps every token color, in both themes and
+ * every canvas, at 4.6:1 or better. Text never under 12px (site floor). */
 /* The Articles page (2026-12-21): the newest article as a feature with its
  * cover, then one row per article with its date, a colored type label, the
  * title, the summary and a "Read" cue. The label colors reuse the page tokens,
@@ -167,9 +170,9 @@ ul.links { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem;
 .art-feature:hover h2, .art-row:hover .art-row__title { color: var(--accent); }
 .art-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
 .art-chip {
-  --chip: var(--accent); display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em;
+  --chip: var(--accent); display: inline-block; font-size: max(0.75rem, 12px); font-weight: 700; letter-spacing: 0.05em;
   text-transform: uppercase; padding: 0.2rem 0.6rem; border-radius: 999px; color: var(--chip);
-  background: color-mix(in srgb, var(--chip) 13%, transparent); white-space: nowrap;
+  background: color-mix(in srgb, var(--chip) 8%, transparent); white-space: nowrap;
 }
 .art-chip[data-category='report'] { --chip: var(--save); }
 .art-chip[data-category='pricing'] { --chip: var(--warn); }
