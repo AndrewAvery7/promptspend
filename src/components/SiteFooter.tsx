@@ -44,6 +44,17 @@ import {
   SIFTFOX_BADGE_DARK,
   SIFTFOX_BADGE_LIGHT,
   SIFTFOX_URL,
+  SMOLLAUNCH_BADGE_DARK,
+  SMOLLAUNCH_BADGE_LIGHT,
+  SMOLLAUNCH_URL,
+  LAUNCHDIR_BADGE_DARK,
+  LAUNCHDIR_BADGE_LIGHT,
+  LAUNCHDIR_URL,
+  OPENHUNTS_BADGE,
+  OPENHUNTS_URL,
+  TURBO0_BADGE_DARK,
+  TURBO0_BADGE_LIGHT,
+  TURBO0_URL,
   SWB_BADGE_DARK,
   SWB_BADGE_LIGHT,
   SUPPORT_URL,
@@ -271,6 +282,33 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
             <img
               src={theme === 'dark' ? SIFTFOX_BADGE_DARK : SIFTFOX_BADGE_LIGHT}
               alt="Live on SiftFox"
+              width={120}
+              height={40}
+            />
+          </a>
+          <a href={SMOLLAUNCH_URL} target="_blank" rel="noopener noreferrer">
+            <img
+              src={theme === 'dark' ? SMOLLAUNCH_BADGE_DARK : SMOLLAUNCH_BADGE_LIGHT}
+              alt="PromptSpend — Featured on Smol Launch"
+              width={167}
+              height={40}
+            />
+          </a>
+          <a href={LAUNCHDIR_URL} target="_blank" rel="noopener noreferrer">
+            <img
+              src={theme === 'dark' ? LAUNCHDIR_BADGE_DARK : LAUNCHDIR_BADGE_LIGHT}
+              alt="PromptSpend — Featured on LaunchDir"
+              width={185}
+              height={40}
+            />
+          </a>
+          <a href={OPENHUNTS_URL} target="_blank" rel="noopener noreferrer">
+            <img src={OPENHUNTS_BADGE} alt="OpenHunts Club Member" width={185} height={40} />
+          </a>
+          <a href={TURBO0_URL} target="_blank" rel="noopener noreferrer">
+            <img
+              src={theme === 'dark' ? TURBO0_BADGE_DARK : TURBO0_BADGE_LIGHT}
+              alt="Listed on Turbo0"
               width={120}
               height={40}
             />
