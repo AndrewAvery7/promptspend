@@ -747,6 +747,12 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
               <img src="${escapeHtml(href(ctx, '/launchdir-badge-light.svg'))}" alt="PromptSpend — Featured on LaunchDir" width="185" height="40" />
             </picture>
           </a>
+          <a href="https://indiehunt.io/project/promptspend" target="_blank" rel="noopener noreferrer">
+            <picture>
+              <source srcset="${escapeHtml(href(ctx, '/indiehunt-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
+              <img src="${escapeHtml(href(ctx, '/indiehunt-badge-light.svg'))}" alt="Featured on IndieHunt" width="138" height="40" />
+            </picture>
+          </a>
           <a href="https://openhunts.com" target="_blank" rel="noopener noreferrer">
             <img src="${escapeHtml(href(ctx, '/openhunts-club.webp'))}" alt="OpenHunts Club Member" width="185" height="40" />
           </a>

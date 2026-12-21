@@ -50,6 +50,9 @@ import {
   LAUNCHDIR_BADGE_DARK,
   LAUNCHDIR_BADGE_LIGHT,
   LAUNCHDIR_URL,
+  INDIEHUNT_BADGE_DARK,
+  INDIEHUNT_BADGE_LIGHT,
+  INDIEHUNT_URL,
   OPENHUNTS_BADGE,
   OPENHUNTS_URL,
   TURBO0_BADGE_DARK,
@@ -299,6 +302,14 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               src={theme === 'dark' ? LAUNCHDIR_BADGE_DARK : LAUNCHDIR_BADGE_LIGHT}
               alt="PromptSpend — Featured on LaunchDir"
               width={185}
+              height={40}
+            />
+          </a>
+          <a href={INDIEHUNT_URL} target="_blank" rel="noopener noreferrer">
+            <img
+              src={theme === 'dark' ? INDIEHUNT_BADGE_DARK : INDIEHUNT_BADGE_LIGHT}
+              alt="Featured on IndieHunt"
+              width={138}
               height={40}
             />
           </a>
