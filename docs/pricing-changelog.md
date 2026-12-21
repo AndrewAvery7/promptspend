@@ -2261,3 +2261,11 @@ value that moves in the same run as its source URL is a correction.
 
 - **Review** `dashscope-qwen3.8-omni-flash` — provenance.needsReview: true → —
 - **Review** `dashscope-qwen3.8-omni-flash` — provenance.reviewNote: the vendor's own page disagrees with the record — page lists $0.113/$0.382 vs recorded $0.15/$0.47; cached input $0.014 vs recorded $0.016 → —
+
+## 2026-12-21
+
+- **Metadata** `byteplus-dola-seed-2-1-turbo` — releaseDate: — → 2026-06-23
+- **Metadata** `byteplus-seed-2-0-code-preview` — releaseDate: — → 2026-02-14
+- **Metadata** `byteplus-seed-2-0-lite` — releaseDate: — → 2026-02-14
+- **Metadata** `byteplus-seed-2-0-mini` — releaseDate: — → 2026-02-14
+- **Metadata** `byteplus-seed-2-0-pro` — releaseDate: — → 2026-02-14
