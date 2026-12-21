@@ -169,7 +169,7 @@ ul.links { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem;
 .art-chip {
   --chip: var(--accent); display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em;
   text-transform: uppercase; padding: 0.2rem 0.6rem; border-radius: 999px; color: var(--chip);
-  background: color-mix(in srgb, var(--chip) 13%, transparent); white-space: nowrap;
+  background: color-mix(in srgb, var(--chip) 10%, transparent); white-space: nowrap;
 }
 .art-chip[data-category='report'] { --chip: var(--save); }
 .art-chip[data-category='pricing'] { --chip: var(--warn); }
