@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T01:24:11.762Z",
+  "generatedAt": "2026-12-22T02:04:15.351Z",
   "providers": [
     {
       "id": "anthropic",
@@ -4036,6 +4036,45 @@
       "access": "Sold by OpenAI under Specialized models. Check with OpenAI whether your account can use it."
     },
     {
+      "id": "gpt-6.2-cyber",
+      "providerId": "openai",
+      "displayName": "GPT-6.2 Cyber (Cybersecurity)",
+      "status": "current",
+      "contextWindow": 1050000,
+      "pricing": {
+        "input": 40,
+        "output": 200,
+        "cachedInput": 2,
+        "cacheWrite": 50,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 80,
+          "output": 300,
+          "cachedInput": 4,
+          "cacheWrite": 100
+        }
+      },
+      "tokenizer": {
+        "kind": "tiktoken",
+        "encoding": "o200k_base"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-22",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      },
+      "releaseDate": "2026-12-21",
+      "maxInput": 922000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.2-cyber",
+      "maxOutput": 128000,
+      "specialty": "cybersecurity",
+      "access": "Needs OpenAI's Daybreak Red approval for your organization."
+    },
+    {
       "id": "gpt-6.2-sol",
       "providerId": "openai",
       "displayName": "GPT-6.2 Sol",
@@ -4197,13 +4236,21 @@
     {
       "id": "gpt-6.3-astra-law",
       "providerId": "openai",
-      "displayName": "GPT 6.3 Astra Law",
+      "displayName": "GPT-6.3 Astra (Legal)",
       "status": "current",
       "contextWindow": 1050000,
       "pricing": {
         "input": 8,
         "output": 40,
-        "cachedInput": 0.4
+        "cachedInput": 0.4,
+        "cacheWrite": 10,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 16,
+          "output": 60,
+          "cachedInput": 0.8,
+          "cacheWrite": 20
+        }
       },
       "tokenizer": {
         "kind": "tiktoken",
@@ -4214,13 +4261,9 @@
         "vision": true
       },
       "provenance": {
-        "source": "litellm",
+        "source": "vendor",
         "lastVerified": "2026-12-22",
-        "needsReview": true,
-        "reviewNote": "new specialized model (Legal, based on gpt-6.3-astra) — confirm name, rates and access",
-        "reviewCodes": [
-          "new-model"
-        ]
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
       },
       "maxInput": 922000,
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",

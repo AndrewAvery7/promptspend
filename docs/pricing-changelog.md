@@ -2275,3 +2275,18 @@ value that moves in the same run as its source URL is a correction.
 - **Added** `claude-opus-5-6` — Claude Opus 5.6 ($4 in / $20 out per 1M)
 - **Added** `claude-sonnet-5-6` — Claude Sonnet 5.6 ($2 in / $10 out per 1M)
 - **Added** `gpt-6.3-astra-law` — GPT 6.3 Astra Law ($8 in / $40 out per 1M)
+
+## 2026-12-22
+
+- **Added** `gpt-6.2-cyber` — GPT-6.2 Cyber (Cybersecurity) ($40 in / $200 out per 1M)
+- **Coverage** `gpt-6.3-astra-law` — cacheWrite now tracked: — → 10
+- **Coverage** `gpt-6.3-astra-law` — longContext.thresholdTokens now tracked: — → 272000
+- **Coverage** `gpt-6.3-astra-law` — longContext.input now tracked: — → 16
+- **Coverage** `gpt-6.3-astra-law` — longContext.output now tracked: — → 60
+- **Coverage** `gpt-6.3-astra-law` — longContext.cachedInput now tracked: — → 0.8
+- **Coverage** `gpt-6.3-astra-law` — longContext.cacheWrite now tracked: — → 20
+- **Metadata** `gpt-6.3-astra-law` — displayName: GPT 6.3 Astra Law → GPT-6.3 Astra (Legal)
+- **Review** `gpt-6.3-astra-law` — provenance.source: litellm → vendor
+- **Review** `gpt-6.3-astra-law` — provenance.needsReview: true → —
+- **Review** `gpt-6.3-astra-law` — provenance.reviewNote: new specialized model (Legal, based on gpt-6.3-astra) — confirm name, rates and access → —
+- **Review** `gpt-6.3-astra-law` — provenance.verifiedUrl: — → https://developers.openai.com/api/docs/pricing

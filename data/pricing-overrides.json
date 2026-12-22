@@ -1661,6 +1661,31 @@
       "releaseDate": "2026-11-17"
     },
     {
+      "id": "gpt-6.3-astra-law",
+      "providerId": "openai",
+      "vendorVerified": true,
+      "lastVerified": "2026-12-22",
+      "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
+      "verifyHint": "Read the Standard tier of the Specialized models table only, both its short-context and long-context rows; ignore the Fast tier. The sentence under the table calls some of these figures promotional without printing any other price, so report the Standard table figure as the standard rate.",
+      "$note": "Arrived from the feed on 2026-12-22 as \"GPT 6.3 Astra Law\" with a new-model flag. Read 2026-12-22 on OpenAI's pricing page (https://developers.openai.com/api/docs/pricing.md), Specialized models, Standard tier, under \"Legal model configurations\": `gpt-6.3-astra-law (short context)` $8.00 input / $40.00 output / $0.40 cached / $10.00 30-minute cache write; `gpt-6.3-astra-law (long context)` (over 272K input tokens) $16.00 / $60.00 / $0.80 / $20.00. The same rates as GPT-6.3 Astra (`gpt-6.3-astra`), of which it is a configuration (`basedOn`); OpenAI's help article (help.openai.com/en/articles/20001528) says \"Astra for Law is GPT-6.3 Astra tailored for professional legal work\". The feed's figures were right but it had no cache-write or long-context rates, so the full price is written here. OpenAI publishes no model page and no limits for it, so the sync shows GPT-6.3 Astra's limits and says so (merge.ts, inherited limits). No batch price is listed for this group, so no batchDiscount; the 12-hour cache write is not modelled, as for every OpenAI row. Not scored (no capabilityIndex): a specialized model is never put on the value map or offered as a swap. The sentence under the table says \"For GPT-6.3 Astra for Law, promotional pricing is available through March 31, 2027\" and prints no other price, so the figure in force is recorded as the price (no list price exists to put behind an intro block, and inventing one is not allowed); the daily vendor-page check flags the morning the figure changes. No release date: OpenAI's API changelog (read 2026-12-22) has no entry for it and its Astra for Law posts are undated about the switch to GPT-6.3 Astra, so none is recorded rather than guessed. Older GPT-6 and GPT-6.2 legal rows stay listed: both are still in the pricing table.",
+      "displayName": "GPT-6.3 Astra (Legal)",
+      "specialty": "legal",
+      "basedOn": "gpt-6.3-astra",
+      "pricing": {
+        "input": 8,
+        "output": 40,
+        "cachedInput": 0.4,
+        "cacheWrite": 10,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 16,
+          "output": 60,
+          "cachedInput": 0.8,
+          "cacheWrite": 20
+        }
+      }
+    },
+    {
       "id": "gpt-6-rosalind",
       "providerId": "openai",
       "vendorVerified": true,
@@ -1731,6 +1756,35 @@
         "output": 25,
         "cachedInput": 0.5
       }
+    },
+    {
+      "id": "gpt-6.2-cyber",
+      "providerId": "openai",
+      "vendorVerified": true,
+      "lastVerified": "2026-12-22",
+      "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
+      "verifyHint": "Read the Standard tier of the Specialized models table only, both its short-context and long-context rows; ignore the Fast tier. The sentence under the table calls some of these figures promotional without printing any other price, so report the Standard table figure as the standard rate.",
+      "$note": "Arrived from the feed on 2026-12-21; the sync held it back until its context window was confirmed from OpenAI. Read 2026-12-22 on OpenAI's model page (developers.openai.com/api/docs/models/gpt-6.2-cyber.md): \"1,050,000 context window\", \"Maximum input tokens: 922,000\", \"128,000 max output tokens\"; $40 input / $2 cached input / $50 cache writes / $200 output, \"The table shows Standard prices for up to 272,000 input tokens. Cache writes cost $50 per million tokens for 30 minutes or $100 for 12 hours.\" and \"Above 272,000 input tokens, the rates per million tokens are $80 for input, $4 for cached input, and $300 for output. Cache writes cost $100 for 30 minutes or $200 for 12 hours.\" The pricing page's \"Cyber — Trusted Access: Daybreak\" Standard rows (pricing.md, read the same day) agree: short $40 / $200 / $2 / $50, long $80 / $300 / $4 / $100. 12-hour cache writes are not modelled, as for every OpenAI row; no batch price is listed, so no batchDiscount. Access: the model page says \"Your API organization needs Daybreak Red and approval for GPT-6.2 Cyber.\" Not scored (no capabilityIndex): a specialized model is never put on the value map or offered as a swap. Release date 2026-12-21 from https://developers.openai.com/api/docs/changelog.md (read 2026-12-22): the \"Dec 21\" entry under \"December, 2026\", \"Feature · Model: gpt-6.2-cyber · API: v1/responses\".",
+      "displayName": "GPT-6.2 Cyber (Cybersecurity)",
+      "specialty": "cybersecurity",
+      "contextWindow": 1050000,
+      "maxInput": 922000,
+      "maxOutput": 128000,
+      "limitsSource": "https://developers.openai.com/api/docs/models/gpt-6.2-cyber",
+      "pricing": {
+        "input": 40,
+        "output": 200,
+        "cachedInput": 2,
+        "cacheWrite": 50,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 80,
+          "output": 300,
+          "cachedInput": 4,
+          "cacheWrite": 100
+        }
+      },
+      "releaseDate": "2026-12-21"
     },
     {
       "id": "gpt-6-cyber",
@@ -2448,7 +2502,7 @@
       "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
     },
     {
-      "$note": "Arrived from the feed on 2026-12-19 as \"Gemini 4 Helium Eap\" with a new-model flag. Read 2026-12-19 on Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served from aistudio.google.com/docs/pricing) and on the model page (aistudio.google.com/docs/models/gemini-helium): the section \"Gemini Helium\" for `gemini-helium`, Standard paid tier per 1M tokens: input $1.50, output (including thinking tokens) $7.50, context caching $0.075, \"Implicit caching only (explicit caching is not supported)\"; the Free tier is \"Free of charge\". All three match the feed, so this is a provenance-only override (no `pricing` block). The model page gives a 1,048,576-token unified context window and lists one version only, \"Stable: `gemini-helium`\". NAME: Google documents the model only as `gemini-helium` (\"Gemini Helium\", no \"4\" and no \"EAP\"); the feed's `gemini-4-helium-eap` label appears nowhere on Google's pages. It is matched to Gemini Helium by name, identical rates and identical context window, so the display name follows Google and `verifiedAs` points the daily vendor check at `gemini-helium`. If the feed later adds a separate `gemini-helium` row, the two are the same model. Release date 2026-12-18 from Google's Gemini API release notes (aistudio.google.com/docs/changelog, read 2026-12-19), under \"December 18, 2026\": \"Gemini Helium (`gemini-helium`) generally available (GA)\". Capability score 94 (2026-12-19): Artificial Analysis Intelligence Index v5.1 55 (Gemini Helium (Xhigh), the highest effort listed), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/gemini-helium: \"Gemini Helium scores 55 (xhigh), 50 (high), 40 (medium), 25 (low), and 21 (minimal)\") the same day. v5.1 re-based the index (Claude Opus 5.5 59 -> 55, Kimi K3.1 Pro 47 -> 43; models dropped 1 to 5 points, more at the top, so it is not a flat shift), so the v5.0.2 fit (68.44 + 0.449 x index) was retired and refitted the way it was first built: a straight line through every live catalog model that has a score and appears on the v5.1 leaderboard, 29 models (pinned alias ids counted once; Muse Wonder left out because the leaderboard shows two Muse Wonder rows and it is unclear which one this row is). New fit: score = 70.87 + 0.429 x v5.1, r = 0.945 (residual spread 1.8 points; the old fit had r = 0.88). 70.87 + 0.429 x 55 = 94.4, rounded to 94; leaving out any one of the 29 models moves it only between 94.2 and 94.6. Its v5.1 neighbours: Claude Opus 5.5 55 (97), Gemini 4 Carbon 55 (95), GPT-6.2 Sol 54 (94). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts).",
+      "$note": "Arrived from the feed on 2026-12-19 as \"Gemini 4 Helium Eap\" with a new-model flag. Read 2026-12-19 on Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served from aistudio.google.com/docs/pricing) and on the model page (aistudio.google.com/docs/models/gemini-helium): the section \"Gemini Helium\" for `gemini-helium`, Standard paid tier per 1M tokens: input $1.50, output (including thinking tokens) $7.50, context caching $0.075, \"Implicit caching only (explicit caching is not supported)\"; the Free tier is \"Free of charge\". All three match the feed, so this is a provenance-only override (no `pricing` block). The model page gives a 1,048,576-token unified context window and lists one version only, \"Stable: `gemini-helium`\". NAME: Google documents the model only as `gemini-helium` (\"Gemini Helium\", no \"4\" and no \"EAP\"); the feed's `gemini-4-helium-eap` label appears nowhere on Google's pages. It is matched to Gemini Helium by name, identical rates and identical context window, so the display name follows Google and `verifiedAs` points the daily vendor check at `gemini-helium`. If the feed later adds a separate `gemini-helium` row, the two are the same model. Release date 2026-12-18 from Google's Gemini API release notes (aistudio.google.com/docs/changelog, read 2026-12-19), under \"December 18, 2026\": \"Gemini Helium (`gemini-helium`) generally available (GA)\". Capability score 94 (2026-12-19): Artificial Analysis Intelligence Index v5.1 55 (Gemini Helium (Xhigh), the highest effort listed), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/gemini-helium: \"Gemini Helium scores 55 (xhigh), 50 (high), 40 (medium), 25 (low), and 21 (minimal)\") the same day. v5.1 re-based the index (Claude Opus 5.5 59 -> 55, Kimi K3.1 Pro 47 -> 43; models dropped 1 to 5 points, more at the top, so it is not a flat shift), so the v5.0.2 fit (68.44 + 0.449 x index) was retired and refitted the way it was first built: a straight line through every live catalog model that has a score and appears on the v5.1 leaderboard, 29 models (pinned alias ids counted once; Muse Wonder left out because the leaderboard shows two Muse Wonder rows and it is unclear which one this row is). New fit: score = 70.87 + 0.429 x v5.1, r = 0.945 (residual spread 1.8 points; the old fit had r = 0.88). 70.87 + 0.429 x 55 = 94.4, rounded to 94; leaving out any one of the 29 models moves it only between 94.2 and 94.6. Its v5.1 neighbours: Claude Opus 5.5 55 (97), Gemini 4 Carbon 55 (95), GPT-6.2 Sol 54 (94). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). UPDATE 2026-12-22: the feed dropped `gemini-4-helium-eap` (its preview label) after Google made the model GA on 2026-12-18, and the 2026-12-21 sync would have marked this row stale and legacy although Google still sells it. Re-read on Google's pricing page the same day: still $1.50 input, $7.50 output, $0.075 context caching on the Standard paid tier. The `pricing` block is now written here, so the row is hand-curated and no longer depends on the feed (merge.ts keeps a row with an override `pricing` block when the feed drops it); the daily vendor-page check keeps confirming it against `gemini-helium`. The id stays as it is so the model page and its comparison pages keep their addresses.",
       "id": "gemini-gemini-4-helium-eap",
       "displayName": "Gemini Helium",
       "capabilityIndex": 94,
@@ -2456,7 +2510,12 @@
       "lastVerified": "2026-12-21",
       "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing",
       "verifiedAs": "gemini-helium",
-      "releaseDate": "2026-12-18"
+      "releaseDate": "2026-12-18",
+      "pricing": {
+        "input": 1.5,
+        "output": 7.5,
+        "cachedInput": 0.075
+      }
     },
     {
       "$note": "Added 2026-12-02 by vendor-wide capture (the alibaba maker rule; no named family matched qwen4). Alibaba's Qwen4-Max page (read 2026-12-02, through a helper): International deployment, one tier (0<Token<=1M): $1.5 input, $4.5 output, matching the feed. The same page lists the Global (Singapore) deployment at $1.413 / $4.24 and US (Virginia) at $1.5 / $4.5; the International row is recorded, as for Qwen 3.8 Max. Cached input is not on that page (it links a separate cache page), so it comes from the feed. Reasoning with thinking and non-thinking modes; image and video understanding. Capability score 88 (2026-12-03): Artificial Analysis Intelligence Index v5.0.2 43 (Qwen4 Max), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/qwen4-max) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages. Release date 2026-11-16 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"### 2026-11-16 / #### qwen4-max / Service deployment scope: International\".",
