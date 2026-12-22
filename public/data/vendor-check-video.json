@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "section": "video",
-  "checkedAt": "2026-12-21T07:18:00.449Z",
+  "checkedAt": "2026-12-22T07:18:21.254Z",
   "confirmed": 34,
   "mismatched": 0,
   "unconfirmed": 0,
@@ -23,7 +23,7 @@
     {
       "url": "https://aistudio.google.com/docs/pricing",
       "ok": true,
-      "note": "123588 chars via markdown",
+      "note": "123678 chars via markdown",
       "modelIds": ["google-gemini-omni-1-2-flash"]
     },
     {
@@ -35,7 +35,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
       "ok": true,
-      "note": "670539 chars via markdown",
+      "note": "670631 chars via markdown",
       "modelIds": [
         "alibaba-wan3-0-video-prime",
         "alibaba-wan3-0-video",
@@ -52,7 +52,7 @@
     {
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "ok": true,
-      "note": "41752 chars via firecrawl",
+      "note": "41951 chars via firecrawl",
       "modelIds": [
         "bytedance-seedance-2-6",
         "bytedance-seedance-2-6-flash",

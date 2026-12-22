@@ -2290,3 +2290,8 @@ value that moves in the same run as its source URL is a correction.
 - **Review** `gpt-6.3-astra-law` — provenance.needsReview: true → —
 - **Review** `gpt-6.3-astra-law` — provenance.reviewNote: new specialized model (Legal, based on gpt-6.3-astra) — confirm name, rates and access → —
 - **Review** `gpt-6.3-astra-law` — provenance.verifiedUrl: — → https://developers.openai.com/api/docs/pricing
+
+## 2026-12-22
+
+- **Review** `subq-subq-savant-1.4` — provenance.needsReview: — → true
+- **Review** `subq-subq-savant-1.4` — provenance.reviewNote: — → the vendor's own page disagrees with the record — promotional rate $0.025/$0.125 vs recorded open-ended promotion $0/$0; page lists $0.05/$0.25 vs recorded $0.1/$0.5; cached input $0.005 vs recorded $0.01

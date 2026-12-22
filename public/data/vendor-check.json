@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-21T07:18:00.449Z",
+  "checkedAt": "2026-12-22T07:18:21.254Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
       "url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "ok": true,
-      "note": "40258 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "40899 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "claude-fable-5-1",
         "claude-fable-5",
@@ -15,6 +15,8 @@
         "claude-opus-4-8",
         "claude-sonnet-5",
         "claude-sonnet-5-5",
+        "claude-opus-5-6",
+        "claude-sonnet-5-6",
         "claude-haiku-4-5",
         "claude-opus-4-7",
         "claude-opus-4-6",
@@ -26,7 +28,7 @@
     {
       "url": "https://developers.openai.com/api/docs/pricing",
       "ok": true,
-      "note": "28153 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "28751 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "gpt-5.6-sol",
         "gpt-5.6-terra",
@@ -54,9 +56,11 @@
         "gpt-6.2-sol-healthcare",
         "gpt-6-astra-law",
         "gpt-6.2-astra-law",
+        "gpt-6.3-astra-law",
         "gpt-6-rosalind",
         "gpt-rosalind-research",
         "gpt-rosalind-discovery",
+        "gpt-6.2-cyber",
         "gpt-6-cyber",
         "gpt-5.6-cyber",
         "gpt-5.5-cyber-preview",
@@ -72,7 +76,7 @@
     {
       "url": "https://ai.google.dev/gemini-api/docs/pricing",
       "ok": true,
-      "note": "123588 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "123678 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "gemini-gemini-3.1-pro-preview",
         "gemini-gemini-3.6-flash",
@@ -99,7 +103,7 @@
     {
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "ok": true,
-      "note": "159487 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "160106 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "moonshot-kimi-k2.6",
         "moonshot-kimi-k3",
@@ -207,7 +211,7 @@
     {
       "url": "https://dev.meta.ai/docs/pricing-rate-limits",
       "ok": true,
-      "note": "15802 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "16188 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "meta-muse-spark-1.3",
         "meta-muse-wonder-1.0",
@@ -252,7 +256,7 @@
     {
       "url": "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing",
       "ok": true,
-      "note": "24434 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "25002 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "azure-ai-mai-code-2",
         "azure-ai-mai-code-2-flash"
@@ -301,7 +305,7 @@
     {
       "url": "https://docs.mistral.ai/inference/pricing",
       "ok": true,
-      "note": "4590 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "5058 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-mistral-5-flash",
         "mistral-mistral-5-0-flash",
@@ -344,7 +348,7 @@
     {
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
       "ok": true,
-      "note": "4242 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "5452 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "subq-subq-savant-1.4"
       ]
@@ -380,7 +384,7 @@
     {
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
       "ok": true,
-      "note": "68903 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "68895 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "tencent-hy4",
         "tencent-hy4-flash",
@@ -526,7 +530,7 @@
     {
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "ok": true,
-      "note": "41752 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "41951 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "byteplus-dola-seed-2-1-turbo",
         "byteplus-seed-2-0-pro",
@@ -575,6 +579,18 @@
     },
     {
       "id": "claude-sonnet-5-5",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "status": "confirmed",
+      "detail": "page lists $2/$10 (cached $0.1)"
+    },
+    {
+      "id": "claude-opus-5-6",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "status": "confirmed",
+      "detail": "page lists $4/$20 (cached $0.2)"
+    },
+    {
+      "id": "claude-sonnet-5-6",
       "url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "status": "confirmed",
       "detail": "page lists $2/$10 (cached $0.1)"
@@ -772,6 +788,12 @@
       "detail": "page lists $8/$40 (cached $0.4)"
     },
     {
+      "id": "gpt-6.3-astra-law",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $8/$40 (cached $0.4)"
+    },
+    {
       "id": "gpt-6-rosalind",
       "url": "https://developers.openai.com/api/docs/pricing",
       "status": "confirmed",
@@ -788,6 +810,12 @@
       "url": "https://developers.openai.com/api/docs/pricing",
       "status": "confirmed",
       "detail": "page lists $5/$25 (cached $0.5)"
+    },
+    {
+      "id": "gpt-6.2-cyber",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $40/$200 (cached $2)"
     },
     {
       "id": "gpt-6-cyber",
@@ -1350,8 +1378,8 @@
     {
       "id": "subq-subq-savant-1.4",
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
-      "status": "confirmed",
-      "detail": "page shows only the open-ended promotional rate $0/$0, which agrees; the standard rate $0.1/$0.5 is not printed and stays unverified"
+      "status": "mismatch",
+      "detail": "promotional rate $0.025/$0.125 vs recorded open-ended promotion $0/$0; page lists $0.05/$0.25 vs recorded $0.1/$0.5; cached input $0.005 vs recorded $0.01"
     },
     {
       "id": "sakana-fugu-ultra-v2.0",
@@ -1546,7 +1574,7 @@
       "detail": "page lists $0.1/$0.4 (cached $0.02)"
     }
   ],
-  "confirmed": 168,
-  "mismatched": 0,
+  "confirmed": 171,
+  "mismatched": 1,
   "unconfirmed": 0
 }
