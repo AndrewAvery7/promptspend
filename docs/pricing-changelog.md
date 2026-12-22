@@ -2269,3 +2269,9 @@ value that moves in the same run as its source URL is a correction.
 - **Metadata** `byteplus-seed-2-0-lite` — releaseDate: — → 2026-02-14
 - **Metadata** `byteplus-seed-2-0-mini` — releaseDate: — → 2026-02-14
 - **Metadata** `byteplus-seed-2-0-pro` — releaseDate: — → 2026-02-14
+
+## 2026-12-22
+
+- **Added** `claude-opus-5-6` — Claude Opus 5.6 ($4 in / $20 out per 1M)
+- **Added** `claude-sonnet-5-6` — Claude Sonnet 5.6 ($2 in / $10 out per 1M)
+- **Added** `gpt-6.3-astra-law` — GPT 6.3 Astra Law ($8 in / $40 out per 1M)

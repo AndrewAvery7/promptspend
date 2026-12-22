@@ -146,6 +146,48 @@
       }
     },
     {
+      "$note": "Added 2026-12-21, launch day, to answer the new-model flag. Read against Anthropic's pricing page (platform.claude.com/docs/en/about-claude/pricing) and models overview on 2026-12-21, launch day. Pricing row \"Claude Opus 5.6\": base input $4 / MTok, 5m cache writes $5, 1h cache writes $8, cache hits $0.20 (footnote 2: cache hits on Claude Opus 5.6 are priced at 0.05x the base input price), output $20, batch $2 / $10 (50%). Fast mode ($8/$40) is a separate speed tier and is not modelled. Context 1M and max output 128K per the models overview (claude-opus-5-6, \"For long-running agentic coding and knowledge work\"). Release date 2026-12-21 from the Claude API release notes (platform.claude.com/docs/en/release-notes/overview), under \"December 21, 2026\": \"We've launched Claude Opus 5.6 (claude-opus-5-6) ... It costs $4 USD per MTok of input and $20 USD per MTok of output.\" Capability score 99 (2026-12-21): Artificial Analysis Intelligence Index v5.1 65 (Claude Opus 5.6 (Max, Default Fallback), the highest effort listed and #1 of 97 models), read on the leaderboard (artificialanalysis.ai/leaderboards/models) the same day. Mapped with the v5.1 fit (score = 70.87 + 0.429 x index): 70.87 + 0.429 x 65 = 98.8, rounded to 99. Anchors read the same day were unchanged (Claude Opus 5.5 55 on its model page, Kimi K3.1 Pro 43). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts).",
+      "id": "claude-opus-5-6",
+      "providerId": "anthropic",
+      "displayName": "Claude Opus 5.6",
+      "vendorVerified": true,
+      "lastVerified": "2026-12-21",
+      "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "contextWindow": 1000000,
+      "maxOutput": 128000,
+      "capabilityIndex": 99,
+      "releaseDate": "2026-12-21",
+      "pricing": {
+        "input": 4,
+        "output": 20,
+        "cachedInput": 0.2,
+        "cacheWrite": 5,
+        "cacheWrite1h": 8,
+        "batchDiscount": 0.5
+      }
+    },
+    {
+      "$note": "Added 2026-12-21, launch day, to answer the new-model flag. Read against Anthropic's pricing page (platform.claude.com/docs/en/about-claude/pricing) and models overview on 2026-12-21, launch day. Pricing row \"Claude Sonnet 5.6\": base input $2 / MTok, 5m cache writes $2.50, 1h cache writes $4, cache hits $0.10 (footnote 2: 0.05x the base input price), output $10, batch $1 / $5 (50%). No introductory window is published. Context 1M and max output 128K per the models overview (claude-sonnet-5-6, \"The best combination of speed and intelligence\"). Release date 2026-12-21 from the Claude API release notes, under \"December 21, 2026\": \"We've launched Claude Sonnet 5.6 (claude-sonnet-5-6) ... It costs $2 USD per MTok of input and $10 USD per MTok of output.\" Capability score 96 (2026-12-21): Artificial Analysis Intelligence Index v5.1 59 (Claude Sonnet 5.6 (Max, Default Fallback), the highest effort listed), read on the leaderboard the same day. Mapped with the v5.1 fit (score = 70.87 + 0.429 x index): 70.87 + 0.429 x 59 = 96.2, rounded to 96. Same anchors as Claude Opus 5.6. Scored so the model gets its day-one head-to-heads.",
+      "id": "claude-sonnet-5-6",
+      "providerId": "anthropic",
+      "displayName": "Claude Sonnet 5.6",
+      "vendorVerified": true,
+      "lastVerified": "2026-12-21",
+      "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "contextWindow": 1000000,
+      "maxOutput": 128000,
+      "capabilityIndex": 96,
+      "releaseDate": "2026-12-21",
+      "pricing": {
+        "input": 2,
+        "output": 10,
+        "cachedInput": 0.1,
+        "cacheWrite": 2.5,
+        "cacheWrite1h": 4,
+        "batchDiscount": 0.5
+      }
+    },
+    {
       "$note": "Capability score rescored 74 -> 66 (2026-10-24) as an ESTIMATE by family offset: the index measures only non-reasoning or no variant of this model, so its old score moved by the same amount as its measured siblings (measured Claude models moved by -8 on average).",
       "id": "claude-haiku-4-5",
       "providerId": "anthropic",

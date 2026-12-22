@@ -140,6 +140,56 @@
       "quote": "MiMo-V2.6-Pro | Xiaomi | 30",
       "reportedBy": "independent (Artificial Analysis), highest listed effort setting",
       "readOn": "2026-10-30"
+    },
+    {
+      "modelId": "claude-opus-5-6",
+      "benchmark": "Artificial Analysis Intelligence Index",
+      "score": 65,
+      "unit": "",
+      "url": "https://artificialanalysis.ai/leaderboards/models",
+      "quote": "Claude Opus 5.6 (Max, Default Fallback) | Anthropic | 65",
+      "reportedBy": "independent (Artificial Analysis, index v5.1), highest listed effort setting",
+      "readOn": "2026-12-21"
+    },
+    {
+      "modelId": "claude-sonnet-5-6",
+      "benchmark": "Artificial Analysis Intelligence Index",
+      "score": 59,
+      "unit": "",
+      "url": "https://artificialanalysis.ai/leaderboards/models",
+      "quote": "Claude Sonnet 5.6 (Max, Default Fallback) | Anthropic | 59",
+      "reportedBy": "independent (Artificial Analysis, index v5.1), highest listed effort setting",
+      "readOn": "2026-12-21"
+    },
+    {
+      "modelId": "gpt-6.3-astra",
+      "benchmark": "Artificial Analysis Intelligence Index",
+      "score": 61,
+      "unit": "",
+      "url": "https://artificialanalysis.ai/leaderboards/models",
+      "quote": "GPT-6.3 Astra (Max) | OpenAI | 61",
+      "reportedBy": "independent (Artificial Analysis, index v5.1), highest listed effort setting",
+      "readOn": "2026-12-21"
+    },
+    {
+      "modelId": "gemini-gemini-4-neon",
+      "benchmark": "Artificial Analysis Intelligence Index",
+      "score": 59,
+      "unit": "",
+      "url": "https://artificialanalysis.ai/leaderboards/models",
+      "quote": "Gemini 4 Neon (Xhigh) | Google | 59",
+      "reportedBy": "independent (Artificial Analysis, index v5.1), highest listed effort setting",
+      "readOn": "2026-12-21"
+    },
+    {
+      "modelId": "gpt-6.2-sol",
+      "benchmark": "Artificial Analysis Intelligence Index",
+      "score": 54,
+      "unit": "",
+      "url": "https://artificialanalysis.ai/leaderboards/models",
+      "quote": "GPT-6.2 Sol (Max) | OpenAI | 54",
+      "reportedBy": "independent (Artificial Analysis, index v5.1), highest listed effort setting",
+      "readOn": "2026-12-21"
     }
   ]
 }
