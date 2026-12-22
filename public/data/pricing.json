@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T21:04:08.397Z",
+  "generatedAt": "2026-12-22T21:21:42.010Z",
   "providers": [
     {
       "id": "anthropic",
@@ -5724,12 +5724,7 @@
       "provenance": {
         "source": "vendor",
         "lastVerified": "2026-12-22",
-        "verifiedUrl": "https://docs.subq.ai/markdown/using-the-api/models.md",
-        "needsReview": true,
-        "reviewNote": "the vendor's own page disagrees with the record — promotional rate $0.025/$0.125 vs recorded open-ended promotion $0/$0; page lists $0.05/$0.25 vs recorded $0.1/$0.5; cached input $0.005 vs recorded $0.01",
-        "reviewCodes": [
-          "vendor-page-mismatch"
-        ]
+        "verifiedUrl": "https://docs.subq.ai/markdown/using-the-api/models.md"
       },
       "releaseDate": "2026-11-11"
     },

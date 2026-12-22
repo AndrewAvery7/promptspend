@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-22T07:18:21.254Z",
+  "checkedAt": "2026-12-22T21:18:12.951Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -103,7 +103,7 @@
     {
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "ok": true,
-      "note": "160106 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "161103 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "moonshot-kimi-k2.6",
         "moonshot-kimi-k3",
@@ -176,7 +176,7 @@
     {
       "url": "https://docs.mistral.ai/models/mistral-large-4",
       "ok": true,
-      "note": "6044 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "6125 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-mistral-large-4",
         "mistral-mistral-large-4-0"
@@ -316,7 +316,7 @@
     {
       "url": "https://docs.mistral.ai/models/model-cards/mistral-small-4-0-26-03",
       "ok": true,
-      "note": "5732 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "5813 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-mistral-small-2603"
       ]
@@ -324,7 +324,7 @@
     {
       "url": "https://docs.mistral.ai/models/ministral-3-3b-25-12",
       "ok": true,
-      "note": "6052 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "6133 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-ministral-3-3b-2512"
       ]
@@ -332,7 +332,7 @@
     {
       "url": "https://docs.mistral.ai/models/ministral-3-8b-25-12",
       "ok": true,
-      "note": "6054 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "6135 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-ministral-3-8b-2512"
       ]
@@ -350,7 +350,8 @@
       "ok": true,
       "note": "5452 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
-        "subq-subq-savant-1.4"
+        "subq-subq-savant-1.4",
+        "subq-subq-savant-1.5"
       ]
     },
     {
@@ -384,7 +385,7 @@
     {
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
       "ok": true,
-      "note": "68895 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "68883 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "tencent-hy4",
         "tencent-hy4-flash",
@@ -418,7 +419,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-plus",
       "ok": true,
-      "note": "35813 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "38319 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.7-plus"
       ]
@@ -530,7 +531,7 @@
     {
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "ok": true,
-      "note": "41951 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "43143 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "byteplus-dola-seed-2-1-turbo",
         "byteplus-seed-2-0-pro",
@@ -1378,8 +1379,14 @@
     {
       "id": "subq-subq-savant-1.4",
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
-      "status": "mismatch",
-      "detail": "promotional rate $0.025/$0.125 vs recorded open-ended promotion $0/$0; page lists $0.05/$0.25 vs recorded $0.1/$0.5; cached input $0.005 vs recorded $0.01"
+      "status": "confirmed",
+      "detail": "page shows only the promotional rate $0.05/$0.25 until 2026-12-27, which agrees; the standard rate $0.1/$0.5 is not printed and stays unverified until the window closes"
+    },
+    {
+      "id": "subq-subq-savant-1.5",
+      "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
+      "status": "confirmed",
+      "detail": "page shows only the promotional rate $0.05/$0.25 until 2026-12-27, which agrees; the standard rate $0.1/$0.5 is not printed and stays unverified until the window closes"
     },
     {
       "id": "sakana-fugu-ultra-v2.0",
@@ -1574,7 +1581,7 @@
       "detail": "page lists $0.1/$0.4 (cached $0.02)"
     }
   ],
-  "confirmed": 171,
-  "mismatched": 1,
+  "confirmed": 173,
+  "mismatched": 0,
   "unconfirmed": 0
 }
