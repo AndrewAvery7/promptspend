@@ -412,7 +412,7 @@ function formatCompactMoney(dollars: number): string {
 /**
  * Which models are worth a side-by-side page.
  *
- * The combinatorial answer is 216 × 215 ÷ 2 = 23,220 pages, nearly all of which
+ * The combinatorial answer is 217 × 216 ÷ 2 = 23,436 pages, nearly all of which
  * compare things nobody would choose between — a $0.14 flash model against a
  * $75 frontier model is not a decision, it is a category difference. Mass pages
  * like that are the textbook definition of thin content and they cost more

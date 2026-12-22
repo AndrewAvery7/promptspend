@@ -2313,7 +2313,7 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-22",
-      "fingerprint": "01d90e9cf53014"
+      "fingerprint": "1954fc3ac5a31d"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2895,6 +2895,11 @@
       "lastmod": "2026-12-12",
       "fingerprint": "1492804cc060a3"
     },
+    "/models/gpt-6-2-cyber/": {
+      "published": "2026-12-22",
+      "lastmod": "2026-12-22",
+      "fingerprint": "1ec7a377f54e71"
+    },
     "/models/gpt-6-2-sol-healthcare/": {
       "published": "2026-12-17",
       "lastmod": "2026-12-18",
@@ -2913,7 +2918,7 @@
     "/models/gpt-6-3-astra-law/": {
       "published": "2026-12-22",
       "lastmod": "2026-12-22",
-      "fingerprint": "19fc6aa9b68761"
+      "fingerprint": "01a0a143e86bc0"
     },
     "/models/gpt-6-3-astra/": {
       "published": "2026-12-12",
@@ -3398,7 +3403,7 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-22",
-      "fingerprint": "19ebba32644dd9"
+      "fingerprint": "140d177c689fb2"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -3468,7 +3473,7 @@
     "/providers/openai/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-22",
-      "fingerprint": "092f4c5a2e32f4"
+      "fingerprint": "1f7f4ace171ff4"
     },
     "/providers/sakana/": {
       "published": "2026-12-03",
