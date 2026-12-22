@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T07:22:09.876Z",
+  "generatedAt": "2026-12-22T15:25:06.083Z",
   "providers": [
     {
       "id": "anthropic",
@@ -5041,7 +5041,8 @@
         "lastChanged": "2026-11-11",
         "verifiedUrl": "https://docs.mistral.ai/models/mistral-large-4"
       },
-      "maxOutput": 1048576
+      "maxOutput": 1048576,
+      "capabilityIndex": 81
     },
     {
       "id": "mistral-mistral-medium-3",
@@ -5702,7 +5703,13 @@
       "pricing": {
         "input": 0.1,
         "output": 0.5,
-        "cachedInput": 0.01
+        "cachedInput": 0.01,
+        "intro": {
+          "input": 0.05,
+          "output": 0.25,
+          "cachedInput": 0.005,
+          "until": "2026-12-27"
+        }
       },
       "tokenizer": {
         "kind": "approx",
@@ -5716,7 +5723,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-21",
+        "lastVerified": "2026-12-22",
         "verifiedUrl": "https://docs.subq.ai/markdown/using-the-api/models.md",
         "needsReview": true,
         "reviewNote": "the vendor's own page disagrees with the record — promotional rate $0.025/$0.125 vs recorded open-ended promotion $0/$0; page lists $0.05/$0.25 vs recorded $0.1/$0.5; cached input $0.005 vs recorded $0.01",

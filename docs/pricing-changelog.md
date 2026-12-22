@@ -2295,3 +2295,10 @@ value that moves in the same run as its source URL is a correction.
 
 - **Review** `subq-subq-savant-1.4` — provenance.needsReview: — → true
 - **Review** `subq-subq-savant-1.4` — provenance.reviewNote: — → the vendor's own page disagrees with the record — promotional rate $0.025/$0.125 vs recorded open-ended promotion $0/$0; page lists $0.05/$0.25 vs recorded $0.1/$0.5; cached input $0.005 vs recorded $0.01
+
+## 2026-12-22
+
+- **Coverage** `subq-subq-savant-1.4` — intro.input now tracked: — → 0.05
+- **Coverage** `subq-subq-savant-1.4` — intro.output now tracked: — → 0.25
+- **Coverage** `subq-subq-savant-1.4` — intro.until now tracked: — → 2026-12-27
+- **Metadata** `mistral-mistral-large-4-0` — capabilityIndex: — → 81
