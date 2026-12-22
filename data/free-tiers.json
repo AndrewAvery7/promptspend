@@ -9,7 +9,7 @@
       "training": "yes",
       "trainingNote": "not in the EEA, Switzerland or the UK, where paid-tier data terms apply",
       "whatsFree": "Gemini Flash and Flash-Lite, Gemini 2.5 Pro, Gemma 4 and more, up to per-model limits",
-      "updated": "2026-12-09",
+      "updated": "2026-12-22",
       "basis": {
         "verdict": ["google-free-tier"],
         "card": ["google-free-requirement", "google-card"],
@@ -55,11 +55,11 @@
         {
           "id": "google-card",
           "topic": "card",
-          "statement": "No card is needed for the free tier. Moving to the paid tier means linking a billing account and prepaying at least $5.",
-          "quote": "Upgrading from the Free Tier to the Paid Tier means linking a billing account and prepaying to add a minimum of $5 (or equivalent in other currencies) of credits to your account.",
+          "statement": "No card is needed for the free tier. Moving to the paid tier means linking a billing account and prepaying, usually at least $5; the first payment can be higher.",
+          "quote": "Upgrading from the Free Tier to the Paid Tier means linking a billing account and prepaying to add credits to your account. The minimum prepayment is usually $5 (or the equivalent in your local currency), though higher initial minimums may apply.",
           "url": "https://ai.google.dev/gemini-api/docs/billing",
           "readUrl": "https://ai.google.dev/gemini-api/docs/billing.md.txt",
-          "readOn": "2026-10-05"
+          "readOn": "2026-12-22"
         },
         {
           "id": "google-free-requirement",
@@ -1557,9 +1557,9 @@
       "answer": "SubQ's own docs and terms do not announce a free-token allowance; the terms only say usage needs prepaid credits unless the account has promotional or free credits. The claimed $15 for the first 10K sign-ups is not on SubQ's pages.",
       "card": "unclear",
       "training": "no",
-      "trainingNote": "Terms: no training on Customer Content; Input/Output kept up to 60 days; ZDR on request.",
+      "trainingNote": "Terms: no training on Customer Content; Input/Output kept up to 60 days; zero data retention can be turned on in settings.",
       "whatsFree": "Possible promotional credits (terms unspecified); Snap output tokens are free",
-      "updated": "2026-12-06",
+      "updated": "2026-12-22",
       "basis": {
         "verdict": ["subquadratic-prepaid", "subquadratic-promo-credits"],
         "card": ["subquadratic-prepaid"],
@@ -1616,20 +1616,20 @@
         {
           "id": "subquadratic-retention",
           "topic": "data",
-          "statement": "Chat Completions and Decisions inputs and outputs are deleted within 60 days; zero data retention is available on request.",
+          "statement": "Chat Completions and Decisions inputs and outputs are deleted within 60 days. An organization owner can turn on zero data retention in the console settings; it needs a payment method on file.",
           "quote": "Inputs and outputs from Chat Completions and Decisions requests are deleted within 60 days of processing.",
           "url": "https://docs.subq.ai/using-the-api/data-retention/",
           "readUrl": "https://docs.subq.ai/markdown/using-the-api/data-retention.md",
-          "readOn": "2026-12-03"
+          "readOn": "2026-12-22"
         },
         {
           "id": "subquadratic-no-subscription",
           "topic": "upgrade",
-          "statement": "Savant is pay-as-you-go with no subscription.",
-          "quote": "No. Savant is pay-as-you-go: you pay per token, with no subscription.",
+          "statement": "Pay-as-you-go credits are the default. SubQ also sells optional subscription plans, Explorer and Adventurer, which add credit each month.",
+          "quote": "A plan is optional. Without one, you pay as you go from the credits you buy.",
           "url": "https://docs.subq.ai/using-the-api/faq/",
           "readUrl": "https://docs.subq.ai/markdown/using-the-api/faq.md",
-          "readOn": "2026-12-06"
+          "readOn": "2026-12-22"
         }
       ]
     },
