@@ -2302,3 +2302,7 @@ value that moves in the same run as its source URL is a correction.
 - **Coverage** `subq-subq-savant-1.4` — intro.output now tracked: — → 0.25
 - **Coverage** `subq-subq-savant-1.4` — intro.until now tracked: — → 2026-12-27
 - **Metadata** `mistral-mistral-large-4-0` — capabilityIndex: — → 81
+
+## 2026-12-22
+
+- **Added** `subq-subq-savant-1.5` — SubQ Savant 1.5 ($0.1 in / $0.5 out per 1M)

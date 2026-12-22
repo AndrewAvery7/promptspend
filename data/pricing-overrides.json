@@ -2796,6 +2796,41 @@
       }
     },
     {
+      "$note": "Added 2026-12-22 from the vendor's own page at the owner's request (see `$coverage`): the price feed does not carry it yet, and the daily vendor-page check re-reads the page below every morning. Price (read 2026-12-22): the docs models page (https://docs.subq.ai/markdown/using-the-api/models.md) opens with \"SubQ Savant and SubQ Snap token prices are 50% off until December 27, 11:59 PM PST\" and prints SubQ Savant 1.5 at $0.05 input, $0.005 cached input, $0.25 output per 1M tokens, already discounted, with the same rates at any prompt length. The launch post (https://subq.ai/subq-savant-1-5) gives the list price as \"$0.10 input / $0.01 cached input / $0.50 output per 1M tokens\" and the sale as \"Was $0.10, now $0.05\", \"Was $0.01, now $0.005\", \"Was $0.50, now $0.25\". So the list price is $0.10/$0.50/$0.01 and the sale is an `intro` block through 2026-12-27, after which the row returns to the list price on its own. Context 4,000,000 tokens; text and image input; it always reasons before answering (effort low, high or max; cannot be turned off; reasoning tokens bill as output). The docs still label it \"Early access\", but the launch post says it \"is available now\" at console.subq.ai, so it is listed, as 1.4 was. SubQ Savant 1.4 stays current: the docs still point the `subq-savant-latest` alias at it. Release date 2026-12-21 from https://subq.ai/subq-savant-1-5 (read 2026-12-22): \"December 21, 2026 ... Today we're releasing SubQ Savant 1.5\". Capability score 87 (2026-12-22): Artificial Analysis Intelligence Index v5.1 37, read on https://artificialanalysis.ai/models/subq-savant-1-5 (the vendor's post prints the same 37, at the highest reasoning setting); score = round(70.87 + 0.429 x 37). See the gemini-gemini-4-helium-eap note for the formula.",
+      "id": "subq-subq-savant-1.5",
+      "providerId": "subquadratic",
+      "displayName": "SubQ Savant 1.5",
+      "capabilityIndex": 87,
+      "releaseDate": "2026-12-21",
+      "contextWindow": 4000000,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.8,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — SubQ tokenizer; Subquadratic publishes no ratio"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-22",
+      "verifiedUrl": "https://docs.subq.ai/markdown/using-the-api/models.md",
+      "verifiedAs": "subq-savant-1.5",
+      "verifyHint": "Read the SubQ Savant 1.5 pricing line only (text input, cached input, output per 1M tokens). Ignore SubQ Savant 1.4, and SubQ Snap, which uses a different API. While the page carries a \"50% off until\" banner, the printed prices already include that discount: report them as the promotional rate exactly as printed, never halve them, and give no standard rate.",
+      "pricing": {
+        "input": 0.1,
+        "output": 0.5,
+        "cachedInput": 0.01,
+        "intro": {
+          "input": 0.05,
+          "output": 0.25,
+          "cachedInput": 0.005,
+          "until": "2026-12-27"
+        }
+      }
+    },
+    {
       "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Sakana's pricing page (rendered in a browser, read 2026-12-03) prints \"Input · $5 · $10 | Output · $30 · $45 | Cached input · $0.50 · $1.00\" under the columns \"Token type · Standard price · Context > 272K\", recorded as a long-context tier above 272K input tokens. Sakana does not state a context window; the long-context tier proves it is above 272K, and OpenRouter lists 1,000,000 (the figure used here, not a price). OpenRouter's price agrees ($5 / $30). Access on Sakana's own platform is for business accounts by application; the same model at the same price is open to anyone through OpenRouter, so it is listed (the same reasoning as MAI-Code-2). Reasoning and vision are not stated; this row assumes reasoning as for an agentic frontier model and no image input. Release date 2026-09-11 from https://sakana.ai/fugu-max-release/ (read 2026-12-07): \"And we are releasing Fugu Ultra v2 ... Both models are available today via our standard OpenAI-compatible API.\".",
       "id": "sakana-fugu-ultra-v2.0",
       "providerId": "sakana",
