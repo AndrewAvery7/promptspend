@@ -2201,6 +2201,19 @@ export interface WritingPage {
 /** The site-wide card as an Article `image` when an article names no cover. */
 const SITE_CARD_IMAGE = { url: SITE_CARD_PATH, width: 1280, height: 640 };
 
+/**
+ * An article's day as a full timestamp: midnight in U.S. Central time, where
+ * the articles are published. Google's Rich Results Test flags a bare day as an
+ * invalid datetime with no time zone, and LinkedIn reads one as midnight UTC,
+ * which shows American readers the day before.
+ */
+export function centralMidnight(day: string): string {
+  const zone = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', timeZoneName: 'longOffset' })
+    .formatToParts(new Date(`${day}T06:00:00Z`))
+    .find((part) => part.type === 'timeZoneName')?.value;
+  return `${day}T00:00:00${(zone ?? 'GMT-06:00').replace('GMT', '')}`;
+}
+
 export function renderWritingPage(page: WritingPage, ctx: RenderContext): string {
   const crumbs: Crumb[] = [
     { label: 'PromptSpend', path: '/' },
@@ -2224,8 +2237,8 @@ ${page.bodyHtml}
     title: page.title,
     description: page.description,
     ogType: 'article',
-    publishedTime: page.publishedDate,
-    ...(page.updatedDate ? { modifiedTime: page.updatedDate } : {}),
+    publishedTime: centralMidnight(page.publishedDate),
+    ...(page.updatedDate ? { modifiedTime: centralMidnight(page.updatedDate) } : {}),
     ...(page.image ? { ogImage: page.image } : {}),
     graph: [
       breadcrumbLd(ctx, crumbs, page.path),
@@ -2241,8 +2254,8 @@ ${page.bodyHtml}
           width: (page.image ?? SITE_CARD_IMAGE).width,
           height: (page.image ?? SITE_CARD_IMAGE).height,
         },
-        datePublished: page.publishedDate,
-        dateModified: page.updatedDate ?? page.publishedDate,
+        datePublished: centralMidnight(page.publishedDate),
+        dateModified: centralMidnight(page.updatedDate ?? page.publishedDate),
         author: { '@type': 'Organization', name: 'PromptSpend', url: absolute(ctx, '/') },
         publisher: {
           '@type': 'Organization',

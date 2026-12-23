@@ -998,7 +998,7 @@ describe('share metadata', () => {
       recordingContext(),
     );
     expect(html).toContain('<meta property="og:type" content="article" />');
-    expect(html).toContain('<meta property="article:published_time" content="2026-09-01" />');
+    expect(html).toContain('<meta property="article:published_time" content="2026-09-01T00:00:00-05:00" />');
     expect(html).toContain('<a href="/alerts/">Free price alerts</a>');
     expect(html).toContain('<a href="/changes/">the price changes page</a>');
   });
@@ -1038,9 +1038,9 @@ describe('share metadata', () => {
     const url = 'https://promptspend.com/writing/report/cover.png';
     expect(html).toContain(`<meta property="og:image" content="${url}" />`);
     expect(html).toContain('<meta property="og:image:alt" content="A bar chart" />');
-    expect(html).toContain('<meta property="article:modified_time" content="2026-12-20" />');
+    expect(html).toContain('<meta property="article:modified_time" content="2026-12-20T00:00:00-06:00" />');
     expect(html).toContain(`"image":{"@type":"ImageObject","url":"${url}","width":1200,"height":630}`);
-    expect(html).toContain('"dateModified":"2026-12-20"');
+    expect(html).toContain('"dateModified":"2026-12-20T00:00:00-06:00"');
     expect(html).toContain('"publisher":{"@type":"Organization","name":"PromptSpend"');
   });
 
@@ -1057,7 +1057,7 @@ describe('share metadata', () => {
       recordingContext(),
     );
     expect(html).toContain('"image":{"@type":"ImageObject","url":"https://promptspend.com/social-card.png');
-    expect(html).toContain('"dateModified":"2026-09-01"');
+    expect(html).toContain('"dateModified":"2026-09-01T00:00:00-05:00"');
   });
 
   it('uses the page’s own card, with its size and alt text, when the build drew one', () => {
