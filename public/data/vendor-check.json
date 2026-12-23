@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-22T21:38:13.707Z",
+  "checkedAt": "2026-12-23T07:18:04.663Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -340,7 +340,7 @@
     {
       "url": "https://docs.mistral.ai/models/ministral-3-14b-25-12",
       "ok": true,
-      "note": "6063 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "6144 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-ministral-3-14b-2512"
       ]
@@ -348,7 +348,7 @@
     {
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
       "ok": true,
-      "note": "5452 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "5499 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "subq-subq-savant-1.4",
         "subq-subq-savant-1.5"
@@ -531,7 +531,7 @@
     {
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "ok": true,
-      "note": "43143 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "43115 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "byteplus-dola-seed-2-1-turbo",
         "byteplus-seed-2-0-pro",
