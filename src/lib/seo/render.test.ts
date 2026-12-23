@@ -1139,3 +1139,45 @@ describe('a specialized model page', () => {
     );
   });
 });
+
+describe('latest articles', () => {
+  const set = buildPages(catalog(SAMPLE), { asOf: ASOF });
+  const article = (slug: string, publishedDate: string) => ({
+    path: `/writing/${slug}/`,
+    title: slug,
+    description: slug,
+    heading: `About ${slug}`,
+    publishedDate,
+    bodyHtml: '<p>Body.</p>',
+  });
+  const articles = [
+    article('oldest', '2026-09-01'),
+    article('newest', '2026-12-21'),
+    article('second', '2026-12-14'),
+    article('third', '2026-12-12'),
+    article('fourth', '2026-12-02'),
+    article('fifth', '2026-10-01'),
+  ];
+  const linked = (html: string) =>
+    [...html.matchAll(/href="\/writing\/([a-z]+)\/"/g)].map((match) => match[1]);
+
+  it('links the five newest from every index page', () => {
+    const ctx = { ...recordingContext(), articles };
+    for (const html of [
+      renderModelsIndex(set, ctx),
+      renderProvidersIndex(set, ctx),
+      renderComparisonsIndex(set, ctx),
+    ]) {
+      expect(linked(html)).toEqual(['newest', 'second', 'third', 'fourth', 'fifth']);
+    }
+  });
+
+  it('never links an article to itself', () => {
+    const html = renderWritingPage(articles[1]!, { ...recordingContext(), articles });
+    expect(linked(html)).toEqual(['second', 'third', 'fourth', 'fifth', 'oldest']);
+  });
+
+  it('leaves the section out when there are no articles', () => {
+    expect(renderModelsIndex(set, recordingContext())).not.toContain('Latest articles');
+  });
+});
