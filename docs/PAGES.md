@@ -223,6 +223,11 @@ trigger. (On the first deploy after the ledger was introduced there is no
 previous ledger to diff, so it falls back to working the set out from the price
 changes.)
 
+Articles are not in the ledger, so they have their own step: every deploy compares
+the live `sitemap-writing.xml` from before and after, and submits each article that
+is new or has a new `lastmod`, plus `/writing/`
+(`scripts/ping-indexnow-articles.ts`, job `announce-articles` in `deploy.yml`).
+
 **Bing, Yandex, Seznam and Naver read this. Google does not** — it has never
 joined IndexNow and finds these pages through the sitemap and ordinary crawling.
 Worth stating plainly, because "we tell search engines when prices change" sounds
