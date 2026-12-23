@@ -455,7 +455,9 @@ async function main(): Promise<void> {
     )}\n`,
   );
 
+  const writingPages = await loadWritingPages();
   const ctx: RenderContext = {
+    articles: writingPages,
     shareImages: share.images,
     featured,
     benchmarks,
@@ -513,7 +515,6 @@ async function main(): Promise<void> {
   // Prose pages, not part of the catalog-driven `PageSet`: `check-pages.ts`'s
   // page-count arithmetic is deliberately about the catalog alone, so these
   // are written and added to the sitemap here rather than folded into `set`.
-  const writingPages = await loadWritingPages();
   for (const page of writingPages) await writeFileAt(fileFor(page.path), renderWritingPage(page, ctx));
   const informationPages = await loadInformationPages();
   for (const page of informationPages) {

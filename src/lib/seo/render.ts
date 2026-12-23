@@ -136,6 +136,9 @@ export interface RenderContext {
   hashInline: (content: string) => string;
   /** When the catalog behind these numbers was generated. */
   generatedAt: string;
+  /** Every article, for `latestArticlesHtml`. Optional so a test context need not
+   *  invent them; the build always supplies them. */
+  articles?: readonly WritingPage[];
   /**
    * Origin of the public pricing API, no trailing slash.
    *
@@ -1935,6 +1938,38 @@ ${links.map((link) => `          <li><a href="${escapeHtml(href(ctx, link.path))
 
 // ---------------------------------------------------------------- indexes
 
+/** How many articles `latestArticlesHtml` lists. */
+const LATEST_ARTICLES = 5;
+
+/**
+ * Links to the newest articles, for the index pages and the articles
+ * themselves, so each new one is linked from pages crawlers already visit.
+ *
+ * On 2026-12-23 Search Console listed two articles as "Discovered, currently
+ * not indexed" with no referring page: everything linked to `/writing/`, and
+ * nothing else linked to an article. `exceptPath` leaves out the page itself.
+ */
+export function latestArticlesHtml(ctx: RenderContext, exceptPath?: string): string {
+  const latest = [...(ctx.articles ?? [])]
+    .filter((page) => page.path !== exceptPath)
+    .sort((a, b) => b.publishedDate.localeCompare(a.publishedDate) || a.path.localeCompare(b.path))
+    .slice(0, LATEST_ARTICLES);
+  if (latest.length === 0) return '';
+  const items = latest
+    .map(
+      (page) =>
+        `            <li><a href="${escapeHtml(href(ctx, page.path))}">${escapeHtml(page.heading)}</a></li>`,
+    )
+    .join('\n');
+  return `        <section aria-labelledby="latest-articles">
+          <h2 id="latest-articles">Latest articles</h2>
+          <ul class="links">
+${items}
+          </ul>
+        </section>
+`;
+}
+
 export function renderModelsIndex(set: PageSet, ctx: RenderContext): string {
   const page: IndexPage = set.modelsIndex;
   const crumbs: Crumb[] = [
@@ -1985,7 +2020,7 @@ ${rows}
         </div>
         ${recentChangesSection(set, ctx)}
         ${calculatorLink(ctx, [], 'Price your own workload')}
-      </main>`;
+${latestArticlesHtml(ctx)}      </main>`;
 
   return layout(ctx, {
     pageType: 'hub',
@@ -2062,7 +2097,7 @@ ${rows}
             </tbody>
           </table>
         </div>
-      </main>`;
+${latestArticlesHtml(ctx)}      </main>`;
 
   return layout(ctx, {
     pageType: 'hub',
@@ -2119,7 +2154,7 @@ export function renderComparisonsIndex(set: PageSet, ctx: RenderContext): string
         <ul class="links">
 ${items}
         </ul>
-      </main>`;
+${latestArticlesHtml(ctx)}      </main>`;
 
   return layout(ctx, {
     pageType: 'hub',
@@ -2229,7 +2264,7 @@ export function renderWritingPage(page: WritingPage, ctx: RenderContext): string
 ${page.bodyHtml}
           <p class="muted small">Prices move. <a href="${escapeHtml(href(ctx, '/alerts/'))}">Free price alerts</a> tell you when a model you use changes price; every recorded change is on <a href="${escapeHtml(href(ctx, CHANGES_PATH))}">the price changes page</a>.</p>
         </article>
-      </main>`;
+${latestArticlesHtml(ctx, page.path)}      </main>`;
 
   return layout(ctx, {
     pageType: 'article',
@@ -2586,7 +2621,7 @@ ${parts.join('\n')}
         <p class="change-filter-note muted small">Showing only the days a model was added. <a href="#all">Show everything</a>.</p>
 
 ${days}
-${faqSection(faqs)}      </main>`;
+${faqSection(faqs)}${latestArticlesHtml(ctx)}      </main>`;
 
   const description =
     'Every new LLM model PromptSpend has listed and every API price change it has recorded, newest first, with vendor repricing labeled apart from corrections.';
