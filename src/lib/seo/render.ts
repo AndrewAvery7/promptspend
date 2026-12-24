@@ -65,6 +65,7 @@ import {
   freeTierFaq,
   modelFaq,
   providerFaq,
+  freeTierIndexFaq,
   tokenCounterFaq,
   type Faq,
 } from './faq';
@@ -1617,7 +1618,7 @@ export function renderProviderPage(page: ProviderPage, ctx: RenderContext, freeT
         </p>${
           freeTier
             ? `
-        <p class="lede">Free tier: ${verdictBadge(freeTier.verdict)} <a href="${escapeHtml(href(ctx, freeTier.path))}">What ${escapeHtml(page.provider.name)} gives you free, in its own words</a></p>`
+        <p class="lede">Free tier: ${verdictBadge(freeTier.verdict)} <a href="${escapeHtml(href(ctx, freeTier.path))}">What ${escapeHtml(page.provider.name)} gives you free, in its own words</a> &middot; <a href="${escapeHtml(href(ctx, FREE_TIERS_PATH))}">Compare every free LLM API</a></p>`
             : ''
         }
         <div class="card tablewrap" tabindex="0">
@@ -2763,6 +2764,10 @@ ${rows}
           tiers and tool fees are not included. For a full estimate use
           <a href="${escapeHtml(href(ctx, '/'))}">the calculator</a>.
         </p>
+        <p>
+          Just testing? <a href="${escapeHtml(href(ctx, FREE_TIERS_PATH))}">Compare the free LLM APIs</a>: who
+          has one, the limits, and whether you need a card.
+        </p>
 ${faqSection(faqs)}      </main>`;
 
   const description =
@@ -3224,7 +3229,7 @@ ${record.unpublished.map((item) => `          <li>${escapeHtml(item)}</li>`).joi
         </div>
 ${[sections, unpublished, after].filter(Boolean).join('\n')}
         <h2>How this page is kept accurate</h2>
-        <p class="small muted">Every fact above is ${escapeHtml(name)}&rsquo;s own wording, with a link to the page it came from and the date it was read. Each morning we re-read those pages and check the wording is still there; if it has gone, the fact is marked as under review rather than quietly changed. <a href="${escapeHtml(href(ctx, FREE_TIERS_PATH))}">Compare every provider&rsquo;s free tier</a>.</p>
+        <p class="small muted">Every fact above is ${escapeHtml(name)}&rsquo;s own wording, with a link to the page it came from and the date it was read. Each morning we re-read those pages and check the wording is still there; if it has gone, the fact is marked as under review rather than quietly changed. <a href="${escapeHtml(href(ctx, FREE_TIERS_PATH))}">Compare every free LLM API</a>.</p>
 ${faqSection(faqs)}      </main>`;
 
   return layout(ctx, {
@@ -3253,6 +3258,85 @@ ${faqSection(faqs)}      </main>`;
   });
 }
 
+/** The comparison's sections, in the order a reader looking for free use wants them. */
+const FREE_TIER_GROUPS: readonly {
+  verdict: FreeTierRecord['verdict'];
+  id: string;
+  heading: string;
+  lede: string;
+}[] = [
+  {
+    verdict: 'ongoing',
+    id: 'ongoing',
+    heading: 'Free LLM APIs you can keep using',
+    lede: 'An ongoing free tier: some models cost nothing, within limits, with no end date stated.',
+  },
+  {
+    verdict: 'one-time',
+    id: 'trial-credits',
+    heading: 'One-time free credits',
+    lede: 'A starting allowance that runs out or expires. After that you pay.',
+  },
+  {
+    verdict: 'unclear',
+    id: 'unclear',
+    heading: 'Unclear from the provider\u2019s own pages',
+    lede: 'The provider\u2019s pages contradict each other or leave the terms out. This is what they do say.',
+  },
+  {
+    verdict: 'none',
+    id: 'no-free-api',
+    heading: 'No free API',
+    lede: 'You pay, usually in advance, before your first real request.',
+  },
+];
+
+/** The page the headline answer was read on, and the last day its wording was seen there. */
+function freeTierSource(entry: FreeTierPage): string {
+  const fact = entry.facts.find((f) => entry.record.basis.verdict.includes(f.id)) ?? entry.facts[0];
+  if (!fact) return '';
+  const link = `<a href="${escapeHtml(fact.url)}" rel="nofollow noopener">${escapeHtml(sourceHost(fact.url))}</a>`;
+  return fact.check.status === 'missing'
+    ? `${link}<br>under review since ${dateTag(fact.check.changedOn ?? fact.check.lastConfirmed)}`
+    : `${link}<br>checked ${dateTag(fact.check.lastConfirmed)}`;
+}
+
+function freeTierGroup(
+  group: (typeof FREE_TIER_GROUPS)[number],
+  entries: readonly FreeTierPage[],
+  ctx: RenderContext,
+): string {
+  if (entries.length === 0) return '';
+  // A provider with nothing free has no free-use limits to list.
+  const limits = group.verdict !== 'none';
+  const rows = entries
+    .map(
+      (entry) => `            <tr>
+              <td><a href="${escapeHtml(href(ctx, entry.path))}">${escapeHtml(entry.provider.name)}</a></td>
+              <td>${escapeHtml(entry.record.whatsFree)}</td>${
+                limits
+                  ? `
+              <td>${entry.record.limits ? escapeHtml(entry.record.limits) : '<span class="muted">Not published</span>'}</td>`
+                  : ''
+              }
+              <td>${escapeHtml(CARD_LABEL[entry.record.card])}</td>
+              <td>${escapeHtml(TRAINING_LABEL[entry.record.training])}${entry.record.trainingNote ? '<sup>*</sup>' : ''}</td>
+              <td class="small">${freeTierSource(entry)}</td>
+            </tr>`,
+    )
+    .join('\n');
+  return `        <h2 id="${group.id}">${escapeHtml(group.heading)}</h2>
+        <p>${verdictBadge(group.verdict)} ${escapeHtml(group.lede)}</p>
+        <div class="card tablewrap" tabindex="0">
+          <table>
+            <thead><tr><th>Provider</th><th>What is free</th>${limits ? '<th>Limits</th>' : ''}<th>Card or payment to start</th><th>Free use trains models</th><th>Source</th></tr></thead>
+            <tbody>
+${rows}
+            </tbody>
+          </table>
+        </div>`;
+}
+
 export function renderFreeTierIndex(set: FreeTierPageSet, ctx: RenderContext): string {
   const page = set.index;
   const crumbs: Crumb[] = [
@@ -3263,17 +3347,16 @@ export function renderFreeTierIndex(set: FreeTierPageSet, ctx: RenderContext): s
     set.pages.filter((p) => p.record.verdict === verdict).length;
   const unclear = count('unclear');
   const verb = (n: number, one: string, many: string) => (n === 1 ? one : many);
+  const faqs = freeTierIndexFaq(set.pages);
 
-  const rows = set.pages
-    .map(
-      (entry) => `            <tr>
-              <td><a href="${escapeHtml(href(ctx, entry.path))}">${escapeHtml(entry.provider.name)}</a></td>
-              <td>${verdictBadge(entry.record.verdict)}</td>
-              <td>${escapeHtml(entry.record.whatsFree)}</td>
-              <td>${escapeHtml(CARD_LABEL[entry.record.card])}</td>
-              <td>${escapeHtml(TRAINING_LABEL[entry.record.training])}${entry.record.trainingNote ? '<sup>*</sup>' : ''}</td>
-            </tr>`,
-    )
+  const groups = FREE_TIER_GROUPS.map((group) =>
+    freeTierGroup(
+      group,
+      set.pages.filter((entry) => entry.record.verdict === group.verdict),
+      ctx,
+    ),
+  )
+    .filter(Boolean)
     .join('\n');
   const notes = set.pages
     .filter((entry) => entry.record.trainingNote)
@@ -3286,26 +3369,19 @@ export function renderFreeTierIndex(set: FreeTierPageSet, ctx: RenderContext): s
   const body = `      ${breadcrumbHtml(ctx, crumbs)}
       <main id="main">
         <h1>${escapeHtml(page.heading)}</h1>
-        <p class="lede">Of ${set.pages.length} providers, ${count('ongoing')} ${verb(count('ongoing'), 'has', 'have')} an ongoing free tier, ${count('one-time')} ${verb(count('one-time'), 'gives', 'give')} one-time credit, ${count('none')} ${verb(count('none'), 'has', 'have')} none, and ${unclear} ${verb(unclear, 'is', 'are')} unclear because the provider&rsquo;s own pages don&rsquo;t settle it. Every answer links to a page quoting the provider&rsquo;s own words, with sources and dates.</p>
-        <div class="card tablewrap" tabindex="0">
-          <table>
-            <caption class="unit cap">Ongoing free tiers first. &ldquo;Trains models&rdquo; means the provider says it may use free-tier prompts and responses to train or improve its models.</caption>
-            <thead><tr><th>Provider</th><th>Free to start</th><th>What is free</th><th>Payment to start</th><th>Free use trains models</th></tr></thead>
-            <tbody>
-${rows}
-            </tbody>
-          </table>
-        </div>
+        <p class="lede">Of ${set.pages.length} providers, ${count('ongoing')} ${verb(count('ongoing'), 'has', 'have')} an ongoing free tier, ${count('one-time')} ${verb(count('one-time'), 'gives', 'give')} one-time credit, ${count('none')} ${verb(count('none'), 'has', 'have')} none, and ${unclear} ${verb(unclear, 'is', 'are')} unclear because the provider&rsquo;s own pages don&rsquo;t settle it. Each row links to the provider&rsquo;s own page, and each name opens the full answer in the provider&rsquo;s own words.</p>
+${groups}
+        <h2>How to read the tables</h2>
+        <p>&ldquo;Not published&rdquo; and &ldquo;Not stated&rdquo; mean we looked on the provider&rsquo;s own pages and could not find it; we don&rsquo;t fill the gap with a guess. &ldquo;Trains models&rdquo; means the provider says it may use free-tier prompts and responses to train or improve its models.</p>
 ${notes}
-        <h2>What the answers mean</h2>
+        <p>Free tiers change often and are phrased loosely. We re-read every source each morning and mark any wording that has disappeared.</p>
+        <h2>When the free part runs out</h2>
         <ul class="plain">
-          <li><b>Ongoing free tier</b>: you can keep using some models without paying, within limits.</li>
-          <li><b>One-time credit</b>: a starting allowance that runs out or expires; after that you pay.</li>
-          <li><b>No free tier</b>: you pay, usually in advance, before your first real request.</li>
-          <li><b>Unclear</b>: the provider&rsquo;s own pages contradict each other or leave the terms unpublished. We show what they say rather than guess.</li>
+          <li><a href="${escapeHtml(href(ctx, TOKEN_COUNTER_PATH))}">Token counter</a>: see how many tokens your prompts use, and so how far a free allowance goes.</li>
+          <li><a href="${escapeHtml(href(ctx, '/models/'))}">Every model by price</a>, cheapest first.</li>
+          <li><a href="${escapeHtml(href(ctx, '/providers/'))}">Every provider&rsquo;s pricing</a>.</li>
         </ul>
-        <p class="small muted">Free tiers change often and are phrased loosely, so each provider page quotes the provider word for word and links to the source. We re-read every source each morning and mark any wording that has disappeared. For prices once the free part ends, see <a href="${escapeHtml(href(ctx, '/providers/'))}">every provider&rsquo;s pricing</a>.</p>
-      </main>`;
+${faqSection(faqs)}      </main>`;
 
   return layout(ctx, {
     pageType: 'hub',
@@ -3314,6 +3390,7 @@ ${notes}
     description: page.description,
     graph: [
       breadcrumbLd(ctx, crumbs, page.path),
+      ...faqLd(faqs),
       {
         '@type': 'CollectionPage',
         name: page.heading,

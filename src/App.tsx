@@ -17,6 +17,7 @@ function viewFromHash(): ViewId | null {
   return VIEWS.some((v) => v.id === id) ? (id as ViewId) : null;
 }
 import { Ticker } from '@/components/Ticker';
+import { HomeGuides } from '@/components/HomeGuides';
 import { EstimateView } from '@/components/EstimateView';
 import { jumpTo } from '@/components/jumpTo';
 import { CompareView } from '@/components/CompareView';
@@ -369,6 +370,7 @@ function Workspace({ catalog }: { catalog: Catalog }) {
             }}
           />
         )}
+        {view === 'estimate' && <HomeGuides base={import.meta.env.BASE_URL} />}
         {view === 'compare' && (
           <CompareView
             catalog={catalog}

@@ -136,4 +136,4 @@ Often enough to check before you commit. Every price in this article was confirm
 
 It depends on the vendor. Google's pricing page says its Gemini 4 models use implicit caching only. For other vendors, check how caching is switched on in their documentation, and confirm cache reads actually appear in your usage reports.
 
-To price your own workload on 131 current models from 22 providers, each with its source and the date it was last confirmed, visit [promptspend.com](https://promptspend.com/).
+To price your own workload on 131 current models from 22 providers, each with its source and the date it was last confirmed, visit [promptspend.com](https://promptspend.com/). If you only want to test the idea first, the [free LLM API comparison](https://promptspend.com/free-tiers/) lists which providers let you start without paying, and their limits.

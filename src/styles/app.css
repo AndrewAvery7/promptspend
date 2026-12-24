@@ -162,6 +162,44 @@ a.section-card:focus-visible {
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
+/* The links to single-question pages, below the estimator (HomeGuides.tsx). */
+.home-guides {
+  margin-top: 28px;
+}
+.home-guides__title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  margin-bottom: 12px;
+}
+.home-guides__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.home-guides__grid > li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 14px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.home-guides__grid a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+}
+.home-guides__grid span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 /* Hero: copy left, the editor card in the space the copy's measure leaves over.
  * Single column under 1080px, where that space stops existing. */
 .hero {

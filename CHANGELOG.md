@@ -9,6 +9,11 @@ on their own schedule and are not releases.
 
 ### Added
 
+- **`/free-tiers/` is now a free LLM API comparison.** It answers in the words people search for: ongoing free
+  tiers first, then one-time credits, unclear and none, each table with what is free, the limits, whether a card is
+  needed, the provider's own page and the day its wording was last checked. A limit nobody publishes is labeled "Not
+  published". `data/free-tiers.json` gains an optional `limits` summary with the facts it rests on. The home page has
+  a "Free tools and price lists" section, and provider pages, the token counter and two articles link to it.
 - **The iOS and Android apps have the Video section** (Video phase 2, PR 7). Video is now a real segment of the
   Text · Images · Video switcher. The Video screen lists every video model priced per second, cheapest at 720p
   first (models with a 720p price before those without, as on the website), with its provider and flag, the 720p

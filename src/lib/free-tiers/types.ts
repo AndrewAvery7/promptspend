@@ -70,9 +70,12 @@ export interface FreeTierRecord {
   trainingNote?: string;
   /** Short, for a table cell. */
   whatsFree: string;
+  /** The limits on free use, short, for a table cell. Absent when the provider
+   *  publishes none, which the comparison table then says in words. */
+  limits?: string;
   /** YYYY-MM-DD: when this record's content last changed. Not when it was checked. */
   updated: string;
-  basis: { verdict: string[]; card: string[]; training: string[] };
+  basis: { verdict: string[]; card: string[]; training: string[]; limits?: string[] };
   facts: FreeTierFact[];
   unpublished: string[];
 }
@@ -95,6 +98,7 @@ const RECORD_KEYS = new Set([
   'training',
   'trainingNote',
   'whatsFree',
+  'limits',
   'updated',
   'basis',
   'facts',
@@ -167,6 +171,9 @@ export function freeTierProblems(raw: unknown, providerIds?: readonly string[]):
     if (record.trainingNote !== undefined && !nonEmpty(record.trainingNote)) {
       problems.push(`${at}.trainingNote: must be a non-empty string when present`);
     }
+    if (record.limits !== undefined && !nonEmpty(record.limits)) {
+      problems.push(`${at}.limits: must be a non-empty string when present`);
+    }
     if (!isDate(record.updated)) problems.push(`${at}.updated: must be a YYYY-MM-DD date`);
     if (!Array.isArray(record.unpublished) || !record.unpublished.every(nonEmpty)) {
       problems.push(`${at}.unpublished: must be a list of non-empty strings`);
@@ -229,7 +236,12 @@ export function freeTierProblems(raw: unknown, providerIds?: readonly string[]):
     if (!isRecord(record.basis)) {
       problems.push(`${at}.basis: must name the facts behind verdict, card and training`);
     } else {
-      for (const key of ['verdict', 'card', 'training'] as const) {
+      // `limits` is optional, but the summary and its facts come together or not at all.
+      if ((record.limits === undefined) !== (record.basis.limits === undefined)) {
+        problems.push(`${at}: "limits" and basis.limits must both be present or both be absent`);
+      }
+      const required = ['verdict', 'card', 'training'];
+      for (const key of record.basis.limits === undefined ? required : [...required, 'limits']) {
         const ids = record.basis[key];
         if (!Array.isArray(ids) || ids.length === 0) {
           problems.push(`${at}.basis.${key}: must list at least one fact id`);
@@ -242,8 +254,7 @@ export function freeTierProblems(raw: unknown, providerIds?: readonly string[]):
         }
       }
       for (const key of Object.keys(record.basis)) {
-        if (!['verdict', 'card', 'training'].includes(key))
-          problems.push(`${at}.basis: unknown field "${key}"`);
+        if (![...required, 'limits'].includes(key)) problems.push(`${at}.basis: unknown field "${key}"`);
       }
     }
   }
@@ -269,6 +280,6 @@ export function assertFreeTiers(raw: unknown, providerIds?: readonly string[]): 
 
 /** The facts behind one headline field, in file order. */
 export function basisFacts(record: FreeTierRecord, key: keyof FreeTierRecord['basis']): FreeTierFact[] {
-  const wanted = new Set(record.basis[key]);
+  const wanted = new Set(record.basis[key] ?? []);
   return record.facts.filter((fact) => wanted.has(fact.id));
 }

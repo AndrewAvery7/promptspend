@@ -251,5 +251,26 @@ describe('the pages that link to the free-tier pages', () => {
     );
     expect(html).toContain('Globex&#39;s Lab');
     expect(html).toContain('<sup>*</sup> Acme: not in the EU.');
+    expect(renderProviderPage(SET.providers[0]!, CTX, links.get('acme'))).toContain('href="/free-tiers/"');
+  });
+
+  it('separates ongoing free tiers from providers with none, and labels an unpublished limit', () => {
+    const html = renderFreeTierIndex(free, CTX);
+    const ongoing = html.indexOf('id="ongoing"');
+    const none = html.indexOf('id="no-free-api"');
+    expect(ongoing).toBeGreaterThan(-1);
+    expect(none).toBeGreaterThan(ongoing);
+    expect(html).not.toContain('id="trial-credits"');
+    expect(html.slice(ongoing, none)).toContain('Not published');
+    expect(html.slice(none)).not.toContain('<th>Limits</th>');
+    expect(html).toContain('acme.example</a><br>checked <time datetime="2026-10-01">');
+  });
+
+  it('answers the free-API questions from the records, and asks nothing when nobody is free', () => {
+    const html = renderFreeTierIndex(free, CTX);
+    expect(html).toContain('Is there a free LLM API?');
+    expect(html).toContain('Which free LLM APIs do not need a credit card?');
+    const paidOnly = { ...free, pages: free.pages.filter((page) => page.record.verdict === 'none') };
+    expect(renderFreeTierIndex(paidOnly, CTX)).not.toContain('Is there a free LLM API?');
   });
 });

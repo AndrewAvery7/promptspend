@@ -128,7 +128,7 @@ ${writing
 Whether each provider lets you start without paying, quoted from the provider's
 own pages with a link and date on every fact, and re-checked each morning.
 
-- [Free LLM API tiers compared](${siteUrl}${freeTiers.index.path}): all ${freeTiers.pages.length} providers in one table
+- [Free LLM API comparison](${siteUrl}${freeTiers.index.path}): all ${freeTiers.pages.length} providers on one page, with limits, card rules and sources
 ${freeTiers.pages
   .map(
     (page) =>

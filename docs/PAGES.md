@@ -35,7 +35,7 @@ if an indexable page has no link pointing to it from another page.
 
 Beside these, and outside the counts above because they are built from
 `data/free-tiers.json` rather than from the catalog, the build writes the
-free-tier pages: `/free-tiers/`, comparing all 23 providers, and one
+free-tier pages: `/free-tiers/`, comparing every provider, and one
 `/providers/<slug>/free/` per provider, quoting what each vendor's own pages say
 about free use, with a link and a read date on every fact. They have their own
 rules and a daily check of every quote; see [FREE_TIERS.md](FREE_TIERS.md).

@@ -252,6 +252,47 @@ export function freeTierFaq(page: FreeTierPage): Faq[] {
   return faqs;
 }
 
+/** Provider names with what each gives, as "Google (Gemini Flash …); Cohere (…)". */
+function freeOffers(pages: readonly FreeTierPage[]): string {
+  return pages.map((page) => `${page.provider.name} (${page.record.whatsFree})`).join('; ');
+}
+
+/** The comparison's questions (`/free-tiers/`), each answered from the same records as its tables. */
+export function freeTierIndexFaq(pages: readonly FreeTierPage[]): Faq[] {
+  const of = (verdict: FreeTierVerdict) => pages.filter((page) => page.record.verdict === verdict);
+  const ongoing = of('ongoing');
+  const oneTime = of('one-time');
+  const usable = [...ongoing, ...oneTime];
+  if (usable.length === 0) return [];
+  const names = (group: readonly FreeTierPage[]) => list(group.map((page) => page.provider.name));
+  const faqs: Faq[] = [];
+
+  if (ongoing.length > 0) {
+    faqs.push({
+      question: 'Is there a free LLM API?',
+      answer: `Yes. Of the ${pages.length} providers checked here, ${ongoing.length} ${ongoing.length === 1 ? 'has' : 'have'} an ongoing free tier: ${freeOffers(ongoing)}.`,
+    });
+    faqs.push({
+      question: 'What is the best free LLM API?',
+      answer: `It depends on what you need, and this page does not rank them on quality. To keep going without paying, start with the ongoing free tiers (${names(ongoing)}) and check the limits and whether your prompts may be used for training, both in the table. Each provider’s own page here covers the rest of its terms.`,
+    });
+  }
+  const noCard = usable.filter((page) => page.record.card === 'no');
+  if (noCard.length > 0) {
+    const unstated = usable.filter((page) => page.record.card === 'unclear');
+    faqs.push({
+      question: 'Which free LLM APIs do not need a credit card?',
+      answer: `${names(noCard)}, going by their own pages.${unstated.length > 0 ? ` ${names(unstated)} ${unstated.length === 1 ? 'does' : 'do'} not say clearly whether a payment method is needed first.` : ''}`,
+    });
+  }
+  faqs.push({
+    question: 'How do I get a free LLM API key?',
+    answer:
+      'Create an account with the provider and make a key in its own console. PromptSpend does not issue keys. Each provider name in the tables opens a page that quotes what that provider says about starting free, with links to the source.',
+  });
+  return faqs;
+}
+
 export function changesFaq(input: ChangesPageInput): Faq[] {
   const t = input.totals;
   // The first day is the starting catalog, not news.
