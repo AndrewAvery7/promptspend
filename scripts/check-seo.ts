@@ -330,6 +330,31 @@ async function main(): Promise<void> {
     }
   }
 
+  // Serverdex keeps the free listing live only while its hourly check finds a
+  // followed link to serverdex.io on the home page.
+  const serverdex =
+    /<a href="https:\/\/serverdex\.io\/server\/io-github-andrewavery7-promptspend"([^>]*)>([\s\S]*?)<\/a>/.exec(
+      html,
+    );
+  if (!serverdex) problems.push('no Serverdex link in the static HTML');
+  else {
+    const rel = /\brel="([^"]*)"/.exec(serverdex[1]!)?.[1] ?? '';
+    if (/\b(nofollow|sponsored|ugc)\b/.test(rel)) {
+      problems.push(
+        `the Serverdex link is rel="${rel}"; a listing link must not be nofollow, sponsored or ugc`,
+      );
+    }
+    if (!serverdex[2]!.includes(`src="${basePath}serverdex-badge-light.svg"`)) {
+      problems.push(
+        `the Serverdex link in the static HTML has no self-hosted ${basePath}serverdex-badge-light.svg image`,
+      );
+    } else if (!existsSync(resolve(DIST, 'serverdex-badge-light.svg'))) {
+      problems.push(
+        'the static Serverdex badge points at serverdex-badge-light.svg, which is not in the build',
+      );
+    }
+  }
+
   // What a visitor or crawler with no JavaScript is given. The calculator draws
   // everything itself, so the raw HTML used to say 36 words and link nowhere.
   const noscript = /<noscript>([\s\S]*?)<\/noscript>/.exec(html)?.[1] ?? '';
