@@ -9,6 +9,19 @@ on their own schedule and are not releases.
 
 ### Added
 
+- **The newest models are listed on the home page and on `/models/`.** Each links to its price page and its main
+  comparison from the day it is added, chosen from the page ledger (`src/lib/seo/newest-models.ts`): new flagships
+  first, two models from one provider at most, featured comparisons preferred. Nothing is picked by hand.
+- **A Claude token cost calculator, `/claude-token-cost-calculator/`.** One Claude request priced from its fresh
+  input, cache write, cache read and output tokens, at standard or batch rates, on every Claude model, with a
+  pasted-text token estimate. Rates come from the catalog; a rate the catalog lacks gives no total rather than a
+  guess. The home page links to it and to the token counter, and its title and heading now lead with "AI token cost
+  calculator".
+- **`/free-tiers/` is now a free LLM API comparison.** It answers in the words people search for: ongoing free
+  tiers first, then one-time credits, unclear and none, each table with what is free, the limits, whether a card is
+  needed, the provider's own page and the day its wording was last checked. A limit nobody publishes is labeled "Not
+  published". `data/free-tiers.json` gains an optional `limits` summary with the facts it rests on. The home page has
+  a "Free tools and price lists" section, and provider pages, the token counter and two articles link to it.
 - **The iOS and Android apps have the Video section** (Video phase 2, PR 7). Video is now a real segment of the
   Text · Images · Video switcher. The Video screen lists every video model priced per second, cheapest at 720p
   first (models with a 720p price before those without, as on the website), with its provider and flag, the 720p

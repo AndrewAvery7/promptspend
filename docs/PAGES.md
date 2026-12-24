@@ -9,7 +9,9 @@ from the same catalog and costed by the same engine as the app. 516 of them
 today: 221 models, 24 providers, 268 comparisons, 3 indexes.
 
 `/receipt/` is also a real crawlable page, but it is a product route rather than a catalog-generated page and
-is therefore not included in the page arithmetic below. Vite builds it from `receipt/index.html`; the
+is therefore not included in the page arithmetic below. `/token-counter/` and
+`/claude-token-cost-calculator/` are outside it too: their models and rates come from the same page set as the
+model pages, and the calculator gives no total when the catalog lacks a rate it needs. Vite builds it from `receipt/index.html`; the
 post-build step adds it to the sitemap and `llms.txt`.
 
 Four more files are written by the same step and are not counted in the arithmetic either, because they are
@@ -35,7 +37,7 @@ if an indexable page has no link pointing to it from another page.
 
 Beside these, and outside the counts above because they are built from
 `data/free-tiers.json` rather than from the catalog, the build writes the
-free-tier pages: `/free-tiers/`, comparing all 23 providers, and one
+free-tier pages: `/free-tiers/`, comparing every provider, and one
 `/providers/<slug>/free/` per provider, quoting what each vendor's own pages say
 about free use, with a link and a read date on every fact. They have their own
 rules and a daily check of every quote; see [FREE_TIERS.md](FREE_TIERS.md).

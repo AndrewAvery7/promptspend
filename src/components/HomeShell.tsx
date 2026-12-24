@@ -1,11 +1,15 @@
 import type { Catalog } from '@/lib/pricing/catalog';
 import { EstimateHero } from './EstimateHero';
+import { HomeGuides } from './HomeGuides';
 import { Header } from './Header';
 import { Ticker } from './Ticker';
+import type { NewestModel } from '@/lib/seo/newest-models';
 
 /**
  * The top of the homepage as the build draws it: the price tape, the header
  * and the estimator's hero, exactly as the app's first full render places them.
+ * The links under the hero (`HomeGuides`) are the exception: the app draws them
+ * below the estimator, which does not exist yet here.
  *
  * Why (Page speed, November 2026): the homepage is drawn by script, so on
  * Google's phone test its headline waited for the app's code and the price
@@ -19,7 +23,17 @@ import { Ticker } from './Ticker';
  * of themselves, as they are on the pre-built pages before their script runs.
  * The appearance is the default one (light, cobalt, cool), like those pages.
  */
-export function HomeShell({ base, catalog, asOf }: { base: string; catalog: Catalog; asOf: Date }) {
+export function HomeShell({
+  base,
+  catalog,
+  asOf,
+  newest,
+}: {
+  base: string;
+  catalog: Catalog;
+  asOf: Date;
+  newest: readonly NewestModel[] | null;
+}) {
   const none = () => undefined;
   return (
     <>
@@ -46,6 +60,7 @@ export function HomeShell({ base, catalog, asOf }: { base: string; catalog: Cata
         <section aria-labelledby="estimate-heading">
           <EstimateHero base={base} catalog={catalog} onOpenData={none} />
         </section>
+        <HomeGuides base={base} newest={newest} />
       </main>
     </>
   );

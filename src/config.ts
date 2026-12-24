@@ -53,6 +53,7 @@ export const CHANGES_PAGE_URL = `${import.meta.env.BASE_URL}changes/`;
 export const CORRECTIONS_PAGE_URL = `${import.meta.env.BASE_URL}corrections/`;
 export const TOPICS_PAGE_URL = `${import.meta.env.BASE_URL}topics/`;
 export const TOKEN_COUNTER_URL = `${import.meta.env.BASE_URL}token-counter/`;
+export const CLAUDE_CALCULATOR_URL = `${import.meta.env.BASE_URL}claude-token-cost-calculator/`;
 /** One page per way to use the catalog outside the calculator, each titled
  *  with the question it answers so search and AI answers can find it. */
 export const MCP_PAGE_URL = `${import.meta.env.BASE_URL}mcp/`;

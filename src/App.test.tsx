@@ -482,7 +482,9 @@ describe('home page order', () => {
 
   it('keeps every block that was on the page', async () => {
     await renderApp();
-    expect(screen.getByRole('heading', { level: 1, name: /Know your AI API bill/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: /^AI token cost calculator Know your AI API bill/ }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/pick up to four models/)).toBeInTheDocument();
     expect(screen.getByText(/Which AI models should you try first\?/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'See which LLMs have a free tier' })).toBeInTheDocument();

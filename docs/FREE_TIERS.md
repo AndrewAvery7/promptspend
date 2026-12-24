@@ -15,17 +15,18 @@ three.
 
 `data/free-tiers.json`, one record per catalog provider. Each record has:
 
-| Field                       | What it is                                                                                  |
-| --------------------------- | ------------------------------------------------------------------------------------------- |
-| `verdict`                   | `ongoing`, `one-time`, `none` or `unclear` — the headline answer                            |
-| `answer`                    | One or two sentences a reader came for                                                      |
-| `card`, `training`          | Whether any payment is needed to start; whether free use trains the vendor's models         |
-| `trainingNote`, `whatsFree` | Short qualifiers for the comparison table                                                   |
-| `updated`                   | When this record's _content_ last changed — the sitemap date, never the check date          |
-| `basis`                     | The fact ids each headline field rests on. A headline with no basis fails the build         |
-| `facts[]`                   | `statement` (our words), `quote` (theirs), `url`, optional `readUrl`, `readOn`, `topic`     |
-| `facts[].conflictsWith`     | Another fact of the same vendor that contradicts this one — always recorded from both sides |
-| `unpublished`               | What we looked for and the vendor does not publish, in words, instead of a guess            |
+| Field                       | What it is                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------ |
+| `verdict`                   | `ongoing`, `one-time`, `none` or `unclear` — the headline answer                                 |
+| `answer`                    | One or two sentences a reader came for                                                           |
+| `card`, `training`          | Whether any payment is needed to start; whether free use trains the vendor's models              |
+| `trainingNote`, `whatsFree` | Short qualifiers for the comparison table                                                        |
+| `limits`                    | Optional, short: the limits on free use. Left out when none are published, and the table says so |
+| `updated`                   | When this record's _content_ last changed — the sitemap date, never the check date               |
+| `basis`                     | The fact ids each headline field rests on. A headline with no basis fails the build              |
+| `facts[]`                   | `statement` (our words), `quote` (theirs), `url`, optional `readUrl`, `readOn`, `topic`          |
+| `facts[].conflictsWith`     | Another fact of the same vendor that contradicts this one — always recorded from both sides      |
+| `unpublished`               | What we looked for and the vendor does not publish, in words, instead of a guess                 |
 
 `src/lib/free-tiers/types.ts` is the gate. It reports every problem at once:
 a missing quote, link or date; a non-https source; a read date after the

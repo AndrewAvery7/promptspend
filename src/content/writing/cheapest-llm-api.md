@@ -109,7 +109,7 @@ Four things can make a model with a low per-token price cost more than it looks.
 2. Decide what the model must do well. A classifier or a short extraction job can run on the cheapest tier; hard reasoning may need a larger model.
 3. Put your numbers in the [PromptSpend calculator](https://promptspend.com/), which prices them on every current model, including cached-input and long-context rates.
 4. Shortlist three models at different prices and test them on 50 to 100 of your real inputs.
-5. Before you launch, check for a free tier on the [free tiers page](https://promptspend.com/free-tiers/), and keep an eye on the [price-change feed](https://promptspend.com/changes/), because prices move.
+5. Before you launch, check for a free tier in the [free LLM API comparison](https://promptspend.com/free-tiers/), and keep an eye on the [price-change feed](https://promptspend.com/changes/), because prices move.
 
 ## FAQ
 

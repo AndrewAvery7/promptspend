@@ -9,11 +9,13 @@
       "training": "yes",
       "trainingNote": "not in the EEA, Switzerland or the UK, where paid-tier data terms apply",
       "whatsFree": "Gemini Flash and Flash-Lite, Gemini 2.5 Pro, Gemma 4 and more, up to per-model limits",
+      "limits": "Per-model limits are shown only in Google AI Studio",
       "updated": "2026-12-22",
       "basis": {
         "verdict": ["google-free-tier"],
         "card": ["google-free-requirement", "google-card"],
-        "training": ["google-data-unpaid"]
+        "training": ["google-data-unpaid"],
+        "limits": ["google-limits"]
       },
       "facts": [
         {
@@ -144,11 +146,13 @@
       "card": "unclear",
       "training": "opt-out",
       "whatsFree": "Vibe usage only; Free mode no longer includes an API allowance",
+      "limits": "The lowest of its plans; the numbers are shown only in the logged-in Admin panel",
       "updated": "2026-12-11",
       "basis": {
         "verdict": ["mistral-default", "mistral-shared-allowance"],
         "card": ["mistral-shared-allowance", "mistral-tiers"],
-        "training": ["mistral-data-free", "mistral-opt-out"]
+        "training": ["mistral-data-free", "mistral-opt-out"],
+        "limits": ["mistral-limits"]
       },
       "facts": [
         {
@@ -221,11 +225,13 @@
       "training": "no",
       "trainingNote": "except to prevent abuse, keep the service safe, or handle feedback and troubleshooting you submit",
       "whatsFree": "GLM-4.7-Flash, GLM-4.5-Flash and the GLM-4.6V-Flash vision model",
+      "limits": "Shown only in the logged-in console",
       "updated": "2026-12-09",
       "basis": {
         "verdict": ["zai-free-models"],
         "card": ["zai-top-up"],
-        "training": ["zai-data-api", "zai-data-not-stored"]
+        "training": ["zai-data-api", "zai-data-not-stored"],
+        "limits": ["zai-limits"]
       },
       "facts": [
         {
@@ -323,11 +329,13 @@
       "card": "no",
       "training": "yes",
       "whatsFree": "Trial keys for every Cohere model, capped at 1,000 calls a month and not for commercial use",
+      "limits": "1,000 calls a month; Command A at 20 requests a minute",
       "updated": "2026-10-05",
       "basis": {
         "verdict": ["cohere-trial"],
         "card": ["cohere-card-trial"],
-        "training": ["cohere-data-trial"]
+        "training": ["cohere-data-trial"],
+        "limits": ["cohere-monthly-cap", "cohere-chat-limit"]
       },
       "facts": [
         {
@@ -433,11 +441,13 @@
       "card": "unclear",
       "training": "no",
       "whatsFree": "Typically 1 million tokens per participating model for 90 days, Singapore region only",
+      "limits": "Real-time calls only: no batch jobs, fine-tuning or deployments",
       "updated": "2026-12-12",
       "basis": {
         "verdict": ["alibaba-quota", "alibaba-validity"],
         "card": ["alibaba-account-info", "alibaba-signup", "alibaba-free-trial-signup"],
-        "training": ["alibaba-data"]
+        "training": ["alibaba-data"],
+        "limits": ["alibaba-realtime-only"]
       },
       "facts": [
         {
@@ -552,11 +562,13 @@
       "card": "no",
       "training": "no",
       "whatsFree": "$100 of AWS credit at sign-up, plus up to $100 more for completing activities",
+      "limits": "No separate free-tier limits; account quotas apply",
       "updated": "2026-10-29",
       "basis": {
         "verdict": ["amazon-credits", "amazon-bedrock-activity"],
         "card": ["amazon-card"],
-        "training": ["amazon-data"]
+        "training": ["amazon-data"],
+        "limits": ["amazon-quotas"]
       },
       "facts": [
         {
@@ -810,11 +822,13 @@
       "training": "unclear",
       "trainingNote": "its terms allow using inputs to improve its services, but do not mention training",
       "whatsFree": "An unspecified free quota for new pay-as-you-go users",
+      "limits": "200 requests and 10M tokens a minute shared across text models; no separate free figures",
       "updated": "2026-12-17",
       "basis": {
         "verdict": ["minimax-free-quota", "minimax-free-tier"],
         "card": ["minimax-top-up"],
-        "training": ["minimax-data"]
+        "training": ["minimax-data"],
+        "limits": ["minimax-limits"]
       },
       "facts": [
         {
@@ -1215,6 +1229,7 @@
       "training": "no",
       "trainingNote": "This is the API platform's privacy policy. The separate MiMo Desktop app has its own policy that says inputs may be used for training with an opt-out.",
       "whatsFree": "Unclear: bonus credit after a first top-up; TTS models free for a limited time",
+      "limits": "100 requests and 10M tokens a minute for mimo-v2.6-flash; no separate free figures",
       "updated": "2026-10-24",
       "basis": {
         "verdict": [
@@ -1228,7 +1243,8 @@
           "xiaomi-welcome-bonus-needs-first-recharge",
           "xiaomi-changelog-registration-credit"
         ],
-        "training": ["xiaomi-privacy-no-training"]
+        "training": ["xiaomi-privacy-no-training"],
+        "limits": ["xiaomi-rate-limit-flash"]
       },
       "unpublished": [
         "Which of the registration-credit statements is current: the changelog entries (2026-01-20, 2026-04-29) are older than the Welcome Bonus page (updated 2026-10-15), which requires a first recharge, and the FAQ adds that eligibility and amounts vary by campaign.",
@@ -1362,11 +1378,13 @@
       "training": "opt-out",
       "trainingNote": "The Terms of Use allow training on your submissions; the API Platform has an 'Improve the model for everyone' setting that turns it off. The default state is not stated.",
       "whatsFree": "100M tokens, one-time, no card",
+      "limits": "1,000 requests, 1M input tokens and 100,000 output tokens a minute",
       "updated": "2026-10-24",
       "basis": {
         "verdict": ["inception-free-100m-tokens", "inception-faq-one-time-credit"],
         "card": ["inception-free-100m-tokens", "inception-add-payment-when-low"],
-        "training": ["inception-tou-train-optout", "inception-privacy-training-purpose"]
+        "training": ["inception-tou-train-optout", "inception-privacy-training-purpose"],
+        "limits": ["inception-rate-limits-free-tier"]
       },
       "unpublished": [
         "Whether the 'Improve the model for everyone' setting is on or off by default for a new account.",
@@ -1443,6 +1461,7 @@
       "card": "yes",
       "training": "no",
       "whatsFree": "Unclear for MAI models (Azure free-account credit may or may not apply)",
+      "limits": "MAI-Thinking-1 starts at 0 requests a minute on the default tier",
       "updated": "2026-10-24",
       "basis": {
         "verdict": [
@@ -1452,7 +1471,8 @@
           "microsoft-mai-thinking-default-quota-zero"
         ],
         "card": ["microsoft-mai-needs-paid-account", "microsoft-azure-free-account-needs-card"],
-        "training": ["microsoft-data-not-used-to-improve-models", "microsoft-data-not-used-to-train"]
+        "training": ["microsoft-data-not-used-to-improve-models", "microsoft-data-not-used-to-train"],
+        "limits": ["microsoft-mai-thinking-default-quota-zero"]
       },
       "unpublished": [
         "Whether the $200 Azure free-account credit can be spent on MAI models: the free-account page does not name them and the MAI how-to pages ask for a paid account.",
@@ -1701,11 +1721,13 @@
       "training": "unclear",
       "trainingNote": "Terms 4.1(ii) license Usage Data (outputs, prompts, API logs) to StepFun 'for any purpose'; explicit training language applies to Startup/early-access programs. No stated opt-out for standard API users.",
       "whatsFree": "Trial Credits at StepFun's discretion; no fixed free tier published",
+      "limits": "Set by paid top-up; under $15, 100 requests a minute",
       "updated": "2026-12-03",
       "basis": {
         "verdict": ["stepfun-trial-credits", "stepfun-free-credit-first"],
         "card": ["stepfun-payment-method"],
-        "training": ["stepfun-usage-data-license", "stepfun-program-training"]
+        "training": ["stepfun-usage-data-license", "stepfun-program-training"],
+        "limits": ["stepfun-rate-tiers"]
       },
       "unpublished": [
         "Size/duration of any new-user trial credit",
@@ -1776,11 +1798,13 @@
       "training": "no",
       "trainingNote": "TokenHub says it will not use your data for training. Customer content is retained up to 30 days unless Zero Data Retention is activated (Singapore, Frankfurt, Silicon Valley).",
       "whatsFree": "1M tokens per language model, 1 year",
+      "limits": "One claim per account per model",
       "updated": "2026-12-03",
       "basis": {
         "verdict": ["tencent-free-trial", "tencent-language-quota", "tencent-claim-once"],
         "card": ["tencent-freeze", "tencent-balance"],
-        "training": ["tencent-no-training"]
+        "training": ["tencent-no-training"],
+        "limits": ["tencent-claim-once"]
       },
       "unpublished": [
         "Whether a credit card is explicitly required to top up the balance (not stated on these pages)",
@@ -1860,11 +1884,13 @@
       "training": "no",
       "trainingNote": "Terms of Use and trust page both say customer Materials/inputs/outputs are not used to train Writer's models. (The privacy policy separately says models are trained on public and licensed data.)",
       "whatsFree": "Free sign-up stated; free API usage not stated",
+      "limits": "400 requests and 25,000 tokens a minute by default; no separate free figures",
       "updated": "2026-12-09",
       "basis": {
         "verdict": ["writer-free-account"],
         "card": ["writer-free-account"],
-        "training": ["writer-tou-no-train", "writer-trust-no-train"]
+        "training": ["writer-tou-no-train", "writer-trust-no-train"],
+        "limits": ["writer-rate-limits"]
       },
       "unpublished": [
         "Whether a new account gets any free API tokens or credit.",
@@ -2008,11 +2034,13 @@
       "training": "unclear",
       "trainingNote": "BytePlus publishes no general statement on training with API data. Its opt-in Data Collaboration program gives free daily tokens to accounts that authorize data collection and says nothing is collected without that authorization; the Seed 2.0 models left the program on 2026-10-08.",
       "whatsFree": "500k tokens per model, once, for new accounts",
+      "limits": "Counted separately for each model; no batch jobs started from the console",
       "updated": "2026-12-19",
       "basis": {
         "verdict": ["bytedance-new-user-quota", "bytedance-500k-tokens", "bytedance-quota-per-model"],
         "card": ["bytedance-free-mode-eligibility"],
-        "training": ["bytedance-collab-no-collection", "bytedance-collab-daily-tokens"]
+        "training": ["bytedance-collab-no-collection", "bytedance-collab-daily-tokens"],
+        "limits": ["bytedance-quota-per-model", "bytedance-no-batch"]
       },
       "unpublished": [
         "Whether a payment method is needed before the free quota can be used (the free-only mode names identity-verified personal and enterprise accounts, nothing about payment).",

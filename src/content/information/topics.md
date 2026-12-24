@@ -21,11 +21,12 @@ PromptSpend answers a handful of questions about what LLM APIs cost. Each sectio
 ## What does each company charge?
 
 - [Providers](/providers/): every vendor's models in one table, how its prices are spread, which discounts it offers and its recorded price changes.
-- [Free tiers](/free-tiers/): what each vendor gives away, quoted from its own terms and re-checked each morning.
+- [Free LLM APIs](/free-tiers/): what each vendor gives away, its limits and whether you need a card, quoted from its own terms and re-checked each morning.
 
 ## How many tokens is this text?
 
 - [Token counter](/token-counter/): counts in the browser, nothing uploaded.
+- [Claude token cost calculator](/claude-token-cost-calculator/): one Claude request priced with caching and batch, on every Claude model.
 
 ## What changed, and when?
 

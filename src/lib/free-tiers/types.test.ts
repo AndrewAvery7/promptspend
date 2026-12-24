@@ -125,6 +125,16 @@ describe('freeTierProblems', () => {
     expect(freeTierProblems(file).join()).toContain('must list at least one fact id');
   });
 
+  it('takes a limits summary only together with the facts behind it', () => {
+    const file = sample();
+    file.providers.acme!.limits = '20 requests a minute';
+    expect(freeTierProblems(file).join()).toContain('must both be present or both be absent');
+    file.providers.acme!.basis.limits = ['acme-nowhere'];
+    expect(freeTierProblems(file).join()).toContain('"acme-nowhere" is not a fact of this provider');
+    file.providers.acme!.basis.limits = ['acme-free'];
+    expect(freeTierProblems(file)).toEqual([]);
+  });
+
   it('refuses a fact id used twice', () => {
     const file = sample();
     file.providers.acme!.facts[1]!.id = 'acme-free';

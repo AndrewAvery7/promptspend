@@ -78,6 +78,8 @@ const SINGLE_PAGES: Readonly<Record<string, PageType>> = {
   data: 'data',
   changes: 'changes',
   'token-counter': 'token-counter',
+  // A token counter with prices for one family, so it reports as one.
+  'claude-token-cost-calculator': 'token-counter',
   app: 'app',
   about: 'about',
   // The questions page explains the same method as About, so it reports as

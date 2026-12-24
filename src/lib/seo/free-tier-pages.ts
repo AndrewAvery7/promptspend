@@ -181,17 +181,17 @@ export function buildFreeTierPages(
     kind: 'free-tier-index',
     path: FREE_TIERS_PATH,
     title: fitTitle([
-      `Free LLM API tiers compared: ${pages.length} providers, every fact sourced`,
-      `Free LLM API tiers compared`,
+      `Free LLM API comparison: ${pages.length} providers, limits and card rules`,
+      `Free LLM API comparison`,
     ]),
     description: fitWritten(
       [
-        `Which LLM APIs can you start for free? ${count('ongoing')} of ${pages.length} providers have an ongoing free tier. Card rules, limits and data use, quoted from each provider's own pages.`,
-        `Which LLM APIs can you start for free? Card rules, limits and data use for ${pages.length} providers.`,
+        `Find a free LLM API: ${count('ongoing')} of ${pages.length} providers have an ongoing free tier, ${count('one-time')} give trial credit. Limits, card rules and sources, re-checked daily.`,
+        `Find a free LLM API: limits, card rules and data use for ${pages.length} providers, with sources.`,
       ],
       160,
     ),
-    heading: 'Free LLM API tiers, compared',
+    heading: 'Free LLM API comparison',
     lastmod: maxDate(...pages.map((page) => page.lastmod)),
   };
 

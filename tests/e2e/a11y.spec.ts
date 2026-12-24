@@ -34,6 +34,7 @@ const GENERATED = [
   { path: '/free-tiers/', name: 'the free-tier comparison' },
   { path: '/changes/', name: 'the price changes page' },
   { path: '/token-counter/', name: 'the token counter' },
+  { path: '/claude-token-cost-calculator/', name: 'the Claude calculator' },
   { path: '/images/', name: 'the image prices index' },
   { path: '/images/google-nano-banana-pro/', name: 'an image model page' },
   { path: '/images/compare/', name: 'the image comparison index' },
