@@ -15,7 +15,7 @@ to publish past it.
 
 ## What the suite covers
 
-**2814 tests in all**: 1469 unit and integration tests in this package, 371 in
+**2816 tests in all**: 1471 unit and integration tests in this package, 371 in
 `apps/mobile/`, 115 in `worker/`, 75 in `api/`, 87 in `mcp/`, 9 in `updates/`, 144 in `vscode/`,
 and 544 browser tests across four viewports. Those eight figures are the whole suite and they sum to the
 total. Two earlier revisions did not: one claimed 533, which was neither the sum
