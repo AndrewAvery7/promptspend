@@ -38,15 +38,23 @@
       "reason": "Not on OpenAI's pricing page (read 2026-12-17): the priced model is gpt-5.5-cyber-preview, which is listed (as a Cybersecurity specialized model, shutting down 2027-02-01). This undated key carries the same rate in the feed and would list the model twice."
     }
   ],
-  "$openrouter": "Models a tracked vendor has on OpenRouter that the early warning (scripts/lib/early-warning.ts) should stop naming. Each entry is a regular expression over the OpenRouter id and the reason. It only quiets that alert: a model the price feed later carries under its maker's own label is still captured.",
+  "$openrouter": "Models on OpenRouter that the early warning (scripts/lib/early-warning.ts) should stop naming, from a tracked vendor or from a company PromptSpend does not track. A company is left out one model at a time: it is named again as soon as it lists a model that is not here. Each entry is a regular expression over the OpenRouter id and the reason. It only quiets that alert: a model the price feed later carries under its maker's own label is still captured.",
   "openrouter": [
     {
       "openrouterId": "^bytedance/ui-tars-",
       "reason": "Open weights for operating a computer screen, served by other hosts. ByteDance does not sell it: BytePlus's price page (docs.byteplus.com/en/docs/modelark/model-pricing, read 2026-12-24) does not list it, so there is no maker's price."
     },
     {
+      "openrouterId": "^juice/juice-1$",
+      "reason": "Company not tracked, decided by Andrew 2026-12-24. A model that designs web pages, not general chat. Its price page (tryjuice.ai/pricing, read 2026-12-24) gives no per-token rate: it sells credits, and a design's cost depends on its size and images."
+    },
+    {
       "openrouterId": "^meta/muse-glimmer-1\\.5$",
       "reason": "Open weights served by other hosts. Meta does not sell it: its price page (dev.meta.ai/docs/pricing-rate-limits, read 2026-12-24) names no Glimmer model, so there is no maker's price."
+    },
+    {
+      "openrouterId": "^nex-agi/nex-ic$",
+      "reason": "Company not tracked, decided by Andrew 2026-12-24. A model for chip design, not general chat, and no maker's price found: Nex AGI's site (nex-agi.cn, read 2026-12-24) shows none and its developer site (api.nex-agi.cn) needs a login. Its general model, Nex N3, is not covered here, so the check names the company again if that goes on sale."
     },
     {
       "openrouterId": "^sakana/fugu-ultra(-v2)?$",

@@ -262,6 +262,18 @@ describe('the early warning', () => {
     expect(vendors).toEqual(['newlab']);
   });
 
+  it('stops naming a company whose models all have a recorded decision, until it lists another', () => {
+    const args = {
+      startLine,
+      allowlist: ALLOWLIST,
+      ignore: [{ openrouterId: '^newlab/model-1$', reason: 'fixture' }],
+    };
+    expect(findNewVendors({ ...args, openrouterIds: ['newlab/model-1', 'newlab/model-1:free'] })).toEqual([]);
+    expect(findNewVendors({ ...args, openrouterIds: ['newlab/model-1', 'newlab/model-2'] })).toEqual([
+      'newlab',
+    ]);
+  });
+
   it('writes only the sections that have something in them', () => {
     expect(renderEarlyWarning({ unfed: [], vendors: [], held: [] })).toBe('');
     const text = renderEarlyWarning({ unfed: [], vendors: ['newlab'], held: [] });

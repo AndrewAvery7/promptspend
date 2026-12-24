@@ -100,7 +100,7 @@ async function main(): Promise<void> {
     feedKeys: Object.keys(feed),
     ignore: openrouterIgnore,
   });
-  const vendors = findNewVendors({ openrouterIds, startLine, allowlist });
+  const vendors = findNewVendors({ openrouterIds, startLine, allowlist, ignore: openrouterIgnore });
   const { held } = holdLikelyDuplicates({
     rates: fromLiteLLM(feed, allowlist),
     previous: catalog,
