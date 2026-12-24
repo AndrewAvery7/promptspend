@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/models-221-2456E6.svg" alt="221 models tracked">
   <img src="https://img.shields.io/badge/providers-24-2456E6.svg" alt="24 providers">
   <img src="https://img.shields.io/badge/tests-2814-blue.svg" alt="2814 tests">
-  <img src="https://img.shields.io/badge/initial%20payload-118%20KB%20gzip-blue.svg" alt="118 KB gzip initial payload">
+  <img src="https://img.shields.io/badge/initial%20payload-119%20KB%20gzip-blue.svg" alt="119 KB gzip initial payload">
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml/badge.svg" alt="Sync pricing"></a>
   <a href="https://mcprush.com/to/promptspend-mcp?ref=badge"><img src="https://mcprush.com/badge/promptspend-mcp/score.svg" alt="PromptSpend MCP on mcprush"></a>

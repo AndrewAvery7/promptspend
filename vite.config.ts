@@ -91,6 +91,7 @@ function buildTimeChrome(): {
   freshness: object | null;
   tickerHtml: string | null;
   homeShellHtml: string | null;
+  newestModels: object[] | null;
 } {
   try {
     const file = fileURLToPath(new URL('./.generated/chrome.json', import.meta.url));
@@ -98,6 +99,7 @@ function buildTimeChrome(): {
       freshness?: object;
       tickerHtml?: string;
       homeShellHtml?: string;
+      newestModels?: object[];
     };
     return {
       freshness: data.freshness ?? null,
@@ -105,9 +107,10 @@ function buildTimeChrome(): {
       // Drawn with a placeholder base path (scripts/build-chrome-data.ts); this
       // file is the one that knows the real one.
       homeShellHtml: data.homeShellHtml?.replaceAll('/__PS_BASE__/', base) ?? null,
+      newestModels: data.newestModels ?? null,
     };
   } catch {
-    return { freshness: null, tickerHtml: null, homeShellHtml: null };
+    return { freshness: null, tickerHtml: null, homeShellHtml: null, newestModels: null };
   }
 }
 
@@ -415,6 +418,8 @@ export default defineConfig(({ mode }) => {
     define: {
       __PS_FRESHNESS__: JSON.stringify(buildTime.freshness),
       __PS_TICKER_HTML__: JSON.stringify(buildTime.tickerHtml),
+      // Not in tests, whose catalogs are made up.
+      __PS_NEWEST_MODELS__: JSON.stringify(mode === 'test' ? null : buildTime.newestModels),
     },
     // Pin both to this file's directory for the same reason.
     root: projectRoot,

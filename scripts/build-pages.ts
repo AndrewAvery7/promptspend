@@ -42,6 +42,7 @@ import { siteFaq } from '@/lib/seo/faq';
 import { receiptSpec } from '@/receipt/receiptSpec';
 import { changesPageInput } from '@/lib/seo/changes-page';
 import { claudeCalculatorInput } from '@/lib/seo/claude-calculator-page';
+import { newestModels } from '@/lib/seo/newest-models';
 import { tokenCounterInput } from '@/lib/seo/token-counter-page';
 import { exceptHeld, sitemapIndex, urlset, type SitemapEntry, type SitemapFile } from '@/lib/seo/sitemap';
 import { APP_PAGE_PATH } from '@/lib/links';
@@ -491,7 +492,10 @@ async function main(): Promise<void> {
     },
   };
 
-  await writeFileAt(fileFor(set.modelsIndex.path), renderModelsIndex(set, ctx));
+  await writeFileAt(
+    fileFor(set.modelsIndex.path),
+    renderModelsIndex(set, ctx, newestModels(set, ledger, asOf)),
+  );
   await writeFileAt(fileFor(set.providersIndex.path), renderProvidersIndex(set, ctx, freeTierLinks));
   await writeFileAt(fileFor(set.comparisonsIndex.path), renderComparisonsIndex(set, ctx));
   for (const page of set.models)

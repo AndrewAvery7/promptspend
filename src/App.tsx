@@ -370,7 +370,7 @@ function Workspace({ catalog }: { catalog: Catalog }) {
             }}
           />
         )}
-        {view === 'estimate' && <HomeGuides base={import.meta.env.BASE_URL} />}
+        {view === 'estimate' && <HomeGuides base={import.meta.env.BASE_URL} newest={__PS_NEWEST_MODELS__} />}
         {view === 'compare' && (
           <CompareView
             catalog={catalog}

@@ -9,6 +9,9 @@ on their own schedule and are not releases.
 
 ### Added
 
+- **The newest models are listed on the home page and on `/models/`.** Each links to its price page and its main
+  comparison from the day it is added, chosen from the page ledger (`src/lib/seo/newest-models.ts`): new flagships
+  first, two models from one provider at most, featured comparisons preferred. Nothing is picked by hand.
 - **A Claude token cost calculator, `/claude-token-cost-calculator/`.** One Claude request priced from its fresh
   input, cache write, cache read and output tokens, at standard or batch rates, on every Claude model, with a
   pasted-text token estimate. Rates come from the catalog; a rate the catalog lacks gives no total rather than a

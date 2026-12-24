@@ -72,6 +72,7 @@ import {
 } from './faq';
 import { claudeRequestCost, NO_RATE } from '../claude-cost';
 import { CLAUDE_DEFAULTS, type ClaudeCalculatorInput } from './claude-calculator-page';
+import type { NewestModel } from './newest-models';
 import { tokenizerAttributes, type TokenCounterInput } from './token-counter-page';
 import { FRAMING_CAVEAT } from '../tokenize';
 import type { ChangeRow, ChangesPageInput } from './changes-page';
@@ -1977,7 +1978,30 @@ ${items}
 `;
 }
 
-export function renderModelsIndex(set: PageSet, ctx: RenderContext): string {
+/** The newest models' price pages and main comparisons, above the full table. */
+function newestModelsSection(newest: readonly NewestModel[], ctx: RenderContext): string {
+  if (newest.length === 0) return '';
+  const items = newest
+    .map((model) => {
+      const comparison = model.comparison
+        ? ` Compare: <a href="${escapeHtml(href(ctx, model.comparison.path))}">${escapeHtml(model.comparison.label)}</a>.`
+        : '';
+      return `          <li><a href="${escapeHtml(href(ctx, model.path))}">${escapeHtml(model.name)} pricing</a>: ${escapeHtml(rate(model.input))} in, ${escapeHtml(rate(model.output))} out per 1M tokens, added ${dateTag(model.added)}.${comparison}</li>`;
+    })
+    .join('\n');
+  return `        <h2>Newest models</h2>
+        <ul class="plain">
+${items}
+        </ul>
+        <h2>Every model by price</h2>
+`;
+}
+
+export function renderModelsIndex(
+  set: PageSet,
+  ctx: RenderContext,
+  newest: readonly NewestModel[] = [],
+): string {
   const page: IndexPage = set.modelsIndex;
   const crumbs: Crumb[] = [
     { label: 'PromptSpend', path: '/' },
@@ -2016,7 +2040,7 @@ export function renderModelsIndex(set: PageSet, ctx: RenderContext): string {
           (75% input, 25% output). The last column is what a support chatbot handling 2,500 six-turn
           conversations a day would cost on each — the same workload, every row.
         </p>
-        <div class="card tablewrap" tabindex="0">
+${newestModelsSection(newest, ctx)}        <div class="card tablewrap" tabindex="0">
           <table>
             <caption class="unit cap">USD per 1M tokens</caption>
             <thead><tr><th>Model</th><th>Provider</th><th class="num">Input</th><th class="num">Output</th><th class="num">Context</th><th class="num">Chatbot / month</th></tr></thead>

@@ -24,3 +24,5 @@ declare const __PS_FRESHNESS__: {
   degraded: boolean;
 } | null;
 declare const __PS_TICKER_HTML__: string | null;
+/** The newest models when the site was built, for the home page's list; null in a build without them. */
+declare const __PS_NEWEST_MODELS__: import('@/lib/seo/newest-models').NewestModel[] | null;
