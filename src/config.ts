@@ -297,6 +297,24 @@ export const TURBO0_BADGE_LIGHT = `${import.meta.env.BASE_URL}turbo0-badge-liste
 export const TURBO0_BADGE_DARK = `${import.meta.env.BASE_URL}turbo0-badge-listed-dark.svg`;
 
 /**
+ * The Serverdex listing of the MCP server, and its badge, after the Turbo0
+ * one. Claimed through GitHub on 2026-12-24 on the free plan: the listing goes
+ * live under the owner's name only once Serverdex finds a followed link to
+ * serverdex.io on the home page, and it re-checks every hour, so removing the
+ * badge takes the listing down. The link must not carry `nofollow`,
+ * `sponsored` or `ugc`, and is also in `index.html`, in case their checker
+ * does not run this code.
+ *
+ * Local copies of `serverdex.io/brand/badge.svg` (dark) and `badge-light.svg`,
+ * which their embed hot-links and `img-src 'self'` would block. Their 123x40
+ * card, unedited: shapes and paths only, no scripts or outside references. The
+ * link drops the embed's `?utm_source=badge`.
+ */
+export const SERVERDEX_URL = 'https://serverdex.io/server/io-github-andrewavery7-promptspend';
+export const SERVERDEX_BADGE_LIGHT = `${import.meta.env.BASE_URL}serverdex-badge-light.svg`;
+export const SERVERDEX_BADGE_DARK = `${import.meta.env.BASE_URL}serverdex-badge-dark.svg`;
+
+/**
  * The mcpservers.org listing of the MCP server, and its badge, after the
  * Product Hunt one.
  *

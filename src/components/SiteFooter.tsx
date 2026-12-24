@@ -59,6 +59,9 @@ import {
   TURBO0_BADGE_DARK,
   TURBO0_BADGE_LIGHT,
   TURBO0_URL,
+  SERVERDEX_BADGE_DARK,
+  SERVERDEX_BADGE_LIGHT,
+  SERVERDEX_URL,
   SWB_BADGE_DARK,
   SWB_BADGE_LIGHT,
   SUPPORT_URL,
@@ -325,6 +328,14 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               src={theme === 'dark' ? TURBO0_BADGE_DARK : TURBO0_BADGE_LIGHT}
               alt="Listed on Turbo0"
               width={120}
+              height={40}
+            />
+          </a>
+          <a href={SERVERDEX_URL} target="_blank" rel="noopener noreferrer">
+            <img
+              src={theme === 'dark' ? SERVERDEX_BADGE_DARK : SERVERDEX_BADGE_LIGHT}
+              alt="PromptSpend — listed on Serverdex"
+              width={123}
               height={40}
             />
           </a>
