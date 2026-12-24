@@ -975,6 +975,11 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
       );
       const cheapest = cheapestEntry?.model;
       const cheapestRate = cheapestEntry?.effective.input;
+      // "All 1 models compared" is wrong twice over, so a provider with a single
+      // model names that model instead of counting it.
+      const only = owned.length === 1 ? owned[0]!.model : undefined;
+      const from =
+        cheapest && cheapestRate !== undefined ? `${rate(cheapestRate)} per 1M input tokens` : undefined;
       const path = `${PROVIDERS_ROOT}${slug}/`;
       // The table is its rows: a provider page changes when one of its models
       // does, or when one arrives or leaves.
@@ -990,14 +995,22 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
         slug,
         path,
         title: fitTitle([
-          `${provider.name} API pricing — all ${owned.length} models compared`,
-          `${provider.name} API pricing — ${owned.length} models`,
+          ...(only
+            ? [`${provider.name} API pricing — ${only.displayName}`]
+            : [
+                `${provider.name} API pricing — all ${owned.length} models compared`,
+                `${provider.name} API pricing — ${owned.length} models`,
+              ]),
           `${provider.name} API pricing`,
         ]),
         description: fitDescription([
-          `Current API prices for all ${owned.length} ${provider.name} models in one table${cheapest && cheapestRate !== undefined ? `, from ${cheapest.displayName} at ${rate(cheapestRate)} per 1M input tokens` : ''}. Re-checked every morning.`,
+          only
+            ? `Current API prices for ${only.displayName}, the one ${provider.name} model PromptSpend tracks${from ? `: ${from}` : ''}. Re-checked every morning.`
+            : `Current API prices for all ${owned.length} ${provider.name} models in one table${cheapest && from ? `, from ${cheapest.displayName} at ${from}` : ''}. Re-checked every morning.`,
           `Current API prices for every ${provider.name} model, re-checked every morning against ${provider.name}'s own pricing page.`,
-          `${provider.name} API pricing for all ${owned.length} models.`,
+          only
+            ? `${provider.name} API pricing for ${only.displayName}.`
+            : `${provider.name} API pricing for all ${owned.length} models.`,
         ]),
         heading: `${provider.name} API pricing`,
         provider,

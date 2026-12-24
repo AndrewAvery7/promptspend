@@ -1490,11 +1490,18 @@ function providerDetail(page: ProviderPage, ctx: RenderContext): string {
 
   const cached = current.filter((entry) => entry.effective.cachedInput !== undefined);
   const batch = current.filter((entry) => entry.effective.batchDiscount !== undefined);
-  const discounts = `${cached.length} of ${current.length} current models list a cached-input rate${
-    cached.length > 0
-      ? `, from ${Math.round((1 - cached[0]!.effective.cachedInput! / cached[0]!.effective.input) * 100)}% off the fresh input rate on ${cached[0]!.model.displayName}`
-      : ''
-  }. ${batch.length} list a batch discount for work that can wait.`;
+  const discounts =
+    current.length === 1
+      ? `${cheapest.model.displayName} ${
+          cached.length > 0
+            ? `has a cached-input rate, ${Math.round((1 - cheapest.effective.cachedInput! / cheapest.effective.input) * 100)}% off its fresh input rate`
+            : 'lists no cached-input rate'
+        }. It ${batch.length > 0 ? 'has a' : 'lists no'} batch discount for work that can wait.`
+      : `${cached.length} of ${current.length} current models list a cached-input rate${
+          cached.length > 0
+            ? `, from ${Math.round((1 - cached[0]!.effective.cachedInput! / cached[0]!.effective.input) * 100)}% off the fresh input rate on ${cached[0]!.model.displayName}`
+            : ''
+        }. ${batch.length} list a batch discount for work that can wait.`;
 
   let moves = '';
   if (ctx.history) {
