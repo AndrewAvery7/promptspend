@@ -97,6 +97,23 @@ describe('escapeHtml', () => {
 });
 
 describe('rendered pages', () => {
+  it("describes a single-model provider's discounts without counting to one", () => {
+    const html = (pricing: Model['pricing']) => {
+      const set = buildPages(catalog([model('claude', { providerId: 'anthropic', pricing })]), {
+        asOf: ASOF,
+      });
+      return renderProviderPage(set.providers[0]!, recordingContext());
+    };
+    const cached = html({ input: 1, output: 4, cachedInput: 0.1, batchDiscount: 0.5 });
+    expect(cached).toContain(
+      'claude has a cached-input rate, 90% off its fresh input rate. It has a batch discount for work that can wait.',
+    );
+    expect(cached).not.toMatch(/\b1 (of 1|models|current models)\b/);
+    expect(html({ input: 1, output: 4 })).toContain(
+      'claude lists no cached-input rate. It lists no batch discount for work that can wait.',
+    );
+  });
+
   it('lists every provider and every comparison as an ItemList on the two indexes', () => {
     const set = buildPages(catalog(SAMPLE), { asOf: ASOF });
     expect(set.comparisons.length).toBeGreaterThan(0);

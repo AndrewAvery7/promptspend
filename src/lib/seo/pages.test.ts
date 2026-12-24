@@ -266,6 +266,25 @@ describe('buildPages', () => {
     );
   });
 
+  it('names the model instead of counting it when a provider has only one', () => {
+    const set = buildPages(
+      catalog([
+        model('gpt-5'),
+        model('gpt-5-mini'),
+        model('claude', { providerId: 'anthropic', pricing: { input: 3, output: 15 } }),
+      ]),
+      { asOf: ASOF },
+    );
+    const single = set.providers.find((page) => page.id === 'anthropic')!;
+    expect(single.title).toBe('Anthropic API pricing — claude');
+    expect(single.description).toBe(
+      'Current API prices for claude, the one Anthropic model PromptSpend tracks: $3 per 1M input tokens. Re-checked every morning.',
+    );
+    expect(set.providers.find((page) => page.id === 'openai')!.title).toBe(
+      'OpenAI API pricing — all 2 models compared',
+    );
+  });
+
   it('drops a provider with no pageable models instead of publishing an empty table', () => {
     const set = buildPages(catalog([model('gpt-5', { providerId: 'openai' })]), { asOf: ASOF });
     expect(set.providers.map((page) => page.id)).toEqual(['openai']);
