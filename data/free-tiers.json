@@ -2101,6 +2101,79 @@
           "readOn": "2026-12-19"
         }
       ]
+    },
+    "prime-intellect": {
+      "verdict": "ongoing",
+      "answer": "Yes, for one model. Prime Intellect lists a free version of INTELLECT-4 at $0 beside the paid one. It gives no end date or usage limits, and does not say whether an account must add funds first.",
+      "card": "unclear",
+      "training": "no",
+      "trainingNote": "The terms cover customer content and output and name no exception for the free version, which is labeled as not having zero data retention.",
+      "whatsFree": "INTELLECT-4 (the free version, model ID PrimeIntellect/INTELLECT-4-free)",
+      "updated": "2026-12-24",
+      "basis": {
+        "verdict": ["prime-intellect-free-model", "prime-intellect-free-id"],
+        "card": ["prime-intellect-funded-account"],
+        "training": ["prime-intellect-no-training"]
+      },
+      "unpublished": [
+        "Whether an account must add funds or a payment method before calling the free version (the site's general checklist for calling a model asks for a funded account and does not mention the free version).",
+        "Rate limits or daily caps on the free version.",
+        "How long the free version will be offered.",
+        "How long requests to the free version are kept (the catalog labels it non ZDR and gives no period)."
+      ],
+      "facts": [
+        {
+          "id": "prime-intellect-free-model",
+          "topic": "free",
+          "statement": "The model catalog lists a free version of INTELLECT-4 and labels it as not having zero data retention (ZDR).",
+          "quote": "INTELLECT-4 (free, non ZDR)",
+          "url": "https://app.primeintellect.ai/dashboard/inference?tab=models",
+          "readUrl": "https://api.pinference.ai/api/v1/models",
+          "readOn": "2026-12-24"
+        },
+        {
+          "id": "prime-intellect-free-id",
+          "topic": "models",
+          "statement": "The free version has its own model ID, separate from the paid one.",
+          "quote": "PrimeIntellect/INTELLECT-4-free",
+          "url": "https://app.primeintellect.ai/dashboard/inference?tab=models",
+          "readUrl": "https://api.pinference.ai/api/v1/models",
+          "readOn": "2026-12-24"
+        },
+        {
+          "id": "prime-intellect-funded-account",
+          "topic": "card",
+          "statement": "The checklist for calling a model asks for a funded account; it does not say whether that applies to the free version.",
+          "quote": "Inference permission, funded account, a current model ID",
+          "url": "https://www.primeintellect.ai/llms.txt",
+          "readOn": "2026-12-24"
+        },
+        {
+          "id": "prime-intellect-insufficient-funds",
+          "topic": "card",
+          "statement": "A request from an account with too little balance is refused with a message to add funds.",
+          "quote": "Insufficient balance (including overdraft). Please add funds to continue.",
+          "url": "https://docs.primeintellect.ai/inference/troubleshooting",
+          "readUrl": "https://docs.primeintellect.ai/inference/troubleshooting.md",
+          "readOn": "2026-12-24"
+        },
+        {
+          "id": "prime-intellect-no-training",
+          "topic": "data",
+          "statement": "The terms say customer content and output are not used to train, fine-tune or evaluate models other than for that customer.",
+          "quote": "We will not use Customer Content or Output to train, fine-tune or evaluate any machine learning model other than for you",
+          "url": "https://www.primeintellect.ai/terms-of-service",
+          "readOn": "2026-12-24"
+        },
+        {
+          "id": "prime-intellect-credits-expire",
+          "topic": "credits",
+          "statement": "Prepaid credits expire a year after they are bought.",
+          "quote": "Prepaid credits expire 12 months after purchase.",
+          "url": "https://www.primeintellect.ai/terms-of-service",
+          "readOn": "2026-12-24"
+        }
+      ]
     }
   }
 }

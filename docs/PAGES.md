@@ -5,8 +5,8 @@ for a tool and the wrong shape for search: nobody types "LLM cost estimator" int
 Google. They type **"gpt-5.6 pricing"** and **"claude opus vs gemini pro cost"**.
 
 `scripts/build-pages.ts` gives every one of those questions a real page, built
-from the same catalog and costed by the same engine as the app. 514 of them
-today: 220 models, 23 providers, 268 comparisons, 3 indexes.
+from the same catalog and costed by the same engine as the app. 516 of them
+today: 221 models, 24 providers, 268 comparisons, 3 indexes.
 
 `/receipt/` is also a real crawlable page, but it is a product route rather than a catalog-generated page and
 is therefore not included in the page arithmetic below. Vite builds it from `receipt/index.html`; the
@@ -27,9 +27,9 @@ if an indexable page has no link pointing to it from another page.
 | URL                    | Count | Contains                                                            |
 | ---------------------- | ----- | ------------------------------------------------------------------- |
 | `/models/`             | 1     | Every model by blended rate, with one workload costed on each       |
-| `/models/<slug>/`      | 220   | Full rate card, three monthly bills, rank, alternatives, provenance |
+| `/models/<slug>/`      | 221   | Full rate card, three monthly bills, rank, alternatives, provenance |
 | `/providers/`          | 1     | Every provider, model counts, cheapest model                        |
-| `/providers/<slug>/`   | 23    | That provider's models, cheapest first                              |
+| `/providers/<slug>/`   | 24    | That provider's models, cheapest first                              |
 | `/compare/`            | 1     | Every head-to-head                                                  |
 | `/compare/<a>-vs-<b>/` | 268   | Two models side by side on the same three workloads                 |
 
@@ -64,7 +64,7 @@ description.
 
 ### Why the comparison set is curated
 
-The combinatorial answer is 220 × 219 ÷ 2 = 24,090 pages, nearly all comparing
+The combinatorial answer is 221 × 220 ÷ 2 = 24,310 pages, nearly all comparing
 things nobody would choose between. A $0.14 flash model against a $75 frontier
 model is not a decision, it is a category difference.
 
