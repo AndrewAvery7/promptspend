@@ -123,6 +123,12 @@
       "name": "ByteDance",
       "country": "CN",
       "pricingUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+    },
+    {
+      "id": "prime-intellect",
+      "name": "Prime Intellect",
+      "country": "US",
+      "pricingUrl": "https://app.primeintellect.ai/dashboard/inference?tab=models"
     }
   ],
   "globalExclude": [
@@ -316,6 +322,14 @@
       "defaultsFrom": "bytedance-seed",
       "stripPrefixes": ["byteplus/"],
       "openrouter": ["bytedance", "bytedance-seed"]
+    },
+    {
+      "providerId": "prime-intellect",
+      "include": ["^primeintellect/(PrimeIntellect/)?(INTELLECT|intellect)-\\d"],
+      "exclude": ["-free$"],
+      "defaultsFrom": "prime-intellect",
+      "stripPrefixes": ["primeintellect/"],
+      "openrouter": ["prime-intellect"]
     }
   ],
   "families": [
@@ -684,6 +698,22 @@
       "capabilities": {
         "reasoning": true,
         "vision": true
+      }
+    },
+    {
+      "id": "prime-intellect",
+      "providerId": "prime-intellect",
+      "include": ["^primeintellect/(PrimeIntellect/)?(INTELLECT|intellect)-\\d+(\\.\\d+)?$"],
+      "stripPrefix": "primeintellect/",
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.4,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — INTELLECT-4 is built on DeepSeek V4 Flash, so DeepSeek's ratio is used; Prime Intellect publishes none"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
       }
     }
   ]

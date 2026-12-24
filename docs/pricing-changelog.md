@@ -2318,3 +2318,8 @@ value that moves in the same run as its source URL is a correction.
 - **Added** `tencent-hy4.1-flash` — Hy4.1 Flash ($0.07 in / $0.281 out per 1M)
 - **Metadata** `sakana-fugu-max-v1.0` — displayName: Fugu Max → Fugu Max v1.0
 - **Metadata** `tencent-hy4-flash` — status: current → legacy
+
+## 2026-12-24
+
+- **Added** `primeintellect-intellect-4` — INTELLECT-4 ($0.1 in / $0.4 out per 1M)
+- **Provider** `prime-intellect` — provider: — → added

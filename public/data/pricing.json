@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-24T15:01:07.263Z",
+  "generatedAt": "2026-12-24T17:09:46.888Z",
   "providers": [
     {
       "id": "anthropic",
@@ -139,6 +139,12 @@
       "name": "ByteDance",
       "country": "CN",
       "pricingUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
+    },
+    {
+      "id": "prime-intellect",
+      "name": "Prime Intellect",
+      "country": "US",
+      "pricingUrl": "https://app.primeintellect.ai/dashboard/inference?tab=models"
     }
   ],
   "models": [
@@ -5490,6 +5496,35 @@
       },
       "maxOutput": 100000,
       "capabilityIndex": 63
+    },
+    {
+      "id": "primeintellect-intellect-4",
+      "providerId": "prime-intellect",
+      "displayName": "INTELLECT-4",
+      "status": "current",
+      "contextWindow": 1048576,
+      "pricing": {
+        "input": 0.1,
+        "output": 0.4,
+        "cachedInput": 0.01
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.4,
+        "cjkCharsPerToken": 1.7,
+        "note": "Estimate — INTELLECT-4 is built on DeepSeek V4 Flash, so DeepSeek's ratio is used; Prime Intellect publishes none"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": false
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-24",
+        "verifiedUrl": "https://api.pinference.ai/api/v1/models"
+      },
+      "releaseDate": "2026-12-18",
+      "maxOutput": 131072
     },
     {
       "id": "sakana-fugu-max-v1.0",

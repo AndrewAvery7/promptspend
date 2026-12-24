@@ -2313,7 +2313,7 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-24",
-      "fingerprint": "088926d1b93157"
+      "fingerprint": "0a186776f9f604"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -3175,6 +3175,11 @@
       "lastmod": "2026-10-29",
       "fingerprint": "035efb01230c23"
     },
+    "/models/primeintellect-intellect-4/": {
+      "published": "2026-12-24",
+      "lastmod": "2026-12-24",
+      "fingerprint": "0077bfc48f65a1"
+    },
     "/models/sakana-fugu-max-v1-0/": {
       "published": "2026-12-03",
       "lastmod": "2026-12-24",
@@ -3418,7 +3423,7 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-24",
-      "fingerprint": "0910d47c2fa63a"
+      "fingerprint": "1f3cfde4dc6f3c"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -3489,6 +3494,11 @@
       "published": "2026-08-02",
       "lastmod": "2026-12-22",
       "fingerprint": "1f7f4ace171ff4"
+    },
+    "/providers/prime-intellect/": {
+      "published": "2026-12-24",
+      "lastmod": "2026-12-24",
+      "fingerprint": "12aec5108d2853"
     },
     "/providers/sakana/": {
       "published": "2026-12-03",

@@ -93,6 +93,17 @@ describe('data/models-allowlist.json', () => {
     }
   });
 
+  it("captures Prime Intellect's own INTELLECT models but not the labs it hosts (added 2026-12-24)", () => {
+    expect(familyOf('primeintellect/INTELLECT-4')).toBe('prime-intellect');
+    expect(familyOf('primeintellect/PrimeIntellect/INTELLECT-4')).toBe('prime-intellect');
+    for (const key of [
+      'primeintellect/PrimeIntellect/INTELLECT-4-free', // the same model at $0
+      'primeintellect/z-ai/glm-5.4', // another lab hosted by Prime Intellect
+    ]) {
+      expect(familyOf(key), key).toBeUndefined();
+    }
+  });
+
   it("captures Tencent's own Hy models but not what its cloud resells (since 2026-12-03)", () => {
     expect(familyOf('tencent/hy3')).toBe('tencent-hy');
     expect(familyOf('tencent/hy4-flash')).toBe('tencent-hy');
