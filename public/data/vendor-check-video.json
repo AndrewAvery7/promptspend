@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "section": "video",
-  "checkedAt": "2026-12-23T07:18:04.663Z",
+  "checkedAt": "2026-12-24T07:18:17.941Z",
   "confirmed": 34,
   "mismatched": 0,
   "unconfirmed": 0,
-  "introsEnded": [],
+  "introsEnded": ["black-forest-labs-flux-3-1-video-quality", "black-forest-labs-flux-3-1-video-fast"],
   "pages": [
     {
       "url": "https://cloud.google.com/model-garden/pricing",
       "ok": true,
-      "note": "96501 chars via firecrawl",
+      "note": "97711 chars via firecrawl",
       "modelIds": [
         "google-veo-3-1",
         "google-veo-3-1-fast",
@@ -35,7 +35,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
       "ok": true,
-      "note": "673012 chars via markdown",
+      "note": "672906 chars via markdown",
       "modelIds": [
         "alibaba-wan3-0-video-prime",
         "alibaba-wan3-0-video",
@@ -52,7 +52,7 @@
     {
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "ok": true,
-      "note": "43115 chars via firecrawl",
+      "note": "42953 chars via firecrawl",
       "modelIds": [
         "bytedance-seedance-2-6",
         "bytedance-seedance-2-6-flash",
@@ -80,7 +80,7 @@
     {
       "url": "https://docs.dev.runwayml.com/guides/pricing/",
       "ok": true,
-      "note": "37408 chars via firecrawl",
+      "note": "38721 chars via firecrawl",
       "modelIds": ["runway-gen-4-5", "runway-gen-4-turbo"]
     }
   ],

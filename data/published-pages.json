@@ -3527,8 +3527,8 @@
     },
     "/video/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "1d4ce073fc4ae3"
+      "lastmod": "2026-12-24",
+      "fingerprint": "10ac38ec0cdf85"
     },
     "/video/alibaba-happyhorse-1-0-t2v/": {
       "published": "2026-12-19",
@@ -3582,13 +3582,13 @@
     },
     "/video/black-forest-labs-flux-3-1-video-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "18194711ebfc5f"
+      "lastmod": "2026-12-24",
+      "fingerprint": "0bb77892683673"
     },
     "/video/black-forest-labs-flux-3-1-video-quality/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "1579f4ceb2b9e7"
+      "lastmod": "2026-12-24",
+      "fingerprint": "159a1a88f34b01"
     },
     "/video/bytedance-seedance-1-0-pro-fast/": {
       "published": "2026-12-19",
@@ -3726,8 +3726,8 @@
     },
     "/video/compare/alibaba-happywan-vs-black-forest-labs-flux-3-1-video-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "1cc445fd1ec90a",
+      "lastmod": "2026-12-24",
+      "fingerprint": "0bfe3c7831017f",
       "left": "alibaba-happywan",
       "right": "black-forest-labs-flux-3-1-video-fast"
     },
@@ -3761,8 +3761,8 @@
     },
     "/video/compare/alibaba-wan2-5-t2v-preview-vs-black-forest-labs-flux-3-1-video-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "18858d0ef2b064",
+      "lastmod": "2026-12-24",
+      "fingerprint": "1f7d235528f3ee",
       "left": "alibaba-wan2-5-t2v-preview",
       "right": "black-forest-labs-flux-3-1-video-fast"
     },
@@ -3782,8 +3782,8 @@
     },
     "/video/compare/alibaba-wan2-6-t2v-vs-black-forest-labs-flux-3-1-video-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "10760637401711",
+      "lastmod": "2026-12-24",
+      "fingerprint": "019f05627b4633",
       "left": "alibaba-wan2-6-t2v",
       "right": "black-forest-labs-flux-3-1-video-fast"
     },
@@ -3796,8 +3796,8 @@
     },
     "/video/compare/alibaba-wan2-7-t2v-vs-black-forest-labs-flux-3-1-video-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "11eb2a91c777fe",
+      "lastmod": "2026-12-24",
+      "fingerprint": "043d2ac8008c47",
       "left": "alibaba-wan2-7-t2v",
       "right": "black-forest-labs-flux-3-1-video-fast"
     },
@@ -3824,8 +3824,8 @@
     },
     "/video/compare/alibaba-wan3-0-video-vs-black-forest-labs-flux-3-1-video-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "03dfd9408b6a14",
+      "lastmod": "2026-12-24",
+      "fingerprint": "0653b6c6230e88",
       "left": "alibaba-wan3-0-video",
       "right": "black-forest-labs-flux-3-1-video-fast"
     },
@@ -3838,15 +3838,15 @@
     },
     "/video/compare/black-forest-labs-flux-3-1-video-quality-vs-bytedance-seedance-2-0-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "008e83534e0bae",
+      "lastmod": "2026-12-24",
+      "fingerprint": "077d6860a48c60",
       "left": "black-forest-labs-flux-3-1-video-quality",
       "right": "bytedance-seedance-2-0-fast"
     },
     "/video/compare/black-forest-labs-flux-3-1-video-quality-vs-runway-gen-4-5/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "0237432286fd03",
+      "lastmod": "2026-12-24",
+      "fingerprint": "1b08ed6497e6b1",
       "left": "black-forest-labs-flux-3-1-video-quality",
       "right": "runway-gen-4-5"
     },
