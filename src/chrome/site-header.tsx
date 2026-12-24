@@ -52,7 +52,9 @@ export function mountSiteHeader(mount: HTMLElement): void {
     <StrictMode>
       <SiteHeaderIsland
         base={base ?? '/'}
-        current={current === 'receipt' || current === 'freeTiers' ? current : undefined}
+        current={
+          current === 'receipt' || current === 'freeTiers' || current === 'articles' ? current : undefined
+        }
         section={section === 'images' || section === 'video' ? section : 'text'}
         sectionPath={sectionPath || undefined}
         freshness={

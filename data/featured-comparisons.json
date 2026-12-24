@@ -1,6 +1,10 @@
 {
   "$comment": "Comparison pages that carry the full analysis: a verdict per workload, break-even points, price history and a sourced benchmark. Chosen by hand as the current flagship and popular pairs (SEO register item 3.8). While this list is being worked through, new comparison pages are frozen (maxComparisons 0 in build-pages and check-pages).",
   "slugs": [
+    "claude-opus-5-6-vs-gpt-6-3-astra",
+    "claude-opus-5-6-vs-gemini-4-neon",
+    "claude-sonnet-5-6-vs-gpt-6-2-sol",
+    "claude-sonnet-5-6-vs-gemini-4-neon",
     "claude-opus-5-5-vs-gemini-4-argon",
     "claude-opus-5-5-vs-gpt-6-1-sol",
     "claude-opus-5-5-vs-gpt-5-5",

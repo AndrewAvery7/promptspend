@@ -16,6 +16,7 @@ import {
   compareRate,
   groupByPage,
   hasHollowTable,
+  markdownTwinUrl,
   htmlToText,
   isFreshReport,
   listedAs,
@@ -542,6 +543,26 @@ describe('buildReport and isFreshReport', () => {
     expect(isFreshReport(undefined, ASOF)).toBe(false);
     expect(isFreshReport({ ...report, schemaVersion: 99 }, ASOF)).toBe(false);
     expect(isFreshReport({ ...report, checkedAt: 'never' }, ASOF)).toBe(false);
+  });
+});
+
+describe('markdownTwinUrl (where a page keeps its markdown twin)', () => {
+  it('appends .md to a plain address', () => {
+    expect(markdownTwinUrl('https://platform.kimi.ai/docs/pricing/chat')).toBe(
+      'https://platform.kimi.ai/docs/pricing/chat.md',
+    );
+  });
+  it('puts .md before the query string, never on the last query value', () => {
+    expect(
+      markdownTwinUrl(
+        'https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1&service-site=international',
+      ),
+    ).toBe(
+      'https://www.qwencloud.com/models/qwen3.8-omni-flash.md?region=ap-southeast-1&service-site=international',
+    );
+  });
+  it('puts .md before a fragment', () => {
+    expect(markdownTwinUrl('https://example.com/pricing#chat')).toBe('https://example.com/pricing.md#chat');
   });
 });
 

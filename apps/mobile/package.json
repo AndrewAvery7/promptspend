@@ -1,7 +1,7 @@
 {
   "name": "@promptspend/mobile",
   "main": "expo-router/entry",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Native iOS and Android applications for PromptSpend.",
   "license": "MIT",
   "dependencies": {
@@ -75,6 +75,9 @@
   "private": true,
   "overrides": {
     "@grpc/grpc-js": "1.13.7",
+    "glob@9 - 14": "14.0.9",
+    "minimatch@7 - 11": "11.0.11",
+    "parse5@7 - 8": "8.1.1",
     "react-native-reanimated": "4.7.1",
     "react-native-worklets": "0.13.0",
     "uuid": "^11.1.1"

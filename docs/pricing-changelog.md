@@ -2252,3 +2252,62 @@ value that moves in the same run as its source URL is a correction.
 
 - **Review** `dashscope-qwen3.8-omni-flash` — provenance.needsReview: — → true
 - **Review** `dashscope-qwen3.8-omni-flash` — provenance.reviewNote: — → the vendor's own page disagrees with the record — page lists $0.113/$0.382 vs recorded $0.15/$0.47; cached input $0.014 vs recorded $0.016
+
+## 2026-12-20
+
+- **Review** `dashscope-qwen3.8-omni-flash` — provenance.verifiedUrl: https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1 → https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1&service-site=international
+
+## 2026-12-20
+
+- **Review** `dashscope-qwen3.8-omni-flash` — provenance.needsReview: true → —
+- **Review** `dashscope-qwen3.8-omni-flash` — provenance.reviewNote: the vendor's own page disagrees with the record — page lists $0.113/$0.382 vs recorded $0.15/$0.47; cached input $0.014 vs recorded $0.016 → —
+
+## 2026-12-21
+
+- **Metadata** `byteplus-dola-seed-2-1-turbo` — releaseDate: — → 2026-06-23
+- **Metadata** `byteplus-seed-2-0-code-preview` — releaseDate: — → 2026-02-14
+- **Metadata** `byteplus-seed-2-0-lite` — releaseDate: — → 2026-02-14
+- **Metadata** `byteplus-seed-2-0-mini` — releaseDate: — → 2026-02-14
+- **Metadata** `byteplus-seed-2-0-pro` — releaseDate: — → 2026-02-14
+
+## 2026-12-22
+
+- **Added** `claude-opus-5-6` — Claude Opus 5.6 ($4 in / $20 out per 1M)
+- **Added** `claude-sonnet-5-6` — Claude Sonnet 5.6 ($2 in / $10 out per 1M)
+- **Added** `gpt-6.3-astra-law` — GPT 6.3 Astra Law ($8 in / $40 out per 1M)
+
+## 2026-12-22
+
+- **Added** `gpt-6.2-cyber` — GPT-6.2 Cyber (Cybersecurity) ($40 in / $200 out per 1M)
+- **Coverage** `gpt-6.3-astra-law` — cacheWrite now tracked: — → 10
+- **Coverage** `gpt-6.3-astra-law` — longContext.thresholdTokens now tracked: — → 272000
+- **Coverage** `gpt-6.3-astra-law` — longContext.input now tracked: — → 16
+- **Coverage** `gpt-6.3-astra-law` — longContext.output now tracked: — → 60
+- **Coverage** `gpt-6.3-astra-law` — longContext.cachedInput now tracked: — → 0.8
+- **Coverage** `gpt-6.3-astra-law` — longContext.cacheWrite now tracked: — → 20
+- **Metadata** `gpt-6.3-astra-law` — displayName: GPT 6.3 Astra Law → GPT-6.3 Astra (Legal)
+- **Review** `gpt-6.3-astra-law` — provenance.source: litellm → vendor
+- **Review** `gpt-6.3-astra-law` — provenance.needsReview: true → —
+- **Review** `gpt-6.3-astra-law` — provenance.reviewNote: new specialized model (Legal, based on gpt-6.3-astra) — confirm name, rates and access → —
+- **Review** `gpt-6.3-astra-law` — provenance.verifiedUrl: — → https://developers.openai.com/api/docs/pricing
+
+## 2026-12-22
+
+- **Review** `subq-subq-savant-1.4` — provenance.needsReview: — → true
+- **Review** `subq-subq-savant-1.4` — provenance.reviewNote: — → the vendor's own page disagrees with the record — promotional rate $0.025/$0.125 vs recorded open-ended promotion $0/$0; page lists $0.05/$0.25 vs recorded $0.1/$0.5; cached input $0.005 vs recorded $0.01
+
+## 2026-12-22
+
+- **Coverage** `subq-subq-savant-1.4` — intro.input now tracked: — → 0.05
+- **Coverage** `subq-subq-savant-1.4` — intro.output now tracked: — → 0.25
+- **Coverage** `subq-subq-savant-1.4` — intro.until now tracked: — → 2026-12-27
+- **Metadata** `mistral-mistral-large-4-0` — capabilityIndex: — → 81
+
+## 2026-12-22
+
+- **Added** `subq-subq-savant-1.5` — SubQ Savant 1.5 ($0.1 in / $0.5 out per 1M)
+
+## 2026-12-22
+
+- **Review** `subq-subq-savant-1.4` — provenance.needsReview: true → —
+- **Review** `subq-subq-savant-1.4` — provenance.reviewNote: the vendor's own page disagrees with the record — promotional rate $0.025/$0.125 vs recorded open-ended promotion $0/$0; page lists $0.05/$0.25 vs recorded $0.1/$0.5; cached input $0.005 vs recorded $0.01 → —

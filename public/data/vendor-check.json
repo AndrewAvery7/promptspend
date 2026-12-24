@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-20T09:17:58.901Z",
+  "checkedAt": "2026-12-24T07:18:17.941Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
       "url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "ok": true,
-      "note": "40258 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "40899 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "claude-fable-5-1",
         "claude-fable-5",
@@ -15,6 +15,8 @@
         "claude-opus-4-8",
         "claude-sonnet-5",
         "claude-sonnet-5-5",
+        "claude-opus-5-6",
+        "claude-sonnet-5-6",
         "claude-haiku-4-5",
         "claude-opus-4-7",
         "claude-opus-4-6",
@@ -26,7 +28,7 @@
     {
       "url": "https://developers.openai.com/api/docs/pricing",
       "ok": true,
-      "note": "28153 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "28751 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "gpt-5.6-sol",
         "gpt-5.6-terra",
@@ -54,9 +56,11 @@
         "gpt-6.2-sol-healthcare",
         "gpt-6-astra-law",
         "gpt-6.2-astra-law",
+        "gpt-6.3-astra-law",
         "gpt-6-rosalind",
         "gpt-rosalind-research",
         "gpt-rosalind-discovery",
+        "gpt-6.2-cyber",
         "gpt-6-cyber",
         "gpt-5.6-cyber",
         "gpt-5.5-cyber-preview",
@@ -72,7 +76,7 @@
     {
       "url": "https://ai.google.dev/gemini-api/docs/pricing",
       "ok": true,
-      "note": "123588 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "123678 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "gemini-gemini-3.1-pro-preview",
         "gemini-gemini-3.6-flash",
@@ -99,7 +103,7 @@
     {
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "ok": true,
-      "note": "3896 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "161103 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "moonshot-kimi-k2.6",
         "moonshot-kimi-k3",
@@ -172,7 +176,7 @@
     {
       "url": "https://docs.mistral.ai/models/mistral-large-4",
       "ok": true,
-      "note": "2587 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "6125 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-mistral-large-4",
         "mistral-mistral-large-4-0"
@@ -181,7 +185,7 @@
     {
       "url": "https://aws.amazon.com/products/ergo/pricing/",
       "ok": true,
-      "note": "6785 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "971 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "global.amazon.ergo-1.0"
       ]
@@ -189,7 +193,7 @@
     {
       "url": "https://aws.amazon.com/nova/pricing/",
       "ok": true,
-      "note": "36506 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "12670 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "amazon.nova-2-pro-preview-20251202-v1-0",
         "amazon.nova-2-lite-v1-0",
@@ -207,7 +211,7 @@
     {
       "url": "https://dev.meta.ai/docs/pricing-rate-limits",
       "ok": true,
-      "note": "15802 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "16188 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "meta-muse-spark-1.3",
         "meta-muse-wonder-1.0",
@@ -238,7 +242,7 @@
     {
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "ok": true,
-      "note": "11869 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "10116 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "azure-ai-mai-thinking-1",
         "azure-ai-phi-4",
@@ -252,7 +256,7 @@
     {
       "url": "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing",
       "ok": true,
-      "note": "24434 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "25002 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "azure-ai-mai-code-2",
         "azure-ai-mai-code-2-flash"
@@ -267,9 +271,9 @@
       ]
     },
     {
-      "url": "https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1",
+      "url": "https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1&service-site=international",
       "ok": true,
-      "note": "5495 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "5678 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.8-omni-flash"
       ]
@@ -277,7 +281,7 @@
     {
       "url": "https://cohere.com/pricing",
       "ok": true,
-      "note": "13252 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "8959 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "command-r-plus-08-2024"
       ]
@@ -301,7 +305,7 @@
     {
       "url": "https://docs.mistral.ai/inference/pricing",
       "ok": true,
-      "note": "4476 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "4380 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-mistral-5-flash",
         "mistral-mistral-5-0-flash",
@@ -312,7 +316,7 @@
     {
       "url": "https://docs.mistral.ai/models/model-cards/mistral-small-4-0-26-03",
       "ok": true,
-      "note": "2389 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "5813 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-mistral-small-2603"
       ]
@@ -320,7 +324,7 @@
     {
       "url": "https://docs.mistral.ai/models/ministral-3-3b-25-12",
       "ok": true,
-      "note": "2376 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "1699 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-ministral-3-3b-2512"
       ]
@@ -328,7 +332,7 @@
     {
       "url": "https://docs.mistral.ai/models/ministral-3-8b-25-12",
       "ok": true,
-      "note": "2378 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "1703 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-ministral-3-8b-2512"
       ]
@@ -336,7 +340,7 @@
     {
       "url": "https://docs.mistral.ai/models/ministral-3-14b-25-12",
       "ok": true,
-      "note": "2388 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "1716 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-ministral-3-14b-2512"
       ]
@@ -344,15 +348,16 @@
     {
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
       "ok": true,
-      "note": "4055 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "5499 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
-        "subq-subq-savant-1.4"
+        "subq-subq-savant-1.4",
+        "subq-subq-savant-1.5"
       ]
     },
     {
       "url": "https://console.sakana.ai/pricing",
       "ok": true,
-      "note": "6515 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "7360 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "sakana-fugu-ultra-v2.0",
         "sakana-fugu-max-v1.0"
@@ -361,7 +366,7 @@
     {
       "url": "https://sakana.ai/namazu/",
       "ok": true,
-      "note": "17042 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "17377 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "sakana-sakana-namazu-v1.0"
       ]
@@ -369,7 +374,7 @@
     {
       "url": "https://platform.stepfun.ai/docs/en/guides/pricing/details.md",
       "ok": true,
-      "note": "8797 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "9248 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "stepfun-step-5",
         "stepfun-step-3.7-flash",
@@ -380,7 +385,7 @@
     {
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
       "ok": true,
-      "note": "59097 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "68883 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "tencent-hy4",
         "tencent-hy4-flash",
@@ -390,7 +395,7 @@
     {
       "url": "https://dev.writer.com/home/pricing.md",
       "ok": true,
-      "note": "10914 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "11126 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "writer-palmyra-x6"
       ]
@@ -398,7 +403,7 @@
     {
       "url": "https://console.upstage.ai/docs/models/solar-pro-4.md",
       "ok": true,
-      "note": "4691 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "4691 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "upstage-solar-pro-4"
       ]
@@ -406,7 +411,7 @@
     {
       "url": "https://console.upstage.ai/docs/models/solar-mini-4-5.md",
       "ok": true,
-      "note": "2977 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "2977 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "upstage-solar-mini-4-5"
       ]
@@ -414,7 +419,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-plus",
       "ok": true,
-      "note": "35813 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "38319 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.7-plus"
       ]
@@ -526,7 +531,7 @@
     {
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "ok": true,
-      "note": "3540 chars via fetch, read by deepseek/deepseek-v4-flash",
+      "note": "42953 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "byteplus-dola-seed-2-1-turbo",
         "byteplus-seed-2-0-pro",
@@ -575,6 +580,18 @@
     },
     {
       "id": "claude-sonnet-5-5",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "status": "confirmed",
+      "detail": "page lists $2/$10 (cached $0.1)"
+    },
+    {
+      "id": "claude-opus-5-6",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "status": "confirmed",
+      "detail": "page lists $4/$20 (cached $0.2)"
+    },
+    {
+      "id": "claude-sonnet-5-6",
       "url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "status": "confirmed",
       "detail": "page lists $2/$10 (cached $0.1)"
@@ -772,6 +789,12 @@
       "detail": "page lists $8/$40 (cached $0.4)"
     },
     {
+      "id": "gpt-6.3-astra-law",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $8/$40 (cached $0.4)"
+    },
+    {
       "id": "gpt-6-rosalind",
       "url": "https://developers.openai.com/api/docs/pricing",
       "status": "confirmed",
@@ -788,6 +811,12 @@
       "url": "https://developers.openai.com/api/docs/pricing",
       "status": "confirmed",
       "detail": "page lists $5/$25 (cached $0.5)"
+    },
+    {
+      "id": "gpt-6.2-cyber",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "status": "confirmed",
+      "detail": "page lists $40/$200 (cached $2)"
     },
     {
       "id": "gpt-6-cyber",
@@ -930,32 +959,32 @@
     {
       "id": "moonshot-kimi-k2.6",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (the K2 series pricing table is not present in the page content; only the section heading and context-window note appear)"
+      "status": "confirmed",
+      "detail": "page lists $0.95/$4 (cached $0.16)"
     },
     {
       "id": "moonshot-kimi-k3",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (the K3 series pricing table is not present in the page content; only the section heading and context-window note appear)"
+      "status": "confirmed",
+      "detail": "page lists $3/$15 (cached $0.3)"
     },
     {
       "id": "moonshot-kimi-k3.1-pro",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (the K3 series pricing table is not present in the page content; only the section heading and context-window note appear)"
+      "status": "confirmed",
+      "detail": "page lists $2/$10 (cached $0.2)"
     },
     {
       "id": "moonshot-kimi-k2.7-code",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (the K2 series pricing table is not present in the page content; only the section heading and context-window note appear)"
+      "status": "confirmed",
+      "detail": "page lists $0.95/$4 (cached $0.19)"
     },
     {
       "id": "moonshot-kimi-k3.1-pro-highspeed",
       "url": "https://platform.kimi.ai/docs/pricing/chat",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (the kimi-k3.1-pro-highspeed row is not present in the page content; the pricing table did not render in the supplied text)"
+      "status": "confirmed",
+      "detail": "page lists $4/$20 (cached $0.2)"
     },
     {
       "id": "dashscope-qwen3.7-max",
@@ -1134,20 +1163,20 @@
     {
       "id": "amazon.nova-2-pro-preview-20251202-v1-0",
       "url": "https://aws.amazon.com/nova/pricing/",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (the page lists Amazon Nova 2 Pro (Preview) in the Global cross-Region Standard Tier table, but every price cell is an unresolved template placeholder, so no figure is printed)"
+      "status": "confirmed",
+      "detail": "page lists $1.25/$10 (cached $0.3125)"
     },
     {
       "id": "amazon.nova-2-lite-v1-0",
       "url": "https://aws.amazon.com/nova/pricing/",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (the page lists Amazon Nova 2 Lite in the Global cross-Region Standard Tier table, but every price cell is an unresolved template placeholder, so no figure is printed)"
+      "status": "confirmed",
+      "detail": "page lists $0.3/$2.5 (cached $0.075)"
     },
     {
       "id": "amazon.nova-premier-v1-0",
       "url": "https://aws.amazon.com/nova/pricing/",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (the page lists Amazon Nova Premier in the Geo cross-Region and in-region Standard Tier table, but every price cell is an unresolved template placeholder, so no figure is printed)"
+      "status": "confirmed",
+      "detail": "page lists $2.5/$12.5"
     },
     {
       "id": "dashscope-qwen3.8-max",
@@ -1218,44 +1247,44 @@
     {
       "id": "azure-ai-mai-thinking-1",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (MAI-Thinking-1 Global row is listed but its price cells show only \"$-\" placeholders, no figures)"
+      "status": "confirmed",
+      "detail": "page lists $2/$8 (cached $0.2)"
     },
     {
       "id": "azure-ai-phi-4",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (Phi-4 row is listed but its price cells show only \"$-\" placeholders, no figures)"
+      "status": "confirmed",
+      "detail": "page lists $0.125/$0.5"
     },
     {
       "id": "azure-ai-phi-4-mini-instruct",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (Phi-4-mini row is listed but its price cells show only \"$-\" placeholders, no figures)"
+      "status": "confirmed",
+      "detail": "page lists $0.075/$0.3"
     },
     {
       "id": "azure-ai-phi-4-multimodal-instruct",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (Phi-4-multimodal, text and image row is listed but its price cells show only \"$-\" placeholders, no figures)"
+      "status": "confirmed",
+      "detail": "page lists $0.08/$0.32"
     },
     {
       "id": "azure-ai-phi-4-mini-reasoning",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (Phi-4-mini-reasoning row is listed but its price cells show only \"$-\" placeholders, no figures)"
+      "status": "confirmed",
+      "detail": "page lists $0.075/$0.3"
     },
     {
       "id": "azure-ai-phi-4-reasoning",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (Phi-4-reasoning row is listed but its price cells show only \"$-\" placeholders, no figures)"
+      "status": "confirmed",
+      "detail": "page lists $0.125/$0.5"
     },
     {
       "id": "azure-ai-phi-4-reasoning-plus",
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (Phi-4-reasoning-plus row is listed but its price cells show only \"$-\" placeholders, no figures)"
+      "status": "confirmed",
+      "detail": "page lists $0.125/$0.5"
     },
     {
       "id": "azure-ai-mai-code-2",
@@ -1277,9 +1306,9 @@
     },
     {
       "id": "dashscope-qwen3.8-omni-flash",
-      "url": "https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1",
-      "status": "mismatch",
-      "detail": "page lists $0.113/$0.382 vs recorded $0.15/$0.47; cached input $0.014 vs recorded $0.016"
+      "url": "https://www.qwencloud.com/models/qwen3.8-omni-flash?region=ap-southeast-1&service-site=international",
+      "status": "confirmed",
+      "detail": "page lists $0.15/$0.47 (cached $0.016)"
     },
     {
       "id": "command-r-plus-08-2024",
@@ -1351,7 +1380,13 @@
       "id": "subq-subq-savant-1.4",
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
       "status": "confirmed",
-      "detail": "page shows only the open-ended promotional rate $0/$0, which agrees; the standard rate $0.1/$0.5 is not printed and stays unverified"
+      "detail": "page shows only the promotional rate $0.05/$0.25 until 2026-12-27, which agrees; the standard rate $0.1/$0.5 is not printed and stays unverified until the window closes"
+    },
+    {
+      "id": "subq-subq-savant-1.5",
+      "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
+      "status": "confirmed",
+      "detail": "page shows only the promotional rate $0.05/$0.25 until 2026-12-27, which agrees; the standard rate $0.1/$0.5 is not printed and stays unverified until the window closes"
     },
     {
       "id": "sakana-fugu-ultra-v2.0",
@@ -1518,35 +1553,35 @@
     {
       "id": "byteplus-dola-seed-2-1-turbo",
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (the page content contains no pricing tables; no rate for dola-seed-2-1-turbo-260628 is printed)"
+      "status": "confirmed",
+      "detail": "page lists $0.5/$2.5 (cached $0.1)"
     },
     {
       "id": "byteplus-seed-2-0-pro",
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (the page content contains no pricing tables; no rate for seed-2-0-pro-260328 is printed)"
+      "status": "confirmed",
+      "detail": "page lists $0.5/$3 (cached $0.1)"
     },
     {
       "id": "byteplus-seed-2-0-code-preview",
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (the page content contains no pricing tables; no rate for seed-2-0-code-preview-260328 is printed)"
+      "status": "confirmed",
+      "detail": "page lists $0.5/$3 (cached $0.1)"
     },
     {
       "id": "byteplus-seed-2-0-lite",
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (the page content contains no pricing tables; no rate for seed-2-0-lite-260428 is printed)"
+      "status": "confirmed",
+      "detail": "page lists $0.25/$2 (cached $0.05)"
     },
     {
       "id": "byteplus-seed-2-0-mini",
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
-      "status": "unconfirmed",
-      "detail": "not priced on the page (the page content contains no pricing tables; no rate for seed-2-0-mini-260428 is printed)"
+      "status": "confirmed",
+      "detail": "page lists $0.1/$0.4 (cached $0.02)"
     }
   ],
-  "confirmed": 147,
-  "mismatched": 1,
-  "unconfirmed": 20
+  "confirmed": 173,
+  "mismatched": 0,
+  "unconfirmed": 0
 }

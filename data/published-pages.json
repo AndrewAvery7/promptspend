@@ -3,8 +3,8 @@
   "pages": {
     "/compare/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-19",
-      "fingerprint": "197154c61a8a86"
+      "lastmod": "2026-12-22",
+      "fingerprint": "08fa9757360762"
     },
     "/compare/amazon-nova-2-lite-v1-0-vs-claude-haiku-4-5/": {
       "published": "2026-10-29",
@@ -531,6 +531,34 @@
       "left": "claude-opus-5-5",
       "right": "meta-muse-wonder-1-0"
     },
+    "/compare/claude-opus-5-6-vs-gemini-4-carbon/": {
+      "published": "2026-12-22",
+      "lastmod": "2026-12-22",
+      "fingerprint": "14f3d1fa44c120",
+      "left": "claude-opus-5-6",
+      "right": "gemini-4-carbon"
+    },
+    "/compare/claude-opus-5-6-vs-gemini-4-neon/": {
+      "published": "2026-12-22",
+      "lastmod": "2026-12-22",
+      "fingerprint": "0ace73fca0bd30",
+      "left": "claude-opus-5-6",
+      "right": "gemini-4-neon"
+    },
+    "/compare/claude-opus-5-6-vs-gpt-6-2-astra/": {
+      "published": "2026-12-22",
+      "lastmod": "2026-12-22",
+      "fingerprint": "148f7091cca774",
+      "left": "claude-opus-5-6",
+      "right": "gpt-6-2-astra"
+    },
+    "/compare/claude-opus-5-6-vs-gpt-6-3-astra/": {
+      "published": "2026-12-22",
+      "lastmod": "2026-12-22",
+      "fingerprint": "16641ffb39a617",
+      "left": "claude-opus-5-6",
+      "right": "gpt-6-3-astra"
+    },
     "/compare/claude-opus-5-vs-gemini-3-1-pro-preview/": {
       "published": "2026-08-02",
       "lastmod": "2026-10-29",
@@ -712,6 +740,41 @@
       "fingerprint": "1ad632e2b389a7",
       "left": "claude-sonnet-5-5",
       "right": "minimax-m4"
+    },
+    "/compare/claude-sonnet-5-6-vs-gemini-4-carbon/": {
+      "published": "2026-12-22",
+      "lastmod": "2026-12-22",
+      "fingerprint": "0221a2ac45d8b4",
+      "left": "claude-sonnet-5-6",
+      "right": "gemini-4-carbon"
+    },
+    "/compare/claude-sonnet-5-6-vs-gemini-4-helium-eap/": {
+      "published": "2026-12-22",
+      "lastmod": "2026-12-22",
+      "fingerprint": "15c53a94b1e8f9",
+      "left": "claude-sonnet-5-6",
+      "right": "gemini-4-helium-eap"
+    },
+    "/compare/claude-sonnet-5-6-vs-gemini-4-hydrogen/": {
+      "published": "2026-12-22",
+      "lastmod": "2026-12-22",
+      "fingerprint": "0a1126bd9bd4f6",
+      "left": "claude-sonnet-5-6",
+      "right": "gemini-4-hydrogen"
+    },
+    "/compare/claude-sonnet-5-6-vs-gemini-4-neon/": {
+      "published": "2026-12-22",
+      "lastmod": "2026-12-22",
+      "fingerprint": "0ab5670f0d6210",
+      "left": "claude-sonnet-5-6",
+      "right": "gemini-4-neon"
+    },
+    "/compare/claude-sonnet-5-6-vs-gpt-6-2-sol/": {
+      "published": "2026-12-22",
+      "lastmod": "2026-12-22",
+      "fingerprint": "021d5eda1dcda4",
+      "left": "claude-sonnet-5-6",
+      "right": "gpt-6-2-sol"
     },
     "/compare/claude-sonnet-5-vs-gemini-3-1-pro-preview/": {
       "published": "2026-08-02",
@@ -2249,8 +2312,8 @@
     },
     "/models/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-19",
-      "fingerprint": "1bcc90637967dc"
+      "lastmod": "2026-12-22",
+      "fingerprint": "0c1065e6192f74"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2329,28 +2392,28 @@
     },
     "/models/byteplus-dola-seed-2-1-turbo/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "0828ee2b29548d"
+      "lastmod": "2026-12-21",
+      "fingerprint": "18a9dac1c1670e"
     },
     "/models/byteplus-seed-2-0-code-preview/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "0dfdd46755d0e8"
+      "lastmod": "2026-12-21",
+      "fingerprint": "09209ab4bcf6be"
     },
     "/models/byteplus-seed-2-0-lite/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "0b2525ad20ebe9"
+      "lastmod": "2026-12-21",
+      "fingerprint": "04edddeefd23e8"
     },
     "/models/byteplus-seed-2-0-mini/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "1d742c1da62e83"
+      "lastmod": "2026-12-21",
+      "fingerprint": "014b1292ac2fd8"
     },
     "/models/byteplus-seed-2-0-pro/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "0e178326ff1f11"
+      "lastmod": "2026-12-21",
+      "fingerprint": "0303d8ba764d6d"
     },
     "/models/claude-fable-5-1/": {
       "published": "2026-09-02",
@@ -2407,6 +2470,11 @@
       "lastmod": "2026-10-29",
       "fingerprint": "06387f072fd1f2"
     },
+    "/models/claude-opus-5-6/": {
+      "published": "2026-12-22",
+      "lastmod": "2026-12-22",
+      "fingerprint": "0c138faa9ffd16"
+    },
     "/models/claude-opus-5/": {
       "published": "2026-08-02",
       "lastmod": "2026-10-29",
@@ -2426,6 +2494,11 @@
       "published": "2026-09-29",
       "lastmod": "2026-10-29",
       "fingerprint": "133cda8d236522"
+    },
+    "/models/claude-sonnet-5-6/": {
+      "published": "2026-12-22",
+      "lastmod": "2026-12-22",
+      "fingerprint": "01cfea2d629b5d"
     },
     "/models/claude-sonnet-5/": {
       "published": "2026-08-02",
@@ -2822,6 +2895,11 @@
       "lastmod": "2026-12-12",
       "fingerprint": "1492804cc060a3"
     },
+    "/models/gpt-6-2-cyber/": {
+      "published": "2026-12-22",
+      "lastmod": "2026-12-22",
+      "fingerprint": "1ec7a377f54e71"
+    },
     "/models/gpt-6-2-sol-healthcare/": {
       "published": "2026-12-17",
       "lastmod": "2026-12-18",
@@ -2836,6 +2914,11 @@
       "published": "2026-12-17",
       "lastmod": "2026-12-18",
       "fingerprint": "121b44931c3576"
+    },
+    "/models/gpt-6-3-astra-law/": {
+      "published": "2026-12-22",
+      "lastmod": "2026-12-22",
+      "fingerprint": "01a0a143e86bc0"
     },
     "/models/gpt-6-3-astra/": {
       "published": "2026-12-12",
@@ -3129,8 +3212,13 @@
     },
     "/models/subq-savant-1-4/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-14",
-      "fingerprint": "02b86daab2901f"
+      "lastmod": "2026-12-22",
+      "fingerprint": "02543828fde541"
+    },
+    "/models/subq-savant-1-5/": {
+      "published": "2026-12-22",
+      "lastmod": "2026-12-22",
+      "fingerprint": "1ad64d3bdf27f1"
     },
     "/models/tencent-hy3/": {
       "published": "2026-12-03",
@@ -3319,8 +3407,8 @@
     },
     "/providers/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-19",
-      "fingerprint": "0d671592d78478"
+      "lastmod": "2026-12-22",
+      "fingerprint": "11f97a428ea09f"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -3334,13 +3422,13 @@
     },
     "/providers/anthropic/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-06",
-      "fingerprint": "016df46f2ac9b3"
+      "lastmod": "2026-12-22",
+      "fingerprint": "0641d3f4eae208"
     },
     "/providers/bytedance/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "0de6f5d748cad6"
+      "lastmod": "2026-12-21",
+      "fingerprint": "01e603b6a9c9a4"
     },
     "/providers/cohere/": {
       "published": "2026-08-02",
@@ -3354,7 +3442,7 @@
     },
     "/providers/google/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-19",
+      "lastmod": "2026-12-22",
       "fingerprint": "19f1df65a80d94"
     },
     "/providers/inception/": {
@@ -3389,8 +3477,8 @@
     },
     "/providers/openai/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-18",
-      "fingerprint": "022f4003cb1843"
+      "lastmod": "2026-12-22",
+      "fingerprint": "1f7f4ace171ff4"
     },
     "/providers/sakana/": {
       "published": "2026-12-03",
@@ -3404,8 +3492,8 @@
     },
     "/providers/subquadratic/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-14",
-      "fingerprint": "06ac23468935ed"
+      "lastmod": "2026-12-22",
+      "fingerprint": "0bd79edb9982e4"
     },
     "/providers/tencent/": {
       "published": "2026-12-03",
@@ -3439,8 +3527,8 @@
     },
     "/video/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "1d4ce073fc4ae3"
+      "lastmod": "2026-12-24",
+      "fingerprint": "10ac38ec0cdf85"
     },
     "/video/alibaba-happyhorse-1-0-t2v/": {
       "published": "2026-12-19",
@@ -3494,13 +3582,13 @@
     },
     "/video/black-forest-labs-flux-3-1-video-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "18194711ebfc5f"
+      "lastmod": "2026-12-24",
+      "fingerprint": "0bb77892683673"
     },
     "/video/black-forest-labs-flux-3-1-video-quality/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "1579f4ceb2b9e7"
+      "lastmod": "2026-12-24",
+      "fingerprint": "159a1a88f34b01"
     },
     "/video/bytedance-seedance-1-0-pro-fast/": {
       "published": "2026-12-19",
@@ -3638,8 +3726,8 @@
     },
     "/video/compare/alibaba-happywan-vs-black-forest-labs-flux-3-1-video-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "1cc445fd1ec90a",
+      "lastmod": "2026-12-24",
+      "fingerprint": "0bfe3c7831017f",
       "left": "alibaba-happywan",
       "right": "black-forest-labs-flux-3-1-video-fast"
     },
@@ -3673,8 +3761,8 @@
     },
     "/video/compare/alibaba-wan2-5-t2v-preview-vs-black-forest-labs-flux-3-1-video-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "18858d0ef2b064",
+      "lastmod": "2026-12-24",
+      "fingerprint": "1f7d235528f3ee",
       "left": "alibaba-wan2-5-t2v-preview",
       "right": "black-forest-labs-flux-3-1-video-fast"
     },
@@ -3694,8 +3782,8 @@
     },
     "/video/compare/alibaba-wan2-6-t2v-vs-black-forest-labs-flux-3-1-video-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "10760637401711",
+      "lastmod": "2026-12-24",
+      "fingerprint": "019f05627b4633",
       "left": "alibaba-wan2-6-t2v",
       "right": "black-forest-labs-flux-3-1-video-fast"
     },
@@ -3708,8 +3796,8 @@
     },
     "/video/compare/alibaba-wan2-7-t2v-vs-black-forest-labs-flux-3-1-video-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "11eb2a91c777fe",
+      "lastmod": "2026-12-24",
+      "fingerprint": "043d2ac8008c47",
       "left": "alibaba-wan2-7-t2v",
       "right": "black-forest-labs-flux-3-1-video-fast"
     },
@@ -3736,8 +3824,8 @@
     },
     "/video/compare/alibaba-wan3-0-video-vs-black-forest-labs-flux-3-1-video-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "03dfd9408b6a14",
+      "lastmod": "2026-12-24",
+      "fingerprint": "0653b6c6230e88",
       "left": "alibaba-wan3-0-video",
       "right": "black-forest-labs-flux-3-1-video-fast"
     },
@@ -3750,15 +3838,15 @@
     },
     "/video/compare/black-forest-labs-flux-3-1-video-quality-vs-bytedance-seedance-2-0-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "008e83534e0bae",
+      "lastmod": "2026-12-24",
+      "fingerprint": "077d6860a48c60",
       "left": "black-forest-labs-flux-3-1-video-quality",
       "right": "bytedance-seedance-2-0-fast"
     },
     "/video/compare/black-forest-labs-flux-3-1-video-quality-vs-runway-gen-4-5/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "0237432286fd03",
+      "lastmod": "2026-12-24",
+      "fingerprint": "1b08ed6497e6b1",
       "left": "black-forest-labs-flux-3-1-video-quality",
       "right": "runway-gen-4-5"
     },

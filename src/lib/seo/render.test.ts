@@ -773,9 +773,35 @@ describe('the writing index', () => {
       description: 'The newer one.',
       heading: 'Newer report',
       publishedDate: '2026-09-01',
+      category: 'cost-guide' as const,
+      image: { url: '/writing/newer/cover.png', width: 1200, height: 630, alt: 'A chart' },
       bodyHtml: '',
     },
   ];
+
+  it('features the newest article with its cover, label and date', () => {
+    const html = renderWritingIndex(articles, recordingContext());
+    const feature = html.slice(html.indexOf('class="art-feature"'), html.indexOf('class="art-list"'));
+    expect(feature).toContain('href="/writing/newer/"');
+    expect(feature).toContain(
+      '<img src="/writing/newer/cover.png" alt="A chart" width="1200" height="630" />',
+    );
+    expect(feature).toContain('<span class="art-chip" data-category="cost-guide">Cost guide</span>');
+    expect(feature).toContain('<time datetime="2026-09-01">Sep 1, 2026</time>');
+    expect(feature).toContain('<h2>Newer report</h2>');
+    expect(feature).not.toContain('/writing/older/');
+  });
+
+  it('lists every other article as a row with its date and a Read cue', () => {
+    const html = renderWritingIndex(articles, recordingContext());
+    const list = html.slice(html.indexOf('class="art-list"'));
+    expect(list).toContain('<a class="art-row" href="/writing/older/">');
+    expect(list).toContain('<time class="art-date" datetime="2026-08-01">Aug 1, 2026</time>');
+    expect(list).toContain('<span class="art-row__title">Older report</span>');
+    expect(list).toContain('Read &rarr;');
+    // An article with no category shows no empty label.
+    expect(list).not.toContain('art-chip');
+  });
 
   it('links every article, newest first', () => {
     const html = renderWritingIndex(articles, recordingContext());
@@ -838,9 +864,9 @@ describe('the open-data page', () => {
 });
 
 describe('the shared footer and comparison links', () => {
-  it('links Writing and Open data from every generated page', () => {
+  it('links Articles and Open data from every generated page', () => {
     for (const { html } of everyPage(SAMPLE)) {
-      expect(html).toContain('<a href="/writing/">Writing</a>');
+      expect(html).toContain('<a href="/writing/">Articles</a>');
       expect(html).toContain('<a href="/data/">Open data</a>');
     }
   });
@@ -972,9 +998,27 @@ describe('share metadata', () => {
       recordingContext(),
     );
     expect(html).toContain('<meta property="og:type" content="article" />');
-    expect(html).toContain('<meta property="article:published_time" content="2026-09-01" />');
+    expect(html).toContain('<meta property="article:published_time" content="2026-09-01T00:00:00-05:00" />');
     expect(html).toContain('<a href="/alerts/">Free price alerts</a>');
     expect(html).toContain('<a href="/changes/">the price changes page</a>');
+  });
+
+  it("leads an article's breadcrumb back to the articles list", () => {
+    const html = renderWritingPage(
+      {
+        path: '/writing/report/',
+        title: 'Report | PromptSpend',
+        description: 'A report.',
+        heading: 'Report',
+        publishedDate: '2026-09-01',
+        bodyHtml: '<p>Body.</p>',
+      },
+      recordingContext(),
+    );
+    expect(html).toContain(
+      '<nav class="crumbs" aria-label="Breadcrumb"><a href="/">PromptSpend</a><span>/</span><a href="/writing/">Articles</a><span>/</span><span aria-current="page">Report</span></nav>',
+    );
+    expect(html).toContain('"name":"Articles","item":"https://promptspend.com/writing/"');
   });
 
   it('gives an article its own cover and a full Article record', () => {
@@ -994,9 +1038,9 @@ describe('share metadata', () => {
     const url = 'https://promptspend.com/writing/report/cover.png';
     expect(html).toContain(`<meta property="og:image" content="${url}" />`);
     expect(html).toContain('<meta property="og:image:alt" content="A bar chart" />');
-    expect(html).toContain('<meta property="article:modified_time" content="2026-12-20" />');
+    expect(html).toContain('<meta property="article:modified_time" content="2026-12-20T00:00:00-06:00" />');
     expect(html).toContain(`"image":{"@type":"ImageObject","url":"${url}","width":1200,"height":630}`);
-    expect(html).toContain('"dateModified":"2026-12-20"');
+    expect(html).toContain('"dateModified":"2026-12-20T00:00:00-06:00"');
     expect(html).toContain('"publisher":{"@type":"Organization","name":"PromptSpend"');
   });
 
@@ -1013,7 +1057,7 @@ describe('share metadata', () => {
       recordingContext(),
     );
     expect(html).toContain('"image":{"@type":"ImageObject","url":"https://promptspend.com/social-card.png');
-    expect(html).toContain('"dateModified":"2026-09-01"');
+    expect(html).toContain('"dateModified":"2026-09-01T00:00:00-05:00"');
   });
 
   it('uses the page’s own card, with its size and alt text, when the build drew one', () => {
@@ -1093,5 +1137,47 @@ describe('a specialized model page', () => {
     expect(renderModelsIndex(set, recordingContext())).toContain(
       '<span class="spec-badge" data-specialty="healthcare">Healthcare</span>',
     );
+  });
+});
+
+describe('latest articles', () => {
+  const set = buildPages(catalog(SAMPLE), { asOf: ASOF });
+  const article = (slug: string, publishedDate: string) => ({
+    path: `/writing/${slug}/`,
+    title: slug,
+    description: slug,
+    heading: `About ${slug}`,
+    publishedDate,
+    bodyHtml: '<p>Body.</p>',
+  });
+  const articles = [
+    article('oldest', '2026-09-01'),
+    article('newest', '2026-12-21'),
+    article('second', '2026-12-14'),
+    article('third', '2026-12-12'),
+    article('fourth', '2026-12-02'),
+    article('fifth', '2026-10-01'),
+  ];
+  const linked = (html: string) =>
+    [...html.matchAll(/href="\/writing\/([a-z]+)\/"/g)].map((match) => match[1]);
+
+  it('links the five newest from every index page', () => {
+    const ctx = { ...recordingContext(), articles };
+    for (const html of [
+      renderModelsIndex(set, ctx),
+      renderProvidersIndex(set, ctx),
+      renderComparisonsIndex(set, ctx),
+    ]) {
+      expect(linked(html)).toEqual(['newest', 'second', 'third', 'fourth', 'fifth']);
+    }
+  });
+
+  it('never links an article to itself', () => {
+    const html = renderWritingPage(articles[1]!, { ...recordingContext(), articles });
+    expect(linked(html)).toEqual(['second', 'third', 'fourth', 'fifth', 'oldest']);
+  });
+
+  it('leaves the section out when there are no articles', () => {
+    expect(renderModelsIndex(set, recordingContext())).not.toContain('Latest articles');
   });
 });

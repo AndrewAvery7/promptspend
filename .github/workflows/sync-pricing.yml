@@ -94,7 +94,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
@@ -186,6 +186,26 @@ jobs:
         if: steps.sync.outputs.degraded != 'true'
         continue-on-error: true
         run: npx tsx scripts/sync-adoption.ts
+
+      # Every commit step below pushes straight to main, and the deploy it
+      # dispatches runs `prettier --check .` before it publishes anything. The
+      # scripts write plain `JSON.stringify` output, which Prettier re-wraps
+      # whenever a short array appears. On 2026-12-20 the first real image and
+      # video vendor reports did exactly that: three deploys failed the format
+      # gate, the site stayed on the 12-19 catalog, every sync then timed out
+      # waiting for it, and every PR inherited the red check. So the run formats
+      # its own output here, once, before anything is committed. Files listed in
+      # .prettierignore are skipped, a listed file that does not exist is skipped,
+      # and a file Prettier cannot parse fails the run here instead of on main.
+      # Keep this list a superset of every `git add` below (a test checks it).
+      - name: Format the files this run writes
+        run: >-
+          npx prettier --write --no-error-on-unmatched-pattern
+          public/data/pricing.json public/data/sync-status.json public/data/vendor-check.json
+          public/data/vendor-check-images.json public/data/images.json public/data/vendor-check-video.json
+          public/data/video.json public/data/shutdown-check.json public/data/free-tier-check.json
+          data/pricing-overrides.json data/published-pages.json data/adoption.json
+          docs/pricing-changelog.md README.md docs/PAGES.md src/lib/seo/pages.ts
 
       # A run that moved no price still read every source, and that reading is
       # the product. `isEmpty` deliberately ignores `lastVerified`, so a stable

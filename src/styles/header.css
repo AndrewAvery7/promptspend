@@ -500,6 +500,81 @@ a.tour-toggle:hover {
   animation: none;
 }
 
+/* Desktop (2026-12-21, chosen by Andrew): the appearance and dark-mode buttons
+ * no longer share the first row. With the Articles link that row had only a
+ * few pixels to spare, so on some screens the two buttons wrapped onto a line
+ * of their own and looked orphaned. They now always sit at the right end of
+ * the freshness line, directly under Guided tour: a second row that is there
+ * on purpose. The freshness line gives up its full-width basis so the two can
+ * share it, and its minimum width keeps it from ever squeezing onto row one. */
+@media (min-width: 1021px) {
+  .freshness {
+    order: 9;
+    flex: 1 1 auto;
+    min-width: 50%;
+  }
+  .palette {
+    order: 10;
+    margin-left: auto;
+  }
+  .header__inner > .icon-button {
+    order: 11;
+  }
+  .nav {
+    gap: 0;
+  }
+  .nav button,
+  .nav a {
+    padding: 8px 9px;
+  }
+}
+
+/* Laptop widths: with seven menu items the first row is about 1,160px. Below
+ * 1260px the gaps tighten and the search button shows only its key hint so
+ * the row (Guided tour included) still fits down to 1021px; its words stay
+ * readable by screen readers (clipped, not removed). */
+@media (min-width: 1021px) and (max-width: 1260px) {
+  .header__inner {
+    column-gap: 8px;
+  }
+  .nav button,
+  .nav a {
+    padding: 8px 7px;
+  }
+  .kbd-button > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Narrow laptops (1021-1160px): the Apps pill shows only its phone icon, so
+ * Guided tour keeps its place at the end of the first row. The word stays in
+ * the link for screen readers (font-size 0 hides it visually only), and the
+ * pill keeps its title for a mouse hover. */
+@media (min-width: 1021px) and (max-width: 1160px) {
+  .get-app {
+    font-size: 0;
+    gap: 0;
+    min-height: 37px;
+    padding: 7px 11px;
+  }
+}
+/* And just above the wrap breakpoint (1021-1090px) Guided tour does the same,
+ * keeping its paper-plane icon; below 1021px both pills hide anyway. */
+@media (min-width: 1021px) and (max-width: 1090px) {
+  .header__inner .tour-toggle {
+    font-size: 0;
+    gap: 0;
+    min-height: 37px;
+    padding: 7px 11px;
+  }
+}
+
 /* The header needs about 1000px to lay out in one row, so it wraps from the
  * same breakpoint the workspace does. It used to scroll sideways instead, which
  * put the theme and appearance controls off the edge of the screen with nothing

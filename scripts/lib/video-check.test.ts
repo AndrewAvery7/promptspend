@@ -156,4 +156,27 @@ describe('video vendor-page check', () => {
       expect(line).toContain('public/data/vendor-check-video.json');
     }
   });
+
+  // 2026-12-20: the first filled video and image reports were plain
+  // JSON.stringify output that Prettier re-wraps, so the deploy's format gate
+  // failed on main for every run until someone noticed. The sync now formats
+  // whatever it is about to commit; this keeps that list from falling behind.
+  it('formats every file it commits before the first commit step', () => {
+    const workflow = readFileSync(resolve(__dirname, '../../.github/workflows/sync-pricing.yml'), 'utf8');
+    const lines = workflow.split('\n');
+    const start = lines.findIndex((line) => line.includes('- name: Format the files this run writes'));
+    expect(start).toBeGreaterThan(-1);
+    const end = lines.findIndex((line, i) => i > start && line.trim() === '');
+    const step = lines.slice(start, end).join(' ');
+    expect(step).toContain('npx prettier --write');
+    const formatted = new Set(step.split(/\s+/).filter((word) => /^[\w./-]+\.(json|md|ts)$/.test(word)));
+    const adds = lines
+      .map((line, i) => ({ line: line.trim(), i }))
+      .filter(({ line }) => line.startsWith('git add '));
+    expect(adds.length).toBeGreaterThanOrEqual(3);
+    for (const { line, i } of adds) {
+      expect(i).toBeGreaterThan(start);
+      for (const path of line.split(/\s+/).slice(2)) expect(formatted, path).toContain(path);
+    }
+  });
 });

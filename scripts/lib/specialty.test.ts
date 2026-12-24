@@ -116,7 +116,7 @@ describe('capture rules for specialized models', () => {
     }
   });
 
-  it('lists every one of the 15 models in the overrides, labeled and unscored', () => {
+  it('lists every one of the 17 models in the overrides, labeled and unscored', () => {
     const overrides = (
       JSON.parse(readFileSync(resolve(ROOT, 'data/pricing-overrides.json'), 'utf8')) as {
         models: Override[];
@@ -135,8 +135,10 @@ describe('capture rules for specialized models', () => {
         'gpt-6.1-terra-healthcare',
         'gpt-6.2-astra-healthcare',
         'gpt-6.2-astra-law',
+        'gpt-6.2-cyber',
         'gpt-6.2-sol-healthcare',
         'gpt-6.3-astra-healthcare',
+        'gpt-6.3-astra-law',
         'gpt-rosalind-discovery',
         'gpt-rosalind-research',
       ].sort(),

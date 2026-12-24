@@ -44,6 +44,20 @@ import {
   SIFTFOX_BADGE_DARK,
   SIFTFOX_BADGE_LIGHT,
   SIFTFOX_URL,
+  SMOLLAUNCH_BADGE_DARK,
+  SMOLLAUNCH_BADGE_LIGHT,
+  SMOLLAUNCH_URL,
+  LAUNCHDIR_BADGE_DARK,
+  LAUNCHDIR_BADGE_LIGHT,
+  LAUNCHDIR_URL,
+  INDIEHUNT_BADGE_DARK,
+  INDIEHUNT_BADGE_LIGHT,
+  INDIEHUNT_URL,
+  OPENHUNTS_BADGE,
+  OPENHUNTS_URL,
+  TURBO0_BADGE_DARK,
+  TURBO0_BADGE_LIGHT,
+  TURBO0_URL,
   SWB_BADGE_DARK,
   SWB_BADGE_LIGHT,
   SUPPORT_URL,
@@ -185,7 +199,7 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
             <h2 id="footer-col-about">About</h2>
             <ul>
               <li>
-                <a href={WRITING_INDEX_URL}>Writing</a>
+                <a href={WRITING_INDEX_URL}>{NAV_LABELS.articles}</a>
               </li>
               <li>
                 <a href={FAQ_URL}>Questions (FAQ)</a>
@@ -271,6 +285,41 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
             <img
               src={theme === 'dark' ? SIFTFOX_BADGE_DARK : SIFTFOX_BADGE_LIGHT}
               alt="Live on SiftFox"
+              width={120}
+              height={40}
+            />
+          </a>
+          <a href={SMOLLAUNCH_URL} target="_blank" rel="noopener noreferrer">
+            <img
+              src={theme === 'dark' ? SMOLLAUNCH_BADGE_DARK : SMOLLAUNCH_BADGE_LIGHT}
+              alt="PromptSpend — Featured on Smol Launch"
+              width={167}
+              height={40}
+            />
+          </a>
+          <a href={LAUNCHDIR_URL} target="_blank" rel="noopener noreferrer">
+            <img
+              src={theme === 'dark' ? LAUNCHDIR_BADGE_DARK : LAUNCHDIR_BADGE_LIGHT}
+              alt="PromptSpend — Featured on LaunchDir"
+              width={185}
+              height={40}
+            />
+          </a>
+          <a href={INDIEHUNT_URL} target="_blank" rel="noopener noreferrer">
+            <img
+              src={theme === 'dark' ? INDIEHUNT_BADGE_DARK : INDIEHUNT_BADGE_LIGHT}
+              alt="Featured on IndieHunt"
+              width={138}
+              height={40}
+            />
+          </a>
+          <a href={OPENHUNTS_URL} target="_blank" rel="noopener noreferrer">
+            <img src={OPENHUNTS_BADGE} alt="OpenHunts Club Member" width={185} height={40} />
+          </a>
+          <a href={TURBO0_URL} target="_blank" rel="noopener noreferrer">
+            <img
+              src={theme === 'dark' ? TURBO0_BADGE_DARK : TURBO0_BADGE_LIGHT}
+              alt="Listed on Turbo0"
               width={120}
               height={40}
             />

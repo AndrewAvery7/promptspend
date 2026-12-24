@@ -5,8 +5,8 @@ for a tool and the wrong shape for search: nobody types "LLM cost estimator" int
 Google. They type **"gpt-5.6 pricing"** and **"claude opus vs gemini pro cost"**.
 
 `scripts/build-pages.ts` gives every one of those questions a real page, built
-from the same catalog and costed by the same engine as the app. 498 of them
-today: 213 models, 23 providers, 259 comparisons, 3 indexes.
+from the same catalog and costed by the same engine as the app. 512 of them
+today: 218 models, 23 providers, 268 comparisons, 3 indexes.
 
 `/receipt/` is also a real crawlable page, but it is a product route rather than a catalog-generated page and
 is therefore not included in the page arithmetic below. Vite builds it from `receipt/index.html`; the
@@ -27,11 +27,11 @@ if an indexable page has no link pointing to it from another page.
 | URL                    | Count | Contains                                                            |
 | ---------------------- | ----- | ------------------------------------------------------------------- |
 | `/models/`             | 1     | Every model by blended rate, with one workload costed on each       |
-| `/models/<slug>/`      | 213   | Full rate card, three monthly bills, rank, alternatives, provenance |
+| `/models/<slug>/`      | 218   | Full rate card, three monthly bills, rank, alternatives, provenance |
 | `/providers/`          | 1     | Every provider, model counts, cheapest model                        |
 | `/providers/<slug>/`   | 23    | That provider's models, cheapest first                              |
 | `/compare/`            | 1     | Every head-to-head                                                  |
-| `/compare/<a>-vs-<b>/` | 259   | Two models side by side on the same three workloads                 |
+| `/compare/<a>-vs-<b>/` | 268   | Two models side by side on the same three workloads                 |
 
 Beside these, and outside the counts above because they are built from
 `data/free-tiers.json` rather than from the catalog, the build writes the
@@ -64,7 +64,7 @@ description.
 
 ### Why the comparison set is curated
 
-The combinatorial answer is 213 × 212 ÷ 2 = 22,578 pages, nearly all comparing
+The combinatorial answer is 218 × 217 ÷ 2 = 23,653 pages, nearly all comparing
 things nobody would choose between. A $0.14 flash model against a $75 frontier
 model is not a decision, it is a category difference.
 
@@ -222,6 +222,11 @@ nothing. It runs from the same workflow that notifies subscribers, on the same
 trigger. (On the first deploy after the ledger was introduced there is no
 previous ledger to diff, so it falls back to working the set out from the price
 changes.)
+
+Articles are not in the ledger, so they have their own step: every deploy compares
+the live `sitemap-writing.xml` from before and after, and submits each article that
+is new or has a new `lastmod`, plus `/writing/`
+(`scripts/ping-indexnow-articles.ts`, job `announce-articles` in `deploy.yml`).
 
 **Bing, Yandex, Seznam and Naver read this. Google does not** — it has never
 joined IndexNow and finds these pages through the sitemap and ordinary crawling.

@@ -136,6 +136,9 @@ export interface RenderContext {
   hashInline: (content: string) => string;
   /** When the catalog behind these numbers was generated. */
   generatedAt: string;
+  /** Every article, for `latestArticlesHtml`. Optional so a test context need not
+   *  invent them; the build always supplies them. */
+  articles?: readonly WritingPage[];
   /**
    * Origin of the public pricing API, no trailing slash.
    *
@@ -541,7 +544,9 @@ function siteHeader(ctx: RenderContext, currentPath: string): string {
     ? 'freeTiers'
     : currentPath.startsWith('/receipt/')
       ? 'receipt'
-      : undefined;
+      : currentPath.startsWith(WRITING_INDEX_PATH)
+        ? 'articles'
+        : undefined;
   const section = currentPath.startsWith(IMAGES_ROOT)
     ? 'images'
     : currentPath.startsWith(VIDEO_ROOT)
@@ -677,7 +682,7 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
           <nav class="footer__col" aria-labelledby="footer-col-about">
             <h2 id="footer-col-about">About</h2>
             <ul>
-              <li><a href="${escapeHtml(href(ctx, WRITING_INDEX_PATH))}">Writing</a></li>
+              <li><a href="${escapeHtml(href(ctx, WRITING_INDEX_PATH))}">${escapeHtml(NAV_LABELS.articles)}</a></li>
               <li><a href="${escapeHtml(href(ctx, FAQ_PATH))}">Questions (FAQ)</a></li>
               <li><a href="${escapeHtml(href(ctx, SUPPORT_PATH))}">Support</a></li>
               <li><a href="${escapeHtml(href(ctx, PRIVACY_PATH))}">Privacy</a></li>
@@ -731,6 +736,33 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
             <picture>
               <source srcset="${escapeHtml(href(ctx, '/siftfox-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
               <img src="${escapeHtml(href(ctx, '/siftfox-badge-light.svg'))}" alt="Live on SiftFox" width="120" height="40" />
+            </picture>
+          </a>
+          <a href="https://smollaunch.com" target="_blank" rel="noopener noreferrer">
+            <picture>
+              <source srcset="${escapeHtml(href(ctx, '/smollaunch-featured-dark.svg'))}" media="(prefers-color-scheme: dark)" />
+              <img src="${escapeHtml(href(ctx, '/smollaunch-featured-light.svg'))}" alt="PromptSpend — Featured on Smol Launch" width="167" height="40" />
+            </picture>
+          </a>
+          <a href="https://launchdir.com/launches/promptspend/?utm_source=badge&amp;utm_medium=referral" target="_blank" rel="noopener noreferrer">
+            <picture>
+              <source srcset="${escapeHtml(href(ctx, '/launchdir-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
+              <img src="${escapeHtml(href(ctx, '/launchdir-badge-light.svg'))}" alt="PromptSpend — Featured on LaunchDir" width="185" height="40" />
+            </picture>
+          </a>
+          <a href="https://indiehunt.io/project/promptspend" target="_blank" rel="noopener noreferrer">
+            <picture>
+              <source srcset="${escapeHtml(href(ctx, '/indiehunt-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
+              <img src="${escapeHtml(href(ctx, '/indiehunt-badge-light.svg'))}" alt="Featured on IndieHunt" width="138" height="40" />
+            </picture>
+          </a>
+          <a href="https://openhunts.com" target="_blank" rel="noopener noreferrer">
+            <img src="${escapeHtml(href(ctx, '/openhunts-club.webp'))}" alt="OpenHunts Club Member" width="185" height="40" />
+          </a>
+          <a href="https://turbo0.com/item/promptspend" target="_blank" rel="noopener noreferrer">
+            <picture>
+              <source srcset="${escapeHtml(href(ctx, '/turbo0-badge-listed-dark.svg'))}" media="(prefers-color-scheme: dark)" />
+              <img src="${escapeHtml(href(ctx, '/turbo0-badge-listed-light.svg'))}" alt="Listed on Turbo0" width="120" height="40" />
             </picture>
           </a>
           <span class="footer__badge-break" aria-hidden="true"></span>
@@ -1906,6 +1938,38 @@ ${links.map((link) => `          <li><a href="${escapeHtml(href(ctx, link.path))
 
 // ---------------------------------------------------------------- indexes
 
+/** How many articles `latestArticlesHtml` lists. */
+const LATEST_ARTICLES = 5;
+
+/**
+ * Links to the newest articles, for the index pages and the articles
+ * themselves, so each new one is linked from pages crawlers already visit.
+ *
+ * On 2026-12-23 Search Console listed two articles as "Discovered, currently
+ * not indexed" with no referring page: everything linked to `/writing/`, and
+ * nothing else linked to an article. `exceptPath` leaves out the page itself.
+ */
+export function latestArticlesHtml(ctx: RenderContext, exceptPath?: string): string {
+  const latest = [...(ctx.articles ?? [])]
+    .filter((page) => page.path !== exceptPath)
+    .sort((a, b) => b.publishedDate.localeCompare(a.publishedDate) || a.path.localeCompare(b.path))
+    .slice(0, LATEST_ARTICLES);
+  if (latest.length === 0) return '';
+  const items = latest
+    .map(
+      (page) =>
+        `            <li><a href="${escapeHtml(href(ctx, page.path))}">${escapeHtml(page.heading)}</a></li>`,
+    )
+    .join('\n');
+  return `        <section aria-labelledby="latest-articles">
+          <h2 id="latest-articles">Latest articles</h2>
+          <ul class="links">
+${items}
+          </ul>
+        </section>
+`;
+}
+
 export function renderModelsIndex(set: PageSet, ctx: RenderContext): string {
   const page: IndexPage = set.modelsIndex;
   const crumbs: Crumb[] = [
@@ -1956,7 +2020,7 @@ ${rows}
         </div>
         ${recentChangesSection(set, ctx)}
         ${calculatorLink(ctx, [], 'Price your own workload')}
-      </main>`;
+${latestArticlesHtml(ctx)}      </main>`;
 
   return layout(ctx, {
     pageType: 'hub',
@@ -2033,7 +2097,7 @@ ${rows}
             </tbody>
           </table>
         </div>
-      </main>`;
+${latestArticlesHtml(ctx)}      </main>`;
 
   return layout(ctx, {
     pageType: 'hub',
@@ -2090,7 +2154,7 @@ export function renderComparisonsIndex(set: PageSet, ctx: RenderContext): string
         <ul class="links">
 ${items}
         </ul>
-      </main>`;
+${latestArticlesHtml(ctx)}      </main>`;
 
   return layout(ctx, {
     pageType: 'hub',
@@ -2139,6 +2203,16 @@ export interface ArticleImage {
   alt: string;
 }
 
+/** An article's type, shown as a colored label on the Articles page. */
+export type ArticleCategory = 'report' | 'cost-guide' | 'pricing' | 'how-to';
+
+export const ARTICLE_CATEGORY_LABELS: Readonly<Record<ArticleCategory, string>> = {
+  report: 'Monthly price report',
+  'cost-guide': 'Cost guide',
+  pricing: 'How pricing works',
+  'how-to': 'How-to',
+};
+
 export interface WritingPage {
   path: string;
   title: string;
@@ -2154,15 +2228,31 @@ export interface WritingPage {
    * falls back to the site-wide card for both.
    */
   image?: ArticleImage;
+  /** The article's type, for its label on the Articles page. */
+  category?: ArticleCategory;
   bodyHtml: string;
 }
 
 /** The site-wide card as an Article `image` when an article names no cover. */
 const SITE_CARD_IMAGE = { url: SITE_CARD_PATH, width: 1280, height: 640 };
 
+/**
+ * An article's day as a full timestamp: midnight in U.S. Central time, where
+ * the articles are published. Google's Rich Results Test flags a bare day as an
+ * invalid datetime with no time zone, and LinkedIn reads one as midnight UTC,
+ * which shows American readers the day before.
+ */
+export function centralMidnight(day: string): string {
+  const zone = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', timeZoneName: 'longOffset' })
+    .formatToParts(new Date(`${day}T06:00:00Z`))
+    .find((part) => part.type === 'timeZoneName')?.value;
+  return `${day}T00:00:00${(zone ?? 'GMT-06:00').replace('GMT', '')}`;
+}
+
 export function renderWritingPage(page: WritingPage, ctx: RenderContext): string {
   const crumbs: Crumb[] = [
     { label: 'PromptSpend', path: '/' },
+    { label: NAV_LABELS.articles, path: WRITING_INDEX_PATH },
     { label: page.heading, path: null },
   ];
 
@@ -2174,7 +2264,7 @@ export function renderWritingPage(page: WritingPage, ctx: RenderContext): string
 ${page.bodyHtml}
           <p class="muted small">Prices move. <a href="${escapeHtml(href(ctx, '/alerts/'))}">Free price alerts</a> tell you when a model you use changes price; every recorded change is on <a href="${escapeHtml(href(ctx, CHANGES_PATH))}">the price changes page</a>.</p>
         </article>
-      </main>`;
+${latestArticlesHtml(ctx, page.path)}      </main>`;
 
   return layout(ctx, {
     pageType: 'article',
@@ -2182,8 +2272,8 @@ ${page.bodyHtml}
     title: page.title,
     description: page.description,
     ogType: 'article',
-    publishedTime: page.publishedDate,
-    ...(page.updatedDate ? { modifiedTime: page.updatedDate } : {}),
+    publishedTime: centralMidnight(page.publishedDate),
+    ...(page.updatedDate ? { modifiedTime: centralMidnight(page.updatedDate) } : {}),
     ...(page.image ? { ogImage: page.image } : {}),
     graph: [
       breadcrumbLd(ctx, crumbs, page.path),
@@ -2199,8 +2289,8 @@ ${page.bodyHtml}
           width: (page.image ?? SITE_CARD_IMAGE).width,
           height: (page.image ?? SITE_CARD_IMAGE).height,
         },
-        datePublished: page.publishedDate,
-        dateModified: page.updatedDate ?? page.publishedDate,
+        datePublished: centralMidnight(page.publishedDate),
+        dateModified: centralMidnight(page.updatedDate ?? page.publishedDate),
         author: { '@type': 'Organization', name: 'PromptSpend', url: absolute(ctx, '/') },
         publisher: {
           '@type': 'Organization',
@@ -2230,26 +2320,58 @@ export const WRITING_INDEX_PATH = '/writing/';
 export function renderWritingIndex(pages: readonly WritingPage[], ctx: RenderContext): string {
   const crumbs: Crumb[] = [
     { label: 'PromptSpend', path: '/' },
-    { label: 'Writing', path: null },
+    { label: NAV_LABELS.articles, path: null },
   ];
   const newestFirst = [...pages].sort(
     (a, b) => b.publishedDate.localeCompare(a.publishedDate) || a.path.localeCompare(b.path),
   );
-  const items = newestFirst
+  // The newest article leads as a feature, with its cover; every other one is a
+  // row with its date, type label, title, summary and a "Read" cue. Chosen by
+  // Andrew on 2026-12-21 over a card grid and a grouped layout: a plain list of
+  // underlined links looked flat.
+  const [latest, ...rest] = newestFirst;
+  const dateLabel = (iso: string): string =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+  const chip = (page: WritingPage): string =>
+    page.category
+      ? `<span class="art-chip" data-category="${page.category}">${escapeHtml(ARTICLE_CATEGORY_LABELS[page.category])}</span>`
+      : '';
+  const feature = latest
+    ? `        <a class="art-feature" href="${escapeHtml(href(ctx, latest.path))}">
+          ${
+            latest.image
+              ? `<img src="${escapeHtml(href(ctx, latest.image.url))}" alt="${escapeHtml(latest.image.alt)}" width="${latest.image.width}" height="${latest.image.height}" />`
+              : ''
+          }
+          <div class="art-feature__text">
+            <div class="art-meta">${chip(latest)}<span class="art-date">Latest &middot; <time datetime="${escapeHtml(latest.publishedDate)}">${escapeHtml(dateLabel(latest.publishedDate))}</time></span></div>
+            <h2>${escapeHtml(latest.heading)}</h2>
+            <p>${escapeHtml(latest.description)}</p>
+            <span class="art-go">Read the article &rarr;</span>
+          </div>
+        </a>`
+    : '';
+  const items = rest
     .map(
       (page) =>
-        `          <li><a href="${escapeHtml(href(ctx, page.path))}">${escapeHtml(page.heading)}</a> <span class="unit">${escapeHtml(page.publishedDate)}</span><br /><span class="muted">${escapeHtml(page.description)}</span></li>`,
+        `          <li><a class="art-row" href="${escapeHtml(href(ctx, page.path))}"><time class="art-date" datetime="${escapeHtml(page.publishedDate)}">${escapeHtml(dateLabel(page.publishedDate))}</time><span class="art-row__text">${chip(page)}<span class="art-row__title">${escapeHtml(page.heading)}</span><span class="art-row__desc">${escapeHtml(page.description)}</span></span><span class="art-go" aria-hidden="true">Read &rarr;</span></a></li>`,
     )
     .join('\n');
 
   const body = `      ${breadcrumbHtml(ctx, crumbs)}
       <main id="main">
-        <h1>Writing</h1>
+        <h1>Articles</h1>
         <p class="lede">
           The monthly price-movement reports and notes on how LLM API costs are really counted. Every figure
           names the vendor page it came from and the date it was checked.
         </p>
-        <ul class="links">
+${feature}
+        <ul class="art-list">
 ${items}
         </ul>
         <p>The same price changes as they happen: <a href="${escapeHtml(href(ctx, '/feed.xml'))}">the Atom feed</a>.</p>
@@ -2260,13 +2382,13 @@ ${items}
   return layout(ctx, {
     pageType: 'hub',
     path: WRITING_INDEX_PATH,
-    title: 'Writing: LLM price reports and notes on what AI really costs',
+    title: 'Articles: LLM price reports and notes on what AI really costs',
     description,
     graph: [
       breadcrumbLd(ctx, crumbs, WRITING_INDEX_PATH),
       {
         '@type': 'CollectionPage',
-        name: 'Writing',
+        name: 'Articles',
         url: absolute(ctx, WRITING_INDEX_PATH),
         description,
       },
@@ -2499,7 +2621,7 @@ ${parts.join('\n')}
         <p class="change-filter-note muted small">Showing only the days a model was added. <a href="#all">Show everything</a>.</p>
 
 ${days}
-${faqSection(faqs)}      </main>`;
+${faqSection(faqs)}${latestArticlesHtml(ctx)}      </main>`;
 
   const description =
     'Every new LLM model PromptSpend has listed and every API price change it has recorded, newest first, with vendor repricing labeled apart from corrections.';

@@ -244,7 +244,7 @@ async function loadWritingPages(): Promise<WritingPage[]> {
     files.map(async (file) => {
       const raw = await readFile(resolve(WRITING_DIR, file), 'utf8');
       const { meta, body } = parseFrontmatter(raw);
-      for (const field of ['slug', 'title', 'description', 'published']) {
+      for (const field of ['slug', 'title', 'description', 'published', 'category']) {
         if (!meta[field]) throw new Error(`${file}: frontmatter is missing "${field}"`);
       }
       return {
@@ -455,7 +455,9 @@ async function main(): Promise<void> {
     )}\n`,
   );
 
+  const writingPages = await loadWritingPages();
   const ctx: RenderContext = {
+    articles: writingPages,
     shareImages: share.images,
     featured,
     benchmarks,
@@ -513,7 +515,6 @@ async function main(): Promise<void> {
   // Prose pages, not part of the catalog-driven `PageSet`: `check-pages.ts`'s
   // page-count arithmetic is deliberately about the catalog alone, so these
   // are written and added to the sitemap here rather than folded into `set`.
-  const writingPages = await loadWritingPages();
   for (const page of writingPages) await writeFileAt(fileFor(page.path), renderWritingPage(page, ctx));
   const informationPages = await loadInformationPages();
   for (const page of informationPages) {

@@ -7,16 +7,20 @@ const missing = () => null;
 
 describe('articleMeta', () => {
   it('lets an article from before the cover rule go without a cover', () => {
-    expect(articleMeta({ published: '2026-12-12' }, 'old.md', missing)).toEqual({});
+    expect(articleMeta({ category: 'report', published: '2026-12-12' }, 'old.md', missing)).toEqual({
+      category: 'report',
+    });
   });
 
   it('refuses an article from the cover rule on that names no cover', () => {
-    expect(() => articleMeta({ published: COVER_REQUIRED_FROM }, 'new.md', missing)).toThrow(/need a cover/);
+    expect(() =>
+      articleMeta({ category: 'report', published: COVER_REQUIRED_FROM }, 'new.md', missing),
+    ).toThrow(/need a cover/);
   });
 
   it('reads a cover with its real size and alt text', () => {
     const meta = articleMeta(
-      { published: '2026-12-14', image: '/writing/a/cover.png', imageAlt: 'A chart' },
+      { category: 'report', published: '2026-12-14', image: '/writing/a/cover.png', imageAlt: 'A chart' },
       'a.md',
       size,
     );
@@ -24,27 +28,48 @@ describe('articleMeta', () => {
   });
 
   it('refuses a cover with no alt text, outside /writing/, or missing from disk', () => {
-    expect(() => articleMeta({ published: '2026-12-14', image: '/writing/a/c.png' }, 'a.md', size)).toThrow(
-      /imageAlt/,
-    );
     expect(() =>
-      articleMeta({ published: '2026-12-14', image: 'https://x.test/c.png', imageAlt: 'x' }, 'a.md', size),
+      articleMeta({ category: 'report', published: '2026-12-14', image: '/writing/a/c.png' }, 'a.md', size),
+    ).toThrow(/imageAlt/);
+    expect(() =>
+      articleMeta(
+        { category: 'report', published: '2026-12-14', image: 'https://x.test/c.png', imageAlt: 'x' },
+        'a.md',
+        size,
+      ),
     ).toThrow(/under \/writing\//);
     expect(() =>
-      articleMeta({ published: '2026-12-14', image: '/writing/a/c.png', imageAlt: 'x' }, 'a.md', missing),
+      articleMeta(
+        { category: 'report', published: '2026-12-14', image: '/writing/a/c.png', imageAlt: 'x' },
+        'a.md',
+        missing,
+      ),
     ).toThrow(/missing/);
   });
 
+  it('requires a known category', () => {
+    expect(articleMeta({ category: 'cost-guide', published: '2026-12-01' }, 'a.md', missing).category).toBe(
+      'cost-guide',
+    );
+    expect(() => articleMeta({ published: '2026-12-01' }, 'a.md', missing)).toThrow(
+      /"category" must be one of/,
+    );
+    expect(() => articleMeta({ category: 'news', published: '2026-12-01' }, 'a.md', missing)).toThrow(
+      /report, cost-guide, pricing, how-to/,
+    );
+  });
+
   it('checks the updated date', () => {
-    expect(articleMeta({ published: '2026-12-01', updated: '2026-12-05' }, 'a.md', missing).updatedDate).toBe(
-      '2026-12-05',
-    );
-    expect(() => articleMeta({ published: '2026-12-05', updated: '2026-12-01' }, 'a.md', missing)).toThrow(
-      /before/,
-    );
-    expect(() => articleMeta({ published: '2026-12-05', updated: 'soon' }, 'a.md', missing)).toThrow(
-      /YYYY-MM-DD/,
-    );
+    expect(
+      articleMeta({ category: 'report', published: '2026-12-01', updated: '2026-12-05' }, 'a.md', missing)
+        .updatedDate,
+    ).toBe('2026-12-05');
+    expect(() =>
+      articleMeta({ category: 'report', published: '2026-12-05', updated: '2026-12-01' }, 'a.md', missing),
+    ).toThrow(/before/);
+    expect(() =>
+      articleMeta({ category: 'report', published: '2026-12-05', updated: 'soon' }, 'a.md', missing),
+    ).toThrow(/YYYY-MM-DD/);
   });
 });
 

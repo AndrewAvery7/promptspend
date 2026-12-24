@@ -3,6 +3,7 @@ slug: how-ai-image-pricing-works
 title: How AI Image Pricing Works
 description: AI image APIs charge per image, per size tier or by tokens. A standard 1024x1024 image costs $0.010 to $0.134, at list prices confirmed December 19, 2026.
 published: 2026-12-19
+category: pricing
 image: /writing/how-ai-image-pricing-works/cover.png
 imageAlt: Bar chart of the price of one 1024x1024 image on ten AI image models, from $0.010 for MAI Image 2.7 Flash to $0.134 for Nano Banana Pro, with the two OpenAI figures marked as calculated from token rates
 ---

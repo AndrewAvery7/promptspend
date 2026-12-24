@@ -152,6 +152,54 @@ caption.cap { text-align: left; padding-bottom: 0.5rem; }
 .cta:hover { opacity: 0.92; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; margin: 1rem 0 0.25rem; }
 ul.links { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
+/* Label tint is 8%, not more: at 13% the green label measured 4.46:1 against
+ * its own tint (axe needs 4.5). 8% keeps every token color, in both themes and
+ * every canvas, at 4.6:1 or better. Text never under 12px (site floor). */
+/* The Articles page (2026-12-21): the newest article as a feature with its
+ * cover, then one row per article with its date, a colored type label, the
+ * title, the summary and a "Read" cue. The label colors reuse the page tokens,
+ * so dark mode and the accent picker carry through. */
+.art-feature {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.5rem; align-items: center;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.1rem;
+  color: var(--ink); text-decoration: none; margin: 0 0 1.5rem;
+}
+.art-feature img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); display: block; }
+.art-feature h2 { font-size: 1.7rem; line-height: 1.2; margin: 0.6rem 0; }
+.art-feature p { color: var(--muted); margin: 0 0 0.9rem; }
+.art-feature:hover h2, .art-row:hover .art-row__title { color: var(--accent); }
+.art-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.art-chip {
+  --chip: var(--accent); display: inline-block; font-size: max(0.75rem, 12px); font-weight: 700; letter-spacing: 0.05em;
+  text-transform: uppercase; padding: 0.2rem 0.6rem; border-radius: 999px; color: var(--chip);
+  background: color-mix(in srgb, var(--chip) 8%, transparent); white-space: nowrap;
+}
+.art-chip[data-category='report'] { --chip: var(--save); }
+.art-chip[data-category='pricing'] { --chip: var(--warn); }
+.art-chip[data-category='how-to'] { --chip: var(--spec-legal); }
+.art-date { color: var(--muted); font-size: 0.88rem; white-space: nowrap; }
+.art-go { color: var(--accent); font-weight: 700; white-space: nowrap; }
+ul.art-list {
+  list-style: none; padding: 0; margin: 0 0 1.5rem; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+}
+ul.art-list li + li { border-top: 1px solid var(--border); }
+.art-row {
+  display: grid; grid-template-columns: 7rem minmax(0, 1fr) auto; gap: 1.1rem; align-items: start;
+  padding: 1rem 1.25rem; color: var(--ink); text-decoration: none;
+}
+.art-row:hover { background: var(--surface-2); }
+.art-row .art-date { padding-top: 0.15rem; }
+.art-row__text { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; min-width: 0; }
+.art-row__title { font-weight: 700; font-size: 1.06rem; line-height: 1.35; }
+.art-row__desc { color: var(--muted); font-size: 0.95rem; }
+.art-row .art-go { align-self: center; }
+@media (max-width: 760px) {
+  .art-feature { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; padding: 0.8rem; }
+  .art-feature h2 { font-size: 1.35rem; }
+  .art-row { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; padding: 0.9rem 1rem; }
+  .art-row .art-go { display: none; }
+}
 /* The price-history chart: plain SVG, colored from the page's tokens. The
  * output line is dashed as well as a different color, so the two lines are
  * told apart without relying on color alone. */
