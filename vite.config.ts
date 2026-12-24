@@ -453,6 +453,7 @@ export default defineConfig(({ mode }) => {
           siteHeader: resolve(projectRoot, 'src/chrome/site-header.tsx'),
           // Not a page either: the token counter's counting, loaded by /token-counter/.
           tokenCounter: resolve(projectRoot, 'src/chrome/token-counter.ts'),
+          claudeCalculator: resolve(projectRoot, 'src/chrome/claude-calculator.ts'),
           // The image estimator's recalculation, loaded by the /images/ pages.
           imageEstimator: resolve(projectRoot, 'src/chrome/image-estimator.ts'),
           // The video estimator's recalculation, loaded by the /video/ pages.

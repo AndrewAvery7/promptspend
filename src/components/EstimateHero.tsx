@@ -47,9 +47,12 @@ export function EstimateHero({
       </nav>
       <div className="hero">
         <div className="hero__copy">
-          <p className="eyebrow">Estimate</p>
+          {/* The eyebrow is inside the heading so the h1 names what the page is
+              in the words people search for (2026-12-24); the headline keeps
+              Andrew's words. */}
           <h1 className="headline" id="estimate-heading">
-            Know your AI API bill <em className="headline__lean">before</em> you ship to production.
+            <span className="eyebrow headline__eyebrow">AI token cost calculator</span> Know your AI API bill{' '}
+            <em className="headline__lean">before</em> you ship to production.
           </h1>
           <p className="subhead">
             Paste your real prompt or sketch the workload, pick up to four models, and see every model&apos;s

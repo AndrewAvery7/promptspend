@@ -28,6 +28,7 @@ const GENERATED = [
   { path: '/free-tiers/', name: 'the free-tier comparison' },
   { path: '/changes/', name: 'the price changes page' },
   { path: '/token-counter/', name: 'the token counter' },
+  { path: '/claude-token-cost-calculator/', name: 'the Claude calculator' },
   { path: '/providers/cohere/free/', name: 'a free-tier page' },
 ] as const;
 

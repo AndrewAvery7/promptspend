@@ -63,7 +63,8 @@ for CJK text, tuned against real samples rather than the model's own code.
 A calculator that applies one ratio to every model it lists is applying an
 OpenAI-shaped assumption to providers that never agreed to it, and it won't
 say which of its numbers are exact and which are guesses, because it isn't
-tracking the difference itself.
+tracking the difference itself. Our own [token counter](https://promptspend.com/token-counter/)
+labels every count as exact or estimated.
 
 ## 4. Caching is not free
 

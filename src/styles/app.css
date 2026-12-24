@@ -113,6 +113,13 @@ body.tour-active .main {
 .headline em.headline__lean {
   font-style: italic;
 }
+/* The eyebrow inside the home page's h1: a line of its own, and none of the
+ * headline's own tightening. */
+.headline__eyebrow {
+  display: block;
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
 .subhead {
   color: var(--muted);
   font-size: 1.02rem;

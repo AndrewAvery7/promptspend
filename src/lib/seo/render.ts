@@ -65,10 +65,13 @@ import {
   freeTierFaq,
   modelFaq,
   providerFaq,
+  claudeCalculatorFaq,
   freeTierIndexFaq,
   tokenCounterFaq,
   type Faq,
 } from './faq';
+import { claudeRequestCost, NO_RATE } from '../claude-cost';
+import { CLAUDE_DEFAULTS, type ClaudeCalculatorInput } from './claude-calculator-page';
 import { tokenizerAttributes, type TokenCounterInput } from './token-counter-page';
 import { FRAMING_CAVEAT } from '../tokenize';
 import type { ChangeRow, ChangesPageInput } from './changes-page';
@@ -192,6 +195,8 @@ export interface RenderContext {
   benchmarks?: ReadonlyMap<string, BenchmarkEntry>;
   /** The token counter's own script, as a site path; the page has no counting without it. */
   tokenCounterScript?: string;
+  /** The Claude calculator's own script, as a site path; without it the page shows its opening figures. */
+  claudeCalculatorScript?: string;
   /** The image estimator's own script, as a site path; without it the estimator shows its default figures. */
   imageEstimatorScript?: string;
   /** The video estimator's own script, as a site path; without it the estimator shows its default figures. */
@@ -665,6 +670,7 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
             <ul>
               <li><a href="${escapeHtml(href(ctx, '/compare/'))}">Comparisons</a></li>
               <li><a href="${escapeHtml(href(ctx, TOKEN_COUNTER_PATH))}">Token counter</a></li>
+              <li><a href="${escapeHtml(href(ctx, CLAUDE_CALCULATOR_PATH))}">Claude cost calculator</a></li>
               <li><a href="${escapeHtml(href(ctx, '/api/'))}">Pricing API</a></li>
               <li><a href="${escapeHtml(href(ctx, DATA_PAGE_PATH))}">Open data</a></li>
             </ul>
@@ -2762,7 +2768,9 @@ ${rows}
           ${escapeHtml(FRAMING_CAVEAT)} The cost shown is for sending the text as input; the reply is billed
           separately as output tokens, usually at a higher rate. Cached input, batch discounts, long-context
           tiers and tool fees are not included. For a full estimate use
-          <a href="${escapeHtml(href(ctx, '/'))}">the calculator</a>.
+          <a href="${escapeHtml(href(ctx, '/'))}">the calculator</a>. For Claude with prompt caching or batch
+          pricing, use the
+          <a href="${escapeHtml(href(ctx, CLAUDE_CALCULATOR_PATH))}">Claude token cost calculator</a>.
         </p>
         <p>
           Just testing? <a href="${escapeHtml(href(ctx, FREE_TIERS_PATH))}">Compare the free LLM APIs</a>: who
@@ -2792,6 +2800,193 @@ ${faqSection(faqs)}      </main>`;
       ...faqLd(faqs),
     ],
     scripts: ctx.tokenCounterScript ? [ctx.tokenCounterScript] : [],
+    body,
+  });
+}
+
+// ------------------------------------------------------- Claude calculator
+
+export const CLAUDE_CALCULATOR_PATH = '/claude-token-cost-calculator/';
+
+/**
+ * `/claude-token-cost-calculator/`: one Claude request priced from its token
+ * counts, cache writes and reads included, at standard or batch rates.
+ *
+ * Drawn complete at build time, opening answer and every rate included; the
+ * redrawing is `src/chrome/claude-calculator.ts`. Both use `claudeRequestCost`.
+ */
+export function renderClaudeCalculatorPage(input: ClaudeCalculatorInput, ctx: RenderContext): string {
+  const crumbs: Crumb[] = [
+    { label: 'PromptSpend', path: '/' },
+    { label: 'Claude token cost calculator', path: null },
+  ];
+  const defaults = CLAUDE_DEFAULTS;
+  const money = (value: number | null): string => (value === null ? NO_RATE : formatMoney(value));
+  const monthly = (value: number | null): number | null =>
+    value === null ? null : value * defaults.requests;
+  const opening = input.selected ? claudeRequestCost(input.selected.pricing, defaults) : null;
+  const optionalRate = (value: number | undefined): string =>
+    value === undefined ? '<span class="muted">not listed</span>' : escapeHtml(rate(value));
+
+  const options = input.models
+    .map(
+      (m) =>
+        `              <option value="${escapeHtml(m.id)}" data-pricing="${escapeHtml(JSON.stringify(m.pricing))}" data-tokenizer="${escapeHtml(JSON.stringify(m.tokenizer))}"${m.id === input.selected?.id ? ' selected' : ''}>${escapeHtml(m.name)}</option>`,
+    )
+    .join('\n');
+  const field = (id: string, label: string, value: number): string =>
+    `            <label class="ie-field" for="${id}"><span>${label}</span><input id="${id}" type="number" inputmode="numeric" min="0" step="1" value="${value}"></label>`;
+  const rows = input.models
+    .map((m) => {
+      const { total } = claudeRequestCost(m.pricing, defaults);
+      return `              <tr data-pricing="${escapeHtml(JSON.stringify(m.pricing))}">
+                <td><a href="${escapeHtml(href(ctx, m.path))}">${escapeHtml(m.name)}</a></td>
+                <td class="num cc-row-one">${money(total)}</td>
+                <td class="num cc-row-month">${money(monthly(total))}</td>
+              </tr>`;
+    })
+    .join('\n');
+  const rates = input.models
+    .map(
+      (m) => `              <tr>
+                <td><a href="${escapeHtml(href(ctx, m.path))}">${escapeHtml(m.name)}</a></td>
+                <td class="num">${escapeHtml(rate(m.pricing.input))}</td>
+                <td class="num">${optionalRate(m.pricing.cacheWrite)}</td>
+                <td class="num">${optionalRate(m.pricing.cacheWrite1h)}</td>
+                <td class="num">${optionalRate(m.pricing.cachedInput)}</td>
+                <td class="num">${escapeHtml(rate(m.pricing.output))}</td>
+                <td class="num">${m.pricing.batchDiscount === undefined ? '<span class="muted">not listed</span>' : `&times;${m.pricing.batchDiscount}`}</td>
+              </tr>`,
+    )
+    .join('\n');
+  const longNotes = input.models
+    .filter((m) => m.pricing.longContext)
+    .map((m) => {
+      const tier = m.pricing.longContext!;
+      return `        <p class="small muted">${escapeHtml(m.name)}: when the whole prompt, cached tokens included, is over ${tier.thresholdTokens.toLocaleString('en-US')} tokens, the entire request is billed at ${escapeHtml(rate(tier.input))} input and ${escapeHtml(rate(tier.output))} output per million. The calculator applies this.</p>`;
+    })
+    .join('\n');
+
+  const faqs = claudeCalculatorFaq(input);
+  const body = `      ${breadcrumbHtml(ctx, crumbs)}
+      <main id="main">
+        <h1>Claude token cost calculator</h1>
+        <p class="lede">
+          Enter token counts, or paste a prompt to estimate them, and see what the request costs on any Claude
+          model: input, output, prompt caching and batch. Text you paste is counted in your browser and never
+          sent anywhere.
+        </p>
+
+        <div class="card tc ie" id="cc-form">
+          <p id="cc-needs-js" class="note">Changing the numbers needs JavaScript. The figures shown are for the numbers already filled in, and the rates are below.</p>
+          <label for="cc-model" class="tc-label">Claude model</label>
+          <select id="cc-model" class="tc-select">
+${options}
+          </select>
+          <label for="cc-text" class="tc-label">Count tokens from text (optional)</label>
+          <textarea id="cc-text" class="tc-text" data-clarity-mask="true" rows="5" spellcheck="false" placeholder="Paste a prompt here"></textarea>
+          <p id="cc-tokens" class="muted small" aria-live="polite">No text pasted.</p>
+          <div class="ie-inputs">
+${field('cc-input', 'Fresh input tokens', defaults.input)}
+${field('cc-write', 'Cache write tokens', defaults.cacheWrite)}
+${field('cc-read', 'Cache read tokens', defaults.cacheRead)}
+${field('cc-output', 'Output tokens', defaults.output)}
+            <label class="ie-field" for="cc-ttl"><span>Cache kept for</span><select id="cc-ttl"><option value="5m" selected>5 minutes</option><option value="1h">1 hour</option></select></label>
+            <label class="ie-field" for="cc-mode"><span>Processing</span><select id="cc-mode"><option value="standard" selected>Standard</option><option value="batch">Batch API</option></select></label>
+${field('cc-requests', 'Requests a month', defaults.requests)}
+          </div>
+          <dl class="tc-stats" aria-live="polite">
+            <div><dt>One request</dt><dd id="cc-total">${money(opening?.total ?? null)}</dd></div>
+            <div><dt>A month</dt><dd id="cc-monthly">${money(monthly(opening?.total ?? null))}</dd></div>
+            <div><dt>Fresh input</dt><dd id="cc-cost-input">${money(opening?.input ?? null)}</dd></div>
+            <div><dt>Cache writes</dt><dd id="cc-cost-write">${money(opening?.cacheWrite ?? null)}</dd></div>
+            <div><dt>Cache reads</dt><dd id="cc-cost-read">${money(opening?.cacheRead ?? null)}</dd></div>
+            <div><dt>Output</dt><dd id="cc-cost-output">${money(opening?.output ?? null)}</dd></div>
+          </dl>
+          <p id="cc-note" class="small" aria-live="polite"></p>
+        </div>
+
+        <h2>The same request on every Claude model</h2>
+        <div class="card tablewrap" tabindex="0">
+          <table>
+            <caption class="unit cap">USD for the numbers above. The same token counts are used for every model.</caption>
+            <thead><tr><th>Model</th><th class="num">One request</th><th class="num">A month</th></tr></thead>
+            <tbody>
+${rows}
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Claude token prices</h2>
+        <div class="card tablewrap" tabindex="0">
+          <table>
+            <caption class="unit cap">USD per million tokens. Rates in force when the page was built.</caption>
+            <thead><tr><th>Model</th><th class="num">Input</th><th class="num">Cache write, 5 min</th><th class="num">Cache write, 1 hour</th><th class="num">Cache read</th><th class="num">Output</th><th class="num">Batch</th></tr></thead>
+            <tbody>
+${rates}
+            </tbody>
+          </table>
+        </div>
+${longNotes}
+        <p>
+          &ldquo;Not listed&rdquo; means our price data does not hold that rate, so the calculator gives no
+          total for a request that needs it. Check
+          <a href="https://platform.claude.com/docs/en/about-claude/pricing" rel="nofollow noopener">Anthropic&rsquo;s pricing page</a>.
+          Each model&rsquo;s page shows its source and the date its price was last confirmed.
+        </p>
+
+        <h2>How the cost is worked out</h2>
+        <p>
+          Each kind of token is multiplied by its own rate and the results are added up. The four counts match
+          the <code>usage</code> block in a Claude API response, so you can copy them from a real call:
+        </p>
+        <ul class="plain">
+          <li><code>input_tokens</code>: fresh input, neither written to nor read from the cache.</li>
+          <li><code>cache_creation_input_tokens</code>: cache writes. The one-hour cache costs more to write than the five-minute one.</li>
+          <li><code>cache_read_input_tokens</code>: cache reads, the cheapest input.</li>
+          <li><code>output_tokens</code>: the reply.</li>
+        </ul>
+        <p>The Batch API discount applies to all four. Tool fees, such as web search, are not included.</p>
+
+        <h2>How close is the token count?</h2>
+        <p>
+          A count made from pasted text here is an estimate, from an average number of characters per token.
+          Anthropic says Claude 4.7 and later produce roughly 30% more tokens than earlier models for the same
+          text; our ratio does not separate the two, so the count for newer models may run low. For a closer
+          number, Anthropic&rsquo;s
+          <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting" rel="nofollow noopener">token counting endpoint</a>
+          is free with an API key. What you are billed is the <code>usage</code> in the response.
+        </p>
+        <p>
+          Comparing Claude with other models? Use the
+          <a href="${escapeHtml(href(ctx, TOKEN_COUNTER_PATH))}">token counter for any LLM</a> or
+          <a href="${escapeHtml(href(ctx, '/'))}">the full calculator</a>, or see
+          <a href="${escapeHtml(href(ctx, '/providers/anthropic/'))}">all Anthropic prices</a>.
+        </p>
+${faqSection(faqs)}      </main>`;
+
+  const description =
+    'Work out what a Claude API request costs: input, output, cache writes and reads, and batch. Paste a prompt to estimate its tokens, then compare every Claude model.';
+  return layout(ctx, {
+    pageType: 'token-counter',
+    path: CLAUDE_CALCULATOR_PATH,
+    title: 'Claude token cost calculator and token counter',
+    description,
+    graph: [
+      breadcrumbLd(ctx, crumbs, CLAUDE_CALCULATOR_PATH),
+      {
+        '@type': 'WebApplication',
+        name: 'PromptSpend Claude token cost calculator',
+        url: absolute(ctx, CLAUDE_CALCULATOR_PATH),
+        description,
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'Any',
+        isAccessibleForFree: true,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      },
+      ...faqLd(faqs),
+    ],
+    scripts: ctx.claudeCalculatorScript ? [ctx.claudeCalculatorScript] : [],
     body,
   });
 }

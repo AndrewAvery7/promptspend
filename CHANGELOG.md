@@ -9,6 +9,11 @@ on their own schedule and are not releases.
 
 ### Added
 
+- **A Claude token cost calculator, `/claude-token-cost-calculator/`.** One Claude request priced from its fresh
+  input, cache write, cache read and output tokens, at standard or batch rates, on every Claude model, with a
+  pasted-text token estimate. Rates come from the catalog; a rate the catalog lacks gives no total rather than a
+  guess. The home page links to it and to the token counter, and its title and heading now lead with "AI token cost
+  calculator".
 - **`/free-tiers/` is now a free LLM API comparison.** It answers in the words people search for: ongoing free
   tiers first, then one-time credits, unclear and none, each table with what is free, the limits, whether a card is
   needed, the provider's own page and the day its wording was last checked. A limit nobody publishes is labeled "Not

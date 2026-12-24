@@ -30,6 +30,16 @@ export function HomeGuides({ base }: { base: string }) {
 
 const GUIDES: readonly { path: string; label: string; detail: string }[] = [
   {
+    path: 'token-counter/',
+    label: 'AI token counter',
+    detail: 'Paste text to count its tokens on any model.',
+  },
+  {
+    path: 'claude-token-cost-calculator/',
+    label: 'Claude token cost calculator',
+    detail: 'One Claude request, with caching and batch.',
+  },
+  {
     path: 'free-tiers/',
     label: 'Free LLM API comparison',
     detail: 'Who has one, the limits, and whether you need a card.',

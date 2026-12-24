@@ -41,6 +41,7 @@ import { parseFrontmatter, renderMarkdown } from '@/lib/seo/prose';
 import { siteFaq } from '@/lib/seo/faq';
 import { receiptSpec } from '@/receipt/receiptSpec';
 import { changesPageInput } from '@/lib/seo/changes-page';
+import { claudeCalculatorInput } from '@/lib/seo/claude-calculator-page';
 import { tokenCounterInput } from '@/lib/seo/token-counter-page';
 import { exceptHeld, sitemapIndex, urlset, type SitemapEntry, type SitemapFile } from '@/lib/seo/sitemap';
 import { APP_PAGE_PATH } from '@/lib/links';
@@ -58,6 +59,8 @@ import {
   renderProvidersIndex,
   renderRetiredComparisonPage,
   renderChangesPage,
+  CLAUDE_CALCULATOR_PATH,
+  renderClaudeCalculatorPage,
   renderTokenCounterPage,
   renderDataPage,
   renderNotFoundPage,
@@ -359,6 +362,7 @@ async function main(): Promise<void> {
   // cannot write is the theme script, which has to be a plain blocking file.
   const chrome = await headerAssets();
   const tokenCounterScript = await entryFile('src/chrome/token-counter.ts');
+  const claudeCalculatorScript = await entryFile('src/chrome/claude-calculator.ts');
   const imageEstimatorScript = await entryFile('src/chrome/image-estimator.ts');
   const videoEstimatorScript = await entryFile('src/chrome/video-estimator.ts');
 
@@ -469,6 +473,7 @@ async function main(): Promise<void> {
     apiUrl,
     history,
     tokenCounterScript,
+    claudeCalculatorScript,
     imageEstimatorScript,
     imagesByProvider: imagesByProvider(images),
     videoEstimatorScript,
@@ -564,6 +569,10 @@ async function main(): Promise<void> {
     `${JSON.stringify({ schemaVersion: 1, page: `${siteUrl}${CHANGES_PATH}`, ...changes }, null, 2)}\n`,
   );
   await writeFileAt(fileFor(TOKEN_COUNTER_PATH), renderTokenCounterPage(tokenCounterInput(set), ctx));
+  await writeFileAt(
+    fileFor(CLAUDE_CALCULATOR_PATH),
+    renderClaudeCalculatorPage(claudeCalculatorInput(set), ctx),
+  );
   await writeFileAt('404.html', renderNotFoundPage(ctx));
 
   // The image section: its index (with the estimator), one page per model,
@@ -606,6 +615,7 @@ async function main(): Promise<void> {
         entry(DATA_PAGE_PATH, lastChangeDate),
         entry(CHANGES_PATH, changes.lastChangeDate),
         entry(TOKEN_COUNTER_PATH, set.modelsIndex.lastmod),
+        entry(CLAUDE_CALCULATOR_PATH, set.modelsIndex.lastmod),
         ...informationPages.map((page) => entry(page.path, page.updatedDate)),
       ],
     },

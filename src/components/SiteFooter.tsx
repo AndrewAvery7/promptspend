@@ -10,6 +10,7 @@ import {
   CHANGES_PAGE_URL,
   CORRECTIONS_PAGE_URL,
   TOPICS_PAGE_URL,
+  CLAUDE_CALCULATOR_URL,
   TOKEN_COUNTER_URL,
   MCP_PAGE_URL,
   API_PAGE_URL,
@@ -156,6 +157,9 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               </li>
               <li>
                 <a href={TOKEN_COUNTER_URL}>Token counter</a>
+              </li>
+              <li>
+                <a href={CLAUDE_CALCULATOR_URL}>Claude cost calculator</a>
               </li>
               <li>
                 <a href={API_PAGE_URL}>Pricing API</a>

@@ -99,10 +99,12 @@ describe('pasted text never reaches a Clarity recording', () => {
     })),
   );
 
-  it('finds the four boxes that can hold pasted text', () => {
+  it('finds the five boxes that can hold pasted text', () => {
     expect(textareas.map((t) => t.file).sort()).toEqual([
       'components/EstimateView.tsx',
       'components/LearnView.tsx',
+      // The token counter's box and the Claude calculator's.
+      'lib/seo/render.ts',
       'lib/seo/render.ts',
       'receipt/ShareReceiptBuilder.tsx',
     ]);

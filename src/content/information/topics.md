@@ -26,6 +26,7 @@ PromptSpend answers a handful of questions about what LLM APIs cost. Each sectio
 ## How many tokens is this text?
 
 - [Token counter](/token-counter/): counts in the browser, nothing uploaded.
+- [Claude token cost calculator](/claude-token-cost-calculator/): one Claude request priced with caching and batch, on every Claude model.
 
 ## What changed, and when?
 

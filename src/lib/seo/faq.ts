@@ -25,6 +25,8 @@ import type { PriceHistory } from '../pricing/history';
 import type { FreeTierRecord, FreeTierVerdict } from '../free-tiers/types';
 import type { ComparisonPage, ModelPage, ProviderPage } from './pages';
 import type { FreeTierPage } from './free-tier-pages';
+import { claudeRequestCost, type ClaudeUsage } from '../claude-cost';
+import type { ClaudeCalculatorInput } from './claude-calculator-page';
 import type { ChangesPageInput } from './changes-page';
 import { modelHistory } from './price-history-view';
 
@@ -249,6 +251,36 @@ export function freeTierFaq(page: FreeTierPage): Faq[] {
       answer: `${name}'s lowest-priced model on sale today is ${page.after.model.displayName}, at ${usd(page.after.effective.input)} per million input tokens and ${usd(page.after.effective.output)} per million output tokens.`,
     });
   }
+  return faqs;
+}
+
+/** The Claude calculator's questions, with an example worked from the catalog's own rates. */
+export function claudeCalculatorFaq(input: ClaudeCalculatorInput): Faq[] {
+  const model = input.selected;
+  if (!model) return [];
+  const { pricing } = model;
+  const faqs: Faq[] = [
+    {
+      question: 'How much does a Claude token cost?',
+      answer: `It depends on the model and the kind of token. ${model.name} costs ${usd(pricing.input)} per million input tokens and ${usd(pricing.output)} per million output tokens. The price table on this page has every Claude model's rates.`,
+    },
+  ];
+  const prompt = 10_000;
+  const none: ClaudeUsage = { input: 0, cacheWrite: 0, cacheRead: 0, output: 0, ttl: '5m', batch: false };
+  const fresh = claudeRequestCost(pricing, { ...none, input: prompt }).total;
+  const write = claudeRequestCost(pricing, { ...none, cacheWrite: prompt }).total;
+  const read = claudeRequestCost(pricing, { ...none, cacheRead: prompt }).total;
+  if (fresh !== null && write !== null && read !== null) {
+    faqs.push({
+      question: 'How much does prompt caching save on Claude?',
+      answer: `Take a ${prompt.toLocaleString('en-US')}-token prompt on ${model.name}. Sent fresh it costs ${formatMoney(fresh)} each time. With the five-minute cache, the first request pays ${formatMoney(write)} to write it and each later request inside that window pays ${formatMoney(read)} to read it. The reply is billed the same either way.`,
+    });
+  }
+  faqs.push({
+    question: 'Is there an official Claude token counter?',
+    answer:
+      'Yes. Anthropic has a token counting endpoint in its API. It is free to use with an API key, has its own rate limits, and Anthropic describes its result as an estimate too. The count on this page needs no key, but it is rougher: it works from an average number of characters per token.',
+  });
   return faqs;
 }
 

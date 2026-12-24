@@ -59,7 +59,10 @@ const BUDGETS = {
   // only by the /video/ pages, and like the image one importing types only)
   // took the sum to a measured 116.0; the homepage gains only the switcher's
   // Video link. A whole kilobyte of headroom, as before.
-  initialJs: 117,
+  // 119 from 2026-12-24: the Claude token cost calculator's script (1.3 KB, loaded
+  // only by that page) and the home page's links to the free-API comparison and
+  // the calculators (about 0.5 KB) took the sum to a measured 118.3.
+  initialJs: 119,
   initialCss: 40,
   tokenizer: 2048,
 };

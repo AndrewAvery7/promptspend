@@ -9,5 +9,13 @@ describe('HomeGuides', () => {
       'href',
       '/promptspend/free-tiers/',
     );
+    expect(screen.getByRole('link', { name: 'AI token counter' })).toHaveAttribute(
+      'href',
+      '/promptspend/token-counter/',
+    );
+    expect(screen.getByRole('link', { name: 'Claude token cost calculator' })).toHaveAttribute(
+      'href',
+      '/promptspend/claude-token-cost-calculator/',
+    );
   });
 });
