@@ -87,13 +87,19 @@ export function findUnfedModels(args: {
   return [...found.values()].sort((a, b) => a.openrouterId.localeCompare(b.openrouterId));
 }
 
-/** OpenRouter vendor slugs that were not listed on the start date and that no maker rule tracks. */
+/**
+ * OpenRouter vendor slugs that were not listed on the start date and that no
+ * maker rule tracks. A model with a recorded decision in `ignore` does not name
+ * its company; any other model of that company still does.
+ */
 export function findNewVendors(args: {
   openrouterIds: readonly string[];
   startLine: StartLine;
   allowlist: Allowlist;
+  ignore?: readonly OpenRouterIgnoreRule[];
 }): string[] {
-  const { openrouterIds, startLine, allowlist } = args;
+  const { openrouterIds, startLine, allowlist, ignore = [] } = args;
+  const ignored = ignore.map((rule) => new RegExp(rule.openrouterId));
   const known = new Set([
     ...startLine.openrouterVendors,
     ...(allowlist.makers ?? []).flatMap((maker) => maker.openrouter ?? []),
@@ -102,7 +108,10 @@ export function findNewVendors(args: {
   for (const id of openrouterIds) {
     if (id.startsWith('~')) continue;
     const slug = vendorSlug(id);
-    if (slug && !known.has(slug)) fresh.add(slug);
+    if (!slug || known.has(slug)) continue;
+    const base = id.replace(/:.*$/, '');
+    if (ignored.some((pattern) => pattern.test(base))) continue;
+    fresh.add(slug);
   }
   return [...fresh].sort();
 }
@@ -134,7 +143,8 @@ export function renderEarlyWarning(args: {
       '## Companies PromptSpend does not track yet',
       '',
       'New on OpenRouter since the start line. Each needs Andrew’s go-ahead before it is set up ' +
-        '(a provider in `data/models-allowlist.json`, a maker rule, a free-tier record).',
+        '(a provider in `data/models-allowlist.json`, a maker rule, a free-tier record). To leave one out on purpose, ' +
+        'add its models with a reason to `openrouter` in `data/coverage-ignore.json`.',
       '',
       ...vendors.map((slug) => `- \`${slug}\` (https://openrouter.ai/${slug})`),
       '',
