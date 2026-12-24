@@ -241,6 +241,18 @@ describe('the early warning', () => {
     expect(unfed).toEqual([{ openrouterId: 'qwen/qwen5-max', providerId: 'alibaba' }]);
   });
 
+  it('stops naming a model with a recorded decision, and only that model', () => {
+    const unfed = findUnfedModels({
+      openrouterIds: ['qwen/qwen5-max', 'qwen/qwen5-max:free', 'qwen/qwen5-max-pro'],
+      startLine,
+      allowlist: ALLOWLIST,
+      published,
+      feedKeys: [],
+      ignore: [{ openrouterId: '^qwen/qwen5-max$', reason: 'fixture' }],
+    });
+    expect(unfed).toEqual([{ openrouterId: 'qwen/qwen5-max-pro', providerId: 'alibaba' }]);
+  });
+
   it('names a company that was not listed on the start date', () => {
     const vendors = findNewVendors({
       openrouterIds: ['somelab/model-1', 'newlab/model-1', 'mistralai/mistral-small-5', '~other/x-latest'],

@@ -2865,10 +2865,38 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Sakana's pricing page (read 2026-12-03) prints \"Fixed pricing for `fugu-max-v1.0` per 1M tokens, regardless of context length. Input · $2 | Output · $6 | Cached input · $0.25\". Server-side web_search and web_fetch are $0.007 per call and are not modelled (`$scope`). Context: Sakana states none; OpenRouter lists 1,000,000. OpenRouter's price agrees. Access: as for Fugu Ultra v2.0. The `fugu` alias is not added: until 2027-01-05 10:00 JST it bills at whichever underlying model runs, so it has no single price; from then Sakana schedules a fixed $5 / $25 rate, at which point it can be added. Release date 2026-09-11 from https://sakana.ai/fugu-max-release/ (read 2026-12-07): \"We are releasing Fugu Max ... Both models are available today via our standard OpenAI-compatible API.\".",
+      "$note": "Added 2026-12-24 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Sakana's pricing page (read 2026-12-24) prints \"Fixed pricing per 1M tokens in USD, regardless of context length. `fugu-max` defaults to `fugu-max-v2.0`. Use `fugu-max-v1.0` to continue using v1.0.\" and, in the `fugu-max-v2.0` column, Input $1.00, Output $4.50, Cached input $0.10. Sakana's product page (sakana.ai/fugu, read the same day) gives the same three rates. Server-side web_search and web_fetch are $0.007 per call and are not modeled (`$scope`). Context: Sakana states none; 1,000,000 is the figure OpenRouter lists for the Fugu Max line and a reseller (EmpirioLabs) lists for v2.0. Vision is set because Sakana's launch post says Fugu Max v2 \"tops MMMU-Pro (Vision)\". Reasoning is set because the same post benchmarks it at high and xhigh effort. Sakana does not serve the EU or EEA. Release date 2026-12-15 from https://sakana.ai/sakana-code-release/ (dated December 15, 2026, read 2026-12-24): \"Today, Sakana AI is excited to introduce Sakana Code ... alongside Fugu Max v2, our next-generation orchestration model.\" No capability score yet: Artificial Analysis had no model page for it on 2026-12-24.",
+      "id": "sakana-fugu-max-v2.0",
+      "providerId": "sakana",
+      "displayName": "Fugu Max v2.0",
+      "releaseDate": "2026-12-15",
+      "contextWindow": 1000000,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.6,
+        "cjkCharsPerToken": 1.5,
+        "note": "Estimate — Sakana tokenizer, calibrated for mixed English/Japanese; Sakana publishes no ratio"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-24",
+      "verifiedUrl": "https://console.sakana.ai/pricing",
+      "verifiedAs": "fugu-max-v2.0",
+      "verifyHint": "Read the `fugu-max-v2.0` column of the Fugu Max table only, not the fugu-max-v1.0 column beside it. Ignore the web_search and web_fetch per-call fees.",
+      "pricing": {
+        "input": 1,
+        "output": 4.5,
+        "cachedInput": 0.1
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Sakana's pricing page (read 2026-12-03) prints \"Fixed pricing for `fugu-max-v1.0` per 1M tokens, regardless of context length. Input · $2 | Output · $6 | Cached input · $0.25\". Server-side web_search and web_fetch are $0.007 per call and are not modelled (`$scope`). Context: Sakana states none; OpenRouter lists 1,000,000. OpenRouter's price agrees. Access: as for Fugu Ultra v2.0. The `fugu` alias is not added: until 2027-01-05 10:00 JST it bills at whichever underlying model runs, so it has no single price; from then Sakana schedules a fixed $5 / $25 rate, at which point it can be added. Release date 2026-09-11 from https://sakana.ai/fugu-max-release/ (read 2026-12-07): \"We are releasing Fugu Max ... Both models are available today via our standard OpenAI-compatible API.\". Renamed from Fugu Max 2026-12-24: the unversioned `fugu-max` name now points at v2.0, and Sakana still sells v1.0 at the same rates.",
       "id": "sakana-fugu-max-v1.0",
       "providerId": "sakana",
-      "displayName": "Fugu Max",
+      "displayName": "Fugu Max v1.0",
       "releaseDate": "2026-09-11",
       "contextWindow": 1000000,
       "capabilities": {
@@ -2885,7 +2913,7 @@
       "lastVerified": "2026-12-24",
       "verifiedUrl": "https://console.sakana.ai/pricing",
       "verifiedAs": "fugu-max-v1.0",
-      "verifyHint": "Read the fugu-max-v1.0 fixed-pricing table only. Ignore its web_search and web_fetch per-call fees.",
+      "verifyHint": "Read the `fugu-max-v1.0` column of the Fugu Max table only, not the fugu-max-v2.0 column beside it. Ignore the web_search and web_fetch per-call fees.",
       "pricing": {
         "input": 2,
         "output": 6,
@@ -3070,10 +3098,40 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03) prints \"Hy4 flash · hy4-flash · - · - · 0.07 · 0.281 · 0.003\". The Hy4 50% discount note names Hy4 only, and OpenRouter lists Hy4 Flash at the full price, so no intro block. Context 1M, max output 64K; deep reasoning and image understanding per Tencent's model list. Capability score 79 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 24 (Tencent Hy4 Flash), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/tencent-hy4-flash) the same day; one effort level listed. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages. Release date 2026-11-16 from https://www.tencent.com/tencent-launches-hy4-flash-to-power-high-speed-cost-efficient-ai-deployment-for-everyday-workflows/ (read 2026-12-07): \"November 16, 2026 Tencent today announced the release of Hy4 flash ... Hy4 flash is now available across Tencent Cloud TokenHub\". Since 2026-12-12 Tencent answers the .md twin with 404 (\"Sorry, this document does not have markdown content yet.\"), which the daily check read as a page with no prices; verifiedUrl now names the human page, which the check renders. Its price list (rendered 2026-12-12) still prints the same row.",
+      "$note": "Added 2026-12-24 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (last updated 2026-12-24, read the same day) prints \"Hy4.1 flash · hy4-flash · - · - · 0.07 · 0.281 · 0.003\" (USD per 1M: input, output, cached input; Singapore and Guangzhou tables agree). Tencent kept the API name `hy4-flash`, which now serves this model, at the price Hy4 Flash had. The Hy4 50% discount note on that page names Hy4 only, so no intro block; OpenRouter shows Tencent's endpoint at 50% off, which Tencent's page does not state. Context 1M, max output 64K, deep reasoning and image understanding per Tencent's model list (tencentcloud.com/document/product/1300/78934, read the same day). Release date 2026-12-24 from Tencent AI's announcement (x.com/TencentAI_News/status/2135956130430157126, read as a search excerpt 2026-12-24): \"We open-sourced Hy4.1 flash ... at $0.07/M input and $0.281/M output\"; OpenRouter also gives Dec 24, 2026. No capability score yet: Artificial Analysis did not list it on 2026-12-24.",
+      "id": "tencent-hy4.1-flash",
+      "providerId": "tencent",
+      "displayName": "Hy4.1 Flash",
+      "releaseDate": "2026-12-24",
+      "contextWindow": 1000000,
+      "maxOutput": 64000,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — Hy tokenizer, calibrated for mixed English/Chinese"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-24",
+      "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937",
+      "verifiedAs": "hy4-flash",
+      "verifyHint": "Read the Singapore table row whose API name is exactly `hy4-flash` (model name Hy4.1 flash).",
+      "pricing": {
+        "input": 0.07,
+        "output": 0.281,
+        "cachedInput": 0.003
+      }
+    },
+    {
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Tencent Cloud TokenHub's price list (read 2026-12-03) prints \"Hy4 flash · hy4-flash · - · - · 0.07 · 0.281 · 0.003\". The Hy4 50% discount note names Hy4 only, and OpenRouter lists Hy4 Flash at the full price, so no intro block. Context 1M, max output 64K; deep reasoning and image understanding per Tencent's model list. Capability score 79 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 24 (Tencent Hy4 Flash), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/tencent-hy4-flash) the same day; one effort level listed. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages. Release date 2026-11-16 from https://www.tencent.com/tencent-launches-hy4-flash-to-power-high-speed-cost-efficient-ai-deployment-for-everyday-workflows/ (read 2026-12-07): \"November 16, 2026 Tencent today announced the release of Hy4 flash ... Hy4 flash is now available across Tencent Cloud TokenHub\". Since 2026-12-12 Tencent answers the .md twin with 404 (\"Sorry, this document does not have markdown content yet.\"), which the daily check read as a page with no prices; verifiedUrl now names the human page, which the check renders. Its price list (rendered 2026-12-12) still prints the same row. Marked legacy 2026-12-24: Tencent's price list and model list (both read 2026-12-24) now print \"Hy4.1 flash\" against the API name `hy4-flash` and no longer name Hy4 flash, so Tencent serves Hy4.1 Flash under the old name at the same price. Tencent's pages do not announce a shutdown, and other hosts still serve the open weights, so it is `legacy`, not archived.",
       "id": "tencent-hy4-flash",
       "providerId": "tencent",
       "displayName": "Hy4 Flash",
+      "status": "legacy",
       "releaseDate": "2026-11-16",
       "capabilityIndex": 79,
       "contextWindow": 1000000,

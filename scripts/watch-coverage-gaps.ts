@@ -21,7 +21,12 @@ import { fileURLToPath } from 'node:url';
 import { findCoverageGaps, renderGapReport, type HintModel, type IgnoreRule } from './lib/coverage-gaps';
 import { loadCaptureRules, readStartLine } from './lib/capture-rules';
 import { holdLikelyDuplicates } from './lib/capture-guard';
-import { findNewVendors, findUnfedModels, renderEarlyWarning } from './lib/early-warning';
+import {
+  findNewVendors,
+  findUnfedModels,
+  renderEarlyWarning,
+  type OpenRouterIgnoreRule,
+} from './lib/early-warning';
 import { fromLiteLLM, type Override } from './lib/normalize';
 import type { PricingCatalog } from '../src/lib/pricing/types';
 
@@ -63,7 +68,10 @@ async function main(): Promise<void> {
   const allowlist = loadCaptureRules(ROOT);
   const startLine = readStartLine(ROOT);
   const overrides = (await readJson<{ models: Override[] }>('data/pricing-overrides.json')).models;
-  const ignore = (await readJson<{ items: IgnoreRule[] }>('data/coverage-ignore.json')).items;
+  const { items: ignore, openrouter: openrouterIgnore } = await readJson<{
+    items: IgnoreRule[];
+    openrouter: OpenRouterIgnoreRule[];
+  }>('data/coverage-ignore.json');
   const catalog = await readJson<PricingCatalog>('public/data/pricing.json');
 
   const feed = (await getJson(FEED_URL)) as Record<string, unknown>;
@@ -90,6 +98,7 @@ async function main(): Promise<void> {
     allowlist,
     published: catalog.models,
     feedKeys: Object.keys(feed),
+    ignore: openrouterIgnore,
   });
   const vendors = findNewVendors({ openrouterIds, startLine, allowlist });
   const { held } = holdLikelyDuplicates({

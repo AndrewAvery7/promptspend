@@ -37,5 +37,32 @@
       "feedKey": "^gpt-5\\.5-cyber$",
       "reason": "Not on OpenAI's pricing page (read 2026-12-17): the priced model is gpt-5.5-cyber-preview, which is listed (as a Cybersecurity specialized model, shutting down 2027-02-01). This undated key carries the same rate in the feed and would list the model twice."
     }
+  ],
+  "$openrouter": "Models a tracked vendor has on OpenRouter that the early warning (scripts/lib/early-warning.ts) should stop naming. Each entry is a regular expression over the OpenRouter id and the reason. It only quiets that alert: a model the price feed later carries under its maker's own label is still captured.",
+  "openrouter": [
+    {
+      "openrouterId": "^bytedance/ui-tars-",
+      "reason": "Open weights for operating a computer screen, served by other hosts. ByteDance does not sell it: BytePlus's price page (docs.byteplus.com/en/docs/modelark/model-pricing, read 2026-12-24) does not list it, so there is no maker's price."
+    },
+    {
+      "openrouterId": "^meta/muse-glimmer-1\\.5$",
+      "reason": "Open weights served by other hosts. Meta does not sell it: its price page (dev.meta.ai/docs/pricing-rate-limits, read 2026-12-24) names no Glimmer model, so there is no maker's price."
+    },
+    {
+      "openrouterId": "^sakana/fugu-ultra(-v2)?$",
+      "reason": "Already listed as Fugu Ultra v2.0. Sakana's price page (console.sakana.ai/pricing, read 2026-12-24) sells one Fugu Ultra, `fugu-ultra-v2.0`; these are OpenRouter's names for the line."
+    },
+    {
+      "openrouterId": "^tencent/hy-mt",
+      "reason": "Translation models with an 8K context, not general chat; the Tencent maker rule excludes the same line (`^tencent/hy-mt`)."
+    },
+    {
+      "openrouterId": "^upstage/solar-.*-contributor$",
+      "reason": "The cheaper option in which Upstage keeps requests and responses and uses them to improve its models; the standard model is listed. The Upstage maker rule excludes the same names (`-contributor$`)."
+    },
+    {
+      "openrouterId": "^writer/palmyra-x5$",
+      "reason": "Writer deprecated it on 2026-12-14 in favor of Palmyra X6, which is listed (dev.writer.com/home/pricing, read 2026-12-24)."
+    }
   ]
 }

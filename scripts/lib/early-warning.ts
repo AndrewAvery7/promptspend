@@ -33,6 +33,13 @@ export interface UnfedModel {
   providerId: string;
 }
 
+/** A model deliberately left out, so the early warning stops naming it (`openrouter` in data/coverage-ignore.json). */
+export interface OpenRouterIgnoreRule {
+  /** A regular expression (as a string) over the OpenRouter id, without its variant suffix. */
+  openrouterId: string;
+  reason: string;
+}
+
 export function vendorSlug(id: string): string {
   return id.slice(0, Math.max(0, id.indexOf('/'))).replace(/^~/, '');
 }
@@ -40,7 +47,8 @@ export function vendorSlug(id: string): string {
 /**
  * OpenRouter models under a tracked vendor that are new since the start line
  * and appear neither in the catalog nor anywhere in the feed. A model the feed
- * does carry is the daily sync's business (captured, or deliberately left out).
+ * does carry is the daily sync's business (captured, or deliberately left out),
+ * and one with a recorded decision in `ignore` is not named again.
  */
 export function findUnfedModels(args: {
   openrouterIds: readonly string[];
@@ -48,8 +56,10 @@ export function findUnfedModels(args: {
   allowlist: Allowlist;
   published: readonly { id: string; displayName: string }[];
   feedKeys: readonly string[];
+  ignore?: readonly OpenRouterIgnoreRule[];
 }): UnfedModel[] {
-  const { openrouterIds, startLine, allowlist, published, feedKeys } = args;
+  const { openrouterIds, startLine, allowlist, published, feedKeys, ignore = [] } = args;
+  const ignored = ignore.map((rule) => new RegExp(rule.openrouterId));
   const providerOf = new Map<string, string>();
   for (const maker of allowlist.makers ?? []) {
     for (const slug of maker.openrouter ?? []) providerOf.set(slug, maker.providerId);
@@ -71,6 +81,7 @@ export function findUnfedModels(args: {
     const base = id.replace(/:.*$/, '');
     const providerId = providerOf.get(vendorSlug(base));
     if (!providerId || known.has(id) || known.has(base) || found.has(base) || seen(base)) continue;
+    if (ignored.some((pattern) => pattern.test(base))) continue;
     found.set(base, { openrouterId: base, providerId });
   }
   return [...found.values()].sort((a, b) => a.openrouterId.localeCompare(b.openrouterId));
@@ -109,7 +120,8 @@ export function renderEarlyWarning(args: {
       '## Sold, but not in the price feed yet',
       '',
       'A tracked vendor lists these on OpenRouter, and the feed does not carry them yet. Nothing is published: ' +
-        'the daily sync adds each one, flagged for review, the morning the feed carries the maker’s own price.',
+        'the daily sync adds each one, flagged for review, the morning the feed carries the maker’s own price. To leave one out on purpose, add it with a reason to ' +
+        '`openrouter` in `data/coverage-ignore.json`.',
       '',
       '| OpenRouter id | Vendor |',
       '| --- | --- |',

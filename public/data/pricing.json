@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-24T07:22:27.755Z",
+  "generatedAt": "2026-12-24T15:01:07.263Z",
   "providers": [
     {
       "id": "anthropic",
@@ -5494,7 +5494,7 @@
     {
       "id": "sakana-fugu-max-v1.0",
       "providerId": "sakana",
-      "displayName": "Fugu Max",
+      "displayName": "Fugu Max v1.0",
       "status": "current",
       "contextWindow": 1000000,
       "pricing": {
@@ -5518,6 +5518,34 @@
         "verifiedUrl": "https://console.sakana.ai/pricing"
       },
       "releaseDate": "2026-09-11"
+    },
+    {
+      "id": "sakana-fugu-max-v2.0",
+      "providerId": "sakana",
+      "displayName": "Fugu Max v2.0",
+      "status": "current",
+      "contextWindow": 1000000,
+      "pricing": {
+        "input": 1,
+        "output": 4.5,
+        "cachedInput": 0.1
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.6,
+        "cjkCharsPerToken": 1.5,
+        "note": "Estimate — Sakana tokenizer, calibrated for mixed English/Japanese; Sakana publishes no ratio"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-24",
+        "verifiedUrl": "https://console.sakana.ai/pricing"
+      },
+      "releaseDate": "2026-12-15"
     },
     {
       "id": "sakana-fugu-ultra-v2.0",
@@ -5832,7 +5860,7 @@
       "id": "tencent-hy4-flash",
       "providerId": "tencent",
       "displayName": "Hy4 Flash",
-      "status": "current",
+      "status": "legacy",
       "contextWindow": 1000000,
       "pricing": {
         "input": 0.07,
@@ -5857,6 +5885,35 @@
       "releaseDate": "2026-11-16",
       "maxOutput": 64000,
       "capabilityIndex": 79
+    },
+    {
+      "id": "tencent-hy4.1-flash",
+      "providerId": "tencent",
+      "displayName": "Hy4.1 Flash",
+      "status": "current",
+      "contextWindow": 1000000,
+      "pricing": {
+        "input": 0.07,
+        "output": 0.281,
+        "cachedInput": 0.003
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — Hy tokenizer, calibrated for mixed English/Chinese"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-24",
+        "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937"
+      },
+      "releaseDate": "2026-12-24",
+      "maxOutput": 64000
     },
     {
       "id": "upstage-solar-mini-4-5",
