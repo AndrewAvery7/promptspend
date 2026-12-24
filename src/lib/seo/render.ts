@@ -3581,7 +3581,7 @@ export function renderFreeTierIndex(set: FreeTierPageSet, ctx: RenderContext): s
     .filter((entry) => entry.record.trainingNote)
     .map(
       (entry) =>
-        `        <p class="small muted"><sup>*</sup> ${escapeHtml(entry.provider.name)}: ${escapeHtml(entry.record.trainingNote!)}.</p>`,
+        `        <p class="small muted"><sup>*</sup> ${escapeHtml(entry.provider.name)}: ${escapeHtml(entry.record.trainingNote!.replace(/\.$/, ''))}.</p>`,
     )
     .join('\n');
 
