@@ -15,7 +15,7 @@ Re-derived December 24, 2026 from `npm audit --package-lock-only` against lockfi
 
 "Reached through" is the dependency chain from the package this project declares down to the vulnerable one; it says where a finding lives, not whether shipped code exercises it. Reachability is assessed in the exposure notes below only when a finding is escalated.
 
-**Automatic handling this run.** Fix attempts disabled for this run (--no-fix).
+**Automatic handling this run.** No non-major fix was available; package.json and the lockfile are unchanged.
 
 **Verdict.** Accepted under the standing policy below: no unreviewed high or critical advisory. Moderate and low findings with no compatible fix are recorded here, not waived — the policy names the conditions that reopen them.
 
