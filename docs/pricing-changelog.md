@@ -2311,3 +2311,10 @@ value that moves in the same run as its source URL is a correction.
 
 - **Review** `subq-subq-savant-1.4` — provenance.needsReview: true → —
 - **Review** `subq-subq-savant-1.4` — provenance.reviewNote: the vendor's own page disagrees with the record — promotional rate $0.025/$0.125 vs recorded open-ended promotion $0/$0; page lists $0.05/$0.25 vs recorded $0.1/$0.5; cached input $0.005 vs recorded $0.01 → —
+
+## 2026-12-24
+
+- **Added** `sakana-fugu-max-v2.0` — Fugu Max v2.0 ($1 in / $4.5 out per 1M)
+- **Added** `tencent-hy4.1-flash` — Hy4.1 Flash ($0.07 in / $0.281 out per 1M)
+- **Metadata** `sakana-fugu-max-v1.0` — displayName: Fugu Max → Fugu Max v1.0
+- **Metadata** `tencent-hy4-flash` — status: current → legacy

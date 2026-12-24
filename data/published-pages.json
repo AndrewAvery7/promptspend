@@ -2312,8 +2312,8 @@
     },
     "/models/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-22",
-      "fingerprint": "0c1065e6192f74"
+      "lastmod": "2026-12-24",
+      "fingerprint": "088926d1b93157"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -3177,8 +3177,13 @@
     },
     "/models/sakana-fugu-max-v1-0/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-07",
-      "fingerprint": "10e4dd5064f7a5"
+      "lastmod": "2026-12-24",
+      "fingerprint": "1457ff1baaafe8"
+    },
+    "/models/sakana-fugu-max-v2-0/": {
+      "published": "2026-12-24",
+      "lastmod": "2026-12-24",
+      "fingerprint": "0640c3e890b89d"
     },
     "/models/sakana-fugu-ultra-v2-0/": {
       "published": "2026-12-03",
@@ -3225,10 +3230,15 @@
       "lastmod": "2026-12-07",
       "fingerprint": "02a04112b6f709"
     },
+    "/models/tencent-hy4-1-flash/": {
+      "published": "2026-12-24",
+      "lastmod": "2026-12-24",
+      "fingerprint": "0d2f8cb85b5a84"
+    },
     "/models/tencent-hy4-flash/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-07",
-      "fingerprint": "11a47b2fd71cb4"
+      "lastmod": "2026-12-24",
+      "fingerprint": "0785dec1069f48"
     },
     "/models/tencent-hy4/": {
       "published": "2026-12-03",
@@ -3407,8 +3417,8 @@
     },
     "/providers/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-22",
-      "fingerprint": "11f97a428ea09f"
+      "lastmod": "2026-12-24",
+      "fingerprint": "0910d47c2fa63a"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -3482,8 +3492,8 @@
     },
     "/providers/sakana/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-07",
-      "fingerprint": "16869dc713701e"
+      "lastmod": "2026-12-24",
+      "fingerprint": "08258e4b036479"
     },
     "/providers/stepfun/": {
       "published": "2026-12-03",
@@ -3497,8 +3507,8 @@
     },
     "/providers/tencent/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-07",
-      "fingerprint": "0f90198ea2abba"
+      "lastmod": "2026-12-24",
+      "fingerprint": "10337c6a61aca5"
     },
     "/providers/upstage/": {
       "published": "2026-12-03",
