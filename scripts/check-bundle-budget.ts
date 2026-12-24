@@ -61,9 +61,8 @@ const BUDGETS = {
   // Video link. A whole kilobyte of headroom, as before.
   // 120 from 2026-12-24: the Claude token cost calculator's script (1.3 KB, loaded
   // only by that page) and the home page's links to the free-API comparison and
-  // the calculators and newest
-  // models (about 1 KB) took the sum to a measured 118.7; a whole kilobyte of
-  // headroom, as before.
+  // the calculators and its newest models (about 1 KB) took the sum to a measured
+  // 118.7; a whole kilobyte of headroom, as before.
   initialJs: 120,
   initialCss: 40,
   tokenizer: 2048,
