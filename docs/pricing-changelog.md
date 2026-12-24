@@ -2323,3 +2323,23 @@ value that moves in the same run as its source URL is a correction.
 
 - **Added** `primeintellect-intellect-4` — INTELLECT-4 ($0.1 in / $0.4 out per 1M)
 - **Provider** `prime-intellect` — provider: — → added
+
+## 2026-12-24
+
+- **Coverage** `claude-fable-5-2` — cacheWrite now tracked: — → 10
+- **Coverage** `claude-fable-5-2` — cacheWrite1h now tracked: — → 16
+- **Coverage** `claude-fable-5-2` — batchDiscount now tracked: — → 0.5
+- **Coverage** `claude-opus-4-5` — cacheWrite now tracked: — → 6.25
+- **Coverage** `claude-opus-4-5` — cacheWrite1h now tracked: — → 10
+- **Coverage** `claude-opus-4-5` — batchDiscount now tracked: — → 0.5
+- **Coverage** `claude-opus-4-6` — cacheWrite now tracked: — → 6.25
+- **Coverage** `claude-opus-4-6` — cacheWrite1h now tracked: — → 10
+- **Coverage** `claude-opus-4-6` — batchDiscount now tracked: — → 0.5
+- **Coverage** `claude-opus-4-7` — cacheWrite now tracked: — → 6.25
+- **Coverage** `claude-opus-4-7` — cacheWrite1h now tracked: — → 10
+- **Coverage** `claude-opus-4-7` — batchDiscount now tracked: — → 0.5
+- **Coverage** `claude-sonnet-4-6` — cacheWrite now tracked: — → 3.75
+- **Coverage** `claude-sonnet-4-6` — cacheWrite1h now tracked: — → 6
+- **Coverage** `claude-sonnet-4-6` — batchDiscount now tracked: — → 0.5
+- **Review** `claude-fable-5-2` — provenance.source: litellm → vendor
+- **Review** `claude-fable-5-2` — provenance.verifiedUrl: — → https://platform.claude.com/docs/en/about-claude/pricing

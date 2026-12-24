@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-24T17:09:46.888Z",
+  "generatedAt": "2026-12-24T23:23:37.721Z",
   "providers": [
     {
       "id": "anthropic",
@@ -823,7 +823,10 @@
       "pricing": {
         "input": 8,
         "output": 40,
-        "cachedInput": 0.2
+        "cachedInput": 0.2,
+        "cacheWrite": 10,
+        "cacheWrite1h": 16,
+        "batchDiscount": 0.5
       },
       "tokenizer": {
         "kind": "approx",
@@ -836,8 +839,9 @@
         "vision": true
       },
       "provenance": {
-        "source": "litellm",
-        "lastVerified": "2026-12-24"
+        "source": "vendor",
+        "lastVerified": "2026-12-24",
+        "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
       },
       "maxOutput": 128000,
       "capabilityIndex": 98
@@ -951,7 +955,10 @@
       "pricing": {
         "input": 5,
         "output": 25,
-        "cachedInput": 0.5
+        "cachedInput": 0.5,
+        "cacheWrite": 6.25,
+        "cacheWrite1h": 10,
+        "batchDiscount": 0.5
       },
       "tokenizer": {
         "kind": "approx",
@@ -980,7 +987,10 @@
       "pricing": {
         "input": 5,
         "output": 25,
-        "cachedInput": 0.5
+        "cachedInput": 0.5,
+        "cacheWrite": 6.25,
+        "cacheWrite1h": 10,
+        "batchDiscount": 0.5
       },
       "tokenizer": {
         "kind": "approx",
@@ -1009,7 +1019,10 @@
       "pricing": {
         "input": 5,
         "output": 25,
-        "cachedInput": 0.5
+        "cachedInput": 0.5,
+        "cacheWrite": 6.25,
+        "cacheWrite1h": 10,
+        "batchDiscount": 0.5
       },
       "tokenizer": {
         "kind": "approx",
@@ -1196,7 +1209,10 @@
       "pricing": {
         "input": 3,
         "output": 15,
-        "cachedInput": 0.3
+        "cachedInput": 0.3,
+        "cacheWrite": 3.75,
+        "cacheWrite1h": 6,
+        "batchDiscount": 0.5
       },
       "tokenizer": {
         "kind": "approx",
