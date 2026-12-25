@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "section": "video",
-  "checkedAt": "2026-12-24T07:18:17.941Z",
+  "checkedAt": "2026-12-25T07:18:00.298Z",
   "confirmed": 34,
   "mismatched": 0,
   "unconfirmed": 0,
-  "introsEnded": ["black-forest-labs-flux-3-1-video-quality", "black-forest-labs-flux-3-1-video-fast"],
+  "introsEnded": [],
   "pages": [
     {
       "url": "https://cloud.google.com/model-garden/pricing",
@@ -35,7 +35,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
       "ok": true,
-      "note": "672906 chars via markdown",
+      "note": "673850 chars via markdown",
       "modelIds": [
         "alibaba-wan3-0-video-prime",
         "alibaba-wan3-0-video",
@@ -52,7 +52,7 @@
     {
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "ok": true,
-      "note": "42953 chars via firecrawl",
+      "note": "45122 chars via firecrawl",
       "modelIds": [
         "bytedance-seedance-2-6",
         "bytedance-seedance-2-6-flash",

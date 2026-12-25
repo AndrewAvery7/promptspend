@@ -2343,3 +2343,8 @@ value that moves in the same run as its source URL is a correction.
 - **Coverage** `claude-sonnet-4-6` — batchDiscount now tracked: — → 0.5
 - **Review** `claude-fable-5-2` — provenance.source: litellm → vendor
 - **Review** `claude-fable-5-2` — provenance.verifiedUrl: — → https://platform.claude.com/docs/en/about-claude/pricing
+
+## 2026-12-25
+
+- **Metadata** `mistral-mistral-large-4` — maxOutput: 1048576 → 262144
+- **Metadata** `mistral-mistral-large-4-0` — maxOutput: 1048576 → 262144

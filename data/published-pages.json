@@ -834,8 +834,8 @@
     },
     "/compare/claude-sonnet-5-vs-mistral-large-4/": {
       "published": "2026-10-24",
-      "lastmod": "2026-11-11",
-      "fingerprint": "0b02c24abb5b3b",
+      "lastmod": "2026-12-25",
+      "fingerprint": "0f29ee3d75a2db",
       "left": "claude-sonnet-5",
       "right": "mistral-large-4"
     },
@@ -1093,8 +1093,8 @@
     },
     "/compare/deepseek-v4-pro-vs-mistral-large-4/": {
       "published": "2026-10-24",
-      "lastmod": "2026-11-11",
-      "fingerprint": "11887dcdb60a74",
+      "lastmod": "2026-12-25",
+      "fingerprint": "13989e811d3c32",
       "left": "deepseek-v4-pro",
       "right": "mistral-large-4"
     },
@@ -1233,8 +1233,8 @@
     },
     "/compare/gemini-3-6-flash-vs-mistral-large-4/": {
       "published": "2026-10-24",
-      "lastmod": "2026-11-11",
-      "fingerprint": "12a2f9782d2d04",
+      "lastmod": "2026-12-25",
+      "fingerprint": "156bbc49510c49",
       "left": "gemini-3-6-flash",
       "right": "mistral-large-4"
     },
@@ -1261,8 +1261,8 @@
     },
     "/compare/gemini-3-7-flash-vs-mistral-large-4/": {
       "published": "2026-10-24",
-      "lastmod": "2026-11-11",
-      "fingerprint": "1f7e58adf2acf7",
+      "lastmod": "2026-12-25",
+      "fingerprint": "040edd45333ced",
       "left": "gemini-3-7-flash",
       "right": "mistral-large-4"
     },
@@ -1464,8 +1464,8 @@
     },
     "/compare/gpt-5-2-vs-mistral-large-4/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-12",
-      "fingerprint": "0c9e24565e2e06",
+      "lastmod": "2026-12-25",
+      "fingerprint": "0b8aea1b519e83",
       "left": "gpt-5-2",
       "right": "mistral-large-4"
     },
@@ -1520,8 +1520,8 @@
     },
     "/compare/gpt-5-4-vs-mistral-large-4/": {
       "published": "2026-10-24",
-      "lastmod": "2026-11-11",
-      "fingerprint": "0e1fde3e1e6442",
+      "lastmod": "2026-12-25",
+      "fingerprint": "1944f54e96465a",
       "left": "gpt-5-4",
       "right": "mistral-large-4"
     },
@@ -1723,36 +1723,36 @@
     },
     "/compare/mistral-large-4-vs-moonshot-kimi-k2-6/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-04",
-      "fingerprint": "083ab0b8020372",
+      "lastmod": "2026-12-25",
+      "fingerprint": "1c4d4a7ea7bc9b",
       "left": "mistral-large-4",
       "right": "moonshot-kimi-k2-6"
     },
     "/compare/mistral-large-4-vs-xai-grok-4-3/": {
       "published": "2026-10-24",
-      "lastmod": "2026-11-11",
-      "fingerprint": "1827a9d87c6171",
+      "lastmod": "2026-12-25",
+      "fingerprint": "182142270671c0",
       "left": "mistral-large-4",
       "right": "xai-grok-4-3"
     },
     "/compare/mistral-large-4-vs-xai-grok-4-5/": {
       "published": "2026-10-24",
-      "lastmod": "2026-11-11",
-      "fingerprint": "097ad70ded4f4b",
+      "lastmod": "2026-12-25",
+      "fingerprint": "03df515d75c862",
       "left": "mistral-large-4",
       "right": "xai-grok-4-5"
     },
     "/compare/mistral-large-4-vs-zai-glm-5-1/": {
       "published": "2026-10-24",
-      "lastmod": "2026-11-11",
-      "fingerprint": "1a998fb13c7fa4",
+      "lastmod": "2026-12-25",
+      "fingerprint": "07094716c056dd",
       "left": "mistral-large-4",
       "right": "zai-glm-5-1"
     },
     "/compare/mistral-large-4-vs-zai-glm-5-2/": {
       "published": "2026-10-24",
-      "lastmod": "2026-11-11",
-      "fingerprint": "04fb690f4b4dd6",
+      "lastmod": "2026-12-25",
+      "fingerprint": "01c4348c10613f",
       "left": "mistral-large-4",
       "right": "zai-glm-5-2"
     },
@@ -2312,8 +2312,8 @@
     },
     "/models/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-24",
-      "fingerprint": "12f6bdc1f22e4a"
+      "lastmod": "2026-12-25",
+      "fingerprint": "11abbdc2311dfb"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -3072,13 +3072,13 @@
     },
     "/models/mistral-large-4-0/": {
       "published": "2026-10-07",
-      "lastmod": "2026-11-11",
-      "fingerprint": "0121a8860f7382"
+      "lastmod": "2026-12-25",
+      "fingerprint": "12b9682f813110"
     },
     "/models/mistral-large-4/": {
       "published": "2026-10-07",
-      "lastmod": "2026-11-11",
-      "fingerprint": "158afd4f096494"
+      "lastmod": "2026-12-25",
+      "fingerprint": "041ea1401a7264"
     },
     "/models/mistral-medium-3-5/": {
       "published": "2026-08-02",
@@ -3422,8 +3422,8 @@
     },
     "/providers/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-24",
-      "fingerprint": "07dec2dfa71f34"
+      "lastmod": "2026-12-25",
+      "fingerprint": "19239170a0bea6"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -3482,8 +3482,8 @@
     },
     "/providers/mistral/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-17",
-      "fingerprint": "11eb0ef176f21f"
+      "lastmod": "2026-12-25",
+      "fingerprint": "1a7e96b1457edd"
     },
     "/providers/moonshot/": {
       "published": "2026-08-02",

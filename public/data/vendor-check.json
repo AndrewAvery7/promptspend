@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-24T07:18:17.941Z",
+  "checkedAt": "2026-12-25T07:18:00.298Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -22,7 +22,8 @@
         "claude-opus-4-6",
         "claude-opus-4-5",
         "claude-sonnet-4-6",
-        "claude-haiku-5-5"
+        "claude-haiku-5-5",
+        "claude-fable-5-2"
       ]
     },
     {
@@ -103,7 +104,7 @@
     {
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "ok": true,
-      "note": "161103 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "161132 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "moonshot-kimi-k2.6",
         "moonshot-kimi-k3",
@@ -242,7 +243,7 @@
     {
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "ok": true,
-      "note": "10116 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "10158 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "azure-ai-mai-thinking-1",
         "azure-ai-phi-4",
@@ -360,6 +361,7 @@
       "note": "7360 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "sakana-fugu-ultra-v2.0",
+        "sakana-fugu-max-v2.0",
         "sakana-fugu-max-v1.0"
       ]
     },
@@ -385,9 +387,10 @@
     {
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
       "ok": true,
-      "note": "68883 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "68675 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "tencent-hy4",
+        "tencent-hy4.1-flash",
         "tencent-hy4-flash",
         "tencent-hy3"
       ]
@@ -531,13 +534,21 @@
     {
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "ok": true,
-      "note": "42953 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "45122 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "byteplus-dola-seed-2-1-turbo",
         "byteplus-seed-2-0-pro",
         "byteplus-seed-2-0-code-preview",
         "byteplus-seed-2-0-lite",
         "byteplus-seed-2-0-mini"
+      ]
+    },
+    {
+      "url": "https://api.pinference.ai/api/v1/models",
+      "ok": true,
+      "note": "82728 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "modelIds": [
+        "primeintellect-intellect-4"
       ]
     }
   ],
@@ -631,6 +642,12 @@
       "url": "https://platform.claude.com/docs/en/about-claude/pricing",
       "status": "confirmed",
       "detail": "page lists $0.1/$0.5 (cached $0.01)"
+    },
+    {
+      "id": "claude-fable-5-2",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "status": "confirmed",
+      "detail": "page lists $8/$40 (cached $0.2)"
     },
     {
       "id": "gpt-5.6-sol",
@@ -1395,6 +1412,12 @@
       "detail": "page lists $5/$30 (cached $0.5)"
     },
     {
+      "id": "sakana-fugu-max-v2.0",
+      "url": "https://console.sakana.ai/pricing",
+      "status": "confirmed",
+      "detail": "page lists $1/$4.5 (cached $0.1)"
+    },
+    {
       "id": "sakana-fugu-max-v1.0",
       "url": "https://console.sakana.ai/pricing",
       "status": "confirmed",
@@ -1435,6 +1458,12 @@
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
       "status": "confirmed",
       "detail": "page lists $0.834/$2.501 (cached $0.042)"
+    },
+    {
+      "id": "tencent-hy4.1-flash",
+      "url": "https://www.tencentcloud.com/document/product/1300/78937",
+      "status": "confirmed",
+      "detail": "page lists $0.07/$0.281 (cached $0.003)"
     },
     {
       "id": "tencent-hy4-flash",
@@ -1579,9 +1608,15 @@
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "status": "confirmed",
       "detail": "page lists $0.1/$0.4 (cached $0.02)"
+    },
+    {
+      "id": "primeintellect-intellect-4",
+      "url": "https://api.pinference.ai/api/v1/models",
+      "status": "confirmed",
+      "detail": "page lists $0.1/$0.4 (cached $0.01)"
     }
   ],
-  "confirmed": 173,
+  "confirmed": 177,
   "mismatched": 0,
   "unconfirmed": 0
 }
