@@ -35,6 +35,11 @@ on:
     # today's run has succeeded.
     - cron: '17 7 * * *'
   workflow_dispatch:
+    inputs:
+      restarted:
+        description: Set by the sync itself when it starts over after a merge got in first
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -91,6 +96,11 @@ jobs:
     needs: gate
     if: needs.gate.outputs.skip != 'true'
     runs-on: ubuntu-latest
+    # Read by push-with-retry.sh in the three commit steps: when a merge changed
+    # the same data while this run was reading, start over once on top of it.
+    env:
+      RESTART_WORKFLOW: sync-pricing.yml
+      RESTARTED: ${{ inputs.restarted }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -222,6 +232,8 @@ jobs:
       - name: Publish a clean run that changed no prices
         id: publish-stable
         if: steps.sync.outputs.degraded != 'true' && steps.sync.outputs.changed != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           echo "Sources stable — recording the verification."
           git config user.name "promptspend-bot"
@@ -240,6 +252,8 @@ jobs:
       - name: Record a degraded run
         id: publish-degraded
         if: steps.sync.outputs.degraded == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "promptspend-bot"
           git config user.email "bot@users.noreply.github.com"
@@ -262,6 +276,7 @@ jobs:
           steps.sync.outputs.degraded != 'true' &&
           steps.sync.outputs.changed == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           SYNC_SUMMARY: ${{ steps.sync.outputs.summary }}
           NEEDS_REVIEW: ${{ steps.sync.outputs.needs_review }}
         run: |
@@ -476,8 +491,11 @@ jobs:
       # a tab nobody opens daily — which is precisely how 2026-08-04 went
       # unnoticed. Silence reports the other half: a sync that stopped running
       # at all, including GitHub pausing the schedule after ~60 idle days.
+      #
+      # A cancelled run says nothing: it was superseded, and the run that
+      # replaced it reports for both. If none does, the missing ping alerts.
       - name: Report to Healthchecks
-        if: always()
+        if: always() && !cancelled()
         env:
           HC_PING_KEY: ${{ secrets.HC_PING_KEY }}
           JOB_STATUS: ${{ job.status }}

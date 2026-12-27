@@ -168,6 +168,11 @@ the minute, and a `workflow_dispatch` starts within seconds. Each firing:
 - from 09:17 on, reads the live `pricing.json` and opens one **Catalog age warning** issue when `generatedAt`
   is 20 hours old or more, commenting on it at later firings and closing it once the catalog is fresh.
 
+**A merge that lands mid-sync restarts the sync.** If a pull request changes the same data files while a sync
+is running, the sync cannot replay its commit. It then queues one fresh run and cancels itself
+(`.github/scripts/push-with-retry.sh`), so it shows as cancelled, not failed. A restarted run that conflicts
+again fails.
+
 When GitHub's own late scheduled run arrives, its `gate` job stands down if today's sync already succeeded.
 The Worker needs the secret `GITHUB_DISPATCH_TOKEN` (a fine-grained token for this repository only, with
 Actions and Issues read/write); without it every firing logs a warning and does nothing, and
