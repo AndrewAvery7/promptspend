@@ -1,23 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as clarityModule from '@microsoft/react-native-clarity';
 import * as att from 'expo-tracking-transparency';
 import * as fbsdk from 'react-native-fbsdk-next';
 import { Platform } from 'react-native';
 
-import { CLARITY_PROJECT_ID, pauseRecordingWhileOpen, skipRecordingThisLaunch } from '../adTools';
 import {
   initUsageStats,
-  markRecordingNoticeSeen,
-  RECORDING_NOTICE_STORAGE_KEY,
-  recordingNoticeDue,
   refreshAdConsent,
   resetUsageStatsForTests,
   setUsageStatsEnabled,
   trackEvent,
-  USAGE_STATS_STORAGE_KEY,
 } from '../usageStats';
 
-const clarity = clarityModule as jest.Mocked<typeof clarityModule>;
 const fb = fbsdk as unknown as {
   Settings: Record<string, jest.Mock>;
   AppEventsLogger: { logEvent: jest.Mock; AppEvents: Record<string, string> };
@@ -39,78 +32,8 @@ beforeEach(async () => {
   resetUsageStatsForTests();
   jest.clearAllMocks();
   await AsyncStorage.clear();
-  // Most tests start after the one-time recording notice was answered; the
-  // notice's own tests clear this.
-  await AsyncStorage.setItem(RECORDING_NOTICE_STORAGE_KEY, 'seen');
   setOS(originalOS as 'ios' | 'android');
   tracking.getTrackingPermissionsAsync.mockResolvedValue(answer('undetermined'));
-});
-
-describe('Microsoft Clarity', () => {
-  it('starts with the app project once statistics are on', async () => {
-    await initUsageStats();
-    expect(clarity.initialize).toHaveBeenCalledTimes(1);
-    expect(clarity.initialize).toHaveBeenCalledWith(CLARITY_PROJECT_ID);
-  });
-
-  it('never starts while statistics are off, and pauses when they are turned off', async () => {
-    await AsyncStorage.setItem(USAGE_STATS_STORAGE_KEY, 'off');
-    await initUsageStats();
-    expect(clarity.initialize).not.toHaveBeenCalled();
-    await setUsageStatsEnabled(true);
-    expect(clarity.initialize).toHaveBeenCalledTimes(1);
-    await setUsageStatsEnabled(false);
-    expect(clarity.pause).toHaveBeenCalled();
-  });
-
-  it('never starts in a launch that came from a price-alert link', async () => {
-    skipRecordingThisLaunch();
-    await initUsageStats();
-    await refreshAdConsent();
-    expect(clarity.initialize).not.toHaveBeenCalled();
-  });
-
-  it('pauses while price-alert management is open, and resumes after', async () => {
-    await initUsageStats();
-    const end = pauseRecordingWhileOpen();
-    await settle();
-    expect(clarity.pause).toHaveBeenCalledTimes(1);
-    end();
-    end();
-    await settle();
-    expect(clarity.resume).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('screen-recording notice', () => {
-  beforeEach(async () => {
-    await AsyncStorage.removeItem(RECORDING_NOTICE_STORAGE_KEY);
-  });
-
-  it('keeps Clarity from starting until the notice is answered', async () => {
-    await initUsageStats();
-    expect(clarity.initialize).not.toHaveBeenCalled();
-    expect(await recordingNoticeDue()).toBe(true);
-    await markRecordingNoticeSeen();
-    expect(clarity.initialize).toHaveBeenCalledTimes(1);
-    expect(await AsyncStorage.getItem(RECORDING_NOTICE_STORAGE_KEY)).toBe('seen');
-    expect(await recordingNoticeDue()).toBe(false);
-  });
-
-  it('is not due while statistics are off, and answering it then starts nothing', async () => {
-    await AsyncStorage.setItem(USAGE_STATS_STORAGE_KEY, 'off');
-    expect(await recordingNoticeDue()).toBe(false);
-    await markRecordingNoticeSeen();
-    expect(clarity.initialize).not.toHaveBeenCalled();
-  });
-
-  it('remembers the answer on the next launch', async () => {
-    await markRecordingNoticeSeen();
-    resetUsageStatsForTests();
-    jest.clearAllMocks();
-    await initUsageStats();
-    expect(clarity.initialize).toHaveBeenCalledTimes(1);
-  });
 });
 
 describe('Facebook SDK', () => {

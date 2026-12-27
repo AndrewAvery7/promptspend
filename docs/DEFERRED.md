@@ -160,6 +160,9 @@ and cannot self-correct. See `$coverage` in `data/pricing-overrides.json`.
 > price-alert sign-up as `fb_mobile_complete_registration` with no details), both behind the existing "Share usage
 > statistics" switch, in `apps/mobile/src/lib/adTools.ts`. The ATT prompt now names Meta. LinkedIn has no mobile
 > SDK, so app sign-ups count as Meta conversions only.
+>
+> **Addendum, 2026-12-26.** Owner decision: Microsoft Clarity and its one-time recording notice are removed from the
+> iOS and Android apps. Google Analytics, the Facebook SDK and the website's Clarity stay as they are.
 
 **Analytics on either host, for launch measurement.** Considered because a
 launch is the one moment traffic is worth watching closely, and rejected

@@ -295,8 +295,8 @@ Provisional answers:
   manifest keeps `com.google.android.gms.permission.AD_ID`. Purposes:
   Analytics; Advertising or marketing. Declare it under Data safety too, as
   Device or other IDs (below), purposes adding Advertising or marketing.
-- From 0.2.2: Microsoft Clarity (processor, App interactions, Device or
-  other IDs, purpose Analytics) and the Facebook SDK (Meta: App interactions,
+- From 0.2.2 (Microsoft Clarity, also declared then, was removed on
+  2026-12-26; its data types stay declared for Google Analytics): the Facebook SDK (Meta: App interactions,
   Device or other IDs, Approximate location, purposes Analytics and
   Advertising or marketing). Meta receives the data as a third party, so
   **shared: Yes** (with Meta) for those three types whatever the Google

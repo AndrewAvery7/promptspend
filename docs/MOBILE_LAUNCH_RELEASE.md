@@ -57,8 +57,9 @@ in a polished native workflow.
 - Version 1 is free and shows no ads, and has no subscriptions, purchases or
   account creation. Since 0.2.1 (owner decision 2026-11-29) its usage
   statistics carry the advertising identifier; on iPhone only after the App
-  Tracking Transparency prompt is answered Allow. Since 0.2.2 Microsoft
-  Clarity and Meta's Facebook SDK follow the same switch.
+  Tracking Transparency prompt is answered Allow. Since 0.2.2 Meta's
+  Facebook SDK follows the same switch. (Microsoft Clarity, added in 0.2.2,
+  was removed on 2026-12-26.)
 - Saved scenarios, recent items, favorites, and appearance choices are local
   to the device.
 - Launch watchlists provide in-app intelligence. Native APNs/FCM push is a

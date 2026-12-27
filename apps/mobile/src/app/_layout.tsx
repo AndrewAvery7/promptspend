@@ -12,8 +12,6 @@ import { AppText, FONT_FAMILIES } from '@/components/AppText';
 import { getTabBarNavigatorStyle } from '@/lib/tabBarLayout';
 import { MobileThemeProvider, useMobileTheme } from '@/theme/useMobileTheme';
 import { askToTrack, initUsageStats, refreshAdConsent, trackEvent, trackScreen } from '@/lib/usageStats';
-import { skipRecordingThisLaunch } from '@/lib/adTools';
-import { showRecordingNoticeOnce } from '@/lib/recordingNotice';
 
 // Expo Router reads this before the tab navigator mounts. Keeping Home as the
 // anchor puts it beneath any deep-linked tab, so back navigation lands there.
@@ -40,19 +38,16 @@ export default function RootLayout() {
 function UsageStatsTracker() {
   const pathname = usePathname();
   const { hydrated, onboardingComplete } = useLaunchState();
-  // The one-time screen-recording notice, then Apple's "Allow tracking?"
+  // Apple's "Allow tracking?"
   // prompt (iPhone only, once): never during onboarding
   // (docs/MOBILE_LAUNCH_RELEASE.md), a few seconds after it is done or on a
   // later launch, and only while the app is in front, since iOS drops a request
-  // made while the app is still becoming active. The notice is answered first,
-  // so the two never stack.
+  // made while the app is still becoming active.
   useEffect(() => {
     if (!hydrated || !onboardingComplete) return;
     const ask = setTimeout(() => {
       if (AppState.currentState !== 'active') return;
-      void showRecordingNoticeOnce()
-        .catch(() => undefined)
-        .then(() => askToTrack());
+      void askToTrack();
     }, 3000);
     return () => clearTimeout(ask);
   }, [hydrated, onboardingComplete]);
@@ -64,11 +59,8 @@ function UsageStatsTracker() {
     return () => subscription.remove();
   }, []);
   useEffect(() => {
-    // A launch from a price-alert link (its address carries the private key)
-    // is never recorded by Clarity, decided before recording can start.
     void Linking.getInitialURL()
       .then((url) => {
-        if (url && /[?&]alerts=/.test(url)) skipRecordingThisLaunch();
         void initUsageStats();
         if (url?.startsWith('https://promptspend.com/')) trackEvent({ name: 'opened_from_link' });
       })

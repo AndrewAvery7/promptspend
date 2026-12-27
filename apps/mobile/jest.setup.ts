@@ -24,13 +24,8 @@ jest.mock('@react-native-firebase/analytics', () => ({
   setConsent: jest.fn(() => Promise.resolve()),
 }));
 
-// Microsoft Clarity and the Facebook SDK are native modules too; every call is
-// recorded so tests can check when recording and ad events start and stop.
-jest.mock('@microsoft/react-native-clarity', () => ({
-  initialize: jest.fn(),
-  pause: jest.fn(() => Promise.resolve(true)),
-  resume: jest.fn(() => Promise.resolve(true)),
-}));
+// The Facebook SDK is a native module too; every call is recorded so tests can
+// check when ad events start and stop.
 jest.mock('react-native-fbsdk-next', () => ({
   Settings: {
     initializeSDK: jest.fn(),
