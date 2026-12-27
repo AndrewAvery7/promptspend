@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-27T07:20:53.739Z",
+  "checkedAt": "2026-12-27T20:45:55.565Z",
   "facts": {
     "alibaba-account-info": {
       "status": "confirmed",
@@ -663,12 +663,14 @@
       "lastConfirmed": "2026-12-27"
     },
     "writer-tou-no-train": {
-      "status": "confirmed",
-      "lastConfirmed": "2026-12-27"
+      "status": "missing",
+      "lastConfirmed": "2026-12-27",
+      "changedOn": "2026-12-27"
     },
     "writer-trust-no-train": {
-      "status": "confirmed",
-      "lastConfirmed": "2026-12-27"
+      "status": "missing",
+      "lastConfirmed": "2026-12-27",
+      "changedOn": "2026-12-27"
     },
     "xai-credits-for-data": {
       "status": "confirmed",
@@ -699,9 +701,9 @@
       "lastConfirmed": "2026-12-27"
     },
     "xiaomi-agreement-recharge-in-advance": {
-      "status": "confirmed",
+      "status": "missing",
       "lastConfirmed": "2026-12-27",
-      "changedOn": "2026-12-26"
+      "changedOn": "2026-12-27"
     },
     "xiaomi-bonus-expires-40-days": {
       "status": "confirmed",

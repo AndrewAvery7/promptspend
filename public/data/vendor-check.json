@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-27T07:17:57.878Z",
+  "checkedAt": "2026-12-27T20:43:23.808Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -534,7 +534,7 @@
     {
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "ok": true,
-      "note": "44932 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "44951 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "byteplus-dola-seed-2-1-turbo",
         "byteplus-seed-2-0-pro",
@@ -1181,13 +1181,13 @@
       "id": "amazon.nova-2-pro-preview-20251202-v1-0",
       "url": "https://aws.amazon.com/nova/pricing/",
       "status": "confirmed",
-      "detail": "page lists $1.25/$10 (cached $0.3125)"
+      "detail": "page lists $1.25/$10"
     },
     {
       "id": "amazon.nova-2-lite-v1-0",
       "url": "https://aws.amazon.com/nova/pricing/",
       "status": "confirmed",
-      "detail": "page lists $0.3/$2.5 (cached $0.075)"
+      "detail": "page lists $0.3/$2.5"
     },
     {
       "id": "amazon.nova-premier-v1-0",
