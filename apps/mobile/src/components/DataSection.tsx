@@ -12,13 +12,7 @@ import { type Catalog } from '@promptspend/core';
 import type { MobileTheme } from '@/theme/tokens';
 import { modelRateDisplay } from '@/lib/pricingDisplay';
 import { useMobileTheme } from '@/theme/useMobileTheme';
-import {
-  getUsageStatsEnabled,
-  type LinkName,
-  setUsageStatsEnabled,
-  trackEvent,
-  markRecordingNoticeSeen,
-} from '@/lib/usageStats';
+import { getUsageStatsEnabled, type LinkName, setUsageStatsEnabled, trackEvent } from '@/lib/usageStats';
 
 const REPO_URL = 'https://github.com/AndrewAvery7/promptspend';
 const FEED_URL = `${REPO_URL}/commits/main/public/data/pricing.json.atom`;
@@ -236,21 +230,18 @@ export function DataSection({
           <View style={styles.switchCopy}>
             <Text style={styles.switchTitle}>Share usage statistics</Text>
             <Text style={styles.body}>
-              Google Analytics counts which screens are opened and when something is shared, Microsoft Clarity
-              records how screens are used with all text and images hidden, and Meta learns when the app is
-              opened and an alert sign-up is sent, with this device’s advertising ID for ad measurement and
-              audiences. Never your text, numbers, or email address.
+              Google Analytics counts which screens are opened and when something is shared, and Meta learns
+              when the app is opened and an alert sign-up is sent, with this device’s advertising ID for ad
+              measurement and audiences. Never your text, numbers, or email address.
             </Text>
           </View>
           <Switch
-            accessibilityLabel="Share usage statistics with Google Analytics, Microsoft Clarity and Meta"
+            accessibilityLabel="Share usage statistics with Google Analytics and Meta"
             disabled={usageStats === null}
             ios_backgroundColor={theme.border}
             onValueChange={(value) => {
               setUsageStats(value);
-              // The switch's own text names Clarity's recordings, so turning it
-              // on here counts as having seen the recording notice.
-              void setUsageStatsEnabled(value).then(() => (value ? markRecordingNoticeSeen() : undefined));
+              void setUsageStatsEnabled(value);
             }}
             trackColor={{ false: theme.border, true: theme.accent }}
             value={usageStats ?? false}

@@ -63,6 +63,10 @@ on their own schedule and are not releases.
 
 ### Changed
 
+- **The iOS and Android apps no longer use Microsoft Clarity** (owner decision 2026-12-26). The one-time "PromptSpend
+  records how its screens are used" message is gone and nothing is recorded. Google Analytics and the Facebook SDK are
+  unchanged, and so is Clarity on the website. It ships as an over-the-air update to 0.2.5; the Clarity package leaves
+  the app itself with the next store build.
 - **App 0.2.5 goes to the App Store and Google Play** (owner decision 2026-12-20) carrying the Images and Video
   sections. Phones on 0.2.4 cannot receive them over the air, because the expo-doctor drift update of 2026-12-18
   (`3f948f2`) changed native packages (react-native 0.88.2, react-native-screens 4.31, expo 58.1.4, expo-router

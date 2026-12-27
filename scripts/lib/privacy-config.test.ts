@@ -115,9 +115,8 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
         name,
       ),
     );
-    // Microsoft Clarity and the Facebook SDK since 0.2.2 (owner decision 2026-11-29), in adTools.ts.
+    // The Facebook SDK since 0.2.2 (owner decision 2026-11-29), in adTools.ts. Clarity was removed 2026-12-26.
     expect(tracking.sort()).toEqual([
-      '@microsoft/react-native-clarity',
       '@react-native-firebase/analytics',
       '@react-native-firebase/app',
       'react-native-fbsdk-next',
@@ -180,25 +179,24 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
     expect(read('docs/STORE_RELEASE_PACKAGE.md')).toContain('Tracking: **Yes, from 0.2.1.**');
   });
 
-  // Owner decision 2026-11-29: Microsoft Clarity and the Facebook SDK in the
-  // apps from 0.2.2, both behind the same switch, from one module only.
-  it('loads Clarity and the Facebook SDK only from adTools.ts, behind the statistics switch', () => {
+  // Owner decisions: the Facebook SDK in the apps from 0.2.2 (2026-11-29), from
+  // one module only; Microsoft Clarity and its notice removed (2026-12-26).
+  it('loads the Facebook SDK only from adTools.ts, and Clarity nowhere in the apps', () => {
     const SDK = /@microsoft\/react-native-clarity|react-native-fbsdk-next/;
     const holders = sources('apps/mobile/src').filter(
       (file) => !file.includes('/__tests__/') && SDK.test(read(file)),
     );
     expect(holders).toEqual(['apps/mobile/src/lib/adTools.ts']);
     const module = read('apps/mobile/src/lib/adTools.ts');
-    expect(module).toContain("export const CLARITY_PROJECT_ID = 'zlda7pfgyc';");
+    for (const file of sources('apps/mobile/src')) {
+      expect(read(file), file).not.toMatch(/react-native-clarity|zlda7pfgyc|recordingNotice/);
+    }
     expect(module.match(/\.logEvent\(/g)).toHaveLength(1);
     expect(module).toContain('logEvent(module.AppEventsLogger.AppEvents.CompletedRegistration)');
     expect(module).not.toMatch(/setUserData|setUserID|logPurchase|setCustomUserId|setCustomTag/);
-    const panel = read('apps/mobile/src/components/EmailAlertCenter.tsx');
-    expect(panel).toMatch(/if \(mode !== 'manage'\) return;\s*return pauseRecordingWhileOpen\(\);/);
     const policy = read('src/content/information/privacy.md');
-    expect(policy).toContain('**Microsoft Clarity (since version 0.2.2).**');
+    expect(policy).toContain('**Microsoft Clarity (no longer used in the app).**');
     expect(policy).toContain('**Facebook SDK (since version 0.2.2).**');
-    expect(policy).toContain('Our Clarity project for the app uses Strict masking');
     expect(policy).toContain('never your email address or the alert choices you made');
   });
 

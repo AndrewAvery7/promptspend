@@ -1,12 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
-import {
-  logAlertSignupConversion,
-  resetAdToolsForTests,
-  setRecordingNoticeSeen,
-  syncAdTools,
-} from './adTools';
+import { logAlertSignupConversion, resetAdToolsForTests, syncAdTools } from './adTools';
 
 /**
  * App usage statistics, reported to the PromptSpend Google Analytics property
@@ -29,13 +24,11 @@ import {
  * is re-read whenever the app comes back to the front. iOS hands out no IDFA
  * without Allow. The prompt is asked once, after onboarding.
  *
- * The same switch and the same advertising answer drive Microsoft Clarity's
- * screen recordings and the Facebook SDK (`adTools.ts`).
+ * The same switch and the same advertising answer drive the Facebook SDK
+ * (`adTools.ts`).
  */
 
 export const USAGE_STATS_STORAGE_KEY = 'promptspend.usageStats.v1';
-/** Set to 'seen' once the one-time screen-recording notice has been answered. */
-export const RECORDING_NOTICE_STORAGE_KEY = 'promptspend.recordingNotice.v1';
 
 export const USAGE_SCREENS = ['home', 'estimate', 'compare', 'data', 'learn', 'receipt'] as const;
 export type UsageScreen = (typeof USAGE_SCREENS)[number];
@@ -176,14 +169,11 @@ export async function refreshAdConsent(): Promise<void> {
 export function initUsageStats(): Promise<void> {
   ready ??= (async () => {
     let saved: string | null = null;
-    let notice: string | null = null;
     try {
       saved = await AsyncStorage.getItem(USAGE_STATS_STORAGE_KEY);
-      notice = await AsyncStorage.getItem(RECORDING_NOTICE_STORAGE_KEY);
     } catch {
-      // Unreadable storage keeps the defaults: statistics on, notice not seen.
+      // Unreadable storage keeps the defaults: statistics on.
     }
-    await setRecordingNoticeSeen(notice === 'seen');
     await apply(saved !== 'off');
   })();
   return ready;
@@ -216,28 +206,6 @@ export async function setUsageStatsEnabled(on: boolean): Promise<void> {
     // The choice still applies for this session.
   }
   await apply(on);
-}
-
-/** Whether the one-time screen-recording notice still has to be shown. */
-export async function recordingNoticeDue(): Promise<boolean> {
-  await initUsageStats();
-  if (!SUPPORTED || !enabled) return false;
-  try {
-    return (await AsyncStorage.getItem(RECORDING_NOTICE_STORAGE_KEY)) !== 'seen';
-  } catch {
-    return false;
-  }
-}
-
-/** Saves that the notice was answered; Clarity may start from now on. */
-export async function markRecordingNoticeSeen(): Promise<void> {
-  await initUsageStats();
-  try {
-    await AsyncStorage.setItem(RECORDING_NOTICE_STORAGE_KEY, 'seen');
-  } catch {
-    // The answer still applies for this session.
-  }
-  await setRecordingNoticeSeen(true);
 }
 
 /** Maps an Expo Router pathname to a screen name, or null for anything not on the list. */
