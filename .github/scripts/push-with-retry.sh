@@ -9,7 +9,16 @@
 #
 # So: on a refused push, replay this commit on top of the newer main and try
 # again, up to three times. If the replay genuinely conflicts with the newer
-# work, stop and fail exactly as before; never force anything.
+# work, stop; never force anything.
+#
+# A job may ask to be started over in that case instead of failing, by setting
+# RESTART_WORKFLOW to its own workflow file (needs GH_TOKEN with actions: write
+# and a boolean `restarted` input). On 2026-12-20 a pull request that corrected
+# prices was merged in the last seconds of a pricing sync. Both had edited the
+# catalog, so the sync's copy was out of date and only a fresh read could settle
+# it. This queues that fresh run and cancels this one, so the run is recorded as
+# superseded, not failed, and not succeeded either. Once only: a restarted run
+# (RESTARTED=true) that conflicts again fails loudly.
 #
 # Usage: push-with-retry.sh [branch]   (defaults to the current branch)
 set -euo pipefail
@@ -28,6 +37,14 @@ for attempt in $(seq 1 "$attempts"); do
   git fetch origin "$branch"
   if ! git rebase "origin/${branch}"; then
     git rebase --abort || true
+    if [ -n "${RESTART_WORKFLOW:-}" ] && [ "${RESTARTED:-}" != "true" ]; then
+      echo "::warning::Newer work on ${branch} changed the same files. Nothing was forced; starting a fresh run on top of it."
+      gh workflow run "$RESTART_WORKFLOW" --ref "$branch" -f restarted=true
+      gh run cancel "$GITHUB_RUN_ID"
+      # The cancellation ends this step. If it never arrives, fail below rather
+      # than let the job carry on as though it had published.
+      sleep "${CANCEL_WAIT_SECONDS:-120}"
+    fi
     echo "::error::This job's commit conflicts with newer work on ${branch}. Nothing was forced; rerun the workflow."
     exit 1
   fi
