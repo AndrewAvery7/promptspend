@@ -63,6 +63,9 @@ on their own schedule and are not releases.
 
 ### Changed
 
+- **App 0.2.6 goes to the App Store and Google Play** (owner decision 2026-12-26) so new installs never contain
+  Microsoft Clarity or its message; phones on 0.2.5 already had both removed over the air the same day. The native
+  Clarity package is gone from the build. Google Analytics and the Facebook SDK are unchanged.
 - **The iOS and Android apps no longer use Microsoft Clarity** (owner decision 2026-12-26). The one-time "PromptSpend
   records how its screens are used" message is gone and nothing is recorded. Google Analytics and the Facebook SDK are
   unchanged, and so is Clarity on the website. It ships as an over-the-air update to 0.2.5; the Clarity package leaves
