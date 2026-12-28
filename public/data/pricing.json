@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-28T07:22:22.032Z",
+  "generatedAt": "2026-12-28T15:26:36.801Z",
   "providers": [
     {
       "id": "anthropic",
@@ -5782,7 +5782,13 @@
       "pricing": {
         "input": 0.1,
         "output": 0.5,
-        "cachedInput": 0.01
+        "cachedInput": 0.01,
+        "intro": {
+          "input": 0.05,
+          "output": 0.25,
+          "cachedInput": 0.005,
+          "until": "2027-01-03"
+        }
       },
       "tokenizer": {
         "kind": "approx",
@@ -5796,7 +5802,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-27",
+        "lastVerified": "2026-12-28",
         "verifiedUrl": "https://docs.subq.ai/markdown/using-the-api/models.md",
         "needsReview": true,
         "reviewNote": "the vendor's own page disagrees with the record — page lists a promotional rate $0.05/$0.25 until December 27, 11:59 PM PST that is not recorded",
@@ -5815,7 +5821,13 @@
       "pricing": {
         "input": 0.1,
         "output": 0.5,
-        "cachedInput": 0.01
+        "cachedInput": 0.01,
+        "intro": {
+          "input": 0.05,
+          "output": 0.25,
+          "cachedInput": 0.005,
+          "until": "2027-01-03"
+        }
       },
       "tokenizer": {
         "kind": "approx",
@@ -5829,7 +5841,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-27",
+        "lastVerified": "2026-12-28",
         "verifiedUrl": "https://docs.subq.ai/markdown/using-the-api/models.md",
         "needsReview": true,
         "reviewNote": "the vendor's own page disagrees with the record — page lists a promotional rate $0.05/$0.25 until December 27, 11:59 PM PST that is not recorded",
