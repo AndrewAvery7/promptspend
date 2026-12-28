@@ -86,6 +86,7 @@ import { renderFeed } from '../src/lib/seo/feed';
 import { buildHistory, toCsv } from './lib/price-history';
 import { loadCatalogVersions } from './price-history-git';
 import type { PriceHistory } from '../src/lib/pricing/history';
+import { EARLY_CLICKS_SCRIPT } from '@/lib/early-clicks';
 import { assertImageCatalog } from '@/lib/images/types';
 import { assertVideoCatalog } from '@/lib/video/types';
 import {
@@ -212,10 +213,12 @@ async function headerAssets(): Promise<NonNullable<RenderContext['chrome']>> {
     );
   }
 
-  const themeInit = `assets/site-theme.${sha256Base64(THEME_INIT)
+  // The early-click memory rides along: it too has to run before the header's own script arrives.
+  const headScript = THEME_INIT + EARLY_CLICKS_SCRIPT;
+  const themeInit = `assets/site-theme.${sha256Base64(headScript)
     .replace(/[^a-zA-Z0-9]/g, '')
     .slice(0, 8)}.js`;
-  await writeFileAt(themeInit, THEME_INIT);
+  await writeFileAt(themeInit, headScript);
   return { script: `/${manifest[entryKey].file}`, themeInit: `/${themeInit}`, styles, fonts };
 }
 

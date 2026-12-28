@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vitest/config';
 import { loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { renderReceiptInstructions, renderReceiptSpecJson } from './src/receipt/receiptSpec';
@@ -13,6 +14,7 @@ import {
   AD_PIXEL_SCRIPT_ORIGINS,
 } from './src/lib/analytics/ad-pixels';
 import { CLARITY_POLICY_ORIGINS } from './src/lib/analytics/clarity';
+import { EARLY_CLICKS_SCRIPT } from './src/lib/early-clicks';
 
 // GitHub Pages serves the site from /<repo>/ unless a custom domain is configured;
 // set BASE_PATH=/ in the workflow when deploying to one. The dev server always
@@ -122,17 +124,36 @@ function buildTimeChrome(): {
  * (src/lib/static-shell.ts). The wrapper is `display: contents`, so it adds no box of its own.
  */
 function homeShell(html: string | null): Plugin {
+  const hash = createHash('sha256').update(EARLY_CLICKS_SCRIPT).digest('hex').slice(0, 8);
+  const earlyClicks = `assets/early-clicks.${hash}.js`;
   return {
     name: 'promptspend-home-shell',
     transformIndexHtml(page, ctx) {
       if (!html || ctx.path !== '/index.html') return undefined;
       const marker = '<div id="root">';
       if (!page.includes(marker)) throw new Error('index.html has no <div id="root"> for the home shell');
-      return page.replace(
-        marker,
-        `${marker}
+      return {
+        html: page.replace(
+          marker,
+          `${marker}
       <div class="home-shell">${html}</div>`,
-      );
+        ),
+        // Remembers a click on those buttons until the app is there to answer it. Not `async`:
+        // it has to be listening before they are on screen, and it loads beside the stylesheet,
+        // which the first paint waits for anyway.
+        tags: ctx.bundle
+          ? [
+              {
+                tag: 'script',
+                attrs: { src: `${base}${earlyClicks}` },
+                injectTo: 'head' as const,
+              },
+            ]
+          : [],
+      };
+    },
+    generateBundle() {
+      if (html) this.emitFile({ type: 'asset', fileName: earlyClicks, source: EARLY_CLICKS_SCRIPT });
     },
   };
 }

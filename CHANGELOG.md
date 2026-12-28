@@ -13,6 +13,11 @@ on their own schedule and are not releases.
   home on every page, and opens the Estimate view in place inside the calculator. Model names in the Compare table
   open the model's price page. The free-tier verdict is plain words with a dot, no longer a pill that looks like a
   button.
+- **A click made while a page is still loading is no longer lost.** The header is on screen before the code behind it
+  has arrived, longest on the home page, which waits for the price list. The last button clicked in that gap is now
+  carried out as soon as the page is live (`src/lib/early-clicks.ts`).
+- **Links in the calculator are readable in dark mode chosen by hand.** Links with no style of their own, such as
+  Compare's sources, took the browser's blue, which follows the computer's setting and not the site's switch.
 - **The header no longer covers a third of a phone's screen.** On phones it scrolls away with the page, its controls
   fit on the logo's row, and search is an icon instead of "Ctrl K".
 - **Free-tier pages offer a next step beside the answer:** the free LLM API comparison and the provider's prices.
