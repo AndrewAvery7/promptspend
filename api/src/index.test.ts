@@ -247,6 +247,30 @@ describe('documents that do not need the catalog', () => {
     }
   });
 
+  it('moves everything on www to the apex in one hop, keeping the path and query', async () => {
+    for (const [from, to] of [
+      ['https://www.promptspend.dev/', 'https://promptspend.dev/'],
+      ['http://www.promptspend.dev/', 'https://promptspend.dev/'],
+      [
+        'http://www.promptspend.dev/v1/models?provider=openai',
+        'https://promptspend.dev/v1/models?provider=openai',
+      ],
+    ] as const) {
+      const response = await SELF.fetch(from, { redirect: 'manual' });
+      expect(response.status, from).toBe(301);
+      expect(response.headers.get('Location'), from).toBe(to);
+    }
+
+    const post = await SELF.fetch('https://www.promptspend.dev/mcp', {
+      method: 'POST',
+      body: '{}',
+      redirect: 'manual',
+    });
+    expect(post.status).toBe(308);
+    expect(post.headers.get('Location')).toBe('https://promptspend.dev/mcp');
+    expect(originHits).toBe(0);
+  });
+
   it('serves the tag loader: page views only, no advanced matching, no custom events', async () => {
     const response = await get('/t.js');
     const js = await response.text();

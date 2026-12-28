@@ -7,15 +7,14 @@
 
   // The developer hub and the public pricing API, on the .dev apex.
   //
-  // A Cloudflare Redirect Rule currently sends this hostname to promptspend.com
-  // — Rules run *before* Workers, so that rule has to be narrowed to
-  // `www.promptspend.dev` before this Worker ever sees a request. See
-  // docs/API.md, "Going live".
-  //
-  // Only the apex. Serving the same documents on `www` as well would put two
-  // hosts in competition for the same words, which is the one rule
-  // docs/DOMAINS.md says never to break.
-  "routes": [{ "pattern": "promptspend.dev", "custom_domain": true }],
+  // `www` is attached only so that it can be redirected: the Worker answers every
+  // request there with a redirect to the apex (`wwwRedirect` in src/index.ts).
+  // Serving the same documents on both would put two hosts in competition for the
+  // same words, which is the one rule docs/DOMAINS.md says never to break.
+  "routes": [
+    { "pattern": "promptspend.dev", "custom_domain": true },
+    { "pattern": "www.promptspend.dev", "custom_domain": true },
+  ],
 
   "vars": {
     // The catalog is read from the site at request time rather than bundled

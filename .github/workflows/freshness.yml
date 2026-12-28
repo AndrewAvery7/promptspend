@@ -172,7 +172,7 @@ jobs:
       - name: Check the certificates visitors see
         id: certs
         env:
-          HOSTS: promptspend.com www.promptspend.com promptspend.dev api.promptspend.dev updates.promptspend.dev
+          HOSTS: promptspend.com www.promptspend.com promptspend.dev www.promptspend.dev api.promptspend.dev updates.promptspend.dev
           MIN_DAYS: 14
         run: |
           set -uo pipefail

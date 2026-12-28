@@ -28,6 +28,12 @@ reserved documentation address that goes nowhere on purpose — because a Redire
 Rule needs _some_ proxied record before traffic reaches Cloudflare at all; the
 Worker's custom domain replaces it.
 
+**Since 2026-12-28 the hub's Worker does the `www` redirect.** The narrowed rule
+never worked: `www.promptspend.dev` had no DNS record, so the name did not resolve
+and no request reached the rule. `www` is now a second custom domain in
+`api/wrangler.jsonc`, which creates the record and the certificate, and
+`wwwRedirect` in `api/src/index.ts` sends every path to the apex.
+
 ### Certificates
 
 **Status: changed 2026-10-24.** Both `promptspend.com` and `www.promptspend.com`
