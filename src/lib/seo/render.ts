@@ -779,6 +779,12 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
               <img src="${escapeHtml(href(ctx, '/serverdex-badge-light.svg'))}" alt="PromptSpend — listed on Serverdex" width="123" height="40" />
             </picture>
           </a>
+          <a href="https://buildlist.io" target="_blank" rel="noopener noreferrer">
+            <picture>
+              <source srcset="${escapeHtml(href(ctx, '/buildlist-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
+              <img src="${escapeHtml(href(ctx, '/buildlist-badge-light.svg'))}" alt="Featured on Buildlist" width="80" height="40" />
+            </picture>
+          </a>
           <span class="footer__badge-break" aria-hidden="true"></span>
           <a href="https://mcpservers.org/servers/andrewavery7/promptspend" target="_blank" rel="noopener noreferrer">
             <img class="footer__badge-strip" src="${escapeHtml(href(ctx, '/mcpservers-badge.svg'))}" alt="PromptSpend listed on mcpservers.org" width="228" height="28" />

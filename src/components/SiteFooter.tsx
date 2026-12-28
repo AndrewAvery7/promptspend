@@ -62,6 +62,9 @@ import {
   SERVERDEX_BADGE_DARK,
   SERVERDEX_BADGE_LIGHT,
   SERVERDEX_URL,
+  BUILDLIST_BADGE_DARK,
+  BUILDLIST_BADGE_LIGHT,
+  BUILDLIST_URL,
   SWB_BADGE_DARK,
   SWB_BADGE_LIGHT,
   SUPPORT_URL,
@@ -336,6 +339,14 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               src={theme === 'dark' ? SERVERDEX_BADGE_DARK : SERVERDEX_BADGE_LIGHT}
               alt="PromptSpend — listed on Serverdex"
               width={123}
+              height={40}
+            />
+          </a>
+          <a href={BUILDLIST_URL} target="_blank" rel="noopener noreferrer">
+            <img
+              src={theme === 'dark' ? BUILDLIST_BADGE_DARK : BUILDLIST_BADGE_LIGHT}
+              alt="Featured on Buildlist"
+              width={80}
               height={40}
             />
           </a>
