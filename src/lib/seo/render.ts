@@ -3447,6 +3447,10 @@ ${record.unpublished.map((item) => `          <li>${escapeHtml(item)}</li>`).joi
         <div class="card answer">
           <p>${verdictBadge(record.verdict)}</p>
           <p class="answer-text">${escapeHtml(record.answer)}</p>
+          <p class="answer-next">
+            <a href="${escapeHtml(href(ctx, FREE_TIERS_PATH))}">${record.verdict === 'ongoing' ? 'Compare with other free LLM APIs' : 'See which LLM APIs are free'}</a>
+            <a href="${escapeHtml(href(ctx, page.providerPath))}">${escapeHtml(name)} API prices</a>
+          </p>
         </div>
         <div class="card tablewrap" tabindex="0">
           <table>

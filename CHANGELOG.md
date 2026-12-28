@@ -7,6 +7,16 @@ on their own schedule and are not releases.
 
 ## Unreleased
 
+### Fixed
+
+- **Things visitors clicked for nothing now do something** (Clarity recordings, week of 2026-12-20). The logo links
+  home on every page, and opens the Estimate view in place inside the calculator. Model names in the Compare table
+  open the model's price page. The free-tier verdict is plain words with a dot, no longer a pill that looks like a
+  button.
+- **The header no longer covers a third of a phone's screen.** On phones it scrolls away with the page, its controls
+  fit on the logo's row, and search is an icon instead of "Ctrl K".
+- **Free-tier pages offer a next step beside the answer:** the free LLM API comparison and the provider's prices.
+
 ### Added
 
 - **The newest models are listed on the home page and on `/models/`.** Each links to its price page and its main

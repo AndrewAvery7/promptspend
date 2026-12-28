@@ -12,6 +12,9 @@ import { isSpecialized } from '@/lib/pricing/specialty';
 import { Rate, useAsOf } from './PromoRate';
 import { rateOn } from '@/lib/pricing/promo';
 import { FREE_TIERS_URL } from '@/config';
+import { modelSlug } from '@/lib/seo/slug';
+
+const BASE = import.meta.env.BASE_URL;
 
 interface CompareViewProps {
   catalog: Catalog;
@@ -808,7 +811,16 @@ function CatalogTable({
                     />
                   </td>
                   <td className="align-left">
-                    <span className="model-name">{model.displayName}</span> <SpecialtyBadge model={model} />{' '}
+                    {/* The same rule the page builder uses: an alias or a row its source
+                        dropped has no price page, so its name stays plain text. */}
+                    {!model.aliasOf && model.provenance.stale !== true ? (
+                      <a className="model-name" href={`${BASE}models/${modelSlug(model.id)}/`}>
+                        {model.displayName}
+                      </a>
+                    ) : (
+                      <span className="model-name">{model.displayName}</span>
+                    )}{' '}
+                    <SpecialtyBadge model={model} />{' '}
                     {rateOn(model, 'input', asOf).promo && (
                       <span className="badge badge--intro">INTRO PRICE</span>
                     )}

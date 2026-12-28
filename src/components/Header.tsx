@@ -105,7 +105,22 @@ export function Header(props: HeaderProps) {
   return (
     <header className="header">
       <div className="header__inner">
-        <div className="logo">
+        {/* A link everywhere, as people expect of a logo: it was plain text until
+            2026-12-28, and session recordings showed visitors clicking it for
+            nothing. Inside the calculator it opens the Estimate view in place,
+            because a reload would throw away the numbers already typed in. */}
+        <a
+          className="logo"
+          href={props.base}
+          aria-label="PromptSpend home"
+          onClick={(event) => {
+            const newTab = event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
+            if (props.view === null || newTab) return;
+            event.preventDefault();
+            props.onView('estimate');
+            window.scrollTo({ top: 0 });
+          }}
+        >
           <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
             <rect
               x="1.5"
@@ -128,7 +143,7 @@ export function Header(props: HeaderProps) {
           <span>
             Prompt<span className="logo__mark">Spend</span>
           </span>
-        </div>
+        </a>
 
         <nav className="nav" aria-label="Main">
           {section !== 'text' ? (
@@ -175,6 +190,21 @@ export function Header(props: HeaderProps) {
         <div className="header__spacer" />
 
         <button type="button" className="kbd-button" onClick={props.onCommandPalette}>
+          {/* Phones only, where the shortcut beside it means nothing. */}
+          <svg
+            className="kbd-button__icon"
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20.5 20.5L16 16" />
+          </svg>
           <span>
             Search <span className="visually-hidden">&amp; commands</span>
           </span>

@@ -179,6 +179,16 @@ describe('renderFreeTierPage', () => {
     expect(html.match(/class="conflict"/g)).toHaveLength(2);
   });
 
+  it('offers a next step beside the answer, worded for what the answer was', () => {
+    const next = (page: string) => page.match(/<p class="answer-next">[\s\S]*?<\/p>/)![0];
+    expect(next(html)).toContain('href="/free-tiers/">Compare with other free LLM APIs</a>');
+    expect(next(html)).toContain('href="/providers/acme/">');
+    const paid = free.pages.find((page) => page.record.verdict === 'none')!;
+    expect(next(renderFreeTierPage(paid, CTX))).toContain(
+      'href="/free-tiers/">See which LLM APIs are free</a>',
+    );
+  });
+
   it('lists what the vendor does not publish', () => {
     expect(html).toContain('What Acme doesn&rsquo;t publish');
     expect(html).toContain('Rate limits, shown only in the console.');

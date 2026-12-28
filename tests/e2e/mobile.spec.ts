@@ -108,6 +108,57 @@ test('the main navigation scrolls instead of squashing its items', async ({ page
   ).toHaveAttribute('href', /\/free-tiers\/$/);
 });
 
+test('on a phone the header keeps its controls on one row and scrolls away', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) > 760, 'phones only');
+  for (const path of ['/', '/providers/cohere/free/']) {
+    await page.goto(path);
+    const search = page.getByRole('button', { name: /^Search/ });
+    await expect(search).toBeVisible();
+    await expect(page.locator('.kbd-button kbd'), 'a phone has no Ctrl key').toBeHidden();
+    const tops = await page
+      .locator('.header .logo, .header .kbd-button, .header .icon-button')
+      .evaluateAll((items) =>
+        items.map((item) => {
+          const box = item.getBoundingClientRect();
+          return Math.round(box.top + box.height / 2);
+        }),
+      );
+    expect(tops).toHaveLength(4);
+    expect(Math.max(...tops) - Math.min(...tops), `${path}: a control wrapped`).toBeLessThan(8);
+
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await expect(page.locator('.header'), `${path}: the header still covers the page`).not.toBeInViewport();
+  }
+});
+
+test('the logo and the model names in Compare open their pages', async ({ page }) => {
+  await page.goto('/providers/cohere/free/');
+  await page.getByRole('link', { name: 'PromptSpend home' }).click();
+  await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/(\?.*)?$/);
+  // The home page is drawn before its buttons work; a click before then is lost.
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  const names = page.locator('table.catalog a.model-name');
+  await expect(names.first()).toBeVisible();
+  const ink = await names
+    .first()
+    .evaluate((a) => [getComputedStyle(a).color, getComputedStyle(a.parentElement!).color]);
+  expect(ink[0], 'the default link blue is unreadable in dark mode').toBe(ink[1]);
+  // Every link, not a sample: a name that opens a missing page is worse than plain text.
+  const paths = await names.evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).pathname));
+  expect(paths.length).toBeGreaterThan(20);
+  // By canonical address, not status: the preview server answers a missing
+  // path with the calculator and a 200.
+  const missing = await page.evaluate(
+    async (all) =>
+      (await Promise.all(all.map(async (path) => ({ path, html: await (await fetch(path)).text() }))))
+        .filter(({ path, html }) => !new RegExp(`rel="canonical" href="[^"]*${path}"`).test(html))
+        .map(({ path }) => path),
+    paths,
+  );
+  expect(missing).toEqual([]);
+});
+
 test.describe('the generated pages', () => {
   for (const { path, name } of GENERATED) {
     test(`${name} fits its viewport`, async ({ page }) => {
