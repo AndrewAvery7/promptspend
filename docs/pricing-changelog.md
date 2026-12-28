@@ -2348,3 +2348,16 @@ value that moves in the same run as its source URL is a correction.
 
 - **Metadata** `mistral-mistral-large-4` — maxOutput: 1048576 → 262144
 - **Metadata** `mistral-mistral-large-4-0` — maxOutput: 1048576 → 262144
+
+## 2026-12-28
+
+- **Coverage** `subq-subq-savant-1.4` — intro.input no longer published: 0.05 → —
+- **Coverage** `subq-subq-savant-1.4` — intro.output no longer published: 0.25 → —
+- **Coverage** `subq-subq-savant-1.4` — intro.until no longer published: 2026-12-27 → —
+- **Coverage** `subq-subq-savant-1.5` — intro.input no longer published: 0.05 → —
+- **Coverage** `subq-subq-savant-1.5` — intro.output no longer published: 0.25 → —
+- **Coverage** `subq-subq-savant-1.5` — intro.until no longer published: 2026-12-27 → —
+- **Review** `subq-subq-savant-1.4` — provenance.needsReview: — → true
+- **Review** `subq-subq-savant-1.4` — provenance.reviewNote: — → the vendor's own page disagrees with the record — page lists a promotional rate $0.05/$0.25 until December 27, 11:59 PM PST that is not recorded
+- **Review** `subq-subq-savant-1.5` — provenance.needsReview: — → true
+- **Review** `subq-subq-savant-1.5` — provenance.reviewNote: — → the vendor's own page disagrees with the record — page lists a promotional rate $0.05/$0.25 until December 27, 11:59 PM PST that is not recorded

@@ -2312,8 +2312,8 @@
     },
     "/models/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-25",
-      "fingerprint": "11abbdc2311dfb"
+      "lastmod": "2026-12-28",
+      "fingerprint": "02b6aad76963f0"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -3222,13 +3222,13 @@
     },
     "/models/subq-savant-1-4/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-22",
-      "fingerprint": "02543828fde541"
+      "lastmod": "2026-12-28",
+      "fingerprint": "02b86daab2901f"
     },
     "/models/subq-savant-1-5/": {
       "published": "2026-12-22",
-      "lastmod": "2026-12-22",
-      "fingerprint": "1ad64d3bdf27f1"
+      "lastmod": "2026-12-28",
+      "fingerprint": "1e5796885389f6"
     },
     "/models/tencent-hy3/": {
       "published": "2026-12-03",
@@ -3422,8 +3422,8 @@
     },
     "/providers/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-25",
-      "fingerprint": "19239170a0bea6"
+      "lastmod": "2026-12-28",
+      "fingerprint": "04fe6b2f27f130"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -3512,8 +3512,8 @@
     },
     "/providers/subquadratic/": {
       "published": "2026-12-03",
-      "lastmod": "2026-12-22",
-      "fingerprint": "0bd79edb9982e4"
+      "lastmod": "2026-12-28",
+      "fingerprint": "19a4e66a46c722"
     },
     "/providers/tencent/": {
       "published": "2026-12-03",

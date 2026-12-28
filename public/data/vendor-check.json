@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-27T20:43:23.808Z",
+  "checkedAt": "2026-12-28T07:18:24.728Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -534,7 +534,7 @@
     {
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "ok": true,
-      "note": "44951 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "44781 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "byteplus-dola-seed-2-1-turbo",
         "byteplus-seed-2-0-pro",
@@ -1396,14 +1396,14 @@
     {
       "id": "subq-subq-savant-1.4",
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
-      "status": "confirmed",
-      "detail": "page shows only the promotional rate $0.05/$0.25 until 2026-12-27, which agrees; the standard rate $0.1/$0.5 is not printed and stays unverified until the window closes"
+      "status": "mismatch",
+      "detail": "page lists a promotional rate $0.05/$0.25 until December 27, 11:59 PM PST that is not recorded"
     },
     {
       "id": "subq-subq-savant-1.5",
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
-      "status": "confirmed",
-      "detail": "page shows only the promotional rate $0.05/$0.25 until 2026-12-27, which agrees; the standard rate $0.1/$0.5 is not printed and stays unverified until the window closes"
+      "status": "mismatch",
+      "detail": "page lists a promotional rate $0.05/$0.25 until December 27, 11:59 PM PST that is not recorded"
     },
     {
       "id": "sakana-fugu-ultra-v2.0",
@@ -1616,7 +1616,7 @@
       "detail": "page lists $0.1/$0.4 (cached $0.01)"
     }
   ],
-  "confirmed": 177,
-  "mismatched": 0,
+  "confirmed": 175,
+  "mismatched": 2,
   "unconfirmed": 0
 }
