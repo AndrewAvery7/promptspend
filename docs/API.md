@@ -144,8 +144,8 @@ rule:
   **equals `www.promptspend.dev`**
 - Change the target to `https://promptspend.dev` (preserving path and query)
 
-That single edit frees the apex and keeps `www` from dead-ending. Do not delete
-the rule outright unless you also delete the `www` DNS record.
+That single edit frees the apex. The Worker itself redirects `www` to the apex
+(since 2026-12-28), so the rule is optional once the Worker is deployed.
 
 ### 2. Deploy
 

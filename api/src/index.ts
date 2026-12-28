@@ -118,10 +118,30 @@ function httpsRedirect(url: URL): Response | null {
   return new Response(null, { status: 301, headers: { Location: target.toString() } });
 }
 
+/**
+ * `www.promptspend.dev` moves to the apex, whatever was asked for.
+ *
+ * One hostname serves the hub, so the two never compete in search results (see
+ * docs/DOMAINS.md). It goes straight to https, so a plain-http visitor makes one
+ * hop rather than two. 308 for anything that is not a read, because a 301 lets a
+ * client turn an MCP POST into a GET.
+ */
+function wwwRedirect(url: URL, method: string): Response | null {
+  if (url.hostname !== 'www.promptspend.dev') return null;
+  const target = new URL(url);
+  target.protocol = 'https:';
+  target.hostname = 'promptspend.dev';
+  const status = method === 'GET' || method === 'HEAD' ? 301 : 308;
+  return new Response(null, { status, headers: { Location: target.toString() } });
+}
+
 async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, '') || '/';
   const method = request.method.toUpperCase();
+
+  const toApex = wwwRedirect(url, method);
+  if (toApex) return toApex;
 
   const upgrade = httpsRedirect(url);
   if (upgrade) return upgrade;
