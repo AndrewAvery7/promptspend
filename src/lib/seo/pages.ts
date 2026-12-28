@@ -392,12 +392,15 @@ function modelDescription(
   providerName: string,
   chatbotMonthly: number,
 ): string {
-  const verified = model.provenance.lastVerified;
+  // No check date here: the sync moves it every morning, so 185 descriptions a
+  // day changed while the page's `dateModified` rightly did not (Ahrefs,
+  // 2026-12-28). The page itself shows the date beside its source.
   return fitDescription([
-    `${providerName}'s ${model.displayName} costs ${rate(pricing.input)} per 1M input tokens and ${rate(pricing.output)} per 1M output tokens, checked ${verified}. Priced here on three real workloads.`,
-    `${model.displayName}: ${rate(pricing.input)} per 1M input tokens, ${rate(pricing.output)} per 1M output, checked ${verified}. A support chatbot on it runs ${formatCompactMoney(chatbotMonthly)}/mo.`,
-    `${model.displayName}: ${rate(pricing.input)} in / ${rate(pricing.output)} out per 1M tokens, checked ${verified}. Costed on three real workloads.`,
-    `${model.displayName} API pricing, checked ${verified}.`,
+    `${providerName}'s ${model.displayName} costs ${rate(pricing.input)} per 1M input tokens and ${rate(pricing.output)} per 1M output tokens. See three real workloads priced, the source and its check date.`,
+    `${providerName}'s ${model.displayName} costs ${rate(pricing.input)} per 1M input tokens and ${rate(pricing.output)} per 1M output tokens. Priced here on three real workloads.`,
+    `${model.displayName}: ${rate(pricing.input)} per 1M input tokens, ${rate(pricing.output)} per 1M output. A support chatbot on it runs ${formatCompactMoney(chatbotMonthly)}/mo.`,
+    `${model.displayName}: ${rate(pricing.input)} in / ${rate(pricing.output)} out per 1M tokens. Costed on three real workloads.`,
+    `${model.displayName} API pricing, with its source and check date.`,
   ]);
 }
 

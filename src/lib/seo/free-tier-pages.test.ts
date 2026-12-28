@@ -137,7 +137,7 @@ describe('buildFreeTierPages', () => {
     for (const page of [...free.pages, free.index]) {
       const written = (text: string) => text.replace(/[&<>"']/g, '-----').length;
       expect(written(page.title)).toBeLessThanOrEqual(70);
-      expect(written(page.description)).toBeLessThanOrEqual(165);
+      expect(written(page.description)).toBeLessThanOrEqual(160);
     }
   });
 });

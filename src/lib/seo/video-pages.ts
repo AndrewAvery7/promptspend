@@ -28,6 +28,7 @@ import {
 import type { VideoCatalog, VideoModel, VideoPrice, VideoProvider, VideoResolution } from '../video/types';
 import type { Faq } from './faq';
 import { fingerprint, recordedPairs, resolveLastmod, type LedgerPage, type PageLedger } from './ledger';
+import { fitDescription } from './pages';
 import {
   absolute,
   breadcrumbHtml,
@@ -158,7 +159,7 @@ export function comparisonSlug(a: string, b: string): string {
   return `${first}-vs-${second}`;
 }
 
-/** Short enough for a search result: titles stay under 70 characters, descriptions under 165. */
+/** Short enough for a search result: titles stay under 70 characters, descriptions within 160. */
 function clip(text: string, max: number): string {
   // Measured as the page carries it: check:seo counts an apostrophe as `&#39;`.
   let out = text;
@@ -198,10 +199,11 @@ export function buildVideoPages(catalog: VideoCatalog, options: BuildVideoPagesO
       print,
       lastmod: dated(path, print, lastmodOf(model)),
       title: clip(`${model.displayName} cost per second (${provider.name})`, 70),
-      description: clip(
+      description: fitDescription([
         `${model.displayName} costs from ${formatVideoPrice(from.usdPerSecond)} per second of video${span}, read from the ${provider.name} pricing page. Every resolution, an estimator and comparisons.`,
-        165,
-      ),
+        `${model.displayName} costs from ${formatVideoPrice(from.usdPerSecond)} per second of video${span} on the ${provider.name} pricing page. Every resolution, an estimator and comparisons.`,
+        `${model.displayName} costs from ${formatVideoPrice(from.usdPerSecond)} per second of video${span}, from ${provider.name}. Every resolution, an estimator and comparisons.`,
+      ]),
       neighbours: nearest(model, models, ESTIMATOR_SLOTS - 1),
       comparisons: [],
     });
@@ -226,10 +228,11 @@ export function buildVideoPages(catalog: VideoCatalog, options: BuildVideoPagesO
       print,
       lastmod: dated(path, print, newest([a.lastmod, b.lastmod])),
       title: clip(`${a.model.displayName} vs ${b.model.displayName}: cost per second`, 70),
-      description: clip(
+      description: fitDescription([
         `${a.model.displayName} (${a.provider.name}) and ${b.model.displayName} (${b.provider.name}) side by side: price per second of video at every resolution, and what a month of clips costs.`,
-        165,
-      ),
+        `${a.model.displayName} (${a.provider.name}) vs ${b.model.displayName} (${b.provider.name}): price per second of video at every resolution, and what a month of clips costs.`,
+        `${a.model.displayName} vs ${b.model.displayName}: price per second of video at every resolution, and what a month of clips costs.`,
+      ]),
     });
   };
   for (const page of pages.values()) {
@@ -261,7 +264,7 @@ export function buildVideoPages(catalog: VideoCatalog, options: BuildVideoPagesO
       title: 'AI video generation prices: cost per second, every model',
       description: clip(
         `What ${modelPages.length} AI video models from ${providers} providers cost per second of video, at every resolution, with and without sound, from each vendor's own pricing page.`,
-        165,
+        160,
       ),
     },
     compareIndex: {
@@ -271,7 +274,7 @@ export function buildVideoPages(catalog: VideoCatalog, options: BuildVideoPagesO
       title: 'Compare AI video models by cost per second',
       description: clip(
         `${comparisons.length} side-by-side price comparisons of AI video models: cost per second of video at every resolution and what a month of clips costs on each.`,
-        165,
+        160,
       ),
     },
     models: modelPages,

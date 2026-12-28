@@ -27,6 +27,7 @@ import {
 import type { ImageCatalog, ImageModel, ImagePrice, ImageProvider, ImageSize } from '../images/types';
 import type { Faq } from './faq';
 import { fingerprint, recordedPairs, resolveLastmod, type LedgerPage, type PageLedger } from './ledger';
+import { fitDescription } from './pages';
 import {
   absolute,
   breadcrumbHtml,
@@ -142,7 +143,7 @@ export function comparisonSlug(a: string, b: string): string {
   return `${first}-vs-${second}`;
 }
 
-/** Short enough for a search result: titles stay under 70 characters, descriptions under 165. */
+/** Short enough for a search result: titles stay under 70 characters, descriptions within 160. */
 function clip(text: string, max: number): string {
   // Measured as the page carries it: check:seo counts an apostrophe as `&#39;`.
   let out = text;
@@ -182,10 +183,11 @@ export function buildImagePages(catalog: ImageCatalog, options: BuildImagePagesO
       print,
       lastmod: dated(path, print, lastmodOf(model)),
       title: clip(`${model.displayName} price per image (${provider.name})`, 70),
-      description: clip(
+      description: fitDescription([
         `${model.displayName} costs from ${formatImagePrice(from.usd)} per image${span}, read from the ${provider.name} pricing page. Every size and quality, an estimator and comparisons.`,
-        165,
-      ),
+        `${model.displayName} costs from ${formatImagePrice(from.usd)} per image${span} on the ${provider.name} pricing page. Every size and quality, an estimator and comparisons.`,
+        `${model.displayName} costs from ${formatImagePrice(from.usd)} per image${span}, from ${provider.name}. Every size and quality, an estimator and comparisons.`,
+      ]),
       neighbours: nearest(model, models, ESTIMATOR_SLOTS - 1),
       comparisons: [],
     });
@@ -210,10 +212,11 @@ export function buildImagePages(catalog: ImageCatalog, options: BuildImagePagesO
       print,
       lastmod: dated(path, print, newest([a.lastmod, b.lastmod])),
       title: clip(`${a.model.displayName} vs ${b.model.displayName}: price per image`, 70),
-      description: clip(
+      description: fitDescription([
         `${a.model.displayName} (${a.provider.name}) and ${b.model.displayName} (${b.provider.name}) side by side: price per image at every size, and what 1,000 images a month cost on each.`,
-        165,
-      ),
+        `${a.model.displayName} (${a.provider.name}) vs ${b.model.displayName} (${b.provider.name}): price per image at every size, and what 1,000 images a month cost on each.`,
+        `${a.model.displayName} vs ${b.model.displayName}: price per image at every size, and what 1,000 images a month cost on each.`,
+      ]),
     });
   };
   for (const page of pages.values()) {
@@ -250,7 +253,7 @@ export function buildImagePages(catalog: ImageCatalog, options: BuildImagePagesO
       title: 'AI image generation prices: cost per image, every model',
       description: clip(
         `What ${modelPages.length} AI image models from ${providers} providers cost per image, at every size and quality, from each vendor's own pricing page. Estimate a month of images.`,
-        165,
+        160,
       ),
     },
     compareIndex: {
@@ -260,7 +263,7 @@ export function buildImagePages(catalog: ImageCatalog, options: BuildImagePagesO
       title: 'Compare AI image models by price per image',
       description: clip(
         `${comparisons.length} side-by-side price comparisons of AI image models: cost per image at every size and what a month of images costs on each.`,
-        165,
+        160,
       ),
     },
     models: modelPages,
