@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "section": "video",
-  "checkedAt": "2026-12-28T07:18:24.728Z",
+  "checkedAt": "2026-12-28T15:46:09.926Z",
   "confirmed": 34,
   "mismatched": 0,
   "unconfirmed": 0,
@@ -52,7 +52,7 @@
     {
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "ok": true,
-      "note": "44781 chars via firecrawl",
+      "note": "44672 chars via firecrawl",
       "modelIds": [
         "bytedance-seedance-2-6",
         "bytedance-seedance-2-6-flash",

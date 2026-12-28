@@ -2370,3 +2370,10 @@ value that moves in the same run as its source URL is a correction.
 - **Coverage** `subq-subq-savant-1.5` — intro.input now tracked: — → 0.05
 - **Coverage** `subq-subq-savant-1.5` — intro.output now tracked: — → 0.25
 - **Coverage** `subq-subq-savant-1.5` — intro.until now tracked: — → 2027-01-03
+
+## 2026-12-28
+
+- **Review** `subq-subq-savant-1.4` — provenance.needsReview: true → —
+- **Review** `subq-subq-savant-1.4` — provenance.reviewNote: the vendor's own page disagrees with the record — page lists a promotional rate $0.05/$0.25 until December 27, 11:59 PM PST that is not recorded → —
+- **Review** `subq-subq-savant-1.5` — provenance.needsReview: true → —
+- **Review** `subq-subq-savant-1.5` — provenance.reviewNote: the vendor's own page disagrees with the record — page lists a promotional rate $0.05/$0.25 until December 27, 11:59 PM PST that is not recorded → —

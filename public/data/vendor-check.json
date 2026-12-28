@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-28T07:18:24.728Z",
+  "checkedAt": "2026-12-28T15:46:09.926Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -104,7 +104,7 @@
     {
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "ok": true,
-      "note": "161131 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "160737 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "moonshot-kimi-k2.6",
         "moonshot-kimi-k3",
@@ -387,7 +387,7 @@
     {
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
       "ok": true,
-      "note": "68774 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "68787 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "tencent-hy4",
         "tencent-hy4.1-flash",
@@ -470,7 +470,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-27b",
       "ok": true,
-      "note": "5527 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "5422 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.8-27b"
       ]
@@ -534,7 +534,7 @@
     {
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "ok": true,
-      "note": "44781 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "44672 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "byteplus-dola-seed-2-1-turbo",
         "byteplus-seed-2-0-pro",
@@ -1181,13 +1181,13 @@
       "id": "amazon.nova-2-pro-preview-20251202-v1-0",
       "url": "https://aws.amazon.com/nova/pricing/",
       "status": "confirmed",
-      "detail": "page lists $1.25/$10"
+      "detail": "page lists $1.25/$10 (cached $0.3125)"
     },
     {
       "id": "amazon.nova-2-lite-v1-0",
       "url": "https://aws.amazon.com/nova/pricing/",
       "status": "confirmed",
-      "detail": "page lists $0.3/$2.5"
+      "detail": "page lists $0.3/$2.5 (cached $0.075)"
     },
     {
       "id": "amazon.nova-premier-v1-0",
@@ -1396,14 +1396,14 @@
     {
       "id": "subq-subq-savant-1.4",
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
-      "status": "mismatch",
-      "detail": "page lists a promotional rate $0.05/$0.25 until December 27, 11:59 PM PST that is not recorded"
+      "status": "confirmed",
+      "detail": "page shows only the promotional rate $0.05/$0.25 until 2027-01-03, which agrees; the standard rate $0.1/$0.5 is not printed and stays unverified until the window closes"
     },
     {
       "id": "subq-subq-savant-1.5",
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
-      "status": "mismatch",
-      "detail": "page lists a promotional rate $0.05/$0.25 until December 27, 11:59 PM PST that is not recorded"
+      "status": "confirmed",
+      "detail": "page shows only the promotional rate $0.05/$0.25 until 2027-01-03, which agrees; the standard rate $0.1/$0.5 is not printed and stays unverified until the window closes"
     },
     {
       "id": "sakana-fugu-ultra-v2.0",
@@ -1616,7 +1616,7 @@
       "detail": "page lists $0.1/$0.4 (cached $0.01)"
     }
   ],
-  "confirmed": 175,
-  "mismatched": 2,
+  "confirmed": 177,
+  "mismatched": 0,
   "unconfirmed": 0
 }
