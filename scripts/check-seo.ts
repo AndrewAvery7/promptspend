@@ -355,6 +355,28 @@ async function main(): Promise<void> {
     }
   }
 
+  // Buildlist publishes the free listing once it finds a link to buildlist.io
+  // on the home page.
+  const buildlist = /<a href="https:\/\/buildlist\.io"([^>]*)>([\s\S]*?)<\/a>/.exec(html);
+  if (!buildlist) problems.push('no Buildlist link in the static HTML');
+  else {
+    const rel = /\brel="([^"]*)"/.exec(buildlist[1]!)?.[1] ?? '';
+    if (/\b(nofollow|sponsored|ugc)\b/.test(rel)) {
+      problems.push(
+        `the Buildlist link is rel="${rel}"; a listing link must not be nofollow, sponsored or ugc`,
+      );
+    }
+    if (!buildlist[2]!.includes(`src="${basePath}buildlist-badge-light.svg"`)) {
+      problems.push(
+        `the Buildlist link in the static HTML has no self-hosted ${basePath}buildlist-badge-light.svg image`,
+      );
+    } else if (!existsSync(resolve(DIST, 'buildlist-badge-light.svg'))) {
+      problems.push(
+        'the static Buildlist badge points at buildlist-badge-light.svg, which is not in the build',
+      );
+    }
+  }
+
   // What a visitor or crawler with no JavaScript is given. The calculator draws
   // everything itself, so the raw HTML used to say 36 words and link nowhere.
   const noscript = /<noscript>([\s\S]*?)<\/noscript>/.exec(html)?.[1] ?? '';

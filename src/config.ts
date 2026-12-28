@@ -315,6 +315,24 @@ export const SERVERDEX_BADGE_LIGHT = `${import.meta.env.BASE_URL}serverdex-badge
 export const SERVERDEX_BADGE_DARK = `${import.meta.env.BASE_URL}serverdex-badge-dark.svg`;
 
 /**
+ * Buildlist, and its badge, after the Serverdex one. Submitted on 2026-12-28 on
+ * the free plan, which publishes the listing once Buildlist finds a link to
+ * buildlist.io on the page it is given (the home page), so removing the badge
+ * risks the listing. The link goes to their home page because that is what
+ * their embed code uses. It is also in `index.html`, in case their checker does
+ * not run this code.
+ *
+ * Local, unedited copies of `buildlist.io/badge.svg` and `badge-dark.svg`,
+ * which their embed hot-links and `img-src 'self'` would block. Their names are
+ * for the page, not the card: the light-page one is a dark card and the
+ * dark-page one is white. 116x58 artwork shown at 80x40; the logo is a PNG
+ * inside the file, with no scripts or outside references.
+ */
+export const BUILDLIST_URL = 'https://buildlist.io';
+export const BUILDLIST_BADGE_LIGHT = `${import.meta.env.BASE_URL}buildlist-badge-light.svg`;
+export const BUILDLIST_BADGE_DARK = `${import.meta.env.BASE_URL}buildlist-badge-dark.svg`;
+
+/**
  * The mcpservers.org listing of the MCP server, and its badge, after the
  * Product Hunt one.
  *
