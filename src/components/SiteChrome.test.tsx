@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Ticker } from './Ticker';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Header } from './Header';
+import { Header, type ViewId } from './Header';
 import { SiteFooter } from './SiteFooter';
 import { ReceiptPage } from '@/receipt/ReceiptPage';
 import { DEVELOPER_HUB_URL } from '@/config';
@@ -84,12 +84,12 @@ function tinyCatalog(): Catalog {
 
 const noop = () => undefined;
 
-function calculatorHeader() {
+function calculatorHeader(onView: (view: ViewId) => void = noop) {
   return render(
     <Header
       base="/"
       view="estimate"
-      onView={noop}
+      onView={onView}
       pricesChangedOn="2026-07-04"
       sourcesCheckedOn="2026-07-05"
       degraded={false}
@@ -149,6 +149,26 @@ describe('the header', () => {
     );
     expect(page.querySelector('.header .kbd-button')).not.toBeNull();
     expect(page.querySelector('.header a.get-app')?.getAttribute('href')).toBe('/app/');
+  });
+
+  it('links the logo home on every page', () => {
+    for (const path of ['/models/', '/free-tiers/', '/images/']) {
+      expect(generated(path).querySelector('.header a.logo')?.getAttribute('href'), path).toBe('/');
+    }
+  });
+
+  it('opens the Estimate view from the logo inside the calculator, without a reload', () => {
+    vi.stubGlobal('scrollTo', vi.fn());
+    const onView = vi.fn();
+    calculatorHeader(onView);
+    const logo = screen.getByRole('link', { name: 'PromptSpend home' });
+    // fireEvent returns false when the handler cancelled the navigation.
+    expect(fireEvent.click(logo)).toBe(false);
+    expect(onView).toHaveBeenCalledWith('estimate');
+    onView.mockClear();
+    logo.addEventListener('click', (event) => event.preventDefault());
+    fireEvent.click(logo, { ctrlKey: true });
+    expect(onView, 'Ctrl-click still opens a new tab').not.toHaveBeenCalled();
   });
 
   it('marks the page it is on', () => {

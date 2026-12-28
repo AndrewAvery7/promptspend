@@ -420,15 +420,19 @@ article :not(pre) > code {
  * carries the answer, the tint only helps a reader scan the comparison table.
  * Green is reserved for "you can start free", matching the app's rule that
  * green always means money kept. */
-.verdict {
-  display: inline-block; border-radius: 999px; padding: 0.15rem 0.7rem;
-  font-size: 0.82rem; font-weight: 650; white-space: nowrap;
-  background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+/* Plain words with a dot, not a pill: as a pill it looked like the site's
+ * buttons, and visitors tapped it (session recordings, 2026-12-28). */
+.verdict { font-size: 0.95rem; font-weight: 700; white-space: nowrap; }
+.verdict::before {
+  content: ''; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.45em;
+  border-radius: 50%; background: currentColor;
 }
-.verdict-ongoing { background: var(--save-soft); color: var(--save); border-color: transparent; }
-.verdict-one-time { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
-.verdict-unclear { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
-.verdict-none { background: var(--surface-2); color: var(--muted); }
+.verdict-ongoing { color: var(--save); }
+.verdict-one-time { color: var(--accent); }
+.verdict-unclear { color: var(--warn); }
+.verdict-none { color: var(--muted); }
+.answer .answer-next { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 0.75rem; font-weight: 600; }
+.answer-next a { display: inline-flex; align-items: center; min-height: 44px; }
 .answer { margin-top: 1rem; }
 .answer p { margin: 0; }
 .answer .answer-text { margin-top: 0.6rem; font-size: 1.08rem; line-height: 1.5; max-width: 42rem; }

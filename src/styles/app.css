@@ -1580,6 +1580,22 @@ table.catalog tbody tr:hover {
   font-weight: 600;
   font-size: 0.88rem;
 }
+/* The row's own ink: a browser's default link blue is unreadable in dark mode. */
+a.model-name {
+  display: inline-block;
+  padding: 4px 0;
+  color: inherit;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 3px;
+}
+a.model-name:hover {
+  color: var(--accent);
+}
+@media (pointer: coarse) {
+  a.model-name {
+    padding: 12px 0;
+  }
+}
 .pill {
   font-family: var(--font-mono);
   font-size: max(0.72rem, 12px);
