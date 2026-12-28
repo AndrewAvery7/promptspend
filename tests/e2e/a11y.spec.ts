@@ -139,3 +139,25 @@ test.describe('in the dark theme', () => {
     });
   }
 });
+
+/**
+ * Dark chosen with the header's switch on a computer set to light. The browser's
+ * own colors (a link with no style, for one) follow the computer, so this is a
+ * third set of colors: Compare's source links were navy on black here while both
+ * audits above passed.
+ */
+test.describe('in the dark theme chosen by hand on a light computer', () => {
+  test.use({ colorScheme: 'light' });
+
+  for (const view of VIEWS) {
+    test(`${view} has no accessibility violations`, async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('ps.theme', 'dark'));
+      await page.goto('/');
+      await page.getByRole('button', { name: view, exact: true }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      await page.waitForLoadState('networkidle');
+      await expect(page.locator('nav[aria-label="Main"] [aria-current="page"]')).toHaveText(view);
+      await audit(page);
+    });
+  }
+});

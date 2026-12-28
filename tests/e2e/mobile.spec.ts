@@ -135,8 +135,6 @@ test('the logo and the model names in Compare open their pages', async ({ page }
   await page.goto('/providers/cohere/free/');
   await page.getByRole('link', { name: 'PromptSpend home' }).click();
   await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/(\?.*)?$/);
-  // The home page is drawn before its buttons work; a click before then is lost.
-  await page.waitForLoadState('networkidle');
   await page.getByRole('button', { name: 'Compare', exact: true }).click();
   const names = page.locator('table.catalog a.model-name');
   await expect(names.first()).toBeVisible();

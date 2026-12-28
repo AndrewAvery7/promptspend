@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { layout, type RenderContext } from '@/lib/seo/render';
 import { SCHEMA_VERSION } from '@/lib/pricing/types';
+import { EARLY_CLICKS_SCRIPT } from '@/lib/early-clicks';
 import { mountSiteHeader } from './site-header';
 
 /**
@@ -20,7 +21,7 @@ const CONTEXT: RenderContext = {
   freshness: { models: 1, pricesChangedOn: '2026-10-21', sourcesCheckedOn: '2026-10-24', degraded: false },
 };
 
-function openPage(path = '/free-tiers/') {
+function openPage(path = '/free-tiers/', beforeLive?: () => void) {
   const html = layout(CONTEXT, {
     path,
     pageType: 'hub',
@@ -32,6 +33,7 @@ function openPage(path = '/free-tiers/') {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   document.body.innerHTML = doc.body.innerHTML;
   const mount = document.getElementById('site-header')!;
+  beforeLive?.();
   act(() => mountSiteHeader(mount));
   return mount;
 }
@@ -87,6 +89,14 @@ describe('the live header on a generated page', () => {
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(localStorage.getItem('ps.theme')).toBe('dark');
     expect(within(mount).getByRole('button', { name: 'Switch to light mode' })).toBeInTheDocument();
+  });
+
+  it('carries out a click made before its script arrived', () => {
+    openPage('/free-tiers/', () => {
+      new Function(EARLY_CLICKS_SCRIPT)();
+      screen.getByRole('button', { name: 'Switch to dark mode' }).click();
+    });
+    expect(document.documentElement.dataset.theme).toBe('dark');
   });
 
   it('offers the accent and canvas pickers, and applies what is chosen', () => {

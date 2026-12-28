@@ -222,6 +222,26 @@ test('the value map never prints one model label through another', async ({ page
  * manual read: a screen reader was never affected, only a sighted person using
  * a keyboard.
  */
+/**
+ * The build draws the header into the page, so its buttons are on screen before
+ * the price list that the app waits for. Held back here until after the click,
+ * because on a fast machine the gap is too short to hit on purpose.
+ */
+test('a click on Compare before the prices arrive still opens Compare', async ({ page }) => {
+  let release = () => {};
+  const clicked = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/data/pricing.json*', async (route) => {
+    await clicked;
+    await route.continue();
+  });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => 'psEarlyClick' in window);
+  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  await expect(page.locator('table.catalog'), 'nothing is live yet').toHaveCount(0);
+  release();
+  await expect(page.locator('table.catalog')).toBeVisible();
+});
+
 test('a dot shows its details on hover and on keyboard focus', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Compare', exact: true }).click();

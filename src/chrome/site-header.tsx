@@ -2,6 +2,7 @@ import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SiteHeader, type SiteHeaderProps } from '@/components/SiteHeader';
 import { useAppearance } from '@/state/useAppearance';
+import { replayEarlyClick } from '@/lib/early-clicks';
 import { startAnalytics } from '@/lib/analytics/notice';
 import { startAhrefsAnalytics } from '@/lib/analytics/ahrefs';
 import { startAdPixels } from '@/lib/analytics/ad-pixels';
@@ -41,6 +42,8 @@ function syncBadgeArtwork(theme: 'light' | 'dark'): void {
 function SiteHeaderIsland(props: Omit<SiteHeaderProps, 'appearance'>) {
   const appearance = useAppearance();
   useEffect(() => syncBadgeArtwork(appearance.theme), [appearance.theme]);
+  // A button clicked before this script arrived does its job now.
+  useEffect(() => replayEarlyClick(), []);
   return <SiteHeader {...props} appearance={appearance} />;
 }
 

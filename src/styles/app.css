@@ -83,6 +83,13 @@ textarea {
   margin: 0 auto;
   padding: 34px 24px 90px;
 }
+/* Links with no style of their own. The browser's default blue follows the
+ * computer's light or dark setting, not the switch in our header, so choosing
+ * dark on a light computer drew it navy on black. No specificity: any other
+ * rule for a link wins. */
+:where(a) {
+  color: var(--accent);
+}
 body.tour-active .main {
   padding-bottom: 160px;
 }

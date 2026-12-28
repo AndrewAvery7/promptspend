@@ -9,6 +9,7 @@ import { Header, VIEWS, type ViewId } from '@/components/Header';
 import { alertsLinkToken } from '@/lib/alerts/link-token';
 import { trackKeyEvent } from '@/lib/analytics/events';
 import { markAppReady } from '@/lib/app-ready';
+import { replayEarlyClick } from '@/lib/early-clicks';
 import { removeStaticShell, staticShellPainted } from '@/lib/static-shell';
 
 /** `#compare` -> 'compare'; anything else -> null. */
@@ -69,6 +70,12 @@ export default function App({ hasStaticShell = false }: { hasStaticShell?: boole
   useLayoutEffect(() => {
     if (catalog || error) removeStaticShell();
   }, [catalog, error]);
+
+  // A button clicked while only the pre-drawn page was there does its job now.
+  // After the layout effect above, so the live buttons are the only ones left.
+  useEffect(() => {
+    if (catalog) replayEarlyClick();
+  }, [catalog]);
 
   if (error) {
     return (
