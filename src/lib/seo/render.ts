@@ -3009,7 +3009,7 @@ ${longNotes}
 ${faqSection(faqs)}      </main>`;
 
   const description =
-    'Work out what a Claude API request costs: input, output, cache writes and reads, and batch. Paste a prompt to estimate its tokens, then compare every Claude model.';
+    'What a Claude API request costs: input, output, cache writes and reads, and batch. Paste a prompt to estimate its tokens and compare every Claude model.';
   return layout(ctx, {
     pageType: 'token-counter',
     path: CLAUDE_CALCULATOR_PATH,

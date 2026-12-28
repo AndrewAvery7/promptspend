@@ -73,6 +73,10 @@ on their own schedule and are not releases.
 
 ### Changed
 
+- **Meta descriptions stay within 160 characters, and a model page's no longer carries the check date.** Ahrefs
+  (2026-12-28) reported 21 that ran to 165, nearly all video pages; they are now reworded to fit rather than cut
+  off, and `check:seo` enforces 160. The check date moved about 185 model descriptions every morning while the
+  page's `dateModified` rightly stayed put. The date is still on the page, beside its source.
 - **App 0.2.6 goes to the App Store and Google Play** (owner decision 2026-12-26) so new installs never contain
   Microsoft Clarity or its message; phones on 0.2.5 already had both removed over the air the same day. The native
   Clarity package is gone from the build. Google Analytics and the Facebook SDK are unchanged.

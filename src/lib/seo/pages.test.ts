@@ -303,6 +303,20 @@ describe('buildPages', () => {
   });
 });
 
+describe('model descriptions', () => {
+  it('stay the same when only the morning check date moves', () => {
+    const on = (lastVerified: string) =>
+      buildPages(
+        catalog([
+          model('gpt-5', { provenance: { source: 'vendor', lastVerified, lastChanged: '2026-07-20' } }),
+        ]),
+        { asOf: ASOF },
+      ).models[0]!.description;
+
+    expect(on('2026-08-01')).toBe(on('2026-08-02'));
+  });
+});
+
 describe('fitTitle', () => {
   it('takes the first candidate that fits', () => {
     expect(fitTitle(['x'.repeat(80), 'short'], 70)).toBe('short');

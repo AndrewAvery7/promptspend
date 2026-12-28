@@ -82,7 +82,9 @@ describe('buildVideoPages', () => {
   it('keeps titles and descriptions short, says "per second", and never says "token"', () => {
     for (const page of [set.index, set.compareIndex, ...set.models, ...set.comparisons]) {
       expect(page.title.length).toBeLessThanOrEqual(70);
-      expect(page.description.length).toBeLessThanOrEqual(165);
+      expect(page.description.length).toBeLessThanOrEqual(160);
+      // Shortened by rewording, never by cutting a sentence off.
+      expect(page.description).toMatch(/\.$/);
       expect(`${page.title} ${page.description}`).not.toMatch(/\btokens?\b/i);
     }
     expect(set.models.find((p) => p.model.id === FIXTURE_WITH_SOUND.id)!.title).toBe(

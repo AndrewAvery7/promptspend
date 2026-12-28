@@ -43,6 +43,14 @@ function attr(html: string, pattern: RegExp): string | undefined {
   return pattern.exec(html)?.[1];
 }
 
+/** The longest meta description Ahrefs accepts; Google cuts near the same place. */
+const MAX_DESCRIPTION = 160;
+
+/** Length as a reader or crawler counts it: `&#39;` is one character, not five. */
+function shownLength(text: string): number {
+  return text.replace(/&(?:#\d+|#x[\da-f]+|[a-z]+);/gi, '-').length;
+}
+
 /** Every generated `index.html` under dist, as site-relative paths. */
 async function findPages(dir = DIST, prefix = '/'): Promise<string[]> {
   const found: string[] = [];
@@ -153,7 +161,9 @@ async function checkGeneratedPage(path: string, problems: string[]): Promise<Pag
   if (!title) say('has no <title>');
   else if (title.length > 70) say(`title is ${title.length} chars; keep it under 70`);
   if (!description) say('has no meta description');
-  else if (description.length > 165) say(`description is ${description.length} chars; keep it under 165`);
+  else if (shownLength(description) > MAX_DESCRIPTION) {
+    say(`description is ${shownLength(description)} chars; keep it within ${MAX_DESCRIPTION}`);
+  }
 
   if (!absolute(canonical)) say(`canonical is missing or not absolute: ${canonical ?? '(none)'}`);
   else if (!canonical!.endsWith(path)) say(`canonical ${canonical} does not point at this page`);
@@ -413,8 +423,8 @@ async function main(): Promise<void> {
 
   const description = attr(html, /<meta\s+name="description"\s+content="([^"]*)"/);
   if (!description) problems.push('no meta description');
-  else if (description.length > 165) {
-    problems.push(`meta description is ${description.length} chars; keep it under 165`);
+  else if (shownLength(description) > MAX_DESCRIPTION) {
+    problems.push(`meta description is ${shownLength(description)} chars; keep it within ${MAX_DESCRIPTION}`);
   }
 
   if (!/<script type="application\/ld\+json">/.test(html)) {
