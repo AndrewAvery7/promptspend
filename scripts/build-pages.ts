@@ -33,6 +33,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Ticker } from '@/components/Ticker';
 import { assertFreeTiers } from '@/lib/free-tiers/types';
 import { EMPTY_CHECK_REPORT, parseCheckReport } from '@/lib/free-tiers/check';
+import { accuracyReport, fillAccuracy } from '@/lib/seo/accuracy';
+import { fillCostMath, type CostMathFile } from '@/lib/seo/cost-math';
+import type { PriceEvidence } from '@/lib/pricing/evidence';
 import { buildFreeTierPages, FREE_TIERS_PATH, publishedFreeTiers } from '@/lib/seo/free-tier-pages';
 import { PAGE_CSS } from '@/lib/seo/css';
 import type { BenchmarkEntry } from '@/lib/seo/featured';
@@ -132,6 +135,8 @@ const VIDEO_CATALOG = resolve(ROOT, 'public/data/video.json');
 const WRITING_DIR = resolve(ROOT, 'src/content/writing');
 const INFORMATION_DIR = resolve(ROOT, 'src/content/information');
 const FREE_TIERS = resolve(ROOT, 'data/free-tiers.json');
+const PRICE_EVIDENCE = resolve(ROOT, 'public/data/price-evidence.json');
+const COST_MATH_TESTS = resolve(ROOT, 'public/data/cost-math-tests.json');
 const FREE_TIER_CHECK = resolve(ROOT, 'public/data/free-tier-check.json');
 const SYNC_STATUS = resolve(ROOT, 'public/data/sync-status.json');
 /**
@@ -309,7 +314,10 @@ async function loadWritingPages(models: readonly PricedModel[], today: string): 
 }
 
 /** Durable public information pages used by the apps and store listings. */
-async function loadInformationPages(): Promise<InformationPage[]> {
+/** `fill` puts the figures counted at build time into the pages that ask for them. */
+async function loadInformationPages(
+  fill: (body: string, file: string) => string,
+): Promise<InformationPage[]> {
   if (!existsSync(INFORMATION_DIR)) return [];
   const files = (await readdir(INFORMATION_DIR)).filter((name) => name.endsWith('.md'));
   return Promise.all(
@@ -325,7 +333,7 @@ async function loadInformationPages(): Promise<InformationPage[]> {
         description: meta.description!,
         heading: meta.heading!,
         updatedDate: meta.updated!,
-        bodyHtml: renderMarkdown(body, basePath),
+        bodyHtml: renderMarkdown(fill(body, file), basePath),
         // The questions page's Q&A is written in code, not Markdown, so the
         // visible answers and the FAQPage markup are one string (src/lib/seo/faq.ts).
         ...(meta.slug === 'faq' ? { faqs: siteFaq() } : {}),
@@ -581,7 +589,18 @@ async function main(): Promise<void> {
   // page-count arithmetic is deliberately about the catalog alone, so these
   // are written and added to the sitemap here rather than folded into `set`.
   for (const page of writingPages) await writeFileAt(fileFor(page.path), renderWritingPage(page, ctx));
-  const informationPages = await loadInformationPages();
+  const accuracy = accuracyReport({
+    models: set.models.map((page) => page.model),
+    evidence: JSON.parse(await readFile(PRICE_EVIDENCE, 'utf8')) as PriceEvidence,
+    history,
+    providerName: (id) => catalog.providers.find((provider) => provider.id === id)?.name ?? id,
+    providerPath: (id) => set.providers.find((page) => page.id === id)?.path,
+    modelPath: (id) => set.models.find((page) => page.id === id)?.path,
+  });
+  const costMath = JSON.parse(await readFile(COST_MATH_TESTS, 'utf8')) as CostMathFile;
+  const informationPages = await loadInformationPages((body, file) =>
+    fillCostMath(fillAccuracy(body, accuracy, file), costMath, file),
+  );
   for (const page of informationPages) {
     await writeFileAt(fileFor(page.path), renderInformationPage(page, ctx));
   }

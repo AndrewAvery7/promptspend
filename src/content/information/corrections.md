@@ -3,10 +3,10 @@ slug: corrections
 title: Corrections log | PromptSpend
 description: Every mistake PromptSpend has found in its own data or publishing, what went wrong, and what now stops it happening again.
 heading: Corrections log
-updated: 2026-10-30
+updated: 2026-12-29
 ---
 
-A price site is only useful if its mistakes are visible. This page lists the faults PromptSpend has found in its own data and publishing, newest first. Individual price corrections, where we read a better page and our number changed although the vendor's did not, are listed one by one on the [price changes page](/changes/) and labeled as corrections in the [feed](/feed.xml), so they are never confused with a vendor repricing.
+A price site is only useful if its mistakes are visible. This page lists the faults PromptSpend has found in its own data and publishing, newest first. Individual price corrections, where we read a better page and our number changed although the vendor's did not, are listed one by one on the [price changes page](/changes/) and labeled as corrections in the [feed](/feed.xml), so they are never confused with a vendor repricing. The [accuracy scoreboard](/accuracy/) counts both.
 
 To report a mistake, email [info@promptspend.com](mailto:info@promptspend.com) with the model and the vendor page that shows the right figure.
 

@@ -478,7 +478,7 @@ export function siteFaq(): Faq[] {
     {
       question: 'Does my prompt leave my device?',
       answer:
-        'No. Pasted text is processed in your browser and is not sent, stored, or put in the page address. The address carries only your model choices and numeric workload values, so a link can recreate the estimate. The website does count visits with analytics and advertising tags, and the privacy page lists each one and what it receives.',
+        'No. Pasted text is processed in your browser and is not sent, stored, or put in the page address. The address carries only your model choices and numeric workload values, so a link can recreate the estimate. The website does count visits with analytics and advertising tags from Google, Microsoft, Meta, LinkedIn and Ahrefs, and those five receive that address. The privacy page lists what each one gets and how to block it.',
     },
     {
       question: 'Do promotional prices count?',

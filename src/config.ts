@@ -67,6 +67,9 @@ export const FAQ_URL = `${import.meta.env.BASE_URL}faq/`;
 /** How every price is checked, and who may not pay for a place. */
 export const ABOUT_PAGE_URL = `${import.meta.env.BASE_URL}about/`;
 export const PRIVACY_URL = `${import.meta.env.BASE_URL}privacy/`;
+export const TERMS_URL = `${import.meta.env.BASE_URL}terms/`;
+export const ACCESSIBILITY_URL = `${import.meta.env.BASE_URL}accessibility/`;
+export const ACCURACY_URL = `${import.meta.env.BASE_URL}accuracy/`;
 
 /** A real multi-page entry, not one of the calculator's client-state views. */
 export const RECEIPT_URL = `${import.meta.env.BASE_URL}receipt/`;

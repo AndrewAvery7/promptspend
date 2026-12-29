@@ -49,6 +49,12 @@ the privacy review will measure.
 
 ## Building it
 
+Built on 2026-12-29 and switched off: the slot and the rules a machine can hold
+(`src/lib/sponsor.ts`, where `SPONSOR` is `null` and no page calls it), and the text
+of the disclosure page (`docs/SPONSORSHIP_PAGE_DRAFT.md`, which the site does not
+publish). `src/lib/sponsor.test.ts` fails if a sponsor, a page that draws the slot or
+the disclosure page appears while the site still says "no ads".
+
 When the first sponsor is agreed: a small configuration file (name, label,
 image, link, start and end dates), one slot component for the site and one for
 the generated pages, the disclosure page, a test that no slot can render inside

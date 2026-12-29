@@ -1,3 +1,4 @@
+import { PRIVACY_URL } from '@/config';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Catalog } from '@/lib/pricing/catalog';
 import {
@@ -455,7 +456,8 @@ function EmailCard({
       <p>
         A weekly “what changed in LLM pricing”, or an email the moment something moves. Double opt-in,
         one-click out, and no tracking pixels in the emails. On this site, Google Analytics receives a hashed
-        copy of the address you enter (Meta and LinkedIn do not); see the privacy policy.
+        copy of the address you enter. Meta and LinkedIn are told that a sign-up was sent, never the address.
+        See the <a href={PRIVACY_URL}>privacy policy</a>.
       </p>
 
       <form onSubmit={submit}>
