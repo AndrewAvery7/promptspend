@@ -1307,6 +1307,8 @@ a.section-card:focus-visible {
   font-size: 0.88rem;
 }
 .model-list {
+  /* A row reached by Tab stops below the maker's name, which stays put. */
+  scroll-padding-top: 34px;
   max-height: 280px;
   overflow-y: auto;
   border: 1px solid var(--border);
@@ -1802,10 +1804,11 @@ a.section-card:focus-visible {
   margin: 10px 0 5px;
   gap: 2px;
 }
-/* Output is the accent and input a lighter shade of it: two blues of one weight
-   could not be told apart, and green is kept for savings and the cheapest. */
+/* Output is the accent and input a slate: two blues of one weight could not be
+   told apart, a pale one faded into the card, and green is kept for savings and
+   the cheapest. Both clear 3:1 on every card (contrast.test.ts). */
 .split-bar__in {
-  background: color-mix(in srgb, var(--accent) 45%, var(--surface));
+  background: var(--control-border);
 }
 .split-bar__write {
   background: var(--c-write);
@@ -2026,15 +2029,14 @@ table.catalog th {
    clicked — the affordance appeared only once you had already found it. */
 .sort-mark {
   margin-left: 5px;
-  opacity: 0.35;
+  color: var(--control-border);
   font-size: 0.85em;
 }
 .sort-mark.is-active {
-  opacity: 1;
   color: var(--accent);
 }
 table.catalog th button:hover .sort-mark {
-  opacity: 0.75;
+  color: inherit;
 }
 table.catalog th button {
   background: none;
@@ -3431,6 +3433,41 @@ input[type='radio'] {
 .catalog input[type='checkbox'] {
   width: 20px;
   height: 20px;
+}
+/* Drawn here, not by the browser: its own empty box in dark mode is a gray
+ * square that looks switched off, and has no border to speak of. */
+input[type='checkbox'] {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  margin: 0;
+  border: 1.5px solid var(--control-border);
+  border-radius: 5px;
+  background: var(--surface);
+}
+input[type='checkbox']::before {
+  content: '';
+  width: 13px;
+  height: 13px;
+  background: var(--accent-ink);
+  clip-path: polygon(14% 47%, 4% 58%, 38% 90%, 97% 22%, 86% 12%, 38% 68%);
+  transform: scale(0);
+}
+input[type='checkbox']:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+input[type='checkbox']:checked::before {
+  transform: none;
+}
+input[type='checkbox']:disabled {
+  opacity: 0.5;
+}
+@media (forced-colors: active) {
+  input[type='checkbox'] {
+    appearance: auto;
+  }
 }
 /* A slider's target is its thumb, but a 16px-tall track leaves very little room
  * for a finger or an imprecise mouse. The track itself is drawn by the browser

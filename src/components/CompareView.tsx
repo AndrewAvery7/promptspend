@@ -224,7 +224,13 @@ const LABEL_SPOTS = [
   { dx: 0, dy: 24, anchor: 'middle' as const },
   { dx: 12, dy: 5, anchor: 'start' as const },
   { dx: -12, dy: 5, anchor: 'end' as const },
+  { dx: 11, dy: -11, anchor: 'start' as const },
+  { dx: -11, dy: -11, anchor: 'end' as const },
+  { dx: 11, dy: 20, anchor: 'start' as const },
+  { dx: -11, dy: 20, anchor: 'end' as const },
 ];
+/** A dot and its ring, which another model's label must not rub out. */
+const DOT_R = 8;
 
 function ValueMap({ catalog, selectedIds, onToggle, countries, asOf }: CompareViewProps & { asOf: Date }) {
   const [hover, setHover] = useState<{ model: Model; x: number; y: number } | null>(null);
@@ -338,8 +344,23 @@ function ValueMap({ catalog, selectedIds, onToggle, countries, asOf }: CompareVi
       const point = points.models.find((p) => p.model.id === id);
       if (!point) continue;
       const width = point.model.displayName.length * LABEL_CHAR_W;
+      const coversDot = (box: (typeof taken)[number]) =>
+        points.models.some(
+          (other) =>
+            other !== point &&
+            box.x1 < other.cx + DOT_R &&
+            box.x2 > other.cx - DOT_R &&
+            box.y1 < other.cy + DOT_R &&
+            box.y2 > other.cy - DOT_R,
+        );
 
-      for (const spot of LABEL_SPOTS) {
+      // Clear of every other dot first. A model the reader chose is named even
+      // where there is no such place; one we chose to name is not.
+      const chosen = selectedIds.includes(id);
+      const attempts = [true, ...(chosen ? [false] : [])].flatMap((clear) =>
+        LABEL_SPOTS.map((spot) => ({ spot, clear })),
+      );
+      for (const { spot, clear } of attempts) {
         const x = point.cx + spot.dx;
         const y = point.cy + spot.dy;
         const x1 = spot.anchor === 'middle' ? x - width / 2 : spot.anchor === 'start' ? x : x - width;
@@ -357,7 +378,7 @@ function ValueMap({ catalog, selectedIds, onToggle, countries, asOf }: CompareVi
         ) {
           continue;
         }
-        if (hits(box)) continue;
+        if (hits(box) || (clear && coversDot(box))) continue;
         taken.push(box);
         placements.set(id, { x, y, anchor: spot.anchor });
         break;

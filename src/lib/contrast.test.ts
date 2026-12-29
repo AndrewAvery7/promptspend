@@ -243,3 +243,41 @@ describe('status chip contrast', () => {
     });
   }
 });
+
+/** `rgb(r g b / n%)` or a hex, as it looks on top of `under`. */
+function over(css: string, under: string): string {
+  const match = /rgb\((\d+) (\d+) (\d+) \/ (\d+)%\)/.exec(css);
+  if (!match) return css;
+  const [red, green, blue, percent] = match.slice(1).map(Number) as [number, number, number, number];
+  const mixed = [red, green, blue].map((channel, i) => {
+    const below = parseInt(under.slice(1 + i * 2, 3 + i * 2), 16);
+    return Math.round(channel * (percent / 100) + below * (1 - percent / 100));
+  });
+  return `#${mixed.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+}
+
+describe('edges and marks', () => {
+  /** WCAG 1.4.11: what shows where a control is, or carries a chart's meaning. */
+  const AA_GRAPHIC = 3;
+  const saveSoft = (selector: string) =>
+    /--save-soft:\s*([^;]+);/.exec(TOKENS.slice(TOKENS.indexOf(selector)))![1]!;
+
+  for (const [name, theme, soft] of [
+    ['light', light, saveSoft("[data-theme='light'] {")],
+    ['dark', dark, saveSoft("[data-theme='dark'] {")],
+    ['light warm', lightWarm, saveSoft("[data-theme='light'] {")],
+    ['dark warm', darkWarm, saveSoft("[data-theme='dark'] {")],
+  ] as const) {
+    it(`a control's border can be seen on every ${name} surface`, () => {
+      for (const surface of surfaces(theme)) {
+        expect(contrastRatio(theme['control-border']!, surface), surface).toBeGreaterThanOrEqual(AA_GRAPHIC);
+      }
+    });
+    it(`the input part of a cost bar can be seen on a ${name} card, the cheapest one included`, () => {
+      const card = theme.surface!;
+      for (const surface of [card, over(soft, card)]) {
+        expect(contrastRatio(theme['control-border']!, surface), surface).toBeGreaterThanOrEqual(AA_GRAPHIC);
+      }
+    });
+  }
+});
