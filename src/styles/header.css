@@ -364,7 +364,7 @@ a.tour-toggle:hover {
   inset: -4px;
   border: 2px solid var(--accent);
   border-radius: 99px;
-  animation: ring-pulse 2s ease-out 3;
+  animation: ring-pulse 2s ease-out 2 forwards;
   pointer-events: none;
 }
 @keyframes ring-pulse {
