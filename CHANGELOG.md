@@ -9,6 +9,18 @@ on their own schedule and are not releases.
 
 ### Fixed
 
+- **Provider pages name only models still on sale as cheapest and dearest.** Several answers named a retired model, or one
+  of two models sharing the top price.
+- **Comparisons say which rate decides a bill from the dollars, not the tokens.** Most "the input rate decides" sentences
+  were wrong, because output costs several times more per token. Each now gives output's share of both bills.
+- **"This scenario would not run as described" no longer heads a plain cost note.** Cache storage the estimate leaves out
+  is listed under "Not included in this estimate".
+- **The headline price spread, the price map and "cheapest input today" use the prices in force**, promotions included,
+  which are the ones the table beside them shows.
+- **Rates print at the precision the vendor published** ($0.0036, not $0.004), and the calculator names input as the
+  biggest lever when input is most of the bill.
+- **"Start from an example" picks its models from the live catalog**: each vendor's most capable model in the example's
+  price tier. The old lists suggested a retired model and several their vendors had replaced.
 - **A yearly figure is now the next 12 months, not this month times twelve.** A promotional price is counted only until
   it ends and the standard price after it, everywhere a year is shown: the calculator, the generated pages, the MCP
   server, the VS Code extension and the app. A model that is cheapest only because of a promotion is marked "cheapest

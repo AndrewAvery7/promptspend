@@ -81,9 +81,11 @@ export function EstimateResult({ breakdown, country, model, scaled, validateActi
         )}
       </View>
 
-      {breakdown.warnings.map((warning) => (
+      {[...breakdown.warnings, ...breakdown.notIncluded].map((warning) => (
         <View accessibilityRole="alert" key={warning} style={styles.warningCard}>
-          <Text style={styles.warningTitle}>Scenario warning</Text>
+          <Text style={styles.warningTitle}>
+            {breakdown.notIncluded.includes(warning) ? 'Not included' : 'Scenario warning'}
+          </Text>
           <Text style={styles.warningText}>{warning}</Text>
         </View>
       ))}

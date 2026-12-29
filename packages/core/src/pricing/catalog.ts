@@ -1,5 +1,6 @@
 import type { Model, PricingCatalog, Provider } from './types';
 import { assertCatalog } from './types';
+import { effectivePricing } from '../engine/cost';
 import { isSyncStatus, type SyncStatus } from './health';
 import { isSpecialized, specialtyInfo } from './specialty';
 
@@ -277,8 +278,9 @@ export class Catalog {
 
   /** Blended $/1M used as the value map's X axis: input-weighted, since most
    *  production workloads read far more than they write. */
-  static blendedRate(model: Model): number {
-    return 0.75 * model.pricing.input + 0.25 * model.pricing.output;
+  static blendedRate(model: Model, asOf?: Date): number {
+    const pricing = asOf ? effectivePricing(model.pricing, asOf) : model.pricing;
+    return 0.75 * pricing.input + 0.25 * pricing.output;
   }
 
   /**
@@ -290,29 +292,33 @@ export class Catalog {
    * output are different goods, and no one ever chooses between them. Using
    * the blended rate on both sides makes the multiple something a reader can
    * check: it is the ratio of two numbers in the table below it.
+   *
+   * Measured on the prices in force at `asOf`, the ones the table shows. Using
+   * list prices named a model as cheapest while a promotion had another below it.
    */
-  rateSpread(): {
+  rateSpread(asOf: Date = new Date()): {
     multiple: number;
     cheapest: Model;
     priciest: Model;
     cheapestRate: number;
     priciestRate: number;
   } | null {
+    const rateOf = (model: Model) => Catalog.blendedRate(model, asOf);
     // General-purpose models only: a specialized model (GPT-6 Cyber at $20/$100)
     // is not one of the choices this headline is comparing.
     const priced = this.selectableModels.filter(
-      (m) => Catalog.blendedRate(m) > 0 && m.provenance.stale !== true && !isSpecialized(m),
+      (m) => rateOf(m) > 0 && m.provenance.stale !== true && !isSpecialized(m),
     );
     if (priced.length < 2) return null;
 
     let cheapest = priced[0]!;
     let priciest = priced[0]!;
     for (const model of priced) {
-      if (Catalog.blendedRate(model) < Catalog.blendedRate(cheapest)) cheapest = model;
-      if (Catalog.blendedRate(model) > Catalog.blendedRate(priciest)) priciest = model;
+      if (rateOf(model) < rateOf(cheapest)) cheapest = model;
+      if (rateOf(model) > rateOf(priciest)) priciest = model;
     }
-    const cheapestRate = Catalog.blendedRate(cheapest);
-    const priciestRate = Catalog.blendedRate(priciest);
+    const cheapestRate = rateOf(cheapest);
+    const priciestRate = rateOf(priciest);
     return { multiple: priciestRate / cheapestRate, cheapest, priciest, cheapestRate, priciestRate };
   }
 }

@@ -4,6 +4,7 @@ import { Catalog } from '@/lib/pricing/catalog';
 import type { Model } from '@/lib/pricing/types';
 import { priceModel, rankRows, type ComparisonRow, type PricedRow, type Workload } from '@/lib/engine/cost';
 import { buildInsights } from '@/lib/engine/insights';
+import { exampleModels, type ExampleTier } from '@/lib/select/example-models';
 import { countTokens, estimateTokens } from '@/lib/tokenize';
 import {
   DEFAULT_SCENARIO,
@@ -373,11 +374,10 @@ export function useEstimator(catalog: Catalog) {
       outputTokens: number;
       turns: number;
       conversationsPerDay: number;
-      modelIds?: readonly string[];
+      vendors: readonly string[];
+      tier: ExampleTier;
     }) => {
-      const suggested = [...new Set(starter.modelIds ?? [])]
-        .filter((id) => isSelectableId(catalog, id))
-        .slice(0, MAX_MODELS);
+      const suggested = exampleModels(catalog, starter.vendors, starter.tier).slice(0, MAX_MODELS);
       setScenario((prev) => ({
         ...prev,
         systemTokens: clampField('systemTokens', starter.systemTokens),

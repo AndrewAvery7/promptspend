@@ -21,6 +21,7 @@
  */
 import { formatContext, formatDay, formatMoney } from '../engine/format';
 import { SUGGESTED_CACHE_SHARE } from '../engine/cost';
+import { Catalog } from '../pricing/catalog';
 import { untilPromoEnds } from '../pricing/promo';
 import type { PriceHistory } from '../pricing/history';
 import type { FreeTierRecord, FreeTierVerdict } from '../free-tiers/types';
@@ -164,20 +165,39 @@ export function providerFaq(
 ): Faq[] {
   const name = page.provider.name;
   const faqs: Faq[] = [];
+  // Only what the vendor still sells: a retired model keeps its row on the page
+  // as a record, but its last price is not one anybody can pay.
+  const sold = page.models.filter((entry) => Catalog.isSelectable(entry.model));
   // Cheapest and dearest among the general-purpose models: a specialized one
   // (healthcare, legal, …) is listed on the page but is not a choice this ranks.
-  const general = page.models.filter((entry) => entry.model.specialty === undefined);
-  const models = general.length > 0 ? general : page.models;
+  const general = sold.filter((entry) => entry.model.specialty === undefined);
+  const models = general.length > 0 ? general : sold;
   if (models.length > 0) {
     const cheapest = models[0]!;
-    const dearest = models[models.length - 1]!;
-    faqs.push({
-      question: `How much do ${name} API models cost?`,
-      answer:
-        page.models.length === 1
-          ? `PromptSpend tracks one ${name} model, ${cheapest.model.displayName}, at ${usd(cheapest.effective.input)} per 1M input tokens and ${usd(cheapest.effective.output)} per 1M output tokens${untilPromoEnds(cheapest.model.pricing, cheapest.effective)}.`
-          : `PromptSpend tracks ${page.models.length} ${name} models. The cheapest${general.length < page.models.length ? ' general-purpose model' : ''} on a blended rate is ${cheapest.model.displayName}, at ${usd(cheapest.effective.input)} per 1M input tokens and ${usd(cheapest.effective.output)} per 1M output tokens${untilPromoEnds(cheapest.model.pricing, cheapest.effective)}; the most expensive is ${dearest.model.displayName}, at ${usd(dearest.effective.input)} in and ${usd(dearest.effective.output)} out${untilPromoEnds(dearest.model.pricing, dearest.effective)}.`,
-    });
+    // Several models can share the top price; naming one of them would read as
+    // if the others cost less.
+    const top = models[models.length - 1]!;
+    const dearest = models.filter(
+      (entry) =>
+        entry.effective.input === top.effective.input && entry.effective.output === top.effective.output,
+    );
+    const names = dearest.map((entry) => entry.model.displayName);
+    const dearestNames =
+      names.length <= 3 ? list(names) : `${names.slice(0, 2).join(', ')} and ${names.length - 2} others`;
+    const retired = page.models.length - sold.length;
+    const priced = `${usd(cheapest.effective.input)} per 1M input tokens and ${usd(cheapest.effective.output)} per 1M output tokens${untilPromoEnds(cheapest.model.pricing, cheapest.effective)}`;
+    const kind = general.length < sold.length ? ' general-purpose' : '';
+    let answer: string;
+    if (sold.length === 1) {
+      answer = `PromptSpend tracks one ${name} model${retired > 0 ? ' still on sale' : ''}, ${cheapest.model.displayName}, at ${priced}.`;
+    } else {
+      const count = `PromptSpend tracks ${sold.length} ${name} models on sale${retired > 0 ? ` and keeps the last prices of ${retired} retired ${retired === 1 ? 'one' : 'ones'}` : ''}.`;
+      answer =
+        dearest.length === models.length
+          ? `${count} ${models.length === 2 ? 'Both' : `All ${models.length}`}${kind} models charge the same, at ${priced}.`
+          : `${count} The cheapest${kind ? `${kind} model` : ''} on a blended rate is ${cheapest.model.displayName}, at ${priced}; the most expensive ${dearest.length === 1 ? 'is' : 'are'} ${dearestNames}, at ${usd(top.effective.input)} in and ${usd(top.effective.output)} out${untilPromoEnds(top.model.pricing, top.effective)}.`;
+    }
+    faqs.push({ question: `How much do ${name} API models cost?`, answer });
   }
   if (freeTier) {
     faqs.push({

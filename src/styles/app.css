@@ -2700,6 +2700,12 @@ a.model-name:hover {
   font-size: 0.82rem;
   margin-bottom: 6px;
 }
+.warning-list--note {
+  border-left-color: var(--info);
+}
+.warning-list--note strong {
+  color: var(--ink);
+}
 .warning-list ul {
   margin: 0;
   padding-left: 18px;

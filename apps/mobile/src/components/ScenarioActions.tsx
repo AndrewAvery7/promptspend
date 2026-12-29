@@ -229,6 +229,7 @@ export function buildScenarioUrl(props: ScenarioActionsProps): string {
 export function csvForRows(props: ScenarioActionsProps): string {
   const assumptions = [...new Set(props.rows.flatMap((row) => row.breakdown.assumptions))];
   const warnings = [...new Set(props.rows.flatMap((row) => row.breakdown.warnings))];
+  const notIncluded = [...new Set(props.rows.flatMap((row) => row.breakdown.notIncluded))];
   const rows: unknown[][] = [
     ['PromptSpend estimate'],
     ['exported', new Date().toISOString()],
@@ -241,6 +242,7 @@ export function csvForRows(props: ScenarioActionsProps): string {
     ['cache-hit share assumed', `${Math.round(props.cacheShare * 100)}%`],
     ...assumptions.map((text) => ['assumption', text]),
     ...warnings.map((text) => ['warning', text]),
+    ...notIncluded.map((text) => ['not included', text]),
     [],
     [
       'model',

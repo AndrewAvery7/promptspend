@@ -20,7 +20,7 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     title: 'Mind the response length',
-    body: 'Output tokens cost three to five times what input costs on most models. Long answers, not long prompts, are what blow up a bill.',
+    body: 'Output tokens cost three to six times what input tokens cost on most models, so a long answer adds up faster than a prompt of the same length.',
     target: 'panel-workload',
   },
   {

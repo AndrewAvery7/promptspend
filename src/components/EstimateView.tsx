@@ -70,7 +70,7 @@ const FIELD_COPY: Record<
     scenarioKey: 'outputTokens',
     max: 32000,
     step: 50,
-    note: 'Output usually costs 3–5× input. This is the dial that moves your bill most.',
+    note: 'On most models a token written costs 3 to 6 times a token read.',
     placeholder: 'Paste a sample response, if you have one…',
   },
 };
@@ -676,6 +676,7 @@ function downloadCsv(
 
   const assumptions = [...new Set(rows.flatMap((row) => row.breakdown.assumptions))];
   const warnings = [...new Set(rows.flatMap((row) => row.breakdown.warnings))];
+  const notIncluded = [...new Set(rows.flatMap((row) => row.breakdown.notIncluded))];
 
   const preamble: unknown[][] = [
     ['PromptSpend estimate'],
@@ -686,6 +687,7 @@ function downloadCsv(
     ['cache-hit share assumed', `${Math.round(cachedShare * 100)}%`],
     ...assumptions.map((text) => ['assumption', text]),
     ...warnings.map((text) => ['warning', text]),
+    ...notIncluded.map((text) => ['not included', text]),
     [],
   ];
 

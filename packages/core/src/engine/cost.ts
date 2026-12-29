@@ -180,7 +180,10 @@ export interface CostBreakdown extends SessionTokens {
   assumptions: string[];
   /** Things that make this scenario questionable rather than merely assumed —
    *  a request that cannot fit, a response past the model's ceiling. */
+  /** Reasons this conversation could not run: past the window, or a ceiling. */
   warnings: string[];
+  /** Real charges the total leaves out, because the scenario does not say enough to price them. */
+  notIncluded: string[];
   /** False once the numbers are large enough that the last pico-dollars of the
    *  integer arithmetic have been rounded. Never false for a real workload. */
   exact: boolean;
@@ -196,6 +199,7 @@ export function conversationCost(
   const tokens = sessionTokens(workload);
   const assumptions: string[] = [];
   const warnings: string[] = [];
+  const notIncluded: string[] = [];
 
   const pricing = effectivePricing(model.pricing, opts.asOf);
   if (pricing !== model.pricing) {
@@ -297,7 +301,7 @@ export function conversationCost(
       );
     }
     if (pricing.cacheStoragePerMillionTokenHour !== undefined) {
-      warnings.push(
+      notIncluded.push(
         `Cache storage is billed separately at $${pricing.cacheStoragePerMillionTokenHour}/1M cached tokens/hour and is not included because no retention duration was supplied.`,
       );
     }
@@ -355,6 +359,7 @@ export function conversationCost(
     longContextTurns,
     assumptions,
     warnings,
+    notIncluded,
     exact,
   };
 }
