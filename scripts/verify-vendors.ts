@@ -48,6 +48,7 @@ import {
   buildReport,
   chatCompletionText,
   checkableRows,
+  questionedRows,
   compareGroup,
   DEFAULT_ANTHROPIC_MODEL,
   DEFAULT_DEEPSEEK_MODEL,
@@ -413,6 +414,7 @@ async function main(): Promise<void> {
   const providers = new Map<string, string>((catalog?.models ?? []).map((m) => [m.id, m.providerId]));
 
   let rows = checkableRows(overridesFile.models, published, providers);
+  if (catalog) rows = [...rows, ...questionedRows(catalog, overridesFile.models, rows)];
   if (args.only) {
     const needle = args.only.toLowerCase();
     rows = rows.filter(
@@ -422,7 +424,7 @@ async function main(): Promise<void> {
   const pages = groupByPage(rows);
   const chain = readerChain(readers);
   console.log(
-    `→ ${rows.length} hand-verified row(s) across ${pages.size} vendor page(s), read by ${readers
+    `→ ${rows.length} row(s) (hand-verified, or with an open question) across ${pages.size} vendor page(s), read by ${readers
       .map((reader) => reader.label)
       .join(', then ')}`,
   );
@@ -434,7 +436,10 @@ async function main(): Promise<void> {
   const items: VendorCheckItem[] = [];
 
   for (const [url, group] of pages) {
-    const modelIds = group.map((row) => row.override.id);
+    // The rows this page is the recorded source of. One looked for here only
+    // because its price is in question may not be on it, and says nothing about
+    // whether the page can still be read.
+    const modelIds = group.filter((row) => row.override.vendorVerified).map((row) => row.override.id);
     process.stdout.write(`\n${url}\n`);
     try {
       const page = await readPage(url);

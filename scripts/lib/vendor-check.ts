@@ -23,7 +23,7 @@
  *   echoing it. Agreement has to come from the page.
  */
 import { effectivePricing } from '../../packages/core/src/engine/cost';
-import type { Model } from '../../src/lib/pricing/types';
+import type { Model, PricingCatalog } from '../../src/lib/pricing/types';
 import type { Override } from './normalize';
 
 export const VENDOR_CHECK_SCHEMA_VERSION = 1;
@@ -84,6 +84,10 @@ export interface VendorCheckItem {
   status: VendorCheckStatus;
   /** Human-facing: what the page said, and how it compares. */
   detail: string;
+  /** The standard rates read off the page, when it printed them. */
+  page?: { input: number; output: number; cachedInput?: number };
+  /** The page also lists a promotional rate in force on the day it was read. */
+  pagePromo?: true;
 }
 
 export interface VendorPageReport {
@@ -195,6 +199,37 @@ export function checkableRows(
   return rows;
 }
 
+/**
+ * Rows the check above never reads, because their price comes from the feed,
+ * but which have a question open: a held change, or a flag nobody answered.
+ * The vendor's page is the best answer there is, so they are looked for on it
+ * until the question is settled: the page the row names, else the one most of
+ * that vendor's verified rows cite, else the vendor's pricing page.
+ */
+export function questionedRows(
+  catalog: PricingCatalog,
+  overrides: readonly Override[],
+  already: readonly Checkable[],
+): Checkable[] {
+  const covered = new Set(already.map((row) => row.override.id));
+  const byId = new Map(overrides.map((override) => [override.id, override]));
+  const cited = new Map<string, Map<string, number>>();
+  for (const row of already) {
+    if (row.providerId === undefined) continue;
+    const pages = cited.get(row.providerId) ?? new Map<string, number>();
+    pages.set(row.url, (pages.get(row.url) ?? 0) + 1);
+    cited.set(row.providerId, pages);
+  }
+  return catalog.models.flatMap((model) => {
+    if (!model.provenance.needsReview || model.status === 'deprecated' || covered.has(model.id)) return [];
+    const override = byId.get(model.id) ?? { id: model.id };
+    const usual = [...(cited.get(model.providerId) ?? [])].sort((a, b) => b[1] - a[1])[0]?.[0];
+    const url =
+      override.verifiedUrl ?? usual ?? catalog.providers.find((p) => p.id === model.providerId)?.pricingUrl;
+    return url === undefined ? [] : [{ override, url, pricing: model.pricing, providerId: model.providerId }];
+  });
+}
+
 /** One page read serves every row that cites it. */
 export function groupByPage(rows: Checkable[]): Map<string, Checkable[]> {
   const pages = new Map<string, Checkable[]>();
@@ -267,7 +302,8 @@ interface Figure {
   cachedInput?: number;
 }
 
-function closeEnough(a: number, b: number): boolean {
+/** The same price, allowing for a page that rounds. */
+export function closeEnough(a: number, b: number): boolean {
   const base = Math.max(Math.abs(a), Math.abs(b));
   if (base === 0) return true;
   return Math.abs(a - b) / base <= CONFIRM_TOLERANCE;
@@ -299,6 +335,26 @@ function activeIntro(pricing: Model['pricing'], asOf: Date) {
  * Only `confirmed` moves a date. Only `mismatch` raises a flag.
  */
 export function compareRate(row: Checkable, rate: PageRate | undefined, asOf: Date): VendorCheckItem {
+  const item = judgeRate(row, rate, asOf);
+  if (!rate?.found) return item;
+  const promo = rate.promo?.until !== undefined && rate.promo.until < dayOf(asOf) ? undefined : rate.promo;
+  const { input, output, cachedInput } = rate;
+  const standard = input !== undefined && output !== undefined ? { input, output } : undefined;
+  return {
+    ...item,
+    // One figure reported as both is the promotion, not the standard rate.
+    ...(standard && !(promo && sameFigure(standard, promo))
+      ? { page: { ...standard, ...(cachedInput !== undefined ? { cachedInput } : {}) } }
+      : {}),
+    ...(promo ? { pagePromo: true as const } : {}),
+  };
+}
+
+function dayOf(at: Date): string {
+  return at.toISOString().slice(0, 10);
+}
+
+function judgeRate(row: Checkable, rate: PageRate | undefined, asOf: Date): VendorCheckItem {
   const { url, pricing } = row;
   const id = row.override.id;
   const base: Figure = {
@@ -331,7 +387,7 @@ export function compareRate(row: Checkable, rate: PageRate | undefined, asOf: Da
   // through November 30, 2026. $4.00 starting December 1, 2026."). Its `until`
   // is the inclusive last day, so a promotion whose last day is before the
   // reading's date is history, not a rate the record should carry.
-  const endedPromo = rate.promo?.until !== undefined && rate.promo.until < asOf.toISOString().slice(0, 10);
+  const endedPromo = rate.promo?.until !== undefined && rate.promo.until < dayOf(asOf);
   const pagePromo = endedPromo ? undefined : rate.promo;
   if (!pageStandard && !pagePromo) {
     return { id, url, status: 'unconfirmed', detail: 'listed, but no price could be read' };
@@ -468,6 +524,9 @@ export function applyConfirmations(
   const confirmed = new Set(items.filter((item) => item.status === 'confirmed').map((item) => item.id));
   const bumped: string[] = [];
   const next = overrides.map((override) => {
+    // A row priced from the feed is dated by the merge; a date written here
+    // would freeze it on today.
+    if (override.vendorVerified !== true) return override;
     if (!confirmed.has(override.id) || override.lastVerified === isoDate) return override;
     bumped.push(override.id);
     return { ...override, lastVerified: isoDate };

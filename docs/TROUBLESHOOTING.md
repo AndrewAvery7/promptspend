@@ -85,6 +85,12 @@ differing from a first-party list price, which is legitimate rather than an
 error — but until someone confirms it against the vendor, you are being shown a
 range and told which end you are looking at.
 
+A badge that says "Change reported Dec 29, awaiting confirmation" is different.
+There the primary feed reports a jump of more than half that nothing else
+confirms, so the row keeps the **last confirmed price** and the badge gives the
+reported one. It clears itself the morning the vendor's page or the cross-check
+agrees, or the feed goes back.
+
 Rows marked `vendor ✓` were checked by hand against the vendor's own page and
 link to it. Those are never flagged by the cross-check.
 

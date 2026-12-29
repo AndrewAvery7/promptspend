@@ -118,6 +118,10 @@ export interface Provenance {
    *  Written and read only by the sync pipeline, so this is additive: no app
    *  reader consumes it and `SCHEMA_VERSION` does not need to move. */
   reviewCodes?: string[];
+  /** The price feed reports different rates, and no second source agrees yet.
+   *  The row keeps the last confirmed price until one does; these are the
+   *  reported figures and the day they were first seen. */
+  pendingChange?: { input: number; output: number; cachedInput?: number; reportedOn: string };
   /** Set when upstream stopped listing the model but no retirement has been
    *  confirmed. The row is kept and marked rather than silently deleted. */
   stale?: boolean;
@@ -530,6 +534,17 @@ function validateProvenance(label: string, provenance: unknown): string[] {
     (!Array.isArray(pr.reviewCodes) || pr.reviewCodes.some((code) => typeof code !== 'string'))
   ) {
     errors.push(`${label}: provenance.reviewCodes must be an array of strings`);
+  }
+  if (pr.pendingChange !== undefined) {
+    const pending = pr.pendingChange as Partial<NonNullable<Provenance['pendingChange']>> | null;
+    validateRate(label, 'provenance.pendingChange.input', pending?.input, errors);
+    validateRate(label, 'provenance.pendingChange.output', pending?.output, errors);
+    if (pending?.cachedInput !== undefined) {
+      validateRate(label, 'provenance.pendingChange.cachedInput', pending.cachedInput, errors);
+    }
+    if (typeof pending?.reportedOn !== 'string' || !ISO_DATE.test(pending.reportedOn)) {
+      errors.push(`${label}: provenance.pendingChange.reportedOn must be YYYY-MM-DD`);
+    }
   }
   if (pr.stale !== undefined && typeof pr.stale !== 'boolean') {
     errors.push(`${label}: provenance.stale must be a boolean`);

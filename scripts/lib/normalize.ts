@@ -241,7 +241,7 @@ export function fromLiteLLM(catalog: Record<string, unknown>, allowlist: Allowli
 
 interface OpenRouterModel {
   id?: unknown;
-  pricing?: { prompt?: unknown; completion?: unknown };
+  pricing?: { prompt?: unknown; completion?: unknown; input_cache_read?: unknown };
   context_length?: unknown;
 }
 
@@ -258,12 +258,14 @@ export function fromOpenRouter(payload: unknown): Map<string, RawRate> {
     if (!Number.isFinite(prompt) || !Number.isFinite(completion)) continue;
     if (prompt <= 0 && completion <= 0) continue;
 
+    const cached = Number(item.pricing?.input_cache_read ?? Number.NaN);
     const rate: RawRate = {
       id: slugify(item.id),
       sourceKey: item.id,
       providerId: item.id.split('/')[0] ?? 'unknown',
       inputPerMillion: round6(prompt * 1e6),
       outputPerMillion: round6(completion * 1e6),
+      ...(Number.isFinite(cached) && cached > 0 ? { cachedInputPerMillion: round6(cached * 1e6) } : {}),
       ...(typeof item.context_length === 'number' ? { contextWindow: Math.round(item.context_length) } : {}),
     };
     out.set(comparisonKey(item.id), rate);
@@ -314,6 +316,11 @@ export interface Override {
   capabilities?: { reasoning: boolean; vision: boolean };
   tokenizer?: TokenizerSpec;
   pricing?: Partial<Model['pricing']>;
+  /** A price a person read on the vendor's page (say which in `$note`), for a
+   *  row whose price comes from the feed. It settles a change the pipeline is
+   *  holding, and a "confirm this new model" flag, for exactly these figures:
+   *  if the feed moves again the row is checked again. */
+  confirmedPrice?: { input: number; output: number; cachedInput?: number };
   /** When true, these prices come from the vendor's own page. */
   vendorVerified?: boolean;
   lastVerified?: string;

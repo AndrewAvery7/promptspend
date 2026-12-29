@@ -92,6 +92,7 @@ import {
   recentRepricings,
   type RateChange,
 } from './price-history-view';
+import { pendingChangeOf } from '../pricing/pending';
 import { promoFor, promoTitle, untilPromoEnds, type RateField } from '../pricing/promo';
 import {
   APP_PAGE_PATH,
@@ -1168,6 +1169,7 @@ function specialtyBadgeHtml(model: Model): string {
 
 export function renderModelPage(page: ModelPage, ctx: RenderContext, freeTier?: FreeTierLink): string {
   const { model, effective } = page;
+  const pending = pendingChangeOf(model);
   const faqs = modelFaq(page, { sourceLabel: sourceLabel(model), history: ctx.history });
   const crumbs: Crumb[] = [
     { label: 'PromptSpend', path: '/' },
@@ -1316,7 +1318,8 @@ ${
     : ''
 }
         ${page.promotional ? `<p class="note">These are promotional rates, in force until ${escapeHtml(formatDay(model.pricing.intro?.until ?? ''))}. From the next day the standard rates apply: ${escapeHtml(rate(model.pricing.input))} in / ${escapeHtml(rate(model.pricing.output))} out per 1M tokens.</p>` : ''}
-        ${model.provenance.needsReview ? `<p class="note">This row is flagged for review: ${escapeHtml(model.provenance.reviewNote ?? 'sources disagree')}. Check the vendor&rsquo;s own page before relying on it.</p>` : ''}
+        ${pending ? `<p class="note"><strong>${escapeHtml(pending.label)}.</strong> ${escapeHtml(pending.detail)}</p>` : ''}
+        ${model.provenance.needsReview && !pending ? `<p class="note">This row is flagged for review: ${escapeHtml(model.provenance.reviewNote ?? 'sources disagree')}. Check the vendor&rsquo;s own page before relying on it.</p>` : ''}
 
         ${leadActions(
           ctx,
