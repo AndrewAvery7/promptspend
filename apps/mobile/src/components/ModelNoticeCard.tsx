@@ -5,6 +5,7 @@ import { AppText as Text } from '@/components/AppText';
 import type { ModelNotice } from '@/state/useLaunchState';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { LiveView } from '@/components/Live';
 
 /** What to say when a model someone chose is no longer sold. */
 export function modelNoticeText({ dropped, from, origin, to }: ModelNotice): string {
@@ -37,7 +38,7 @@ export function ModelNoticeCard({
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   return (
-    <View accessibilityLiveRegion="polite" style={styles.card}>
+    <LiveView style={styles.card}>
       <Text style={styles.text}>{modelNoticeText(notice)}</Text>
       <View style={styles.actions}>
         {onChoose && notice.from && (
@@ -58,7 +59,7 @@ export function ModelNoticeCard({
           <Text style={styles.buttonText}>Dismiss</Text>
         </Pressable>
       </View>
-    </View>
+    </LiveView>
   );
 }
 

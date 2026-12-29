@@ -14,6 +14,7 @@ import {
 } from '@/lib/helpCenter';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { LiveView } from '@/components/Live';
 
 interface HelpCenterProps {
   initialEntryId?: string;
@@ -178,12 +179,12 @@ export function HelpCenter({ initialEntryId, onNavigate }: HelpCenterProps) {
         </View>
       )}
 
-      <View accessibilityLiveRegion="polite" style={styles.resultsHeader}>
+      <LiveView announce={`${matches.length} found`} quiet style={styles.resultsHeader}>
         <Text accessibilityRole="header" style={styles.cardTitle}>
           {query.trim() ? 'Search results' : activeCategory === 'all' ? 'All help topics' : 'Questions'}
         </Text>
         <Text style={styles.resultCount}>{matches.length} found</Text>
-      </View>
+      </LiveView>
 
       {matches.length === 0 ? (
         <View style={styles.emptyCard}>
@@ -367,7 +368,7 @@ function createStyles(theme: MobileTheme) {
       width: 48,
     },
     heroCopy: { gap: 7 },
-    eyebrow: { color: theme.accent, fontSize: 11, fontWeight: '900', letterSpacing: 1.2 },
+    eyebrow: { color: theme.accent, fontSize: 12, fontWeight: '900', letterSpacing: 1.2 },
     title: { color: theme.text, fontSize: 25, fontWeight: '900', letterSpacing: -0.5, lineHeight: 31 },
     summary: { color: theme.mutedText, fontSize: 15, lineHeight: 23 },
     searchShell: {
@@ -430,7 +431,7 @@ function createStyles(theme: MobileTheme) {
     categoryChipActive: { backgroundColor: theme.accent, borderColor: theme.accent },
     categoryChipText: { color: theme.text, fontSize: 12, fontWeight: '800' },
     categoryChipTextActive: { color: theme.onAccent },
-    categoryCount: { color: theme.mutedText, fontSize: 11, fontVariant: ['tabular-nums'], fontWeight: '800' },
+    categoryCount: { color: theme.mutedText, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '800' },
     categorySummary: { color: theme.mutedText, fontSize: 13, lineHeight: 19 },
     resultsHeader: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'space-between' },
     resultCount: { color: theme.mutedText, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '700' },
@@ -451,7 +452,7 @@ function createStyles(theme: MobileTheme) {
       paddingVertical: 12,
     },
     questionCopy: { flex: 1, gap: 3 },
-    questionCategory: { color: theme.accent, fontSize: 10, fontWeight: '900', letterSpacing: 0.7 },
+    questionCategory: { color: theme.accent, fontSize: 12, fontWeight: '900', letterSpacing: 0.7 },
     questionText: { color: theme.text, fontSize: 15, fontWeight: '800', lineHeight: 21 },
     answer: { borderTopColor: theme.border, borderTopWidth: 1, gap: 12, padding: 16 },
     answerText: { color: theme.mutedText, fontSize: 14, lineHeight: 22 },

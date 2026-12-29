@@ -29,6 +29,7 @@ import type { PromptFieldKey } from '@/lib/promptInput';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import { trackEvent } from '@/lib/usageStats';
+import { LiveText } from '@/components/Live';
 
 interface CostReceiptSheetProps {
   batchEnabled: boolean;
@@ -259,9 +260,9 @@ export function CostReceiptSheet(props: CostReceiptSheetProps) {
               </View>
             </View>
           ) : (
-            <Text accessibilityRole="alert" style={styles.intro}>
+            <LiveText accessibilityRole="alert" style={styles.intro}>
               Choose at least one model before creating a receipt.
-            </Text>
+            </LiveText>
           )}
 
           <View style={styles.actions}>
@@ -314,7 +315,7 @@ function createStyles(theme: MobileTheme) {
       paddingVertical: 14,
     },
     headerCopy: { flex: 1 },
-    eyebrow: { color: theme.accent, fontSize: 10, fontWeight: '900', letterSpacing: 1.3 },
+    eyebrow: { color: theme.accent, fontSize: 12, fontWeight: '900', letterSpacing: 1.3 },
     title: { color: theme.text, fontSize: 26, fontWeight: '900', letterSpacing: -0.6, lineHeight: 32 },
     close: {
       alignItems: 'center',

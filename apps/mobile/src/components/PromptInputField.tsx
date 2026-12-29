@@ -11,6 +11,8 @@ import {
 } from '@/lib/promptInput';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { LiveText } from '@/components/Live';
+import { formatCount } from '@/lib/format';
 
 interface PromptInputFieldProps {
   accessibilityHint: string;
@@ -46,7 +48,7 @@ export function PromptInputField({
 }: PromptInputFieldProps) {
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const tokens = Math.round(tokenEstimate).toLocaleString('en-US');
+  const tokens = formatCount(tokenEstimate);
 
   return (
     <View style={styles.container}>
@@ -82,17 +84,17 @@ export function PromptInputField({
         <View style={styles.textField}>
           <View style={styles.labelRow}>
             <Text style={styles.label}>{label}</Text>
-            <Text
+            <LiveText
+              quiet
               accessibilityLabel={
                 tokensExact
                   ? `${tokens} tokens, exact, for ${modelName}`
                   : `Approximately ${tokens} tokens, estimated, for ${modelName}`
               }
-              accessibilityLiveRegion="polite"
               style={styles.tokenCount}
             >
               {tokensExact ? `${tokens} tokens · exact` : `≈ ${tokens} tokens · estimated`}
-            </Text>
+            </LiveText>
           </View>
           <Text style={styles.estimateNote}>
             {tokensExact
@@ -127,8 +129,7 @@ export function PromptInputField({
             </Text>
             <Text style={styles.characterCount}>
               {input.text.length === MAX_PASTE_CHARS ? 'Maximum reached · ' : ''}
-              {input.text.length.toLocaleString('en-US')} / {MAX_PASTE_CHARS.toLocaleString('en-US')}{' '}
-              characters
+              {formatCount(input.text.length)} / {formatCount(MAX_PASTE_CHARS)} characters
             </Text>
           </View>
           {input.text.length > 0 && (
@@ -204,7 +205,7 @@ function createStyles(theme: MobileTheme) {
     labelRow: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'space-between' },
     label: { color: theme.text, flex: 1, fontSize: 15, fontWeight: '600', lineHeight: 20 },
     tokenCount: { color: theme.accent, fontSize: 13, fontVariant: ['tabular-nums'], fontWeight: '800' },
-    estimateNote: { color: theme.mutedText, fontSize: 11, lineHeight: 16 },
+    estimateNote: { color: theme.mutedText, fontSize: 12, lineHeight: 16 },
     textInput: {
       backgroundColor: theme.surfaceRaised,
       borderColor: theme.borderStrong,
@@ -218,8 +219,8 @@ function createStyles(theme: MobileTheme) {
       paddingVertical: 12,
     },
     textFooter: { gap: 4 },
-    privacy: { color: theme.savings, fontSize: 11, fontWeight: '700', lineHeight: 16 },
-    characterCount: { color: theme.mutedText, fontSize: 10, lineHeight: 14, textAlign: 'right' },
+    privacy: { color: theme.savings, fontSize: 12, fontWeight: '700', lineHeight: 16 },
+    characterCount: { color: theme.mutedText, fontSize: 12, lineHeight: 16, textAlign: 'right' },
     clearButton: {
       alignItems: 'center',
       alignSelf: 'flex-start',
