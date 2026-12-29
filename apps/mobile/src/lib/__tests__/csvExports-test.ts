@@ -7,6 +7,8 @@ test('CSV retention only selects app-owned exports older than seven days', () =>
   expect(isExpiredCsvExport(`promptspend-estimate-${now}.csv`, now)).toBe(false);
   expect(isExpiredCsvExport(`user-estimate-${now - 8 * 86400000}.csv`, now)).toBe(false);
   expect(isExpiredCsvExport('promptspend-estimate-invalid.csv', now)).toBe(false);
+  expect(isExpiredCsvExport(`promptspend-saved-${now - 8 * 86400000}.json`, now)).toBe(true);
+  expect(isExpiredCsvExport(`promptspend-saved-${now}.json`, now)).toBe(false);
   expect(isExpiredCsvExport(`promptspend-estimate-${now - 8 * 86400000}.png`, now)).toBe(false);
 });
 

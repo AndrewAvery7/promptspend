@@ -16,7 +16,10 @@ interface ModelPickerProps {
   catalog: Catalog;
   isFavorite: boolean;
   onChange: (model: Model) => void;
+  onOpenChange: (open: boolean) => void;
   onToggleFavorite: () => void;
+  /** Held by the screen, so a notice above can open the list too. */
+  open: boolean;
   selected: Model;
 }
 
@@ -25,12 +28,13 @@ export function ModelPicker({
   catalog,
   isFavorite,
   onChange,
+  onOpenChange: setOpen,
   onToggleFavorite,
+  open,
   selected,
 }: ModelPickerProps) {
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [countries, setCountries] = useState<string[]>([]);
   const selectedRates = modelRateDisplay(selected, asOf);

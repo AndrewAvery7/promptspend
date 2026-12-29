@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   ActivityIndicator,
@@ -35,10 +35,12 @@ import { PersistenceStatus } from '@/components/PersistenceStatus';
 import { WebDocumentHead } from '@/components/WebDocumentHead';
 import { toggleComparisonSelection } from '@/lib/comparison';
 import { compareModelsForInputs, workloadForModel } from '@/lib/promptInput';
+import { confirmRoom } from '@/lib/confirmRoom';
 import { modelRateDisplay } from '@/lib/pricingDisplay';
 import { APP_ROUTES, helpHref } from '@/lib/routes';
 import {
   SCENARIO_PRESETS,
+  isSelectableId,
   type SavedScenario,
   type ScenarioPreset,
   useLaunchState,
@@ -52,6 +54,7 @@ export default function HomeScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { startTour } = useGuidedTour();
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const savedListTop = useRef(0);
   const launch = useLaunchState();
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -59,7 +62,7 @@ export default function HomeScreen() {
   const [deletedScenarios, setDeletedScenarios] = useState<SavedScenario[]>([]);
   const deletedScenario = deletedScenarios[0];
   const [managedScenario, setManagedScenario] = useState<SavedScenario | null>(null);
-  const [showAllScenarios, setShowAllScenarios] = useState(false);
+  const [allScenariosOpen, setAllScenariosOpen] = useState(false);
   const [showAllWatched, setShowAllWatched] = useState(false);
 
   const catalog = launch.catalogResult?.catalog ?? null;
@@ -159,12 +162,31 @@ export default function HomeScreen() {
     router.navigate(APP_ROUTES.estimate);
   };
 
+  // Estimate sends people here with ?saved=all when its own save finds the list full.
+  const { saved: savedParam } = useLocalSearchParams<{ saved?: string }>();
+  const showAllScenarios = allScenariosOpen || savedParam === 'all';
+  useEffect(() => {
+    if (savedParam === 'all') scrollRef.current?.scrollTo?.({ y: savedListTop.current, animated: false });
+  }, [savedParam]);
+  const toggleAllScenarios = () => {
+    if (savedParam) router.setParams({ saved: undefined });
+    setAllScenariosOpen(!showAllScenarios);
+  };
+  const chooseWhatToRemove = () => {
+    setManagedScenario(null);
+    setAllScenariosOpen(true);
+    scrollRef.current?.scrollTo?.({ y: savedListTop.current, animated: false });
+  };
+
   const saveCurrentScenario = async () => {
     if (!current) return;
-    const saved = await launch.saveScenario(`Estimate · ${shortDate(new Date())}`, {
-      ...launch.workload,
-      ...current.modelWorkload,
-    });
+    const room = await confirmRoom(launch.savedScenarios, chooseWhatToRemove);
+    if (room === 'stop') return;
+    const saved = await launch.saveScenario(
+      `Estimate · ${shortDate(new Date())}`,
+      { ...launch.workload, ...current.modelWorkload },
+      { replaceOldest: room === 'replace' },
+    );
     if (saved)
       Alert.alert('Scenario saved', 'Stored on this device with derived counts and assumptions only.');
   };
@@ -234,6 +256,7 @@ export default function HomeScreen() {
               />
               {catalog && (
                 <FreshnessChip
+                  check={launch.priceCheck}
                   freshness={catalog.freshness()}
                   pricesChangedOn={catalog.pricesLastChanged()}
                 />
@@ -343,7 +366,7 @@ export default function HomeScreen() {
                   primary
                   styles={styles}
                 />
-                <ActionButton label="Save" onPress={saveCurrentScenario} styles={styles} />
+                <ActionButton label="Save" onPress={() => void saveCurrentScenario()} styles={styles} />
               </View>
             </View>
           )}
@@ -438,7 +461,12 @@ export default function HomeScreen() {
               <Text style={styles.body}>Save the active estimate above, or build one from a preset.</Text>
             </View>
           ) : (
-            <View style={styles.savedList}>
+            <View
+              onLayout={(event) => {
+                savedListTop.current = event.nativeEvent.layout.y;
+              }}
+              style={styles.savedList}
+            >
               {launch.savedScenarios.slice(0, showAllScenarios ? 50 : 5).map((scenario) => (
                 <View key={scenario.id} style={styles.savedRow}>
                   <Pressable
@@ -452,9 +480,13 @@ export default function HomeScreen() {
                   >
                     <Text style={styles.savedName}>{scenario.name}</Text>
                     <Text style={styles.savedMeta}>
+                      {catalog?.get(scenario.selectedId)?.displayName ?? scenario.selectedId} ·{' '}
                       {shortDate(new Date(scenario.savedAt))} ·{' '}
                       {scenario.workload.conversationsPerDay.toLocaleString()}/day
                     </Text>
+                    {catalog && !isSelectableId(catalog, scenario.selectedId) && (
+                      <Text style={styles.savedRetired}>Model retired</Text>
+                    )}
                   </Pressable>
                   <Pressable
                     accessibilityHint="Opens rename, duplicate, and delete actions"
@@ -471,7 +503,7 @@ export default function HomeScreen() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ expanded: showAllScenarios }}
-                  onPress={() => setShowAllScenarios((current) => !current)}
+                  onPress={toggleAllScenarios}
                   style={({ pressed }) => [styles.showAllButton, pressed && styles.pressed]}
                 >
                   <Text style={styles.showAllText}>
@@ -638,7 +670,11 @@ export default function HomeScreen() {
             return saved;
           }}
           onDuplicate={async (scenario) => {
-            const duplicate = await launch.duplicateScenario(scenario);
+            const room = await confirmRoom(launch.savedScenarios, chooseWhatToRemove);
+            if (room === 'stop') return true;
+            const duplicate = await launch.duplicateScenario(scenario, {
+              replaceOldest: room === 'replace',
+            });
             if (!duplicate) return false;
             setManagedScenario(null);
             Alert.alert('Scenario duplicated', `“${duplicate.name}” is ready in Saved scenarios.`);
@@ -1112,6 +1148,7 @@ function createStyles(theme: MobileTheme) {
       paddingVertical: 10,
     },
     savedName: { color: theme.text, fontSize: 15, fontWeight: '800' },
+    savedRetired: { color: theme.warning, fontSize: 12, fontWeight: '800', lineHeight: 17, marginTop: 3 },
     savedMeta: { color: theme.mutedText, fontSize: 11, lineHeight: 17, marginTop: 3 },
     showAllButton: { alignItems: 'center', justifyContent: 'center', minHeight: 48, paddingHorizontal: 14 },
     showAllText: { color: theme.accent, fontSize: 13, fontWeight: '800' },

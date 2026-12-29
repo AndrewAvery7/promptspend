@@ -1,4 +1,5 @@
 import { File, Paths } from 'expo-file-system';
+import { useRouter } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useMemo, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, Share, StyleSheet, View } from 'react-native';
@@ -13,6 +14,8 @@ import { CostReceiptSheet } from '@/components/CostReceiptSheet';
 import { useLaunchState } from '@/state/useLaunchState';
 import { assertNumericDraftsValid } from '@/lib/numericDrafts';
 import { cleanOldCsvExports } from '@/lib/csvExports';
+import { confirmRoom } from '@/lib/confirmRoom';
+import { savedScenariosHref } from '@/lib/routes';
 import { trackEvent } from '@/lib/usageStats';
 
 interface ScenarioActionsProps {
@@ -35,6 +38,7 @@ interface ScenarioActionsProps {
 
 export function ScenarioActions(props: ScenarioActionsProps) {
   const launch = useLaunchState();
+  const router = useRouter();
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [working, setWorking] = useState(false);
@@ -121,6 +125,10 @@ export function ScenarioActions(props: ScenarioActionsProps) {
             setSaveBusy(true);
             setSavedName(null);
             try {
+              const room = await confirmRoom(launch.savedScenarios, () =>
+                router.navigate(savedScenariosHref()),
+              );
+              if (room === 'stop') return;
               const scenario = await launch.saveScenario(
                 `AI cost scenario · ${new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(new Date())}`,
                 {
@@ -132,6 +140,7 @@ export function ScenarioActions(props: ScenarioActionsProps) {
                   turns: props.turns,
                   userTokens: props.userTokens,
                 },
+                { replaceOldest: room === 'replace' },
               );
               if (scenario) setSavedName(scenario.name);
             } finally {

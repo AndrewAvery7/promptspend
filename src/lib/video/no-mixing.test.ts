@@ -77,6 +77,10 @@ const VIDEO_FILE_READERS = new Set([
   // GitHub issue. It reads flags and notes, and writes no catalog.
   'scripts/review-inbox.ts',
   'scripts/lib/review-inbox.ts',
+  // These check that released apps can read each published file. They look
+  // at one catalog at a time and never use a price.
+  'scripts/lib/released-apps.test.ts',
+  'packages/core/src/pricing/tolerant.test.ts',
 ]);
 
 /** The image section's own code, which must not read video prices either. */

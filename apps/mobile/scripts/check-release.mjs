@@ -189,6 +189,10 @@ for (const profile of ['development', 'preview', 'production']) {
 // here reach it. A native change (a package, app.json, a plugin, an icon) must
 // therefore arrive together with a new version, never under the old one.
 const BUILDS = JSON.parse(requireFile('store/native-builds.json')?.toString('utf8') ?? '{}');
+for (const version of Object.keys(BUILDS.builds ?? {})) {
+  // scripts/validate-catalog.ts holds every new price file to these.
+  requireFile(`store/validators/${version}/pricing/types.ts`);
+}
 for (const platform of ['ios', 'android']) {
   const build = storeBuildFor(BUILDS, APP.version, platform);
   if (!build) continue;

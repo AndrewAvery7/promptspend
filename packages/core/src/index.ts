@@ -10,6 +10,7 @@ export * from './pricing/options';
 export * from './pricing/promo';
 export * from './pricing/provenance';
 export * from './pricing/specialty';
+export * from './pricing/tolerant';
 export * from './pricing/types';
 export * from './images/types';
 export * from './video/types';
