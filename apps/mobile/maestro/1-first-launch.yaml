@@ -1,0 +1,37 @@
+appId: com.promptspend.app
+name: First launch
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'STEP 1 OF 3'
+    timeout: 60000
+- tapOn: 'Continue'
+- assertVisible: 'STEP 2 OF 3'
+- tapOn: 'Continue'
+- assertVisible: 'STEP 3 OF 3'
+- tapOn: 'Start blank'
+- extendedWaitUntil:
+    visible: 'THE RECEIPTS BEHIND THE RATES'
+    timeout: 60000
+# Every tab opens.
+- tapOn: 'Estimate one model'
+- extendedWaitUntil:
+    visible: 'Live estimate\..*'
+    timeout: 30000
+- tapOn: 'Compare up to four models'
+- extendedWaitUntil:
+    visible: '.* per month, .*'
+    timeout: 30000
+- tapOn: 'Alerts and pricing data'
+- assertNotVisible: 'STEP .*'
+- tapOn: 'Learn about AI costs'
+- tapOn: 'Home, Cost Brief'
+- assertVisible: 'THE RECEIPTS BEHIND THE RATES'
+# The welcome cards do not come back.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'THE RECEIPTS BEHIND THE RATES'
+    timeout: 60000
+- assertNotVisible: 'STEP 1 OF 3'

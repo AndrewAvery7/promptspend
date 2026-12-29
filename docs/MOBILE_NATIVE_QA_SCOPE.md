@@ -10,12 +10,13 @@ execute the installed native app. The repository's Playwright job exercises
 the website in Chromium, including touch emulation; it is not an iOS/Android
 native test run.
 
-The original plan proposed Maestro plus EAS simulator/emulator execution on
-every PR. That full workflow has not been implemented or demonstrated. The
-corrective release uses the bounded candidate protocol below plus focused
-automated regression tests. Add executable native smoke flows incrementally
-where the environment supports them; record the actual engine/device/build and
-results rather than marking native E2E complete from a source-only test.
+Since December 2026 the _Mobile smoke_ workflow does: it builds a throwaway
+Android app from the commit, without Expo's build credits, and runs the six
+Maestro flows in `apps/mobile/maestro` on an emulator. It starts by itself on a
+pull request that changes the app's packages, `app.json` or the flows, and by
+hand on any branch. It is Android only, and it does not replace the protocol
+below: VoiceOver, TalkBack, share targets, iPhone and iPad are still tested by
+hand and recorded per version in `docs/qa/RELEASE_<version>.md`.
 
 **Cloud native builds on every PR are deferred.** They would consume the free
 build budget without replacing physical QA. Batch approved fixes, complete
@@ -56,11 +57,8 @@ in `MOBILE_BETA_QA.md` remains required after this focused pass.
 
 ## Other deliberate launch boundaries
 
-- **OTA code delivery deferred.** No `expo-updates` channel is added in this fix.
-  Remote catalog downloads update pricing data, not app code. Code changes
-  continue through explicitly approved, identifiable binaries. A future OTA
-  proposal must define signing/trust, runtime compatibility, rollout/rollback,
-  privacy disclosures, and separate deployment authority.
+- **OTA code delivery** has since been added: signed JavaScript updates from our own
+  server. See `docs/MOBILE_OTA_UPDATES.md`.
 - **Play submission automation deferred to account/release preparation.**
   Android private APK QA does not require a Play service account. Once business
   ownership and permissions are confirmed, choose a deliberate manual first
