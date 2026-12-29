@@ -7,6 +7,7 @@ import {
   lastDeliveries,
   LEASE_MS,
   pruneDeliveryLog,
+  pushRecord,
   queueHealth,
   recordDigest,
   recordEvent,
@@ -235,6 +236,26 @@ describe('health', () => {
     for (const row of rows.slice(0, 2)) await settle(db(), (await claim(db(), row))!, 'sent');
     await age('e1', 2 * HOUR);
     expect((await queueHealth(db())).stuck.push).toBe(false);
+  });
+
+  it('calls push working when one device of three got the last alert, and failing when none did', async () => {
+    const rows = await setup(3);
+    expect(await pushRecord(db())).toBe('unproven');
+    await settle(db(), (await claim(db(), rows[0]!))!, 'failed:403');
+    await settle(db(), (await claim(db(), rows[1]!))!, 'expired');
+    expect(await pushRecord(db())).toBe('failing');
+    await settle(db(), (await claim(db(), rows[2]!))!, 'sent');
+    expect(await pushRecord(db())).toBe('working');
+  });
+
+  it('judges push by its last alert, and forgets failures from weeks ago', async () => {
+    const [row] = await setup(1);
+    await settle(db(), (await claim(db(), row!))!, 'failed:0');
+    await recordEvent(db(), 'e2', '{}', ['m']);
+    // The newer one is still under way and says nothing yet.
+    expect(await pushRecord(db())).toBe('failing');
+    await age('e1', 26 * 24 * HOUR);
+    expect(await pushRecord(db())).toBe('unproven');
   });
 
   it('gives up on old news, and says so', async () => {

@@ -363,6 +363,46 @@ describe('when push fails', () => {
     expect(await outcomes()).toEqual(['waiting:1']);
   });
 
+  it('lets a device go after five refusals in a row while others get through', async () => {
+    await subscribePush('good', 'all');
+    const bad = await subscribePush('bad', 'all');
+    await env.DB.prepare('UPDATE push_subscriptions SET failure_count = 4 WHERE id = ?').bind(bad.id).run();
+    await announce(set('e1', price('m1')));
+    answer = (url) => new Response(null, { status: url.endsWith('bad') ? 403 : 201 });
+    await deliverDue(live, 5_000);
+    expect(await findPushById(env.DB, bad.id)).toBeNull();
+    expect((await outcomes()).sort()).toEqual(['failed:403', 'sent']);
+  });
+
+  /** Three rows like this stayed on the list for weeks and failed every time. */
+  it('lets a device go at once when its keys are not keys', async () => {
+    const junk = await subscribePush('junk', 'all');
+    await env.DB.prepare('UPDATE push_subscriptions SET p256dh = ?').bind('A'.repeat(87)).run();
+    await announce(set('e1', price('m1')));
+    await deliverDue(live, 5_000);
+    expect(pushes()).toHaveLength(0);
+    expect(await findPushById(env.DB, junk.id)).toBeNull();
+    expect(await outcomes()).toEqual(['failed:keys']);
+  });
+
+  it('never sends the news a device missed while push was failing', async () => {
+    const device = await subscribePush('one', 'all');
+    for (const id of ['e1', 'e2', 'e3']) await announce(set(id, price('m1')));
+    await env.DB.prepare("UPDATE deliveries SET outcome = 'failed:0'").run();
+    await env.DB.prepare('UPDATE push_subscriptions SET failure_count = 5').run();
+
+    await deliverDue(live, 5_000);
+    // The same device signs up again, and push works now.
+    await subscribePush('one', 'all');
+    await recordPushSuccess(env.DB, device.id);
+    await deliverDue(live, 5_000);
+    expect(pushes()).toHaveLength(0);
+
+    await announce(set('e4', price('m2')));
+    await deliverDue(live, 5_000);
+    expect(pushes()).toHaveLength(1);
+  });
+
   it('forgets earlier trouble once a device works', async () => {
     const device = await subscribePush('one', 'all');
     await env.DB.prepare('UPDATE push_subscriptions SET failure_count = 4 WHERE id = ?')

@@ -36,6 +36,7 @@
     "validate:catalog": "tsx scripts/validate-catalog.ts",
     "check:budget": "tsx scripts/check-bundle-budget.ts",
     "check:test-badge": "tsx scripts/check-test-badge.ts",
+    "check:push": "tsx scripts/check-push-delivery.ts",
     "check:csp": "tsx scripts/check-csp.ts",
     "check:receipt": "tsx scripts/check-receipt.ts",
     "check:free-tiers": "tsx scripts/check-free-tiers.ts",

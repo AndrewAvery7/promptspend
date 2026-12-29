@@ -15,7 +15,7 @@
  */
 
 import { emailEnabled, pushEnabled, type Env } from './env';
-import { queueHealth } from './db/outbox';
+import { pushRecord, queueHealth } from './db/outbox';
 import { digestIdFor, digestIsDue } from './fanout';
 import { eventsById, usedUp } from './db/queries';
 import { assertKeyPairMatches } from './push/vapid';
@@ -87,6 +87,10 @@ export async function deliveryProblems(env: Env, now: Date, fetchImpl: Fetch = f
     if (queue.expired[kind]) problems.push(`${name} were given up on in the last three days.`);
   }
 
+  if ((await pushRecord(env.DB)) === 'failing') {
+    problems.push('The last push notification reached nobody.');
+  }
+
   if (queue.unanswered) {
     problems.push(
       'The email provider did not answer about some alerts, twice. They may have arrived or not, and are not sent again.',
@@ -136,7 +140,8 @@ export async function runDeliveryAlarm(env: Env, now: Date, fetchImpl: Fetch = f
     '1. **https://api.promptspend.dev/health** names the part that is failing.',
     '2. **The email key.** Cloudflare dashboard → My Profile → API Tokens. If it has expired, make a new one with *Email Sending: Edit*, then `cd worker; npx wrangler secret put EMAIL_API_TOKEN`.',
     '3. **The sending domain.** Cloudflare dashboard → Compute → Email Service → Email Sending: is `promptspend.com` still verified, is the account within its quota, and is our own sender address on the suppression list?',
-    '4. **The log.** `cd worker; npx wrangler tail` shows each run and why it stopped.',
+    '4. **Push.** `npm run check:push` in the main folder sends a real one through a copy of this service on your own machine. If that works, the fault is in the live keys or the devices.',
+    '5. **The log.** `cd worker; npx wrangler tail` shows each run and why it stopped.',
     '',
     'More in [docs/ALERTS.md](../blob/main/docs/ALERTS.md#diagnosing). This issue is reused, and closes itself when alerts are going out again.',
   ].join('\n');
