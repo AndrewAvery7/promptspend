@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Catalog } from '@/lib/pricing/catalog';
 import { SCHEMA_VERSION, type Model, type PricingCatalog } from '@/lib/pricing/types';
 import { DEFAULT_SCENARIO, MAX_MODELS } from '@/lib/url/scenario';
+import { exampleModels } from '@/lib/select/example-models';
 import { useEstimator } from '@/state/useEstimator';
 import { STARTERS, StarterPicker, activeStarter } from './StarterPicker';
 
@@ -46,7 +48,7 @@ describe('STARTERS', () => {
       expect(starter.turns).toBeLessThanOrEqual(30);
       expect(starter.conversationsPerDay).toBeGreaterThanOrEqual(10);
       expect(starter.conversationsPerDay).toBeLessThanOrEqual(50000);
-      expect(starter.modelIds.length).toBeLessThanOrEqual(MAX_MODELS);
+      expect(starter.vendors.length).toBeLessThanOrEqual(MAX_MODELS);
     }
   });
 
@@ -55,6 +57,40 @@ describe('STARTERS', () => {
   it('does not match the default scenario', () => {
     expect(activeStarter(DEFAULT_SCENARIO)).toBeUndefined();
   });
+});
+
+describe('the models each example starts with, in the published catalog', () => {
+  const published = new Catalog(
+    JSON.parse(readFileSync('public/data/pricing.json', 'utf8')) as PricingCatalog,
+  );
+
+  it.each(STARTERS.map((starter) => [starter.label, starter] as const))(
+    '%s names only models worth starting on',
+    (_, starter) => {
+      const ids = exampleModels(published, starter.vendors, starter.tier);
+      expect(ids.length).toBeGreaterThanOrEqual(2);
+      for (const id of ids) {
+        const picked = published.get(id)!;
+        expect(picked.status, `${id} is retired`).toBe('current');
+        // The fault this replaced: a model its own vendor has since beaten for
+        // the same money or less.
+        const better = published.selectableModels.filter(
+          (other) =>
+            other.providerId === picked.providerId &&
+            other.status === 'current' &&
+            !other.specialty &&
+            !/eap|preview/.test(other.id) &&
+            (other.capabilityIndex ?? 0) > picked.capabilityIndex! &&
+            other.pricing.input <= picked.pricing.input &&
+            other.pricing.output <= picked.pricing.output,
+        );
+        expect(
+          better.map((other) => other.id),
+          `${id} is beaten at its own price`,
+        ).toEqual([]);
+      }
+    },
+  );
 });
 
 describe('StarterPicker', () => {
@@ -104,19 +140,24 @@ describe('useEstimator.applyStarter', () => {
     new Catalog({
       schemaVersion: SCHEMA_VERSION,
       generatedAt: '2026-08-01T06:00:00.000Z',
-      providers: [{ id: 'acme', name: 'Acme', country: 'US' }],
+      providers: ['acme', ...support.vendors].map((id) => ({ id, name: id, country: 'US' })),
       models,
     } as PricingCatalog);
 
-  it('fills the workload and swaps in the suggested models that exist, skipping the rest', () => {
-    const [first, second, third] = support.modelIds;
+  it('fills the workload and swaps in the models its vendors sell now, skipping the rest', () => {
+    const [first, second, third] = support.vendors;
+    const small = { input: 0.2, output: 1 };
     const catalog = catalogWith([
       model('other-a'),
       model('other-b'),
-      model(first!),
-      // Shut down since the list was written: kept as a record, never selected.
-      model(second!, { status: 'deprecated' }),
-      model(third!),
+      model('first', { providerId: first, pricing: small }),
+      model('first-older', { providerId: first, pricing: small, capabilityIndex: 40 }),
+      // Better, but past what this example's tier spends.
+      model('first-large', { providerId: first, pricing: { input: 5, output: 25 }, capabilityIndex: 90 }),
+      // Shut down: kept as a record, never selected.
+      model('second', { providerId: second, pricing: small, status: 'deprecated' }),
+      model('third', { providerId: third, pricing: small }),
+      model('third-eap', { providerId: third, pricing: small, capabilityIndex: 80 }),
     ]);
     const { result } = renderHook(() => useEstimator(catalog));
 
@@ -128,14 +169,18 @@ describe('useEstimator.applyStarter', () => {
     expect(scenario.outputTokens).toBe(support.outputTokens);
     expect(scenario.turns).toBe(support.turns);
     expect(scenario.conversationsPerDay).toBe(support.conversationsPerDay);
-    // The fourth id is not in this catalog at all; the second is shut down.
-    expect(scenario.modelIds).toEqual([first, third]);
+    // The fourth vendor has nothing in this catalog; the second's is shut down.
+    expect(scenario.modelIds).toEqual(['first', 'third']);
     expect(window.location.search).toMatch(`sys=${support.systemTokens}`);
     expect(window.location.search).toMatch(`cpd=${support.conversationsPerDay}`);
   });
 
   it('keeps the current models when fewer than two suggestions are available', () => {
-    const catalog = catalogWith([model('other-a'), model('other-b'), model(support.modelIds[0]!)]);
+    const catalog = catalogWith([
+      model('other-a'),
+      model('other-b'),
+      model('only', { providerId: support.vendors[0] }),
+    ]);
     const { result } = renderHook(() => useEstimator(catalog));
     const before = result.current.scenario.modelIds;
 

@@ -3,7 +3,7 @@
   "$displayNames": "Some entries carry a `displayName` and nothing else. Those are NOT price claims — they deliberately omit `vendorVerified`, so the rate and its provenance keep coming from whichever source the trust ladder chose. They exist because upstream ids get title-cased into names like `GPT 5`, `O3 Mini` and `Qwen3 Vl 235b A22b Instruct`, and since every model now has a public page those strings are its <h1> and its search-result title. A name is presentation; correcting one must not quietly upgrade a price to `vendor`.",
   "$coverage": "Every model is kept current by one of two daily checks, and the catalog lists a model as soon as either can confirm its price. (1) The automated feed (LiteLLM): the morning sync reads it and any change publishes on its own. (2) The vendor's own pricing page: an override with a full `pricing` block, `vendorVerified`, a `verifiedUrl` and usually a `verifiedAs` creates a model the feed does not carry, and scripts/verify-vendors.ts re-reads that page every morning, moves `lastVerified` when the page agrees and raises a `vendor-page-mismatch` review flag the day it does not; the 30-day staleness flag in merge.ts backstops a page that stops being readable. History: until 2026-12-03 the rule was to wait for the feed rather than hand-add, because a hand-entered price had nothing to correct it and would silently rot. The daily vendor-page check (live since 2026-09-05) removed that risk: a hand-entered price can no longer drift without a flag the next morning, so on 2026-12-03 Andrew approved listing models from the vendor's page instead of waiting (the 2026-11-30 MAI-Code-2 exception was the first). What still holds: a hand-entered price never changes by itself. When the page moves, the row shows as disputed until the override is corrected (the daily price-flag routine or a session does that). Never seed a price from OpenRouter: a reseller's figure is not the vendor's, and for these providers runs 20-50% adrift. Give a page-sourced row the id the feed would give it (slugify of the vendor's own feed key, e.g. `<prefix>-<api-model-name>`), so the morning the feed catches up it attaches to this row as a second, independent check instead of creating a duplicate. data/later-additions.json remains the watch list for models whose page cannot be read by the daily check.",
   "$scope": "These are standard-tier, global-endpoint list prices in USD. A faster or premium version that the vendor sells under its own model name (Kimi K3.1 Pro Highspeed, MiMo V2.6 Pro Ultraspeed) is listed as its own model at its own price, since 2026-12-03; a speed or priority option on the same model name (a request flag or service tier) is not. Not modelled: regional/data-residency premiums (OpenAI and Anthropic both charge 1.1x), priority/service tiers on the same model name, server-side tool call fees, fine-tuning, and negotiated volume discounts. The UI states this boundary rather than implying the figure is a whole invoice.",
-  "$timeOfDay": "DeepSeek V4 publishes peak and off-peak rates but the current schema has no time-of-day tier. PromptSpend uses the higher peak rate so an estimate cannot silently understate the bill; off-peak usage can cost 50% less. Revisit this conservative representation when the engine can model a schedule explicitly.",
+  "$timeOfDay": "DeepSeek V4 publishes peak and off-peak rates. PromptSpend estimates at the higher peak rate, so an estimate cannot silently understate the bill, and publishes the off-peak rate and its hours beside it (`ratesApply` and `rateOptions`, since 2026-12-29). The calculator has no time-of-day input yet.",
   "$verificationPass20260812": "First-party rendered pricing tables cleared four standing feed-versus-reseller flags without freezing matching base rates: Qwen 3.7 Max at the International/Singapore rate, Qwen3 Next 80B Instruct, Qwen3 VL 235B Instruct, and MiniMax M2.5. MiniMax also publishes a $0.375/M prompt-cache write rate absent from the feed; that modifier alone is overridden. This evidence was reconciled into the current catalog on 2026-08-16 from the reviewed PR #65 rather than merging its stale generated artifacts.",
   "$verificationPass20260905": "The last hand pass, and the reason it is the last. Sixteen rows verified together on 2026-08-03 (six Claude, nine OpenAI, Gemini 3.5 Flash — all provenance-only) crossed the 30-day rule together on 2026-09-05 and were re-read against their three pages that morning: every figure the catalog carries for them matched, so only lastVerified moved. Nothing automated had ever re-read a page behind an override before; from this date scripts/verify-vendors.ts does it every morning ahead of the sync (see docs/ARCHITECTURE.md, 'Why the vendors' own pages are re-read every morning'). It moves a date only when the page agrees, raises vendor-page-mismatch when it does not, and never writes a price. The same pass retired Kimi K2.5's provenance and marked it and Mistral Medium 3 legacy — see their notes.",
   "models": [
@@ -318,7 +318,7 @@
       }
     },
     {
-      "$note": "Read on 2026-08-26. OpenAI’s pricing page now prints $4/$0.40/$5.00/$20 short-context and $8/$0.80/$10/$30 long-context for gpt-5.6-sol, and states: \"GPT-5.6 Sol’s promotional pricing is available at least through November 21, 2026.\" Those are promotional rates, not a repricing, so per the rule recorded on claude-sonnet-5 they go in `intro` and the list price stays as `pricing`. The list price is not reprinted on the page, but every promotional figure is exactly a uniform 20% off input and 33% off output of the recorded list set — 5→4, 30→20, 0.5→0.4, 6.25→5, 10→8, 45→30, 1→0.8, 12.5→10 — all eight reconcile, which is what confirms $5/$30 is still the correct base. Note \"at least through\": the window may be extended, so treat 2026-11-21 as a floor and re-read before it lapses. Schema limit: `intro` carries no long-context variant, so the promotional $8/$30 long-context tier cannot be expressed and `longContext` still shows list. This row stays flagged as `override-drift` by design — the feed reports the promotional $4/$20 while the base is $5/$30, exactly as it does for claude-sonnet-5. Re-read on 2026-10-14 to answer a recurring vendor-page-mismatch flag (\"promotional rate $2/$10 vs recorded intro $4/$20\"): the page is unchanged. Standard short-context still prints $4 / $0.40 cached / $5 cache writes / $20, long-context $8 / $0.80 / $10 / $30, and the promotion still runs \"at least through November 21, 2026\". The $2/$10 the automated reader reported is the Batch and Flex tiers, which print exactly half the Standard figures; reading those as the promotion then pushed the Standard $4/$20 into the list-price slot. The verifyHint below steers the reader to the Standard tier only. It names where to look, not what to find, so the reading stays blind. Capability score rescored 95 -> 88 (2026-10-24): Artificial Analysis Intelligence Index 47, mapped onto this scale through four existing rows that also appear in the index. The earlier 95 pre-dated that measurement. Re-read on 2026-11-24 after the intro lapsed on its 2026-11-21 floor and the daily vendor check reported a mismatch: the Standard table still prints $4 / $0.40 cached / $5 cache writes / $20 short-context, and the page now says \"GPT-5.6 Sol’s promotional pricing is available until November 30, 2026.\" The promotion was extended, not made permanent, so `intro.until` moves to 2026-11-30 and the list price stays $5/$30. Re-read before 2026-11-30. Re-read 2026-12-01 after the intro lapsed on 2026-11-30 and the morning check reported \"page lists $4/$20 vs recorded $5/$30\": the Standard table now prints gpt-5.6-sol at $5.00 input / $0.50 cached / $6.25 cache writes / $30.00 output, Batch and Flex at half ($2.50/$15), Fast at double ($10/$60), and no GPT-5.6 Sol promotional sentence remains. The promotion ended and the list price $5/$30 recorded since August is confirmed. The automated feed still reports the promotional $4/$20, so this row keeps its override-drift flag until the feed catches up.",
+      "$note": "Read on 2026-08-26. OpenAI’s pricing page now prints $4/$0.40/$5.00/$20 short-context and $8/$0.80/$10/$30 long-context for gpt-5.6-sol, and states: \"GPT-5.6 Sol’s promotional pricing is available at least through November 21, 2026.\" Those are promotional rates, not a repricing, so per the rule recorded on claude-sonnet-5 they go in `intro` and the list price stays as `pricing`. The list price is not reprinted on the page, but every promotional figure is exactly a uniform 20% off input and 33% off output of the recorded list set — 5→4, 30→20, 0.5→0.4, 6.25→5, 10→8, 45→30, 1→0.8, 12.5→10 — all eight reconcile, which is what confirms $5/$30 is still the correct base. Note \"at least through\": the window may be extended, so treat 2026-11-21 as a floor and re-read before it lapses. Schema limit: `intro` carries no long-context variant, so the promotional $8/$30 long-context tier cannot be expressed and `longContext` still shows list. This row stays flagged as `override-drift` by design — the feed reports the promotional $4/$20 while the base is $5/$30, exactly as it does for claude-sonnet-5. Re-read on 2026-10-14 to answer a recurring vendor-page-mismatch flag (\"promotional rate $2/$10 vs recorded intro $4/$20\"): the page is unchanged. Standard short-context still prints $4 / $0.40 cached / $5 cache writes / $20, long-context $8 / $0.80 / $10 / $30, and the promotion still runs \"at least through November 21, 2026\". The $2/$10 the automated reader reported is the Batch and Flex tiers, which print exactly half the Standard figures; reading those as the promotion then pushed the Standard $4/$20 into the list-price slot. The verifyHint below steers the reader to the Standard tier only. It names where to look, not what to find, so the reading stays blind. Capability score rescored 95 -> 88 (2026-10-24): Artificial Analysis Intelligence Index 47, mapped onto this scale through four existing rows that also appear in the index. The earlier 95 pre-dated that measurement. Re-read on 2026-11-24 after the intro lapsed on its 2026-11-21 floor and the daily vendor check reported a mismatch: the Standard table still prints $4 / $0.40 cached / $5 cache writes / $20 short-context, and the page now says \"GPT-5.6 Sol’s promotional pricing is available until November 30, 2026.\" The promotion was extended, not made permanent, so `intro.until` moves to 2026-11-30 and the list price stays $5/$30. Re-read before 2026-11-30. Re-read 2026-12-01 after the intro lapsed on 2026-11-30 and the morning check reported \"page lists $4/$20 vs recorded $5/$30\": the Standard table now prints gpt-5.6-sol at $5.00 input / $0.50 cached / $6.25 cache writes / $30.00 output, Batch and Flex at half ($2.50/$15), Fast at double ($10/$60), and no GPT-5.6 Sol promotional sentence remains. The promotion ended and the list price $5/$30 recorded since August is confirmed. The automated feed still reports the promotional $4/$20, so this row keeps its override-drift flag until the feed catches up. 12-hour cache write recorded 2026-12-29: OpenAI's pricing page (developers.openai.com/api/docs/pricing.md, read that day) prints a \"12h write\" column at twice the \"30m write\" one.",
       "id": "gpt-5.6-sol",
       "contextWindow": 1050000,
       "maxInput": 922000,
@@ -349,7 +349,15 @@
           "output": 45,
           "cachedInput": 1,
           "cacheWrite": 12.5
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       }
     },
     {
@@ -367,7 +375,6 @@
         "input": 2,
         "output": 12,
         "cachedInput": 0.2,
-        "cacheStoragePerMillionTokenHour": 4.5,
         "cacheWrite": 2.5,
         "batchDiscount": 0.5,
         "longContext": {
@@ -376,11 +383,20 @@
           "output": 18,
           "cachedInput": 0.4,
           "cacheWrite": 5
-        }
-      }
+        },
+        "rateOptions": [
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
+      },
+      "$note": "12-hour cache write recorded 2026-12-29: OpenAI's pricing page (developers.openai.com/api/docs/pricing.md, read that day) prints a \"12h write\" column at twice the \"30m write\" one. Cache storage of $4.50 removed 2026-12-29: OpenAI's pricing page prints no storage charge for this or any GPT model."
     },
     {
-      "$note": "Capability score rescored 72 -> 80 (2026-10-24): Artificial Analysis Intelligence Index 37.3, mapped onto this scale through four existing rows that also appear in the index. The earlier 72 pre-dated that measurement.",
+      "$note": "Capability score rescored 72 -> 80 (2026-10-24): Artificial Analysis Intelligence Index 37.3, mapped onto this scale through four existing rows that also appear in the index. The earlier 72 pre-dated that measurement. 12-hour cache write recorded 2026-12-29: OpenAI's pricing page (developers.openai.com/api/docs/pricing.md, read that day) prints a \"12h write\" column at twice the \"30m write\" one.",
       "id": "gpt-5.6-luna",
       "contextWindow": 1050000,
       "maxInput": 922000,
@@ -403,7 +419,15 @@
           "output": 1.8,
           "cachedInput": 0.04,
           "cacheWrite": 0.5
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       }
     },
     {
@@ -660,7 +684,7 @@
       "status": "deprecated"
     },
     {
-      "$note": "Added 2026-11-11 to answer a new-model flag. Confirmed on Google's own pricing page (ai.google.dev/gemini-api/docs/pricing, read 2026-11-11): a \"Gemini 4 Carbon\" section for model id `gemini-4-carbon`, \"Our most capable reasoning model\", paid tier only. Standard rates per 1M tokens: input \"$2.00 through November 30, 2026. $4.00 starting December 1, 2026.\"; output (including thinking tokens) $10.00 through November 30, then $20.00; context caching $0.10 through November 30, then $0.20, \"Implicit caching only (explicit caching is not supported)\", so no storage price. The feed carries only the introductory $2/$10/$0.10, so the list price is recorded as the base with the introductory rate in an `intro` block that ends 2026-11-30; without it every estimate from December 1 would be understated by half. Batch and Flex are half the list price ($2/$10 from December 1); Priority is $7.20/$36 from December 1. Google's deprecations page lists gemini-4-carbon as released November 10, 2026 with no shutdown date. No capabilityIndex yet: that score is an editorial judgement. Capability score 95 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 60 (Gemini 4 Carbon (High)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). Re-read 2026-12-01 to answer a vendor-page-mismatch flag (\"page lists a promotional rate $2/$10 until 2026-11-30 that is not recorded\"): the Standard paid-tier table still prints \"$2.00 through November 30, 2026. $4.00 starting December 1, 2026.\", output \"$10.00 through November 30, 2026. $20.00 starting December 1, 2026.\" and caching \"$0.10 through November 30, 2026. $0.20 starting December 1, 2026.\" The promotion has ended and the in-force rate is $4/$20/$0.20, exactly as recorded; the reader had counted the lapsed promotion as current (scripts/lib/vendor-check.ts now ignores a page promotion whose last day is before the reading date). Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input, output and cached-input rates.",
+      "$note": "Added 2026-11-11 to answer a new-model flag. Confirmed on Google's own pricing page (ai.google.dev/gemini-api/docs/pricing, read 2026-11-11): a \"Gemini 4 Carbon\" section for model id `gemini-4-carbon`, \"Our most capable reasoning model\", paid tier only. Standard rates per 1M tokens: input \"$2.00 through November 30, 2026. $4.00 starting December 1, 2026.\"; output (including thinking tokens) $10.00 through November 30, then $20.00; context caching $0.10 through November 30, then $0.20, \"Implicit caching only (explicit caching is not supported)\", so no storage price. The feed carries only the introductory $2/$10/$0.10, so the list price is recorded as the base with the introductory rate in an `intro` block that ends 2026-11-30; without it every estimate from December 1 would be understated by half. Batch and Flex are half the list price ($2/$10 from December 1); Priority is $7.20/$36 from December 1. Google's deprecations page lists gemini-4-carbon as released November 10, 2026 with no shutdown date. No capabilityIndex yet: that score is an editorial judgement. Capability score 95 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 60 (Gemini 4 Carbon (High)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). Re-read 2026-12-01 to answer a vendor-page-mismatch flag (\"page lists a promotional rate $2/$10 until 2026-11-30 that is not recorded\"): the Standard paid-tier table still prints \"$2.00 through November 30, 2026. $4.00 starting December 1, 2026.\", output \"$10.00 through November 30, 2026. $20.00 starting December 1, 2026.\" and caching \"$0.10 through November 30, 2026. $0.20 starting December 1, 2026.\" The promotion has ended and the in-force rate is $4/$20/$0.20, exactly as recorded; the reader had counted the lapsed promotion as current (scripts/lib/vendor-check.ts now ignores a page promotion whose last day is before the reading date). Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input, output and cached-input rates. Announced change recorded 2026-12-29: Google's pricing page (ai.google.dev/gemini-api/docs/pricing, read that day) says \"Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate.\" Its caching page adds that batch jobs keep free implicit caching for now.",
       "id": "gemini-gemini-4-carbon",
       "providerId": "google",
       "displayName": "Gemini 4 Carbon",
@@ -674,7 +698,11 @@
           "cachedInput": 0.1,
           "until": "2026-11-30"
         },
-        "batchDiscount": 0.5
+        "batchDiscount": 0.5,
+        "scheduled": {
+          "from": "2027-01-12",
+          "cacheWrite": 5.0
+        }
       },
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
@@ -725,14 +753,24 @@
       "pricing": {
         "input": 1.32,
         "output": 3.96,
-        "cachedInput": 0.044
+        "cachedInput": 0.044,
+        "ratesApply": "Peak-hour rates (01:00–04:00 and 06:00–10:00 UTC, Monday to Friday, except Chinese public holidays)",
+        "rateOptions": [
+          {
+            "label": "Off-peak",
+            "when": "At every other hour, and all day on weekends and Chinese public holidays.",
+            "multiplier": 0.5,
+            "applies": "all"
+          }
+        ]
       },
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
-      "verifiedUrl": "https://api-docs.deepseek.com/quick_start/pricing"
+      "verifiedUrl": "https://api-docs.deepseek.com/quick_start/pricing",
+      "$note": "Off-peak recorded 2026-12-29: DeepSeek's pricing page, footnote (2), read that day: \"Off-peak rates are half of the peak rates. Peak hours are 01:00 - 04:00 and 06:00 - 10:00 UTC, Monday through Friday, excluding Chinese public holidays.\" Estimates still use the peak rates."
     },
     {
-      "$note": "PRICE CUT, read on 2026-09-16 on DeepSeek's own pricing page. The rate fell from $0.44/$1.32 with $0.014 cache-hit to $0.30/$1.20 with $0.006 — these are the PEAK figures, per $timeOfDay; the page's off-peak column is exactly half and is not modelled. The cut arrived with a rename: the page's first column is now `deepseek-flash`, model version DeepSeek-V4.1-Flash, and its footnote (1) reads \"The legacy names `deepseek-v4-flash` and `deepseek-v4-flash-vision-exp` are still accepted, but the corresponding models have been retired, their requests are served by the DeepSeek-V4.1-Flash model and billed at the Flash price.\" So the id this row describes is still callable and still billed at the figures recorded here — the row stays, and it is not marked legacy, because unlike DeepSeek R1 the name has not stopped working. The column mapping was cross-checked rather than trusted: the page's second column is deepseek-v4-pro at $1.32/$3.96/$0.044, which matches this catalog's independently verified V4 Pro row on all three figures, so the first column is unambiguously Flash. RENAMED 2026-12-17 from \"DeepSeek V4 Flash\" to \"DeepSeek V4.1 Flash\", on Andrew's go-ahead (the rename of a live page heading was held for him since 2026-09-16). Prompted by DeepSeek's December 14 upgrade: its pricing page, read 2026-12-16, gives the `deepseek-flash` column's model version as DeepSeek-V4.1-Flash-1214 and its footnote (1) now says `deepseek-v4-flash` requests \"are served by the DeepSeek-V4.1-Flash-1214 model and billed at the Flash price\"; peak rates unchanged at $0.30/$1.20/$0.006. The id and page addresses stay on `deepseek-v4-flash`, because that is the id the row has always had and every comparison page and saved link is built from it; only the shown name changes. \"V4.1 Flash\" rather than DeepSeek's bare `deepseek-flash` so the name still says which generation is billed, and without the -1214 date because the row follows whatever DeepSeek serves under the name. Capability score re-checked 2026-12-17 and held at 87: Artificial Analysis Intelligence Index v5.0.2 40.6 (DeepSeek V4.1 Flash 1214 (Max), the highest effort listed; artificialanalysis.ai/models/deepseek-v4-1-flash, which prices it at $0.30/$1.20/$0.006 like this row), read on the leaderboard (artificialanalysis.ai/leaderboards/models) the same day. Mapped with the fit used since 2026-10-29 (score = round(68.44 + 0.449 x v5) = round(86.69)); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59.1, Kimi K3.1 Pro 46.6). Earlier: capability score rescored 68 -> 87 (2026-10-24) from Artificial Analysis Intelligence Index 45.1 for the V4.1 Flash release on the pre-v5 index, mapped through four existing rows that also appeared there.",
+      "$note": "PRICE CUT, read on 2026-09-16 on DeepSeek's own pricing page. The rate fell from $0.44/$1.32 with $0.014 cache-hit to $0.30/$1.20 with $0.006 — these are the PEAK figures, per $timeOfDay; the page's off-peak column is exactly half and is not modelled. The cut arrived with a rename: the page's first column is now `deepseek-flash`, model version DeepSeek-V4.1-Flash, and its footnote (1) reads \"The legacy names `deepseek-v4-flash` and `deepseek-v4-flash-vision-exp` are still accepted, but the corresponding models have been retired, their requests are served by the DeepSeek-V4.1-Flash model and billed at the Flash price.\" So the id this row describes is still callable and still billed at the figures recorded here — the row stays, and it is not marked legacy, because unlike DeepSeek R1 the name has not stopped working. The column mapping was cross-checked rather than trusted: the page's second column is deepseek-v4-pro at $1.32/$3.96/$0.044, which matches this catalog's independently verified V4 Pro row on all three figures, so the first column is unambiguously Flash. RENAMED 2026-12-17 from \"DeepSeek V4 Flash\" to \"DeepSeek V4.1 Flash\", on Andrew's go-ahead (the rename of a live page heading was held for him since 2026-09-16). Prompted by DeepSeek's December 14 upgrade: its pricing page, read 2026-12-16, gives the `deepseek-flash` column's model version as DeepSeek-V4.1-Flash-1214 and its footnote (1) now says `deepseek-v4-flash` requests \"are served by the DeepSeek-V4.1-Flash-1214 model and billed at the Flash price\"; peak rates unchanged at $0.30/$1.20/$0.006. The id and page addresses stay on `deepseek-v4-flash`, because that is the id the row has always had and every comparison page and saved link is built from it; only the shown name changes. \"V4.1 Flash\" rather than DeepSeek's bare `deepseek-flash` so the name still says which generation is billed, and without the -1214 date because the row follows whatever DeepSeek serves under the name. Capability score re-checked 2026-12-17 and held at 87: Artificial Analysis Intelligence Index v5.0.2 40.6 (DeepSeek V4.1 Flash 1214 (Max), the highest effort listed; artificialanalysis.ai/models/deepseek-v4-1-flash, which prices it at $0.30/$1.20/$0.006 like this row), read on the leaderboard (artificialanalysis.ai/leaderboards/models) the same day. Mapped with the fit used since 2026-10-29 (score = round(68.44 + 0.449 x v5) = round(86.69)); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59.1, Kimi K3.1 Pro 46.6). Earlier: capability score rescored 68 -> 87 (2026-10-24) from Artificial Analysis Intelligence Index 45.1 for the V4.1 Flash release on the pre-v5 index, mapped through four existing rows that also appeared there. Off-peak recorded 2026-12-29: DeepSeek's pricing page, footnote (2), read that day: \"Off-peak rates are half of the peak rates. Peak hours are 01:00 - 04:00 and 06:00 - 10:00 UTC, Monday through Friday, excluding Chinese public holidays.\" Estimates still use the peak rates.",
       "id": "deepseek-deepseek-v4-flash",
       "displayName": "DeepSeek V4.1 Flash",
       "capabilityIndex": 87,
@@ -741,7 +779,16 @@
       "pricing": {
         "input": 0.3,
         "output": 1.2,
-        "cachedInput": 0.006
+        "cachedInput": 0.006,
+        "ratesApply": "Peak-hour rates (01:00–04:00 and 06:00–10:00 UTC, Monday to Friday, except Chinese public holidays)",
+        "rateOptions": [
+          {
+            "label": "Off-peak",
+            "when": "At every other hour, and all day on weekends and Chinese public holidays.",
+            "multiplier": 0.5,
+            "applies": "all"
+          }
+        ]
       },
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
@@ -1309,7 +1356,7 @@
       "status": "deprecated"
     },
     {
-      "$note": "Arrived from the feed on 2026-12-12 as GPT 6.3 Astra with a new-model flag; read 2026-12-12 against OpenAI's pricing page (developers.openai.com/api/docs/pricing and its .md twin), Flagship models. Short context (<=272K input tokens), Standard: \"gpt-6.3-astra | $8.00 | $40.00 | $0.40 | $10.00 | $20.00\" (input, output, cached input, 30m write, 12h write) - the feed's three figures match exactly. Long context (>272K): \"$16.00 | $60.00 | $0.80 | $20.00 | $40.00\", which the feed does not carry. The Batch table prints exactly half ($4.00 / $20.00 short context). Same rates as GPT-6.2 Astra, which the page still lists. Release date 2026-12-11: OpenAI's launch post (openai.com/index/introducing-gpt-6-3-astra, read 2026-12-12) says \"GPT‑6.3 Astra is rolling out starting today in ChatGPT and Codex ... as well as in the API as `gpt-6.3-astra`\", and OpenAI's GPT-6 Astra page carries the note \"Update on December 11, 2026: Learn about GPT‑6.3 Astra\". Capability score 97 (2026-12-12): Artificial Analysis Intelligence Index v5.0.2 64 (GPT-6.3 Astra (Max)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) the same day; OpenAI's launch post shows the same 64.0. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = round(68.44 + 0.449 x v5) = round(97.18)); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts).",
+      "$note": "Arrived from the feed on 2026-12-12 as GPT 6.3 Astra with a new-model flag; read 2026-12-12 against OpenAI's pricing page (developers.openai.com/api/docs/pricing and its .md twin), Flagship models. Short context (<=272K input tokens), Standard: \"gpt-6.3-astra | $8.00 | $40.00 | $0.40 | $10.00 | $20.00\" (input, output, cached input, 30m write, 12h write) - the feed's three figures match exactly. Long context (>272K): \"$16.00 | $60.00 | $0.80 | $20.00 | $40.00\", which the feed does not carry. The Batch table prints exactly half ($4.00 / $20.00 short context). Same rates as GPT-6.2 Astra, which the page still lists. Release date 2026-12-11: OpenAI's launch post (openai.com/index/introducing-gpt-6-3-astra, read 2026-12-12) says \"GPT‑6.3 Astra is rolling out starting today in ChatGPT and Codex ... as well as in the API as `gpt-6.3-astra`\", and OpenAI's GPT-6 Astra page carries the note \"Update on December 11, 2026: Learn about GPT‑6.3 Astra\". Capability score 97 (2026-12-12): Artificial Analysis Intelligence Index v5.0.2 64 (GPT-6.3 Astra (Max)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) the same day; OpenAI's launch post shows the same 64.0. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = round(68.44 + 0.449 x v5) = round(97.18)); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). 12-hour cache write recorded 2026-12-29: OpenAI's pricing page (developers.openai.com/api/docs/pricing.md, read that day) prints a \"12h write\" column at twice the \"30m write\" one. Background requests: the same page says token rates \"are 30% below Standard for the 2-hour completion window and 40% below Standard for the 8-hour completion window\".",
       "id": "gpt-6.3-astra",
       "contextWindow": 1050000,
       "maxInput": 922000,
@@ -1333,11 +1380,31 @@
           "output": 60,
           "cachedInput": 0.8,
           "cacheWrite": 20
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "Background, 8-hour window",
+            "when": "Responses API requests that can wait up to 8 hours. Public beta.",
+            "multiplier": 0.6,
+            "applies": "all"
+          },
+          {
+            "label": "Background, 2-hour window",
+            "when": "Responses API requests that can wait up to 2 hours. Public beta.",
+            "multiplier": 0.7,
+            "applies": "all"
+          },
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       }
     },
     {
-      "$note": "Arrived from the feed on 2026-11-17 as GPT 6.2 Astra with a new-model flag; read 2026-11-18 against OpenAI's pricing page (developers.openai.com/api/docs/pricing and its .md twin), Flagship models. Short context (<=272K input tokens), Standard: $8.00 input, $40.00 output, $0.40 cached input, $10.00 '30m write' - the feed's three figures match exactly. Long context (>272K): $16.00 / $60.00 / $0.80 / $20.00, which the feed does not carry. Batch prints exactly half of both. On the same page GPT-6.1 Sol's long-context row still reads $4/$15/$0.20/$5, matching its recorded override, so the column mapping holds. Capability score 96 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 62 (GPT-6.2 Astra (Max)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts).",
+      "$note": "Arrived from the feed on 2026-11-17 as GPT 6.2 Astra with a new-model flag; read 2026-11-18 against OpenAI's pricing page (developers.openai.com/api/docs/pricing and its .md twin), Flagship models. Short context (<=272K input tokens), Standard: $8.00 input, $40.00 output, $0.40 cached input, $10.00 '30m write' - the feed's three figures match exactly. Long context (>272K): $16.00 / $60.00 / $0.80 / $20.00, which the feed does not carry. Batch prints exactly half of both. On the same page GPT-6.1 Sol's long-context row still reads $4/$15/$0.20/$5, matching its recorded override, so the column mapping holds. Capability score 96 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 62 (GPT-6.2 Astra (Max)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). 12-hour cache write recorded 2026-12-29: OpenAI's pricing page (developers.openai.com/api/docs/pricing.md, read that day) prints a \"12h write\" column at twice the \"30m write\" one. Background requests: the same page says token rates \"are 30% below Standard for the 2-hour completion window and 40% below Standard for the 8-hour completion window\".",
       "id": "gpt-6.2-astra",
       "contextWindow": 1050000,
       "maxInput": 922000,
@@ -1359,12 +1426,32 @@
           "output": 60,
           "cachedInput": 0.8,
           "cacheWrite": 20
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "Background, 8-hour window",
+            "when": "Responses API requests that can wait up to 8 hours. Public beta.",
+            "multiplier": 0.6,
+            "applies": "all"
+          },
+          {
+            "label": "Background, 2-hour window",
+            "when": "Responses API requests that can wait up to 2 hours. Public beta.",
+            "multiplier": 0.7,
+            "applies": "all"
+          },
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       },
       "capabilityIndex": 96
     },
     {
-      "$note": "Arrived from the feed on 2026-11-17 as GPT 6.2 Sol with a new-model flag; read 2026-11-18 against OpenAI's pricing page (developers.openai.com/api/docs/pricing and its .md twin), Flagship models. Short context (<=272K input tokens), Standard: $2.00 input, $10.00 output, $0.10 cached input, $2.50 '30m write' - the feed's three figures match exactly, and are identical to GPT-6.1 Sol. Long context (>272K): $4.00 / $15.00 / $0.20 / $5.00, which the feed does not carry. Batch prints exactly half of both. Capability score 94 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 57 (GPT-6.2 Sol (Max)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts).",
+      "$note": "Arrived from the feed on 2026-11-17 as GPT 6.2 Sol with a new-model flag; read 2026-11-18 against OpenAI's pricing page (developers.openai.com/api/docs/pricing and its .md twin), Flagship models. Short context (<=272K input tokens), Standard: $2.00 input, $10.00 output, $0.10 cached input, $2.50 '30m write' - the feed's three figures match exactly, and are identical to GPT-6.1 Sol. Long context (>272K): $4.00 / $15.00 / $0.20 / $5.00, which the feed does not carry. Batch prints exactly half of both. Capability score 94 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 57 (GPT-6.2 Sol (Max)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). 12-hour cache write recorded 2026-12-29: OpenAI's pricing page (developers.openai.com/api/docs/pricing.md, read that day) prints a \"12h write\" column at twice the \"30m write\" one. Background requests: the same page says token rates \"are 30% below Standard for the 2-hour completion window and 40% below Standard for the 8-hour completion window\".",
       "id": "gpt-6.2-sol",
       "contextWindow": 1050000,
       "maxInput": 922000,
@@ -1386,12 +1473,32 @@
           "output": 15,
           "cachedInput": 0.2,
           "cacheWrite": 5
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "Background, 8-hour window",
+            "when": "Responses API requests that can wait up to 8 hours. Public beta.",
+            "multiplier": 0.6,
+            "applies": "all"
+          },
+          {
+            "label": "Background, 2-hour window",
+            "when": "Responses API requests that can wait up to 2 hours. Public beta.",
+            "multiplier": 0.7,
+            "applies": "all"
+          },
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       },
       "capabilityIndex": 94
     },
     {
-      "$note": "Added 2026-10-24 (coverage pass). OpenAI's pricing page lists the GPT-6 family under 'Flagship models'; the filter only matched gpt-5, so none of it was published. Figures read from the page's Standard table (short context <=272K input tokens, long context above it, '30m write' column as the cache write) and the Batch table (exactly half). No capabilityIndex yet: that score is an editorial judgement and is left for the maintainer. Capability score 90: Artificial Analysis Intelligence Index 53 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there.",
+      "$note": "Added 2026-10-24 (coverage pass). OpenAI's pricing page lists the GPT-6 family under 'Flagship models'; the filter only matched gpt-5, so none of it was published. Figures read from the page's Standard table (short context <=272K input tokens, long context above it, '30m write' column as the cache write) and the Batch table (exactly half). No capabilityIndex yet: that score is an editorial judgement and is left for the maintainer. Capability score 90: Artificial Analysis Intelligence Index 53 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there. 12-hour cache write recorded 2026-12-29: OpenAI's pricing page (developers.openai.com/api/docs/pricing.md, read that day) prints a \"12h write\" column at twice the \"30m write\" one.",
       "id": "gpt-6-astra",
       "contextWindow": 1050000,
       "maxInput": 922000,
@@ -1414,11 +1521,19 @@
           "output": 75,
           "cachedInput": 2,
           "cacheWrite": 25
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       }
     },
     {
-      "$note": "Capability score 90: Artificial Analysis Intelligence Index 52 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there.",
+      "$note": "Capability score 90: Artificial Analysis Intelligence Index 52 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there. 12-hour cache write recorded 2026-12-29: OpenAI's pricing page (developers.openai.com/api/docs/pricing.md, read that day) prints a \"12h write\" column at twice the \"30m write\" one.",
       "id": "gpt-6.1-sol",
       "contextWindow": 1050000,
       "maxInput": 922000,
@@ -1441,11 +1556,19 @@
           "output": 15,
           "cachedInput": 0.2,
           "cacheWrite": 5
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       }
     },
     {
-      "$note": "Arrived from the feed on 2026-10-27 as GPT 6.1 Terra with a new-model flag; read the same day against OpenAI's pricing page, Flagship models. Short context (<=272K input tokens), Standard: $1.00 input, $5.00 output, $0.05 cached input, $1.25 '30m write' - the feed's three figures match exactly. Long context (the page's 'Long: >272K input tokens' switch): $2.00 / $7.50 / $0.10 / $2.50, which the feed does not carry, so without this block an estimate above 272K would be understated. Batch prints exactly half of both. The same reading of the long switch reproduces GPT-6.1 Sol's recorded $4/$15/$0.20/$5, so the column mapping is proved, not assumed. Capability score 88: Artificial Analysis Intelligence Index 48 for GPT-6.1 Terra (Max) (read 2026-10-27), mapped onto this scale through four existing rows that also appear there - between GPT-5.6 Terra (42 = 86) and Claude Sonnet 5.5 (56 = 91), 86 + 6/14 x 5 = 88.1. Same reasoning setting as the anchors and GPT-6.1 Sol (all read as Max the same day: 36, 42, 52).",
+      "$note": "Arrived from the feed on 2026-10-27 as GPT 6.1 Terra with a new-model flag; read the same day against OpenAI's pricing page, Flagship models. Short context (<=272K input tokens), Standard: $1.00 input, $5.00 output, $0.05 cached input, $1.25 '30m write' - the feed's three figures match exactly. Long context (the page's 'Long: >272K input tokens' switch): $2.00 / $7.50 / $0.10 / $2.50, which the feed does not carry, so without this block an estimate above 272K would be understated. Batch prints exactly half of both. The same reading of the long switch reproduces GPT-6.1 Sol's recorded $4/$15/$0.20/$5, so the column mapping is proved, not assumed. Capability score 88: Artificial Analysis Intelligence Index 48 for GPT-6.1 Terra (Max) (read 2026-10-27), mapped onto this scale through four existing rows that also appear there - between GPT-5.6 Terra (42 = 86) and Claude Sonnet 5.5 (56 = 91), 86 + 6/14 x 5 = 88.1. Same reasoning setting as the anchors and GPT-6.1 Sol (all read as Max the same day: 36, 42, 52). 12-hour cache write recorded 2026-12-29: OpenAI's pricing page (developers.openai.com/api/docs/pricing.md, read that day) prints a \"12h write\" column at twice the \"30m write\" one. Background requests: the same page says token rates \"are 30% below Standard for the 2-hour completion window and 40% below Standard for the 8-hour completion window\".",
       "id": "gpt-6.1-terra",
       "contextWindow": 1050000,
       "maxInput": 922000,
@@ -1468,11 +1591,31 @@
           "output": 7.5,
           "cachedInput": 0.1,
           "cacheWrite": 2.5
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "Background, 8-hour window",
+            "when": "Responses API requests that can wait up to 8 hours. Public beta.",
+            "multiplier": 0.6,
+            "applies": "all"
+          },
+          {
+            "label": "Background, 2-hour window",
+            "when": "Responses API requests that can wait up to 2 hours. Public beta.",
+            "multiplier": 0.7,
+            "applies": "all"
+          },
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       }
     },
     {
-      "$note": "Capability score 89 is an ESTIMATE, not a measurement: the index lists no standard GPT-6 Sol, so it sits one point under GPT-6.1 Sol (90), at the same price.",
+      "$note": "Capability score 89 is an ESTIMATE, not a measurement: the index lists no standard GPT-6 Sol, so it sits one point under GPT-6.1 Sol (90), at the same price. 12-hour cache write recorded 2026-12-29: OpenAI's pricing page (developers.openai.com/api/docs/pricing.md, read that day) prints a \"12h write\" column at twice the \"30m write\" one.",
       "id": "gpt-6-sol",
       "contextWindow": 1050000,
       "maxInput": 922000,
@@ -1495,11 +1638,19 @@
           "output": 15,
           "cachedInput": 0.4,
           "cacheWrite": 5
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       }
     },
     {
-      "$note": "Capability score 81: Artificial Analysis Intelligence Index 38 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there.",
+      "$note": "Capability score 81: Artificial Analysis Intelligence Index 38 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there. 12-hour cache write recorded 2026-12-29: OpenAI's pricing page (developers.openai.com/api/docs/pricing.md, read that day) prints a \"12h write\" column at twice the \"30m write\" one. Background requests: the same page says token rates \"are 30% below Standard for the 2-hour completion window and 40% below Standard for the 8-hour completion window\".",
       "id": "gpt-6-luna",
       "contextWindow": 1050000,
       "maxInput": 922000,
@@ -1522,7 +1673,27 @@
           "output": 0.75,
           "cachedInput": 0.02,
           "cacheWrite": 0.25
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "Background, 8-hour window",
+            "when": "Responses API requests that can wait up to 8 hours. Public beta.",
+            "multiplier": 0.6,
+            "applies": "all"
+          },
+          {
+            "label": "Background, 2-hour window",
+            "when": "Responses API requests that can wait up to 2 hours. Public beta.",
+            "multiplier": 0.7,
+            "applies": "all"
+          },
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       }
     },
     {
@@ -2638,7 +2809,7 @@
       }
     },
     {
-      "$note": "Capability score 96 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 62 (Gemini 4 Neon (Xhigh)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). Hand-verified 2026-12-06 (prompted by KIE's December 6 update email, which resells it at a discount): Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served from aistudio.google.com/docs/pricing) has a \"Gemini 4 Neon\" section for `gemini-4-neon`, not available on the Free tier; Standard paid tier per 1M tokens: input $3.00, output (including thinking tokens) $15.00, context caching $0.15, \"Implicit caching only (explicit caching is not supported)\". All three match the feed, so this is a provenance-only override (no `pricing` block) and the daily vendor check re-reads the page. Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input, output and cached-input rates.",
+      "$note": "Capability score 96 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 62 (Gemini 4 Neon (Xhigh)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). Hand-verified 2026-12-06 (prompted by KIE's December 6 update email, which resells it at a discount): Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served from aistudio.google.com/docs/pricing) has a \"Gemini 4 Neon\" section for `gemini-4-neon`, not available on the Free tier; Standard paid tier per 1M tokens: input $3.00, output (including thinking tokens) $15.00, context caching $0.15, \"Implicit caching only (explicit caching is not supported)\". All three match the feed, so this is a provenance-only override (no `pricing` block) and the daily vendor check re-reads the page. Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input, output and cached-input rates. Announced change recorded 2026-12-29: Google's pricing page (ai.google.dev/gemini-api/docs/pricing, read that day) says \"Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate.\" Its caching page adds that batch jobs keep free implicit caching for now.",
       "id": "gemini-gemini-4-neon",
       "displayName": "Gemini 4 Neon",
       "capabilityIndex": 96,
@@ -2646,11 +2817,15 @@
       "lastVerified": "2026-12-29",
       "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing",
       "pricing": {
-        "batchDiscount": 0.5
+        "batchDiscount": 0.5,
+        "scheduled": {
+          "from": "2027-01-12",
+          "cacheWrite": 3.75
+        }
       }
     },
     {
-      "$note": "Capability score 93 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 54 (Gemini 4 Hydrogen (Xhigh)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). Hand-verified 2026-12-06 (prompted by KIE's December 6 update email, which resells it at a discount): Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served from aistudio.google.com/docs/pricing) has a \"Gemini 4 Hydrogen\" section for `gemini-4-hydrogen`; Standard paid tier per 1M tokens: input $1.50, output (including thinking tokens) $7.50, context caching $0.075, \"Implicit caching only (explicit caching is not supported)\"; the Free tier is \"Free of charge\". All three match the feed, so this is a provenance-only override (no `pricing` block) and the daily vendor check re-reads the page. Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input, output and cached-input rates.",
+      "$note": "Capability score 93 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 54 (Gemini 4 Hydrogen (Xhigh)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). Hand-verified 2026-12-06 (prompted by KIE's December 6 update email, which resells it at a discount): Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served from aistudio.google.com/docs/pricing) has a \"Gemini 4 Hydrogen\" section for `gemini-4-hydrogen`; Standard paid tier per 1M tokens: input $1.50, output (including thinking tokens) $7.50, context caching $0.075, \"Implicit caching only (explicit caching is not supported)\"; the Free tier is \"Free of charge\". All three match the feed, so this is a provenance-only override (no `pricing` block) and the daily vendor check re-reads the page. Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input, output and cached-input rates. Announced change recorded 2026-12-29: Google's pricing page (ai.google.dev/gemini-api/docs/pricing, read that day) says \"Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate.\" Its caching page adds that batch jobs keep free implicit caching for now.",
       "id": "gemini-gemini-4-hydrogen",
       "displayName": "Gemini 4 Hydrogen",
       "capabilityIndex": 93,
@@ -2658,11 +2833,15 @@
       "lastVerified": "2026-12-29",
       "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing",
       "pricing": {
-        "batchDiscount": 0.5
+        "batchDiscount": 0.5,
+        "scheduled": {
+          "from": "2027-01-12",
+          "cacheWrite": 1.875
+        }
       }
     },
     {
-      "$note": "Arrived from the feed on 2026-12-19 as \"Gemini 4 Helium Eap\" with a new-model flag. Read 2026-12-19 on Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served from aistudio.google.com/docs/pricing) and on the model page (aistudio.google.com/docs/models/gemini-helium): the section \"Gemini Helium\" for `gemini-helium`, Standard paid tier per 1M tokens: input $1.50, output (including thinking tokens) $7.50, context caching $0.075, \"Implicit caching only (explicit caching is not supported)\"; the Free tier is \"Free of charge\". All three match the feed, so this is a provenance-only override (no `pricing` block). The model page gives a 1,048,576-token unified context window and lists one version only, \"Stable: `gemini-helium`\". NAME: Google documents the model only as `gemini-helium` (\"Gemini Helium\", no \"4\" and no \"EAP\"); the feed's `gemini-4-helium-eap` label appears nowhere on Google's pages. It is matched to Gemini Helium by name, identical rates and identical context window, so the display name follows Google and `verifiedAs` points the daily vendor check at `gemini-helium`. If the feed later adds a separate `gemini-helium` row, the two are the same model. Release date 2026-12-18 from Google's Gemini API release notes (aistudio.google.com/docs/changelog, read 2026-12-19), under \"December 18, 2026\": \"Gemini Helium (`gemini-helium`) generally available (GA)\". Capability score 94 (2026-12-19): Artificial Analysis Intelligence Index v5.1 55 (Gemini Helium (Xhigh), the highest effort listed), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/gemini-helium: \"Gemini Helium scores 55 (xhigh), 50 (high), 40 (medium), 25 (low), and 21 (minimal)\") the same day. v5.1 re-based the index (Claude Opus 5.5 59 -> 55, Kimi K3.1 Pro 47 -> 43; models dropped 1 to 5 points, more at the top, so it is not a flat shift), so the v5.0.2 fit (68.44 + 0.449 x index) was retired and refitted the way it was first built: a straight line through every live catalog model that has a score and appears on the v5.1 leaderboard, 29 models (pinned alias ids counted once; Muse Wonder left out because the leaderboard shows two Muse Wonder rows and it is unclear which one this row is). New fit: score = 70.87 + 0.429 x v5.1, r = 0.945 (residual spread 1.8 points; the old fit had r = 0.88). 70.87 + 0.429 x 55 = 94.4, rounded to 94; leaving out any one of the 29 models moves it only between 94.2 and 94.6. Its v5.1 neighbours: Claude Opus 5.5 55 (97), Gemini 4 Carbon 55 (95), GPT-6.2 Sol 54 (94). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). UPDATE 2026-12-22: the feed dropped `gemini-4-helium-eap` (its preview label) after Google made the model GA on 2026-12-18, and the 2026-12-21 sync would have marked this row stale and legacy although Google still sells it. Re-read on Google's pricing page the same day: still $1.50 input, $7.50 output, $0.075 context caching on the Standard paid tier. The `pricing` block is now written here, so the row is hand-curated and no longer depends on the feed (merge.ts keeps a row with an override `pricing` block when the feed drops it); the daily vendor-page check keeps confirming it against `gemini-helium`. The id stays as it is so the model page and its comparison pages keep their addresses. Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input, output and cached-input rates.",
+      "$note": "Arrived from the feed on 2026-12-19 as \"Gemini 4 Helium Eap\" with a new-model flag. Read 2026-12-19 on Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served from aistudio.google.com/docs/pricing) and on the model page (aistudio.google.com/docs/models/gemini-helium): the section \"Gemini Helium\" for `gemini-helium`, Standard paid tier per 1M tokens: input $1.50, output (including thinking tokens) $7.50, context caching $0.075, \"Implicit caching only (explicit caching is not supported)\"; the Free tier is \"Free of charge\". All three match the feed, so this is a provenance-only override (no `pricing` block). The model page gives a 1,048,576-token unified context window and lists one version only, \"Stable: `gemini-helium`\". NAME: Google documents the model only as `gemini-helium` (\"Gemini Helium\", no \"4\" and no \"EAP\"); the feed's `gemini-4-helium-eap` label appears nowhere on Google's pages. It is matched to Gemini Helium by name, identical rates and identical context window, so the display name follows Google and `verifiedAs` points the daily vendor check at `gemini-helium`. If the feed later adds a separate `gemini-helium` row, the two are the same model. Release date 2026-12-18 from Google's Gemini API release notes (aistudio.google.com/docs/changelog, read 2026-12-19), under \"December 18, 2026\": \"Gemini Helium (`gemini-helium`) generally available (GA)\". Capability score 94 (2026-12-19): Artificial Analysis Intelligence Index v5.1 55 (Gemini Helium (Xhigh), the highest effort listed), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/gemini-helium: \"Gemini Helium scores 55 (xhigh), 50 (high), 40 (medium), 25 (low), and 21 (minimal)\") the same day. v5.1 re-based the index (Claude Opus 5.5 59 -> 55, Kimi K3.1 Pro 47 -> 43; models dropped 1 to 5 points, more at the top, so it is not a flat shift), so the v5.0.2 fit (68.44 + 0.449 x index) was retired and refitted the way it was first built: a straight line through every live catalog model that has a score and appears on the v5.1 leaderboard, 29 models (pinned alias ids counted once; Muse Wonder left out because the leaderboard shows two Muse Wonder rows and it is unclear which one this row is). New fit: score = 70.87 + 0.429 x v5.1, r = 0.945 (residual spread 1.8 points; the old fit had r = 0.88). 70.87 + 0.429 x 55 = 94.4, rounded to 94; leaving out any one of the 29 models moves it only between 94.2 and 94.6. Its v5.1 neighbours: Claude Opus 5.5 55 (97), Gemini 4 Carbon 55 (95), GPT-6.2 Sol 54 (94). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). UPDATE 2026-12-22: the feed dropped `gemini-4-helium-eap` (its preview label) after Google made the model GA on 2026-12-18, and the 2026-12-21 sync would have marked this row stale and legacy although Google still sells it. Re-read on Google's pricing page the same day: still $1.50 input, $7.50 output, $0.075 context caching on the Standard paid tier. The `pricing` block is now written here, so the row is hand-curated and no longer depends on the feed (merge.ts keeps a row with an override `pricing` block when the feed drops it); the daily vendor-page check keeps confirming it against `gemini-helium`. The id stays as it is so the model page and its comparison pages keep their addresses. Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input, output and cached-input rates. Announced change recorded 2026-12-29: Google's pricing page (ai.google.dev/gemini-api/docs/pricing, read that day) says \"Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate.\" Its caching page adds that batch jobs keep free implicit caching for now.",
       "id": "gemini-gemini-4-helium-eap",
       "displayName": "Gemini Helium",
       "capabilityIndex": 94,
@@ -2675,11 +2854,15 @@
         "input": 1.5,
         "output": 7.5,
         "cachedInput": 0.075,
-        "batchDiscount": 0.5
+        "batchDiscount": 0.5,
+        "scheduled": {
+          "from": "2027-01-12",
+          "cacheWrite": 1.875
+        }
       }
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture (the alibaba maker rule; no named family matched qwen4). Alibaba's Qwen4-Max page (read 2026-12-02, through a helper): International deployment, one tier (0<Token<=1M): $1.5 input, $4.5 output, matching the feed. The same page lists the Global (Singapore) deployment at $1.413 / $4.24 and US (Virginia) at $1.5 / $4.5; the International row is recorded, as for Qwen 3.8 Max. Cached input is not on that page (it links a separate cache page), so it comes from the feed. Reasoning with thinking and non-thinking modes; image and video understanding. Capability score 88 (2026-12-03): Artificial Analysis Intelligence Index v5.0.2 43 (Qwen4 Max), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/qwen4-max) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages. Release date 2026-11-16 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"### 2026-11-16 / #### qwen4-max / Service deployment scope: International\".",
+      "$note": "Added 2026-12-02 by vendor-wide capture (the alibaba maker rule; no named family matched qwen4). Alibaba's Qwen4-Max page (read 2026-12-02, through a helper): International deployment, one tier (0<Token<=1M): $1.5 input, $4.5 output, matching the feed. The same page lists the Global (Singapore) deployment at $1.413 / $4.24 and US (Virginia) at $1.5 / $4.5; the International row is recorded, as for Qwen 3.8 Max. Cached input is not on that page (it links a separate cache page), so it comes from the feed. Reasoning with thinking and non-thinking modes; image and video understanding. Capability score 88 (2026-12-03): Artificial Analysis Intelligence Index v5.0.2 43 (Qwen4 Max), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/qwen4-max) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages. Release date 2026-11-16 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"### 2026-11-16 / #### qwen4-max / Service deployment scope: International\". Cache writes recorded 2026-12-29: Alibaba's explicit-cache page for Qwen4 (alibabacloud.com/help/en/model-studio/explicit-cache-qwen4, read that day) prices a write at \"Approximately 125% of the input token price\" for 5 minutes and \"Approximately 200%\" for 1 hour, so $1.875 and $3 on $1.50 input. Qwen4 35B A3B's own page prints exactly those multiples.",
       "id": "dashscope-qwen4-max",
       "displayName": "Qwen 4 Max",
       "releaseDate": "2026-11-16",
@@ -2694,7 +2877,9 @@
       "verifyHint": "Read the International deployment row only (0<Token<=1M); ignore the Global (Singapore), US (Virginia) and Chinese Mainland rows and every batch discount.",
       "pricing": {
         "input": 1.5,
-        "output": 4.5
+        "output": 4.5,
+        "cacheWrite": 1.875,
+        "cacheWrite1h": 3
       }
     },
     {
@@ -3635,11 +3820,39 @@
       "lastVerified": "2026-12-29",
       "verifiedUrl": "https://platform.minimax.io/docs/guides/pricing",
       "verifiedAs": "MiniMax-M4",
-      "verifyHint": "Read the MiniMax-M4 row of the text-model pay-as-you-go table (input, output, prompt-caching read per 1M). Ignore M3, M3.1-Flash and retired models.",
+      "verifyHint": "Read the MiniMax-M4 row of the text-model pay-as-you-go table (input, output, prompt-caching read per 1M). Ignore MiniMax-M4-Highspeed, the US Hosting rows, M3, M3.1-Flash and retired models.",
       "pricing": {
         "input": 0.8,
         "output": 3.1,
         "cachedInput": 0.05
+      }
+    },
+    {
+      "$note": "Added 2026-12-29 from the vendor's own page: MiniMax's pricing page (platform.minimax.io/docs/guides/pricing, read that day) prints \"MiniMax-M4-Highspeed $1.60 $6.20 $0.10\" (input, output, prompt-caching read), beside a dearer US-hosted row that is not recorded. A faster version sold under its own model name, which is in scope since 2026-12-03. MiniMax's model list calls it a \"High-speed version of MiniMax-M4 with the same performance and ~2-3x output speed\", so context, output limit and capabilities follow the MiniMax M4 row; no release date is printed, so none is recorded, and no capability score is given, as for Kimi K3.1 Pro Highspeed.",
+      "id": "minimax-minimax-m4-highspeed",
+      "providerId": "minimax",
+      "displayName": "MiniMax M4 Highspeed",
+      "contextWindow": 1000000,
+      "maxOutput": 128000,
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — MiniMax tokenizer"
+      },
+      "vendorVerified": true,
+      "lastVerified": "2026-12-29",
+      "verifiedUrl": "https://platform.minimax.io/docs/guides/pricing",
+      "verifiedAs": "MiniMax-M4-Highspeed",
+      "verifyHint": "Read the MiniMax-M4-Highspeed row of the text-model pay-as-you-go table (input, output, prompt-caching read per 1M). Not MiniMax-M4, and not the \"US Hosting (by partners)\" rows.",
+      "pricing": {
+        "input": 1.6,
+        "output": 6.2,
+        "cachedInput": 0.1
       }
     },
     {
@@ -4043,7 +4256,7 @@
       }
     },
     {
-      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Deployment scope: International): \"Input 0.06, Output 0.36, Input (cache hit) 0.003\" USD per 1M tokens, one band. Explicit-cache creation rates (0.075 for 5m, 0.12 for 1h) are printed too and the explicit hit rate is also 0.003. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Page: \"released in December 2026\" (no day, so no releaseDate). Context 1M; max output 128K in non-thinking mode (recorded as 131,072; thinking mode allows 256K); text, image and video input; deep thinking supported. Capability score 80 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 25 (Qwen4 35B A3B (Xhigh), the highest effort listed; its model page prices it at $0.06 / $0.36 like this row), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/qwen4-35b-a3b) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages. Release date 2026-12-04 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"### 2026-12-04 / #### qwen4-35b-a3b / Service deployment scope: International\".",
+      "$note": "Added 2026-12-04 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Alibaba's per-model page, Singapore table (Deployment scope: International): \"Input 0.06, Output 0.36, Input (cache hit) 0.003\" USD per 1M tokens, one band. Explicit-cache creation rates (0.075 for 5m, 0.12 for 1h) are printed too and the explicit hit rate is also 0.003. This page prints only list prices (\"This page only shows the original pricing for model API calls, excluding any limited-time promotions\"). Page: \"released in December 2026\" (no day, so no releaseDate). Context 1M; max output 128K in non-thinking mode (recorded as 131,072; thinking mode allows 256K); text, image and video input; deep thinking supported. Capability score 80 (2026-12-04): Artificial Analysis Intelligence Index v5.0.2 25 (Qwen4 35B A3B (Xhigh), the highest effort listed; its model page prices it at $0.06 / $0.36 like this row), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/qwen4-35b-a3b) the same day. Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the anchors read the same day were unchanged (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Below 90, so it feeds the value map but publishes no new comparison pages. Release date 2026-12-04 from https://www.alibabacloud.com/help/en/model-studio/newly-released-models (read 2026-12-07): \"### 2026-12-04 / #### qwen4-35b-a3b / Service deployment scope: International\". Cache writes recorded 2026-12-29 from the figures quoted above (0.075 for 5m, 0.12 for 1h).",
       "id": "dashscope-qwen4-35b-a3b",
       "providerId": "alibaba",
       "displayName": "Qwen 4 35B A3B",
@@ -4062,7 +4275,9 @@
       "pricing": {
         "input": 0.06,
         "output": 0.36,
-        "cachedInput": 0.003
+        "cachedInput": 0.003,
+        "cacheWrite": 0.075,
+        "cacheWrite1h": 0.12
       }
     },
     {

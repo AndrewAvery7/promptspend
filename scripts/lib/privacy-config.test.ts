@@ -211,8 +211,10 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
       'data',
       'learn',
       'receipt',
+      'images',
+      'video',
     ]);
-    expect(policy).toContain('Home, Estimate, Compare, Data & Alerts, Learn, or Receipt');
+    expect(policy).toContain('Home, Estimate, Compare, Data & Alerts, Learn, Receipt, Images, or Video');
     const events = [...module.matchAll(/\| \{ name: '([a-z_]+)'/g)].map((match) => match[1]);
     expect(events).toEqual([
       'share',
@@ -220,6 +222,12 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
       'alert_signup_sent',
       'link_open',
       'opened_from_link',
+      'estimate_changed',
+      'input_mode',
+      'scenario_saved',
+      'scenario_reopened',
+      'savings_applied',
+      'prices_unavailable',
     ]);
     for (const wording of [
       'that you opened a share sheet',
@@ -227,6 +235,11 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
       'sent an alert sign-up',
       "opened one of the app's links",
       'opened the app from a promptspend.com link',
+      'changed an estimate (once each time the app opens)',
+      'switched between typing a token count and pasting text',
+      'saved or reopened a scenario',
+      'applied a savings idea',
+      'prices could not be loaded',
       'Share usage statistics',
       "sends your device's advertising identifier",
     ])

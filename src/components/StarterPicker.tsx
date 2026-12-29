@@ -1,3 +1,4 @@
+import type { ExampleTier } from '@/lib/select/example-models';
 import type { Scenario } from '@/lib/url/scenario';
 
 /**
@@ -15,9 +16,9 @@ import type { Scenario } from '@/lib/url/scenario';
  * the sliders' own range (16,000) so a starter never puts a slider's thumb
  * past its end.
  *
- * Model suggestions are ids, resolved against the live catalog when applied:
- * a suggestion the vendor has since retired, or that a test catalog lacks, is
- * skipped rather than trusted (see `applyStarter` in useEstimator).
+ * An example names vendors and a price tier, not models. Which model that means
+ * is worked out from the live catalog when the chip is pressed
+ * (`src/lib/select/example-models.ts`), so it cannot go out of date.
  */
 export interface Starter {
   id: string;
@@ -27,8 +28,9 @@ export interface Starter {
   outputTokens: number;
   turns: number;
   conversationsPerDay: number;
-  /** Tried in order; missing or retired ids are dropped at apply time. */
-  modelIds: readonly string[];
+  /** Provider ids, in the order their models are listed. */
+  vendors: readonly string[];
+  tier: ExampleTier;
 }
 
 export const STARTERS: readonly Starter[] = [
@@ -41,12 +43,8 @@ export const STARTERS: readonly Starter[] = [
     outputTokens: 300,
     turns: 6,
     conversationsPerDay: 2000,
-    modelIds: [
-      'claude-haiku-5-5',
-      'gpt-5.4-mini',
-      'gemini-gemini-3.1-flash-lite',
-      'deepseek-deepseek-v4-flash',
-    ],
+    vendors: ['anthropic', 'openai', 'google', 'deepseek'],
+    tier: 'small',
   },
   {
     id: 'rag',
@@ -57,7 +55,8 @@ export const STARTERS: readonly Starter[] = [
     outputTokens: 400,
     turns: 3,
     conversationsPerDay: 1000,
-    modelIds: ['claude-sonnet-5', 'gpt-5.4', 'gemini-gemini-3.1-pro-preview', 'deepseek-deepseek-v4-flash'],
+    vendors: ['anthropic', 'openai', 'google', 'deepseek'],
+    tier: 'mid',
   },
   {
     id: 'coding',
@@ -68,7 +67,8 @@ export const STARTERS: readonly Starter[] = [
     outputTokens: 1200,
     turns: 10,
     conversationsPerDay: 500,
-    modelIds: ['claude-sonnet-5', 'gpt-5.4', 'mistral-codestral-2508', 'deepseek-deepseek-v4-flash'],
+    vendors: ['anthropic', 'openai', 'google', 'deepseek'],
+    tier: 'mid',
   },
   {
     id: 'summarize',
@@ -79,12 +79,8 @@ export const STARTERS: readonly Starter[] = [
     outputTokens: 800,
     turns: 1,
     conversationsPerDay: 300,
-    modelIds: [
-      'gemini-gemini-3.1-flash-lite',
-      'claude-haiku-5-5',
-      'gpt-5.4-mini',
-      'deepseek-deepseek-v4-flash',
-    ],
+    vendors: ['google', 'anthropic', 'openai', 'deepseek'],
+    tier: 'small',
   },
   {
     id: 'extract',
@@ -95,12 +91,8 @@ export const STARTERS: readonly Starter[] = [
     outputTokens: 60,
     turns: 1,
     conversationsPerDay: 50000,
-    modelIds: [
-      'gpt-6-luna',
-      'gemini-gemini-3.1-flash-lite',
-      'claude-haiku-5-5',
-      'deepseek-deepseek-v4-flash',
-    ],
+    vendors: ['openai', 'google', 'anthropic', 'deepseek'],
+    tier: 'small',
   },
 ];
 

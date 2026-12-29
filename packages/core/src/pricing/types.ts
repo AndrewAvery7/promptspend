@@ -85,6 +85,40 @@ export interface Pricing {
   };
   /** Rates that replace the base ones for requests above a token threshold. */
   longContext?: LongContextTier;
+  /** A price change the vendor has announced for a day that has not come. The
+   *  engine applies it from that day, so a twelve-month figure includes it;
+   *  the first sync on or after the day folds it into the rates above. */
+  scheduled?: ScheduledChange;
+  /** When the rates above apply, for a vendor that bills by time of day
+   *  ("Peak hours: 01:00–04:00 UTC"). Estimates use the rates above. */
+  ratesApply?: string;
+  /** Other published ways to buy the same tokens. Shown, never estimated. */
+  rateOptions?: RateOption[];
+}
+
+/** The rates that change on `from`; the rest stay as they are. */
+export interface ScheduledChange {
+  /** First day the new rates apply, YYYY-MM-DD, from midnight UTC. */
+  from: string;
+  input?: number;
+  output?: number;
+  cachedInput?: number;
+  cacheWrite?: number;
+}
+
+/**
+ * Another published way to pay for a model. Kept as a multiple of its standard
+ * rates, which is how vendors state it ("off-peak rates are half of the peak
+ * rates"), so a price change moves the option with it.
+ */
+export interface RateOption {
+  /** What the vendor calls it: "Off-peak", "12-hour cache write". */
+  label: string;
+  /** When it applies or what it takes to get it, as a sentence. */
+  when: string;
+  multiplier: number;
+  /** Which standard rates it multiplies: every token rate, or the cache write. */
+  applies: 'all' | 'cacheWrite';
 }
 
 export interface Provider {
@@ -428,6 +462,34 @@ function validatePricing(label: string, pricing: unknown): string[] {
       errors.push(`${label}: noBatchDiscount must be a boolean`);
     } else if (p.noBatchDiscount && p.batchDiscount !== undefined) {
       errors.push(`${label}: noBatchDiscount contradicts batchDiscount`);
+    }
+  }
+  if (p.scheduled !== undefined) {
+    const { from, ...rates } = p.scheduled;
+    if (typeof from !== 'string' || !ISO_DATE.test(from)) {
+      errors.push(`${label}: pricing.scheduled.from must be YYYY-MM-DD`);
+    }
+    if (Object.keys(rates).length === 0) errors.push(`${label}: pricing.scheduled changes no rate`);
+    for (const [field, value] of Object.entries(rates)) {
+      validateRate(label, `pricing.scheduled.${field}`, value, errors);
+    }
+  }
+  if (p.ratesApply !== undefined && (typeof p.ratesApply !== 'string' || p.ratesApply.trim() === '')) {
+    errors.push(`${label}: pricing.ratesApply must say when the rates apply`);
+  }
+  for (const option of p.rateOptions ?? []) {
+    if (!option.label?.trim() || !option.when?.trim()) {
+      errors.push(`${label}: every pricing.rateOptions entry needs a label and a when`);
+    }
+    if (!(Number.isFinite(option.multiplier) && option.multiplier > 0)) {
+      errors.push(`${label}: pricing.rateOptions "${option.label}" needs a positive multiplier`);
+    }
+    if (option.applies !== 'all' && option.applies !== 'cacheWrite') {
+      errors.push(`${label}: pricing.rateOptions "${option.label}" applies to an unknown rate`);
+    } else if (option.applies === 'cacheWrite' && p.cacheWrite === undefined) {
+      errors.push(
+        `${label}: pricing.rateOptions "${option.label}" multiplies a cache-write rate that is not on file`,
+      );
     }
   }
   if (p.intro !== undefined) {

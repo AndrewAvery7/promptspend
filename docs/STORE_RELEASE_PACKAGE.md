@@ -221,7 +221,11 @@ line below.
 Evidence supporting that draft:
 
 - No account or crash-reporting SDK is declared in the mobile dependency
-  graph. Firebase Analytics is limited as described under "App usage
+  graph. The app reports errors in its own JavaScript to PromptSpend's alert
+  service (`src/lib/errorReports.ts`): version, platform, update, screen, kind
+  of error and position in the code, behind the same switch. That fits the
+  **Crash Data** and **Crash logs** types already declared below, so no store
+  answer changes; confirm that at the next submission. Firebase Analytics is limited as described under "App usage
   statistics", and from 0.2.1 sends the advertising identifier (iPhone: only
   after Allow). From 0.2.2 two more SDKs follow the same switch: Microsoft
   Clarity (Strict masking) and Meta's Facebook SDK (attribution and one

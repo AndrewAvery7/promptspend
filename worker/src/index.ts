@@ -80,6 +80,7 @@ import {
   unsubscribedPage,
 } from './pages';
 import { mobileTurnstilePage } from './turnstile-page';
+import { appErrorKey, countAppError, runAppErrorWatch } from './app-errors';
 import { runNotifyWatch, runSyncWatch } from './sync-watch';
 
 /** These two must match their entries in wrangler.jsonc `triggers.crons` exactly. */
@@ -123,6 +124,7 @@ export default {
       run('sync watch', () => runSyncWatch(env, now));
       run('alert check watch', () => runNotifyWatch(env, now));
       run('cleanup', () => cleanUp(env));
+      run('app error watch', () => runAppErrorWatch(env));
       return;
     }
 
@@ -215,6 +217,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return handleGetPreferences(request, env);
     case 'POST /v1/preferences':
       return handleSetPreferences(request, env);
+    case 'POST /v1/app-error':
+      return handleAppError(request, env);
     case 'POST /v1/notify':
       return handleNotify(request, env, ctx);
     default:
@@ -286,6 +290,13 @@ async function guard(request: Request, env: Env, name: string, limit: number): P
   const ipHash = await hashClientIp(request, requireSecret(env, 'TOKEN_SECRET'));
   if (!(await withinRateLimit(env.DB, `${name}:${ipHash}`, limit, 3600))) throw tooManyRequests();
   return ipHash;
+}
+
+/** An error in the phone app's own code: counted, with nothing about who or what was typed. */
+async function handleAppError(request: Request, env: Env): Promise<Response> {
+  await guard(request, env, 'app-error-from', 20);
+  await countAppError(env.DB, appErrorKey(await readJson<Record<string, unknown>>(request, 1024)));
+  return noContent(request, env);
 }
 
 async function handlePushSubscribe(request: Request, env: Env): Promise<Response> {
