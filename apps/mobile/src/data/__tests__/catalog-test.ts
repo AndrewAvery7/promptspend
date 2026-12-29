@@ -5,6 +5,7 @@ import {
   isMobileCatalogFresh,
   MOBILE_CATALOG_MAX_AGE_MS,
   parseCacheRecord,
+  readSavedCatalog,
   type CacheEnvelope,
   type MobileCatalogCache,
 } from '@/data/catalog';
@@ -117,6 +118,37 @@ describe('loadMobileCatalog resilience policy', () => {
     expect(cache.write).toHaveBeenCalledWith(
       expect.objectContaining({ cachedAt: completedAt.toISOString() }),
     );
+  });
+
+  test('one unreadable model is left out and counted, not a reason to hide every price', async () => {
+    const pricing = {
+      ...PRICING,
+      models: [
+        ...Array.from({ length: 12 }, (_, index) => ({ ...PRICING.models[0], id: `model-${index}` })),
+        { ...PRICING.models[0], id: 'strange', status: 'a-status-from-the-future' },
+      ],
+    };
+    const cache: MobileCatalogCache = { read: async () => null, write: jest.fn(async () => undefined) };
+    const result = await loadMobileCatalog({ cache, fetcher: network(pricing), now: NOW });
+    expect(result.catalog.models).toHaveLength(12);
+    expect(result.warning).toContain('One model is not shown because this version of the app cannot read');
+    // The download is kept whole, so an updated app reads the missing model from it.
+    expect(cache.write).toHaveBeenCalledWith(expect.objectContaining({ pricing }));
+    expect(parseCacheRecord({ cachedAt: NOW.toISOString(), health: null, pricing })?.skipped).toEqual([
+      'strange',
+    ]);
+  });
+
+  test('saved prices are offered only while they are current', async () => {
+    expect((await readSavedCatalog({ cache: cacheAt(NOW.toISOString()), now: NOW }))?.source).toBe('cache');
+    expect(await readSavedCatalog({ cache: cacheAt('2026-08-11T18:00:00.000Z'), now: NOW })).toBeNull();
+    const broken: MobileCatalogCache = {
+      read: async () => {
+        throw new Error('unreadable cache');
+      },
+      write: async () => undefined,
+    };
+    expect(await readSavedCatalog({ cache: broken, now: NOW })).toBeNull();
   });
 
   test('cache I/O failure does not discard successfully validated live prices', async () => {

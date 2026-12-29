@@ -14,15 +14,27 @@ import {
 import { AppState } from 'react-native';
 
 import { Catalog, SUGGESTED_CACHE_SHARE, type Scenario as SharedScenario } from '@promptspend/core';
+import { hasExactTokenizer } from '@promptspend/core/tokenize/exact';
 
 import {
   loadMobileCatalog,
+  readSavedCatalog,
   isMobileCatalogFresh,
   MOBILE_CATALOG_MAX_AGE_MS,
   type MobileCatalogResult,
 } from '@/data/catalog';
 import { defaultComparisonSelection } from '@/lib/comparison';
-import { createDefaultPromptInputs, type PromptFieldKey, type PromptInputState } from '@/lib/promptInput';
+import { priceCheckLine } from '@/lib/priceCheck';
+import { addScenario, mergeSavedData, type SavedData, type SavedDataMerge } from '@/lib/savedData';
+import { PRICE_RECHECK_MS } from '@/lib/useOnReturn';
+import { useExactTokens } from '@/lib/exactTokens';
+import {
+  createDefaultPromptInputs,
+  withExactTokens,
+  workloadForModel,
+  type PromptFieldKey,
+  type PromptInputState,
+} from '@/lib/promptInput';
 import { type PersistedLaunchState } from '@/state/launchPersistence';
 import { DurableLaunchStore } from '@/state/durableLaunchStore';
 import { assertNumericDraftsValid, discardNumericDrafts } from '@/lib/numericDrafts';
@@ -161,10 +173,19 @@ interface LaunchStateValue {
   catalogError: string | null;
   catalogResult: MobileCatalogResult | null;
   comparisonIds: string[];
+  /** Says so when a chosen model is no longer sold and another stands in for it. */
+  modelNotice: ModelNotice | null;
+  /** Keeps the stand-in and stops the notice. */
+  dismissModelNotice: () => void;
+  /** When the prices on screen were downloaded, and whether newer ones are coming. */
+  priceCheck: string | null;
   completeOnboarding: () => Promise<boolean>;
   clearRestoredPasteNotice: () => void;
   deleteScenario: (id: string) => Promise<boolean>;
-  duplicateScenario: (scenario: SavedScenario) => Promise<SavedScenario | null>;
+  /** Both refuse when 50 are saved, unless told to replace the oldest. */
+  duplicateScenario: (scenario: SavedScenario, options?: SaveOptions) => Promise<SavedScenario | null>;
+  /** Adds what a saved-data file holds; `null` when this device could not store it. */
+  importSavedData: (incoming: SavedData) => Promise<SavedDataMerge | null>;
   favorites: string[];
   hydrated: boolean;
   onboardingComplete: boolean;
@@ -186,7 +207,11 @@ interface LaunchStateValue {
   resetScenario: () => void;
   restoreScenario: (scenario: SavedScenario) => void;
   savedScenarios: SavedScenario[];
-  saveScenario: (name: string, workloadOverride?: WorkloadState) => Promise<SavedScenario | null>;
+  saveScenario: (
+    name: string,
+    workloadOverride?: WorkloadState,
+    options?: SaveOptions,
+  ) => Promise<SavedScenario | null>;
   selectedId: string;
   setBatchEnabled: Dispatch<SetStateAction<boolean>>;
   setCacheEnabled: Dispatch<SetStateAction<boolean>>;
@@ -201,20 +226,68 @@ interface LaunchStateValue {
   workload: WorkloadState;
 }
 
+interface SaveOptions {
+  replaceOldest?: boolean;
+}
+
+/** Where the current model choice came from, when nobody picked it on screen just now. */
+type SelectionOrigin = 'draft' | 'saved' | 'link';
+
+export interface ModelNotice {
+  /** The model that was chosen, by name where the catalog still has it. */
+  from: string | null;
+  /** The model the estimate uses instead. */
+  to: string;
+  origin: SelectionOrigin;
+  /** Models dropped from the comparison for the same reason. */
+  dropped: string[];
+}
+
 const LaunchStateContext = createContext<LaunchStateValue | null>(null);
 
 export function LaunchStateProvider({ children }: PropsWithChildren) {
   const [catalogResult, setCatalogResult] = useState<MobileCatalogResult | null>(null);
   const [catalogError, setCatalogError] = useState<string | null>(null);
-  const [selectedId, setSelectedId] = useState(DEFAULT_MODEL_ID);
-  const [comparisonIds, setComparisonIds] = useState<string[]>([]);
+  // What was asked for, kept even when the catalog no longer sells it. The
+  // screens get `selectedId` and `comparisonIds` below, which are always real.
+  const [requestedId, setRequestedId] = useState(DEFAULT_MODEL_ID);
+  const [requestedComparison, setRequestedComparison] = useState<string[] | null>(null);
+  const [selectionOrigin, setSelectionOrigin] = useState<SelectionOrigin | null>(null);
+  const catalog = catalogResult?.catalog ?? null;
+  const selectedId = useMemo(
+    () => (catalog ? resolveSelectedModelId(catalog, requestedId) : requestedId),
+    [catalog, requestedId],
+  );
+  const comparisonIds = useMemo(
+    () => effectiveComparison(catalog, requestedComparison),
+    [catalog, requestedComparison],
+  );
+  const modelNotice = useMemo(
+    () => describeModelChange(catalog, requestedId, requestedComparison, selectionOrigin),
+    [catalog, requestedComparison, requestedId, selectionOrigin],
+  );
   const [workload, setWorkload] = useState(DEFAULT_WORKLOAD);
-  const [promptInputs, setPromptInputs] = useState(createDefaultPromptInputs);
+  const [typedInputs, setPromptInputs] = useState(createDefaultPromptInputs);
+  const pastedTexts = useMemo(
+    () => Object.values(typedInputs).map((field) => (field.mode === 'text' ? field.text : '')),
+    [typedInputs],
+  );
+  const openAiCounts = useExactTokens(
+    pastedTexts,
+    [selectedId, ...comparisonIds].some((id) => {
+      const model = catalog?.get(id);
+      return model !== undefined && hasExactTokenizer(model.tokenizer);
+    }),
+  );
+  const promptInputs = useMemo(() => withExactTokens(typedInputs, openAiCounts), [openAiCounts, typedInputs]);
   const [cacheEnabled, setCacheEnabled] = useState(false);
   const [cacheSharePercent, setCacheSharePercent] = useState(SUGGESTED_CACHE_SHARE * 100);
   const [reasoningMultiplier, setReasoningMultiplier] = useState(1);
   const [batchEnabled, setBatchEnabled] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  /** A quiet check: no spinner, because the prices on screen are still good. */
+  const [checking, setChecking] = useState(true);
+  const [checkFailed, setCheckFailed] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [savedScenarios, setSavedScenarios] = useState<SavedScenario[]>([]);
   const [onboardingComplete, setOnboardingComplete] = useState(false);
@@ -234,8 +307,9 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
   const restoreActiveDraft = useCallback((draft: ActiveDraft | null) => {
     if (!draft) return;
     discardNumericDrafts();
-    setSelectedId(draft.selectedId);
-    setComparisonIds([...draft.comparisonIds]);
+    setRequestedId(draft.selectedId);
+    setRequestedComparison(draft.comparisonIds.length > 0 ? [...draft.comparisonIds] : null);
+    setSelectionOrigin('draft');
     setWorkload({ ...draft.workload });
     setPromptInputs(createDefaultPromptInputs());
     setCacheEnabled(draft.cacheEnabled);
@@ -326,37 +400,73 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
     }
   }, [catalogResult, pricingDay]);
 
+  const setSelectedId = useCallback<Dispatch<SetStateAction<string>>>(
+    (next) => {
+      setRequestedId(typeof next === 'function' ? next(selectedId) : next);
+      setSelectionOrigin(null);
+    },
+    [selectedId],
+  );
+
+  const setComparisonIds = useCallback<Dispatch<SetStateAction<string[]>>>(
+    (next) =>
+      setRequestedComparison((current) =>
+        typeof next === 'function' ? next(effectiveComparison(catalog, current)) : next,
+      ),
+    [catalog],
+  );
+
+  const dismissModelNotice = useCallback(() => {
+    setRequestedId(selectedId);
+    setRequestedComparison(comparisonIds);
+    setSelectionOrigin(null);
+  }, [comparisonIds, selectedId]);
+
   const acceptCatalog = useCallback((result: MobileCatalogResult) => {
     setClock(Date.now());
-    setCatalogResult(result);
-    setSelectedId((current) => resolveSelectedModelId(result.catalog, current));
-    setComparisonIds((current) => reconcileComparisonSelection(result.catalog, current));
+    // The same prices keep the same object, so a quiet check that found
+    // nothing new does not redraw every price on screen.
+    setCatalogResult((current) =>
+      current && sameCatalog(current.catalog, result.catalog)
+        ? { ...result, catalog: current.catalog }
+        : result,
+    );
     setCatalogError(null);
+    setCheckFailed(result.source === 'cache');
   }, []);
 
-  const refreshCatalog = useCallback(async () => {
-    const request = ++refreshSequence.current;
-    setRefreshing(true);
-    try {
-      const result = await loadMobileCatalog();
-      if (request === refreshSequence.current) acceptCatalog(result);
-    } catch (error) {
-      if (request !== refreshSequence.current) return;
-      const message = error instanceof Error ? error.message : 'Current pricing is unavailable.';
-      if (catalogResult && isCatalogResultUsable(catalogResult)) {
-        setCatalogResult({
-          ...catalogResult,
-          warning: 'Live prices could not be refreshed. Showing the last validated download.',
-        });
-        setCatalogError(null);
-      } else {
-        setCatalogResult(null);
-        setCatalogError(message);
+  const updateCatalog = useCallback(
+    async (quiet: boolean) => {
+      const request = ++refreshSequence.current;
+      setChecking(true);
+      if (!quiet) setRefreshing(true);
+      try {
+        const result = await loadMobileCatalog();
+        if (request === refreshSequence.current) acceptCatalog(result);
+      } catch (error) {
+        if (request !== refreshSequence.current) return;
+        setCheckFailed(true);
+        const message = error instanceof Error ? error.message : 'Current pricing is unavailable.';
+        if (catalogResult && isCatalogResultUsable(catalogResult)) {
+          setCatalogResult({
+            ...catalogResult,
+            warning: 'Live prices could not be refreshed. Showing the last validated download.',
+          });
+          setCatalogError(null);
+        } else {
+          setCatalogResult(null);
+          setCatalogError(message);
+        }
+      } finally {
+        if (request === refreshSequence.current) {
+          setRefreshing(false);
+          setChecking(false);
+        }
       }
-    } finally {
-      if (request === refreshSequence.current) setRefreshing(false);
-    }
-  }, [acceptCatalog, catalogResult]);
+    },
+    [acceptCatalog, catalogResult],
+  );
+  const refreshCatalog = useCallback(() => updateCatalog(false), [updateCatalog]);
 
   useEffect(() => {
     // Wake at expiry (not only foreground), and at UTC midnight for date-sensitive pricing.
@@ -381,15 +491,27 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     let active = true;
+    let answered = false;
     const request = ++refreshSequence.current;
+    const current = () => active && request === refreshSequence.current;
+    // Yesterday evening's prices are still good this morning: show them now and
+    // replace them when the download, which can take seconds, comes back.
+    void readSavedCatalog().then((saved) => {
+      if (saved && !answered && current()) acceptCatalog(saved);
+    });
     void loadMobileCatalog()
       .then((result) => {
-        if (active && request === refreshSequence.current) acceptCatalog(result);
+        answered = true;
+        if (current()) acceptCatalog(result);
       })
       .catch((error: unknown) => {
-        if (active && request === refreshSequence.current) {
-          setCatalogError(error instanceof Error ? error.message : 'Current pricing is unavailable.');
-        }
+        answered = true;
+        if (!current()) return;
+        setCheckFailed(true);
+        setCatalogError(error instanceof Error ? error.message : 'Current pricing is unavailable.');
+      })
+      .finally(() => {
+        if (current()) setChecking(false);
       });
     return () => {
       active = false;
@@ -405,11 +527,17 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
         setCatalogResult(null);
         setCatalogError('Checking current prices after returning to the app.');
         void refreshCatalog();
+      } else if (
+        returningToForeground &&
+        catalogResult &&
+        Date.now() - catalogResult.refreshedAt.getTime() > PRICE_RECHECK_MS
+      ) {
+        void updateCatalog(true);
       }
       if (returningToForeground) setClock(Date.now());
     });
     return () => subscription.remove();
-  }, [catalogResult, refreshCatalog]);
+  }, [catalogResult, refreshCatalog, updateCatalog]);
 
   useEffect(() => {
     let active = true;
@@ -436,6 +564,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
     };
   }, [publishPersistedState, restoreActiveDraft, store]);
 
+  const selected = catalog?.get(selectedId);
   const activeDraft = useMemo<ActiveDraft>(
     () => ({
       batchEnabled,
@@ -446,8 +575,10 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
         (field) => promptInputs[field].mode === 'text',
       ),
       reasoningMultiplier,
-      selectedId,
-      workload: { ...workload },
+      // The request, not the stand-in: a model that comes back is used again.
+      selectedId: requestedId,
+      // Pasted text is not kept, so its token counts have to be.
+      workload: selected ? { ...workload, ...workloadForModel(selected, promptInputs, workload) } : workload,
     }),
     [
       batchEnabled,
@@ -456,7 +587,8 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
       comparisonIds,
       promptInputs,
       reasoningMultiplier,
-      selectedId,
+      requestedId,
+      selected,
       workload,
     ],
   );
@@ -486,8 +618,9 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
 
   const applySharedScenario = useCallback((scenario: SharedScenario) => {
     discardNumericDrafts();
-    setSelectedId(scenario.modelIds[0] ?? DEFAULT_MODEL_ID);
-    setComparisonIds([...scenario.modelIds].slice(0, 4));
+    setRequestedId(scenario.modelIds[0] ?? DEFAULT_MODEL_ID);
+    setRequestedComparison([...scenario.modelIds].slice(0, 4));
+    setSelectionOrigin('link');
     setWorkload({
       conversationsPerDay: scenario.conversationsPerDay,
       monthlyActiveUsers: scenario.monthlyActiveUsers,
@@ -507,11 +640,9 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
 
   const resetScenario = useCallback(() => {
     discardNumericDrafts();
-    setSelectedId(DEFAULT_MODEL_ID);
-    setComparisonIds((current) => {
-      const catalog = catalogResult?.catalog;
-      return catalog ? defaultComparisonSelection(catalog.selectableModels) : current;
-    });
+    setRequestedId(DEFAULT_MODEL_ID);
+    setRequestedComparison(null);
+    setSelectionOrigin(null);
     setWorkload(DEFAULT_WORKLOAD);
     setPromptInputs(createDefaultPromptInputs());
     setCacheEnabled(false);
@@ -519,7 +650,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
     setReasoningMultiplier(1);
     setBatchEnabled(false);
     setRestoredPasteFields([]);
-  }, [catalogResult]);
+  }, []);
 
   const applyPreset = useCallback((preset: ScenarioPreset) => {
     discardNumericDrafts();
@@ -533,7 +664,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
   }, []);
 
   const saveScenario = useCallback(
-    async (name: string, workloadOverride = workload) => {
+    async (name: string, workloadOverride = workload, { replaceOldest = false } = {}) => {
       if (savingScenario.current) return null;
       savingScenario.current = true;
       try {
@@ -556,7 +687,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
         };
         const saved = await persist((state) => ({
           ...state,
-          savedScenarios: [scenario, ...state.savedScenarios].slice(0, 50),
+          savedScenarios: addScenario(state.savedScenarios, scenario, replaceOldest),
         }));
         return saved ? scenario : null;
       } catch (error) {
@@ -580,27 +711,22 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
     ],
   );
 
-  const restoreScenario = useCallback(
-    (scenario: SavedScenario) => {
-      discardNumericDrafts();
-      const catalog = catalogResult?.catalog;
-      setSelectedId(catalog ? resolveSelectedModelId(catalog, scenario.selectedId) : scenario.selectedId);
-      setComparisonIds(
-        catalog ? reconcileComparisonSelection(catalog, scenario.comparisonIds) : [...scenario.comparisonIds],
-      );
-      setWorkload({ ...scenario.workload });
-      setPromptInputs(createDefaultPromptInputs());
-      setCacheEnabled(scenario.cacheEnabled);
-      setCacheSharePercent(scenario.cacheSharePercent);
-      setReasoningMultiplier(scenario.reasoningMultiplier);
-      setBatchEnabled(scenario.batchEnabled);
-      setRestoredPasteFields([...scenario.pastedFields]);
-    },
-    [catalogResult],
-  );
+  const restoreScenario = useCallback((scenario: SavedScenario) => {
+    discardNumericDrafts();
+    setRequestedId(scenario.selectedId);
+    setRequestedComparison(scenario.comparisonIds.length > 0 ? [...scenario.comparisonIds] : null);
+    setSelectionOrigin('saved');
+    setWorkload({ ...scenario.workload });
+    setPromptInputs(createDefaultPromptInputs());
+    setCacheEnabled(scenario.cacheEnabled);
+    setCacheSharePercent(scenario.cacheSharePercent);
+    setReasoningMultiplier(scenario.reasoningMultiplier);
+    setBatchEnabled(scenario.batchEnabled);
+    setRestoredPasteFields([...scenario.pastedFields]);
+  }, []);
 
   const duplicateScenario = useCallback(
-    async (scenario: SavedScenario) => {
+    async (scenario: SavedScenario, { replaceOldest = false } = {}) => {
       const duplicate = duplicateSavedScenario(
         scenario,
         `scenario-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -608,9 +734,21 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
       );
       const saved = await persist((state) => ({
         ...state,
-        savedScenarios: [duplicate, ...state.savedScenarios].slice(0, 50),
+        savedScenarios: addScenario(state.savedScenarios, duplicate, replaceOldest),
       }));
       return saved ? duplicate : null;
+    },
+    [persist],
+  );
+
+  const importSavedData = useCallback(
+    async (incoming: SavedData) => {
+      let merge: SavedDataMerge | null = null;
+      const saved = await persist((state) => {
+        merge = mergeSavedData(state, incoming);
+        return { ...state, favorites: merge.favorites, savedScenarios: merge.savedScenarios };
+      });
+      return saved ? merge : null;
     },
     [persist],
   );
@@ -626,6 +764,16 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
       catalogResult:
         catalogResult && isCatalogResultUsable(catalogResult, new Date(clock)) ? catalogResult : null,
       comparisonIds,
+      modelNotice,
+      dismissModelNotice,
+      priceCheck: catalogResult
+        ? priceCheckLine({
+            checking,
+            failed: checkFailed,
+            now: new Date(clock),
+            refreshedAt: catalogResult.refreshedAt,
+          })
+        : null,
       clearRestoredPasteNotice: () => setRestoredPasteFields([]),
       completeOnboarding: () => persist((state) => ({ ...state, onboardingComplete: true })),
       deleteScenario: (id) =>
@@ -634,6 +782,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
           savedScenarios: state.savedScenarios.filter((item) => item.id !== id),
         })),
       duplicateScenario,
+      importSavedData,
       favorites,
       hydrated,
       onboardingComplete,
@@ -648,10 +797,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
       recoverScenario: (scenario) =>
         persist((state) => ({
           ...state,
-          savedScenarios: [scenario, ...state.savedScenarios.filter((item) => item.id !== scenario.id)].slice(
-            0,
-            50,
-          ),
+          savedScenarios: addScenario(state.savedScenarios, scenario),
         })),
       renameScenario: (id, name) =>
         persist((state) => ({
@@ -703,7 +849,14 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
       cacheSharePercent,
       catalogError,
       catalogResult,
+      checking,
+      checkFailed,
       comparisonIds,
+      dismissModelNotice,
+      importSavedData,
+      modelNotice,
+      setComparisonIds,
+      setSelectedId,
       duplicateScenario,
       favorites,
       hydrated,
@@ -740,8 +893,37 @@ export function useLaunchState(): LaunchStateValue {
   return value;
 }
 
+/** The same published file, so nothing on screen can have changed. */
+function sameCatalog(a: Catalog, b: Catalog): boolean {
+  return (
+    a.generatedAt.getTime() === b.generatedAt.getTime() && a.sourcesLastChecked() === b.sourcesLastChecked()
+  );
+}
+
+/** `null` means nobody has chosen yet; an empty list means someone cleared it. */
+function effectiveComparison(catalog: Catalog | null, requested: readonly string[] | null): string[] {
+  if (!catalog) return [...(requested ?? [])];
+  return requested?.length === 0 ? [] : reconcileComparisonSelection(catalog, requested ?? []);
+}
+
+export function describeModelChange(
+  catalog: Catalog | null,
+  requestedId: string,
+  requestedComparison: readonly string[] | null,
+  origin: SelectionOrigin | null,
+): ModelNotice | null {
+  if (!catalog || !origin) return null;
+  const name = (id: string) => catalog.get(id)?.displayName ?? id;
+  const usedId = resolveSelectedModelId(catalog, requestedId);
+  const from = usedId === requestedId ? null : name(requestedId);
+  const dropped = (requestedComparison ?? [])
+    .filter((id) => id !== requestedId && !isSelectableId(catalog, id))
+    .map(name);
+  return from || dropped.length > 0 ? { from, to: name(usedId), origin, dropped } : null;
+}
+
 /** Whether `id` names a model a person may pick: in the catalog and still sold. */
-function isSelectableId(catalog: Catalog, id: string): boolean {
+export function isSelectableId(catalog: Catalog, id: string): boolean {
   const model = catalog.get(id);
   return model !== undefined && Catalog.isSelectable(model);
 }

@@ -10,9 +10,11 @@ import { useMobileTheme } from '@/theme/useMobileTheme';
 interface FreshnessChipProps {
   freshness: Freshness;
   pricesChangedOn?: string | null;
+  /** When this phone last downloaded prices, on a line of its own. */
+  check?: string | null;
 }
 
-export function FreshnessChip({ freshness, pricesChangedOn = null }: FreshnessChipProps) {
+export function FreshnessChip({ check = null, freshness, pricesChangedOn = null }: FreshnessChipProps) {
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const tone =
@@ -36,7 +38,7 @@ export function FreshnessChip({ freshness, pricesChangedOn = null }: FreshnessCh
     pricesChangedOn ? `changed ${formatDate(pricesChangedOn)}` : 'no price change recorded',
   ].join(' · ');
 
-  return (
+  const chip = (
     <View
       accessible
       accessibilityLabel={`${statusLabel}. ${label}. ${changeLabel}.`}
@@ -51,6 +53,13 @@ export function FreshnessChip({ freshness, pricesChangedOn = null }: FreshnessCh
       </Text>
     </View>
   );
+  if (!check) return chip;
+  return (
+    <View style={styles.withCheck}>
+      {chip}
+      <Text style={styles.check}>{check}</Text>
+    </View>
+  );
 }
 
 function formatDate(isoDate: string): string {
@@ -63,6 +72,8 @@ function formatDate(isoDate: string): string {
 
 function createStyles(theme: MobileTheme) {
   return StyleSheet.create({
+    withCheck: { gap: 4, maxWidth: '100%' },
+    check: { color: theme.mutedText, fontSize: 12, lineHeight: 16, textAlign: 'center' },
     chip: {
       alignItems: 'center',
       alignSelf: 'center',

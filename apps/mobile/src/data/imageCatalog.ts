@@ -8,11 +8,12 @@
  * `src/lib/__tests__/imageNoMixing-test.ts` and the website's
  * `src/lib/images/no-mixing.test.ts` hold both lines.
  */
-import { assertImageCatalog, type ImageCatalog } from '@promptspend/core';
+import { readImageCatalog, type ImageCatalog } from '@promptspend/core';
 import { looksLikeImageCatalog } from '@promptspend/core/images/estimate';
-import { Platform } from 'react-native';
 
-const IMAGES_URL = 'https://promptspend.com/data/images.json';
+import { readPriceFile, skippedNotice, writePriceFile } from './priceFiles';
+
+const IMAGES_URL = 'https://promptspend.com/data/v2/images.json';
 const CACHE_FILE = 'promptspend-images-v1.json';
 export const IMAGE_CATALOG_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export const IMAGE_CATALOG_TIMEOUT_MS = 8_000;
@@ -22,8 +23,14 @@ export interface ImageCacheEnvelope {
   images: unknown;
 }
 
+interface CachedImageCatalog {
+  envelope: ImageCacheEnvelope;
+  catalog: ImageCatalog;
+  skipped?: string[];
+}
+
 export interface MobileImageCatalogCache {
-  read(): Promise<{ envelope: ImageCacheEnvelope; catalog: ImageCatalog } | null>;
+  read(): Promise<CachedImageCatalog | null>;
   write(envelope: ImageCacheEnvelope): Promise<void>;
 }
 
@@ -41,24 +48,22 @@ interface LoadImageCatalogOptions {
   timeoutMs?: number;
 }
 
-/** The full validator from the shared core, after a cheap shape check. */
-export function validatedImageCatalog(value: unknown): ImageCatalog {
+/** The shared core's reader, after a cheap shape check. Unreadable models are left out and named. */
+export function validatedImageCatalog(value: unknown): { catalog: ImageCatalog; skipped: string[] } {
   if (!looksLikeImageCatalog(value)) throw new Error('Not an image catalog');
-  assertImageCatalog(value);
-  if (value.models.length === 0) throw new Error('Image catalog has no models');
-  return value;
+  const read = readImageCatalog(value);
+  if (read.catalog.models.length === 0) throw new Error('Image catalog has no models');
+  return read;
 }
 
-export function parseImageCacheRecord(
-  value: unknown,
-): { envelope: ImageCacheEnvelope; catalog: ImageCatalog } | null {
+export function parseImageCacheRecord(value: unknown): CachedImageCatalog | null {
   if (typeof value !== 'object' || value === null) return null;
   const envelope = value as Partial<ImageCacheEnvelope>;
   if (typeof envelope.cachedAt !== 'string' || Number.isNaN(Date.parse(envelope.cachedAt))) return null;
   try {
     return {
       envelope: { cachedAt: envelope.cachedAt, images: envelope.images },
-      catalog: validatedImageCatalog(envelope.images),
+      ...validatedImageCatalog(envelope.images),
     };
   } catch {
     return null;
@@ -71,29 +76,10 @@ export function isImageCatalogFresh(refreshedAt: Date | null | undefined, now = 
   return Number.isFinite(age) && age >= 0 && age < IMAGE_CATALOG_MAX_AGE_MS;
 }
 
-async function readDeviceCache(): Promise<{ envelope: ImageCacheEnvelope; catalog: ImageCatalog } | null> {
-  if (Platform.OS === 'web') return null;
-  try {
-    const { File, Paths } = await import('expo-file-system');
-    const cacheFile = new File(Paths.cache, CACHE_FILE);
-    if (!cacheFile.exists) return null;
-    return parseImageCacheRecord(JSON.parse(await cacheFile.text()));
-  } catch {
-    return null;
-  }
-}
-
-async function writeDeviceCache(envelope: ImageCacheEnvelope): Promise<void> {
-  if (Platform.OS === 'web') return;
-  try {
-    const { File, Paths } = await import('expo-file-system');
-    new File(Paths.cache, CACHE_FILE).write(JSON.stringify(envelope));
-  } catch {
-    // A full or read-only device must not stop the Images section working.
-  }
-}
-
-const DEVICE_CACHE: MobileImageCatalogCache = { read: readDeviceCache, write: writeDeviceCache };
+const DEVICE_CACHE: MobileImageCatalogCache = {
+  read: async () => parseImageCacheRecord(await readPriceFile(CACHE_FILE)),
+  write: (envelope) => writePriceFile(CACHE_FILE, envelope),
+};
 
 async function fetchJson(url: string, fetcher: typeof fetch, timeoutMs: number): Promise<unknown> {
   const controller = new AbortController();
@@ -118,8 +104,23 @@ async function fetchJson(url: string, fetcher: typeof fetch, timeoutMs: number):
   }
 }
 
+/** The image prices saved on this device, if still inside the 24-hour ceiling. */
+export async function readSavedImageCatalog(
+  options: Pick<LoadImageCatalogOptions, 'cache'> & { now?: Date } = {},
+): Promise<MobileImageCatalogResult | null> {
+  const cached = await (options.cache ?? DEVICE_CACHE).read().catch(() => null);
+  const refreshedAt = cached && new Date(cached.envelope.cachedAt);
+  if (!cached || !isImageCatalogFresh(refreshedAt, options.now)) return null;
+  return {
+    catalog: cached.catalog,
+    source: 'cache',
+    refreshedAt: refreshedAt!,
+    warning: skippedNotice(cached.skipped ?? []),
+  };
+}
+
 /**
- * Download and validate the image catalog. A good download is cached for up to
+ * Download and validate the image catalog. A good download is kept for up to
  * 24 hours; if a refresh fails, only a still-current validated copy is used.
  * Older prices fail closed, exactly like the text catalog.
  */
@@ -129,28 +130,31 @@ export async function loadMobileImageCatalog(
   const configuredNow = options.now;
   const clock = typeof configuredNow === 'function' ? configuredNow : () => configuredNow ?? new Date();
   const cache = options.cache ?? DEVICE_CACHE;
-  const cached = await cache.read().catch(() => null);
   try {
     const images = await fetchJson(
       IMAGES_URL,
       options.fetcher ?? fetch,
       options.timeoutMs ?? IMAGE_CATALOG_TIMEOUT_MS,
     );
-    const catalog = validatedImageCatalog(images);
+    const { catalog, skipped } = validatedImageCatalog(images);
     const now = clock();
     await cache.write({ cachedAt: now.toISOString(), images }).catch(() => undefined);
-    return { catalog, source: 'network', refreshedAt: now, warning: null };
+    return { catalog, source: 'network', refreshedAt: now, warning: skippedNotice(skipped) };
   } catch {
-    if (cached && isImageCatalogFresh(new Date(cached.envelope.cachedAt), clock())) {
-      return {
-        catalog: cached.catalog,
-        source: 'cache',
-        refreshedAt: new Date(cached.envelope.cachedAt),
-        warning: 'Live image prices could not be refreshed. Showing the last validated download.',
-      };
+    const saved = await readSavedImageCatalog({ cache, now: clock() });
+    if (!saved) {
+      throw new Error(
+        'Image prices are unavailable until PromptSpend can download a current validated catalog.',
+      );
     }
-    throw new Error(
-      'Image prices are unavailable until PromptSpend can download a current validated catalog.',
-    );
+    return {
+      ...saved,
+      warning: [
+        'Live image prices could not be refreshed. Showing the last validated download.',
+        saved.warning,
+      ]
+        .filter(Boolean)
+        .join(' '),
+    };
   }
 }

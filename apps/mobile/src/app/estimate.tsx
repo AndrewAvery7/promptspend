@@ -40,6 +40,7 @@ import { SectionSwitcher } from '@/components/SectionSwitcher';
 import { TourTarget, useGuidedTour } from '@/components/GuidedTour';
 import { LearnSection } from '@/components/LearnSection';
 import { WebDocumentHead } from '@/components/WebDocumentHead';
+import { ModelNoticeCard } from '@/components/ModelNoticeCard';
 import { ModelPicker } from '@/components/ModelPicker';
 import { NumericField } from '@/components/NumericField';
 import { NumericDraftScopeProvider } from '@/components/NumericDraftScope';
@@ -55,6 +56,7 @@ import { toggleComparisonSelection } from '@/lib/comparison';
 import type { HelpDestination } from '@/lib/helpCenter';
 import {
   compareModelsForInputs,
+  isExactCount,
   promptFieldTokens,
   workloadForModel,
   type PromptFieldKey,
@@ -118,7 +120,10 @@ export function EstimatorWorkspace({
     catalogResult,
     clearRestoredPasteNotice,
     comparisonIds,
+    dismissModelNotice,
     favorites,
+    modelNotice,
+    priceCheck,
     promptInputs,
     reasoningMultiplier,
     restoredPasteFields,
@@ -141,6 +146,7 @@ export function EstimatorWorkspace({
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const mode = section === 'compare' ? 'compare' : 'estimate';
   const documentMeta = DOCUMENT_META[section];
 
@@ -435,6 +441,7 @@ export function EstimatorWorkspace({
                 />
                 {catalog && (
                   <FreshnessChip
+                    check={priceCheck}
                     freshness={catalog.freshness()}
                     pricesChangedOn={catalog.pricesLastChanged()}
                   />
@@ -493,7 +500,7 @@ export function EstimatorWorkspace({
             {catalogResult?.warning && (
               <View accessibilityRole="alert" style={styles.notice}>
                 <Text style={styles.noticeTitle}>
-                  {catalogResult.source === 'cache' ? 'Working offline' : 'Freshness warning'}
+                  {catalogResult.source === 'cache' ? 'Working offline' : 'About these prices'}
                 </Text>
                 <Text style={styles.noticeText}>{catalogResult.warning}</Text>
                 {catalogResult.source === 'cache' && (
@@ -566,13 +573,23 @@ export function EstimatorWorkspace({
                     </View>
                   </TourTarget>
 
+                  {modelNotice && (
+                    <ModelNoticeCard
+                      notice={modelNotice}
+                      onChoose={mode === 'estimate' ? () => setPickerOpen(true) : undefined}
+                      onDismiss={dismissModelNotice}
+                    />
+                  )}
+
                   {mode === 'estimate' ? (
                     <ModelPicker
                       asOf={pricingAsOf}
                       catalog={catalog}
                       isFavorite={favorites.includes(selectedModel.id)}
                       onChange={(model) => setSelectedId(model.id)}
+                      onOpenChange={setPickerOpen}
                       onToggleFavorite={() => toggleFavorite(selectedModel.id)}
+                      open={pickerOpen}
                       selected={selectedModel}
                     />
                   ) : (
@@ -631,6 +648,9 @@ export function EstimatorWorkspace({
                     onTextChange={(text) => updatePromptText('system', text)}
                     placeholder="Paste your actual system prompt — the token estimate updates live…"
                     tokenEstimate={displayedPromptTokens.system}
+                    tokensExact={
+                      tokenReferenceModel !== null && isExactCount(promptInputs.system, tokenReferenceModel)
+                    }
                   />
 
                   <PromptInputField
@@ -645,6 +665,9 @@ export function EstimatorWorkspace({
                     onTextChange={(text) => updatePromptText('user', text)}
                     placeholder="Paste a typical user message…"
                     tokenEstimate={displayedPromptTokens.user}
+                    tokensExact={
+                      tokenReferenceModel !== null && isExactCount(promptInputs.user, tokenReferenceModel)
+                    }
                   />
 
                   <PromptInputField
@@ -660,6 +683,9 @@ export function EstimatorWorkspace({
                     onTextChange={(text) => updatePromptText('output', text)}
                     placeholder="Paste a sample response, if you have one…"
                     tokenEstimate={displayedPromptTokens.output}
+                    tokensExact={
+                      tokenReferenceModel !== null && isExactCount(promptInputs.output, tokenReferenceModel)
+                    }
                   />
 
                   <NumericField
@@ -844,6 +870,9 @@ export function EstimatorWorkspace({
                   pastedFields={(Object.keys(promptInputs) as PromptFieldKey[]).filter(
                     (field) => promptInputs[field].mode === 'text',
                   )}
+                  pastedTextCounted={Object.values(promptInputs).every(
+                    (field) => field.mode !== 'text' || field.openAiTokens !== undefined,
+                  )}
                   pricingAsOf={pricingAsOf}
                   reasoningMultiplier={reasoningMultiplier}
                   revenuePerUserPerMonth={workload.revenuePerUserPerMonth}
@@ -861,8 +890,9 @@ export function EstimatorWorkspace({
                       : sourceLabel(catalogResult?.source ?? 'network')}
                   </Text>
                   <Text style={styles.dataText}>
-                    {catalog.primaryModels.length} models across {catalog.providers.length} providers. Every
-                    download is schema-validated before it can replace the bundled catalog.
+                    {catalog.primaryModels.length} models across {catalog.providers.length} providers. Prices
+                    are downloaded, checked, and kept on this device for up to 24 hours. A download that fails
+                    its checks never replaces them.
                   </Text>
                   <Text style={styles.privacyText}>
                     No account or prompt upload. Usage statistics, with the advertising identifier (on iPhone

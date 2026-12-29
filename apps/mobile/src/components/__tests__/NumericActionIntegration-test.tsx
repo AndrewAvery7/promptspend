@@ -20,6 +20,7 @@ import { MobileThemeProvider } from '@/theme/useMobileTheme';
 import { DEFAULT_WORKLOAD, LaunchStateProvider, STORAGE_KEY, useLaunchState } from '@/state/useLaunchState';
 
 const mockWrittenCsv = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: jest.fn() }) }));
 jest.mock('expo-file-system', () => ({
   Paths: { cache: { list: () => [] } },
   File: class {
@@ -41,6 +42,7 @@ jest.mock('react-native-safe-area-context', () => {
 });
 jest.mock('@/data/catalog', () => ({
   ...jest.requireActual('@/data/catalog'),
+  readSavedCatalog: jest.fn(async () => null),
   loadMobileCatalog: jest.fn(async () => ({
     catalog: mockCatalog,
     source: 'network',

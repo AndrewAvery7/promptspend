@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Model } from '@/lib/pricing/types';
+import { O200K_GOLDEN } from '@promptspend/core/tokenize/golden';
 import { characterMix, countTokens, estimateForModel, estimateTokens } from './index';
 
 const base = {
@@ -91,6 +92,10 @@ describe('countTokens', () => {
     const ratio = approx / exact.tokens;
     expect(ratio).toBeGreaterThan(0.6);
     expect(ratio).toBeLessThan(1.6);
+  });
+
+  it.each(O200K_GOLDEN)('counts the $name sample as the apps do', async ({ text, tokens }) => {
+    expect(await countTokens(text, GPT)).toMatchObject({ tokens, method: 'exact' });
   });
 
   it('reports empty input as an exact zero', async () => {

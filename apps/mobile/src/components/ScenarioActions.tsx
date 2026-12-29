@@ -1,10 +1,12 @@
 import { File, Paths } from 'expo-file-system';
+import { useRouter } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useMemo, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '@/components/AppText';
 import { effectivePricing, encodeScenario, type Catalog, type ComparisonRow } from '@promptspend/core';
+import { hasExactTokenizer } from '@promptspend/core/tokenize/exact';
 
 import type { PromptFieldKey } from '@/lib/promptInput';
 import type { MobileTheme } from '@/theme/tokens';
@@ -13,6 +15,8 @@ import { CostReceiptSheet } from '@/components/CostReceiptSheet';
 import { useLaunchState } from '@/state/useLaunchState';
 import { assertNumericDraftsValid } from '@/lib/numericDrafts';
 import { cleanOldCsvExports } from '@/lib/csvExports';
+import { confirmRoom } from '@/lib/confirmRoom';
+import { savedScenariosHref } from '@/lib/routes';
 import { trackEvent } from '@/lib/usageStats';
 
 interface ScenarioActionsProps {
@@ -24,6 +28,8 @@ interface ScenarioActionsProps {
   modelIds: readonly string[];
   outputTokens: number;
   pastedFields: readonly PromptFieldKey[];
+  /** Every pasted text has an exact count for OpenAI models. */
+  pastedTextCounted?: boolean;
   pricingAsOf: Date;
   reasoningMultiplier: number;
   revenuePerUserPerMonth: number;
@@ -35,6 +41,7 @@ interface ScenarioActionsProps {
 
 export function ScenarioActions(props: ScenarioActionsProps) {
   const launch = useLaunchState();
+  const router = useRouter();
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [working, setWorking] = useState(false);
@@ -121,6 +128,10 @@ export function ScenarioActions(props: ScenarioActionsProps) {
             setSaveBusy(true);
             setSavedName(null);
             try {
+              const room = await confirmRoom(launch.savedScenarios, () =>
+                router.navigate(savedScenariosHref()),
+              );
+              if (room === 'stop') return;
               const scenario = await launch.saveScenario(
                 `AI cost scenario · ${new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(new Date())}`,
                 {
@@ -132,6 +143,7 @@ export function ScenarioActions(props: ScenarioActionsProps) {
                   turns: props.turns,
                   userTokens: props.userTokens,
                 },
+                { replaceOldest: room === 'replace' },
               );
               if (scenario) setSavedName(scenario.name);
             } finally {
@@ -227,6 +239,7 @@ export function buildScenarioUrl(props: ScenarioActionsProps): string {
 }
 
 export function csvForRows(props: ScenarioActionsProps): string {
+  const counted = props.pastedFields.length > 0 && props.pastedTextCounted;
   const assumptions = [...new Set(props.rows.flatMap((row) => row.breakdown.assumptions))];
   const warnings = [...new Set(props.rows.flatMap((row) => row.breakdown.warnings))];
   const rows: unknown[][] = [
@@ -278,7 +291,9 @@ export function csvForRows(props: ScenarioActionsProps): string {
         model.provenance.lastVerified,
         model.provenance.verifiedUrl ?? props.catalog.provider(model)?.pricingUrl ?? '',
         model.provenance.needsReview ? 'yes' : 'no',
-        model.tokenizer.kind === 'tiktoken' ? `estimated:${model.tokenizer.encoding}` : 'estimated:ratio',
+        model.tokenizer.kind === 'tiktoken'
+          ? `${counted && hasExactTokenizer(model.tokenizer) ? 'exact' : 'estimated'}:${model.tokenizer.encoding}`
+          : 'estimated:ratio',
         pricing.input,
         pricing.output,
         pricing.cachedInput ?? '',

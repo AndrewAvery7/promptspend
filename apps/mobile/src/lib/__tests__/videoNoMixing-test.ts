@@ -106,7 +106,7 @@ describe('no video mixing in the app: files', () => {
 
   test('the video loader reads only its own file', () => {
     const video = read('src/data/videoCatalog.ts');
-    expect(video).toMatch(/data\/video\.json'/);
+    expect(video).toMatch(/data\/v2\/video\.json'/);
     // Its comment names the other files to say it never reads them; no string or import may.
     expect(video).not.toMatch(/(pricing|images)\.json'/);
     expect(video).not.toMatch(/from '@\/data\/(catalog|imageCatalog)'|core\/(images|pricing|engine)\//);

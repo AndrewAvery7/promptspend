@@ -2,6 +2,8 @@ import { Catalog, SCHEMA_VERSION, compareModels, type Model, type PricingCatalog
 
 import { buildScenarioUrl, csvForRows } from '@/components/ScenarioActions';
 
+jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: jest.fn() }) }));
+
 const SENTINEL = 'SENTINEL_PRIVATE_PROMPT_DO_NOT_EXPORT';
 
 function model(id: string, displayName: string, input: number, output: number): Model {
@@ -85,6 +87,24 @@ describe('scenario sharing and export privacy', () => {
     expect(csv).toContain('estimated:ratio');
     expect(csv).toContain('Efficient Model');
     expect(csv).not.toContain(SENTINEL);
+  });
+
+  test('calls an OpenAI count exact in the file only when the pasted text was counted', () => {
+    const openAi: Model = {
+      ...model('openai', 'OpenAI Model', 1, 2),
+      tokenizer: { encoding: 'o200k_base', kind: 'tiktoken' },
+    };
+    const props = {
+      ...safeProps,
+      catalog: new Catalog({ ...raw, models: [openAi] }),
+      rows: compareModels(
+        [openAi],
+        { outputTokens: 1, systemTokens: 1, turns: 1, userTokens: 1 },
+        { conversationsPerDay: 1, monthlyActiveUsers: 1, revenuePerUserPerMonth: 0 },
+      ),
+    };
+    expect(csvForRows({ ...props, pastedTextCounted: true })).toContain('exact:o200k_base');
+    expect(csvForRows({ ...props, pastedTextCounted: false })).toContain('estimated:o200k_base');
   });
 
   test('escapes formulas and delimiter-like evidence as plain CSV cells', () => {

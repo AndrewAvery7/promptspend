@@ -12,6 +12,7 @@ import {
 jest.mock('@/data/catalog', () => ({
   MOBILE_CATALOG_MAX_AGE_MS: 24 * 60 * 60 * 1000,
   loadMobileCatalog: jest.fn(() => Promise.reject(new Error('offline test'))),
+  readSavedCatalog: jest.fn(async () => null),
 }));
 
 function Probe() {

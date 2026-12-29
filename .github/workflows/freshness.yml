@@ -48,6 +48,7 @@ permissions:
 jobs:
   freshness:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       # A fifth way to fail, found on 2026-10-13: a deploy run froze in
       # `waiting` on the github-pages environment, with no reviewer and no wait
