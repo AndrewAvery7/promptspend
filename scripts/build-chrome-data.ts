@@ -28,8 +28,8 @@ import { Catalog } from '@/lib/pricing/catalog';
 import { isSyncStatus, type SyncStatus } from '@/lib/pricing/health';
 import { assertCatalog } from '@/lib/pricing/types';
 import { newestModels } from '@/lib/seo/newest-models';
-import { buildPages, COMPARISON_GROWTH_FROZEN } from '@/lib/seo/pages';
 import { readLedger } from './lib/page-ledger';
+import { buildSitePages } from './lib/site-pages';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = resolve(ROOT, 'public/data');
@@ -53,18 +53,7 @@ async function main(): Promise<void> {
   // to pages that exist.
   const asOf = new Date(raw.generatedAt);
   const ledger = await readLedger();
-  const featured = new Set<string>(
-    (
-      JSON.parse(await readFile(resolve(ROOT, 'data/featured-comparisons.json'), 'utf8')) as {
-        slugs: string[];
-      }
-    ).slugs,
-  );
-  const newest = newestModels(
-    buildPages(raw, { asOf, ledger, featured, maxComparisons: COMPARISON_GROWTH_FROZEN }),
-    ledger,
-    asOf,
-  );
+  const newest = newestModels((await buildSitePages(raw, ledger)).set, ledger, asOf);
 
   const data = {
     newestModels: newest,

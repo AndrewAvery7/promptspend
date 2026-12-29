@@ -193,7 +193,7 @@ export interface RenderContext {
   /**
    * Comparison slugs that get the full analysis (verdict per workload,
    * break-even points, price history, benchmark), from
-   * `data/featured-comparisons.json`. Absent in a test context.
+   * the rule in `featured-pairs.ts`. Absent in a test context.
    */
   featured?: ReadonlySet<string>;
   /** Sourced benchmark figures by model id, from `data/benchmarks.json`. */
@@ -1809,15 +1809,21 @@ function gap(multiple: number): string {
 }
 
 /**
- * The analysis only featured comparisons carry. Empty for every other page, so
- * the long tail stays exactly as it was. See src/lib/seo/featured.ts.
+ * The analysis below the tables. Every pair of current models gets the verdict,
+ * which is computed from the same rows as the table above it; the rest is for
+ * featured comparisons. See src/lib/seo/featured.ts and featured-pairs.ts.
  */
 function featuredAnalysis(page: ComparisonPage, ctx: RenderContext): string {
-  if (!ctx.featured?.has(page.slug)) return '';
   const { left, right, leftEffective: l, rightEffective: r } = page;
-  const verdicts = page.rows
-    .map((row) => `          <li>${escapeHtml(workloadVerdict(row, left, right))}</li>`)
-    .join('\n');
+  const isFeatured = ctx.featured?.has(page.slug) === true;
+  if (!isFeatured && (left.status !== 'current' || right.status !== 'current')) return '';
+  const verdict = `
+        <h2>Verdict by workload</h2>
+        <ul>
+${page.rows.map((row) => `          <li>${escapeHtml(workloadVerdict(row, left, right))}</li>`).join('\n')}
+        </ul>
+`;
+  if (!isFeatured) return verdict;
   const cache = cacheBreakEvenSentence(left, right, l, r);
 
   const history = ctx.history
@@ -1856,12 +1862,7 @@ ${benchRows
         </ul>
         <p class="muted">${sameBenchmark ? 'One benchmark is a narrow view of quality; test both on your own prompts.' : 'Only one side has a sourced figure on this benchmark, so it is shown for context, not as a head-to-head.'}</p>`;
 
-  return `
-        <h2>Verdict by workload</h2>
-        <ul>
-${verdicts}
-        </ul>
-
+  return `${verdict}
         <h2>Where the answer flips</h2>
         <p>${escapeHtml(mixBreakEvenSentence(left, right, l, r))}</p>
         ${cache ? `<p>${escapeHtml(cache)}</p>` : ''}

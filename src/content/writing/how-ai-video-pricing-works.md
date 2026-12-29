@@ -3,6 +3,7 @@ slug: how-ai-video-pricing-works
 title: How AI Video Pricing Works
 description: AI video is billed per second, per credit or per million video tokens. One second of 720p costs $0.02 to $0.40 on ten models (prices of December 19, 2026).
 published: 2026-12-19
+updated: 2026-12-29
 category: pricing
 image: /writing/how-ai-video-pricing-works/cover.png
 imageAlt: Bar chart of the price of one second of 720p video on ten AI video models, from $0.020 for Seedance 1.0 Pro Fast to $0.400 for Veo 3.1, with the token-billed models marked as worked out from the vendor's examples
@@ -86,10 +87,11 @@ a lower input rate: $0.084 a second at 720p against $0.14 for the output. For
 Seedance, input seconds count in the token formula, so a clip that carries a
 source video is billed on the input seconds and the output seconds together.
 
-**Introductory offers.** Black Forest Labs lists FLUX 3.1 Video at half price
-until December 23, 2026. PromptSpend shows the standard price, because the
-offer ends within days: FLUX 3.1 Video Fast is $0.10 a second at 720p, and
-the standard price applies again afterwards.
+**Introductory offers.** Launch prices change within days. FLUX 3.1 Video was
+listed at half price until December 23, 2026; on December 29 Black Forest Labs'
+page showed 25% off until January 6 instead. PromptSpend shows the standard
+price, which applies once an offer ends: FLUX 3.1 Video Fast is $0.10 a second
+at 720p.
 
 **Batch.** BytePlus's pages record a batch rate at half the standard price for
 Seedance 1.0 Pro and Seedance 1.0 Pro Fast, for jobs that can wait.
