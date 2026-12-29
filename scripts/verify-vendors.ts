@@ -648,16 +648,7 @@ async function checkImagePages(args: Args, checkedAt: Date): Promise<void> {
   if (bumped.length > 0 || flags.flagged.length > 0 || flags.cleared.length > 0)
     await writeFile(IMAGES_PATH, `${JSON.stringify(updated, null, 2)}\n`, 'utf8');
   await writeFile(IMAGES_REPORT_PATH, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
-  await writeOutputs([
-    `images_confirmed=${report.confirmed}`,
-    `images_mismatched=${report.mismatched}`,
-    `images_flagged_count=${updated.models.filter((m) => m.provenance.needsReview).length}`,
-    `images_new_review=${flags.flagged
-      .map((flag) => `${flag.id} (${flag.note})`)
-      .join('; ')
-      .replace(/\s+/g, ' ')
-      .slice(0, 900)}`,
-  ]);
+  await writeOutputs([`images_confirmed=${report.confirmed}`, `images_mismatched=${report.mismatched}`]);
 }
 
 /**
@@ -767,16 +758,7 @@ async function checkVideoPages(args: Args, checkedAt: Date): Promise<void> {
   if (bumped.length > 0 || flags.flagged.length > 0 || flags.cleared.length > 0 || intros.ended.length > 0)
     await writeFile(VIDEO_PATH, `${JSON.stringify(updated, null, 2)}\n`, 'utf8');
   await writeFile(VIDEO_REPORT_PATH, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
-  await writeOutputs([
-    `video_confirmed=${report.confirmed}`,
-    `video_mismatched=${report.mismatched}`,
-    `video_flagged_count=${updated.models.filter((m) => m.provenance.needsReview).length}`,
-    `video_new_review=${flags.flagged
-      .map((flag) => `${flag.id} (${flag.note})`)
-      .join('; ')
-      .replace(/\s+/g, ' ')
-      .slice(0, 900)}`,
-  ]);
+  await writeOutputs([`video_confirmed=${report.confirmed}`, `video_mismatched=${report.mismatched}`]);
 }
 
 function label(status: VendorCheckItem['status']): string {

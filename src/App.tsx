@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Catalog, loadCatalog } from '@/lib/pricing/catalog';
 import { FREE_TIERS_URL, HEALTH_URL, PRICING_URL, REPO_URL } from '@/config';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -10,6 +10,8 @@ import { alertsLinkToken } from '@/lib/alerts/link-token';
 import { trackKeyEvent } from '@/lib/analytics/events';
 import { markAppReady } from '@/lib/app-ready';
 import { replayEarlyClick } from '@/lib/early-clicks';
+import { takeEarlyPrices } from '@/lib/early-prices';
+import { loadSavedCatalog } from '@/lib/pricing/saved-catalog';
 import { removeStaticShell, staticShellPainted } from '@/lib/static-shell';
 
 /** `#compare` -> 'compare'; anything else -> null. */
@@ -21,11 +23,14 @@ import { Ticker } from '@/components/Ticker';
 import { HomeGuides } from '@/components/HomeGuides';
 import { EstimateView } from '@/components/EstimateView';
 import { jumpTo } from '@/components/jumpTo';
-import { CompareView } from '@/components/CompareView';
-import { LearnView } from '@/components/LearnView';
-import { DataView } from '@/components/DataView';
+import { LazyView } from '@/components/LazyView';
 import { GuidedTour, TOUR_STEPS } from '@/components/GuidedTour';
 import { CommandPalette, type Command } from '@/components/CommandPalette';
+
+// Fetched when first opened: most visits never leave the estimator.
+const CompareView = lazy(async () => ({ default: (await import('@/components/CompareView')).CompareView }));
+const LearnView = lazy(async () => ({ default: (await import('@/components/LearnView')).LearnView }));
+const DataView = lazy(async () => ({ default: (await import('@/components/DataView')).DataView }));
 
 const WELCOME_KEY = 'ps.welcomeDismissed';
 
@@ -37,6 +42,8 @@ const WELCOME_KEY = 'ps.welcomeDismissed';
 export default function App({ hasStaticShell = false }: { hasStaticShell?: boolean } = {}) {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** True while the prices on screen are the build's copy, not today's. */
+  const [saved, setSaved] = useState(false);
   // Bumped by "Try again". The scenario lives in the address bar, so nothing a
   // visitor typed is lost by loading the catalog a second time.
   const [attempt, setAttempt] = useState(0);
@@ -46,10 +53,21 @@ export default function App({ hasStaticShell = false }: { hasStaticShell?: boole
     // With the build's pre-drawn hero on screen, the full page waits until that
     // hero has been painted, so it is never replaced unseen (src/lib/static-shell.ts).
     const shellPainted = hasStaticShell ? staticShellPainted() : Promise.resolve();
-    loadCatalog(PRICING_URL, HEALTH_URL)
-      .then(async (loaded) => {
+    loadCatalog(PRICING_URL, HEALTH_URL, takeEarlyPrices())
+      .then((live) => ({ prices: live, isSaved: false }))
+      // A dated price is more use than none. If the copy cannot be had either,
+      // the first failure is the one worth reporting.
+      .catch((cause: unknown) =>
+        loadSavedCatalog().then(
+          (copy) => ({ prices: copy, isSaved: true }),
+          () => Promise.reject(cause),
+        ),
+      )
+      .then(async ({ prices, isSaved }) => {
         await shellPainted;
-        if (!cancelled) setCatalog(loaded);
+        if (cancelled) return;
+        setCatalog(prices);
+        setSaved(isSaved);
       })
       .catch((cause: unknown) => {
         if (!cancelled) setError(cause instanceof Error ? cause.message : 'Unknown error');
@@ -121,8 +139,25 @@ export default function App({ hasStaticShell = false }: { hasStaticShell?: boole
 
   return (
     <ErrorBoundary>
+      {saved && <SavedPricesNotice catalog={catalog} onRetry={() => setAttempt((n) => n + 1)} />}
       <Workspace catalog={catalog} />
     </ErrorBoundary>
+  );
+}
+
+function SavedPricesNotice({ catalog, onRetry }: { catalog: Catalog; onRetry: () => void }) {
+  const date = catalog.generatedAt.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+  return (
+    <p className="saved-prices" role="status">
+      Showing prices from {date}. Live prices could not be loaded.{' '}
+      <button type="button" className="link-button" onClick={onRetry}>
+        Try again
+      </button>
+    </p>
   );
 }
 
@@ -174,7 +209,7 @@ function Workspace({ catalog }: { catalog: Catalog }) {
    */
   const scrollTarget = useRef<string | null>(null);
 
-  useEffect(() => {
+  const showTarget = useCallback(() => {
     const id = scrollTarget.current;
     if (id === null) return;
     scrollTarget.current = null;
@@ -183,7 +218,7 @@ function Workspace({ catalog }: { catalog: Catalog }) {
     // `scrollIntoView` this used before left the target heading underneath a
     // header that wraps to two rows, as it does below about 1000px wide.
     jumpTo(id);
-  }, [view]);
+  }, []);
   // The other pages' "Guided tour" button links here as `/#tour`. It is read
   // while the first render is under way, because the estimator rewrites the
   // address as soon as it mounts and that drops the hash.
@@ -379,27 +414,35 @@ function Workspace({ catalog }: { catalog: Catalog }) {
         )}
         {view === 'estimate' && <HomeGuides base={import.meta.env.BASE_URL} newest={__PS_NEWEST_MODELS__} />}
         {view === 'compare' && (
-          <CompareView
-            catalog={catalog}
-            selectedIds={estimator.scenario.modelIds}
-            rows={estimator.rows}
-            conversationsPerDay={estimator.scenario.conversationsPerDay}
-            costFor={estimator.costFor}
-            onOpenEstimate={() => setView('estimate')}
-            onToggle={(id) => {
-              const result = estimator.toggleModel(id);
-              if (!result.ok && result.reason) showToast(result.reason);
-            }}
-          />
+          <LazyView key="compare" onShown={showTarget}>
+            <CompareView
+              catalog={catalog}
+              selectedIds={estimator.scenario.modelIds}
+              rows={estimator.rows}
+              conversationsPerDay={estimator.scenario.conversationsPerDay}
+              costFor={estimator.costFor}
+              onOpenEstimate={() => setView('estimate')}
+              onToggle={(id) => {
+                const result = estimator.toggleModel(id);
+                if (!result.ok && result.reason) showToast(result.reason);
+              }}
+            />
+          </LazyView>
         )}
-        {view === 'learn' && <LearnView catalog={catalog} />}
+        {view === 'learn' && (
+          <LazyView key="learn" onShown={showTarget}>
+            <LearnView catalog={catalog} />
+          </LazyView>
+        )}
         {view === 'data' && (
-          <DataView
-            catalog={catalog}
-            theme={appearance.theme}
-            onToast={showToast}
-            followModels={alertFollow ?? undefined}
-          />
+          <LazyView key="data" onShown={showTarget}>
+            <DataView
+              catalog={catalog}
+              theme={appearance.theme}
+              onToast={showToast}
+              followModels={alertFollow ?? undefined}
+            />
+          </LazyView>
         )}
       </main>
 

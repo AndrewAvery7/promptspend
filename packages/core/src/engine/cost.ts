@@ -82,6 +82,20 @@ export function sessionTokens(w: Workload): SessionTokens {
   };
 }
 
+/**
+ * The most of a conversation's input that can come from its own cache.
+ *
+ * Every turn after the first can reuse the whole request before it, and has to
+ * send its own new message and the last reply fresh. The first turn has nothing
+ * to reuse. A higher share is only possible if the same system prompt is still
+ * cached from somebody else's conversation.
+ */
+export function ownCacheCeiling(w: Workload): number {
+  const { inputTokens, peakRequestTokens } = sessionTokens(w);
+  // Every token in the last request was sent fresh exactly once.
+  return inputTokens > 0 ? 1 - peakRequestTokens / inputTokens : 0;
+}
+
 /** Pricing in force on a given date, honoring promotional windows. */
 export function effectivePricing(pricing: Pricing, asOf: Date): Pricing {
   const intro = pricing.intro;

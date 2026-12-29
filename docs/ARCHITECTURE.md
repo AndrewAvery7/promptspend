@@ -186,7 +186,14 @@ is running, the sync cannot replay its commit. It then queues one fresh run and 
 (`.github/scripts/push-with-retry.sh`), so it shows as cancelled, not failed. A restarted run that conflicts
 again fails.
 
-When GitHub's own late scheduled run arrives, its `gate` job stands down if today's sync already succeeded.
+When GitHub's own late scheduled run arrives, its `gate` job stands down if a sync started at or after 07:00
+UTC today has already succeeded. An earlier one, such as a manual run just after midnight, does not count: it
+read the vendors' pages before the morning's changes.
+
+**Every job has a time limit**, about three times its usual length (`scripts/lib/workflow-limits.test.ts` keeps
+it so). GitHub's own limit is six hours, and a sync that hung held up every later one. Waiting for the live
+site to show the new prices is a separate, read-only job, and the Healthchecks ping reports both.
+
 The Worker needs the secret `GITHUB_DISPATCH_TOKEN` (a fine-grained token for this repository only, with
 Actions and Issues read/write); without it every firing logs a warning and does nothing, and
 `api.promptspend.dev/health` reports `syncWatch: false`. The 20-hour warning is separate from the two-day
@@ -355,7 +362,7 @@ runners actually report rather than to what anyone remembers.
 
 **What closed, and what did not.** This section used to name three gaps — no browser suite, no automated
 axe pass, no visual-regression snapshots — and call Playwright plus axe the obvious next investment. Both
-landed: 604 browser tests at four viewports, and an axe pass at WCAG 2.1 A and AA that immediately found
+landed: 612 browser tests at four viewports, and an axe pass at WCAG 2.1 A and AA that immediately found
 two real defects, each a scrollable region no keyboard could reach.
 
 Screenshot diffing is still absent, and now deliberately rather than pending. A visual suite has a real

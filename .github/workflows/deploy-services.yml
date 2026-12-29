@@ -53,6 +53,7 @@ jobs:
   changes:
     if: github.repository == 'AndrewAvery7/promptspend'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       api: ${{ steps.which.outputs.api }}
       worker: ${{ steps.which.outputs.worker }}
@@ -95,6 +96,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.api == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: api
@@ -199,6 +201,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.worker == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: worker
@@ -292,6 +295,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.updates == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: updates

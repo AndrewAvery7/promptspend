@@ -8,9 +8,14 @@ import { VideoEstimator, VideoModelDetail, VideoModelList } from '@/components/V
 import { NumericDraftScopeProvider } from '@/components/NumericDraftScope';
 import { SectionSwitcher } from '@/components/SectionSwitcher';
 import { WebDocumentHead } from '@/components/WebDocumentHead';
-import { loadMobileVideoCatalog, type MobileVideoCatalogResult } from '@/data/videoCatalog';
+import {
+  loadMobileVideoCatalog,
+  readSavedVideoCatalog,
+  type MobileVideoCatalogResult,
+} from '@/data/videoCatalog';
 import { APP_ROUTES, videoModelHref } from '@/lib/routes';
 import type { MobileTheme } from '@/theme/tokens';
+import { PRICE_RECHECK_MS, useOnReturn } from '@/lib/useOnReturn';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 
 /**
@@ -49,11 +54,19 @@ export default function VideoScreen() {
 
   useEffect(() => {
     let alive = true;
+    // The saved prices first, unless the download has already answered.
+    void readSavedVideoCatalog().then((saved) => {
+      if (alive && saved) setResult((current) => current ?? saved);
+    });
     void load(() => alive);
     return () => {
       alive = false;
     };
   }, [load]);
+
+  useOnReturn(() => {
+    if (!result || Date.now() - result.refreshedAt.getTime() > PRICE_RECHECK_MS) void load();
+  });
 
   const refresh = async () => {
     setRefreshing(true);

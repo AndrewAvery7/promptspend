@@ -56,6 +56,7 @@ jobs:
       verdict: ${{ steps.triage.outputs.verdict }}
       summary: ${{ steps.triage.outputs.summary }}
       outcome: ${{ steps.triage.outcome }}
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: apps/mobile
@@ -100,6 +101,7 @@ jobs:
   record:
     needs: triage
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
       issues: write

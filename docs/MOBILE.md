@@ -23,7 +23,7 @@ and public-release authority are tracked separately from this repository.
 | Marketing URL          | `https://promptspend.com/`                      |
 | Support URL            | `https://promptspend.com/support/`              |
 | Privacy URL            | `https://promptspend.com/privacy/`              |
-| Pricing catalog        | `https://promptspend.com/data/pricing.json`     |
+| Pricing catalog        | `https://promptspend.com/data/v2/pricing.json`  |
 | Sync status            | `https://promptspend.com/data/sync-status.json` |
 
 The Expo owner, slug, and EAS project ID are linked. Changing the bundle or
@@ -94,7 +94,9 @@ The SDK 58 app's current npm audit findings and risk controls are documented in 
 - The first platform-neutral slice now lives in `packages/core`: pricing types and validation, freshness/catalog indexing, integer cost math, and display formatting.
 - Stable website and API import paths remain as compatibility exports, and the full website regression suite remains green after extraction.
 - The mobile catalog adapter fetches the live pricing and sync manifests on cold start, validates before use, and keeps a bounded native file cache.
-- A failed refresh can use a validated cache only while it is under 24 hours old. At 24 hours or without any valid source, the app displays a retry state and withholds all calculated prices.
+- The app reads `/data/v2/`, a copy the website build makes of the four data files. When a file changes in a way released apps cannot read, publish the new shape under the next number and keep `v2` as it was. `npm run validate:catalog`, which the daily sync runs before it publishes, reads every file with the validator each released app was built with (`apps/mobile/store/validators/`) and stops when one refuses it.
+- A model the app cannot read is left out and counted on screen; when more than one in ten is unreadable the file is refused.
+- Prices saved on the device are shown at once while the new file downloads, and checked again when the app comes back to the front after an hour or more. A failed refresh can use a validated cache only while it is under 24 hours old. At 24 hours or without any valid source, the app displays a retry state and withholds all calculated prices.
 - No hard-coded fallback price table is shipped in the app binary.
 - The native Estimate slice includes searchable model selection, manual token counts or private pasted-text estimation for all three workload fields, conversation-history compounding, traffic inputs, optional prompt-cache assumptions, monthly/daily/annual results, impossible-scenario warnings, and calculation disclosure.
 - Native Compare supports up to four selected models and derives pasted-text token estimates separately for each model's catalog profile before ranking costs. Pasted text is held only in screen state and is excluded from shared results.

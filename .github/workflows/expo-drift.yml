@@ -56,6 +56,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       destination: ${{ steps.hand-over.outputs.destination }}
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: apps/mobile
@@ -152,6 +153,7 @@ jobs:
     needs: doctor
     if: needs.doctor.outputs.destination != ''
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:

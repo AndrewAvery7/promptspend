@@ -4,12 +4,18 @@ import { Catalog, type PricingCatalog } from '@promptspend/core';
 import { StrictMode, useLayoutEffect } from 'react';
 import { AppState, Text, type AppStateStatus } from 'react-native';
 
-import { loadMobileCatalog, MOBILE_CATALOG_MAX_AGE_MS, type MobileCatalogResult } from '@/data/catalog';
+import {
+  loadMobileCatalog,
+  MOBILE_CATALOG_MAX_AGE_MS,
+  readSavedCatalog,
+  type MobileCatalogResult,
+} from '@/data/catalog';
 import { LaunchStateProvider, useLaunchState } from '@/state/useLaunchState';
 
 jest.mock('@/data/catalog', () => ({
   ...jest.requireActual('@/data/catalog'),
   loadMobileCatalog: jest.fn(),
+  readSavedCatalog: jest.fn(async () => null),
 }));
 
 const NOW = new Date('2026-08-31T12:00:00.000Z');
@@ -33,6 +39,7 @@ const pricing: PricingCatalog = {
 };
 const catalog = new Catalog(pricing);
 const load = jest.mocked(loadMobileCatalog);
+const readSaved = jest.mocked(readSavedCatalog);
 let launch: ReturnType<typeof useLaunchState>;
 const listeners = new Set<(state: AppStateStatus) => void>();
 
@@ -106,6 +113,66 @@ describe('mounted catalog freshness and refresh ordering', () => {
     expect(launch.catalogError).toMatch(/expired/i);
     expect(() => launch.assertCurrentPricing()).toThrow(/unavailable or expired/i);
     expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  test('saved prices show at once while the download is still on its way', async () => {
+    jest.setSystemTime(NOW);
+    const saved: MobileCatalogResult = {
+      ...result(new Date(NOW.getTime() - 3 * 60 * 60 * 1000)),
+      source: 'cache',
+    };
+    const download = deferred<MobileCatalogResult>();
+    readSaved.mockResolvedValueOnce(saved);
+    load.mockImplementationOnce(() => download.promise);
+    const screen = await mount();
+    expect(screen.getByText('prices available')).toBeTruthy();
+    expect(launch.catalogResult?.source).toBe('cache');
+    expect(launch.refreshing).toBe(false);
+    expect(launch.priceCheck).toMatch(/^Prices from .* · checking…$/);
+    await act(async () => {
+      download.resolve(result(NOW));
+      await download.promise;
+    });
+    expect(launch.catalogResult?.source).toBe('network');
+    expect(launch.priceCheck).toBe('Checked just now');
+    // The same published file: nothing on screen has to be worked out again.
+    expect(launch.catalogResult?.catalog).toBe(saved.catalog);
+  });
+
+  test('saved prices read late never replace a finished download', async () => {
+    const slowDisk = deferred<MobileCatalogResult | null>();
+    readSaved.mockImplementationOnce(() => slowDisk.promise);
+    await mount();
+    await act(async () => {
+      slowDisk.resolve({ ...result(NOW), source: 'cache' });
+      await slowDisk.promise;
+    });
+    expect(launch.catalogResult?.source).toBe('network');
+  });
+
+  test('a failed first download keeps the saved prices and says it could not check', async () => {
+    readSaved.mockResolvedValueOnce({ ...result(NOW), source: 'cache' });
+    load.mockRejectedValueOnce(new Error('offline'));
+    const screen = await mount();
+    expect(screen.getByText('prices available')).toBeTruthy();
+    expect(launch.priceCheck).toContain('could not check for newer ones');
+  });
+
+  test.each([
+    ['half an hour', 30, 1],
+    ['two hours', 120, 2],
+  ])('coming back after %s checks again only when it is worth it', async (_label, minutes, loads) => {
+    const screen = await mount();
+    await act(async () => {
+      for (const listener of [...listeners]) listener('background');
+    });
+    jest.setSystemTime(new Date(NOW.getTime() + minutes * 60_000));
+    await act(async () => {
+      for (const listener of [...listeners]) listener('active');
+    });
+    expect(load).toHaveBeenCalledTimes(loads);
+    expect(screen.getByText('prices available')).toBeTruthy();
+    expect(launch.refreshing).toBe(false);
   });
 
   test('StrictMode replay does not leave hydration blocked or reject a duplicate load', async () => {
