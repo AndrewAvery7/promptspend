@@ -46,7 +46,7 @@ describe('the cache key', () => {
     const before = shareCardKey(card());
     expect(shareCardKey(card({ alt: 'Different words' }))).toBe(before);
     const repriced = card();
-    repriced.chips[0] = { ...repriced.chips[0], value: '$1,088/mo' };
+    repriced.chips[0] = { ...repriced.chips[0]!, value: '$1,088/mo' };
     expect(shareCardKey(repriced)).not.toBe(before);
   });
 });

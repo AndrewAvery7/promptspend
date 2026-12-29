@@ -193,7 +193,7 @@ We keep no request logs for the website's pages, and the update server's logging
 
 ## Badges, links and sharing
 
-**Badges.** Two badges in the website's footer load from other companies: LaunchNest (launchnest.io) and Wellknown (wellknown.network). Your browser contacts both when a page loads. They are not told which page you were on, and neither sets cookies. The mcptry badge loads from our own promptspend.dev, so mcptry learns nothing about you.
+**Badges.** Two badges in the website's footer load from other companies: LaunchNest (launchnest.io) and Wellknown (wellknown.network). Your browser contacts both as the footer comes near your screen. They are not told which page you were on, and neither sets cookies. The mcptry badge loads from our own promptspend.dev, so mcptry learns nothing about you.
 
 **Sharing.** When you share a result, the app hands it to your phone's share sheet. The place you choose handles that copy under its own policy. We do not learn who you shared with, whether you finished, or which apps you have. Shared results hold counts and costs, not pasted text.
 

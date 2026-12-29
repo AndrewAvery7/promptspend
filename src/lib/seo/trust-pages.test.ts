@@ -52,6 +52,21 @@ describe('who runs PromptSpend', () => {
   });
 });
 
+describe('the footer', () => {
+  // SiteChrome.test.tsx holds the calculator's footer and the generated one to the same links.
+  const footers = {
+    calculator: read('src/components/SiteFooter.tsx'),
+    generated: read('src/lib/seo/render.ts'),
+  };
+
+  it('links the terms, the accuracy scoreboard and the accessibility page', () => {
+    for (const name of ['TERMS', 'ACCURACY', 'ACCESSIBILITY']) {
+      expect(footers.calculator).toContain(`href={${name}_URL}`);
+      expect(footers.generated).toContain(`href(ctx, ${name}_PATH)`);
+    }
+  });
+});
+
 describe('the terms', () => {
   it('state the licenses the rest of the site states', () => {
     expect(page('terms')).toContain(CODE_LICENSE.url);

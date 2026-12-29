@@ -17,6 +17,7 @@
  * What it does not claim: that a figure found on the right page was read
  * correctly. A person can check that, which is why the evidence file is linked.
  */
+import { formatDay, formatListPrice } from '../engine/format';
 import type { PriceEvidence } from '../pricing/evidence';
 import { figureChecks } from '../pricing/evidence';
 import type { PriceHistory } from '../pricing/history';
@@ -144,11 +145,6 @@ export function accuracyReport(input: {
 export const share = ({ figures, seen }: Tally): string =>
   figures === 0 ? 'none on file' : `${Math.floor((seen / figures) * 100)}%`;
 
-const day = (isoDate: string): string =>
-  new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(
-    new Date(`${isoDate}T00:00:00Z`),
-  );
-
 const table = (head: readonly string[], rule: readonly string[], rows: readonly string[][]): string =>
   [head, rule, ...rows].map((cells) => `| ${cells.join(' | ')} |`).join('\n');
 
@@ -179,7 +175,7 @@ function vendors(report: AccuracyReport): string {
       `${vendor.figures}`,
       `${vendor.seen}`,
       share(vendor),
-      vendor.oldest ? day(vendor.oldest) : 'Not seen yet',
+      vendor.oldest ? formatDay(vendor.oldest) : 'Not seen yet',
     ]),
   );
 }
@@ -196,11 +192,7 @@ const FIELD_NAMES: Record<string, string> = {
 export const CORRECTIONS_SHOWN = 10;
 
 /** "$0.14", or "nothing" where no price was on file. */
-const dollars = (value: string): string => {
-  if (value === '') return 'nothing';
-  const text = String(Number(value));
-  return `$${/^\d+(\.\d)?$/.test(text) ? Number(value).toFixed(2) : text}`;
-};
+const dollars = (value: string): string => (value === '' ? 'nothing' : formatListPrice(Number(value)));
 
 /** One line for each model put right on a day, however many of its prices moved. */
 function corrections(report: AccuracyReport): string {
@@ -217,7 +209,7 @@ function corrections(report: AccuracyReport): string {
       const moves = rows.map(
         (row) => `${FIELD_NAMES[row.field] ?? row.field} from ${dollars(row.from)} to ${dollars(row.to)}`,
       );
-      return `- **${day(date)}, ${linked(model, path)}:** ${moves.join(', ')}`;
+      return `- **${formatDay(date)}, ${linked(model, path)}:** ${moves.join(', ')}`;
     })
     .join('\n');
 }
@@ -231,8 +223,8 @@ function inline(report: AccuracyReport): Record<string, string> {
     vendorRead: `${report.vendorRead}`,
     fromFeed: plural(report.fromFeed, 'model', 'models'),
     seenSameDay: `${report.seenSameDay}`,
-    checkedOn: day(report.checkedOn),
-    since: day(report.history.since),
+    checkedOn: formatDay(report.checkedOn),
+    since: formatDay(report.history.since),
     repriced: plural(report.history.repriced, 'price', 'prices'),
     corrected: plural(report.history.corrected, 'price', 'prices'),
   };

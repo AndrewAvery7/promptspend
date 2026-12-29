@@ -86,7 +86,20 @@ import { buildSitePages } from './lib/site-pages';
 import { articleWarnings, fillPriceTables, type PricedModel } from '@/lib/seo/article-prices';
 import { writeShareImages } from './lib/share-card-image';
 import { caption, renderWeeklyImage, weeklyAdditions } from './lib/weekly-additions';
-import { comparisonShareCard, modelShareCard, providerShareCard } from '@/lib/seo/share-cards';
+import {
+  articleShareCard,
+  comparisonShareCard,
+  familyShareCard,
+  freeTierIndexShareCard,
+  freeTierShareCard,
+  imageComparisonShareCard,
+  imageModelShareCard,
+  modelShareCard,
+  providerShareCard,
+  videoComparisonShareCard,
+  videoModelShareCard,
+} from '@/lib/seo/share-cards';
+import { buildFamilyPages, familyByModel, renderFamilyPage } from '@/lib/seo/family-pages';
 import { renderFeed } from '../src/lib/seo/feed';
 import { buildHistory, toCsv } from './lib/price-history';
 import { loadCatalogVersions } from './price-history-git';
@@ -441,7 +454,18 @@ async function main(): Promise<void> {
     .entries;
   const benchmarks = new Map(benchmarkRows.map((row) => [row.modelId, row]));
 
-  // Every model, provider and comparison page's own share image, drawn from the
+  const pathById = new Map(set.models.map((page) => [page.id, page.path]));
+  const priced = catalog.models.map((model) => ({
+    model,
+    provider: liveCatalog.providerName(model),
+    path: pathById.get(model.id),
+    blended: blendedPricing(model.pricing),
+  }));
+  const writingPages = await loadWritingPages(priced, asOf.toISOString().slice(0, 10));
+  const families = buildFamilyPages(set);
+
+  // Every priced page's own share image, and one for each article that has no
+  // cover, drawn from the
   // figures the page leads with. Keyed by what is drawn, so an unchanged page
   // reuses yesterday's PNG from the cache and a price change redraws only the
   // cards that show that price. See scripts/lib/share-card-image.ts.
@@ -451,6 +475,14 @@ async function main(): Promise<void> {
       ...set.models.map(modelShareCard),
       ...set.providers.map(providerShareCard),
       ...set.comparisons.map(comparisonShareCard),
+      ...families.map(familyShareCard),
+      ...images.models.map(imageModelShareCard),
+      ...images.comparisons.map(imageComparisonShareCard),
+      ...video.models.map(videoModelShareCard),
+      ...video.comparisons.map(videoComparisonShareCard),
+      freeTierIndexShareCard(freeTiers),
+      ...freeTiers.pages.map(freeTierShareCard),
+      ...writingPages.filter((page) => !page.image).map(articleShareCard),
     ],
     DIST,
     SHARE_IMAGE_CACHE,
@@ -486,16 +518,9 @@ async function main(): Promise<void> {
     )}\n`,
   );
 
-  const pathById = new Map(set.models.map((page) => [page.id, page.path]));
-  const priced = catalog.models.map((model) => ({
-    model,
-    provider: liveCatalog.providerName(model),
-    path: pathById.get(model.id),
-    blended: blendedPricing(model.pricing),
-  }));
-  const writingPages = await loadWritingPages(priced, asOf.toISOString().slice(0, 10));
   const ctx: RenderContext = {
     articles: writingPages,
+    families: familyByModel(families),
     shareImages: share.images,
     featured: set.featured,
     benchmarks,
@@ -536,6 +561,7 @@ async function main(): Promise<void> {
       fileFor(page.path),
       renderModelPage(page, ctx, freeTierLinks.get(page.model.providerId)),
     );
+  for (const page of families) await writeFileAt(fileFor(page.path), renderFamilyPage(page, ctx));
   for (const page of set.providers) {
     await writeFileAt(fileFor(page.path), renderProviderPage(page, ctx, freeTierLinks.get(page.id)));
   }
@@ -667,7 +693,10 @@ async function main(): Promise<void> {
         ...informationPages.map((page) => entry(page.path, page.updatedDate)),
       ],
     },
-    { name: 'sitemap-models.xml', entries: set.models.map((page) => entry(page.path, page.lastmod)) },
+    {
+      name: 'sitemap-models.xml',
+      entries: [...set.models, ...families].map((page) => entry(page.path, page.lastmod)),
+    },
     { name: 'sitemap-providers.xml', entries: set.providers.map((page) => entry(page.path, page.lastmod)) },
     {
       name: 'sitemap-compare.xml',
