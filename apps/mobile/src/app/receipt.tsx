@@ -41,6 +41,8 @@ import { useLaunchState } from '@/state/useLaunchState';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 
+export { ScreenErrorBoundary as ErrorBoundary } from '@/components/ErrorScreen';
+
 const FIELDS: { key: keyof ShareReceiptData; label: string }[] = [
   { key: 'conversation', label: 'Conversation' },
   { key: 'estimatedTokens', label: 'Estimated tokens' },

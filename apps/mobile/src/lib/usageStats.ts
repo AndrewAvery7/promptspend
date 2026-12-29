@@ -30,7 +30,16 @@ import { logAlertSignupConversion, resetAdToolsForTests, syncAdTools } from './a
 
 export const USAGE_STATS_STORAGE_KEY = 'promptspend.usageStats.v1';
 
-export const USAGE_SCREENS = ['home', 'estimate', 'compare', 'data', 'learn', 'receipt'] as const;
+export const USAGE_SCREENS = [
+  'home',
+  'estimate',
+  'compare',
+  'data',
+  'learn',
+  'receipt',
+  'images',
+  'video',
+] as const;
 export type UsageScreen = (typeof USAGE_SCREENS)[number];
 
 export const SHARE_CONTENT = [
@@ -57,6 +66,9 @@ export const LINK_NAMES = [
   'other',
 ] as const;
 
+export const INPUT_MODES = ['tokens', 'text'] as const;
+export const SAVINGS_IDEAS = ['model', 'output', 'turns', 'cache', 'batch'] as const;
+
 export type ShareContent = (typeof SHARE_CONTENT)[number];
 export type ShareMethod = (typeof SHARE_METHODS)[number];
 export type LinkName = (typeof LINK_NAMES)[number];
@@ -66,7 +78,13 @@ export type UsageEvent =
   | { name: 'tutorial_complete' }
   | { name: 'alert_signup_sent' }
   | { name: 'link_open'; link: LinkName }
-  | { name: 'opened_from_link' };
+  | { name: 'opened_from_link' }
+  | { name: 'estimate_changed' }
+  | { name: 'input_mode'; mode: (typeof INPUT_MODES)[number] }
+  | { name: 'scenario_saved' }
+  | { name: 'scenario_reopened' }
+  | { name: 'savings_applied'; idea: (typeof SAVINGS_IDEAS)[number] }
+  | { name: 'prices_unavailable' };
 
 type AnalyticsModule = typeof import('@react-native-firebase/analytics');
 type TrackingModule = typeof import('expo-tracking-transparency');
@@ -223,9 +241,19 @@ export function eventPayload(event: UsageEvent): { name: string; params: Record<
     case 'link_open':
       if (!LINK_NAMES.includes(event.link)) return null;
       return { name: 'link_open', params: { link: event.link } };
+    case 'input_mode':
+      if (!INPUT_MODES.includes(event.mode)) return null;
+      return { name: 'input_mode', params: { mode: event.mode } };
+    case 'savings_applied':
+      if (!SAVINGS_IDEAS.includes(event.idea)) return null;
+      return { name: 'savings_applied', params: { idea: event.idea } };
     case 'tutorial_complete':
     case 'alert_signup_sent':
     case 'opened_from_link':
+    case 'estimate_changed':
+    case 'scenario_saved':
+    case 'scenario_reopened':
+    case 'prices_unavailable':
       return { name: event.name, params: {} };
     default:
       return null;
@@ -244,6 +272,15 @@ export function trackScreen(pathname: string): void {
       // Ignored: see apply().
     }
   });
+}
+
+const onceThisLaunch = new Set<UsageEvent['name']>();
+
+/** For things that repeat with every keystroke or retry: only the first counts. */
+export function trackOnce(event: UsageEvent): void {
+  if (onceThisLaunch.has(event.name)) return;
+  onceThisLaunch.add(event.name);
+  trackEvent(event);
 }
 
 export function trackEvent(event: UsageEvent): void {
@@ -267,5 +304,6 @@ export function resetUsageStatsForTests(): void {
   att = undefined;
   enabled = false;
   ready = null;
+  onceThisLaunch.clear();
   resetAdToolsForTests();
 }

@@ -68,7 +68,10 @@ import type { SavingsLever } from '@/lib/savingsPlaybook';
 import type { SensitivityDraft } from '@/lib/sensitivity';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { trackEvent } from '@/lib/usageStats';
 import { DEFAULT_MODEL_ID, type WorkloadState, useLaunchState } from '@/state/useLaunchState';
+
+export { ScreenErrorBoundary as ErrorBoundary } from '@/components/ErrorScreen';
 
 export default function EstimateScreen() {
   const params = useLocalSearchParams() as SharedScenarioParams;
@@ -274,6 +277,7 @@ export function EstimatorWorkspace({
   };
 
   const updatePromptMode = (field: PromptFieldKey, inputMode: PromptInputMode) => {
+    if (inputMode !== promptInputs[field].mode) trackEvent({ name: 'input_mode', mode: inputMode });
     clearRestoredPasteNotice();
     setPromptInputs((current) => ({
       ...current,
@@ -322,6 +326,7 @@ export function EstimatorWorkspace({
       setCacheSharePercent(lever.proposedValue ?? SUGGESTED_CACHE_SHARE * 100);
     }
     if (lever.kind === 'batch') setBatchEnabled(true);
+    trackEvent({ name: 'savings_applied', idea: lever.kind });
   };
 
   const applySensitivityPreview = (draft: SensitivityDraft) => {
