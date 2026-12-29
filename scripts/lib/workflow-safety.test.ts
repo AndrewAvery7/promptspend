@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+// @ts-expect-error plain JavaScript, run by the deploy workflow without an install
 import { appliedMigrations, pendingMigrations } from '../../.github/scripts/pending-migrations.mjs';
 
 const root = resolve(__dirname, '../..');
@@ -69,6 +70,19 @@ describe('workflow safety', () => {
     const config = readFileSync(join(root, '.github/dependabot.yml'), 'utf8');
     const entries = config.match(/package-ecosystem:/g)!.length;
     expect(config.match(/cooldown:\s+default-days: 7/g)).toHaveLength(entries);
+  });
+
+  it('names an exact version wherever a config starts our own package', () => {
+    expect(readFileSync(join(root, '.codex/config.toml'), 'utf8')).toMatch(
+      /"@promptspend\/mcp@\d+\.\d+\.\d+"/,
+    );
+  });
+
+  it('publishes to npm from a job that installs and builds nothing', () => {
+    const text = workflows.find(({ name }) => name === 'publish-npm.yml')!.text;
+    const holders = blocks(text, /^ {2}(pack|publish):/).filter((job) => job.includes('id-token: write'));
+    expect(holders).toHaveLength(1);
+    expect(holders[0]).not.toMatch(/npm (ci|install|run|rebuild)|checkout@/);
   });
 });
 

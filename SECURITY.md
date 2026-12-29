@@ -98,10 +98,9 @@ in spare time, so please allow a reasonable window before disclosing publicly.
   and rationale are in [docs/ALERTS.md](docs/ALERTS.md).
 - **Supply chain**: a dependency, a GitHub Action, or the LiteLLM/OpenRouter
   feeds being used to reach the deployed site. Actions are pinned to commit
-  SHAs, a new release waits seven days before it is proposed, and the jobs that
-  install packages hold no key and cannot write to the repository; the pricing
-  feeds are treated as untrusted input and cannot publish without passing
-  validation.
+  SHAs, install scripts do not run, a new release waits seven days before it is
+  proposed, and a key reaches only the step that uses it; the pricing feeds are
+  treated as untrusted input and cannot publish without passing validation.
 - **Export safety**: the CSV export escapes and formula-neutralizes every field,
   on the site (`src/lib/engine/csv.ts`) and in the API (`api/src/catalog.ts`). A
   way past that is in scope.

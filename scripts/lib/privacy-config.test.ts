@@ -440,3 +440,17 @@ describe('Microsoft Clarity', () => {
     expect(read('SECURITY.md')).toContain('Microsoft Clarity');
   });
 });
+
+describe('what SECURITY.md says about the site itself', () => {
+  const security = read('SECURITY.md').replace(/\s+/g, ' ');
+
+  it('does not say the policy keeps text away from the measurement services it allows', () => {
+    // `connect-src` lists them, so only the code can keep pasted text from them.
+    expect(security).not.toContain('opens `connect-src` only for the alerts API');
+    expect(security).toContain('is the code and its tests, not the policy');
+  });
+
+  it('says who sets the headers a static host cannot', () => {
+    expect(security).toContain("Cloudflare, in front of it, adds the ones a `<meta>` tag cannot carry");
+  });
+});
