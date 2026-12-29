@@ -250,8 +250,8 @@ describe('the pages that link to the free-tier pages', () => {
   });
 
   it('adds a free-tier column to the providers index only when given the data', () => {
-    expect(renderProvidersIndex(SET, CTX, links)).toContain('<th>Free tier</th>');
-    expect(renderProvidersIndex(SET, CTX)).not.toContain('<th>Free tier</th>');
+    expect(renderProvidersIndex(SET, CTX, links)).toContain('>Free tier</th>');
+    expect(renderProvidersIndex(SET, CTX)).not.toContain('>Free tier</th>');
   });
 
   it('summarizes the verdicts on the index and escapes provider names', () => {

@@ -7,6 +7,7 @@
  * section's `data-catalog`) and redraws the table whenever an input changes.
  * It sends nothing anywhere and stores nothing.
  */
+import { fillModelMenus } from './model-menus';
 import {
   ESTIMATOR_RESOLUTIONS,
   ESTIMATOR_SOUND,
@@ -48,6 +49,7 @@ export function readInputs(values: {
 function cell(text: string, className?: string): HTMLTableCellElement {
   const td = document.createElement('td');
   if (className) td.className = className;
+  td.setAttribute('role', 'cell');
   td.textContent = text;
   return td;
 }
@@ -55,18 +57,20 @@ function cell(text: string, className?: string): HTMLTableCellElement {
 /** One table row, built from text nodes only: nothing from the catalog is parsed as markup. */
 export function rowElement(row: EstimateRow, modelHref: string): HTMLTableRowElement {
   const tr = document.createElement('tr');
+  // The roles and classes the page's own rows carry (src/lib/seo/price-cards.ts).
+  tr.setAttribute('role', 'row');
   tr.dataset.model = row.model.id;
-  const name = document.createElement('td');
+  const name = cell('', 'r-name');
   const link = document.createElement('a');
   link.href = modelHref;
   link.textContent = row.model.displayName;
   name.append(link);
   tr.append(
     name,
-    cell(row.offered ? formatVideoPrice(row.perSecond) : '—', 'num'),
-    cell(row.offered ? formatVideoPrice(row.perClip) : '—', 'num'),
-    cell(row.offered ? formatVideoPrice(row.perMonth) : '—', 'num'),
-    cell(row.notes.join('; '), 'muted small'),
+    cell(row.offered ? formatVideoPrice(row.perSecond) : '—', 'num r-in r-second'),
+    cell(row.offered ? formatVideoPrice(row.perClip) : '—', 'num r-out r-clip'),
+    cell(row.offered ? formatVideoPrice(row.perMonth) : '—', 'num r-main r-month'),
+    cell(row.notes.join('; '), 'muted small r-note'),
   );
   return tr;
 }
@@ -81,6 +85,7 @@ export function wire(section: HTMLElement, catalog: VideoCatalog, base: string):
   const input = q<HTMLInputElement>('.ve-input');
   const body = q<HTMLTableSectionElement>('.ve-table tbody');
   const slots = [...section.querySelectorAll<HTMLSelectElement>('.ve-model')];
+  fillModelMenus(slots);
   if (!clips || !seconds || !resolution || !sound || !input || !body) return;
   const byId = new Map(catalog.models.map((m) => [m.id, m]));
   const redraw = () => {

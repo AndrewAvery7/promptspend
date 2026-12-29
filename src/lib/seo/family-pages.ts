@@ -126,10 +126,10 @@ export function renderFamilyPage(page: FamilyPage, ctx: RenderContext): string {
       const bill = member.examples.find((entry) => entry.profile.id === BILLED)?.perMonth ?? 0;
       const until = untilPromoEnds(member.model.pricing, member.effective);
       return `            <tr>
-              <th scope="row"><a href="${escapeHtml(href(ctx, member.path))}">${escapeHtml(member.model.displayName)}</a>${member.model.status === 'deprecated' ? ' <span class="pill">Retired</span>' : ''}${until ? ` <span class="unit">${escapeHtml(until.trim())}</span>` : ''}</th>
-              <td class="num">${escapeHtml(rateFigure(member.effective.input))}</td>
-              <td class="num">${escapeHtml(rateFigure(member.effective.output))}</td>
-              <td class="num">${escapeHtml(formatMoney(bill))}</td>
+              <th scope="row" class="r-name"><a href="${escapeHtml(href(ctx, member.path))}">${escapeHtml(member.model.displayName)}</a>${member.model.status === 'deprecated' ? ' <span class="pill">Retired</span>' : ''}${until ? ` <span class="unit">${escapeHtml(until.trim())}</span>` : ''}</th>
+              <td class="num r-in">${escapeHtml(rateFigure(member.effective.input))}</td>
+              <td class="num r-out">${escapeHtml(rateFigure(member.effective.output))}</td>
+              <td class="num r-main r-month">${escapeHtml(formatMoney(bill))}</td>
             </tr>`;
     })
     .join('\n');
@@ -139,7 +139,7 @@ export function renderFamilyPage(page: FamilyPage, ctx: RenderContext): string {
         <h1>${escapeHtml(page.heading)}</h1>
         <p class="lede">${escapeHtml(page.answer)}</p>
         <div class="card tablewrap" tabindex="0">
-          <table>
+          <table class="rows">
             <caption class="unit cap">USD per 1M tokens, standard tier</caption>
             <thead><tr><th>Model</th><th class="num">Input</th><th class="num">Output</th><th class="num">Coding agent / month</th></tr></thead>
             <tbody>

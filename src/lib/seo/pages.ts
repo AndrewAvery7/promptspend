@@ -29,7 +29,7 @@ import {
   specialtyInfo,
   specialtyNote,
 } from '../pricing/specialty';
-import { effectivePricing, priceModel, type YearAhead } from '../engine/cost';
+import { effectivePricing, ownCacheCeiling, priceModel, type YearAhead } from '../engine/cost';
 import { formatContext, formatDay, formatMoney } from '../engine/format';
 import { batchOffer, batchSentence } from '../pricing/batch';
 import { untilPromoEnds } from '../pricing/promo';
@@ -56,6 +56,17 @@ export interface WorkedExample {
    *  context window, a response past the output ceiling. Never suppressed:
    *  a cost for an impossible workload is a wrong answer stated confidently. */
   warnings: string[];
+  /** The same bill with the vendor's prompt cache. See `withCaching`. */
+  cached: Discounted | 'one-shot' | 'no-rate';
+  /** The same bill through the batch queue: null when this work cannot wait, or
+   *  the vendor publishes no batch rate. `batchOffer` says which. */
+  batch: Discounted | null;
+}
+
+/** A bill after a discount, and what it saves of the list-price bill, 0 to 1. */
+export interface Discounted {
+  perMonth: number;
+  saving: number;
 }
 
 export interface Alternative {
@@ -132,7 +143,15 @@ export interface ProviderPage {
   description: string;
   heading: string;
   provider: Provider;
-  models: { model: Model; slug: string; path: string; effective: Pricing; blended: number }[];
+  models: {
+    model: Model;
+    slug: string;
+    path: string;
+    effective: Pricing;
+    blended: number;
+    /** The first workload's monthly bill, as on the models index. */
+    chatbotPerMonth: number;
+  }[];
   /** `models[0]`, by blended rate — its `effective` rates sit in that entry. */
   cheapest: Model | undefined;
   fingerprint: string;
@@ -150,6 +169,9 @@ export interface ComparisonRowData {
   multiple: number;
   /** Output's share of each bill in dollars, 0 to 1. */
   outputShare: { left: number; right: number };
+  /** The same row with each side's prompt cache in use. A side whose vendor
+   *  publishes no cached price keeps its list-price bill. */
+  cached: Pick<ComparisonRowData, 'left' | 'right' | 'difference' | 'cheaper'>;
 }
 
 export interface ComparisonPage {
@@ -173,6 +195,8 @@ export interface ComparisonPage {
   /** Models are only paired when both are current and comparably priced, so
    *  "cheaper across all three" is the common case and worth stating once. */
   verdict: string;
+  /** The same answer as the page opens with it: how much, and what is retired. */
+  headline: PairHeadline;
   /** One sentence per side priced at a promotion: when it ends, and what the
    *  three workloads cost after it. Empty when neither side is. */
   promoNotes: string[];
@@ -381,8 +405,43 @@ export function fitDescription(candidates: readonly string[], limit = 160): stri
 
 // --------------------------------------------------------------- model pages
 
+/**
+ * The share of a job's input that is read from cache in its "with caching"
+ * bill: the most a conversation can reuse of its own history. In whole percent,
+ * because that is what the calculator's cache-hit box takes, so anyone can type
+ * it there and get the same bill. 0 for a job with nothing to reuse.
+ */
+export function cachedShare(profile: WorkloadProfile): number {
+  return Math.round(ownCacheCeiling(profile.workload) * 100) / 100;
+}
+
+/**
+ * The bill with that share of the input read from the vendor's cache, by the
+ * calculator's own sum (`priceModel`). That sum charges one cache write per
+ * conversation, for the cached share of the first request, where the vendor
+ * publishes a rate. `cachingBasis` in price-cards.ts says so on the page; keep
+ * the two in step.
+ */
+function withCaching(
+  model: Model,
+  profile: WorkloadProfile,
+  asOf: Date,
+  list: number,
+): WorkedExample['cached'] {
+  const share = cachedShare(profile);
+  if (share === 0) return 'one-shot';
+  if (effectivePricing(model.pricing, asOf).cachedInput === undefined) return 'no-rate';
+  const { scaled } = priceModel(model, profile.workload, profile.scale, { asOf, cachedInputShare: share });
+  return discounted(scaled.perMonth, list);
+}
+
+function discounted(perMonth: number, list: number): Discounted {
+  return { perMonth, saving: list > 0 ? 1 - perMonth / list : 0 };
+}
+
 function workedExample(model: Model, profile: WorkloadProfile, asOf: Date): WorkedExample {
   const { breakdown, scaled, yearAhead } = priceModel(model, profile.workload, profile.scale, { asOf });
+  const batchable = profile.notForBatch === undefined && batchOffer(model.pricing).state === 'offered';
   return {
     profile,
     perConversation: breakdown.total,
@@ -393,6 +452,13 @@ function workedExample(model: Model, profile: WorkloadProfile, asOf: Date): Work
     outputTokens: breakdown.outputTokens,
     outputShare: breakdown.total > 0 ? breakdown.outputCost / breakdown.total : 0,
     warnings: [...breakdown.warnings, ...breakdown.notIncluded],
+    cached: withCaching(model, profile, asOf, scaled.perMonth),
+    batch: batchable
+      ? discounted(
+          priceModel(model, profile.workload, profile.scale, { asOf, useBatchApi: true }).scaled.perMonth,
+          scaled.perMonth,
+        )
+      : null,
   };
 }
 
@@ -704,20 +770,116 @@ function pairRows(left: Model, right: Model, asOf: Date): ComparisonRowData[] {
     const rightExample = workedExample(right, profile, asOf);
     const l = leftExample.perMonth;
     const r = rightExample.perMonth;
-    const difference = Math.abs(l - r);
-    const cheaper = l === r ? 'tie' : l < r ? 'left' : 'right';
     const low = Math.min(l, r);
-    const high = Math.max(l, r);
     return {
       profile,
-      left: l,
-      right: r,
-      difference,
-      cheaper,
-      multiple: low > 0 ? high / low : 1,
+      ...bills(l, r),
+      multiple: low > 0 ? Math.max(l, r) / low : 1,
       outputShare: { left: leftExample.outputShare, right: rightExample.outputShare },
+      cached: bills(cachedBill(leftExample), cachedBill(rightExample)),
     };
   });
+}
+
+/** The gap between two bills as a reader works it out, from the figures printed
+ *  above it: $16,110 against $12,083 is $4,027, whatever the cents say. */
+function printedGap(left: number, right: number): number {
+  const printed = (bill: number) => Number(formatMoney(bill).replace(/[$,]/g, ''));
+  const gap = Math.abs(printed(left) - printed(right));
+  return gap > 0 ? gap : Math.abs(left - right);
+}
+
+function bills(left: number, right: number): ComparisonRowData['cached'] {
+  return {
+    left,
+    right,
+    difference: printedGap(left, right),
+    cheaper: left === right ? 'tie' : left < right ? 'left' : 'right',
+  };
+}
+
+function cachedBill(example: WorkedExample): number {
+  return typeof example.cached === 'string' ? example.perMonth : example.cached.perMonth;
+}
+
+/** "33%", "12% to 40%", "1.5 to 2.3 times": how much more the dearer side costs. */
+function costsMore(multiples: readonly number[]): string {
+  const low = Math.min(...multiples);
+  const high = Math.max(...multiples);
+  if (high < 2) {
+    const [a, b] = [low, high].map((multiple) => Math.round((multiple - 1) * 100)) as [number, number];
+    if (b === 0) return 'less than 1% more';
+    return a === b ? `${a}% more` : a === 0 ? `up to ${b}% more` : `${a}% to ${b}% more`;
+  }
+  const [a, b] = [low, high].map((multiple) => Number(multiple.toFixed(multiple < 10 ? 1 : 0))) as [
+    number,
+    number,
+  ];
+  if (a === b) return a === 2 ? 'twice as much' : `${a} times as much`;
+  return `${a} to ${b} times as much`;
+}
+
+export interface PairHeadline {
+  /** The answer, in the two or three sentences the page opens with. */
+  text: string;
+  /** The word under each model: what the answer means for that one. */
+  left: PairLabel;
+  right: PairLabel;
+}
+
+export interface PairLabel {
+  label: string;
+  tone: 'good' | 'plain' | 'retired';
+}
+
+/**
+ * The answer at the top of a comparison page: who is cheaper, by how much, and
+ * whether the winner can still be bought. A model its vendor has shut down is
+ * never presented as the one to choose.
+ */
+export function pairHeadline(
+  left: Model,
+  right: Model,
+  rows: readonly ComparisonRowData[],
+  promoVerdicts: readonly string[] = [],
+): PairHeadline {
+  const wins = (side: 'left' | 'right') => rows.filter((row) => row.cheaper === side).length;
+  const jobs = (side: 'left' | 'right') =>
+    rows
+      .filter((row) => row.cheaper === side)
+      .map((row) => row.profile.label.toLowerCase())
+      .join(' and the ');
+  const [l, r] = [wins('left'), wins('right')];
+  const gone = [left, right].filter((model) => model.status === 'deprecated');
+  const tie = l === 0 && r === 0;
+  const split = l > 0 && r > 0;
+  const dearer = l > 0 ? right : left;
+  const extra = costsMore(rows.filter((row) => row.cheaper !== 'tie').map((row) => row.multiple));
+
+  const sentences = [
+    tie && gone.length > 0
+      ? 'Same price.'
+      : split
+        ? `It depends on the work: ${left.displayName} is cheaper for the ${jobs('left')}, ${right.displayName} for the ${jobs('right')}.`
+        : pairVerdict(left, right, rows),
+    ...(tie || split ? [] : [`${dearer.displayName} costs ${extra}.`]),
+    ...(gone.length === 2
+      ? ['Both have been retired by their vendors, so these are the last prices each was sold at.']
+      : gone.length === 1
+        ? [
+            `${gone[0]!.displayName} has been retired, so choose ${(gone[0] === left ? right : left).displayName} for anything new.`,
+          ]
+        : promoVerdicts),
+  ];
+
+  const label = (model: Model, won: number, lost: number): PairLabel => {
+    if (model.status === 'deprecated') return { label: 'Retired · last price', tone: 'retired' };
+    if (gone.length > 0) return { label: 'Current', tone: 'good' };
+    if (tie) return { label: 'Same price', tone: 'plain' };
+    if (split) return { label: `Cheaper on ${won} of ${rows.length}`, tone: 'plain' };
+    return lost === 0 ? { label: 'Cheaper', tone: 'good' } : { label: extra, tone: 'plain' };
+  };
+  return { text: sentences.join(' '), left: label(left, l, r), right: label(right, r, l) };
 }
 
 /** Which model is cheaper on these three bills, in one sentence. */
@@ -834,6 +996,12 @@ function comparisonPage(
     rightProvider,
     rows,
     verdict,
+    headline: pairHeadline(
+      left,
+      right,
+      rows,
+      promos.map((promo) => promo.verdict),
+    ),
     promoNotes: promos.map((promo) => promo.note),
     differences: pairDifferences(left, right, leftEffective, rightEffective),
     batch: pairBatch(left, right, asOf),
@@ -1112,6 +1280,7 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
           path: `${MODELS_ROOT}${slugById.get(model.id)!}/`,
           effective: effectivePricing(model.pricing, asOf),
           blended: blendedRate(model, asOf),
+          chatbotPerMonth: workedExample(model, WORKLOAD_PROFILES[0]!, asOf).perMonth,
         }));
 
       // Retired rows stay in the provider's table as records, but "from X at
