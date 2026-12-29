@@ -17,11 +17,18 @@
 import { emailEnabled, pushEnabled, type Env } from './env';
 import { queueHealth } from './db/outbox';
 import { digestIdFor, digestIsDue } from './fanout';
-import { eventsById } from './db/queries';
+import { eventsById, overRateLimit } from './db/queries';
 import { assertKeyPairMatches } from './push/vapid';
 import { closeIssue, commentOnIssue, findOpenIssue, github, type Fetch } from './lib/github';
 
 export const DELIVERY_ALERT_TITLE = 'Price alerts are not being delivered';
+
+/**
+ * Emails the sign-up form may cause in a day, all addresses together. Far above
+ * a good day, and low enough that a flood neither costs much nor ruins the
+ * sending reputation real alerts depend on.
+ */
+export const SIGNUP_TOTAL = { bucket: 'signup-total', limit: 300, windowSeconds: 24 * 60 * 60 };
 
 /** An open issue is added to once a day, not once an hour. */
 const REPEAT_AFTER_MS = 24 * 60 * 60 * 1000;
@@ -78,6 +85,12 @@ export async function deliveryProblems(env: Env, now: Date, fetchImpl: Fetch = f
   ] as const) {
     if (queue.stuck[kind]) problems.push(`${name} have been waiting to go out for more than an hour.`);
     if (queue.expired[kind]) problems.push(`${name} were given up on in the last three days.`);
+  }
+
+  if (await overRateLimit(env.DB, SIGNUP_TOTAL.bucket, SIGNUP_TOTAL.limit, SIGNUP_TOTAL.windowSeconds)) {
+    problems.push(
+      `Email sign-ups are paused until midnight UTC: more than ${SIGNUP_TOTAL.limit} in one day, which looks like abuse. Existing subscribers are not affected.`,
+    );
   }
 
   // An hour's grace past the start of the digest window.

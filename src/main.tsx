@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
-import { captureAlertsLinkToken } from './lib/alerts/link-token';
+import { captureAlertsLinkToken, restartOnAlertsLink } from './lib/alerts/link-token';
 import { startAhrefsAnalytics } from './lib/analytics/ahrefs';
 import { startAdPixels } from './lib/analytics/ad-pixels';
 import { startClarity } from './lib/analytics/clarity';
@@ -13,6 +13,7 @@ import './styles/app.css';
 // First, before the app or Google Analytics reads the address: take an emailed
 // preferences link's private key out of it (src/lib/alerts/link-token.ts).
 const arrivedWithAlertsKey = captureAlertsLinkToken() !== null;
+restartOnAlertsLink();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element missing from index.html');

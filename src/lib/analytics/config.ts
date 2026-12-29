@@ -141,7 +141,7 @@ function collectOrigins(): string[] {
  * Query-string names that carry a private key and are removed from every
  * address before Google sees it (Ahrefs and Clarity, which send the address
  * raw, skip any page that carries one; `private-key.ts`): `alerts`, the price-alert preferences link
- * (`/?alerts=<token>`). `src/main.tsx` also takes it out of the address bar
+ * (`/#alerts=<token>`, or `/?alerts=<token>` in older emails). `src/main.tsx` also takes it out of the address bar
  * before Google Analytics starts; this is the second guard, for the referrer.
  * (The alerts service's own `?t=` key lives on that service's pages, which load
  * no analytics and send no referrer; on this site `t` is a scenario field.)

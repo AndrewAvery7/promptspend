@@ -32,17 +32,19 @@ used by anything.
 | ------------ | -------------------------- | ------------------------------------------------------- |
 | `GET`        | `/health`                  | Are alerts getting out? (see [Diagnosing](#diagnosing)) |
 | `GET`        | `/v1/config`               | What the browser needs before offering either channel   |
-| `POST`       | `/v1/push/subscribe`       | Register or update a push subscription                  |
+| `POST`       | `/v1/push/subscribe`       | Add or update a device, once it has taken a message     |
+| `POST`       | `/v1/push/renew`           | Move a device to a new address, choices included        |
+| `POST`       | `/v1/push/status`          | What is saved for one device                            |
 | `POST`       | `/v1/push/unsubscribe`     | Forget one                                              |
 | `POST`       | `/v1/push/test`            | Send one notification to the caller's own endpoint      |
 | `POST`       | `/v1/email/subscribe`      | Start double opt-in                                     |
 | `POST`       | `/v1/email/manage/request` | Send an enumeration-resistant, short-lived code         |
 | `POST`       | `/v1/email/manage/verify`  | Exchange a valid one-time code for preferences          |
-| `GET`        | `/v1/email/confirm`        | Activate a subscription                                 |
+| `GET`/`POST` | `/v1/email/confirm`        | GET asks, POST activates                                |
 | `GET`/`POST` | `/v1/email/unsubscribe`    | GET asks, POST acts (see below)                         |
 | `GET`/`POST` | `/v1/preferences`          | Read and update, authenticated by a signed token        |
 | `POST`       | `/v1/launch/subscribe`     | Closed: 410 Gone with the store links (see below)       |
-| `GET`        | `/v1/launch/confirm`       | Activate a launch signup                                |
+| `GET`/`POST` | `/v1/launch/confirm`       | GET asks, POST activates                                |
 | `GET`/`POST` | `/v1/launch/unsubscribe`   | GET asks, POST acts                                     |
 | `POST`       | `/v1/notify`               | HMAC-signed, called by CI when prices move              |
 
@@ -166,9 +168,26 @@ the unsubscribe link in a footer would also be a credential for editing that
 subscriber's settings — and unsubscribe links get forwarded, archived and
 prefetched by mail scanners.
 
-**GET does not unsubscribe.** Because scanners prefetch links, a GET renders a
-confirmation button and the POST performs the action. RFC 8058 one-click
+**No GET subscribes or unsubscribes.** Because scanners prefetch links, a GET
+renders a confirmation button and the POST performs the action. RFC 8058 one-click
 unsubscribe from the mail client is unaffected: it POSTs directly.
+
+**A settings link lasts 30 days, and carries its key after a `#`.** That part of
+an address is never sent to a server, and the site takes it out of the address
+bar first. Unsubscribe links last a year. To cancel every settings link one
+person was sent before now, set `links_valid_from` on their row in
+`email_subscribers` to the current time (ISO 8601, UTC); links sent afterwards
+work, and so does unsubscribing.
+
+**The sign-up form can send one address three emails a day.** The count is kept
+under a keyed hash of the address, and is the same whether or not it is already
+subscribed. Over 300 sign-up emails in a day, all addresses together, pauses
+sign-ups until midnight UTC and raises the delivery alarm. Limits per connection
+count an IPv6 `/64` as one.
+
+**A push device is added once it has taken a message.** Anybody can invent an
+address on a real push service. Turning alerts on sends a welcome notification,
+and only a device whose push service accepts it joins the list.
 
 **Push endpoints are restricted to known hosts.** Without the allowlist in
 `worker/src/lib/validate.ts`, the endpoint field is a server-side request
@@ -234,20 +253,22 @@ Generate with `cd worker && npx tsx scripts/keygen.ts`, or
 `--out secrets.json` to write a file for `wrangler secret bulk` without the
 values reaching the screen.
 
-| Secret                 | Where                         | Notes                                       |
-| ---------------------- | ----------------------------- | ------------------------------------------- |
-| `VAPID_PUBLIC_KEY`     | Worker                        | Served publicly by `/v1/config` — by design |
-| `VAPID_PRIVATE_KEY`    | Worker                        | **Not rotatable without cost** — see below  |
-| `TOKEN_SECRET`         | Worker                        | Signs every email link                      |
-| `NOTIFY_SECRET`        | Worker **and** Actions secret | Must match exactly                          |
-| `EMAIL_API_TOKEN`      | Worker                        | Cloudflare token, Email Sending: Edit       |
-| `TURNSTILE_SECRET_KEY` | Worker                        | Its presence enables enforcement            |
+| Secret                  | Where                         | Notes                                              |
+| ----------------------- | ----------------------------- | -------------------------------------------------- |
+| `VAPID_PUBLIC_KEY`      | Worker                        | Served publicly by `/v1/config` — by design        |
+| `VAPID_PRIVATE_KEY`     | Worker                        | **Not rotatable without cost** — see below         |
+| `TOKEN_SECRET`          | Worker                        | Signs every email link                             |
+| `TOKEN_SECRET_PREVIOUS` | Worker, optional              | The one before it, while its links are still about |
+| `NOTIFY_SECRET`         | Worker **and** Actions secret | Must match exactly                                 |
+| `EMAIL_API_TOKEN`       | Worker                        | Cloudflare token, Email Sending: Edit              |
+| `TURNSTILE_SECRET_KEY`  | Worker                        | Its presence enables enforcement                   |
 
 Rotating the VAPID pair invalidates **every push subscription already issued** —
 the public key is baked into each one at subscribe time. Every subscriber goes
-silently dead and has to opt in again. Rotating `TOKEN_SECRET` invalidates every
-outstanding confirm, unsubscribe and preferences link, which is less severe but
-means a live newsletter's unsubscribe buttons stop working.
+silently dead and has to opt in again. To change `TOKEN_SECRET`,
+first set `TOKEN_SECRET_PREVIOUS` to the current value and keep it for a year:
+every confirm, unsubscribe and preferences link already sent then keeps working.
+Without it they all stop.
 
 ### Redeploy after changing secrets
 
@@ -305,7 +326,7 @@ year.
 cd worker && npm test
 ```
 
-198 tests run inside workerd against a real D1, so the query layer
+224 tests run inside workerd against a real D1, so the query layer
 is exercised against genuine SQLite and the migrations are proved to apply. The
 full subscribe → confirm → change preferences → unsubscribe lifecycle is
 covered, as are signature rejection, replay rejection, CORS, and the SSRF
