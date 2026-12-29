@@ -17,6 +17,7 @@ const baseProps = {
   onTextChange: jest.fn(),
   placeholder: 'Paste system instructions',
   tokenEstimate: 321,
+  tokensExact: false,
 };
 
 function renderField(overrides: Partial<typeof baseProps> = {}) {
@@ -41,10 +42,18 @@ describe('PromptInputField accessibility and privacy guards', () => {
 
   test('announces changing token estimates without exposing the prompt', async () => {
     const screen = await renderField();
-    const count = screen.getByLabelText('Approximately 321 tokens for Test Model');
+    const count = screen.getByLabelText('Approximately 321 tokens, estimated, for Test Model');
 
     expect(count.props.accessibilityLiveRegion).toBe('polite');
     expect(count.props.accessibilityLabel).not.toContain('Private example');
+  });
+
+  test('says whether the count is exact or an estimate', async () => {
+    const estimated = await renderField();
+    expect(estimated.getByText('≈ 321 tokens · estimated')).toBeTruthy();
+    const exact = await renderField({ tokensExact: true });
+    expect(exact.getByText('321 tokens · exact')).toBeTruthy();
+    expect(exact.getByLabelText('321 tokens, exact, for Test Model')).toBeTruthy();
   });
 
   test('disables autofill, honors Dynamic Type, and clamps oversized clipboard input', async () => {
