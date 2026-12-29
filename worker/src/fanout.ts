@@ -20,7 +20,7 @@
  * at roughly the point this limit starts being hit.
  */
 
-import { changedModelIds, summariseChangeSet, type ChangeSet } from './changes';
+import { changedModelIds, describeChange, narrowTo, titleFor, type ChangeSet } from './changes';
 import {
   claimDelivery,
   deletePushSubscription,
@@ -112,23 +112,24 @@ export async function fanoutPush(env: Env, event: { id: string; set: ChangeSet }
     subject: env.VAPID_SUBJECT,
   };
 
-  const payload = buildNotificationPayload({
-    title: summariseChangeSet(event.set),
-    body: event.set.changes
-      .slice(0, 4)
-      .map((change) => change.displayName)
-      .join(', '),
-    url: siteUrl(env),
-    // Same tag replaces an unread notification rather than stacking a second
-    // one on the lock screen for the same underlying event.
-    tag: `promptspend-${event.id.slice(0, 24)}`,
-  });
-
   await mapWithConcurrency(batch, CONCURRENCY, async (subscription) => {
     if (!(await claimDelivery(env.DB, event.id, 'push', subscription.id, 'push'))) {
       counts.skipped += 1;
       return;
     }
+
+    // Built per person, like the email: somebody following one model is told
+    // about that model, not handed the total for the whole catalog.
+    const visible = narrowTo(
+      event.set,
+      subscription.scope === 'all' ? null : await getFollows(env.DB, 'push', subscription.id),
+    );
+    if (visible.changes.length === 0) {
+      counts.skipped += 1;
+      await recordDeliveryOutcome(env.DB, event.id, 'push', subscription.id, 'push', 'not-followed');
+      return;
+    }
+    const payload = pushPayload(env, event.id, visible);
 
     const outcome = await sendPush(subscription, payload, vapid);
     switch (outcome.status) {
@@ -156,6 +157,22 @@ export async function fanoutPush(env: Env, event: { id: string; set: ChangeSet }
   });
 
   return counts;
+}
+
+/** The most changes a notification lists by name before counting the rest. */
+const PUSH_LINES = 4;
+
+export function pushPayload(env: Env, eventId: string, set: ChangeSet): string {
+  const lines = set.changes.slice(0, PUSH_LINES).map(describeChange);
+  const more = set.changes.length - lines.length;
+  return buildNotificationPayload({
+    title: titleFor(set),
+    body: more > 0 ? `${lines.join('\n')}\nand ${more} more` : lines.join('\n'),
+    url: siteUrl(env),
+    // Same tag replaces an unread notification rather than stacking a second
+    // one on the lock screen for the same underlying event.
+    tag: `promptspend-${eventId.slice(0, 24)}`,
+  });
 }
 
 // ----------------------------------------------------------------- email
@@ -242,9 +259,7 @@ export async function fanoutInstantEmail(
 }
 
 async function narrowToFollowed(env: Env, subscriber: EmailSubscriber, set: ChangeSet): Promise<ChangeSet> {
-  if (subscriber.scope === 'all') return set;
-  const followed = new Set(await getFollows(env.DB, 'email', subscriber.id));
-  return { ...set, changes: set.changes.filter((change) => followed.has(change.modelId)) };
+  return narrowTo(set, subscriber.scope === 'all' ? null : await getFollows(env.DB, 'email', subscriber.id));
 }
 
 /**

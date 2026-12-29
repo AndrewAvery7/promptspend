@@ -1,0 +1,110 @@
+/**
+ * What the alert job compares, and when it may send.
+ *
+ * Two questions this file answers without touching the network itself:
+ *
+ *   1. **Compared with what?** With the state subscribers were last told
+ *      about: the commit and the time of the last run of this workflow that
+ *      finished successfully. Working it out from "the commit before this one"
+ *      lost an alert whenever something else merged first, whenever GitHub
+ *      dropped a queued run, and whenever a run failed. Measured from the last
+ *      success, a missed run is simply caught up by the next one.
+ *   2. **Is the new price on the website yet?** The site takes about ten
+ *      minutes to publish. A message sent before then takes its reader to the
+ *      old price, so the job waits until the live catalog says the same thing
+ *      the message will.
+ */
+
+import { createHash } from 'node:crypto';
+import { effectivePricing } from '../../packages/core/src/engine/cost';
+import type { PricingCatalog } from '../../src/lib/pricing/types';
+import type { OutboundChange } from './notify';
+
+/** The parts of GitHub's workflow-run record this needs. */
+export interface WorkflowRunRecord {
+  id: number;
+  run_number: number;
+  head_sha: string;
+  created_at: string;
+  /** queued | in_progress | completed | waiting | requested | pending */
+  status: string;
+  conclusion: string | null;
+}
+
+export type Baseline =
+  | { kind: 'run'; runId: number; sha: string; at: Date }
+  /** A later run already succeeded, so everything this one could say is said. */
+  | { kind: 'superseded'; by: number }
+  /** An earlier run is still finishing, so what it told people is not known yet. */
+  | { kind: 'wait'; for: number }
+  /** No successful run on record: the very first one. */
+  | { kind: 'none' };
+
+/**
+ * The last successful run before this one.
+ *
+ * Runs are ordered by `run_number`, which GitHub never reuses, rather than by
+ * time: re-running an old failed job keeps its number, and must not repeat what
+ * a newer run has already announced.
+ *
+ * An earlier run can have sent its alerts and still be busy with its other job.
+ * Until it completes it does not count as a success, and measuring from the one
+ * before it would tell everybody the same news twice: hence `wait`.
+ */
+export function chooseBaseline(
+  runs: readonly WorkflowRunRecord[],
+  current: Pick<WorkflowRunRecord, 'id' | 'run_number'>,
+): Baseline {
+  const busy = runs.find((run) => run.run_number < current.run_number && run.status === 'in_progress');
+  if (busy) return { kind: 'wait', for: busy.run_number };
+
+  const others = runs.filter((run) => run.id !== current.id && run.conclusion === 'success');
+  const later = others.find((run) => run.run_number > current.run_number);
+  if (later) return { kind: 'superseded', by: later.run_number };
+
+  const last = others.reduce<WorkflowRunRecord | undefined>(
+    (best, run) => (!best || run.run_number > best.run_number ? run : best),
+    undefined,
+  );
+  if (!last) return { kind: 'none' };
+  return { kind: 'run', runId: last.id, sha: last.head_sha, at: new Date(last.created_at) };
+}
+
+/**
+ * An id the alerts Worker can deduplicate on.
+ *
+ * The same news measured from the same starting point has the same id, so
+ * re-running a job is a no-op. The starting point is part of it because news
+ * can genuinely repeat: a price that drops, recovers and drops again is three
+ * events, and an id made from the two prices alone would swallow the third.
+ */
+export function eventIdFor(changes: readonly OutboundChange[], baselineKey: string): string {
+  const digest = createHash('sha256')
+    .update(JSON.stringify([baselineKey, changes]))
+    .digest('hex');
+  return `prices-${digest.slice(0, 32)}`;
+}
+
+/**
+ * The changes a visitor would not find on the live site yet.
+ *
+ * Compared model by model on what the message is about, not on the whole file:
+ * an unrelated catalog edit publishing in between must not hold an alert back.
+ */
+export function notYetLive(changes: readonly OutboundChange[], live: PricingCatalog, at: Date): string[] {
+  const models = new Map(live.models.map((model) => [model.id, model]));
+  return changes
+    .filter((change) => {
+      const model = models.get(change.modelId);
+      if (change.kind === 'removed') return model !== undefined;
+      if (!model || !change.after) return true;
+      const rates = effectivePricing(model.pricing, at);
+      if (rates.input !== change.after.input || rates.output !== change.after.output) return true;
+      return (
+        change.kind === 'promotion' &&
+        change.promotion?.until !== undefined &&
+        model.pricing.intro?.until !== change.promotion.until
+      );
+    })
+    .map((change) => change.displayName);
+}
