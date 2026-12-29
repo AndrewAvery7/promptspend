@@ -3,7 +3,7 @@ slug: about
 title: How PromptSpend checks prices | PromptSpend
 description: Where every price comes from, how it is re-checked each morning, and what happens when two sources disagree.
 heading: How PromptSpend checks prices
-updated: 2026-10-30
+updated: 2026-12-29
 ---
 
 PromptSpend is a free calculator and reference for what large language model (LLM) APIs cost. It is open source under the MIT license, and the whole pipeline that gathers the prices is public on [GitHub](https://github.com/AndrewAvery7/promptspend).
@@ -23,6 +23,18 @@ A scheduled job re-reads the sources every morning. If a source goes missing, or
 ## What the comparisons assume
 
 Monthly bills on the model and comparison pages use the same three ordinary workloads everywhere: a support chatbot, a document summarizer and a coding agent, each with its token counts written out so the arithmetic can be checked. No caching and no batch discount are assumed unless a page says so. Benchmark figures, where shown, name the independent leaderboard they came from and the date they were read.
+
+## Independence
+
+No vendor pays to be listed, to rank higher or to be left out. The same published rules decide the order of a table for every vendor. Links to vendors are ordinary links: none carries a referral or affiliate code, so PromptSpend earns nothing when you follow one.
+
+There are no sponsors today, and the site and apps show no ads. If that changes, a sponsor will be labeled as one in words, will sit outside the prices, and will never change an order, a price or a "cheapest" label. A company whose prices are listed here may not sponsor at first. The full rules are [public](https://github.com/AndrewAvery7/promptspend/blob/main/docs/SPONSORS.md).
+
+One thing may surprise you on a site that shows no ads: the website loads advertising tags from Meta and LinkedIn, and session recording from Microsoft. They help us advertise PromptSpend and see how it is used. They have no effect on any price. The [privacy policy](/privacy/) lists what each one receives.
+
+## Who runs PromptSpend
+
+PromptSpend is a product of Crestwood Holdings Management LLC. It is free to use, and today it brings in no money. See the [terms](/terms/), the [privacy policy](/privacy/) and how [accessible](/accessibility/) it is.
 
 ## Corrections
 

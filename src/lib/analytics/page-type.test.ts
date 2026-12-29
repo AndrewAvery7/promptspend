@@ -31,6 +31,8 @@ describe('pageTypeForPath', () => {
     ['/claude-token-cost-calculator/', 'token-counter'],
     ['/app/', 'app'],
     ['/about/', 'about'],
+    ['/terms/', 'about'],
+    ['/accessibility/', 'support'],
     ['/corrections/', 'corrections'],
     ['/privacy/', 'privacy'],
     ['/support/', 'support'],

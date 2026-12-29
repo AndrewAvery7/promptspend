@@ -1,12 +1,12 @@
 # PromptSpend Store Release Package
 
-Status: both apps are live in the stores. The sections below were written
-before launch and are kept as the record of what was submitted: where they say
-"provisional", "recommended" or "not certified yet", the apps have since
-launched. Review every declaration against the privacy policy before any
-resubmission.
+Status: both apps are live in the stores. The privacy answers below are the
+**correct answers for the app as it is today** (version 0.2.6), checked against
+the app's code and both stores' own rules on 2026-12-29. Where a live store form
+says something else, the form is what needs correcting. Review every answer
+against the privacy policy before any resubmission.
 
-Last reviewed: 2026-10-06
+Last reviewed: 2026-12-29
 
 ## Sources of truth
 
@@ -27,7 +27,7 @@ presence of every release document.
 | Field                 | Value                                  | Status                                                |
 | --------------------- | -------------------------------------- | ----------------------------------------------------- |
 | Name                  | PromptSpend                            | Ready                                                 |
-| Version               | 0.1.0                                  | Ready; build numbers remain remotely auto-incremented |
+| Version               | 0.2.6                                  | Ready; build numbers remain remotely auto-incremented |
 | iOS bundle ID         | `com.promptspend.app`                  | Locked by uploaded builds                             |
 | Android package       | `com.promptspend.app`                  | Locked before first Play release                      |
 | App Store Connect app | `6800386428`                           | Active                                                |
@@ -89,22 +89,34 @@ behavior before submission:
 > Tracking Transparency prompt once, about three seconds after the welcome
 > screens are finished (on a fresh install: complete onboarding, then wait on
 > Home), and only while Share usage statistics is on. It reads the IDFA and
-> grants Google's ad consent only if the person taps Allow. From 0.2.2,
-> Microsoft Clarity (Strict masking: all text and images hidden) and Meta's
-> Facebook SDK follow the same switch; on iPhone the Facebook SDK sends Meta
-> nothing until Allow.
+> grants Google's ad consent only if the person taps Allow. Meta's
+> Facebook SDK follows the same switch; on iPhone it sends Meta nothing until
+> Allow.
 > Native push notifications, accounts, ads, and in-app purchases are not
 > present in this version.
 
 No review credentials are required. Reviewer contact information belongs in
 the private store portal and must not be committed to this public repository.
 
-## Apple App Privacy draft
+## Apple App Privacy answers
 
-Provisional answer: **Yes, Contact Info — Email Address is collected only when a user opts into email alerts.**
+The whole label, as it should read. Apple lets the label be changed at any time
+without an app update.
 
-Recommended App Store Connect declaration (from the release that adds usage
-statistics; see "App usage statistics" below):
+| Data type             | Purposes                                                                 | Linked to the user | Used for tracking |
+| --------------------- | ------------------------------------------------------------------------ | ------------------ | ----------------- |
+| Email Address         | App Functionality                                                        | Yes                | No                |
+| Product Interaction   | Analytics; Third-Party Advertising; Developer's Advertising or Marketing | Yes                | Yes               |
+| Device ID             | Analytics; Third-Party Advertising; Developer's Advertising or Marketing | Yes                | Yes               |
+| Coarse Location       | Analytics; Third-Party Advertising; Developer's Advertising or Marketing | Yes                | Yes               |
+| Crash Data            | Analytics                                                                | Yes                | No                |
+| Other Diagnostic Data | Analytics                                                                | Yes                | No                |
+
+On 2026-12-28 the public label showed Product Interaction, Device ID and Coarse
+Location as not linked to the user. That is wrong: Apple counts data tied to a
+device as linked, and these three carry the advertising identifier.
+
+The reasons, type by type:
 
 - Data type: Contact Info → Email Address.
   - Purpose: App Functionality.
@@ -116,41 +128,39 @@ statistics; see "App usage statistics" below):
 From 0.2.1 (owner decision 2026-11-29: advertising identifier on):
 
 - Data type: Usage Data → Product Interaction.
-  - Purposes: Analytics; Third-Party Advertising.
+  - Purposes: Analytics; Third-Party Advertising; Developer's Advertising or
+    Marketing (Apple's words for sharing data with companies that show our ads).
   - Linked to the user: **Yes** (Google signals is on, and the IDFA links it).
   - Used for tracking: **Yes**. With the IDFA and ad personalization granted,
     Google can combine it with data from other companies' apps and websites
     for advertising, which is Apple's definition of tracking.
 - Data type: Identifiers → Device ID (the IDFA, after Allow, and Firebase's
   app-instance ID).
-  - Purposes: Analytics; Third-Party Advertising.
+  - Purposes: Analytics; Third-Party Advertising; Developer's Advertising or
+    Marketing (Apple's words for sharing data with companies that show our ads).
   - Linked to the user: Yes.
   - Used for tracking: **Yes**.
 - Data type: Location → Coarse Location (Google derives it from the masked IP
   address).
-  - Purposes: Analytics; Third-Party Advertising.
+  - Purposes: Analytics; Third-Party Advertising; Developer's Advertising or
+    Marketing (Apple's words for sharing data with companies that show our ads).
   - Linked to the user: Yes.
   - Used for tracking: **Yes**.
 
-From 0.2.2 (owner decision 2026-11-29: Microsoft Clarity and the Facebook
-SDK, both behind the same Share usage statistics switch, in
-`apps/mobile/src/lib/adTools.ts`). **Declared 2026-11-29** in App Store
+From 0.2.2 (owner decision 2026-11-29: the Facebook SDK, behind the same
+Share usage statistics switch, in `apps/mobile/src/lib/adTools.ts`). **Declared 2026-11-29** in App Store
 Connect: Diagnostics → **Crash Data** and **Other Diagnostic Data** (purpose
 Analytics, linked to the user, not used for tracking), for the Facebook SDK's
 own crash and diagnostic reports; the other four types were already right.
 
-- Microsoft Clarity (`@microsoft/react-native-clarity`, project "PromptSpend
-  app" `zlda7pfgyc`, **Strict masking**: all text and images are replaced on
-  the device before upload) adds to Usage Data → Product Interaction (taps,
-  swipes, screen flow) and Identifiers → Device ID (Clarity's random install
-  ID), purpose Analytics, under the Microsoft Clarity terms. Paused while
-  price-alert management is open.
+- Microsoft Clarity was in the apps from 0.2.2 and was removed on 2026-12-26. It
+  changes no answer: every type it used is still used by Google Analytics.
 - Facebook SDK (`react-native-fbsdk-next`, Meta app "PromptSpend") adds to
   Product Interaction (install, app open, session length, and one event of
   ours: a price-alert sign-up as `fb_mobile_complete_registration`, no
   parameters), Device ID (the IDFA; the SDK's own anonymous ID) and Coarse
-  Location (from the IP address), purposes Analytics and Third-Party
-  Advertising, **used for tracking: Yes** (already the answer for all three).
+  Location (from the IP address), purposes Analytics, Third-Party
+  Advertising and Developer's Advertising or Marketing, **used for tracking: Yes** (already the answer for all three).
   On iPhone `adTools.ts` starts it, turns on its automatic events and sends
   the conversion only after ATT Allow; before that our code sends Meta
   nothing. Its native code still loads at launch (the `FacebookAppDelegate`
@@ -173,18 +183,20 @@ reports to the PromptSpend Google Analytics property (p561559697) through
 Firebase Analytics (`@react-native-firebase/analytics`, Firebase project
 `promptspend`; streams "PromptSpend iOS" 16232777068 and "PromptSpend Android"
 16232765586). `apps/mobile/src/lib/usageStats.ts` sends only screen names and
-five fixed events, each value from a closed list: `share` (content and form),
-`tutorial_complete`, `alert_signup_sent`, `link_open` (fixed link names), and
-`opened_from_link`. Firebase adds its app-instance ID, device and OS details,
+a short list of fixed events, each value from a closed list: `share`,
+`tutorial_complete`, `alert_signup_sent`, `link_open`, `opened_from_link`,
+`estimate_changed`, `input_mode`, `scenario_saved`, `scenario_reopened`,
+`savings_applied` and `prices_unavailable`. Firebase adds its app-instance ID, device and OS details,
 app version, language, and coarse location from the masked IP address.
 
 What it does not do, and how that is enforced:
 
 - Advertising identifier, from 0.2.1 (owner decision 2026-11-29): the
   Firebase plugin is built with ad-ID support (AdSupport on iOS), Android keeps
-  the `AD_ID` permission, and `google_analytics_adid_collection_enabled` plus
-  ad storage, ad user data and ad personalization are true in
-  `apps/mobile/firebase.json`. `google_analytics_ssaid_collection_enabled`,
+  the `AD_ID` permission, and `google_analytics_adid_collection_enabled` is true
+  in `apps/mobile/firebase.json`. Ad storage, ad user data and ad
+  personalization start denied there; `usageStats.ts` grants them on Android
+  while statistics are on, and on iPhone only after Allow. `google_analytics_ssaid_collection_enabled`,
   `analytics_idfv_collection_enabled` and ad-network registration stay false.
 - On iPhone, App Tracking Transparency (`expo-tracking-transparency`): the app
   asks once, a few seconds after launch and only while statistics are on, and
@@ -218,7 +230,7 @@ data too, so switching Google signals off would no longer make the analytics
 answers "Not linked to you"; it would still drop the Google Play "User IDs"
 line below.
 
-Evidence supporting that draft:
+Evidence for those answers:
 
 - No account or crash-reporting SDK is declared in the mobile dependency
   graph. The app reports errors in its own JavaScript to PromptSpend's alert
@@ -227,9 +239,8 @@ Evidence supporting that draft:
   **Crash Data** and **Crash logs** types already declared below, so no store
   answer changes; confirm that at the next submission. Firebase Analytics is limited as described under "App usage
   statistics", and from 0.2.1 sends the advertising identifier (iPhone: only
-  after Allow). From 0.2.2 two more SDKs follow the same switch: Microsoft
-  Clarity (Strict masking) and Meta's Facebook SDK (attribution and one
-  conversion event; on iPhone only after Allow), described above.
+  after Allow). Meta's Facebook SDK (attribution and one conversion event; on
+  iPhone only after Allow) follows the same switch, as described above.
 - Pasted prompt, user-message, and response text remain in component state and
   never enter catalog requests, persistence, URLs, or share builders.
 - Saved scenarios and appearance choices stay in app-local storage.
@@ -241,10 +252,10 @@ Evidence supporting that draft:
   saved scenarios, contacts, advertising identifiers, or precise location (the
   alert service never receives the advertising identifier).
 
-This answer is **not certified yet**. Before publishing it, inspect the final
-iOS privacy manifest and network trace, confirm the hosting layer and every
-shipped third-party library's behavior, and repeat the privacy sentinel tests
-against the exact release candidate. Apple requires one app-level answer that
+These answers come from reading the code. A network trace of the released app has
+not been recorded here, so take one before the next submission, inspect the
+final iOS privacy manifest, and repeat the privacy tests against the exact
+release candidate. Apple requires one app-level answer that
 includes third-party partner behavior across supported platforms.
 
 **Over-the-air update check (from the first release built with expo-updates).**
@@ -270,9 +281,7 @@ Tracking: **Yes, from 0.2.1.** ATT permission: requested
 granted only after the person taps Allow. The App Store privacy label marks
 Product Interaction, Device ID and Coarse Location as "Used to Track You".
 
-## Google Play Data Safety draft
-
-Provisional answers:
+## Google Play Data Safety answers
 
 - Does the app collect or share required user-data types? **Yes: an optional
   email address for app functionality, and usage statistics for analytics
@@ -307,6 +316,11 @@ Provisional answers:
   data-sharing setting. **Declared 2026-11-29:** App info and performance →
   **Crash logs** and **Diagnostics** (collected and shared, not ephemeral,
   optional, purpose Analytics), for the Facebook SDK's own reports.
+- Do you provide a way for users to request that their data is deleted? **Yes**,
+  with the address `https://promptspend.com/support/`, whose "Delete your data"
+  section says how. Alert data is deleted by the person, in the app or from any
+  alert email; anything else is asked for by email. On 2026-12-28 the public
+  listing said "Data can't be deleted", which is wrong.
 - Contains ads (App content > Ads): **No**; the app shows no ads.
 - Is user data encrypted in transit? **Yes; public network requests use HTTPS**.
 - Does the app provide account creation? **No**.
@@ -330,9 +344,8 @@ Google defines collection broadly as transmitting user data off-device,
 including third-party SDK behavior. On-device prompt processing remains outside
 that definition, while the optional email-alert flow is reportable. Declare the
 email as optional, encrypted in transit, retained until unsubscribe, and used
-only for app functionality. This draft must not be submitted until the final
-Android manifest, SDK inventory, network trace, and exact release-candidate
-alert flow confirm those statements.
+only for app functionality. Before a new submission, check these answers against the
+final Android manifest, SDK inventory and network trace.
 
 The Data Safety form is required for closed, open, and production tracks even
 when an app collects no data. An app exclusively on the internal track is

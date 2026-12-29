@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Catalog } from '@/lib/pricing/catalog';
-import { PRICING_SCOPE } from '@/config';
+import { PRICING_SCOPE, PRIVACY_URL } from '@/config';
 import { formatCount, formatTokens } from '@/lib/engine/format';
 import { ownCacheCeiling, SUGGESTED_CACHE_SHARE } from '@/lib/engine/cost';
 import { estimateCsv } from '@/lib/engine/estimate-csv';
@@ -291,7 +291,9 @@ export function EstimateView({
                 <span>
                   <b>Two ways to fill this in:</b> drag the <b>sliders</b> to sketch rough sizes, or switch a
                   field to <b>Paste text</b> and drop in your real prompt — the token count and every
-                  model&apos;s cost update live as you type. Pasted text stays in your browser.
+                  model&apos;s cost update live as you type. Pasted text stays in your browser. The numbers
+                  you enter are kept in the page address, which Google, Microsoft, Meta, LinkedIn and Ahrefs
+                  receive: <a href={PRIVACY_URL}>what each one gets</a>.
                 </span>
               </p>
 
