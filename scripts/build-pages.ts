@@ -559,7 +559,7 @@ async function main(): Promise<void> {
   // are written and added to the sitemap here rather than folded into `set`.
   for (const page of writingPages) await writeFileAt(fileFor(page.path), renderWritingPage(page, ctx));
   const accuracy = accuracyReport({
-    models: catalog.models,
+    models: set.models.map((page) => page.model),
     evidence: JSON.parse(await readFile(PRICE_EVIDENCE, 'utf8')) as PriceEvidence,
     history,
     providerName: (id) => catalog.providers.find((provider) => provider.id === id)?.name ?? id,

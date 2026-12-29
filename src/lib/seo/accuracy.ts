@@ -34,7 +34,6 @@ export interface Tally {
 export interface VendorAccuracy extends Tally {
   name: string;
   path: string | undefined;
-  models: number;
   /** The oldest reading among the figures seen, YYYY-MM-DD. Absent when none was. */
   oldest: string | undefined;
 }
@@ -93,13 +92,11 @@ export function accuracyReport(input: {
     const vendor = vendors.get(model.providerId) ?? {
       name: input.providerName(model.providerId),
       path: input.providerPath(model.providerId),
-      models: 0,
       figures: 0,
       seen: 0,
       oldest: undefined,
     };
     vendors.set(model.providerId, vendor);
-    vendor.models += 1;
     for (const check of figureChecks(model, evidence)) {
       const group = MAIN_FIELDS.has(check.field) ? main : other;
       group.figures += 1;
@@ -163,28 +160,22 @@ function today(report: AccuracyReport): string {
     seen: report.main.seen + report.other.seen,
   };
   return table(
-    [`On ${day(report.checkedOn)}`, 'On file', 'Seen on the vendor’s page', 'Share'],
+    ['Prices', 'On file', 'Seen', 'Share'],
     ['---', '---:', '---:', '---:'],
     [
-      ['Input and output prices', `${report.main.figures}`, `${report.main.seen}`, share(report.main)],
-      [
-        'Other prices: cached input, cache writes, long prompts, promotions',
-        `${report.other.figures}`,
-        `${report.other.seen}`,
-        share(report.other),
-      ],
-      ['**Every price**', `**${all.figures}**`, `**${all.seen}**`, `**${share(all)}**`],
+      ['Input and output', `${report.main.figures}`, `${report.main.seen}`, share(report.main)],
+      ['All others', `${report.other.figures}`, `${report.other.seen}`, share(report.other)],
+      ['**Total**', `**${all.figures}**`, `**${all.seen}**`, `**${share(all)}**`],
     ],
   );
 }
 
 function vendors(report: AccuracyReport): string {
   return table(
-    ['Vendor', 'Models', 'On file', 'Seen', 'Share', 'Oldest reading'],
-    ['---', '---:', '---:', '---:', '---:', '---'],
+    ['Vendor', 'On file', 'Seen', 'Share', 'Oldest reading'],
+    ['---', '---:', '---:', '---:', '---'],
     report.vendors.map((vendor) => [
       linked(vendor.name, vendor.path),
-      `${vendor.models}`,
       `${vendor.figures}`,
       `${vendor.seen}`,
       share(vendor),
@@ -242,7 +233,7 @@ function inline(report: AccuracyReport): Record<string, string> {
     seenSameDay: `${report.seenSameDay}`,
     checkedOn: day(report.checkedOn),
     since: day(report.history.since),
-    repriced: plural(report.history.repriced, 'time', 'times'),
+    repriced: plural(report.history.repriced, 'price', 'prices'),
     corrected: plural(report.history.corrected, 'price', 'prices'),
   };
 }

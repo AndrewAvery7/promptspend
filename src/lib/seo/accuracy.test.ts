@@ -85,7 +85,7 @@ describe('the accuracy report', () => {
     expect(report.other).toEqual({ figures: 1, seen: 0 });
     expect(report.seenSameDay).toBe(1);
     expect(report.vendors).toEqual([
-      { name: 'Acme', path: '/providers/acme/', models: 2, figures: 5, seen: 2, oldest: '2026-12-20' },
+      { name: 'Acme', path: '/providers/acme/', figures: 5, seen: 2, oldest: '2026-12-20' },
     ]);
   });
 

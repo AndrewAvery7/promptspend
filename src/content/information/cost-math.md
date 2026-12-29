@@ -33,7 +33,7 @@ The prices are frozen, so the answers never change. That also means this file is
 
 ## How we checked the answers
 
-Two separate programs work out every answer: the one that wrote the file, and one in our tests. A third, the engine behind the [calculator](/), checks every case it covers. They must agree before the site can be published. {{costmath.vendorWorked}} of the examples come from a vendor's own page, and our answers match the amounts printed there.
+Two separate programs work out every answer: the one that wrote the file, and one in our tests. A third, the engine behind the [calculator](/), checks every case it covers. They must agree before the site can be published. The file includes {{costmath.vendorWorked}} examples from a vendor's own page, and our answers match the amounts printed there.
 
 We read each vendor's page on the date shown. If you find a mistake, or want a case added, email [info@promptspend.com](mailto:info@promptspend.com) or [open an issue](https://github.com/AndrewAvery7/promptspend/issues).
 

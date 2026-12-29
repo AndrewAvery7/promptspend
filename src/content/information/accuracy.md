@@ -12,11 +12,11 @@ Anyone can say their prices are right. This page lets you check. A program count
 
 We track {{accuracy.models}} models. For {{accuracy.vendorRead}} of them, we took the price from the vendor's own page. For the other {{accuracy.fromFeed}}, it comes from a public price list, and the model's page says so.
 
-Each day a check opens the vendors' pages and looks for every price we have on file. A price counts as seen only if the page shows that same number.
+Each day a check opens the vendors' pages and looks for every price we have on file. A price counts as seen only if the page shows that same number. This is the count from {{accuracy.checkedOn}}. "All others" covers cached input, cache writes, long prompts and promotions.
 
 [[accuracy: today]]
 
-"Not seen" does not mean wrong. Some vendors do not print every price, some pages are hard for a program to read, and prices from a public list are never counted as seen.
+A price that is not seen is not always wrong. It means our daily check did not find the number. Some pages are hard for a program to read. We read those prices ourselves, and the model's page gives the date. Prices from a public list are never counted as seen.
 
 ## Vendor by vendor
 
@@ -26,7 +26,7 @@ Each day a check opens the vendors' pages and looks for every price we have on f
 
 ## When we were wrong
 
-Since {{accuracy.since}}, vendors have changed a price we track {{accuracy.repriced}}. In the same time we found {{accuracy.corrected}} that we had wrong and put right. These are the latest:
+Since {{accuracy.since}}, our record shows {{accuracy.repriced}} changed by vendors. It also shows {{accuracy.corrected}} that we had wrong and put right. These are the latest:
 
 [[accuracy: corrections]]
 

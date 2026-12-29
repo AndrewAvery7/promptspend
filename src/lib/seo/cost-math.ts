@@ -79,15 +79,13 @@ const TRAPS: readonly (readonly [title: string, id: string])[] = [
 function groups(file: CostMathFile): string {
   const counts = new Map<string, number>();
   for (const { group } of file.cases) counts.set(group, (counts.get(group) ?? 0) + 1);
-  return [
-    '| Subject | Tests | What they check |',
-    '| --- | ---: | --- |',
-    ...[...counts].map(([group, count]) => {
+  return [...counts]
+    .map(([group, count]) => {
       const about = GROUPS[group];
       if (!about) throw new Error(`cost-math: the group "${group}" has no description`);
-      return `| ${group.charAt(0).toUpperCase()}${group.slice(1)} | ${count} | ${about} |`;
-    }),
-  ].join('\n');
+      return `- **${group.charAt(0).toUpperCase()}${group.slice(1)} (${count}).** ${about}.`;
+    })
+    .join('\n');
 }
 
 function traps(file: CostMathFile): string {
