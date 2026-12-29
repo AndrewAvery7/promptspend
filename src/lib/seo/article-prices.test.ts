@@ -98,6 +98,44 @@ describe('live price tables in articles', () => {
   });
 });
 
+describe('figures worked out for an article', () => {
+  it('fills prices inside sentences, and says so when a model has left', () => {
+    expect(fill('Pay {{input astra}} in and {{output luna}} out on {{date}}.')).toBe(
+      'Pay $8 in and $0.50 out on December 29, 2026.',
+    );
+    expect(fill('Now {{input nope}}.')).toBe('Now a price no longer listed.');
+    expect(() => fill('{{outptu luna}}')).toThrow('not a figure the build knows');
+    expect(() => fill('{{input}}')).toThrow('needs a model');
+  });
+
+  it('prices one coding session, and ten of them a day', () => {
+    // 318,000 tokens read and 30,000 written: 318 x $0.008 + 30 x $0.04 per thousand.
+    expect(fill('{{session astra}}')).toBe('$3.74');
+    // No cache rate on file for this one, so the two figures agree.
+    expect(fill('{{day astra}}')).toBe('$37.44');
+    const out = fill('[[coding-day: astra, luna]]');
+    expect(out.indexOf('LUNA')).toBeLessThan(out.indexOf('ASTRA'));
+    expect(out).toContain('| [ASTRA](/models/astra/) | $3.74 | $3.74 | $37.44 | $824 |');
+  });
+
+  it('shows a chat costing more per question as it gets longer', () => {
+    const out = fill('[[turns: astra | 1, 10]]');
+    expect(out).toContain('| 1 | 1,200 | 400 |');
+    // Ten turns: 10 x 1,200 plus 600 re-sent 45 times.
+    expect(out).toContain('| 10 | 39,000 | 4,000 |');
+    expect(() => fill('[[turns: astra | many]]')).toThrow('needs lengths');
+  });
+
+  it('names the cheaper of a pair, a tie, and a pair that depends on the mix', () => {
+    const models = [...MODELS, priced('twin', 'a', 8, 40), priced('odd', 'a', 9, 30)];
+    const out = fill('[[pairs: luna vs astra, twin vs astra, odd vs astra, gone-too vs astra]]', models);
+    expect(out).toContain('| $0.10 / $0.50 | [ASTRA](/models/astra/) | $8 / $40 | LUNA |');
+    expect(out).toContain('| Same price |');
+    expect(out).toContain('| Depends on the mix |');
+    expect(() => fill('[[pairs: x vs y]]')).toThrow('names no pair');
+  });
+});
+
 describe('words in an article that have gone out of date', () => {
   const named = (displayName: string, status: Model['status']) => ({ displayName, status });
   const warn = (body: string): string[] =>

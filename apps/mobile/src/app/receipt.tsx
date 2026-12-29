@@ -29,6 +29,7 @@ import {
   type ShareReceiptData,
 } from '@promptspend/core';
 
+import { AboveKeyboard } from '@/components/AboveKeyboard';
 import { AppText as Text } from '@/components/AppText';
 import { AppFooter } from '@/components/AppFooter';
 import { AppearanceSheet, CommandSheet, GlobalActions, type AppSection } from '@/components/AppChrome';
@@ -169,222 +170,225 @@ function ReceiptContent() {
         title="PromptSpend Receipt"
       />
       <SafeAreaView edges={['top', 'right', 'left']} style={styles.safeArea}>
-        <ScrollView
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-          ref={scrollRef}
-        >
-          <View style={styles.header}>
-            <Pressable
-              accessibilityLabel="Return to Home"
-              accessibilityRole="button"
-              onPress={() => router.navigate(APP_ROUTES.home)}
-              style={({ pressed }) => [styles.brand, pressed && styles.pressed]}
-            >
-              <View style={styles.brandMark}>
-                <View style={styles.brandMarkInner} />
-              </View>
-              <Text style={styles.brandName}>PromptSpend</Text>
-            </Pressable>
-            <GlobalActions
-              onAppearance={() => setAppearanceOpen(true)}
-              onSearch={() => setCommandOpen(true)}
-              onTour={startTour}
-            />
-          </View>
-
-          <View style={styles.hero}>
-            <TourTarget id="receipt-audit" scrollRef={scrollRef} style={styles.heroIntro}>
-              <Text style={styles.eyebrow}>PROMPTSPEND RECEIPT · v{RECEIPT_SPEC_VERSION}</Text>
-              <Text accessibilityRole="header" style={styles.title}>
-                Your prompt has a price tag.
-              </Text>
-              <Text style={styles.summary}>
-                Audit a conversation that already happened, then turn the assistant’s structured answer into a
-                private receipt generated on this device.
-              </Text>
-            </TourTarget>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.navigate(helpHref('receipt-overview'))}
-              style={({ pressed }) => [styles.helpButton, pressed && styles.pressed]}
-            >
-              <Ionicons color={theme.accent} name="help-circle-outline" size={19} />
-              <Text style={styles.helpText}>How PromptSpend Receipt works</Text>
-            </Pressable>
-          </View>
-
-          <Step number="1" styles={styles} title="Send the audit instructions">
-            <Text style={styles.body}>
-              Open the existing AI conversation you want to audit. Copy or share the instructions below and
-              send them as the next message. The instructions explicitly exclude themselves, hidden prompts,
-              tools, and private metadata.
-            </Text>
-            <View style={styles.actionRow}>
-              <Action
-                icon="copy-outline"
-                label="Copy instructions"
-                onPress={() => void copyInstructions()}
-                primary
-                styles={styles}
-              />
-              <Action
-                icon="share-outline"
-                label="Share instructions"
-                onPress={() => void shareInstructions()}
-                styles={styles}
-              />
-            </View>
-          </Step>
-
-          <Step number="2" styles={styles} title="Import the assistant’s share block">
-            <Text style={styles.body}>
-              Copy only the fenced <Text style={styles.strong}>promptspend-receipt</Text> JSON block from the
-              assistant’s answer. PromptSpend validates it locally and never uploads or saves the pasted
-              result.
-            </Text>
-            <TextInput
-              accessibilityLabel="Assistant receipt JSON"
-              autoCapitalize="none"
-              autoCorrect={false}
-              maxLength={SHARE_RECEIPT_LIMITS.input}
-              multiline
-              onChangeText={setAssistantResult}
-              placeholder={'```promptspend-receipt\n{ "conversation": "47 visible turns", ... }\n```'}
-              placeholderTextColor={theme.mutedText}
-              style={styles.input}
-              value={assistantResult}
-            />
-            <View style={styles.actionRow}>
-              <Action
-                icon="clipboard-outline"
-                label="Import clipboard"
-                onPress={() => void pasteResult()}
-                primary
-                styles={styles}
-              />
-              <Action
-                icon="download-outline"
-                label="Import pasted JSON"
-                onPress={() => importResult(assistantResult)}
-                styles={styles}
-              />
-            </View>
-          </Step>
-
-          {notice ? <LiveText style={styles.notice}>{notice}</LiveText> : null}
-
-          <Step number="3" styles={styles} title="Review before sharing">
-            <Text style={styles.body}>
-              This is an estimate, not an invoice. Unknown models, ranges, unavailable prices, and quality
-              caveats remain visible rather than being converted into false precision.
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: editing }}
-              onPress={() => setEditing((value) => !value)}
-              style={({ pressed }) => [styles.editToggle, pressed && styles.pressed]}
-            >
-              <Text style={styles.editToggleText}>
-                {editing ? 'Hide editable fields' : 'Review or edit receipt fields'}
-              </Text>
-              <Ionicons color={theme.accent} name={editing ? 'chevron-up' : 'chevron-down'} size={20} />
-            </Pressable>
-            {editing &&
-              FIELDS.map(({ key, label }) => (
-                <View key={key} style={styles.field}>
-                  <Text style={styles.fieldLabel}>{label}</Text>
-                  <TextInput
-                    accessibilityLabel={label}
-                    maxLength={key === 'note' ? SHARE_RECEIPT_LIMITS.note : SHARE_RECEIPT_LIMITS.field}
-                    onChangeText={(value) => setData((current) => ({ ...current, [key]: value }))}
-                    style={[styles.fieldInput, key === 'note' && styles.fieldInputMultiline]}
-                    multiline={key === 'note'}
-                    value={data[key]}
-                  />
-                </View>
-              ))}
-          </Step>
-
-          <View
-            accessible
-            accessibilityRole="image"
-            accessibilityLabel={receiptAccessibilityLabel(data)}
-            style={styles.previewFrame}
+        <AboveKeyboard>
+          <ScrollView
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+            ref={scrollRef}
           >
-            <View collapsable={false} ref={receiptRef} style={styles.receipt}>
-              <Text allowFontScaling={false} style={styles.receiptBrand}>
-                PROMPTSPEND
+            <View style={styles.header}>
+              <Pressable
+                accessibilityLabel="Return to Home"
+                accessibilityRole="button"
+                onPress={() => router.navigate(APP_ROUTES.home)}
+                style={({ pressed }) => [styles.brand, pressed && styles.pressed]}
+              >
+                <View style={styles.brandMark}>
+                  <View style={styles.brandMarkInner} />
+                </View>
+                <Text style={styles.brandName}>PromptSpend</Text>
+              </Pressable>
+              <GlobalActions
+                onAppearance={() => setAppearanceOpen(true)}
+                onSearch={() => setCommandOpen(true)}
+                onTour={startTour}
+              />
+            </View>
+
+            <View style={styles.hero}>
+              <TourTarget id="receipt-audit" scrollRef={scrollRef} style={styles.heroIntro}>
+                <Text style={styles.eyebrow}>PROMPTSPEND RECEIPT · v{RECEIPT_SPEC_VERSION}</Text>
+                <Text accessibilityRole="header" style={styles.title}>
+                  Your prompt has a price tag.
+                </Text>
+                <Text style={styles.summary}>
+                  Audit a conversation that already happened, then turn the assistant’s structured answer into
+                  a private receipt generated on this device.
+                </Text>
+              </TourTarget>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.navigate(helpHref('receipt-overview'))}
+                style={({ pressed }) => [styles.helpButton, pressed && styles.pressed]}
+              >
+                <Ionicons color={theme.accent} name="help-circle-outline" size={19} />
+                <Text style={styles.helpText}>How PromptSpend Receipt works</Text>
+              </Pressable>
+            </View>
+
+            <Step number="1" styles={styles} title="Send the audit instructions">
+              <Text style={styles.body}>
+                Open the existing AI conversation you want to audit. Copy or share the instructions below and
+                send them as the next message. The instructions explicitly exclude themselves, hidden prompts,
+                tools, and private metadata.
               </Text>
-              <Text allowFontScaling={false} style={styles.receiptEyebrow}>
-                YOUR AI RECEIPT
+              <View style={styles.actionRow}>
+                <Action
+                  icon="copy-outline"
+                  label="Copy instructions"
+                  onPress={() => void copyInstructions()}
+                  primary
+                  styles={styles}
+                />
+                <Action
+                  icon="share-outline"
+                  label="Share instructions"
+                  onPress={() => void shareInstructions()}
+                  styles={styles}
+                />
+              </View>
+            </Step>
+
+            <Step number="2" styles={styles} title="Import the assistant’s share block">
+              <Text style={styles.body}>
+                Copy only the fenced <Text style={styles.strong}>promptspend-receipt</Text> JSON block from
+                the assistant’s answer. PromptSpend validates it locally and never uploads or saves the pasted
+                result.
               </Text>
-              <Text allowFontScaling={false} style={styles.receiptTitle}>
-                YOUR PROMPT{`\n`}HAS A PRICE TAG.
+              <TextInput
+                accessibilityLabel="Assistant receipt JSON"
+                autoCapitalize="none"
+                autoCorrect={false}
+                maxLength={SHARE_RECEIPT_LIMITS.input}
+                multiline
+                onChangeText={setAssistantResult}
+                placeholder={'```promptspend-receipt\n{ "conversation": "47 visible turns", ... }\n```'}
+                placeholderTextColor={theme.mutedText}
+                style={styles.input}
+                value={assistantResult}
+              />
+              <View style={styles.actionRow}>
+                <Action
+                  icon="clipboard-outline"
+                  label="Import clipboard"
+                  onPress={() => void pasteResult()}
+                  primary
+                  styles={styles}
+                />
+                <Action
+                  icon="download-outline"
+                  label="Import pasted JSON"
+                  onPress={() => importResult(assistantResult)}
+                  styles={styles}
+                />
+              </View>
+            </Step>
+
+            {notice ? <LiveText style={styles.notice}>{notice}</LiveText> : null}
+
+            <Step number="3" styles={styles} title="Review before sharing">
+              <Text style={styles.body}>
+                This is an estimate, not an invoice. Unknown models, ranges, unavailable prices, and quality
+                caveats remain visible rather than being converted into false precision.
               </Text>
-              {FIELDS.slice(0, 6).map(({ key, label }) => (
-                <View key={key} style={styles.receiptRow}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: editing }}
+                onPress={() => setEditing((value) => !value)}
+                style={({ pressed }) => [styles.editToggle, pressed && styles.pressed]}
+              >
+                <Text style={styles.editToggleText}>
+                  {editing ? 'Hide editable fields' : 'Review or edit receipt fields'}
+                </Text>
+                <Ionicons color={theme.accent} name={editing ? 'chevron-up' : 'chevron-down'} size={20} />
+              </Pressable>
+              {editing &&
+                FIELDS.map(({ key, label }) => (
+                  <View key={key} style={styles.field}>
+                    <Text style={styles.fieldLabel}>{label}</Text>
+                    <TextInput
+                      accessibilityLabel={label}
+                      maxLength={key === 'note' ? SHARE_RECEIPT_LIMITS.note : SHARE_RECEIPT_LIMITS.field}
+                      onChangeText={(value) => setData((current) => ({ ...current, [key]: value }))}
+                      style={[styles.fieldInput, key === 'note' && styles.fieldInputMultiline]}
+                      multiline={key === 'note'}
+                      value={data[key]}
+                    />
+                  </View>
+                ))}
+            </Step>
+
+            <View
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={receiptAccessibilityLabel(data)}
+              style={styles.previewFrame}
+            >
+              <View collapsable={false} ref={receiptRef} style={styles.receipt}>
+                <Text allowFontScaling={false} style={styles.receiptBrand}>
+                  PROMPTSPEND
+                </Text>
+                <Text allowFontScaling={false} style={styles.receiptEyebrow}>
+                  YOUR AI RECEIPT
+                </Text>
+                <Text allowFontScaling={false} style={styles.receiptTitle}>
+                  YOUR PROMPT{`\n`}HAS A PRICE TAG.
+                </Text>
+                {FIELDS.slice(0, 6).map(({ key, label }) => (
+                  <View key={key} style={styles.receiptRow}>
+                    <Text allowFontScaling={false} style={styles.receiptLabel}>
+                      {label.toUpperCase()}
+                    </Text>
+                    <Text allowFontScaling={false} style={styles.receiptValue}>
+                      {data[key]}
+                    </Text>
+                  </View>
+                ))}
+                <View style={styles.difference}>
                   <Text allowFontScaling={false} style={styles.receiptLabel}>
-                    {label.toUpperCase()}
+                    PRICE DIFFERENCE
                   </Text>
-                  <Text allowFontScaling={false} style={styles.receiptValue}>
-                    {data[key]}
+                  <Text allowFontScaling={false} style={styles.differenceValue}>
+                    {data.priceDifference}
                   </Text>
                 </View>
-              ))}
-              <View style={styles.difference}>
-                <Text allowFontScaling={false} style={styles.receiptLabel}>
-                  PRICE DIFFERENCE
+                <Text allowFontScaling={false} style={styles.receiptNote}>
+                  {data.note}
                 </Text>
-                <Text allowFontScaling={false} style={styles.differenceValue}>
-                  {data.priceDifference}
+                <Text allowFontScaling={false} style={styles.receiptUrl}>
+                  PROMPTSPEND.COM
                 </Text>
               </View>
-              <Text allowFontScaling={false} style={styles.receiptNote}>
-                {data.note}
-              </Text>
-              <Text allowFontScaling={false} style={styles.receiptUrl}>
-                PROMPTSPEND.COM
-              </Text>
             </View>
-          </View>
 
-          <View style={styles.shareActions}>
-            <Action
-              disabled={!imported || sharing}
-              icon="image-outline"
-              label={sharing ? 'Creating PNG…' : 'Share receipt image'}
-              onPress={() => void shareImage()}
-              primary
-              styles={styles}
-            />
-            <Action
-              disabled={!imported}
-              icon="text-outline"
-              label="Share readable text"
-              onPress={() => void shareText()}
-              styles={styles}
-            />
-          </View>
-          {!imported && (
-            <Text style={styles.privateNote}>
-              Sharing unlocks after a valid assistant result is imported. Nothing on this screen is persisted.
-            </Text>
-          )}
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => {
-              trackEvent({ name: 'link_open', link: 'receipt_page' });
-              void WebBrowser.openBrowserAsync(RECEIPT_PAGE_URL).catch(() =>
-                setNotice('The specification could not open. Check your connection and try again.'),
-              );
-            }}
-            style={styles.websiteLink}
-          >
-            <Text style={styles.helpText}>Open the complete specification and demonstration ↗</Text>
-          </Pressable>
-          <AppFooter />
-        </ScrollView>
+            <View style={styles.shareActions}>
+              <Action
+                disabled={!imported || sharing}
+                icon="image-outline"
+                label={sharing ? 'Creating PNG…' : 'Share receipt image'}
+                onPress={() => void shareImage()}
+                primary
+                styles={styles}
+              />
+              <Action
+                disabled={!imported}
+                icon="text-outline"
+                label="Share readable text"
+                onPress={() => void shareText()}
+                styles={styles}
+              />
+            </View>
+            {!imported && (
+              <Text style={styles.privateNote}>
+                Sharing unlocks after a valid assistant result is imported. Nothing on this screen is
+                persisted.
+              </Text>
+            )}
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => {
+                trackEvent({ name: 'link_open', link: 'receipt_page' });
+                void WebBrowser.openBrowserAsync(RECEIPT_PAGE_URL).catch(() =>
+                  setNotice('The specification could not open. Check your connection and try again.'),
+                );
+              }}
+              style={styles.websiteLink}
+            >
+              <Text style={styles.helpText}>Open the complete specification and demonstration ↗</Text>
+            </Pressable>
+            <AppFooter />
+          </ScrollView>
+        </AboveKeyboard>
       </SafeAreaView>
       <AppearanceSheet onClose={() => setAppearanceOpen(false)} visible={appearanceOpen} />
       {launch.catalogResult?.catalog && (
