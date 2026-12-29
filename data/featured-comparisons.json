@@ -1,5 +1,5 @@
 {
-  "$comment": "Comparison pages that carry the full analysis: a verdict per workload, break-even points, price history and a sourced benchmark. Chosen by hand as the current flagship and popular pairs (SEO register item 3.8). While this list is being worked through, new comparison pages are frozen (maxComparisons 0 in build-pages and check-pages).",
+  "$comment": "Comparison pages that carry the full analysis: a verdict per workload, break-even points, price history and a sourced benchmark. Since 2026-12-29 a rule picks them on every build (src/lib/seo/featured-pairs.ts): both models current, scored, from different vendors, and recent or high scoring. This list is the hand-picked part: a pair here is featured first for as long as it qualifies, and is passed over, without an error, once it does not (SEO register item 3.8). While this list is being worked through, new comparison pages are frozen (maxComparisons 0 in build-pages and check-pages).",
   "slugs": [
     "claude-opus-5-6-vs-gpt-6-3-astra",
     "claude-opus-5-6-vs-gemini-4-neon",
