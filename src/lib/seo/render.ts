@@ -88,6 +88,7 @@ import {
   workloadVerdict,
   type BenchmarkEntry,
 } from './featured';
+import { RATE_LABEL } from '../pricing/history';
 import {
   correctionCount,
   hasChartableMove,
@@ -889,6 +890,13 @@ function rateRows(model: Model, pricing: Pricing): string {
         'cachedInput',
       ),
     );
+  } else if (pricing.noCachedInputPrice === true) {
+    rows.push(`            <tr>
+              <th scope="row">Cached input</th>
+              <td class="num"><span class="muted">not published</span></td>
+              <td class="num"><span class="muted">not published</span></td>
+              <td class="muted">The vendor&rsquo;s price table shows no cached-input price for this model. Estimates count cached tokens at the full input rate.</td>
+            </tr>`);
   }
   if (pricing.cacheWrite !== undefined) {
     rows.push(
@@ -1046,23 +1054,6 @@ export function faqLd(faqs: Faq[]): unknown[] {
 
 // ------------------------------------------------------- price history
 
-const FIELD_LABEL: Record<string, string> = {
-  input: 'Input',
-  output: 'Output',
-  cachedInput: 'Cached input',
-  cacheWrite: 'Cache write',
-  cacheWrite1h: 'Cache write (1 hour)',
-  cacheStoragePerMillionTokenHour: 'Cache storage / hour',
-  batchDiscount: 'Batch discount',
-  batchCachedInputDiscount: 'Batch discount on cached input',
-  'longContext.thresholdTokens': 'Long-context threshold',
-  'longContext.input': 'Long-context input',
-  'longContext.output': 'Long-context output',
-  'intro.input': 'Intro input',
-  'intro.output': 'Intro output',
-  'intro.until': 'Intro rate ends',
-};
-
 function historyValue(raw: string, unit: string): string {
   if (raw === '') return 'not recorded';
   if (unit === 'multiplier') return `×${raw}`;
@@ -1078,7 +1069,7 @@ function historyRow(change: RateChange): string {
       : 'PromptSpend corrected a misreading; the vendor&rsquo;s rate did not move';
   return `            <tr>
               <td class="when">${escapeHtml(change.date)}</td>
-              <th scope="row">${escapeHtml(FIELD_LABEL[change.field] ?? change.field)}</th>
+              <th scope="row">${escapeHtml(RATE_LABEL[change.field] ?? change.field)}</th>
               <td class="num">${escapeHtml(historyValue(change.from, change.unit))}</td>
               <td class="num">${escapeHtml(historyValue(change.to, change.unit))}</td>
               <td class="muted">${what}</td>
@@ -1169,7 +1160,7 @@ function recentChangesSection(set: PageSet, ctx: RenderContext): string {
       return `            <tr>
               <td class="when">${escapeHtml(move.date)}</td>
               <td><a href="${escapeHtml(href(ctx, entry.path))}">${escapeHtml(entry.model.displayName)}</a></td>
-              <th scope="row">${escapeHtml(FIELD_LABEL[move.field] ?? move.field)}</th>
+              <th scope="row">${escapeHtml(RATE_LABEL[move.field] ?? move.field)}</th>
               <td class="num">${escapeHtml(rate(move.from))}</td>
               <td class="num">${escapeHtml(rate(move.to))}</td>
               <td class="num ${change < 0 ? 'save' : 'cost'}">${escapeHtml(`${change < 0 ? '−' : '+'}${formatPercent(Math.abs(change))}`)} <span class="unit">${direction}</span></td>
@@ -1599,18 +1590,23 @@ function providerDetail(page: ProviderPage, ctx: RenderContext): string {
       : `Output prices across ${name}'s ${current.length} current models run from ${money(cheapest.effective.output)} per 1M tokens (${cheapest.model.displayName}${untilPromoEnds(cheapest.model.pricing, cheapest.effective)}) to ${money(dearest.effective.output)} (${dearest.model.displayName}${untilPromoEnds(dearest.model.pricing, dearest.effective)})${cheapest.effective.output > 0 ? `, a ${(dearest.effective.output / cheapest.effective.output).toFixed(0)}x spread` : ''}. Picking the smallest model that does the job is usually the biggest saving available.`;
 
   const cached = current.filter((entry) => entry.effective.cachedInput !== undefined);
+  const unpublished = current
+    .filter((entry) => entry.model.pricing.noCachedInputPrice === true)
+    .map((entry) => entry.model.displayName);
   const discounts =
     current.length === 1
       ? `${
           cached.length > 0
             ? `${cheapest.model.displayName} has a cached-input rate, ${Math.round((1 - cheapest.effective.cachedInput! / cheapest.effective.input) * 100)}% off its fresh input rate`
-            : `We have no cached-input rate on file for ${cheapest.model.displayName}`
+            : cheapest.model.pricing.noCachedInputPrice === true
+              ? `${name} does not publish a cached-input price for ${cheapest.model.displayName}`
+              : `We have no cached-input rate on file for ${cheapest.model.displayName}`
         }. ${batchSentence(cheapest.model)}`
       : `${cached.length} of ${current.length} current models have a cached-input rate on file${
           cached.length > 0
             ? `, from ${Math.round((1 - cached[0]!.effective.cachedInput! / cached[0]!.effective.input) * 100)}% off the fresh input rate on ${cached[0]!.model.displayName}`
             : ''
-        }. ${batchCoverage(current.map((entry) => entry.model))}`;
+        }. ${unpublished.length > 0 ? `${name} does not publish a cached-input price for ${sentenceList(unpublished)}. ` : ''}${batchCoverage(current.map((entry) => entry.model))}`;
 
   let moves = '';
   if (ctx.history) {
@@ -2628,7 +2624,7 @@ function changesTable(
           : `<td class="num ${row.change < 0 ? 'save' : 'cost'}">${escapeHtml(`${row.change < 0 ? '−' : '+'}${formatPercent(Math.abs(row.change))}`)} <span class="unit">${row.change < 0 ? 'cut' : 'rise'}</span></td>`;
       return `              <tr>
                 <td>${link(row)}</td>
-                <th scope="row">${escapeHtml(FIELD_LABEL[row.field] ?? row.field)}</th>
+                <th scope="row">${escapeHtml(RATE_LABEL[row.field] ?? row.field)}</th>
                 <td class="num">${changeCell(row.from, row.unit)}</td>
                 <td class="num">${changeCell(row.to, row.unit)}</td>${withPercent ? `\n                ${percent}` : ''}
               </tr>`;

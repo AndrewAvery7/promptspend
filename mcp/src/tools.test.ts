@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Catalog } from '@/lib/pricing/catalog';
 import { SERVER_INFO } from './schema';
 import { compareModels } from '@/lib/engine/cost';
-import type { PricingCatalog } from '@/lib/pricing/types';
+import type { Model, PricingCatalog } from '@/lib/pricing/types';
 import { estimateCost, findCheaper, getPrice, getPriceOn, resolveModel } from './tools';
 import type { HistoryRow, PriceHistory } from '@/lib/pricing/history';
 import { provenanceOf } from './provenance';
@@ -704,5 +704,22 @@ describe('video models are pointed to /video/, never priced in tokens', () => {
   it('a video family name does not swallow an image or text model', () => {
     expect((getPrice(catalog, AT, 'grok-imagine-image-2.0') as { section?: string }).section).toBe('images');
     expect((getPrice(catalog, AT, 'gpt-test-pro') as { model?: string }).model).toBe('gpt-test-pro');
+  });
+});
+
+describe('a cached-input price the vendor does not publish', () => {
+  it('is said to be unpublished rather than left out in silence', () => {
+    const base = catalog.get('promo-test-one')!;
+    const unpriced: Model = {
+      ...base,
+      id: 'no-cached-price',
+      pricing: { input: 0.1, output: 0.1, noCachedInputPrice: true },
+    };
+    const r = getPrice(new Catalog({ ...RAW, models: [unpriced] }), AT, 'no-cached-price') as Record<
+      string,
+      unknown
+    >;
+    expect(r.cached_input_per_million_usd).toBeUndefined();
+    expect(r.cached_input_note).toMatch(/^Not published/);
   });
 });

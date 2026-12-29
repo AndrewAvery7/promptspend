@@ -239,6 +239,11 @@ export function openApiDocument(origin: string): unknown {
             type: 'boolean',
             description: "True only when the vendor's own page shows this model has no batch discount.",
           },
+          noCachedInputPrice: {
+            type: 'boolean',
+            description:
+              "True only when the vendor's own price table shows no cached-input price for this model. The price is not published; it is not free. Added 2026-12-29.",
+          },
           intro: {
             type: 'object',
             required: ['input', 'output', 'until'],

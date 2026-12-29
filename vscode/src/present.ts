@@ -132,6 +132,8 @@ export function hoverMarkdown(
   ];
   if (pricing.cachedInput !== undefined) {
     rows.push(`| Cached input | ${formatRate(pricing.cachedInput)} per 1M |`);
+  } else if (pricing.noCachedInputPrice === true) {
+    rows.push('| Cached input | not published by the vendor |');
   }
   if (pricing.cacheWrite !== undefined) {
     rows.push(`| Cache write | ${formatRate(pricing.cacheWrite)} per 1M |`);

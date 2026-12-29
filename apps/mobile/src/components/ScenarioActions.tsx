@@ -5,7 +5,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '@/components/AppText';
-import { effectivePricing, encodeScenario, type Catalog, type ComparisonRow } from '@promptspend/core';
+import { effectivePricing, shareUrl, type Catalog, type ComparisonRow } from '@promptspend/core';
 import { hasExactTokenizer } from '@promptspend/core/tokenize/exact';
 
 import type { PromptFieldKey } from '@/lib/promptInput';
@@ -223,7 +223,7 @@ export function ScenarioActions(props: ScenarioActionsProps) {
 }
 
 export function buildScenarioUrl(props: ScenarioActionsProps): string {
-  const query = encodeScenario({
+  return shareUrl({
     cachedInputShare: props.cacheShare,
     conversationsPerDay: props.conversationsPerDay,
     modelIds: [...props.modelIds].slice(0, 4),
@@ -237,7 +237,6 @@ export function buildScenarioUrl(props: ScenarioActionsProps): string {
     useBatchApi: props.batchEnabled,
     userTokens: props.userTokens,
   });
-  return `https://promptspend.com/estimate/?${query}`;
 }
 
 export function csvForRows(props: ScenarioActionsProps): string {
