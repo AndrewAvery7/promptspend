@@ -25,6 +25,7 @@ import {
   type PriceChange,
   type WeekEntry,
 } from '../changes';
+import type { CatalogStatus } from '../catalog-status';
 
 const BRAND = '#2456e6';
 const INK = '#15181d';
@@ -311,7 +312,11 @@ ${footerText(links.unsubscribeUrl, links.preferencesUrl, links.siteUrl)}`;
   };
 }
 
-export function renderDigest(sets: ChangeSet[], links: Links): RenderedEmail {
+export function renderDigest(
+  sets: ChangeSet[],
+  links: Links,
+  status: CatalogStatus | null = null,
+): RenderedEmail {
   const entries = summariseWeek(sets);
   const quiet = entries.length === 0;
   const headline = quiet
@@ -319,19 +324,28 @@ export function renderDigest(sets: ChangeSet[], links: Links): RenderedEmail {
     : `This week in LLM pricing: ${countChanges(entries.map((entry) => entry.change))}`;
 
   // Only what is known. It used to add that "every source agreed", which
-  // nothing had checked and which was sometimes untrue.
+  // nothing had checked and which was sometimes untrue. The figures come from
+  // the published check, and without them nothing is claimed.
+  const checked = status
+    ? `At the last check, on ${formatDay(status.checkedAt)}, vendors' own pages confirmed ${status.confirmed} prices, and ${
+        status.disputed === 0
+          ? 'none are marked as disputed.'
+          : `${status.disputed} ${status.disputed === 1 ? 'is' : 'are'} marked as disputed.`
+      }`
+    : '';
   const intro = quiet
     ? 'Nothing moved in the models you follow this week.'
     : 'Here is everything that moved in the models you follow.';
 
   const body = `<h1 class="ps-ink" style="margin:0 0 6px;font:700 24px/1.25 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${INK};letter-spacing:-0.02em;">${escapeHtml(headline)}</h1>
 <p style="margin:0;">${escapeHtml(intro)}</p>
+${checked ? `<p class="ps-muted" style="margin:10px 0 0;font-size:13.5px;color:${MUTED};">${escapeHtml(checked)} <a href="${links.siteUrl}corrections/" style="color:${BRAND};">How prices are checked</a></p>` : ''}
 ${quiet ? '' : changeTable(entries)}
 ${button(links.siteUrl, quiet ? 'Open PromptSpend' : 'See what it costs you')}`;
 
   const text = `${headline}
 
-${intro}
+${intro}${checked ? `\n${checked}` : ''}
 ${quiet ? '' : `\n${entries.map((entry) => `  • ${describeWeek(entry)}`).join('\n')}\n`}
 ${links.siteUrl}
 

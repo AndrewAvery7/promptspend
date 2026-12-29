@@ -75,6 +75,9 @@
   // price sync's own 07:17 schedule hours late (16:48 to 22:21 UTC through
   // November 2026); a Cloudflare timer fires on the minute, so this one starts
   // the sync and the later firings retry it and warn if the catalog is old.
-  // src/index.ts tells the two apart by the digest's exact string.
-  "triggers": { "crons": ["0 14 * * MON", "17 7,9,13,19 * * *"] },
+  //
+  // Deliveries, every five minutes: sends whatever is still owed (src/fanout.ts)
+  // and, once an hour, files an issue if it is not getting out (src/alarm.ts).
+  // src/index.ts tells these apart by their exact strings.
+  "triggers": { "crons": ["0 14 * * MON", "17 7,9,13,19 * * *", "*/5 * * * *"] },
 }

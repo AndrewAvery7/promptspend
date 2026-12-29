@@ -21,7 +21,25 @@ export interface OutboundEmail {
   headers?: Record<string, string>;
 }
 
-export type EmailSendResult = { ok: true; id?: string } | { ok: false; retryable: boolean; detail: string };
+/**
+ * Whose fault a failure is, because that decides who pays for it.
+ *
+ *   recipient  this address cannot receive mail: the only kind that counts
+ *              against a subscriber
+ *   busy       the provider is unwell or asks us to slow down
+ *   rejected   the provider refused this one message
+ *   service    the provider refuses us: an expired key, a paused account, a
+ *              domain that is not set up. Every other message would fail too.
+ */
+export type EmailFailure = 'recipient' | 'busy' | 'rejected' | 'service';
+
+export type EmailSendResult = { ok: true; id?: string } | { ok: false; reason: EmailFailure; detail: string };
+
+/** Cloudflare's code for an address it will not send to after earlier bounces. */
+const RECIPIENT_SUPPRESSED = 10205;
+
+/** Long enough for a slow provider, short enough not to use up a whole run. */
+const SEND_TIMEOUT_MS = 15_000;
 
 export interface EmailTransport {
   readonly name: string;
@@ -64,31 +82,43 @@ class CloudflareTransport implements EmailTransport {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify(body),
+          signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
         },
       );
     } catch (cause) {
-      return {
-        ok: false,
-        retryable: true,
-        detail: cause instanceof Error ? cause.message : 'network error',
-      };
+      return { ok: false, reason: 'busy', detail: cause instanceof Error ? cause.name : 'network error' };
     }
 
+    const payload = (await response.json().catch(() => null)) as SendResponse | null;
+
     if (response.ok) {
-      const payload = (await response.json().catch(() => null)) as { result?: { id?: string } } | null;
+      // A bounce arrives inside a *successful* response.
+      const bounced = payload?.result?.permanent_bounces ?? [];
+      if (bounced.some((address) => address.toLowerCase() === message.to.toLowerCase())) {
+        return { ok: false, reason: 'recipient', detail: 'permanent bounce' };
+      }
       return { ok: true, id: payload?.result?.id };
     }
 
     // Provider response bodies can echo recipient addresses or message
-    // content. Status is enough to classify and operate the retry policy.
-    // 429 and 5xx are worth another attempt; a 4xx is a message this transport
-    // will never accept, and retrying it just burns quota against the same wall.
-    return {
-      ok: false,
-      retryable: response.status === 429 || response.status >= 500,
-      detail: `HTTP ${response.status}`,
-    };
+    // content. The status and the numeric codes are enough to classify a
+    // failure, and are all that is ever logged.
+    const codes = (payload?.errors ?? []).map((error) => error?.code).filter(Number.isInteger);
+    const detail = `HTTP ${response.status}${codes.length > 0 ? ` code ${codes.join(', ')}` : ''}`;
+    return { ok: false, reason: failureFor(response.status, codes), detail };
   }
+}
+
+interface SendResponse {
+  result?: { id?: string; permanent_bounces?: string[] };
+  errors?: { code?: number }[];
+}
+
+function failureFor(status: number, codes: (number | undefined)[]): EmailFailure {
+  if (codes.includes(RECIPIENT_SUPPRESSED)) return 'recipient';
+  if (status === 429 || status >= 500) return 'busy';
+  if (status === 401 || status === 403 || status === 404 || status === 409) return 'service';
+  return 'rejected';
 }
 
 /**
