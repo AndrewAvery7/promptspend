@@ -70,6 +70,9 @@ const VIDEO_FILE_READERS = new Set([
   'scripts/verify-vendors.ts',
   'scripts/lib/video-check.ts',
   'scripts/lib/video-check.test.ts',
+  // The alarm on the daily checks opens that step's report
+  // (vendor-check-video.json), never the catalog: it reads no price.
+  'scripts/watch-checks.ts',
 ]);
 
 /** The image section's own code, which must not read video prices either. */

@@ -1,0 +1,53 @@
+name: Watch the daily checks
+# A check that can no longer read its source finds nothing wrong, so it looks
+# exactly like a healthy one. Google changed its deprecations page in
+# mid-December 2026 and the shut-down check read zero dates from it for twelve
+# days while every run stayed green.
+#
+# Each morning's checks leave a dated report in the repository. This reads the
+# reports and keeps one issue, "A daily check cannot read its source": a page
+# unread for a second day, a whole check that read nothing, or a report that has
+# stopped being written. The run fails while anything is listed, and the issue
+# closes itself once everything reads again. Rules: scripts/lib/check-health.ts.
+#
+# A workflow of its own, not a step in the sync: a blind check must be loud
+# without holding back the day's prices, and a sync that never ran cannot
+# report on itself.
+#
+# Actions are pinned to commit SHAs, not tags, like every other workflow here.
+on:
+  # The sync dispatches this as it finishes; the schedule covers the day it does not.
+  schedule:
+    - cron: '23 10 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: watch-checks
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install reviewed dependencies only
+        run: |
+          npm ci --ignore-scripts
+          npm rebuild esbuild
+
+      - name: Raise, refresh or close the alarm
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: npx tsx scripts/watch-checks.ts
