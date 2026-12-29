@@ -1,25 +1,16 @@
-import { SELF, env } from 'cloudflare:test';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { SELF, createExecutionContext, env, waitOnExecutionContext } from 'cloudflare:test';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import worker from './index';
+import { recordEvent } from './db/outbox';
+import type { Env } from './env';
+import { clearDatabase, subscribe } from '../test/helpers';
 import { signPayload } from './lib/signature';
 import type { ChangeSet } from './changes';
 
 const API = 'https://alerts.example.com';
 const ORIGIN = 'https://andrewavery7.github.io';
 
-beforeEach(async () => {
-  for (const table of [
-    'email_manage_codes',
-    'email_subscribers',
-    'launch_subscribers',
-    'push_subscriptions',
-    'follows',
-    'events',
-    'deliveries',
-    'rate_limits',
-  ]) {
-    await env.DB.exec(`DELETE FROM ${table}`);
-  }
-});
+beforeEach(clearDatabase);
 
 function post(path: string, body: unknown, headers: Record<string, string> = {}) {
   return SELF.fetch(`${API}${path}`, {
@@ -54,6 +45,44 @@ describe('meta endpoints', () => {
     // The key pair check is the point of this endpoint: a mismatched pair
     // produces valid-looking JWTs that every push service silently rejects.
     expect(body.checks.vapidKeyPair).toBe('ok');
+    expect(body.checks.lastDelivered).toEqual({ email: null, push: null, digest: null });
+  });
+
+  const healthWith = async (changes: Partial<Env>) =>
+    worker.fetch!(
+      new Request(`${API}/health`) as never,
+      { ...env, ...changes } as Env,
+      createExecutionContext(),
+    );
+
+  /** It answered 200 for a mismatched pair, the failure it was written to catch. */
+  it('is unhealthy when the push keys do not belong together', async () => {
+    const response = await healthWith({ VAPID_PRIVATE_KEY: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE' });
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({
+      ok: false,
+      checks: { vapidKeyPair: 'not a matching pair' },
+    });
+  });
+
+  it('is unhealthy without what it needs to send email', async () => {
+    expect((await healthWith({ EMAIL_TRANSPORT: 'cloudflare', EMAIL_API_TOKEN: undefined })).status).toBe(
+      503,
+    );
+    expect((await healthWith({ VAPID_PUBLIC_KEY: undefined })).status).toBe(503);
+  });
+
+  it('is unhealthy while mail is stuck, and says nothing about who', async () => {
+    await subscribe('reader@example.com', 'all', []);
+    await recordEvent(env.DB, 'e1', '{}', ['m']);
+    await env.DB.prepare('UPDATE events SET created_at = ?')
+      .bind(new Date(Date.now() - 2 * 3600_000).toISOString())
+      .run();
+    const response = await healthWith({});
+    expect(response.status).toBe(503);
+    const text = await response.text();
+    expect(text).toContain('"emailQueue":"stuck"');
+    expect(text).not.toContain('reader');
   });
 
   it('publishes the VAPID public key so the browser can subscribe', async () => {
@@ -501,6 +530,67 @@ describe('notify', () => {
     const response = await signedPost({ eventId: 'short', generatedAt: 'nonsense', changes: [] });
     expect(response.status).toBe(400);
     expect(((await response.json()) as { error: string }).error).toContain('invalid');
+  });
+});
+
+describe('timers', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const fire = async (cron: string, at: string) => {
+    const ctx = createExecutionContext();
+    await worker.scheduled!(
+      { cron, scheduledTime: Date.parse(at), noRetry() {} } as ScheduledController,
+      env,
+      ctx,
+    );
+    await waitOnExecutionContext(ctx);
+  };
+
+  it('delivers what is still owed every five minutes', async () => {
+    await subscribe('reader@example.com', 'all', []);
+    const set: ChangeSet = {
+      eventId: 'catalog-abc123def456',
+      generatedAt: '2026-08-02T06:00:00.000Z',
+      changes: [
+        {
+          modelId: 'm',
+          displayName: 'M',
+          provider: 'OpenAI',
+          kind: 'price',
+          before: { input: 5, output: 30 },
+          after: { input: 4, output: 24 },
+        },
+      ],
+    };
+    await recordEvent(env.DB, set.eventId, JSON.stringify(set), ['m']);
+    await fire('*/5 * * * *', '2026-12-29T09:05:00Z');
+    expect(await env.DB.prepare('SELECT outcome FROM deliveries').first()).toEqual({ outcome: 'sent' });
+  });
+
+  it('starts a digest that the Monday timer missed, once', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 503 }));
+    await subscribe('reader@example.com', 'all', [], 'weekly');
+    await fire('*/5 * * * *', '2026-12-28T14:35:00Z');
+    await fire('0 14 * * MON', '2026-12-28T14:00:00Z');
+    expect((await env.DB.prepare('SELECT outcome FROM deliveries').all()).results).toEqual([
+      { outcome: 'sent' },
+    ]);
+  });
+
+  /** Cleanup used to run only after a successful digest. */
+  it('keeps the promise to delete unconfirmed addresses without any digest', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 503 }));
+    await post('/v1/email/subscribe', {
+      email: 'pending@example.com',
+      cadence: 'weekly',
+      scope: 'all',
+      modelIds: [],
+    });
+    await env.DB.prepare('UPDATE email_subscribers SET consent_at = ?')
+      .bind(new Date(Date.now() - 7 * 86_400_000).toISOString())
+      .run();
+    await fire('17 7,9,13,19 * * *', '2026-12-29T07:17:00Z');
+    expect(await env.DB.prepare('SELECT id FROM email_subscribers').first()).toBeNull();
   });
 });
 
