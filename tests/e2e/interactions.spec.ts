@@ -594,3 +594,16 @@ test('no separator is left at the end of a line of facts, and a source fits on o
   const first = await cells.first().locator('> a').first().boundingBox();
   expect(Math.abs(title - first!.x)).toBeLessThan(2);
 });
+
+test('the home page needs six font files, not eight', async ({ page }) => {
+  const fonts = new Set<string>();
+  page.on('request', (request) => {
+    if (request.url().endsWith('.woff2')) fonts.add(request.url());
+  });
+  await page.goto('/');
+  await expect(page.locator('.home-shell')).toHaveCount(0);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  expect(fonts.size).toBeGreaterThan(0);
+  expect([...fonts].filter((url) => /(plex-sans|grotesk).*-500-/.test(url))).toEqual([]);
+  expect(fonts.size).toBeLessThanOrEqual(6);
+});
