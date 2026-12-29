@@ -1,5 +1,5 @@
 import type { Model, PricingCatalog, Provider } from './types';
-import { assertCatalog } from './types';
+import { assertCatalog, validateCatalog } from './types';
 import { isSyncStatus, type SyncStatus } from './health';
 import { isSpecialized, specialtyInfo } from './specialty';
 
@@ -317,29 +317,91 @@ export class Catalog {
   }
 }
 
-/** Fetch and validate the published catalog, plus the sync health manifest.
- *  A missing or malformed manifest is not fatal — the app simply says less. */
-export async function loadCatalog(url: string, healthUrl?: string): Promise<Catalog> {
-  // Both requests start together. The manifest used to be asked for only once
-  // the catalog had arrived, which put a second round trip in front of the
-  // homepage's first paint on a slow phone connection.
-  const healthPromise = healthUrl ? loadHealth(healthUrl) : Promise.resolve(null);
-  const response = await fetch(url, { cache: 'no-cache' });
+/** How long the price list may take before the page stops waiting for it. */
+export const CATALOG_TIMEOUT_MS = 8_000;
+
+/** How long a price list that has arrived waits for its status file. */
+const HEALTH_GRACE_MS = 500;
+
+/** The two files' requests, when the page has already made them. */
+export interface CatalogRequests {
+  pricing: Promise<Response>;
+  health: Promise<Response>;
+}
+
+/**
+ * Fetch and validate the published catalog, plus the sync health manifest.
+ *
+ * Both requests start together, because a second round trip in front of the
+ * homepage's first paint is slow on a phone. Only the price list is waited for:
+ * the manifest is supporting evidence, so one that is missing, malformed or
+ * late means the app says less, not that nobody sees a price.
+ */
+export async function loadCatalog(
+  url: string,
+  healthUrl?: string,
+  early?: CatalogRequests,
+): Promise<Catalog> {
+  const healthRequest = early?.health ?? (healthUrl ? fetch(healthUrl, { cache: 'no-cache' }) : null);
+  const health = healthRequest ? readHealth(healthRequest) : Promise.resolve(null);
+  const raw = await within(
+    CATALOG_TIMEOUT_MS,
+    readJson(early?.pricing ?? fetch(url, { cache: 'no-cache' })),
+    'Pricing data took too long to arrive',
+  );
+  const catalog = usableCatalog(raw);
+  return new Catalog(catalog, await within(HEALTH_GRACE_MS, health, 'late').catch(() => null));
+}
+
+async function readJson(request: Promise<Response>): Promise<unknown> {
+  const response = await request;
   if (!response.ok) {
     throw new Error(`Could not load pricing data (HTTP ${response.status})`);
   }
-  const raw: unknown = await response.json();
-  assertCatalog(raw);
+  return response.json();
+}
 
-  return new Catalog(raw, await healthPromise);
+function within<T>(ms: number, work: Promise<T>, late: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const limit = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(late)), ms);
+  });
+  return Promise.race([work, limit]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * The catalog without any row that fails its checks.
+ *
+ * One damaged row used to cost every visitor the whole list. A few are left
+ * out instead; past one in twenty the file itself is not to be trusted, and
+ * the original complaint stands.
+ */
+export function usableCatalog(raw: unknown): PricingCatalog {
+  if (validateCatalog(raw).length === 0) return raw as PricingCatalog;
+  const file = raw as PricingCatalog;
+  if (!Array.isArray(file?.models)) assertCatalog(raw);
+
+  const sound = new Map<string, Model>();
+  for (const model of file.models) {
+    // On its own, and without its alias, whose target is another row.
+    const alone = { ...file, models: [{ ...model, aliasOf: undefined }] };
+    if (validateCatalog(alone).length === 0 && !sound.has(model.id)) sound.set(model.id, model);
+  }
+  const models = [...sound.values()].filter((m) => m.aliasOf === undefined || sound.has(m.aliasOf));
+  if (models.length < file.models.length * 0.95) assertCatalog(raw);
+
+  const usable: unknown = { ...file, models };
+  assertCatalog(usable);
+  console.warn(`PromptSpend left out ${file.models.length - models.length} damaged price row(s)`);
+  return usable;
 }
 
 /** The sync health manifest, or null when it is missing or malformed. Never throws. */
-async function loadHealth(healthUrl: string): Promise<SyncStatus | null> {
+async function readHealth(request: Promise<Response>): Promise<SyncStatus | null> {
   try {
-    const healthResponse = await fetch(healthUrl, { cache: 'no-cache' });
-    if (!healthResponse.ok) return null;
-    const parsed: unknown = await healthResponse.json();
+    const response = await request;
+    if (!response.ok) return null;
+    const parsed: unknown = await response.json();
     return isSyncStatus(parsed) ? parsed : null;
   } catch {
     /* the manifest is supporting evidence, not a dependency */

@@ -24,7 +24,10 @@
  */
 import { effectivePricing } from '../../packages/core/src/engine/cost';
 import type { Model, PricingCatalog } from '../../src/lib/pricing/types';
+import type { FigureEvidence } from '../../src/lib/pricing/evidence';
 import type { Override } from './normalize';
+import { isPrinted, isStatedDiscount, provePage, type PageRow } from './price-evidence';
+import type { ReaderUsage } from './reader-chain';
 
 export const VENDOR_CHECK_SCHEMA_VERSION = 1;
 /** The reader. DeepSeek when its key is present (an order of magnitude cheaper
@@ -88,6 +91,10 @@ export interface VendorCheckItem {
   page?: { input: number; output: number; cachedInput?: number };
   /** The page also lists a promotional rate in force on the day it was read. */
   pagePromo?: true;
+  /** On a disagreement: the page's own figures, found again in plain code
+   *  beside the model's name. Without it the disagreement rests on an AI
+   *  reading alone, and nothing may be corrected from it. */
+  proof?: FigureEvidence[];
 }
 
 export interface VendorPageReport {
@@ -109,6 +116,9 @@ export interface VendorCheckReport {
   confirmed: number;
   mismatched: number;
   unconfirmed: number;
+  /** What each reader did this morning, its tokens (cached ones counted
+   *  separately) and what they cost. Absent on reports from before 2026-12-29. */
+  readers?: ReaderUsage[];
 }
 
 /** The JSON shape the extraction must return — structured output, so it always parses. */
@@ -500,9 +510,51 @@ function judgeRate(row: Checkable, rate: PageRate | undefined, asOf: Date): Vend
 }
 
 /** Compare every row on a page against what the page said. */
-export function compareGroup(rows: Checkable[], extraction: PageExtraction, asOf: Date): VendorCheckItem[] {
+export function compareGroup(
+  rows: Checkable[],
+  extraction: PageExtraction,
+  asOf: Date,
+  pageText: string,
+): VendorCheckItem[] {
   const byId = new Map(extraction.models.map((rate) => [rate.id, rate]));
-  return rows.map((row) => compareRate(row, byId.get(row.override.id), asOf));
+  const names = rows.map(pageRow);
+  return rows.map((row, at) => {
+    const rate = byId.get(row.override.id);
+    const invented = rate?.found ? inventedFigure(rate, pageText) : undefined;
+    if (invented !== undefined) {
+      return {
+        id: row.override.id,
+        url: row.url,
+        status: 'unconfirmed',
+        detail: `the reading gave $${invented}, which the page does not print; nothing was taken from it`,
+      };
+    }
+    const item = compareRate(row, rate, asOf);
+    if (item.status !== 'mismatch' || !item.page) return item;
+    const shown = names.map((name, i) => (i === at ? { ...name, pricing: item.page! } : name));
+    const proof = provePage(pageText, shown, row.url, dayOf(asOf)).get(row.override.id) ?? [];
+    return proof.length > 0 ? { ...item, proof } : item;
+  });
+}
+
+/** A figure in the reading that the page does not print, if there is one. */
+function inventedFigure(rate: PageRate, pageText: string): number | undefined {
+  for (const field of ['input', 'output', 'cachedInput'] as const) {
+    const list = rate[field];
+    const promo = rate.promo?.[field];
+    if (list !== undefined && !isPrinted(pageText, list)) return list;
+    if (promo !== undefined && !isPrinted(pageText, promo) && !isStatedDiscount(pageText, promo, list)) {
+      return promo;
+    }
+  }
+  return undefined;
+}
+
+/** A row as the plain-code check looks for it: every name the page may use. */
+export function pageRow(row: Checkable): PageRow {
+  const { id, displayName } = row.override;
+  const names = [listedAs(row), displayName, id].filter((name) => name !== undefined);
+  return { id, names: [...new Set(names)], pricing: row.pricing };
 }
 
 /** Every row a page could not be read for, so the report still names it. */
@@ -539,6 +591,7 @@ export function buildReport(
   extractionModel: string | null,
   pages: VendorPageReport[],
   items: VendorCheckItem[],
+  readers: ReaderUsage[] = [],
 ): VendorCheckReport {
   return {
     schemaVersion: VENDOR_CHECK_SCHEMA_VERSION,
@@ -549,6 +602,7 @@ export function buildReport(
     confirmed: items.filter((item) => item.status === 'confirmed').length,
     mismatched: items.filter((item) => item.status === 'mismatch').length,
     unconfirmed: items.filter((item) => item.status === 'unconfirmed').length,
+    readers,
   };
 }
 

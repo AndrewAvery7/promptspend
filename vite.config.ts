@@ -15,6 +15,7 @@ import {
 } from './src/lib/analytics/ad-pixels';
 import { CLARITY_POLICY_ORIGINS } from './src/lib/analytics/clarity';
 import { EARLY_CLICKS_SCRIPT } from './src/lib/early-clicks';
+import { earlyPricesScript } from './src/lib/early-prices';
 
 // GitHub Pages serves the site from /<repo>/ unless a custom domain is configured;
 // set BASE_PATH=/ in the workflow when deploying to one. The dev server always
@@ -124,7 +125,9 @@ function buildTimeChrome(): {
  * (src/lib/static-shell.ts). The wrapper is `display: contents`, so it adds no box of its own.
  */
 function homeShell(html: string | null): Plugin {
-  const hash = createHash('sha256').update(EARLY_CLICKS_SCRIPT).digest('hex').slice(0, 8);
+  const script =
+    EARLY_CLICKS_SCRIPT + earlyPricesScript(`${base}data/pricing.json`, `${base}data/sync-status.json`);
+  const hash = createHash('sha256').update(script).digest('hex').slice(0, 8);
   const earlyClicks = `assets/early-clicks.${hash}.js`;
   return {
     name: 'promptspend-home-shell',
@@ -138,7 +141,7 @@ function homeShell(html: string | null): Plugin {
           `${marker}
       <div class="home-shell">${html}</div>`,
         ),
-        // Remembers a click on those buttons until the app is there to answer it. Not `async`:
+        // Asks for the prices, and remembers a click on those buttons until the app is there to answer it. Not `async`:
         // it has to be listening before they are on screen, and it loads beside the stylesheet,
         // which the first paint waits for anyway.
         tags: ctx.bundle
@@ -153,7 +156,7 @@ function homeShell(html: string | null): Plugin {
       };
     },
     generateBundle() {
-      if (html) this.emitFile({ type: 'asset', fileName: earlyClicks, source: EARLY_CLICKS_SCRIPT });
+      if (html) this.emitFile({ type: 'asset', fileName: earlyClicks, source: script });
     },
   };
 }

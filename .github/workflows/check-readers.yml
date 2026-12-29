@@ -1,0 +1,62 @@
+name: Try a vendor-page reader
+
+# Runs the daily vendor-page check with one reader and writes nothing, to answer
+# three questions before trusting a reader with the morning: does it still work,
+# does it read the pages the same way, and what does it cost with its cached
+# tokens counted? The backup reader is otherwise used only when the first one is
+# down, which is the worst moment to learn that it does not work either.
+#
+# Started by hand. It costs a few cents and commits nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      reader:
+        description: Which reader to try
+        type: choice
+        options: [anthropic, deepseek]
+        default: anthropic
+      model:
+        description: A model id to try in place of that reader's usual one
+        type: string
+        default: ''
+      only:
+        description: Read only pages or models containing this text (empty reads every page)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install reviewed dependencies only
+        run: |
+          npm ci --ignore-scripts
+          npm rebuild esbuild
+
+      - name: Read the pages, write nothing
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+          VENDOR_CHECK_READER: ${{ inputs.reader }}
+          VENDOR_CHECK_MODEL: ${{ inputs.model }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ -n "$ONLY" ]; then
+            npx tsx scripts/verify-vendors.ts --dry-run --only "$ONLY"
+          else
+            npx tsx scripts/verify-vendors.ts --dry-run
+          fi
