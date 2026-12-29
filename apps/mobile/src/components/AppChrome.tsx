@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
@@ -19,6 +20,7 @@ import { AppText as Text, TYPE_ROLES } from '@/components/AppText';
 import { effectivePricing, isSpecialized, type Catalog, type Model } from '@promptspend/core';
 
 import { HELP_ENTRIES, helpSearchText } from '@/lib/helpCenter';
+import { APP_ROUTES } from '@/lib/routes';
 import type { AccentName, CanvasName, MobileTheme, ThemeMode } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import { formatRate } from '@/lib/format';
@@ -266,6 +268,20 @@ export function CommandSheet({
         label: `Go to ${item.label}`,
         run: () => onSection(item.id),
       })),
+      {
+        id: 'view-images',
+        kind: 'View',
+        label: 'Go to Images',
+        terms: 'image picture photo generation cost',
+        run: () => router.navigate(APP_ROUTES.images),
+      },
+      {
+        id: 'view-video',
+        kind: 'View',
+        label: 'Go to Video',
+        terms: 'video clip generation cost',
+        run: () => router.navigate(APP_ROUTES.video),
+      },
       { id: 'tour', kind: 'Guide', label: 'Start the guided tour', run: onTour },
       {
         id: 'help-center',

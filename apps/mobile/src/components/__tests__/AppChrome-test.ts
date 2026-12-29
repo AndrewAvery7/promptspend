@@ -8,6 +8,8 @@ import {
   matchesCommandSearch,
 } from '@/components/AppChrome';
 
+jest.mock('expo-router', () => ({ router: { navigate: jest.fn() } }));
+
 const models = [
   {
     id: 'low',

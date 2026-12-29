@@ -55,9 +55,12 @@ type PendingVerification = { nonce: string; purpose: VerificationPurpose };
 
 export function EmailAlertCenter({
   catalog,
+  request = null,
   tourScrollRef,
 }: {
   catalog: Catalog;
+  /** Models to start the form with, from a "Get price alerts" button. */
+  request?: { modelIds: string[] } | null;
   tourScrollRef?: RefObject<ScrollViewInstance | null>;
 }) {
   const { isDark, theme } = useMobileTheme();
@@ -71,6 +74,16 @@ export function EmailAlertCenter({
     models: [],
     scope: 'all',
   });
+  const [answered, setAnswered] = useState<typeof request>(null);
+  if (request && request !== answered) {
+    setAnswered(request);
+    setMode('subscribe');
+    setDraft((current) => ({
+      ...current,
+      models: uniqueValidModels(request.modelIds, catalog),
+      scope: 'followed',
+    }));
+  }
   const [token, setToken] = useState('');
   const [preferences, setPreferences] = useState<EmailAlertPreferences | null>(null);
   const [code, setCode] = useState('');
