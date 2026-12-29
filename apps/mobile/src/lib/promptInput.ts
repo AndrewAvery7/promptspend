@@ -1,6 +1,7 @@
 import {
-  compareModels,
   estimateTokens,
+  priceModel,
+  rankRows,
   type ComparisonRow,
   type EngineOptions,
   type Model,
@@ -68,25 +69,7 @@ export function compareModelsForInputs(
   scale: Scale,
   options: Partial<EngineOptions> = {},
 ): ComparisonRow[] {
-  const rows = models.map(
-    (model) => compareModels([model], workloadForModel(model, inputs, values), scale, options)[0]!,
+  return rankRows(
+    models.map((model) => priceModel(model, workloadForModel(model, inputs, values), scale, options)),
   );
-  rows.sort(
-    (left, right) =>
-      left.scaled.perMonth - right.scaled.perMonth || left.model.id.localeCompare(right.model.id),
-  );
-  const cheapest = rows[0];
-  if (!cheapest) return [];
-
-  return rows.map((row) => ({
-    ...row,
-    deltaPerMonth: row.scaled.perMonth - cheapest.scaled.perMonth,
-    multipleOfCheapest:
-      cheapest.scaled.perMonth > 0
-        ? row.scaled.perMonth / cheapest.scaled.perMonth
-        : row.scaled.perMonth === 0
-          ? 1
-          : null,
-    isCheapest: row.scaled.perMonth === cheapest.scaled.perMonth,
-  }));
 }

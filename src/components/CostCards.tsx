@@ -1,8 +1,8 @@
 import type { ComparisonRow } from '@/lib/engine/cost';
 import type { Catalog } from '@/lib/pricing/catalog';
-import { formatMoney, formatPercent, renderEmphasis } from '@/lib/engine/format';
+import { formatDay, formatMoney, formatPercent, renderEmphasis } from '@/lib/engine/format';
 import type { Insight } from '@/lib/engine/insights';
-import { Rate } from './PromoRate';
+import { PromoTag, Rate } from './PromoRate';
 
 interface CostCardsProps {
   rows: ComparisonRow[];
@@ -38,14 +38,22 @@ export function CostCards({ rows, catalog, cacheEnabled, conversationsPerMonth, 
         return (
           <article
             key={model.id}
-            className={`cost-card${row.isCheapest && rows.length > 1 ? ' cost-card--cheapest' : ''}`}
+            className={`cost-card${row.isCheapest && rows.length > 1 ? ' cost-card--cheapest' : ''}${
+              row.isCheapest && !row.isCheapestOverYear ? ' cost-card--today' : ''
+            }`}
           >
             {/* Both verdicts sit in the same corner. They are the same kind of
                 fact — how this card compares with the cheapest — so having one
                 float top-right and the other sit inline next to the name made
                 a row of cards read as two different layouts. */}
             {row.isCheapest ? (
-              rows.length > 1 && <span className="badge badge--cheapest cost-card__flag">CHEAPEST</span>
+              rows.length > 1 && (
+                // "Today" when another model costs less over the year: this
+                // one's price is a promotion that ends first.
+                <span className="badge badge--cheapest cost-card__flag">
+                  {row.isCheapestOverYear ? 'CHEAPEST' : 'CHEAPEST TODAY'}
+                </span>
+              )
             ) : (
               <div className="cost-card__delta">
                 <span className="visually-hidden">Extra spend versus the cheapest option: </span>+
@@ -68,8 +76,22 @@ export function CostCards({ rows, catalog, cacheEnabled, conversationsPerMonth, 
               {formatMoney(scaled.perMonth)}
               <small>/mo</small>
             </div>
+            {row.yearAhead.promo && (
+              <p className="cost-card__promo">
+                <PromoTag />
+                <span>
+                  Promotional price until {formatDay(row.yearAhead.promo.until)}; then{' '}
+                  {formatMoney(row.yearAhead.promo.perMonthAfter)}/mo
+                </span>
+              </p>
+            )}
             <div className="cost-card__sub">
-              {formatMoney(scaled.perConversation)}/conversation · {formatMoney(scaled.perYear)}/year
+              <div>{formatMoney(scaled.perConversation)}/conversation</div>
+              {/* Not twelve times this month: a promotion is counted only
+                  until it ends, and the standard price after it. */}
+              <div>
+                <b>{formatMoney(scaled.perYear)}</b> over the next 12 months
+              </div>
             </div>
 
             <div

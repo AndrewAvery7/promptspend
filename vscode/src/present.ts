@@ -12,7 +12,14 @@
  */
 import type { Catalog } from '@/lib/pricing/catalog';
 import type { Model } from '@/lib/pricing/types';
-import { formatRate, formatContext, formatTokens, formatMoney, formatCount } from '@/lib/engine/format';
+import {
+  formatDay,
+  formatRate,
+  formatContext,
+  formatTokens,
+  formatMoney,
+  formatCount,
+} from '@/lib/engine/format';
 import { effectivePricing } from '@/lib/engine/cost';
 import { specialtyInfo } from '@/lib/pricing/specialty';
 import { encodeScenario, DEFAULT_SCENARIO } from '@/lib/url/scenario';
@@ -230,7 +237,7 @@ function pricingNotes(model: Model, asOf: Date = new Date()): string[] {
   if (pricing.longContext) {
     const tier = pricing.longContext;
     notes.push(
-      `Above ${formatTokens(tier.thresholdTokens)} of input the **whole request** is billed at ` +
+      `${tier.thresholdInclusive ? 'From' : 'Above'} ${formatTokens(tier.thresholdTokens)} of input the **whole request** is billed at ` +
         `${formatRate(tier.input)} / ${formatRate(tier.output)} per M — per request, so one conversation ` +
         `can cross over partway through.`,
     );
@@ -244,7 +251,7 @@ function pricingNotes(model: Model, asOf: Date = new Date()): string[] {
   // the note goes away instead of describing a promotion nobody can still get.
   if (pricing.intro && effectivePricing(pricing, asOf) !== pricing) {
     notes.push(
-      `The rates above are promotional and hold until ${pricing.intro.until}. ` +
+      `The rates above are promotional and hold until ${formatDay(pricing.intro.until)}. ` +
         `After that the standard ${formatRate(pricing.input)} / ${formatRate(pricing.output)} per M take over.`,
     );
   }

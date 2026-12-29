@@ -2377,3 +2377,85 @@ value that moves in the same run as its source URL is a correction.
 - **Review** `subq-subq-savant-1.4` — provenance.reviewNote: the vendor's own page disagrees with the record — page lists a promotional rate $0.05/$0.25 until December 27, 11:59 PM PST that is not recorded → —
 - **Review** `subq-subq-savant-1.5` — provenance.needsReview: true → —
 - **Review** `subq-subq-savant-1.5` — provenance.reviewNote: the vendor's own page disagrees with the record — page lists a promotional rate $0.05/$0.25 until December 27, 11:59 PM PST that is not recorded → —
+
+## 2026-12-29
+
+- **Coverage** `amazon.nova-2-lite-v1-0` — batchDiscount now tracked: — → 0.5
+- **Coverage** `amazon.nova-2-lite-v1-0` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `amazon.nova-2-pro-preview-20251202-v1-0` — batchDiscount now tracked: — → 0.5
+- **Coverage** `amazon.nova-2-pro-preview-20251202-v1-0` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `amazon.nova-lite-v1-0` — batchDiscount now tracked: — → 0.5
+- **Coverage** `amazon.nova-lite-v1-0` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `amazon.nova-micro-v1-0` — batchDiscount now tracked: — → 0.5
+- **Coverage** `amazon.nova-micro-v1-0` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `amazon.nova-premier-v1-0` — batchDiscount now tracked: — → 0.5
+- **Coverage** `amazon.nova-premier-v1-0` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `amazon.nova-pro-v1-0` — batchDiscount now tracked: — → 0.5
+- **Coverage** `amazon.nova-pro-v1-0` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `gemini-gemini-2.5-flash-lite` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gemini-gemini-2.5-flash-lite` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `gemini-gemini-3-flash-preview` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gemini-gemini-3-flash-preview` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `gemini-gemini-3.1-flash-lite` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gemini-gemini-3.1-pro-preview` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gemini-gemini-3.1-pro-preview` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `gemini-gemini-3.5-flash-lite` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gemini-gemini-3.6-flash` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gemini-gemini-3.8-flash` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gemini-gemini-4-carbon` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gemini-gemini-4-helium-eap` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gemini-gemini-4-hydrogen` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gemini-gemini-4-neon` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gpt-4.1` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gpt-4.1` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `gpt-4.1-mini` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gpt-4.1-mini` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `gpt-4o` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gpt-4o` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `gpt-4o-mini` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gpt-4o-mini` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `gpt-5.1` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gpt-5.2` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gpt-5.6` — cacheWrite now tracked: — → 6.25
+- **Coverage** `gpt-5.6` — batchDiscount now tracked: — → 0.5
+- **Coverage** `gpt-5.6` — longContext.thresholdTokens now tracked: — → 272000
+- **Coverage** `gpt-5.6` — longContext.input now tracked: — → 10
+- **Coverage** `gpt-5.6` — longContext.output now tracked: — → 45
+- **Coverage** `gpt-5.6` — longContext.cachedInput now tracked: — → 1
+- **Coverage** `gpt-5.6` — longContext.cacheWrite now tracked: — → 12.5
+- **Coverage** `mistral-ministral-3-14b-2512` — batchDiscount now tracked: — → 0.5
+- **Coverage** `mistral-ministral-3-14b-2512` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `mistral-ministral-3-3b-2512` — batchDiscount now tracked: — → 0.5
+- **Coverage** `mistral-ministral-3-3b-2512` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `mistral-ministral-3-8b-2512` — batchDiscount now tracked: — → 0.5
+- **Coverage** `mistral-ministral-3-8b-2512` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `mistral-mistral-5-0-flash` — batchDiscount now tracked: — → 0.5
+- **Coverage** `mistral-mistral-5-0-flash` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `mistral-mistral-5-0-nano` — batchDiscount now tracked: — → 0.5
+- **Coverage** `mistral-mistral-5-0-nano` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `mistral-mistral-5-flash` — batchDiscount now tracked: — → 0.5
+- **Coverage** `mistral-mistral-5-flash` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `mistral-mistral-5-nano` — batchDiscount now tracked: — → 0.5
+- **Coverage** `mistral-mistral-5-nano` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `mistral-mistral-large-3` — batchDiscount now tracked: — → 0.5
+- **Coverage** `mistral-mistral-large-3` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `mistral-mistral-large-4` — batchDiscount now tracked: — → 0.5
+- **Coverage** `mistral-mistral-large-4` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `mistral-mistral-large-4-0` — batchDiscount now tracked: — → 0.5
+- **Coverage** `mistral-mistral-large-4-0` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `mistral-mistral-medium-3-5` — batchDiscount now tracked: — → 0.5
+- **Coverage** `mistral-mistral-medium-3-5` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `mistral-mistral-small-2603` — batchDiscount now tracked: — → 0.5
+- **Coverage** `mistral-mistral-small-2603` — batchCachedInputDiscount now tracked: — → 1
+- **Coverage** `moonshot-kimi-k2.6` — batchDiscount now tracked: — → 0.6
+- **Coverage** `xai-grok-4.20` — batchDiscount now tracked: — → 0.8
+- **Coverage** `xai-grok-4.3` — batchDiscount now tracked: — → 0.8
+- **Coverage** `xai-grok-4.5` — batchDiscount now tracked: — → 0.8
+- **Coverage** `xai-grok-4.6` — batchDiscount now tracked: — → 0.8
+- **Coverage** `xai-grok-4.7` — batchDiscount now tracked: — → 0.8
+- **Coverage** `xai-grok-4.7` — longContext.thresholdTokens now tracked: — → 200000
+- **Coverage** `xai-grok-4.7` — longContext.input now tracked: — → 4
+- **Coverage** `xai-grok-4.7` — longContext.output now tracked: — → 12
+- **Coverage** `xai-grok-4.7` — longContext.cachedInput now tracked: — → 1
+- **Review** `xai-grok-4.7` — provenance.source: litellm → vendor
+- **Review** `xai-grok-4.7` — provenance.verifiedUrl: — → https://docs.x.ai/developers/pricing

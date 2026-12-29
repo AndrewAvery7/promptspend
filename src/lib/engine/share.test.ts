@@ -59,7 +59,7 @@ describe('buildEstimateShareText', () => {
 
     expect(text).toContain('\r\n');
     expect(collapsed).toContain('• Model: Model A • Estimated monthly cost:');
-    expect(collapsed).toContain('• Per year:');
+    expect(collapsed).toContain('• Next 12 months:');
     expect(collapsed).toContain('• Input tokens per conversation: 26,700');
     expect(collapsed).toContain('• Pricing last verified: 2026-08-11');
     expect(collapsed).toContain('• Create your own estimate: https://promptspend.com');

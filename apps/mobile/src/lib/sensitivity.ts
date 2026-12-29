@@ -1,6 +1,5 @@
 import {
-  conversationCost,
-  costAtScale,
+  priceModel,
   type EngineOptions,
   type Model,
   type Scale,
@@ -28,21 +27,17 @@ export function evaluateSensitivity(
   draft: SensitivityDraft,
   options: Partial<EngineOptions>,
 ): SensitivityResult {
-  const baselineBreakdown = conversationCost(model, workload, options);
-  const baseline = costAtScale(baselineBreakdown.total, scale);
-  const previewBreakdown = conversationCost(
+  const baseline = priceModel(model, workload, scale, options).scaled;
+  const preview = priceModel(
     model,
     {
       ...workload,
       outputTokens: sanitize(draft.outputTokens),
       turns: Math.max(1, sanitize(draft.turns)),
     },
+    { ...scale, conversationsPerDay: sanitize(draft.conversationsPerDay) },
     options,
-  );
-  const preview = costAtScale(previewBreakdown.total, {
-    ...scale,
-    conversationsPerDay: sanitize(draft.conversationsPerDay),
-  });
+  ).scaled;
   const monthlyDelta = preview.perMonth - baseline.perMonth;
 
   return {

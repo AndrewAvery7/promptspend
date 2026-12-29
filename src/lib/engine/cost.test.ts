@@ -175,7 +175,8 @@ describe('conversationCost', () => {
     expect(withBatch.total).toBeCloseTo(without.total / 2, 10);
 
     const unsupported = conversationCost(CHEAP, WORKLOAD, { ...NO_CACHE, useBatchApi: true });
-    expect(unsupported.assumptions.join(' ')).toMatch(/no batch discount/);
+    // CHEAP simply has no rate recorded, which is not the vendor offering none.
+    expect(unsupported.assumptions.join(' ')).toMatch(/No batch rate on file for .* — full rates used/);
   });
 
   it('is exact enough that a tiny request does not produce float noise', () => {

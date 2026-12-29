@@ -25,6 +25,7 @@
  * exactly the things this project documents everyone getting wrong.
  */
 import { compareModels, effectivePricing, type Workload, type Scale } from '@/lib/engine/cost';
+import { batchMultipliers, batchOffer } from '@/lib/pricing/batch';
 import { Catalog } from '@/lib/pricing/catalog';
 import type { Model, Pricing } from '@/lib/pricing/types';
 import { isCalendarDate, priceOn, type PriceHistory } from '@/lib/pricing/history';
@@ -430,11 +431,22 @@ export function estimateCost(catalog: Catalog, generatedAt: string, input: Estim
       provider: catalog.providerName(r.model),
       cost_per_conversation_usd: Number(r.breakdown.total.toFixed(6)),
       cost_per_month_usd: Number(r.scaled.perMonth.toFixed(2)),
+      // The next twelve months, not this month times twelve: a promotion is
+      // counted only until it ends.
       cost_per_year_usd: Number(r.scaled.perYear.toFixed(2)),
+      ...(r.yearAhead.promo
+        ? {
+            promotional_price: {
+              in_force_until: r.yearAhead.promo.until,
+              cost_per_month_after_usd: Number(r.yearAhead.promo.perMonthAfter.toFixed(2)),
+            },
+          }
+        : {}),
       input_share_of_cost: Number((r.breakdown.inputCost / (r.breakdown.total || 1)).toFixed(3)),
       extra_per_month_vs_cheapest_usd: Number(r.deltaPerMonth.toFixed(2)),
       multiple_of_cheapest: r.multipleOfCheapest === null ? null : Number(r.multipleOfCheapest.toFixed(2)),
       is_cheapest: r.isCheapest,
+      is_cheapest_over_next_12_months: r.isCheapestOverYear,
       provenance: provenanceOf(r.model),
     })),
     unknown_models: unknown.length > 0 ? unknown : undefined,
@@ -444,7 +456,8 @@ export function estimateCost(catalog: Catalog, generatedAt: string, input: Estim
     catalog_generated_at: generatedAt,
     assumptions:
       'Standard-tier list prices. Cache writes are billed where the provider publishes a rate. ' +
-      'Long-context tiers are applied per request where published. Excludes regional premiums, ' +
+      'Long-context tiers are applied per request where published. Yearly figures cover the next 12 months ' +
+      'and return to the standard price when a promotion ends. Excludes regional premiums, ' +
       'priority tiers, tool-call fees and negotiated discounts.',
   };
 }
@@ -485,14 +498,17 @@ function estimateUsage(
     if (tokens.cache_write > 0 && p.cacheWrite === undefined)
       fallbacks.push('cache writes billed at the input rate');
     const batch = input.use_batch_api && p.batchDiscount !== undefined ? p.batchDiscount : 1;
-    if (input.use_batch_api && p.batchDiscount === undefined) fallbacks.push('no published batch discount');
+    const cachedBatch = input.use_batch_api ? batchMultipliers(p).cachedInput : 1;
+    if (input.use_batch_api) {
+      const { state } = batchOffer(p);
+      if (state === 'none')
+        fallbacks.push("no batch discount, according to the vendor's own page; full rates used");
+      if (state === 'unknown') fallbacks.push('no batch rate on file; full rates used');
+    }
     const cost =
-      ((tokens.input * p.input +
-        tokens.cache_read * readRate +
-        tokens.cache_write * writeRate +
-        tokens.output * p.output) /
-        1_000_000) *
-      batch;
+      ((tokens.input * p.input + tokens.cache_write * writeRate + tokens.output * p.output) * batch +
+        tokens.cache_read * readRate * cachedBatch) /
+      1_000_000;
     return {
       model: model.id,
       display_name: model.displayName,
@@ -502,7 +518,7 @@ function estimateUsage(
       ...(p.longContext
         ? {
             long_context_warning:
-              `Requests over ${p.longContext.thresholdTokens} input tokens bill at higher rates; totals cannot ` +
+              `Requests ${p.longContext.thresholdInclusive ? 'of' : 'over'} ${p.longContext.thresholdTokens} input tokens${p.longContext.thresholdInclusive ? ' or more' : ''} bill at higher rates; totals cannot ` +
               'show which requests crossed it, so this is a floor.',
           }
         : {}),
@@ -588,7 +604,9 @@ export function findCheaper(catalog: Catalog, generatedAt: string, input: Cheape
       provider: catalog.providerName(r.model),
       cost_per_month_usd: Number(r.scaled.perMonth.toFixed(2)),
       saves_per_month_usd: Number(((targetRow?.scaled.perMonth ?? 0) - r.scaled.perMonth).toFixed(2)),
-      saves_per_year_usd: Number((((targetRow?.scaled.perMonth ?? 0) - r.scaled.perMonth) * 12).toFixed(2)),
+      // Negative when a promotion makes it cheaper today and it ends too soon.
+      saves_per_year_usd: Number(((targetRow?.scaled.perYear ?? 0) - r.scaled.perYear).toFixed(2)),
+      ...(r.yearAhead.promo ? { promotional_price_until: r.yearAhead.promo.until } : {}),
       capability_index: r.model.capabilityIndex ?? null,
       provenance: provenanceOf(r.model),
     })),

@@ -24,6 +24,23 @@ function model(id: string, input: number, output: number, extras: Partial<Model[
 }
 
 describe('Savings Playbook', () => {
+  test('does not suggest a model that is cheaper only until its promotion ends', () => {
+    const asOf = new Date('2026-12-29T12:00:00Z');
+    const current = model('Steady', 1.5, 7);
+    const promoted = model('Promoted', 2, 10, { intro: { input: 1, output: 5, until: '2026-12-31' } });
+    const suggest = (day: Date) =>
+      buildSavingsPlaybook({
+        comparisonRows: compareModels([current, promoted], workload, scale, { asOf: day }),
+        model: current,
+        options: { asOf: day },
+        scale,
+        workload,
+      }).filter((lever) => lever.kind === 'model');
+
+    expect(compareModels([current, promoted], workload, scale, { asOf })[0]?.model.id).toBe('Promoted');
+    expect(suggest(asOf)).toEqual([]);
+  });
+
   test('ranks deterministic, positive savings and explains model non-equivalence', () => {
     const current = model('Current model', 5, 20, {
       batchDiscount: 0.5,

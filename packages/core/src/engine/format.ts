@@ -36,6 +36,19 @@ export function formatCount(value: number): string {
   return Math.round(value).toLocaleString('en-US');
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * `2026-12-31` as `Dec 31, 2026`. Read from the text rather than through
+ * `Date`, so it cannot slip a day for a reader west of UTC; anything that is
+ * not a calendar date is returned as it came.
+ */
+export function formatDay(iso: string): string {
+  const [year, month, day] = iso.split('-').map(Number);
+  const name = MONTHS[(month ?? 0) - 1];
+  return year && name && day ? `${name} ${day}, ${year}` : iso;
+}
+
 /** Fractions in, percent out. `0.98` -> `98%`. */
 export function formatPercent(fraction: number, digits = 0): string {
   if (!Number.isFinite(fraction)) return '—';

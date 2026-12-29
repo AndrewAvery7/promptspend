@@ -71,6 +71,7 @@ export const PRICING_FIELDS = [
   'cacheWrite1h',
   'cacheStoragePerMillionTokenHour',
   'batchDiscount',
+  'batchCachedInputDiscount',
   'intro.input',
   'intro.output',
   'intro.until',
