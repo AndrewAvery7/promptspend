@@ -110,10 +110,15 @@ Universal Link or App Link support from configuration alone.
 
 ## 4. Build candidates
 
+Start with `node scripts/release-checklist.mjs store` in `apps/mobile`. Every
+store build needs a new `version`, and takes in the Expo patches held on the
+branch `bot/expo-patches`. The `eas-cli` version below is pinned to the one that
+made 0.2.6; raise it here and in `.github/workflows/android-build.yml` together.
+
 iOS production:
 
 ```powershell
-npx.cmd eas-cli@latest build --platform ios --profile production
+npx.cmd eas-cli@28.5.0 build --platform ios --profile production
 ```
 
 Android Play candidate AAB without Expo build credits: run the **Android
@@ -132,16 +137,18 @@ It needs the repository secret `EXPO_TOKEN`.
 Android internal QA APK:
 
 ```powershell
-npx.cmd eas-cli@latest build --platform android --profile preview
+npx.cmd eas-cli@28.5.0 build --platform android --profile preview
 ```
 
 Android Play candidate AAB:
 
 ```powershell
-npx.cmd eas-cli@latest build --platform android --profile production
+npx.cmd eas-cli@28.5.0 build --platform android --profile production
 ```
 
-Record EAS build ID, version, build number/versionCode, commit SHA, artifact URL,
+Record the build (`node scripts/record-store-build.mjs`; the Android workflow
+does it by itself), so over-the-air updates can be checked against it. Record
+EAS build ID, version, build number/versionCode, commit SHA, artifact URL,
 credentials used, start/finish time, and checksum where available. A successful
 cloud build is not QA approval.
 
@@ -163,7 +170,7 @@ TestFlight, changing store records, distributing through Play, or starting revie
 iOS:
 
 ```powershell
-npx.cmd eas-cli@latest submit --platform ios --profile production --id <EAS_BUILD_ID>
+npx.cmd eas-cli@28.5.0 submit --platform ios --profile production --id <EAS_BUILD_ID>
 ```
 
 Wait for the single submission to finish, then confirm the same build appears

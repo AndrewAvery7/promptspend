@@ -17,7 +17,7 @@
  *
  *   --auto      the weekly path (mobile-audit.yml), hands-off:
  *                 1. try `npm audit fix` without --force; keep it only if the
- *                    mobile tests, typecheck and expo-doctor still pass,
+ *                    mobile tests, typecheck and release check still pass,
  *                    otherwise put package.json and the lockfile back;
  *                 2. re-run the audit, regenerate the section, stamp the
  *                    fingerprint and today's date;
@@ -290,7 +290,11 @@ function tryFix(before) {
     ['npm', ['rebuild', 'unrs-resolver']],
     ['npm', ['test', '--', '--ci']],
     ['npm', ['run', 'typecheck']],
-    ['npx', ['expo-doctor']],
+    // Refuses a fix that changes a native package under a version already in
+    // the stores: updates published from main would no longer fit those phones.
+    // It takes expo-doctor's place here, which fails whenever Expo's own patches
+    // are being held for the next store build (expo-drift.yml).
+    ['npm', ['run', 'check:release']],
   ];
   for (const [cmd, args] of gates) {
     const r = run(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -300,7 +304,7 @@ function tryFix(before) {
       return `A non-major fix was available but reverted: \`${cmd} ${args.join(' ')}\` failed afterwards (${tail.slice(0, 200)}).`;
     }
   }
-  return 'Applied `npm audit fix` (non-forced); the mobile tests, typecheck and expo-doctor passed afterwards, so the change is kept.';
+  return 'Applied `npm audit fix` (non-forced); the mobile tests, typecheck and release check passed afterwards, so the change is kept.';
 }
 
 function section(a, fixNote, verdict) {

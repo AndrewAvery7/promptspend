@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedOn": "2026-09-08",
+  "updatedOn": "2026-12-29",
   "versionSource": "remote",
   "records": [
     {
@@ -140,7 +140,26 @@
       "channel": "private-apk",
       "status": "private-qa-current",
       "evidence": "docs/qa/ANDROID_GALAXY_A15_BUILD_10.md"
+    },
+    {
+      "platform": "android",
+      "marketingVersion": "0.2.6",
+      "versionCode": 30,
+      "gitCommit": "da4de9df1387b998cdbc0acf1d059cd4dc192a80",
+      "channel": "google-play-production",
+      "status": "live",
+      "evidence": "GitHub Actions run 52041487537"
+    },
+    {
+      "platform": "ios",
+      "marketingVersion": "0.2.6",
+      "buildNumber": 35,
+      "gitCommit": "da4de9df1387b998cdbc0acf1d059cd4dc192a80",
+      "gitCommitConfirmed": false,
+      "channel": "app-store-production",
+      "status": "live",
+      "evidence": "App Store version 1.0.7. The commit is inferred from the build time, not read from expo.dev."
     }
   ],
-  "note": "EAS remote versioning remains authoritative. Record every new private or store binary here after its build identifier is verified."
+  "note": "EAS remote versioning remains authoritative. Store builds after 0.1.0 and before 0.2.6 were not recorded here. scripts/record-store-build.mjs adds each new store build, with its native fingerprint in native-builds.json."
 }
