@@ -263,6 +263,75 @@ test.describe('the generated pages', () => {
     await context.close();
   });
 
+  test('the answer is on the first screen of a model page and a comparison', async ({ page }) => {
+    const height = page.viewportSize()!.height;
+    const bottomOf = async (selector: string) => {
+      const box = (await page.locator(selector).first().boundingBox())!;
+      return box.y + box.height;
+    };
+    await page.goto('/models/claude-opus-5/');
+    expect(await bottomOf('.price-card__figures')).toBeLessThan(height);
+    await page.goto('/compare/claude-opus-5-vs-gpt-5-5/');
+    // The smallest phone fits the start of the verdict; every other screen, all of it.
+    const verdict = height > 700 ? '.pair-verdict' : '.pair-verdict__label';
+    expect(await bottomOf(verdict)).toBeLessThan(height);
+  });
+
+  test('a long price list needs no sideways scrolling on a phone, and opens in full', async ({ browser }) => {
+    // With scripts off: the list, its fold and its control are HTML and CSS.
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    await answerOutsideBadgesLocally(context);
+    const page = await context.newPage();
+    await page.goto('/models/');
+    const list = page.locator('.long');
+    const rows = list.locator('tbody tr');
+    const total = await rows.count();
+    expect(total).toBeGreaterThan(100);
+    const shown = () => rows.evaluateAll((all) => all.filter((row) => row.clientHeight > 0).length);
+
+    if (page.viewportSize()!.width >= 640) {
+      expect(await shown()).toBe(total);
+      await context.close();
+      return;
+    }
+    const cut = await list.locator('.tablewrap').evaluate((wrap) => wrap.scrollWidth - wrap.clientWidth);
+    expect(cut, 'the list is wider than its box').toBeLessThanOrEqual(0);
+    // No cell may run into another: the two halves of a row's second line are
+    // separate cells placed side by side.
+    const collisions = await rows.evaluateAll((all) =>
+      all.flatMap((row) => {
+        const [left, right] = ['.r-sub2', '.r-in'].map((cell) => {
+          const range = document.createRange();
+          range.selectNodeContents(row.querySelector(cell)!);
+          return range.getBoundingClientRect();
+        });
+        const sameLine = left!.top < right!.bottom && right!.top < left!.bottom;
+        return row.clientHeight > 0 && sameLine && left!.right > right!.left + 1 ? [row.textContent] : [];
+      }),
+    );
+    expect(collisions).toEqual([]);
+
+    expect(await shown()).toBe(25);
+    await list.getByText(`Show all ${total} models`).click();
+    expect(await shown()).toBe(total);
+    await context.close();
+  });
+
+  test('a comparison switches to the bills with caching, without JavaScript', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    await answerOutsideBadgesLocally(context);
+    const page = await context.newPage();
+    await page.goto('/compare/claude-opus-5-vs-gpt-5-5/');
+    const list = page.locator('[data-basis="list"]');
+    const cached = page.locator('[data-basis="cache"]');
+    await expect(list).toBeVisible();
+    await expect(cached).toBeHidden();
+    await page.getByRole('radio', { name: 'With caching' }).check();
+    await expect(cached).toBeVisible();
+    await expect(list).toBeHidden();
+    await context.close();
+  });
+
   test('a free-tier page still fits with every quote opened, and works without JavaScript', async ({
     browser,
   }) => {

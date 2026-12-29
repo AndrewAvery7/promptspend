@@ -206,14 +206,16 @@ describe('rendered pages', () => {
     const set = buildPages(catalog([model('plain', { displayName: 'Plain Model' })]), { asOf: ASOF });
     const html = renderModelPage(set.models[0]!, recordingContext());
 
-    const lead = html.indexOf('Estimate Plain Model for your workload');
+    const lead = html.indexOf('Price your own workload');
     const rates = html.indexOf('What Plain Model costs');
     const examples = html.indexOf('What that means in practice');
     expect(lead).toBeGreaterThan(-1);
     expect(lead).toBeLessThan(rates);
     expect(rates).toBeLessThan(examples);
-    // The shortcut jumps to a real anchor, and the original link is still there.
-    expect(html).toContain('href="#source"');
+    // The proof is up there too, and the section it came from is still below.
+    const proof = html.indexOf('own page Aug 1, 2026');
+    expect(proof).toBeGreaterThan(-1);
+    expect(proof).toBeLessThan(rates);
     expect(html).toContain('<h2 id="source">');
     expect(html).toContain('Change the assumptions in the calculator');
   });
@@ -424,16 +426,18 @@ describe('rendered pages', () => {
     const html = renderModelPage(set.models[0]!, recordingContext());
 
     const cell = (figure: string) =>
-      new RegExp(`<td class="num">\\${figure}<span class="rate-promo" title="([^"]*)">`).exec(html)?.[1];
+      new RegExp(
+        `<td role="cell" class="num rates__price">\\${figure}<span class="rate-promo" title="([^"]*)">`,
+      ).exec(html)?.[1];
 
     // Input, output and cached input are promoted; each cell says so and names
     // what it will cost once the promotion ends.
     expect(cell('$0.50')).toBe('Promotional rate until Aug 31, 2026 — standard rate $1/M');
     expect(cell('$2.00')).toBe('Promotional rate until Aug 31, 2026 — standard rate $4/M');
-    expect(cell('$0.05')).toBe('Promotional rate until Aug 31, 2026 — standard rate $0.1/M');
+    expect(cell('$0.05')).toBe('Promotional rate until Aug 31, 2026 — standard rate $0.10/M');
     // The vendor published no promotional write rate, so that cell is the
     // standard one and carries no marker.
-    expect(html).toMatch(/<td class="num">\$1\.25<\/td>/);
+    expect(html).toMatch(/<td role="cell" class="num rates__price">\$1\.25<\/td>/);
     expect(html.match(/class="rate-promo"/g)).toHaveLength(3);
     // The glyph is decoration; the sentence reaches a screen reader as text.
     expect(html).toContain('<span class="visually-hidden"> (Promotional rate until Aug 31, 2026');
@@ -448,7 +452,7 @@ describe('rendered pages', () => {
 
     expect(html).not.toContain('rate-promo');
     expect(html).not.toContain('promotional rates, in force');
-    expect(html).toMatch(/<td class="num">\$1\.00<\/td>/);
+    expect(html).toMatch(/<td role="cell" class="num rates__price">\$1\.00<\/td>/);
   });
 
   it('marks the same promotion wherever the model is listed, not only on its own page', () => {
@@ -543,9 +547,9 @@ describe('rendered pages', () => {
     );
     const html = renderComparisonPage(set.comparisons[0]!, recordingContext());
 
-    // 2.4x apart on every rate, so every row reads as a multiple.
-    expect(html).toContain('2.4×');
-    expect(html).not.toMatch(/\(\+\d+%\)/);
+    // 2.4x apart on every rate, so the verdict reads as a multiple.
+    expect(html).toContain('b costs 2.4 times as much.');
+    expect(html).not.toMatch(/\d% more/);
   });
 
   it('sorts the index by price even for models that carry no rank', () => {
@@ -721,7 +725,7 @@ describe('rendered pages', () => {
 
     expect(html).toContain('<h2>Beyond the price</h2>');
     expect(html).toContain('<li>Only a accepts images as input.</li>');
-    expect(html).toContain('Old B has been retired by its vendor.');
+    expect(html).toContain('Old B has been retired, so choose a for anything new.');
   });
 });
 

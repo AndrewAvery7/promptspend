@@ -215,3 +215,29 @@ test.describe('in the dark theme chosen by hand on a light computer', () => {
     });
   }
 });
+
+/**
+ * The generated pages with a theme chosen by hand against the computer's, both
+ * ways round. Their buttons took their text color from the computer while the
+ * button itself followed the choice, so a dark-theme visitor on a light computer
+ * got white on pale blue. Nothing above could see it: every other run lets the
+ * two agree.
+ */
+for (const [chosen, computer] of [
+  ['dark', 'light'],
+  ['light', 'dark'],
+] as const) {
+  test.describe(`generated pages in the ${chosen} theme chosen by hand on a ${computer} computer`, () => {
+    test.use({ colorScheme: computer });
+
+    for (const { path, name } of GENERATED) {
+      test(`${name} has no accessibility violations`, async ({ page }) => {
+        await page.addInitScript((theme) => localStorage.setItem('ps.theme', theme), chosen);
+        await page.goto(path);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', chosen);
+        await expect(page.locator('main')).toBeVisible();
+        await audit(page);
+      });
+    }
+  });
+}

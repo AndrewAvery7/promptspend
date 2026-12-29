@@ -227,7 +227,12 @@ async function headerAssets(): Promise<NonNullable<RenderContext['chrome']>> {
   // ticker's and the freshness line's face, falls back to metric-matched local
   // stand-ins (src/styles/fonts.css), so its arrival moves nothing. The same
   // two are preloaded on the calculator by vite.config.ts.
-  const HEADER_FONTS = ['space-grotesk-latin-700-normal.woff2', 'ibm-plex-sans-latin-600-normal.woff2'];
+  const HEADER_FONTS = [
+    'space-grotesk-latin-700-normal.woff2',
+    'ibm-plex-sans-latin-600-normal.woff2',
+    // The body text of every page since 2026-12-29.
+    'ibm-plex-sans-latin-400-normal.woff2',
+  ];
   // Vite names a font `<face>-<hash>.woff2`.
   const fonts = HEADER_FONTS.map((name) => {
     const face = name.replace('.woff2', '');
@@ -461,6 +466,9 @@ async function main(): Promise<void> {
   const benchmarkRows = (JSON.parse(await readFile(BENCHMARKS, 'utf8')) as { entries: BenchmarkEntry[] })
     .entries;
   const benchmarks = new Map(benchmarkRows.map((row) => [row.modelId, row]));
+  // The day the daily check last found each price on its vendor's page. A model
+  // it holds nothing for falls back to the date on its own row.
+  const evidence = JSON.parse(await readFile(PRICE_EVIDENCE, 'utf8')) as PriceEvidence;
 
   const pathById = new Map(set.models.map((page) => [page.id, page.path]));
   const priced = catalog.models.map((model) => ({
@@ -532,6 +540,7 @@ async function main(): Promise<void> {
     shareImages: share.images,
     featured: set.featured,
     benchmarks,
+    evidence,
     siteUrl,
     basePath,
     cssPath: `/${cssName}`,
@@ -594,7 +603,7 @@ async function main(): Promise<void> {
   for (const page of writingPages) await writeFileAt(fileFor(page.path), renderWritingPage(page, ctx));
   const accuracy = accuracyReport({
     models: set.models.map((page) => page.model),
-    evidence: JSON.parse(await readFile(PRICE_EVIDENCE, 'utf8')) as PriceEvidence,
+    evidence,
     history,
     providerName: (id) => catalog.providers.find((provider) => provider.id === id)?.name ?? id,
     providerPath: (id) => set.providers.find((page) => page.id === id)?.path,
