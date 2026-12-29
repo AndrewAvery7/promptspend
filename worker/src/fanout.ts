@@ -55,6 +55,7 @@ import {
   undigestedEvents,
   type EmailSubscriber,
   type SubscriberKind,
+  type PushSubscriptionRow,
 } from './db/queries';
 import { createTransport, type EmailTransport } from './email/transport';
 import {
@@ -254,7 +255,7 @@ async function deliverPush(env: Env, deadline: number): Promise<DeliveryCounts> 
     subject: env.VAPID_SUBJECT,
   };
   /** Refused in a way that can mean our key or our message, or just this device. */
-  const refused: { claimed: Claimed; code: number }[] = [];
+  const refused: { claimed: Claimed; code: number; device: PushSubscriptionRow }[] = [];
 
   await workThrough(env, 'push', deadline, counts, async (claimed, contents) => {
     const subscription = await findPushById(env.DB, claimed.row.subscriber_id);
@@ -289,14 +290,15 @@ async function deliverPush(env: Env, deadline: number): Promise<DeliveryCounts> 
         await retryLater(env.DB, claimed);
         return;
       case 'refused':
-        refused.push({ claimed, code: outcome.code });
+        refused.push({ claimed, code: outcome.code, device: subscription });
         if (counts.sent === 0 && refused.length >= GIVE_UP_AFTER) {
           counts.fault = `push services refuse us (HTTP ${outcome.code})`;
         }
         return;
       case 'unusable':
+        // Keys that are not keys never become keys, so there is nothing to wait for.
         counts.dropped += 1;
-        await recordPushFailure(env.DB, subscription.id);
+        await deletePushSubscription(env.DB, subscription.endpoint);
         await settle(env.DB, claimed, 'failed:keys');
     }
   });
@@ -307,10 +309,10 @@ async function deliverPush(env: Env, deadline: number): Promise<DeliveryCounts> 
   const othersWork =
     refused.length > 0 &&
     (await pushWorkedSince(env.DB, new Date(Date.now() - 60 * 60 * 1000).toISOString()));
-  for (const { claimed, code } of refused) {
+  for (const { claimed, code, device } of refused) {
     if (othersWork) {
       counts.dropped += 1;
-      await recordPushFailure(env.DB, claimed.row.subscriber_id);
+      await recordPushFailure(env.DB, device);
       await settle(env.DB, claimed, `failed:${code}`);
     } else {
       counts.retry += 1;
