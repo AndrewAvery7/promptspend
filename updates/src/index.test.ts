@@ -1,6 +1,6 @@
 import { SELF, env } from 'cloudflare:test';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { negotiate, type ReleaseRecord } from './index';
+import { choose, negotiate, type ReleaseRecord, type SignedRelease } from './index';
 
 const ORIGIN = 'https://updates.promptspend.dev';
 
@@ -159,6 +159,66 @@ describe('manifest requests', () => {
     expect((await getManifest({ accept: 'text/html' })).status).toBe(406);
     const post = await SELF.fetch(`${ORIGIN}/manifest`, { method: 'POST', headers: clientHeaders() });
     expect(post.status).toBe(405);
+  });
+});
+
+describe('gradual rollout', () => {
+  const next: SignedRelease = { kind: 'update', manifest: 'next', signature: 's' };
+  const live: SignedRelease = { kind: 'update', manifest: 'live', signature: 's' };
+  const group = (value: number) => `other="1", rollout-group="${value}"`;
+
+  it('offers the new update to exactly the share asked for', () => {
+    for (const percent of [5, 10, 50, 95]) {
+      const offered = Array.from({ length: 20 }, (_, i) => i).filter(
+        (i) => choose({ ...next, rollout: { percent, fallback: live } }, group(i)) !== live,
+      );
+      expect(offered).toHaveLength(percent / 5);
+    }
+  });
+
+  it('keeps a phone that has it when the share grows', () => {
+    for (let i = 0; i < 20; i += 1) {
+      if (choose({ ...next, rollout: { percent: 10, fallback: live } }, group(i)) === live) continue;
+      expect(choose({ ...next, rollout: { percent: 50, fallback: live } }, group(i))).toEqual(next);
+    }
+  });
+
+  it('leaves out phones with no group, or a nonsense one', () => {
+    const record: ReleaseRecord = { ...next, rollout: { percent: 95, fallback: live } };
+    expect(choose(record, null)).toBe(live);
+    expect(choose(record, 'rollout-group="x"')).toBe(live);
+    expect(choose(record, 'rollout-group="99"')).toBe(live);
+    expect(choose(next, null)).toEqual(next);
+  });
+
+  it('serves the fallback, or "no update" when there was none, over HTTP', async () => {
+    const manifest = MANIFEST.replace('7c5a2f0e', '8d6b3f1f');
+    await publish('0.3.0', 'ios', {
+      kind: 'update',
+      manifest,
+      signature: await sign(manifest),
+      rollout: {
+        percent: 10,
+        fallback: { kind: 'update', manifest: MANIFEST, signature: await sign(MANIFEST) },
+      },
+    });
+    const ask = (value: string) =>
+      getManifest({ 'expo-runtime-version': '0.3.0', 'expo-extra-params': `rollout-group="${value}"` });
+    expect((await parts(await ask('0'))).get('manifest')!.body).toBe(manifest);
+    expect((await parts(await ask('19'))).get('manifest')!.body).toBe(MANIFEST);
+
+    await publish('0.3.1', 'ios', {
+      kind: 'update',
+      manifest,
+      signature: await sign(manifest),
+      rollout: { percent: 10, fallback: null },
+    });
+    expect((await getManifest({ 'expo-runtime-version': '0.3.1' })).status).toBe(204);
+  });
+
+  it('says it can do this, so the publish script can check first', async () => {
+    const response = await SELF.fetch(`${ORIGIN}/`);
+    expect(response.headers.get('x-promptspend-features')).toBe('rollout');
   });
 });
 

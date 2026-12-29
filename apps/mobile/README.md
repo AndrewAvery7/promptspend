@@ -42,8 +42,8 @@ npm run web
 Cloud-project verification:
 
 ```sh
-npx eas-cli@latest whoami
-npx eas-cli@latest project:info
+npx eas-cli@28.5.0 whoami
+npx eas-cli@28.5.0 project:info
 ```
 
 Never store an Expo password, access token, recovery code, Apple signing credential, Google service-account key, or store secret in this directory. Interactive account access belongs in the provider's secure login flow. CI credentials will be added only when a specific workflow requires them.

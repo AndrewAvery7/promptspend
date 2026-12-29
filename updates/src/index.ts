@@ -31,10 +31,22 @@ export interface Env {
   UPDATES: R2Bucket;
 }
 
-/** What the publish script writes for one runtime version on one platform. */
-export type ReleaseRecord =
+/** A signed answer, exactly as it is served. */
+export type SignedRelease =
   | { kind: 'update'; manifest: string; signature: string }
   | { kind: 'rollback'; directive: string; signature: string };
+
+/**
+ * What the publish script writes for one runtime version on one platform.
+ * While an update is rolling out gradually, `rollout` names the share of phones
+ * offered it and what everyone else keeps getting (null: the store build).
+ */
+export type ReleaseRecord = SignedRelease & {
+  rollout?: { percent: number; fallback: SignedRelease | null };
+};
+
+/** Each phone picks one of this many groups at random (src/lib/appUpdates.ts). */
+const ROLLOUT_GROUPS = 20;
 
 const PLATFORMS = new Set(['ios', 'android']);
 /** Runtime versions are app versions ("0.1.2"); keep the R2 key space tame. */
@@ -60,7 +72,11 @@ export default {
     if (url.pathname === '/manifest') return manifest(request, env);
     if (url.pathname.startsWith('/assets/')) return asset(url.pathname.slice('/assets/'.length), env);
     if (url.pathname === '/') {
-      return text(200, 'PromptSpend app update server. See https://promptspend.com/privacy/.');
+      // The publish script asks before starting a gradual rollout: a server
+      // without this would send the new update to every phone at once.
+      return text(200, 'PromptSpend app update server. See https://promptspend.com/privacy/.', {
+        'x-promptspend-features': 'rollout',
+      });
     }
     return text(404, 'not found');
   },
@@ -88,7 +104,8 @@ async function manifest(request: Request, env: Env): Promise<Response> {
   // shipped with. The spec allows an empty multipart reply to say so as a 204.
   if (!stored) return new Response(null, { status: 204, headers: PROTOCOL_HEADERS });
 
-  const record = (await stored.json()) as ReleaseRecord;
+  const record = choose((await stored.json()) as ReleaseRecord, request.headers.get('expo-extra-params'));
+  if (!record) return new Response(null, { status: 204, headers: PROTOCOL_HEADERS });
   const signatureHeader = `sig="${record.signature}", keyid="${KEY_ID}"`;
 
   if (record.kind === 'rollback') {
@@ -114,6 +131,22 @@ async function manifest(request: Request, env: Env): Promise<Response> {
     // that finds the part absent keeps whatever headers an earlier reply set.
     { name: 'extensions', body: JSON.stringify({ assetRequestHeaders: {} }) },
   ]);
+}
+
+/**
+ * Which release this phone gets while one is rolling out.
+ *
+ * The phone drew its own group number at random, once, and sends only that: one
+ * of twenty values shared by a twentieth of all phones, so it identifies nobody.
+ * A phone that has not drawn one yet (its first launch, or an app version from
+ * before this existed) waits for the full release.
+ */
+export function choose(record: ReleaseRecord, extraParams: string | null): SignedRelease | null {
+  const { rollout, ...release } = record;
+  if (!rollout) return release;
+  const group = /(?:^|,)\s*rollout-group="(\d{1,2})"/.exec(extraParams ?? '')?.[1];
+  const included = group !== undefined && (Number(group) + 1) * (100 / ROLLOUT_GROUPS) <= rollout.percent;
+  return included ? release : rollout.fallback;
 }
 
 async function asset(hash: string, env: Env): Promise<Response> {

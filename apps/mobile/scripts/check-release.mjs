@@ -1,5 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { nativeFingerprint } from './lib/native-fingerprint.mjs';
+import { fitProblems, storeBuildFor } from './lib/release-guard.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const APP = JSON.parse(readFileSync(resolve(ROOT, 'app.json'), 'utf8')).expo;
@@ -181,6 +183,17 @@ for (const profile of ['development', 'preview', 'production']) {
   if (EAS.build?.[profile]?.env?.EXPO_PUBLIC_ALERTS_API !== 'https://api.promptspend.dev') {
     fail(`${profile} alerts API must be pinned to https://api.promptspend.dev`);
   }
+}
+
+// Once a store build of this version exists, over-the-air updates published from
+// here reach it. A native change (a package, app.json, a plugin, an icon) must
+// therefore arrive together with a new version, never under the old one.
+const BUILDS = JSON.parse(requireFile('store/native-builds.json')?.toString('utf8') ?? '{}');
+for (const platform of ['ios', 'android']) {
+  const build = storeBuildFor(BUILDS, APP.version, platform);
+  if (!build) continue;
+  const current = await nativeFingerprint(ROOT, platform);
+  for (const problem of fitProblems({ version: APP.version, platform, build, current })) fail(problem);
 }
 
 const utf8Bytes = (value) => Buffer.byteLength(value, 'utf8');
