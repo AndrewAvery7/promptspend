@@ -1,0 +1,147 @@
+name: Mobile smoke
+
+# Builds a throwaway Android app from the commit and drives it on an emulator
+# with the flows in apps/mobile/maestro. Nothing here can publish: there is
+# no secret, and the APK is signed with the public debug key.
+#
+# Not part of verify.yml: it takes about half an hour, and only a change to the
+# app's native packages or to the flows can break what no Jest test sees.
+# `bot/expo-patches` is pushed by a workflow and starts nothing, so run this by
+# hand on that branch before merging it.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/mobile-smoke.yml
+      - apps/mobile/maestro/**
+      - apps/mobile/package-lock.json
+      - apps/mobile/app.json
+      - apps/mobile/plugins/**
+      - apps/mobile/scripts/prepare-smoke-build.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      # Nothing listens there, so no count and no error report leaves the emulator.
+      EXPO_PUBLIC_ALERTS_API: http://127.0.0.1:9
+      # Pinned with its published checksum. Raise both together.
+      MAESTRO_VERSION: 2.14.0
+      MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # The build takes a quarter of an hour. When only a flow changed, reuse it.
+      - name: Look for a build of this same app
+        id: built
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/promptspend-smoke.apk
+          key: smoke-apk-${{ hashFiles('apps/mobile/**', 'packages/core/**', '!apps/mobile/maestro/**', '!apps/mobile/README.md') }}
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install
+        if: steps.built.outputs.cache-hit != 'true'
+        working-directory: apps/mobile
+        run: npm ci --ignore-scripts
+
+      - name: Build the test app
+        if: steps.built.outputs.cache-hit != 'true'
+        working-directory: apps/mobile
+        run: |
+          node scripts/prepare-smoke-build.mjs
+          npx expo prebuild --platform android --no-install
+          mkdir -p ~/.gradle
+          echo 'org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=2g' >> ~/.gradle/gradle.properties
+          cd android
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/promptspend-smoke.apk"
+
+      # Kept before the flows run, so a failing flow does not cost the build.
+      - name: Keep the build
+        if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/promptspend-smoke.apk
+          key: ${{ steps.built.outputs.cache-primary-key }}
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" \
+            "https://github.com/mobile-dev-inc/maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip"
+          echo "${MAESTRO_SHA256}  $RUNNER_TEMP/maestro.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+
+      # After the build: the two together need more memory than the runner has.
+      - name: Start an Android phone
+        env:
+          # The tool that makes the phone and the one that runs it look in
+          # different folders unless they are told.
+          ANDROID_AVD_HOME: ${{ runner.temp }}/avd
+        run: |
+          mkdir -p "$ANDROID_AVD_HOME" "$RUNNER_TEMP/smoke"
+          df -h "$RUNNER_TEMP" | tail -1
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image='system-images;android-35;google_apis;x86_64'
+          yes | "$tools/sdkmanager" --licenses > /dev/null || true
+          "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
+          echo no | "$tools/avdmanager" create avd --name smoke --package "$image" --device pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim \
+            -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$RUNNER_TEMP/smoke/emulator.log" 2>&1 &
+          emulator=$!
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          for _ in $(seq 120); do
+            kill -0 "$emulator" 2> /dev/null || { cat "$RUNNER_TEMP/smoke/emulator.log"; exit 1; }
+            [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break
+            sleep 5
+          done
+          [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { tail -50 "$RUNNER_TEMP/smoke/emulator.log"; exit 1; }
+          for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
+            adb shell settings put global "$scale" 0
+          done
+
+      - name: Run the flows
+        run: |
+          adb install "$RUNNER_TEMP/promptspend-smoke.apk"
+          maestro test --test-output-dir "$RUNNER_TEMP/smoke" apps/mobile/maestro
+
+      # React Native logs this when it has lost track of a view. The next change
+      # to that view can blank the app, so a run that got away with it still fails.
+      - name: Look for lost views
+        if: always()
+        run: |
+          mapfile -d '' logs < <(find "$RUNNER_TEMP/smoke" -name device-logcat.txt -print0)
+          [ "${#logs[@]}" -gt 0 ] || { echo 'Maestro kept no phone log to look in.'; exit 1; }
+          echo "app starts: $(cat "${logs[@]}" | grep -c 'ReactNativeJS.*Running "main"')"
+          ! grep -E 'Unable to find (viewState|parentView|View) for tag' "${logs[@]}"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure()
+        with:
+          name: mobile-smoke
+          path: ${{ runner.temp }}/smoke
+          retention-days: 7
