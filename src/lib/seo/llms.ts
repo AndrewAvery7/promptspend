@@ -107,6 +107,34 @@ ${video.models
 `;
 }
 
+/** One row of `/v1/prices`, from today's catalog, so a reader knows the shape before fetching it. */
+function exampleRow(set: PageSet): string {
+  const page = set.models.find((entry) => entry.rank !== null) ?? set.models[0];
+  if (!page) return '';
+  const { model, effective } = page;
+  const row = {
+    id: model.id,
+    provider: model.providerId,
+    displayName: model.displayName,
+    input: effective.input,
+    output: effective.output,
+    cachedInput: effective.cachedInput ?? null,
+    cacheWrite: effective.cacheWrite ?? null,
+    contextWindow: model.contextWindow,
+    status: model.status,
+    lastVerified: model.provenance.lastVerified,
+    source: model.provenance.source,
+  };
+  return `
+One row of \`/v1/prices\`, shortened to its main fields. \`source\` is \`vendor\` when
+\`lastVerified\` is the day the price was read on the vendor's own page:
+
+\`\`\`json
+${JSON.stringify(row)}
+\`\`\`
+`;
+}
+
 export function renderLlmsTxt(set: PageSet, input: LlmsTxtInput): string {
   const { siteUrl, apiUrl, generatedAt, freeTiers, writing, images, video } = input;
   const writingSection =
@@ -203,7 +231,7 @@ came from.
 - [Receipt specification](${siteUrl}/receipt/spec.json): the exact visible instructions, scope and failure behavior used by the copy object
 - [Full catalog as one markdown file](${siteUrl}/llms-full.txt): every model's rates in a single table, cheapest first
 - [Homepage as markdown](${siteUrl}/index.md): what the tool does and where everything lives
-
+${exampleRow(set)}
 Prefer the API over scraping these pages. It is faster, it is versioned, and it
 will not break when the HTML changes.
 

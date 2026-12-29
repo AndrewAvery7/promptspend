@@ -36,7 +36,7 @@ In Claude.ai or ChatGPT, add `https://promptspend.dev/mcp` as a custom connector
 
 ## What a price looks like
 
-A `get_price` answer for gpt-5 on 3 August 2026:
+A `get_price` answer for gpt-5 on August 3, 2026:
 
 ```json
 {

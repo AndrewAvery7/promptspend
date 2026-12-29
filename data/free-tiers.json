@@ -958,7 +958,7 @@
         {
           "id": "xai-tiers",
           "topic": "upgrade",
-          "statement": "Rate-limit tiers unlock automatically with total API spend since 1 January 2026.",
+          "statement": "Rate-limit tiers unlock automatically with total API spend since January 1, 2026.",
           "quote": "Your tier is based on cumulative spend on the Grok API since January 1, 2026. Tiers unlock automatically as your spend increases.",
           "url": "https://docs.x.ai/developers/rate-limits",
           "readUrl": "https://docs.x.ai/developers/rate-limits.md",

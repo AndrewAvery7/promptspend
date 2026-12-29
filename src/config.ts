@@ -64,6 +64,8 @@ export const GITHUB_ACTION_PAGE_URL = `${import.meta.env.BASE_URL}github-action/
 /** The help and policy pages, which the generated pages' footers already linked. */
 export const SUPPORT_URL = `${import.meta.env.BASE_URL}support/`;
 export const FAQ_URL = `${import.meta.env.BASE_URL}faq/`;
+/** How every price is checked, and who may not pay for a place. */
+export const ABOUT_PAGE_URL = `${import.meta.env.BASE_URL}about/`;
 export const PRIVACY_URL = `${import.meta.env.BASE_URL}privacy/`;
 
 /** A real multi-page entry, not one of the calculator's client-state views. */

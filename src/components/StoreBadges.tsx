@@ -21,10 +21,24 @@ export function StoreBadges() {
   return (
     <div className="store-badges">
       <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">
-        <img src={APP_STORE_BADGE} alt="Download on the App Store" width={120} height={40} />
+        <img
+          src={APP_STORE_BADGE}
+          alt="Download on the App Store"
+          width={120}
+          height={40}
+          loading="lazy"
+          decoding="async"
+        />
       </a>
       <a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer">
-        <img src={GOOGLE_PLAY_BADGE} alt="Get it on Google Play" width={134} height={40} />
+        <img
+          src={GOOGLE_PLAY_BADGE}
+          alt="Get it on Google Play"
+          width={134}
+          height={40}
+          loading="lazy"
+          decoding="async"
+        />
       </a>
     </div>
   );
@@ -42,11 +56,25 @@ export function StoreQrCodes({ credit = true }: { credit?: boolean }) {
   return (
     <div className="store-qr">
       <a className="store-qr__code" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">
-        <img src={QR_IOS} alt="QR code: PromptSpend on the App Store" width={92} height={92} />
+        <img
+          src={QR_IOS}
+          alt="QR code: PromptSpend on the App Store"
+          width={92}
+          height={92}
+          loading="lazy"
+          decoding="async"
+        />
         <span>iPhone</span>
       </a>
       <a className="store-qr__code" href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer">
-        <img src={QR_ANDROID} alt="QR code: PromptSpend on Google Play" width={92} height={92} />
+        <img
+          src={QR_ANDROID}
+          alt="QR code: PromptSpend on Google Play"
+          width={92}
+          height={92}
+          loading="lazy"
+          decoding="async"
+        />
         <span>Android</span>
       </a>
       {credit && <p className="store-qr__credit">{ANDROID_ROBOT_CREDIT}</p>}

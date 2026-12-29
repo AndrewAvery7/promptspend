@@ -198,7 +198,7 @@ describe('rendered pages', () => {
     );
     expect(withRow).toContain('<h2>Independent benchmark</h2>');
     expect(withRow).toContain('scores 42 on the Artificial Analysis Intelligence Index');
-    expect(withRow).toContain('read 2026-10-30');
+    expect(withRow).toContain('read Oct 30, 2026');
     expect(renderModelPage(set.models[0]!, recordingContext())).not.toContain('Independent benchmark');
   });
 
@@ -392,7 +392,7 @@ describe('rendered pages', () => {
     );
     expect(html).toContain('Cache write (5 minutes)');
     expect(html).toContain('Cache write (1 hour)');
-    expect(html).toContain('$2.5<');
+    expect(html).toContain('$2.50<');
   });
 
   it('states the promotional window rather than quietly showing the promoted rate', () => {
@@ -428,8 +428,8 @@ describe('rendered pages', () => {
 
     // Input, output and cached input are promoted; each cell says so and names
     // what it will cost once the promotion ends.
-    expect(cell('$0.5')).toBe('Promotional rate until Aug 31, 2026 — standard rate $1/M');
-    expect(cell('$2')).toBe('Promotional rate until Aug 31, 2026 — standard rate $4/M');
+    expect(cell('$0.50')).toBe('Promotional rate until Aug 31, 2026 — standard rate $1/M');
+    expect(cell('$2.00')).toBe('Promotional rate until Aug 31, 2026 — standard rate $4/M');
     expect(cell('$0.05')).toBe('Promotional rate until Aug 31, 2026 — standard rate $0.1/M');
     // The vendor published no promotional write rate, so that cell is the
     // standard one and carries no marker.
@@ -448,7 +448,7 @@ describe('rendered pages', () => {
 
     expect(html).not.toContain('rate-promo');
     expect(html).not.toContain('promotional rates, in force');
-    expect(html).toMatch(/<td class="num">\$1<\/td>/);
+    expect(html).toMatch(/<td class="num">\$1\.00<\/td>/);
   });
 
   it('marks the same promotion wherever the model is listed, not only on its own page', () => {
