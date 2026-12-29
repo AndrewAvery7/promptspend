@@ -968,7 +968,7 @@ describe('the price history sections', () => {
     expect(html).toContain('id="price-history"');
     expect(html).toContain('<svg class="chart"');
     expect(html).toContain('The vendor changed the rate');
-    expect(html).toContain('PromptSpend corrected a misreading');
+    expect(html).toContain('PromptSpend&rsquo;s own record was wrong');
     expect(html).toContain('price-history.csv');
     // The reader of a price history is the one most likely to want the next change.
     const section = html.slice(html.indexOf('id="price-history"'), html.indexOf('id="source"'));
@@ -1004,7 +1004,7 @@ describe('the price history sections', () => {
     expect(html.slice(html.indexOf('id="recent-changes"'))).not.toContain('visually-hidden');
     expect(html).toContain('<a href="/models/gpt-5/">gpt-5</a>');
     expect(html).toContain('&minus;50%'.replace('&minus;', '\u2212'));
-    expect(html).toContain('1 further entry was PromptSpend correcting');
+    expect(html).toContain('1 further entry was PromptSpend&rsquo;s alone, a mistake or its fix');
     expect(renderModelsIndex(set, recordingContext())).not.toContain('recent-changes');
   });
 });

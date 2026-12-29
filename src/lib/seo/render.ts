@@ -1078,7 +1078,7 @@ function historyRow(change: RateChange): string {
   const what =
     change.kind === 'price'
       ? 'The vendor changed the rate'
-      : 'PromptSpend corrected a misreading; the vendor&rsquo;s rate did not move';
+      : 'PromptSpend&rsquo;s own record was wrong; the vendor&rsquo;s rate did not move';
   return `            <tr>
               <td class="when">${escapeHtml(change.date)}</td>
               <th scope="row">${escapeHtml(RATE_LABEL[change.field] ?? change.field)}</th>
@@ -1195,7 +1195,7 @@ ${rows}
 
   const fixes =
     corrections > 0
-      ? ` ${corrections} further ${corrections === 1 ? 'entry was' : 'entries were'} PromptSpend correcting its own reading of a page, which <a href="${escapeHtml(href(ctx, CHANGES_PATH))}">the price changes page</a> and the <a href="${escapeHtml(href(ctx, '/feed.xml'))}">feed</a> label separately.`
+      ? ` ${corrections} further ${corrections === 1 ? 'entry was' : 'entries were'} PromptSpend&rsquo;s alone, a mistake or its fix, which <a href="${escapeHtml(href(ctx, CHANGES_PATH))}">the price changes page</a> and the <a href="${escapeHtml(href(ctx, '/feed.xml'))}">feed</a> label separately.`
       : '';
   return `
         <h2 id="recent-changes">Recent price changes</h2>
@@ -2731,7 +2731,7 @@ ${changesTable(ctx, input, day.repriced, `Vendor rate changes on ${day.date}. US
         parts.push(
           `          <div class="change-kind">
           <h3>Corrections</h3>
-          <p class="muted small">PromptSpend had been reading the wrong page. The vendor&rsquo;s rate did not move.</p>
+          <p class="muted small">PromptSpend&rsquo;s own record was wrong. The vendor&rsquo;s rate did not move.</p>
 ${changesTable(ctx, input, day.corrected, `Corrections on ${day.date}. USD per 1M tokens.`, false)}
           </div>`,
         );
@@ -2781,7 +2781,7 @@ ${parts.join('\n')}
         <div class="card">
           <p>
             <strong>How to read it.</strong> A <em>price change</em> is the vendor changing a rate. A
-            <em>correction</em> is PromptSpend reading a better page, so the figure changes here but the
+            <em>correction</em> is PromptSpend&rsquo;s own mistake or its fix, so the figure changes here but the
             vendor&rsquo;s price did not; it is labeled apart so repricing is never overstated. A rate
             PromptSpend only began recording is not a change to anyone&rsquo;s bill and is left out.
           </p>
@@ -3263,7 +3263,7 @@ export function renderDataPage(input: DataPageInput, ctx: RenderContext): string
         <h2>Price changes as a feed</h2>
         <p>
           New models, price changes and corrections, one entry a day, in ${file('/feed.xml', 'the Atom feed')}.
-          Corrections (PromptSpend misread a page) are labeled apart from repricing (the vendor changed a rate).
+          Corrections (PromptSpend&rsquo;s record was wrong) are labeled apart from repricing (the vendor changed a rate).
           For an email, a browser notification or a failing build instead, see ${file('/alerts/', 'price alerts')}.
         </p>
 

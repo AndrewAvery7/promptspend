@@ -94,7 +94,7 @@ const CHANGE_FIELDS: Record<keyof ChangeRow, Field> = {
     type: 'string',
     enum: CHANGE_KINDS,
     description:
-      'price: the vendor moved a rate. correction: PromptSpend had misread the page. listed and delisted: the model entered or left the catalog. coverage: a rate started or stopped being recorded.',
+      'price: the vendor moved a rate. correction: PromptSpend’s own record was wrong; the vendor did not reprice. listed and delisted: the model entered or left the catalog. coverage: a rate started or stopped being recorded.',
   },
   field: { type: 'string', description: 'Which rate, dotted for nested tiers, e.g. longContext.input.' },
   from: {

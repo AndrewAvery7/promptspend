@@ -173,7 +173,7 @@ describe('modelFaq', () => {
     )!.answer;
     expect(answer).toContain('on 1 day (2 rates in all)');
     expect(answer).toContain('most recently on 2026-09-01');
-    expect(answer).toContain('corrected its own reading of a page 1 time, which is not a vendor change');
+    expect(answer).toContain('corrected its own record 1 time, which is not a vendor change');
   });
 
   it('reports an unchanged model as unchanged', () => {

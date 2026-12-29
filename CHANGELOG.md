@@ -24,6 +24,10 @@ on their own schedule and are not releases.
 
 ### Fixed
 
+- **Our own corrections are no longer counted as vendor price changes** (2026-12-29). The price history marked 19 rows
+  as the vendor's that were ours: Claude Sonnet 5 on August 16 and 22, three retired Grok models on August 30 and Amazon
+  Nova 2 Pro on October 3. Six rows for Mistral Large 4 on October 21 had the opposite fault. Labels only: no date or
+  price changed. `get_price` with `as_of` no longer calls a past price wrong when a later mistake was made and undone.
 - **A crafted lockfile can no longer add a false result to the GitHub Action.** Names that could not be model ids are
   ignored.
 - **A page opened just before a release keeps working.** The scripts and styles of the last three days' releases stay on
