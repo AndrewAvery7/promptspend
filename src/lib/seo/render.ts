@@ -2346,6 +2346,8 @@ export interface ArticleImage {
   width: number;
   height: number;
   alt: string;
+  /** An 800-pixel WebP copy for showing on our own pages; sharing keeps the PNG. */
+  small?: string;
 }
 
 /** An article's type, shown as a colored label on the Articles page. */
@@ -2490,7 +2492,7 @@ export function renderWritingIndex(pages: readonly WritingPage[], ctx: RenderCon
     ? `        <a class="art-feature" href="${escapeHtml(href(ctx, latest.path))}">
           ${
             latest.image
-              ? `<img src="${escapeHtml(href(ctx, latest.image.url))}" alt="${escapeHtml(latest.image.alt)}" width="${latest.image.width}" height="${latest.image.height}" />`
+              ? `<img src="${escapeHtml(href(ctx, latest.image.small ?? latest.image.url))}" alt="${escapeHtml(latest.image.alt)}" width="${latest.image.width}" height="${latest.image.height}" fetchpriority="high" />`
               : ''
           }
           <div class="art-feature__text">

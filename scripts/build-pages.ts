@@ -274,16 +274,21 @@ async function loadWritingPages(models: readonly PricedModel[], today: string): 
         ))
           console.log(`::warning file=src/content/writing/${file}::${file} ${warning}`);
       }
+      const article = articleMeta(meta, file, (sitePath) => {
+        const onDisk = resolve(ROOT, 'public', sitePath.replace(/^\//, ''));
+        return existsSync(onDisk) ? imageSize(readFileSync(onDisk)) : null;
+      });
+      const small = article.image?.url.replace(/\.png$/, '.webp');
+      if (article.image && small && existsSync(resolve(ROOT, 'public', small.replace(/^\//, '')))) {
+        article.image = { ...article.image, small };
+      }
       return {
         path: `/writing/${meta.slug}/`,
         title: meta.title!,
         description: meta.description!,
         heading: meta.title!,
         publishedDate: meta.published!,
-        ...articleMeta(meta, file, (sitePath) => {
-          const onDisk = resolve(ROOT, 'public', sitePath.replace(/^\//, ''));
-          return existsSync(onDisk) ? imageSize(readFileSync(onDisk)) : null;
-        }),
+        ...article,
         bodyHtml: renderMarkdown(fillPriceTables(body, models, file, today), basePath),
       };
     }),
