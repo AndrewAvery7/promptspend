@@ -1,0 +1,91 @@
+name: Service health
+
+# Is each hosted service doing its job, asked from outside?
+#
+# The alerts Worker files its own warning when messages stop getting out
+# (worker/src/alarm.ts), but nothing can report its own death. This asks the
+# alerts service, the developer API and the app-update server, and files an
+# issue when one of them does not answer or says it is unhealthy.
+#
+# Read-only: plain page reads, no sign-up, nothing sent. The answers it prints
+# hold no subscriber counts or addresses.
+on:
+  schedule:
+    # Four times a day, away from the top of the hour. GitHub may start these
+    # hours late, which is fine for a second line of defense.
+    - cron: '29 1,8,15,20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: service-health
+  cancel-in-progress: false
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Ask each service
+        id: check
+        run: |
+          set -uo pipefail
+          problems=""
+          # name | address | text a healthy answer contains
+          while IFS='|' read -r name url expected; do
+            [ -n "$name" ] || continue
+            ok=""
+            # Three tries a minute apart: one dropped connection is not an outage.
+            for attempt in 1 2 3; do
+              status=$(curl -sS --max-time 20 -o body.txt -w '%{http_code}' "$url" 2>/dev/null) || status="no answer"
+              if [ "$status" = "200" ] && { [ -z "$expected" ] || grep -qF "$expected" body.txt; }; then ok=yes; break; fi
+              if [ "$attempt" != "3" ]; then sleep 60; fi
+            done
+            if [ -n "$ok" ]; then echo "  $name: healthy"; continue; fi
+            echo "::error title=$name::$url answered $status"
+            problems="$problems- **$name**: \`$url\` answered $status"$'\n'
+          done <<'SERVICES'
+          Price alerts|https://api.promptspend.dev/health|"ok":true
+          Developer API|https://promptspend.dev/v1/health|"ok": true
+          App updates|https://updates.promptspend.dev/|PromptSpend app update server
+          SERVICES
+          {
+            echo 'problems<<END_OF_PROBLEMS'
+            printf '%s' "$problems"
+            echo
+            echo 'END_OF_PROBLEMS'
+          } >> "$GITHUB_OUTPUT"
+          if [ -n "$problems" ]; then echo "unhealthy=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Raise or update the alert
+        if: steps.check.outputs.unhealthy == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PROBLEMS: ${{ steps.check.outputs.problems }}
+        run: |
+          set -euo pipefail
+          title='A hosted service is unhealthy'
+          body="$PROBLEMS
+          Checked at $(date -u '+%Y-%m-%d %H:%M UTC'), three times over two minutes.
+
+          Open the address above: its answer names the part that is failing. For the alerts service, see [docs/ALERTS.md](https://github.com/$GH_REPO/blob/main/docs/ALERTS.md#diagnosing). This issue is reused, and closes itself when every service is healthy."
+          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then gh issue comment "$existing" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
+
+      - name: Close the alert once everything is healthy
+        if: steps.check.outputs.unhealthy != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          existing=$(gh issue list --state open --search "A hosted service is unhealthy in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then gh issue close "$existing" --comment "Recovered: every hosted service is healthy."; fi
+
+      - name: Fail the run so it is visible
+        if: steps.check.outputs.unhealthy == 'true'
+        run: exit 1

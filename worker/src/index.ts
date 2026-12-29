@@ -40,7 +40,6 @@ import {
   findEmailById,
   findLaunchById,
   getFollows,
-  insertEvent,
   latestEmailManageCode,
   pruneEmailManageCodes,
   prunePendingLaunch,
@@ -60,8 +59,9 @@ import { changedModelIds, validateChangeSet, type ChangeSet } from './changes';
 import { createTransport } from './email/transport';
 import { renderConfirmation, renderManageCode } from './email/render';
 import { buildNotificationPayload, sendPush } from './push/send';
-import { assertKeyPairMatches } from './push/vapid';
-import { fanoutDigest, fanoutInstantEmail, fanoutPush } from './fanout';
+import { lastDeliveries, pruneDeliveryLog, queueHealth, recordEvent } from './db/outbox';
+import { deliverDue, digestIsDue, queueDigest } from './fanout';
+import { pushKeysProblem, runDeliveryAlarm } from './alarm';
 import {
   confirmLaunchUnsubscribePage,
   confirmUnsubscribePage,
@@ -74,8 +74,15 @@ import {
 import { mobileTurnstilePage } from './turnstile-page';
 import { runNotifyWatch, runSyncWatch } from './sync-watch';
 
-/** Must match the digest entry in wrangler.jsonc `triggers.crons` exactly. */
-const DIGEST_CRON = '0 14 * * MON';
+/** These two must match their entries in wrangler.jsonc `triggers.crons` exactly. */
+const WATCH_CRON = '17 7,9,13,19 * * *';
+const DELIVERY_CRON = '*/5 * * * *';
+const DELIVERY_EVERY_MINUTES = 5;
+
+/** Cloudflare stops background work thirty seconds after a reply. */
+const AFTER_REPLY_BUDGET_MS = 20_000;
+/** Done before the next timer starts another run. */
+const TIMER_BUDGET_MS = 4 * 60_000;
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -94,47 +101,56 @@ export default {
   },
 
   async scheduled(event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    // Two timers share this handler (wrangler.jsonc). Anything that is not the
-    // weekly digest is the morning sync watch.
-    if (event.cron !== DIGEST_CRON) {
+    const now = new Date(event.scheduledTime);
+    // Each job stands alone: trouble with one never stops another.
+    const run = (label: string, job: () => Promise<unknown>) =>
       ctx.waitUntil(
-        background(
-          'sync watch',
-          (async () => {
-            const result = await runSyncWatch(env, new Date(event.scheduledTime));
-            console.log(`sync watch: ${JSON.stringify(result)}`);
-          })(),
-        ),
+        background(label, async () => {
+          const result = await job();
+          if (result !== undefined) console.log(`${label}: ${JSON.stringify(result)}`);
+        }),
       );
-      // Separate, so trouble with one never stops the other.
-      ctx.waitUntil(
-        background(
-          'alert check watch',
-          (async () => {
-            const result = await runNotifyWatch(env, new Date(event.scheduledTime));
-            console.log(`alert check watch: ${JSON.stringify(result)}`);
-          })(),
-        ),
-      );
+
+    if (event.cron === WATCH_CRON) {
+      run('sync watch', () => runSyncWatch(env, now));
+      run('alert check watch', () => runNotifyWatch(env, now));
+      run('cleanup', () => cleanUp(env));
       return;
     }
-    ctx.waitUntil(
-      background(
-        'weekly digest',
-        (async () => {
-          const counts = await fanoutDigest(env);
-          console.log(`weekly digest: ${JSON.stringify(counts)}`);
-          await pruneRateLimits(env.DB);
-          await pruneEmailManageCodes(env.DB);
-          const pruned = await prunePendingSubscribers(env.DB);
-          if (pruned > 0) console.log(`pruned ${pruned} unconfirmed signups`);
-          const prunedLaunch = await prunePendingLaunch(env.DB);
-          if (prunedLaunch > 0) console.log(`pruned ${prunedLaunch} unconfirmed launch signups`);
-        })(),
-      ),
-    );
+
+    run('deliveries', async () => {
+      // Asked on every run of a Monday afternoon, not only on the digest's own
+      // timer, so a digest that could not be queued at 14:00 is not a lost week.
+      if (digestIsDue(now) && (await queueDigest(env, now))) console.log('weekly digest queued');
+      return summary(await deliverDue(env, TIMER_BUDGET_MS));
+    });
+    // Once an hour is often enough to know within the hour.
+    if (event.cron === DELIVERY_CRON && now.getUTCMinutes() < DELIVERY_EVERY_MINUTES) {
+      run('delivery alarm', () => runDeliveryAlarm(env, now));
+    }
   },
 };
+
+/** What a run did, or nothing when there was nothing to do. */
+function summary(result: Awaited<ReturnType<typeof deliverDue>>) {
+  const idle = Object.values(result).every(
+    (counts) =>
+      counts.fault === undefined && counts.sent + counts.retry + counts.dropped + counts.skipped === 0,
+  );
+  return idle ? undefined : result;
+}
+
+/** Everything with a promised end date, several times a day and one step at a time. */
+async function cleanUp(env: Env): Promise<void> {
+  const steps: [string, () => Promise<unknown>][] = [
+    ['unconfirmed signups', () => prunePendingSubscribers(env.DB)],
+    ['unconfirmed launch signups', () => prunePendingLaunch(env.DB)],
+    ['management codes', () => pruneEmailManageCodes(env.DB)],
+    ['rate limits', () => pruneRateLimits(env.DB)],
+    ['delivery log', () => pruneDeliveryLog(env.DB)],
+  ];
+  for (const [label, step] of steps) await background(`cleanup of ${label}`, step);
+}
 
 async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
@@ -192,38 +208,44 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
 // ------------------------------------------------------------------ meta
 
+/**
+ * Whether alerts are getting out, not merely whether the Worker is running.
+ *
+ * Anything other than "ok" where "ok" is expected makes it unhealthy. The old
+ * version looked for one particular word and answered 200 for a mismatched key
+ * pair, the very failure it was written to catch.
+ */
 async function handleHealth(request: Request, env: Env): Promise<Response> {
-  // A health check that only says "the worker is running" tells you nothing
-  // you did not already know from getting a response at all. These are the
-  // three things that silently stop this feature working.
+  const keys = await pushKeysProblem(env);
   const checks: Record<string, unknown> = {
     push: pushEnabled(env),
+    vapidKeyPair: keys ?? 'ok',
     email: emailEnabled(env),
     emailTransport: env.EMAIL_TRANSPORT,
     tokenSecret: Boolean(env.TOKEN_SECRET),
     notifySecret: Boolean(env.NOTIFY_SECRET),
     turnstile: Boolean(env.TURNSTILE_SECRET_KEY),
-    // False means the morning sync is back to GitHub's late schedule alone.
+    // False means the morning sync is back to GitHub's late schedule alone,
+    // and that nobody is told when deliveries stop.
     syncWatch: Boolean(env.GITHUB_DISPATCH_TOKEN),
   };
 
-  if (env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY) {
-    try {
-      await assertKeyPairMatches(env.VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY);
-      checks.vapidKeyPair = 'ok';
-    } catch (cause) {
-      checks.vapidKeyPair = cause instanceof Error ? cause.message : 'invalid';
-    }
-  }
-
   try {
-    await env.DB.prepare('SELECT 1').first();
+    const queue = await queueHealth(env.DB);
     checks.database = 'ok';
+    checks.emailQueue = queue.stuck.email ? 'stuck' : 'ok';
+    checks.pushQueue = queue.stuck.push ? 'stuck' : 'ok';
+    checks.lastDelivered = await lastDeliveries(env.DB);
   } catch {
     checks.database = 'unreachable';
   }
 
-  const healthy = checks.database === 'ok' && checks.vapidKeyPair !== 'invalid';
+  const healthy =
+    checks.database === 'ok' &&
+    checks.vapidKeyPair === 'ok' &&
+    checks.emailQueue === 'ok' &&
+    checks.pushQueue === 'ok' &&
+    Boolean(checks.email && checks.tokenSecret && checks.notifySecret);
   return json({ ok: healthy, checks }, request, env, healthy ? 200 : 503);
 }
 
@@ -701,33 +723,32 @@ async function handleNotify(request: Request, env: Env, ctx: ExecutionContext): 
   if (problems.length > 0) throw badRequest(`Notify payload is invalid: ${problems.join('; ')}`);
   const set = parsed as ChangeSet;
 
-  const isNew = await insertEvent(env.DB, set.eventId, raw, changedModelIds(set));
-  if (!isNew) {
-    // Not an error. The pipeline retried, and the whole point of a
-    // deterministic event id is that this costs nothing.
-    return json({ ok: true, duplicate: true, eventId: set.eventId }, request, env);
-  }
+  const isNew = await recordEvent(env.DB, set.eventId, raw, changedModelIds(set));
 
-  // Fan out after responding. A CI job should not sit waiting on a few hundred
-  // push requests, and `waitUntil` keeps the worker alive until they finish.
+  // Reply first, then start delivering. A repeat of a known event starts the
+  // same run: it queues nobody twice, and picks up whatever is still owed.
+  // What does not fit in the time after a reply goes out on the timer.
   ctx.waitUntil(
-    background(
-      'notification fan-out',
-      (async () => {
-        const push = await fanoutPush(env, { id: set.eventId, set });
-        const email = await fanoutInstantEmail(env, { id: set.eventId, set });
-        console.log(`notify ${set.eventId}: push=${JSON.stringify(push)} email=${JSON.stringify(email)}`);
-      })(),
-    ),
+    background('deliveries', async () => {
+      console.log(`notify ${set.eventId}: ${JSON.stringify(await deliverDue(env, AFTER_REPLY_BUDGET_MS))}`);
+    }),
   );
 
-  return json({ ok: true, eventId: set.eventId, models: changedModelIds(set).length }, request, env);
+  return json(
+    isNew
+      ? { ok: true, eventId: set.eventId, models: changedModelIds(set).length }
+      : { ok: true, duplicate: true, eventId: set.eventId },
+    request,
+    env,
+  );
 }
 
-function background(label: string, promise: Promise<void>): Promise<void> {
-  return promise.catch(() => {
+async function background(label: string, job: () => Promise<unknown>): Promise<void> {
+  try {
+    await job();
+  } catch {
     // No exception objects: provider responses and bindings can contain
     // subscriber data or operational secrets.
     console.error(`${label} failed`);
-  });
+  }
 }

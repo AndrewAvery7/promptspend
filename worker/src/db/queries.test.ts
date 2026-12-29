@@ -1,46 +1,25 @@
 import { env } from 'cloudflare:test';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  activateEmail,
-  claimDelivery,
   deletePushSubscription,
-  emailRecipientsFor,
   findEmailByAddress,
   findEmailById,
   getFollows,
-  insertEvent,
   normaliseEmail,
   prunePendingSubscribers,
-  pushRecipientsFor,
+  recordEmailBounce,
+  recordEmailSuccess,
   setFollows,
   unsubscribeEmail,
   upsertPendingEmail,
   upsertPushSubscription,
   withinRateLimit,
 } from './queries';
+import { clearDatabase, subscribe } from '../../test/helpers';
 
 const db = () => env.DB;
 
-async function subscribe(
-  email: string,
-  scope: 'all' | 'followed',
-  models: string[],
-  cadence: 'instant' | 'weekly' = 'instant',
-) {
-  const subscriber = await upsertPendingEmail(db(), { email, cadence, scope, consentIpHash: 'hash' });
-  await setFollows(db(), 'email', subscriber.id, models);
-  await activateEmail(db(), subscriber.id);
-  return subscriber;
-}
-
-beforeEach(async () => {
-  await db().exec('DELETE FROM email_subscribers');
-  await db().exec('DELETE FROM push_subscriptions');
-  await db().exec('DELETE FROM follows');
-  await db().exec('DELETE FROM events');
-  await db().exec('DELETE FROM deliveries');
-  await db().exec('DELETE FROM rate_limits');
-});
+beforeEach(clearDatabase);
 
 describe('email subscribers', () => {
   it('treats addresses case-insensitively without inventing aliases', async () => {
@@ -137,7 +116,7 @@ describe('email subscribers', () => {
       consentIpHash: null,
     });
     await db()
-      .prepare('UPDATE email_subscribers SET created_at = ? WHERE id = ?')
+      .prepare('UPDATE email_subscribers SET consent_at = ? WHERE id = ?')
       .bind(new Date(Date.now() - 8 * 24 * 3600 * 1000).toISOString(), stale.id)
       .run();
 
@@ -146,6 +125,24 @@ describe('email subscribers', () => {
     expect(await prunePendingSubscribers(db())).toBe(1);
     expect(await findEmailByAddress(db(), 'never-confirmed@example.com')).toBeNull();
     expect(await findEmailByAddress(db(), 'confirmed@example.com')).not.toBeNull();
+  });
+
+  /** Somebody who signs up again must not lose the link they were just sent. */
+  it('counts the week from the latest sign-up', async () => {
+    const details = {
+      email: 'back@example.com',
+      cadence: 'weekly',
+      scope: 'all',
+      consentIpHash: null,
+    } as const;
+    const first = await upsertPendingEmail(db(), details);
+    const old = new Date(Date.now() - 8 * 24 * 3600 * 1000).toISOString();
+    await db()
+      .prepare('UPDATE email_subscribers SET created_at = ?, consent_at = ? WHERE id = ?')
+      .bind(old, old, first.id)
+      .run();
+    await upsertPendingEmail(db(), details);
+    expect(await prunePendingSubscribers(db())).toBe(0);
   });
 
   it('prunes dependent follows and management codes with a stale pending signup', async () => {
@@ -168,7 +165,7 @@ describe('email subscribers', () => {
       )
       .run();
     await db()
-      .prepare('UPDATE email_subscribers SET created_at = ? WHERE id = ?')
+      .prepare('UPDATE email_subscribers SET consent_at = ? WHERE id = ?')
       .bind(new Date(Date.now() - 8 * 24 * 3600 * 1000).toISOString(), stale.id)
       .run();
 
@@ -177,70 +174,6 @@ describe('email subscribers', () => {
     expect(
       await db().prepare('SELECT id FROM email_manage_codes WHERE subscriber_id = ?').bind(stale.id).first(),
     ).toBeNull();
-  });
-});
-
-describe('fan-out targeting', () => {
-  it('reaches "all" subscribers and followers, and nobody else', async () => {
-    const everything = await subscribe('all@example.com', 'all', []);
-    const follower = await subscribe('follows-sol@example.com', 'followed', ['gpt-5.6-sol']);
-    await subscribe('follows-other@example.com', 'followed', ['claude-opus-5']);
-
-    const recipients = await emailRecipientsFor(db(), ['gpt-5.6-sol'], 'instant');
-    expect(recipients.map((row) => row.id).sort()).toEqual([everything.id, follower.id].sort());
-  });
-
-  /**
-   * The bug this guards against is a mail per changed model. A subscriber
-   * following three models that all move in one sync must appear exactly once.
-   */
-  it('returns a subscriber once even when several followed models change', async () => {
-    const subscriber = await subscribe('reader@example.com', 'followed', ['a', 'b', 'c']);
-    const recipients = await emailRecipientsFor(db(), ['a', 'b', 'c'], 'instant');
-    expect(recipients.filter((row) => row.id === subscriber.id)).toHaveLength(1);
-  });
-
-  it('targets correctly when a change set exceeds one D1 bind batch', async () => {
-    const subscriber = await subscribe('reader@example.com', 'followed', ['model-94']);
-    const modelIds = Array.from({ length: 120 }, (_, index) => `model-${index}`);
-    const recipients = await emailRecipientsFor(db(), modelIds, 'instant');
-    expect(recipients.map((row) => row.id)).toContain(subscriber.id);
-    expect(recipients.filter((row) => row.id === subscriber.id)).toHaveLength(1);
-  });
-
-  it('does not reach pending, unsubscribed, or differently-paced subscribers', async () => {
-    await upsertPendingEmail(db(), {
-      email: 'pending@example.com',
-      cadence: 'instant',
-      scope: 'all',
-      consentIpHash: null,
-    });
-    const gone = await subscribe('gone@example.com', 'all', []);
-    await unsubscribeEmail(db(), gone.id);
-    await subscribe('weekly@example.com', 'all', [], 'weekly');
-
-    expect(await emailRecipientsFor(db(), ['anything'], 'instant')).toHaveLength(0);
-    expect(await emailRecipientsFor(db(), ['anything'], 'weekly')).toHaveLength(1);
-  });
-
-  it('targets push subscriptions the same way', async () => {
-    const wide = await upsertPushSubscription(db(), {
-      endpoint: 'https://fcm.googleapis.com/fcm/send/aaa',
-      p256dh: 'p',
-      auth: 'a',
-      scope: 'all',
-    });
-    const narrow = await upsertPushSubscription(db(), {
-      endpoint: 'https://fcm.googleapis.com/fcm/send/bbb',
-      p256dh: 'p',
-      auth: 'a',
-      scope: 'followed',
-    });
-    await setFollows(db(), 'push', narrow.id, ['gpt-5.6-sol']);
-
-    const hits = await pushRecipientsFor(db(), ['gpt-5.6-sol']);
-    expect(hits.map((row) => row.id).sort()).toEqual([wide.id, narrow.id].sort());
-    expect(await pushRecipientsFor(db(), ['unrelated'])).toHaveLength(1);
   });
 });
 
@@ -283,23 +216,29 @@ describe('push subscriptions', () => {
   });
 });
 
-describe('idempotency', () => {
-  it('lets exactly one caller claim a delivery', async () => {
-    const first = await claimDelivery(db(), 'event-1', 'email', 'sub-1', 'instant');
-    const second = await claimDelivery(db(), 'event-1', 'email', 'sub-1', 'instant');
-    expect([first, second]).toEqual([true, false]);
+describe('bounces', () => {
+  it('retire an address on the third in a row, and a delivery clears the count', async () => {
+    const reader = await subscribe('reader@example.com', 'all', []);
+    await recordEmailBounce(db(), reader.id);
+    await recordEmailBounce(db(), reader.id);
+    await recordEmailSuccess(db(), reader.id);
+    await recordEmailBounce(db(), reader.id);
+    expect((await findEmailById(db(), reader.id))?.status).toBe('active');
+    await recordEmailBounce(db(), reader.id);
+    await recordEmailBounce(db(), reader.id);
+    expect((await findEmailById(db(), reader.id))?.status).toBe('bounced');
   });
 
-  it('keeps channels and subscribers independent', async () => {
-    expect(await claimDelivery(db(), 'event-1', 'email', 'sub-1', 'instant')).toBe(true);
-    expect(await claimDelivery(db(), 'event-1', 'email', 'sub-1', 'weekly')).toBe(true);
-    expect(await claimDelivery(db(), 'event-1', 'email', 'sub-2', 'instant')).toBe(true);
-    expect(await claimDelivery(db(), 'event-2', 'email', 'sub-1', 'instant')).toBe(true);
-  });
-
-  it('records an event once, so a retried notify is a no-op', async () => {
-    expect(await insertEvent(db(), 'evt-abc', '{"changes":[]}', ['m1'])).toBe(true);
-    expect(await insertEvent(db(), 'evt-abc', '{"changes":[]}', ['m1'])).toBe(false);
+  it('are forgiven when the person signs up again', async () => {
+    const reader = await subscribe('reader@example.com', 'all', []);
+    for (let index = 0; index < 3; index += 1) await recordEmailBounce(db(), reader.id);
+    const again = await upsertPendingEmail(db(), {
+      email: 'reader@example.com',
+      cadence: 'instant',
+      scope: 'all',
+      consentIpHash: null,
+    });
+    expect(again).toMatchObject({ status: 'pending', bounce_count: 0 });
   });
 });
 

@@ -36,6 +36,7 @@
  */
 
 import type { Env } from './env';
+import { closeIssue, commentOnIssue, findOpenIssue, github, type Fetch } from './lib/github';
 
 export const SYNC_WORKFLOW = 'sync-pricing.yml';
 export const NOTIFY_WORKFLOW = 'notify-alerts.yml';
@@ -43,8 +44,6 @@ export const AGE_ALERT_HOURS = 20;
 export const ALERT_TITLE = 'Catalog age warning';
 /** The first firing of the day: start the sync, but never judge the catalog. */
 export const FIRST_FIRING_HOUR_UTC = 7;
-
-type Fetch = typeof fetch;
 
 export interface WorkflowRun {
   status: string; // queued | in_progress | completed | waiting | requested | pending
@@ -128,29 +127,6 @@ export function ageHours(generatedAt: string, now: Date): number {
   return Math.round(((now.getTime() - generated) / 3_600_000) * 10) / 10;
 }
 
-function github(env: Env, token: string, fetchImpl: Fetch) {
-  const base = `https://api.github.com/repos/${env.GITHUB_REPO}`;
-  return async (path: string, init: RequestInit = {}): Promise<Response> => {
-    const response = await fetchImpl(`${base}${path}`, {
-      ...init,
-      headers: {
-        Accept: 'application/vnd.github+json',
-        Authorization: `Bearer ${token}`,
-        'X-GitHub-Api-Version': '2022-11-28',
-        // GitHub refuses requests without one. Generic on purpose.
-        'User-Agent': 'promptspend-alerts-worker',
-        ...(init.body ? { 'Content-Type': 'application/json' } : {}),
-      },
-    });
-    if (!response.ok) {
-      // The status and GitHub's message only: never the request headers.
-      const detail = (await response.text()).slice(0, 200);
-      throw new Error(`GitHub ${init.method ?? 'GET'} ${path} -> ${response.status} ${detail}`);
-    }
-    return response;
-  };
-}
-
 export async function runSyncWatch(env: Env, now: Date, fetchImpl: Fetch = fetch): Promise<SyncWatchResult> {
   const token = env.GITHUB_DISPATCH_TOKEN;
   if (!token) {
@@ -188,25 +164,15 @@ export async function runSyncWatch(env: Env, now: Date, fetchImpl: Fetch = fetch
   const { generatedAt } = (await catalog.json()) as { generatedAt: string };
   const age = ageHours(generatedAt, now);
 
-  const open = (await (await gh(`/issues?state=open&per_page=100`)).json()) as {
-    number: number;
-    title: string;
-    pull_request?: unknown;
-  }[];
-  const existing = open.find((issue) => !issue.pull_request && issue.title === ALERT_TITLE);
+  const existing = await findOpenIssue(gh, ALERT_TITLE);
 
   if (age < AGE_ALERT_HOURS) {
     if (!existing) return { dispatched, reason, ageHours: age, alert: 'none' };
-    await gh(`/issues/${existing.number}/comments`, {
-      method: 'POST',
-      body: JSON.stringify({
-        body: `Recovered: the published catalog is now ${age} hours old (generated ${generatedAt}).`,
-      }),
-    });
-    await gh(`/issues/${existing.number}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ state: 'closed', state_reason: 'completed' }),
-    });
+    await closeIssue(
+      gh,
+      existing.number,
+      `Recovered: the published catalog is now ${age} hours old (generated ${generatedAt}).`,
+    );
     return { dispatched, reason, ageHours: age, alert: 'closed' };
   }
 
@@ -227,7 +193,7 @@ export async function runSyncWatch(env: Env, now: Date, fetchImpl: Fetch = fetch
   ].join('\n');
 
   if (existing) {
-    await gh(`/issues/${existing.number}/comments`, { method: 'POST', body: JSON.stringify({ body }) });
+    await commentOnIssue(gh, existing.number, body);
     return { dispatched, reason, ageHours: age, alert: 'updated' };
   }
   await gh('/issues', {
