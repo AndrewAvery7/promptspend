@@ -28,9 +28,9 @@ if an indexable page has no link pointing to it from another page.
 
 `scripts/lib/guide-pages.ts` writes these, and returns their sitemap and `llms.txt` entries:
 
-- `/cheapest/` and `/cheapest/<job>/`: every current model ranked by what one job costs. The jobs are in `JOBS` in `src/lib/seo/cheapest-pages.ts`.
-- `/price-index/`: the middle price of a flagship and a budget model at the end of each month, for a fixed set of labs. The method is in `src/lib/seo/price-index.ts`. The same numbers are in `/data/price-index.json` and `.csv`.
-- `/subscription-or-api/`: the coding sessions a month at which each main plan costs as much as the API. Plan prices are in `data/plans.json`. Read each vendor's page again when the build warns that a reading is over 45 days old, then change `readOn`.
+- `/cheapest/` and `/cheapest/<job>/`: current models ranked by what one job costs at the regular price. A model that wins only on an introductory price is named beside the answer with its last day, so the answer holds when the offer ends. The jobs are in `JOBS` in `src/lib/seo/cheapest-pages.ts`.
+- `/price-index/`: the middle price of a flagship and a budget model at the end of each month, for a fixed set of labs. The method is in `src/lib/seo/price-index.ts`. The same numbers are in `/data/price-index.json` and `.csv`. A month that a later correction changed says so under the table.
+- `/subscription-or-api/`: the coding sessions a month at which each main plan costs as much as the API. Plan prices, and any monthly API credit with what it covers, are in `data/plans.json`. Read each vendor's page again when the build warns that a reading is over 45 days old, then change `readOn`.
 - `/llm-price-sites-compared/`: **not published.** It waits for the owner's approval. `PUBLISH_PRICE_SITES` in `src/lib/seo/price-sites-page.ts` turns it on, with its sitemap entry and a link from `/cheapest/`. Until then `check:seo` fails if any built file names it. To read it: `npx tsx scripts/preview-price-sites.ts <file outside the repository>`.
 
 Articles can ask for figures too: see the comment at the top of `src/lib/seo/article-prices.ts`.

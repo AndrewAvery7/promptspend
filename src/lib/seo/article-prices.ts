@@ -36,7 +36,7 @@
 import { conversationCost, SUGGESTED_CACHE_SHARE, type Workload } from '../engine/cost';
 import { formatCount, formatMoney } from '../engine/format';
 import type { Model } from '../pricing/types';
-import { ratePhrase } from './figures';
+import { offPeak, ratePhrase } from './figures';
 import { WORKLOAD_PROFILES } from './workloads';
 
 /** What the build knows about one model, for a row. */
@@ -143,6 +143,20 @@ function codingCost(model: Model, today: string, cached: boolean): number {
   }).total;
 }
 
+/** A line under a table for each model in it whose price depends on the time of day. */
+function peakNotes(rows: readonly PricedModel[]): string {
+  return rows
+    .flatMap(({ model }) => {
+      const hours = offPeak(model.pricing);
+      return hours
+        ? [
+            `\n\n${model.displayName} is at its peak-hour price. It costs ${hours.percentOff}% less at other times.`,
+          ]
+        : [];
+    })
+    .join('');
+}
+
 function codingDay(rows: readonly PricedModel[], today: string): string {
   const priced = rows
     .map((row) => ({
@@ -151,7 +165,7 @@ function codingDay(rows: readonly PricedModel[], today: string): string {
       cached: codingCost(row.model, today, true),
     }))
     .sort((a, b) => a.cached - b.cached);
-  return `**Worked out from the prices of ${longDate(today)}**, and again every morning. A day is ${SESSIONS_A_DAY} sessions and a month is ${WORK_DAYS} working days. The last three columns read ${SUGGESTED_CACHE_SHARE * 100}% of the input from cache.\n\n${markdownTable(
+  return `**Worked out from the prices of ${longDate(today)}**, and again every morning. A day is ${SESSIONS_A_DAY} sessions and a month is ${WORK_DAYS} working days. The last three columns read ${SUGGESTED_CACHE_SHARE * 100}% of the input from cache and include one charge for writing it where the vendor publishes one.\n\n${markdownTable(
     ['Model', 'One session, no caching', 'One session, cached', 'A day', 'A month'],
     ['---', '---:', '---:', '---:', '---:'],
     priced.map(({ row, full, cached }) => [
@@ -161,7 +175,7 @@ function codingDay(rows: readonly PricedModel[], today: string): string {
       formatMoney(cached * SESSIONS_A_DAY),
       formatMoney(cached * SESSIONS_A_DAY * WORK_DAYS),
     ]),
-  )}`;
+  )}${peakNotes(rows)}`;
 }
 
 function turnsTable(row: PricedModel, lengths: readonly number[], today: string): string {

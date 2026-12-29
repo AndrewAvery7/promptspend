@@ -36,7 +36,7 @@ The cost per question keeps climbing even though the questions stay the same siz
 
 Reasoning models write notes to themselves before they answer. You do not see those tokens, but OpenAI's [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) says they are billed as output. On GPT-6.2 Sol, output costs {{output gpt-6.2-sol}} per million tokens and input costs {{input gpt-6.2-sol}}, so extra thinking adds up fast.
 
-The same guide says that from GPT-5.6 on, earlier reasoning is brought back into later turns by default. That is more to read on every turn.
+The same guide says that GPT-5.6 models bring earlier reasoning back into later turns by default. That is more to read on every turn. Models before GPT-5.6 do not. For newer ones, check the guide.
 
 **Fix:** look for reasoning tokens in the usage data of a few responses. If they outnumber the visible answer, try a lower reasoning effort and check that your answers stay good.
 
