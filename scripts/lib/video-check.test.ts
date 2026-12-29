@@ -144,7 +144,11 @@ describe('video vendor-page check', () => {
     expect(main.indexOf('checkVideoPages(')).toBeGreaterThan(-1);
     expect(main.indexOf('checkVideoPages(')).toBeLessThan(main.indexOf('chooseReaders()'));
     const workflow = readFileSync(resolve(__dirname, '../../.github/workflows/sync-pricing.yml'), 'utf8');
-    expect(workflow).toContain('steps.vendors.outputs.video_new_review');
+    // A row it flags is then listed for a person, from the published file itself.
+    expect(workflow).toContain('run: npx tsx scripts/review-inbox.ts');
+    expect(readFileSync(resolve(__dirname, '../review-inbox.ts'), 'utf8')).toContain(
+      'public/data/video.json',
+    );
   });
 
   it('the morning workflow commits the video catalog and its report', () => {

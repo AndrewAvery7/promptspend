@@ -51,6 +51,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -148,6 +149,7 @@ jobs:
   # workerd against a real D1, which is slower to start and worth isolating.
   worker:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: worker
@@ -176,6 +178,7 @@ jobs:
   # sideways on a phone or a control too small for a thumb. Both shipped here.
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -231,6 +234,7 @@ jobs:
     # file.
     if: ${{ !inputs.site_only }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: apps/mobile
@@ -262,6 +266,7 @@ jobs:
   # runtime, its own lockfile, its own tests inside workerd.
   api:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: api
@@ -286,6 +291,7 @@ jobs:
   # same reasons as the API: its own runtime and lockfile, tests inside workerd.
   updates:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: updates
@@ -313,6 +319,7 @@ jobs:
   # number, and this job is what stops that number quietly becoming a lie.
   mcp:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: mcp
@@ -343,6 +350,7 @@ jobs:
   # the .vsix installed, and the plan says so rather than pretending otherwise.
   vscode:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: vscode
