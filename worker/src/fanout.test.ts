@@ -1,8 +1,8 @@
 import { env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChangeSet, PriceChange } from './changes';
-import { recordEvent } from './db/outbox';
-import { findEmailById, findPushById, recordPushSuccess } from './db/queries';
+import { claim, dueDeliveries, queueHealth, recordEvent, recordMail } from './db/outbox';
+import { findEmailById, findPushById, recordPushSuccess, upsertPendingEmail } from './db/queries';
 import type { Env } from './env';
 import { deliverDue, digestIdFor, digestIsDue, pushPayload, queueDigest } from './fanout';
 import { clearDatabase, subscribe, subscribePush } from '../test/helpers';
@@ -68,6 +68,27 @@ const later = () =>
     "UPDATE deliveries SET sent_at = '2026-01-01T00:00:00.000Z' WHERE outcome LIKE 'waiting:%'",
   ).run();
 
+/** A list of confirmed readers, added in one statement so a slow PC is not what the test measures. */
+async function manyReaders(count: number): Promise<string[]> {
+  await env.DB.exec(
+    `INSERT INTO email_subscribers (id, email, status, cadence, scope, created_at) WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ${count}) SELECT 'id-' || i, 'r' || i || '@example.com', 'active', 'instant', 'all', '2026-01-01T00:00:00.000Z' FROM n`,
+  );
+  return Array.from({ length: count }, (_, index) => `id-${index + 1}`);
+}
+/** Where every email subscriber stands. */
+const standing = async () =>
+  (
+    await env.DB.prepare('SELECT status, bounce_count FROM email_subscribers ORDER BY id').all<{
+      status: string;
+      bounce_count: number;
+    }>()
+  ).results;
+const toWhom = (mail: Sent) => (JSON.parse(mail.body) as { to: string }).to;
+/** Answer by address; everybody else's mail is accepted. */
+const answerFor = (address: string, refusal: () => Response) => {
+  answer = () => (toWhom(sent[sent.length - 1]) === address ? refusal() : accepted());
+};
+
 describe('delivering a change', () => {
   it('sends each person one email and one push, and never repeats them', async () => {
     await subscribe('a@example.com', 'all', []);
@@ -103,9 +124,7 @@ describe('delivering a change', () => {
   });
 
   it('works through a list far longer than one page', async () => {
-    await env.DB.exec(
-      `INSERT INTO email_subscribers (id, email, status, cadence, scope, created_at) WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 130) SELECT 'id-' || i, 'r' || i || '@example.com', 'active', 'instant', 'all', '2026-01-01T00:00:00.000Z' FROM n`,
-    );
+    await manyReaders(130);
     await announce(set('e1', price('m1')));
     expect((await deliverDue(live, 60_000)).email.sent).toBe(130);
     expect(new Set(mails().map((mail) => mail.body)).size).toBe(130);
@@ -117,25 +136,26 @@ describe('when email fails', () => {
    * The fault this suite exists for: an expired key was counted against every
    * subscriber, and three price changes later the whole list was retired.
    */
-  it.each([401, 403])('an HTTP %i is our fault: nobody is blamed and nothing is lost', async (status) => {
-    const readers = [];
-    for (let index = 0; index < 20; index += 1)
-      readers.push(await subscribe(`r${index}@example.com`, 'all', []));
-    answer = () => Response.json({ errors: [{ code: 10000 }] }, { status });
-    for (const event of ['e1', 'e2', 'e3', 'e4']) {
-      await announce(set(event, price('m1')));
-      expect((await deliverDue(live, 5_000)).email.fault).toContain(String(status));
-    }
-    for (const reader of readers) {
-      expect(await findEmailById(env.DB, reader.id)).toMatchObject({ status: 'active', bounce_count: 0 });
-    }
+  it.each([401, 403])(
+    'an HTTP %i is our fault: nobody is blamed and nothing is lost',
+    async (status) => {
+      const readers = await manyReaders(20);
+      answer = () => Response.json({ errors: [{ code: 10000 }] }, { status });
+      for (const event of ['e1', 'e2', 'e3', 'e4']) {
+        await announce(set(event, price('m1')));
+        expect((await deliverDue(live, 5_000)).email.fault).toContain(String(status));
+      }
+      expect(await standing()).toEqual(readers.map(() => ({ status: 'active', bounce_count: 0 })));
 
-    // The key is fixed: everything owed goes out.
-    answer = accepted;
-    await later();
-    await deliverDue(live, 30_000);
-    expect(new Set(await outcomes())).toEqual(new Set(['sent']));
-  });
+      // The key is fixed: everything owed goes out.
+      answer = accepted;
+      await later();
+      await deliverDue(live, 30_000);
+      expect(new Set(await outcomes())).toEqual(new Set(['sent']));
+      expect(await outcomes()).toHaveLength(readers.length * 4);
+    },
+    60_000,
+  );
 
   it('tries again after an outage', async () => {
     await subscribe('a@example.com', 'all', []);
@@ -148,7 +168,7 @@ describe('when email fails', () => {
   });
 
   it('stops hammering a provider that accepts nothing', async () => {
-    for (let index = 0; index < 60; index += 1) await subscribe(`r${index}@example.com`, 'all', []);
+    await manyReaders(60);
     await announce(set('e1', price('m1')));
     answer = () => new Response(null, { status: 503 });
     expect((await deliverDue(live, 5_000)).email.fault).toBeDefined();
@@ -166,14 +186,143 @@ describe('when email fails', () => {
 
   it('gives up on one message that is always refused, without blaming its reader', async () => {
     const reader = await subscribe('a@example.com', 'all', []);
+    await subscribe('b@example.com', 'followed', ['m2']);
     await announce(set('e1', price('m1')));
-    answer = () => Response.json({ errors: [{ code: 10001 }] }, { status: 400 });
+    answerFor('a@example.com', () => Response.json({ errors: [{ code: 10001 }] }, { status: 400 }));
     for (let attempt = 0; attempt < 3; attempt += 1) {
+      // Something else is accepted in the same run, so the refusal is about this message.
+      await announce(set(`other-${attempt}`, price('m2')));
+      await env.DB.prepare("DELETE FROM deliveries WHERE event_id LIKE 'other-%' AND subscriber_id = ?")
+        .bind(reader.id)
+        .run();
       await later();
       await deliverDue(live, 5_000);
     }
-    expect(await outcomes()).toEqual(['failed:rejected']);
+    expect(await outcomes()).toEqual(['failed:rejected', 'sent', 'sent', 'sent']);
     expect((await findEmailById(env.DB, reader.id))?.bounce_count).toBe(0);
+  });
+
+  /** A suppressed *sender* gets the same code, and once retired the whole list in three price changes. */
+  it('retires nobody when every recipient is refused as suppressed, and raises the alarm', async () => {
+    const readers = await manyReaders(6);
+    answer = () => Response.json({ errors: [{ code: 10205 }] }, { status: 400 });
+    for (const event of ['jan-1', 'jan-4', 'jan-7']) {
+      await announce(set(event, price('m1')));
+      await later();
+      expect((await deliverDue(live, 5_000)).email).toMatchObject({ sent: 0, dropped: 0 });
+    }
+    expect(await standing()).toEqual(readers.map(() => ({ status: 'active', bounce_count: 0 })));
+    await env.DB.prepare('UPDATE events SET created_at = ?')
+      .bind(new Date(Date.now() - 2 * 3600_000).toISOString())
+      .run();
+    expect((await queueHealth(env.DB)).stuck.email).toBe(true);
+
+    // The sender is cleared: every alert is still owed, and goes out.
+    answer = accepted;
+    await later();
+    await deliverDue(live, 30_000);
+    expect(await outcomes()).toEqual(Array.from({ length: 18 }, () => 'sent'));
+  }, 30_000);
+
+  it('counts a suppressed address against its reader when other mail is accepted', async () => {
+    const reader = await subscribe('a@example.com', 'all', []);
+    await subscribe('b@example.com', 'all', []);
+    await announce(set('e1', price('m1')));
+    answerFor('a@example.com', () => Response.json({ errors: [{ code: 10205 }] }, { status: 400 }));
+    await deliverDue(live, 5_000);
+    expect((await findEmailById(env.DB, reader.id))?.bounce_count).toBe(1);
+    expect(await outcomes()).toEqual(['failed:bounce', 'sent']);
+  });
+
+  /** The sender can become suppressed while a run is under way. */
+  it('blames nobody when mail stops being accepted halfway through a run', async () => {
+    await manyReaders(30);
+    await announce(set('e1', price('m1')));
+    answer = () =>
+      mails().length <= 20 ? accepted() : Response.json({ errors: [{ code: 10205 }] }, { status: 400 });
+    await deliverDue(live, 20_000);
+    expect((await standing()).filter((reader) => reader.bounce_count > 0)).toEqual([]);
+    expect((await outcomes()).filter((outcome) => outcome.startsWith('failed'))).toEqual([]);
+  }, 20_000);
+
+  it('keeps an alert owed when the provider refuses everybody’s, however often', async () => {
+    await manyReaders(4);
+    await announce(set('e1', price('m1')));
+    answer = () => Response.json({ errors: [{ code: 10202 }] }, { status: 400 });
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      await later();
+      await deliverDue(live, 5_000);
+    }
+    answer = accepted;
+    await later();
+    await deliverDue(live, 5_000);
+    expect(await outcomes()).toEqual(['sent', 'sent', 'sent', 'sent']);
+  }, 20_000);
+
+  /** The provider may well have taken it. Each blind retry is another copy in somebody's inbox. */
+  it.each([
+    ['answers too late', () => Promise.reject(new DOMException('slow', 'TimeoutError'))],
+    ['answers with a bare 5xx', () => new Response(null, { status: 502 })],
+  ])(
+    'repeats a message at most once when the provider %s, then raises the alarm',
+    async (_, reply) => {
+      await subscribe('a@example.com', 'all', []);
+      await announce(set('e1', price('m1')));
+      answer = reply;
+      for (let attempt = 0; attempt < 16; attempt += 1) {
+        await later();
+        await deliverDue(live, 5_000);
+      }
+      expect(mails()).toHaveLength(2);
+      expect(await outcomes()).toEqual(['unknown']);
+      expect((await queueHealth(env.DB)).unanswered).toBe(true);
+    },
+    20_000,
+  );
+
+  it('counts a run that died mid-send as unanswered too', async () => {
+    await subscribe('a@example.com', 'all', []);
+    await announce(set('e1', price('m1')));
+    for (let death = 0; death < 3; death += 1) {
+      const [row] = await dueDeliveries(env.DB, 'email', 1);
+      if (row) await claim(env.DB, row);
+      await env.DB.prepare(
+        "UPDATE deliveries SET sent_at = '2026-01-01T00:00:00.000Z' WHERE outcome LIKE 'sending:%'",
+      ).run();
+    }
+    await deliverDue(live, 5_000);
+    expect(mails()).toHaveLength(0);
+    expect(await outcomes()).toEqual(['unknown']);
+  });
+
+  it('risks one message, not the list, while the provider does not answer', async () => {
+    await manyReaders(40);
+    await announce(set('e1', price('m1')));
+    answer = () => Promise.reject(new DOMException('slow', 'TimeoutError'));
+    expect((await deliverDue(live, 5_000)).email.fault).toBeDefined();
+    expect(mails()).toHaveLength(1);
+    answer = accepted;
+    expect((await deliverDue(live, 30_000)).email.sent).toBe(39);
+  }, 40_000);
+
+  it('serves price alerts before mail that anybody can cause', async () => {
+    for (let index = 0; index < 12; index += 1) {
+      const junk = await upsertPendingEmail(env.DB, {
+        email: `junk${index}@example.com`,
+        cadence: 'instant',
+        scope: 'all',
+        consentIpHash: null,
+      });
+      await recordMail(env.DB, junk.id, 'confirm');
+    }
+    await subscribe('a@example.com', 'all', []);
+    await announce(set('e1', price('m1')));
+    answer = () =>
+      toWhom(sent[sent.length - 1]).startsWith('junk')
+        ? Response.json({ errors: [{ code: 10202 }] }, { status: 400 })
+        : accepted();
+    await deliverDue(live, 10_000);
+    expect(toWhom(mails()[0])).toBe('a@example.com');
   });
 
   it('does not take push down with it', async () => {

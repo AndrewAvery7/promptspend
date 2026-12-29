@@ -48,5 +48,8 @@ export default defineConfig({
   ],
   test: {
     setupFiles: ['./test/apply-migrations.ts'],
+    // Each test talks to a real database, which on a busy PC can take longer than
+    // the default five seconds. The limit is for a test that hangs, not a slow one.
+    testTimeout: 30_000,
   },
 });
