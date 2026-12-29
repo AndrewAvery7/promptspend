@@ -5,11 +5,22 @@
  *
  *   node scripts/publish-update.mjs --message "Fix the Compare empty state"
  *   node scripts/publish-update.mjs --message "..." --platform ios
+ *   node scripts/publish-update.mjs --check                may this commit be published? changes nothing
  *   node scripts/publish-update.mjs --dry-run            build, sign, verify; upload nothing
+ *   node scripts/publish-update.mjs --rollout 10 --message "..."   offer it to 10% of phones
+ *   node scripts/publish-update.mjs --set-rollout 50               widen that (100 finishes it)
+ *   node scripts/publish-update.mjs --rollback-to-previous --message "Why"
  *   node scripts/publish-update.mjs --rollback --message "Back to the store build"
  *   node scripts/publish-update.mjs --verify             re-check what is live, change nothing
  *   node scripts/publish-update.mjs --smoke-test         publish to a throwaway version no
  *                                                        build has, verify it live, delete it
+ *
+ * It refuses to publish unless the commit is on main, CI has passed on that app
+ * code, nothing is uncommitted, and the native parts match the store build the
+ * update would reach (store/native-builds.json). A dry run reports the same
+ * problems without stopping. A fix for an older store build is published from a
+ * checkout of that build's commit with --not-on-main "<why>"; that skips the
+ * main and CI rules, never the match with the store build.
  *
  * What it does, in order:
  *   1. Resolves the runtime version. The app uses the `appVersion` policy, so
@@ -36,6 +47,9 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { nativeFingerprint } from './lib/native-fingerprint.mjs';
+import { commitWithPassedChecks, fitProblems, publishProblems, storeBuildFor } from './lib/release-guard.mjs';
+import { changeRollout, parsePercent, previousUpdate, reissue, withRollout } from './lib/update-release.mjs';
 
 const ORIGIN = 'https://updates.promptspend.dev';
 const BUCKET = 'promptspend-updates';
@@ -92,22 +106,46 @@ if (args.verify) {
   process.exit(ok ? 0 : 1);
 }
 
-if (args.smokeTest) args.message ||= 'smoke test';
-if (!args.message) fail('--message "<what changed>" is required (it is kept with the published record)');
-if (!existsSync(PRIVATE_KEY)) fail(`signing key not found at ${PRIVATE_KEY}; see docs/MOBILE_OTA_UPDATES.md`);
-const privateKey = readFileSync(PRIVATE_KEY);
-const commit = git(['rev-parse', 'HEAD']);
-if (
-  !args.dryRun &&
-  !args.smokeTest &&
-  !args.allowDirty &&
-  git(['status', '--porcelain', '--', '.', '../../packages/core'])
-) {
-  fail('the app has uncommitted changes; publish from a clean checkout of main (or pass --allow-dirty)');
+if (args.check) {
+  await checkPublishable(
+    git(['rev-parse', 'HEAD']),
+    Object.fromEntries(platforms.map((p) => [p, resolveRuntimeVersion(p)])),
+  );
+  process.exit(0);
 }
 
+if (args.smokeTest) args.message ||= 'smoke test';
+if (!args.message && !args.setRollout)
+  fail('--message "<what changed>" is required (it is kept with the published record)');
+if (!args.setRollout && !existsSync(PRIVATE_KEY))
+  fail(`signing key not found at ${PRIVATE_KEY}; see docs/MOBILE_OTA_UPDATES.md`);
+const commit = git(['rev-parse', 'HEAD']);
 const runtimeVersions = Object.fromEntries(platforms.map((p) => [p, resolveRuntimeVersion(p)]));
 log(`runtime version: ${JSON.stringify(runtimeVersions)}  commit: ${commit.slice(0, 7)}`);
+
+// Widening a rollout changes who is offered an update that is already signed
+// and live, so it needs neither the key nor the publishing rules.
+if (args.setRollout) {
+  for (const platform of platforms) {
+    const live = readRelease(platform, runtimeVersions[platform]);
+    const record = attempt(() => changeRollout(live, args.setRollout));
+    if (args.dryRun) continue;
+    r2PutText(releaseKey(platform, runtimeVersions[platform]), JSON.stringify(record));
+    log(`${platform} ${runtimeVersions[platform]}: offered to ${args.setRollout}% of phones`);
+  }
+  process.exit(0);
+}
+
+// Going back must stay possible at any time, so only new code is checked.
+if (!args.rollback && !args.rollbackToPrevious && !args.smokeTest)
+  await checkPublishable(commit, runtimeVersions);
+if (args.rollout && args.rollout < 100 && !(await serverSupportsRollouts())) {
+  const message =
+    'the update server is an older version that would send this to every phone; deploy updates/ first';
+  if (args.dryRun) log(`would refuse: ${message}`);
+  else fail(message);
+}
+const privateKey = readFileSync(PRIVATE_KEY);
 
 if (args.rollback) {
   for (const platform of platforms) {
@@ -119,6 +157,31 @@ if (args.rollback) {
     publishRecord(platform, runtimeVersions[platform], record, { directive: JSON.parse(directive) });
   }
   log('rollback published: phones on these builds return to the code they shipped with on next launch');
+  process.exit(0);
+}
+
+if (args.rollbackToPrevious) {
+  for (const platform of platforms) {
+    const runtimeVersion = runtimeVersions[platform];
+    const previous = previousUpdate(readHistory(platform, runtimeVersion));
+    if (!previous) {
+      log(
+        `${platform} ${runtimeVersion}: no earlier update to return to; use --rollback for the store build`,
+      );
+      continue;
+    }
+    const earlier = JSON.parse(r2GetText(historyKey(platform, runtimeVersion, previous.stamp)));
+    const id = randomUUID();
+    const manifest = reissue(earlier.manifest, id, new Date().toISOString());
+    const record = { kind: 'update', manifest, signature: signAndCheck(manifest) };
+    log(
+      `${platform}: returning to "${previous.message}" (${previous.commit.slice(0, 7)}, ${previous.publishedAt})`,
+    );
+    publishRecord(platform, runtimeVersion, record, { id }, previous);
+    if (!args.dryRun && !(await verifyLive(platform, runtimeVersion, id))) {
+      fail(`${platform}: the live server does not return what was just published`);
+    }
+  }
   process.exit(0);
 }
 
@@ -147,7 +210,11 @@ try {
       // running (expo-linking's scheme, for one), exactly as EAS does.
       extra: { expoClient },
     });
-    const record = { kind: 'update', manifest, signature: signAndCheck(manifest) };
+    const signed = { kind: 'update', manifest, signature: signAndCheck(manifest) };
+    const record =
+      args.rollout && args.rollout < 100
+        ? attempt(() => withRollout(signed, readRelease(platform, runtimeVersion), args.rollout))
+        : signed;
 
     log(`${platform}: ${1 + assets.length} files, ${kb([launchAsset, ...assets])} KB`);
     if (args.dryRun) continue;
@@ -202,16 +269,135 @@ function signAndCheck(body) {
   return signature;
 }
 
-function publishRecord(platform, runtimeVersion, record, summary) {
+function publishRecord(platform, runtimeVersion, record, summary, restored = null) {
   const at = new Date().toISOString();
   const body = JSON.stringify(record);
-  const history = JSON.stringify({ ...record, publishedAt: at, commit, message: args.message });
+  // Going back publishes earlier code, so its history names that code's commit.
+  const from = restored?.commit ?? commit;
+  const history = JSON.stringify({
+    ...record,
+    publishedAt: at,
+    commit: from,
+    message: args.message,
+    ...(args.notOnMain ? { notOnMain: args.notOnMain } : {}),
+  });
   if (args.dryRun) return;
   const stamp = at.replace(/[:.]/g, '-');
-  if (!args.smokeTest) r2PutText(`history/${runtimeVersion}/${platform}/${stamp}.json`, history);
+  if (!args.smokeTest) {
+    r2PutText(historyKey(platform, runtimeVersion, stamp), history);
+    const manifest = record.manifest ? JSON.parse(record.manifest) : null;
+    const entries = readHistory(platform, runtimeVersion);
+    entries.push({
+      stamp,
+      kind: record.kind,
+      ...(manifest ? { id: manifest.id, bundle: manifest.launchAsset.hash } : {}),
+      commit: from,
+      message: args.message,
+      publishedAt: at,
+      ...(restored ? { restores: restored.restores ?? restored.stamp } : {}),
+    });
+    r2PutText(historyKey(platform, runtimeVersion, 'index'), JSON.stringify(entries));
+  }
   // Last, so a failure part-way leaves phones on the previous release.
-  r2PutText(`releases/${runtimeVersion}/${platform}.json`, body);
+  r2PutText(releaseKey(platform, runtimeVersion), body);
   log(`${platform} ${runtimeVersion}: ${JSON.stringify(summary)}`);
+}
+
+function releaseKey(platform, runtimeVersion) {
+  return `releases/${runtimeVersion}/${platform}.json`;
+}
+
+function historyKey(platform, runtimeVersion, stamp) {
+  return `history/${runtimeVersion}/${platform}/${stamp}.json`;
+}
+
+function readRelease(platform, runtimeVersion) {
+  return JSON.parse(r2GetText(releaseKey(platform, runtimeVersion)) ?? 'null');
+}
+
+function readHistory(platform, runtimeVersion) {
+  return JSON.parse(r2GetText(historyKey(platform, runtimeVersion, 'index')) ?? '[]');
+}
+
+/** Refuse (or, on a dry run, report) anything that should not reach phones. */
+async function checkPublishable(commit, runtimeVersions) {
+  const records = JSON.parse(readFileSync(join(APP, 'store/native-builds.json'), 'utf8'));
+  const fit = [];
+  for (const platform of platforms) {
+    const version = runtimeVersions[platform];
+    fit.push(
+      ...fitProblems({
+        version,
+        platform,
+        build: storeBuildFor(records, version, platform),
+        current: await nativeFingerprint(APP, platform),
+      }),
+    );
+  }
+  const dirty = Boolean(git(['status', '--porcelain', '--', '.', '../../packages/core']));
+  let onMain = true;
+  let checkedCommit = commit;
+  if (!args.notOnMain) {
+    git(['fetch', '--quiet', 'origin', 'main']);
+    onMain = isAncestor(commit, 'origin/main');
+    const passed = JSON.parse(
+      run(
+        'gh',
+        [
+          'run',
+          'list',
+          '--workflow',
+          'ci.yml',
+          '--branch',
+          'main',
+          '--status',
+          'success',
+          '--limit',
+          '50',
+          '--json',
+          'headSha',
+        ],
+        APP,
+        true,
+      ),
+    ).map((entry) => entry.headSha);
+    checkedCommit = commitWithPassedChecks(
+      passed,
+      (sha) => isAncestor(sha, commit) && sameAppCode(sha, commit),
+    );
+  }
+  const problems = publishProblems({ dirty, onMain, checkedCommit, commit, fit });
+  if (problems.length === 0) {
+    log(
+      `checks: fits the store build${args.notOnMain ? '' : `, on main, CI passed at ${checkedCommit.slice(0, 7)}`}`,
+    );
+    return;
+  }
+  if (!args.dryRun) fail(problems.join('\n✗ '));
+  for (const problem of problems) log(`would refuse: ${problem}`);
+}
+
+function isAncestor(older, newer) {
+  return spawnSync('git', ['merge-base', '--is-ancestor', older, newer], { cwd: APP }).status === 0;
+}
+
+function sameAppCode(a, b) {
+  return (
+    spawnSync('git', ['diff', '--quiet', a, b, '--', '.', '../../packages/core'], { cwd: APP }).status === 0
+  );
+}
+
+async function serverSupportsRollouts() {
+  const response = await fetch(`${ORIGIN}/`);
+  return (response.headers.get('x-promptspend-features') ?? '').split(/,\s*/).includes('rollout');
+}
+
+function attempt(action) {
+  try {
+    return action();
+  } catch (error) {
+    return fail(error.message);
+  }
 }
 
 /**
@@ -227,6 +413,8 @@ async function verifyLive(platform, runtimeVersion, expectedId) {
       'expo-runtime-version': runtimeVersion,
       accept: 'application/expo+json;q=0.9, application/json;q=0.8, multipart/mixed',
       'expo-expect-signature': `sig, keyid="${KEY_ID}", alg="rsa-v1_5-sha256"`,
+      // The first group is in every gradual rollout, so this sees the newest.
+      'expo-extra-params': 'rollout-group="0"',
     },
   });
   if (response.status === 204) {
@@ -305,6 +493,25 @@ function r2Put(key, file, contentType) {
   );
 }
 
+/** The object's text, or null when it does not exist. Any other failure stops. */
+function r2GetText(key) {
+  const folder = mkdtempSync(join(tmpdir(), 'promptspend-record-'));
+  const file = join(folder, 'record.json');
+  try {
+    const result = spawnSync(
+      process.execPath,
+      [tool('wrangler'), 'r2', 'object', 'get', `${BUCKET}/${key}`, '--file', file, '--remote'],
+      { cwd: WRANGLER_DIR, encoding: 'utf8' },
+    );
+    if (result.status === 0) return readFileSync(file, 'utf8');
+    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+    if (/key does not exist|not found|\b404\b/i.test(output)) return null;
+    return fail(`could not read ${key}\n${output.trim()}`);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
 function r2Delete(key) {
   run('npx', ['wrangler', 'r2', 'object', 'delete', `${BUCKET}/${key}`, '--remote'], WRANGLER_DIR, true);
 }
@@ -359,7 +566,11 @@ function parseArgs(argv) {
     dryRun: false,
     rollback: false,
     verify: false,
-    allowDirty: false,
+    check: false,
+    rollbackToPrevious: false,
+    notOnMain: '',
+    rollout: 0,
+    setRollout: 0,
     smokeTest: false,
     message: '',
   };
@@ -368,8 +579,14 @@ function parseArgs(argv) {
     if (arg === '--dry-run') parsed.dryRun = true;
     else if (arg === '--rollback') parsed.rollback = true;
     else if (arg === '--verify') parsed.verify = true;
-    else if (arg === '--allow-dirty') parsed.allowDirty = true;
-    else if (arg === '--smoke-test') parsed.smokeTest = true;
+    else if (arg === '--check') parsed.check = true;
+    else if (arg === '--rollback-to-previous') parsed.rollbackToPrevious = true;
+    else if (arg === '--rollout') parsed.rollout = attempt(() => parsePercent(argv[++i]));
+    else if (arg === '--set-rollout') parsed.setRollout = attempt(() => parsePercent(argv[++i]));
+    else if (arg === '--not-on-main') {
+      parsed.notOnMain = argv[++i] ?? '';
+      if (!parsed.notOnMain || parsed.notOnMain.startsWith('--')) fail('--not-on-main needs a reason');
+    } else if (arg === '--smoke-test') parsed.smokeTest = true;
     else if (arg === '--message') parsed.message = argv[++i] ?? '';
     else if (arg === '--platform') parsed.platform = argv[++i] ?? '';
     else fail(`unknown argument ${arg}`);
