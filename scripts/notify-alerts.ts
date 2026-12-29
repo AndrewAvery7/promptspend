@@ -1,31 +1,54 @@
 /**
- * Tell the alerts worker that published prices moved.
+ * Tell the alerts worker what changed since subscribers were last told.
  *
- * Runs on a push to `main` that changed `public/data/pricing.json`, which is
- * the moment the site actually starts showing new numbers. Triggering off the
- * sync job instead would have notified people about prices that were still
- * sitting in an unmerged pull request, and would have missed the changes a
- * human reviewed and merged by hand.
+ * Runs when `public/data/pricing.json` changes on `main` (the moment the site
+ * starts publishing new numbers) and once a day regardless, because a promotion
+ * that ends by date changes what people pay without changing the file.
  *
  *   npx tsx scripts/notify-alerts.ts [--dry-run]
+ *
+ * "Since subscribers were last told" is the last successful run of this
+ * workflow: its commit and its time (see `lib/notify-run.ts`). Anything a
+ * failed, dropped or out-of-order run missed is picked up by the next one.
  *
  * Environment:
  *   ALERTS_API      origin of the worker, e.g. https://alerts.promptspend.dev
  *   NOTIFY_SECRET   shared HMAC secret, the same value the worker holds
+ *   CATALOG_URL     the live catalog, checked before anything is announced
+ *   GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_RUN_ID
+ *                   read this workflow's own run history (Actions: read)
  *
- * With either unset the script explains itself and exits 0. A repository that
- * has not wired up alerts yet should not have a red build every morning.
+ * With ALERTS_API or NOTIFY_SECRET unset the script explains itself and exits
+ * 0. A repository that has not wired up alerts yet should not have a red build
+ * every morning.
+ *
+ * To see what a comparison would announce, without GitHub or the worker:
+ *   npx tsx scripts/notify-alerts.ts --dry-run --since <sha> --since-time <iso> [--now <iso>]
  */
 
 import { createHmac } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { catalogHash } from './lib/diff';
-import { buildOutboundChanges } from './lib/notify';
+import { buildOutboundChanges, type OutboundChange } from './lib/notify';
+import { chooseBaseline, eventIdFor, notYetLive, type WorkflowRunRecord } from './lib/notify-run';
 import type { PricingCatalog } from '../src/lib/pricing/types';
 
 const CATALOG_PATH = 'public/data/pricing.json';
+const WORKFLOW = 'notify-alerts.yml';
 const DRY_RUN = process.argv.includes('--dry-run');
+
+/** A deploy takes about ten minutes and may queue behind another. */
+const LIVE_WAIT_MS = 40 * 60 * 1000;
+const LIVE_POLL_MS = 30 * 1000;
+/** An earlier run's other job takes about a minute. */
+const EARLIER_RUN_WAIT_MS = 5 * 60 * 1000;
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function option(name: string): string | undefined {
+  const index = process.argv.indexOf(name);
+  return index === -1 ? undefined : process.argv[index + 1];
+}
 
 /** Read a file at a git revision. Missing is allowed; malformed is fatal. */
 function readAtRevision(revision: string, path: string): PricingCatalog | undefined {
@@ -41,64 +64,193 @@ function readAtRevision(revision: string, path: string): PricingCatalog | undefi
   return JSON.parse(raw) as PricingCatalog;
 }
 
-function previousRevision(): string {
-  const fromEvent = (process.env.BEFORE_SHA ?? '').trim();
-  if (/^[0-9a-f]{40}$/i.test(fromEvent) && !/^0{40}$/.test(fromEvent)) return fromEvent;
-  return (
-    execFileSync('git', ['rev-list', '-n', '1', 'HEAD^', '--', CATALOG_PATH], {
-      encoding: 'utf8',
-    }).trim() || 'HEAD^'
-  );
+async function github<T>(path: string): Promise<T> {
+  const repository = process.env.GITHUB_REPOSITORY ?? '';
+  let failure = '';
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const response = await fetch(`https://api.github.com/repos/${repository}${path}`, {
+        headers: {
+          Accept: 'application/vnd.github+json',
+          Authorization: `Bearer ${process.env.GITHUB_TOKEN ?? ''}`,
+          'X-GitHub-Api-Version': '2022-11-28',
+        },
+      });
+      if (response.ok) return (await response.json()) as T;
+      failure = `HTTP ${response.status}`;
+    } catch (cause) {
+      failure = cause instanceof Error ? cause.message : String(cause);
+    }
+    if (attempt < 3) await sleep(attempt * 5000);
+  }
+  // Guessing a starting point here would either repeat old news or skip some.
+  // A failed run is not a baseline, so the next one covers this one's ground.
+  throw new Error(`Could not read this workflow's run history from GitHub (${failure}).`);
+}
+
+interface Comparison {
+  previous: PricingCatalog;
+  before: Date;
+  after: Date;
+  baselineKey: string;
+}
+
+/** The two states to compare, or null when there is nothing left to say. */
+async function comparison(): Promise<Comparison | null> {
+  const since = option('--since');
+  if (since) {
+    const before = new Date(option('--since-time') ?? Number.NaN);
+    if (Number.isNaN(before.getTime())) throw new Error('--since needs --since-time <iso timestamp>.');
+    const after = new Date(option('--now') ?? Date.now());
+    return { previous: catalogAt(since), before, after, baselineKey: since };
+  }
+
+  const runId = process.env.GITHUB_RUN_ID;
+  if (!runId || !process.env.GITHUB_TOKEN) {
+    throw new Error('Run outside GitHub Actions: pass --since <sha> --since-time <iso timestamp>.');
+  }
+  const current = await github<WorkflowRunRecord>(`/actions/runs/${runId}`);
+  const choose = async () => {
+    const { workflow_runs: runs } = await github<{ workflow_runs: WorkflowRunRecord[] }>(
+      `/actions/workflows/${WORKFLOW}/runs?branch=main&per_page=100`,
+    );
+    return chooseBaseline(runs, current);
+  };
+
+  let baseline = await choose();
+  const deadline = Date.now() + EARLIER_RUN_WAIT_MS;
+  while (baseline.kind === 'wait') {
+    if (Date.now() > deadline)
+      throw new Error(`Run #${baseline.for} has not finished; not guessing what it sent.`);
+    console.log(`Waiting for run #${baseline.for} to finish.`);
+    await sleep(10_000);
+    baseline = await choose();
+  }
+  if (baseline.kind === 'superseded') {
+    console.log(`Run #${baseline.by} finished after this one and covered it: nothing to announce.`);
+    return null;
+  }
+  // This run's own start is the "now" it compares at, and what the next run
+  // measures from, so no moment falls between the two or is counted twice.
+  const after = new Date(current.created_at);
+  if (baseline.kind === 'none') {
+    // Only true of a brand-new repository. Anywhere else the history has been
+    // lost, and going green would skip whatever happened in the gap.
+    if (current.run_number > 1) throw new Error('No earlier successful run in the last 100 to compare with.');
+    console.log('The first run: this is the starting point, and it announces nothing.');
+    return null;
+  }
+  console.log(`Comparing with run ${baseline.runId} (${baseline.at.toISOString()}, ${baseline.sha}).`);
+  return {
+    previous: catalogAt(baseline.sha),
+    before: baseline.at,
+    after,
+    baselineKey: String(baseline.runId),
+  };
+}
+
+function catalogAt(sha: string): PricingCatalog {
+  const catalog = readAtRevision(sha, CATALOG_PATH);
+  if (!catalog) throw new Error(`No catalog at ${sha}; is the full history checked out?`);
+  return catalog;
+}
+
+/** Hold the message until the site shows what it says. */
+async function waitUntilLive(changes: OutboundChange[], at: Date): Promise<void> {
+  const url = process.env.CATALOG_URL;
+  if (!url) {
+    console.log('CATALOG_URL is not set, so the live site is not checked before sending.');
+    return;
+  }
+  const deadline = Date.now() + LIVE_WAIT_MS;
+  for (;;) {
+    let waitingFor: string;
+    try {
+      const response = await fetch(`${url}?alerts=${Date.now()}`, {
+        headers: { 'Cache-Control': 'no-cache' },
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const pending = notYetLive(changes, (await response.json()) as PricingCatalog, at);
+      if (pending.length === 0) {
+        console.log('The live site shows these prices.');
+        return;
+      }
+      waitingFor = `not published yet: ${pending.slice(0, 5).join(', ')}`;
+    } catch (cause) {
+      waitingFor = `the live catalog could not be read (${cause instanceof Error ? cause.message : String(cause)})`;
+    }
+    if (Date.now() + LIVE_POLL_MS > deadline) {
+      throw new Error(
+        `The live site still does not show these prices after ${LIVE_WAIT_MS / 60_000} minutes (${waitingFor}). ` +
+          'Nothing was sent; the next run will announce them once the site is up to date.',
+      );
+    }
+    console.log(`Waiting for the site: ${waitingFor}`);
+    await sleep(LIVE_POLL_MS);
+  }
 }
 
 async function main(): Promise<void> {
   const api = (process.env.ALERTS_API ?? '').replace(/\/+$/, '');
   const secret = process.env.NOTIFY_SECRET ?? '';
 
-  const next = JSON.parse(readFileSync(CATALOG_PATH, 'utf8')) as PricingCatalog;
-  const previous = readAtRevision(previousRevision(), CATALOG_PATH);
+  const compared = await comparison();
+  if (!compared) return;
 
-  const changes = buildOutboundChanges(previous, next);
+  const next = JSON.parse(readFileSync(CATALOG_PATH, 'utf8')) as PricingCatalog;
+  const changes = buildOutboundChanges(compared.previous, next, compared);
   if (changes.length === 0) {
-    console.log('No user-visible price changes in this commit — nothing to notify.');
+    console.log('No price, promotion or model changes since then: nothing to notify.');
     return;
   }
 
   const payload = {
-    // Address the transition, not only its destination. If a price returns to
-    // an earlier catalog value that is a new event and subscribers must hear it.
-    eventId: `catalog-${previous ? catalogHash(previous) : 'initial'}-${catalogHash(next)}`,
-    generatedAt: next.generatedAt,
+    eventId: eventIdFor(changes, compared.baselineKey),
+    generatedAt: compared.after.toISOString(),
     changes,
   };
 
   console.log(`${changes.length} change(s) to notify:`);
-  for (const change of changes) console.log(`  - ${change.kind}: ${change.displayName}`);
+  for (const change of changes) {
+    console.log(
+      `  - ${change.kind}: ${change.displayName}${change.promotion ? ` (promotion ${change.promotion.event})` : ''}`,
+    );
+  }
 
+  if (DRY_RUN) {
+    console.log(`\n--dry-run: would POST to ${api || '<ALERTS_API>'}/v1/notify`);
+    console.log(JSON.stringify(payload, null, 2));
+    return;
+  }
   if (!api || !secret) {
     console.log('\nALERTS_API or NOTIFY_SECRET is not set — skipping delivery.');
     console.log('This is the expected state until the alerts worker has a domain.');
     return;
   }
-  if (DRY_RUN) {
-    console.log(`\n--dry-run: would POST to ${api}/v1/notify`);
-    console.log(JSON.stringify(payload, null, 2));
-    return;
-  }
+
+  await waitUntilLive(changes, compared.after);
 
   const body = JSON.stringify(payload);
   const timestamp = String(Math.floor(Date.now() / 1000));
   const signature = createHmac('sha256', secret).update(`${timestamp}.${body}`).digest('hex');
 
-  const response = await fetch(`${api}/v1/notify`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-PromptSpend-Timestamp': timestamp,
-      'X-PromptSpend-Signature': `v1=${signature}`,
-    },
-    body,
-  });
+  // Safe to repeat: the event id makes a second delivery of the same news a no-op.
+  const post = () =>
+    fetch(`${api}/v1/notify`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-PromptSpend-Timestamp': timestamp,
+        'X-PromptSpend-Signature': `v1=${signature}`,
+      },
+      body,
+    });
+  let response = await post().catch(() => null);
+  for (let attempt = 1; attempt < 3 && (!response || response.status >= 500); attempt += 1) {
+    await sleep(attempt * 5000);
+    response = await post().catch(() => null);
+  }
+  if (!response) throw new Error('The alerts worker could not be reached.');
 
   const text = await response.text();
   if (!response.ok) {
