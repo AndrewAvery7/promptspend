@@ -90,7 +90,9 @@ export function previousUpdate(entries) {
  * @param {string} manifest
  * @param {string} id
  * @param {string} createdAt
+ * @param {string} platform signed into it, which updates before 2026-12-29 lack
  */
-export function reissue(manifest, id, createdAt) {
-  return JSON.stringify({ ...JSON.parse(manifest), id, createdAt });
+export function reissue(manifest, id, createdAt, platform) {
+  const earlier = JSON.parse(manifest);
+  return JSON.stringify({ ...earlier, id, createdAt, metadata: { ...earlier.metadata, platform } });
 }

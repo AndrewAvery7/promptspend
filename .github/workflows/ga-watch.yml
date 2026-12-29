@@ -3,6 +3,7 @@ name: GA watch
 # Read-only checks on the Google Analytics property: a daily tag-health alarm,
 # a weekly settings check against the privacy page, and the four-week baseline.
 # Each step skips cleanly until the secrets exist. See scripts/ga-watch.ts.
+# The two keys go to the steps that read the reports, never to `npm ci`.
 on:
   schedule:
     - cron: '30 7 * * *' # daily, after the morning sync
@@ -20,11 +21,6 @@ jobs:
   watch:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      GA_SERVICE_ACCOUNT_JSON: ${{ secrets.GA_SERVICE_ACCOUNT_JSON }}
-      CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
-      CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
-      CF_SITE_TAG: ${{ vars.CF_SITE_TAG }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -34,16 +30,37 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Manual run
         if: github.event_name == 'workflow_dispatch'
-        run: npx tsx scripts/ga-watch.ts "${{ inputs.mode }}"
+        env:
+          GA_SERVICE_ACCOUNT_JSON: ${{ secrets.GA_SERVICE_ACCOUNT_JSON }}
+          CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
+          CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+          CF_SITE_TAG: ${{ vars.CF_SITE_TAG }}
+          MODE: ${{ inputs.mode }}
+        run: npx tsx scripts/ga-watch.ts "$MODE"
       - name: Tag health
         if: github.event_name == 'schedule'
+        env:
+          GA_SERVICE_ACCOUNT_JSON: ${{ secrets.GA_SERVICE_ACCOUNT_JSON }}
+          CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
+          CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+          CF_SITE_TAG: ${{ vars.CF_SITE_TAG }}
         run: npx tsx scripts/ga-watch.ts tag-health
       - name: Settings against the privacy page (Mondays)
         if: github.event_name == 'schedule'
+        env:
+          GA_SERVICE_ACCOUNT_JSON: ${{ secrets.GA_SERVICE_ACCOUNT_JSON }}
+          CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
+          CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+          CF_SITE_TAG: ${{ vars.CF_SITE_TAG }}
         run: |
           if [ "$(date -u +%u)" = "1" ]; then npx tsx scripts/ga-watch.ts drift; else echo "Not Monday; skipped."; fi
       - name: Four-week baseline (Mondays, from 2026-11-30)
         if: github.event_name == 'schedule'
+        env:
+          GA_SERVICE_ACCOUNT_JSON: ${{ secrets.GA_SERVICE_ACCOUNT_JSON }}
+          CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
+          CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+          CF_SITE_TAG: ${{ vars.CF_SITE_TAG }}
         run: |
           if [ "$(date -u +%u)" = "1" ]; then npx tsx scripts/ga-watch.ts baseline; else echo "Not Monday; skipped."; fi
       - name: Keep the baseline

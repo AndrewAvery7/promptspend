@@ -57,6 +57,8 @@ const ROOT = resolve(import.meta.dirname, '..');
 const SECURITY = resolve(ROOT, 'SECURITY.md');
 const ACCEPTED = resolve(ROOT, 'audit-accepted.json');
 const MAX_ACCEPT_DAYS = 184;
+/** A fix must have been public this long: a hijacked release is usually pulled within days. */
+const MIN_RELEASE_AGE_DAYS = Number(process.env.MIN_RELEASE_AGE_DAYS ?? 7);
 const MARKER = /<!-- audit-fingerprint: ([0-9a-f]{12}) \(([^)]*)\) -->/;
 const REVIEWED = /^Last reviewed: ([A-Za-z]+ \d{1,2}, \d{4})$/m;
 const BEGIN = '<!-- audit:begin';
@@ -273,9 +275,16 @@ function lockId() {
 function tryFix(before) {
   const clean = run('git', ['diff', '--quiet', '--', 'package.json', 'package-lock.json']).status === 0;
   if (!clean) return 'Working tree already had dependency changes; no automatic fix attempted.';
-  run('npm', ['audit', 'fix', '--package-lock-only'], { stdio: ['ignore', 'pipe', 'pipe'] });
+  run('npm', ['audit', 'fix', '--package-lock-only'], {
+    stdio: ['ignore', 'pipe', 'pipe'],
+    env: {
+      ...process.env,
+      NPM_CONFIG_BEFORE: new Date(Date.now() - MIN_RELEASE_AGE_DAYS * 86_400_000).toISOString(),
+    },
+  });
   const changed = run('git', ['diff', '--quiet', '--', 'package.json', 'package-lock.json']).status !== 0;
-  if (!changed) return 'No non-major fix was available; package.json and the lockfile are unchanged.';
+  if (!changed)
+    return `No non-major fix at least ${MIN_RELEASE_AGE_DAYS} days old was available; package.json and the lockfile are unchanged.`;
   // `npm audit fix` also takes whatever patch releases are newer — on
   // 2026-09-06 it moved expo 57.0.19 → 57.0.20 and fixed nothing. A lockfile
   // change that removes no finding is Expo patch drift, which expo-drift.yml

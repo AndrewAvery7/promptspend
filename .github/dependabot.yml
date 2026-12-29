@@ -11,12 +11,19 @@
 # drift untouched until a CVE forces the issue — which is exactly what happened
 # in apps/mobile. packages/core is the one exception: it declares no
 # dependencies and ships no lockfile, so there is nothing there to update.
+#
+# `cooldown` leaves a new release alone for its first seven days. A hijacked
+# package is usually found and pulled within days, and nothing here needs a
+# routine bump sooner. Security updates ignore the wait: Dependabot opens those
+# at once.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: 'ci'
 
@@ -24,6 +31,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: 'deps'
     # Majors arrive as their own pull requests rather than in a weekly batch:
@@ -49,6 +58,8 @@ updates:
     directory: /apps/mobile
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: 'deps'
     # Everything Expo ships as a set is excluded, and deliberately so. The
@@ -106,6 +117,8 @@ updates:
     directory: /worker
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: 'deps'
     groups:
@@ -126,6 +139,8 @@ updates:
     directory: /api
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: 'deps'
     groups:
@@ -149,6 +164,8 @@ updates:
     directory: /updates
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: 'deps'
     groups:
@@ -169,6 +186,8 @@ updates:
     directory: /mcp
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: 'deps'
     groups:
@@ -192,6 +211,8 @@ updates:
     directory: /vscode
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: 'deps'
     groups:
