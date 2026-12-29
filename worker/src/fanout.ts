@@ -90,6 +90,9 @@ const MAX_PER_RUN = 1_500;
 /** A message refused this often, while others go through, will never be accepted. */
 const MAX_REJECTIONS = 3;
 
+/** More refusals than this, with nothing accepted after them, and the fault may be ours. */
+const MAX_REFUSED_AT_THE_END = 3;
+
 export interface DeliveryCounts {
   sent: number;
   /** Put back for later. */
@@ -426,11 +429,14 @@ async function deliverEmail(env: Env, deadline: number): Promise<DeliveryCounts>
 
   // Cloudflare gives one code for "this reader is suppressed" and "your sender
   // address is suppressed", and refuses a bad message and a broken account alike.
-  // Mail handed over later and accepted settles it, as does a run in which at
-  // least as much was accepted as refused. Otherwise nobody is blamed, the
-  // alerts stay owed, and `queueHealth` raises the alarm within the hour.
+  // Mail handed over later and accepted settles it. So does a run that worked and
+  // ended with just a refusal or two; more than that at the end looks like us
+  // being cut off halfway. Otherwise nobody is blamed, the alerts stay owed, and
+  // `queueHealth` raises the alarm within the hour.
+  const atTheEnd = refused.filter(({ order }) => order > lastAccepted).length;
+  const endedWell = atTheEnd <= MAX_REFUSED_AT_THE_END && counts.sent >= atTheEnd;
   for (const { claimed, order, reason } of refused) {
-    const othersWork = lastAccepted > order || (counts.sent > 0 && counts.sent >= refused.length);
+    const othersWork = lastAccepted > order || (counts.sent > 0 && endedWell);
     if (othersWork && reason === 'suppressed') {
       counts.dropped += 1;
       await recordEmailBounce(env.DB, claimed.row.subscriber_id);

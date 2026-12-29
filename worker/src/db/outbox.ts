@@ -355,8 +355,8 @@ export interface QueueHealth {
  *
  * Judged one event at a time, by whether more of its messages failed than
  * arrived. One dead device or one odd address is ordinary and must not raise an
- * alarm; a whole event going nowhere must. Late email is the exception: the
- * provider takes mail for every address or for none, so any of it is a sign.
+ * alarm; a whole event going nowhere must. Late email needs less: the provider
+ * takes mail for every address or for none, so a second late one is a sign.
  *
  * Mail to one person is left out. Any stranger can cause it with a made-up
  * address, which would raise a public alarm and hide a real one behind it.
@@ -389,11 +389,14 @@ export async function queueHealth(db: D1Database): Promise<QueueHealth> {
     results.some((event) => event.kind === kind && test(event));
   return {
     stuck: {
-      email: some('email', (e) => e.late > 0 || (e.recent === 1 && e.failed > 1 && e.failed > e.sent)),
+      email: some(
+        'email',
+        (e) => e.late > (e.sent > 0 ? 1 : 0) || (e.recent === 1 && e.failed > 1 && e.failed > e.sent),
+      ),
       push: some('push', (e) => e.late > e.sent),
     },
     expired: {
-      email: some('email', (e) => e.recent === 1 && e.expired > 0),
+      email: some('email', (e) => e.recent === 1 && e.expired > (e.sent > 0 ? 1 : 0)),
       push: some('push', (e) => e.recent === 1 && e.expired > e.sent),
     },
     unanswered: some('email', (e) => e.unanswered > 0),

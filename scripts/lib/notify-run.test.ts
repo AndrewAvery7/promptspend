@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseBaseline, eventIdFor, notYetLive, type WorkflowRunRecord } from './notify-run';
+import { chooseBaseline, eventIdFor, notYetLive, runsBehind, type WorkflowRunRecord } from './notify-run';
 import type { OutboundChange } from './notify';
 import { SCHEMA_VERSION, type Model, type PricingCatalog } from '../../src/lib/pricing/types';
 
@@ -60,6 +60,16 @@ const change = (overrides: Partial<OutboundChange> = {}): OutboundChange => ({
   before: { input: 0.75, output: 3.75 },
   after: { input: 1.5, output: 7.5 },
   ...overrides,
+});
+
+describe('what subscribers have been told so far', () => {
+  it('is every successful run up to the starting point, and none after it', () => {
+    const runs = [run(13), run(12), run(11, { conclusion: 'failure' }), run(10), run(3)];
+    expect(runsBehind(runs, 1200, new Date('2026-12-05T00:00:00Z')).map(({ sha }) => sha)).toEqual([
+      'sha-12',
+      'sha-10',
+    ]);
+  });
 });
 
 describe('the event id', () => {

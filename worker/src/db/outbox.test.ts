@@ -219,6 +219,17 @@ describe('health', () => {
     expect((await queueHealth(db())).stuck).toEqual({ email: true, push: false });
   });
 
+  it('does not raise an alarm over one odd address when everybody else got theirs', async () => {
+    for (let index = 0; index < 4; index += 1) await subscribe(`r${index}@example.com`, 'all', []);
+    await recordEvent(db(), 'e1', '{}', ['m']);
+    const rows = await dueDeliveries(db(), 'email', 10);
+    for (const row of rows.slice(0, 2)) await settle(db(), (await claim(db(), row))!, 'sent');
+    await age('e1', 2 * HOUR);
+    expect((await queueHealth(db())).stuck.email).toBe(true);
+    await settle(db(), (await claim(db(), rows[2]!))!, 'sent');
+    expect((await queueHealth(db())).stuck.email).toBe(false);
+  });
+
   it('does not raise an alarm over one dead device among working ones', async () => {
     const rows = await setup(3);
     for (const row of rows.slice(0, 2)) await settle(db(), (await claim(db(), row))!, 'sent');

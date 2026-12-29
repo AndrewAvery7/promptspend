@@ -445,11 +445,19 @@ async function handleEmailSubscribe(request: Request, env: Env, ctx: ExecutionCo
   const paused = () => new HttpError(503, 'Sign-ups are paused for today. Please try again tomorrow.');
   if (await usedUp(env.DB, SIGNUP_TOTAL.bucket, SIGNUP_TOTAL.limit, SIGNUP_TOTAL.windowSeconds))
     throw paused();
+  if (await usedUp(env.DB, `signup-connection:${ipHash}`, MAX_SIGNUP_MAIL_PER_CONNECTION, DAY_SECONDS))
+    throw tooManyRequests();
+
+  const existing = await findEmailByAddress(env.DB, email);
+  const choices = { email, cadence, scope, consentIpHash: ipHash, modelIds };
   const addressKey = await pseudonym(`address:${email.toLowerCase()}`, requireSecret(env, 'TOKEN_SECRET'));
   if (
     !(await day(`signup-address:${addressKey}:${ipHash}`, MAX_PER_ADDRESS_FROM_ONE_CONNECTION)) ||
     !(await day(`signup-address:${addressKey}`, MAX_SIGNUP_MAIL_PER_ADDRESS))
   ) {
+    // The link already in their inbox confirms whatever was chosen last, so
+    // whoever used up the emails has not kept them from signing up.
+    if (existing?.status === 'pending') await upsertPendingEmail(env.DB, choices);
     throw new HttpError(
       429,
       'This address has already had its sign-up emails for today, so we did not send another. Use the link in the newest one (check the spam folder), or try again tomorrow.',
@@ -458,15 +466,8 @@ async function handleEmailSubscribe(request: Request, env: Env, ctx: ExecutionCo
   if (!(await day(`signup-connection:${ipHash}`, MAX_SIGNUP_MAIL_PER_CONNECTION))) throw tooManyRequests();
   if (!(await day(SIGNUP_TOTAL.bucket, SIGNUP_TOTAL.limit))) throw paused();
 
-  const existing = await findEmailByAddress(env.DB, email);
   if (existing?.status !== 'active') {
-    const subscriber = await upsertPendingEmail(env.DB, {
-      email,
-      cadence,
-      scope,
-      consentIpHash: ipHash,
-      modelIds,
-    });
+    const subscriber = await upsertPendingEmail(env.DB, choices);
     await recordMail(env.DB, subscriber.id, 'confirm');
   } else if (body.client === 'mobile') {
     // A public subscribe form is not authority to rewrite an existing

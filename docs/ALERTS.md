@@ -182,7 +182,8 @@ work, and so does unsubscribing.
 **The sign-up form can send one address three emails a day, of which one
 connection can cause two.** The count is kept under a keyed hash of the address,
 and is the same whether or not it is already subscribed. One connection never
-gets the whole allowance, so a stranger cannot shut the owner of an address out.
+gets the whole allowance, and even when it is used up the choices are saved: the
+link already sent confirms them, so a stranger cannot shut anybody out.
 300 sign-up emails in a day, all addresses together, pause sign-ups until
 midnight UTC and raise the delivery alarm; one connection can cause 20 of them.
 The pause is looked at before anything is counted, so nobody loses an attempt to
@@ -355,7 +356,7 @@ year.
 cd worker && npm test
 ```
 
-224 tests run inside workerd against a real D1, so the query layer
+251 tests run inside workerd against a real D1, so the query layer
 is exercised against genuine SQLite and the migrations are proved to apply. The
 full subscribe → confirm → change preferences → unsubscribe lifecycle is
 covered, as are signature rejection, replay rejection, CORS, and the SSRF

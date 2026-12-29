@@ -418,6 +418,25 @@ describe('email lifecycle', () => {
     expect(await queued()).toEqual(['confirm', 'confirm', 'confirm']);
   });
 
+  /** Their inbox holds a working link, whoever caused it. */
+  it('keeps the choices of somebody whose emails were used up for them', async () => {
+    for (const connection of ['203.0.113.1', '203.0.113.1', '203.0.113.2']) await askFrom(connection);
+    const response = await post(
+      '/v1/email/subscribe',
+      { email: 'reader@example.com', cadence: 'instant', scope: 'followed', models: ['gpt-5.6-sol'] },
+      { 'CF-Connecting-IP': '198.51.100.7' },
+    );
+    expect(response.status).toBe(429);
+    expect(await response.text()).toContain('did not send another');
+    const id = await subscriberId('reader@example.com');
+    await confirm(id);
+    expect(await env.DB.prepare('SELECT status, cadence, scope FROM email_subscribers').first()).toEqual({
+      status: 'active',
+      cadence: 'instant',
+      scope: 'followed',
+    });
+  });
+
   it('does not let one connection use up the day’s sign-ups', async () => {
     const day = Math.floor(Date.now() / 86_400_000) * 86_400;
     for (let n = 0; n < 3; n += 1) {

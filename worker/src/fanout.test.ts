@@ -239,7 +239,7 @@ describe('when email fails', () => {
     await manyReaders(30);
     await announce(set('e1', price('m1')));
     answer = () =>
-      mails().length <= 5 ? accepted() : Response.json({ errors: [{ code: 10205 }] }, { status: 400 });
+      mails().length <= 20 ? accepted() : Response.json({ errors: [{ code: 10205 }] }, { status: 400 });
     await deliverDue(live, 20_000);
     expect((await standing()).filter((reader) => reader.bounce_count > 0)).toEqual([]);
     expect((await outcomes()).filter((outcome) => outcome.startsWith('failed'))).toEqual([]);
