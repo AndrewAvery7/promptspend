@@ -1,0 +1,15 @@
+appId: com.promptspend.app
+name: Open a shared estimate link
+---
+- runFlow: steps/start-fresh.yaml
+# The link the website's Share button copies. `autoVerify` makes Android open
+# the app for it without asking, once the store's signing key matches; a test
+# build has another key, so the flow hands the link to the app itself.
+- openLink: 'promptspend://estimate?m=claude-sonnet-5&t=9&sys=1234'
+- extendedWaitUntil:
+    visible: 'Open shared estimate\?'
+    timeout: 30000
+- tapOn: '(?i)open estimate'
+- scrollUntilVisible:
+    element: '1,?234'
+    direction: DOWN
