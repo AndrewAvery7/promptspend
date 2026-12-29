@@ -151,12 +151,12 @@ export function modelFaq(page: ModelPage, input: ModelFaqInput): Faq[] {
           vendor.length === 0
             ? `No vendor change is on record. PromptSpend has recorded ${name} since ${view.listedOn} and none of its rates has moved${
                 fixes > 0
-                  ? `, apart from ${plural(fixes, 'correction', 'corrections')} of PromptSpend's own reading of a page`
+                  ? `, apart from ${plural(fixes, 'correction', 'corrections')} of PromptSpend's own record`
                   : ''
               }. ${began}`
             : `Yes. Since ${view.listedOn}, the vendor has changed its rates on ${plural(days, 'day', 'days')} (${plural(vendor.length, 'rate', 'rates')} in all), most recently on ${last!.date}.${
                 fixes > 0
-                  ? ` PromptSpend also corrected its own reading of a page ${plural(fixes, 'time', 'times')}, which is not a vendor change.`
+                  ? ` PromptSpend also corrected its own record ${plural(fixes, 'time', 'times')}, which is not a vendor change.`
                   : ''
               } ${began}`,
       });
@@ -387,7 +387,7 @@ export function changesFaq(input: ChangesPageInput): Faq[] {
     {
       question: 'What counts as a price change on this page?',
       answer:
-        "A price change is a vendor changing a rate it publishes. A correction is PromptSpend reading a better page, so the figure here changes but the vendor's price did not; corrections are labeled apart so repricing is never overstated. A rate PromptSpend only began recording is not a change to anyone's bill and is left out.",
+        "A price change is a vendor changing a rate it publishes. A correction is PromptSpend's own mistake or its fix, so the figure here changes but the vendor's price did not; corrections are labeled apart so repricing is never overstated. A rate PromptSpend only began recording is not a change to anyone's bill and is left out.",
     },
     {
       question: 'Can I get these price changes as a feed or a file?',

@@ -4,7 +4,7 @@
  *
  * The history (`/data/price-history.json`) has four kinds of row that move a
  * number: `listed` (the model arrived with this rate), `price` (the vendor's
- * rate changed), `correction` (PromptSpend read a better page; the vendor's
+ * rate changed), `correction` (PromptSpend's record was wrong; the vendor's
  * rate did not move) and `coverage` (we began or stopped recording a rate;
  * nobody's bill changed). A chart that drew all four as "price moves" would
  * overstate how often vendors reprice, which is the mistake the Atom feed was

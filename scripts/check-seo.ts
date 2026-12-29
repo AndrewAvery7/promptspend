@@ -17,6 +17,7 @@ import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { PricingCatalog } from '../src/lib/pricing/types';
 import { INDEXNOW_KEY_FILE } from './lib/indexnow';
+import { PRICE_SITES_PATH, PUBLISH_PRICE_SITES } from '../src/lib/seo/price-sites-page';
 import { readLedger } from './lib/page-ledger';
 import { buildSitePages } from './lib/site-pages';
 import { pageTypeProblems, UNTYPED_FILES } from './lib/page-types';
@@ -551,6 +552,16 @@ async function main(): Promise<void> {
   for (const path of discoveredPages) {
     if (await isNoIndexPage(path)) noIndexPages.push(path);
     else pages.push(path);
+  }
+  // A page the owner has not approved yet must leave no trace in the site.
+  if (!PUBLISH_PRICE_SITES) {
+    const slug = PRICE_SITES_PATH.replaceAll('/', '');
+    if (discoveredPages.includes(PRICE_SITES_PATH)) problems.push(`${PRICE_SITES_PATH} is not approved yet`);
+    for (const entry of await readdir(DIST, { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile() || !/\.(html|xml|txt|md|js|json|css|csv|svg)$|^_/.test(entry.name)) continue;
+      const file = join(entry.parentPath, entry.name);
+      if ((await readFile(file, 'utf8')).includes(slug)) problems.push(`${file} names ${PRICE_SITES_PATH}`);
+    }
   }
   if (pages.length === 0) {
     problems.push('no generated pages found — did `npm run build:pages` run?');

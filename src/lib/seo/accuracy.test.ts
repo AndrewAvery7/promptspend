@@ -165,6 +165,12 @@ describe('the accuracy page', () => {
     expect(prose).not.toMatch(/\d/);
   });
 
+  it('says whose changes they were', () => {
+    expect(fillAccuracy(page, report, 'accuracy.md')).toContain(
+      'Since Aug 1, 2026, our record shows 1 price changed by vendors. Another 3 prices moved only in our record: a mistake of ours, or its fix.',
+    );
+  });
+
   it('fills everything it asks for, and says what the count does not prove', () => {
     expect(fillAccuracy(page, report, 'accuracy.md')).not.toMatch(/\[\[|\{\{/);
     expect(page).toContain('No outside firm has checked it.');

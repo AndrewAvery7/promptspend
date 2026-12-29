@@ -40,7 +40,7 @@ A price that is not seen is not always wrong. It means this check did not find i
 
 ## When we were wrong
 
-Since {{accuracy.since}}, our record shows {{accuracy.repriced}} changed by vendors. It also shows {{accuracy.corrected}} that we had wrong and put right. These are the latest:
+Since {{accuracy.since}}, our record shows {{accuracy.repriced}} changed by vendors. Another {{accuracy.corrected}} moved only in our record: a mistake of ours, or its fix. These are the latest of our own:
 
 [[accuracy: corrections]]
 

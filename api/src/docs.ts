@@ -266,7 +266,7 @@ ${rows}
           Routing aliases are excluded by default, so one purchasable model is never counted twice.
           <code>/v1/changes</code> accepts <code>?since=</code>, <code>?provider=</code> and
           <code>?change=</code>; use <code>change=price</code> for vendor repricing alone, because a
-          <code>correction</code> is this catalog fixing its own misreading. A parameter an endpoint does not
+          <code>correction</code> is this catalog’s own mistake or its fix. A parameter an endpoint does not
           have is ignored, and the answer says so in <code>warnings</code> and <code>X-PromptSpend-Warning</code>.
         </p>
 

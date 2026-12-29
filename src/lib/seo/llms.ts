@@ -52,6 +52,8 @@ export interface LlmsTxtInput {
   images?: ImagePageSet;
   /** The video section's pages, when this build has them. Priced per second, never per token. */
   video?: VideoPageSet;
+  /** Pages that answer one question, each with today's answer in a sentence. */
+  guides?: readonly { path: string; title: string; text: string }[];
 }
 
 /** Models worth naming individually, so an agent can jump straight to one. */
@@ -136,7 +138,15 @@ ${JSON.stringify(row)}
 }
 
 export function renderLlmsTxt(set: PageSet, input: LlmsTxtInput): string {
-  const { siteUrl, apiUrl, generatedAt, freeTiers, writing, images, video } = input;
+  const { siteUrl, apiUrl, generatedAt, freeTiers, writing, images, video, guides } = input;
+  const guideSection =
+    guides && guides.length > 0
+      ? `
+## Today's answers
+
+${guides.map((page) => `- [${markdownLabel(page.title)}](${siteUrl}${page.path}): ${page.text}`).join('\n')}
+`
+      : '';
   const writingSection =
     writing && writing.length > 0
       ? `
@@ -221,7 +231,7 @@ Check the vendor before committing money to a number.
 Each model page carries its full rate card, the monthly bill for three standard
 workloads, its rank in the catalog, cheaper alternatives, and where its number
 came from.
-
+${guideSection}
 ## Machine-readable
 
 - [Pricing API](${apiUrl}): keyless, CORS-open, OpenAPI 3.1 described

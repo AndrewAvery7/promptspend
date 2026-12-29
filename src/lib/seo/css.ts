@@ -236,6 +236,20 @@ td.when { white-space: nowrap; }
 .faq h3 { margin: 1.1rem 0 0.2rem; font-size: 1rem; }
 .faq h3:first-child { margin-top: 0; }
 .faq p { margin: 0; max-width: 46rem; overflow-wrap: anywhere; }
+.index-figure { font-size: clamp(2.6rem, 9vw, 4rem); line-height: 1.05; }
+/* A snippet with a copy button under it. The snippet wraps: a citation cut off
+ * at the edge of a phone is one nobody copies whole. */
+.copy { margin: 0.75rem 0 1.25rem; }
+.copy pre {
+  margin: 0 0 0.6rem; padding: 0.75rem 0.9rem; background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9rem;
+}
+.copy-btn {
+  min-height: 44px; padding: 0.5rem 1rem; font: inherit; font-weight: 600; color: var(--accent);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+}
+.copy-btn[hidden] { display: none; }
+.copy-btn:hover { background: var(--surface-2); }
 .chart-card { margin: 0 0 1rem; }
 .chart { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; overflow: visible; }
 .chart-grid { stroke: var(--border); stroke-width: 1; }
