@@ -29,6 +29,10 @@ export function optionRates(pricing: Pricing, option: RateOption): OptionRates {
 export function withScheduled(pricing: Pricing, asOf: Date): Pricing {
   const { scheduled, ...rest } = pricing;
   if (!scheduled || asOf.getTime() < Date.parse(`${scheduled.from}T00:00:00Z`)) return pricing;
-  const { from: _from, ...rates } = scheduled;
-  return { ...rest, ...rates };
+  const next: Pricing = { ...rest };
+  for (const field of ['input', 'output', 'cachedInput', 'cacheWrite'] as const) {
+    const rate = scheduled[field];
+    if (rate !== undefined) next[field] = rate;
+  }
+  return next;
 }
