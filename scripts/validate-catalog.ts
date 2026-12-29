@@ -2,9 +2,9 @@
  * Guard rail for CI: the published catalog must always satisfy the schema the
  * app expects, including after a hand-edit or a merged pull request.
  */
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validateCatalog, type PricingCatalog } from '../src/lib/pricing/types';
 import { validateSpecialties } from '../src/lib/pricing/specialty';
 import type { SyncStatus } from '../src/lib/pricing/health';
@@ -12,6 +12,7 @@ import { catalogHash } from './lib/diff';
 import { displayNameProblem } from './lib/feed-guard';
 import { validateImageSection } from './lib/image-catalog';
 import { validateVideoSection } from './lib/video-catalog';
+import { releasedAppProblems, type ReleasedValidators } from './lib/released-apps';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CATALOG_PATH = resolve(ROOT, 'public/data/pricing.json');
@@ -158,14 +159,43 @@ console.log(imageProblems.summary);
  * Its ids may not reuse a text or an image id, and a lab it shares with
  * either section must carry the same name and country.
  */
-const videoProblems = validateVideoSection(
-  JSON.parse(await readFile(resolve(ROOT, 'public/data/video.json'), 'utf8')),
-  catalog,
-  { section: 'images', models: imageFile.models, providers: imageFile.providers },
-);
+const videoFile = JSON.parse(await readFile(resolve(ROOT, 'public/data/video.json'), 'utf8'));
+const videoProblems = validateVideoSection(videoFile, catalog, {
+  section: 'images',
+  models: imageFile.models,
+  providers: imageFile.providers,
+});
 if (videoProblems.errors.length > 0) {
   console.error('✗ public/data/video.json is invalid:');
   for (const problem of videoProblems.errors) console.error(`  - ${problem}`);
   process.exit(1);
 }
 console.log(videoProblems.summary);
+
+/**
+ * The same files, read by the apps already on people's phones.
+ *
+ * A released app keeps the validator it shipped with, and one value it does
+ * not know hides every price in it until its owner updates. So each release
+ * leaves a copy of its validators in apps/mobile/store/validators
+ * (record-store-build.mjs writes it), and a file any of them refuses is not
+ * published at /data/. A change they cannot read goes to a new address, such
+ * as /data/v3/, with the app that understands it.
+ */
+const VALIDATORS = resolve(ROOT, 'apps/mobile/store/validators');
+for (const version of (await readdir(VALIDATORS)).sort()) {
+  const load = async (path: string) =>
+    (await import(pathToFileURL(resolve(VALIDATORS, version, path)).href)) as Record<string, never>;
+  const released: ReleasedValidators = {
+    pricing: (await load('pricing/types.ts')).validateCatalog!,
+    images: (await load('images/types.ts')).validateImageCatalog!,
+    video: (await load('video/types.ts')).validateVideoCatalog!,
+  };
+  const problems = releasedAppProblems(released, { pricing: catalog, images: imageFile, video: videoFile });
+  if (problems.length > 0) {
+    console.error(`✗ the released app ${version} cannot read the new price files:`);
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exit(1);
+  }
+  console.log(`✓ the released app ${version} reads all three price files`);
+}

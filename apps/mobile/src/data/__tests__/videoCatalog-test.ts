@@ -49,7 +49,7 @@ describe('mobile video catalog', () => {
     expect(result.catalog.models).toHaveLength(6);
     expect(fetcher).toHaveBeenCalledTimes(1);
     const url = String(fetcher.mock.calls[0]![0]);
-    expect(url).toBe('https://promptspend.com/data/video.json');
+    expect(url).toBe('https://promptspend.com/data/v2/video.json');
     expect(url).not.toContain('pricing');
     expect(cache.write).toHaveBeenCalledWith({ cachedAt: NOW.toISOString(), video: VIDEO });
   });

@@ -2,6 +2,8 @@ import { Catalog, SCHEMA_VERSION, compareModels, type Model, type PricingCatalog
 
 import { buildScenarioUrl, csvForRows } from '@/components/ScenarioActions';
 
+jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: jest.fn() }) }));
+
 const SENTINEL = 'SENTINEL_PRIVATE_PROMPT_DO_NOT_EXPORT';
 
 function model(id: string, displayName: string, input: number, output: number): Model {

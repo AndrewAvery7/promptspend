@@ -14,8 +14,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/models-221-2456E6.svg" alt="221 models tracked">
   <img src="https://img.shields.io/badge/providers-24-2456E6.svg" alt="24 providers">
-  <img src="https://img.shields.io/badge/tests-3248-blue.svg" alt="3248 tests">
-  <img src="https://img.shields.io/badge/initial%20payload-123%20KB%20gzip-blue.svg" alt="123 KB gzip initial payload">
+  <img src="https://img.shields.io/badge/tests-3337-blue.svg" alt="3337 tests">
+  <img src="https://img.shields.io/badge/initial%20payload-89%20KB%20gzip-blue.svg" alt="89 KB gzip initial payload">
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml/badge.svg" alt="Sync pricing"></a>
   <a href="https://mcprush.com/to/promptspend-mcp?ref=badge"><img src="https://mcprush.com/badge/promptspend-mcp/score.svg" alt="PromptSpend MCP on mcprush"></a>
@@ -140,7 +140,8 @@ written out against RFC 8291 and checked byte for byte against the RFC's own wor
 A diff is committed and deployed automatically, flags included: there is no human gate on publication,
 on purpose, because a flag that held the whole catalog once left the site's dates two days behind. A
 **newly** raised flag publishes with everything else, marks that row disputed on the site, and opens an
-issue for review — a long-standing disagreement does not re-open one every morning. A run that loses a source or trips a size
+issue for review. That issue lists everything waiting and since when; it is rewritten every morning and
+closes itself when nothing is left. A run that loses a source or trips a size
 guard is **degraded**: it publishes nothing, records why in `public/data/sync-status.json`, and fails
 loudly. Either way the change lands in [`docs/pricing-changelog.md`](docs/pricing-changelog.md).
 
@@ -435,7 +436,7 @@ there is a `Ctrl`/`Cmd`+`K` command palette.
 | Document                                               | What is in it                                                                                                                       |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)           | How the pipeline, the engine and the state layer work, and **why** each is shaped that way                                          |
-| [docs/TESTING.md](docs/TESTING.md)                     | What the 3248 tests cover, the uneven coverage thresholds, and what the suite deliberately does not cover                           |
+| [docs/TESTING.md](docs/TESTING.md)                     | What the 3337 tests cover, the uneven coverage thresholds, and what the suite deliberately does not cover                           |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)     | "The estimate does not match my bill", flagged prices, missing models, running it locally                                           |
 | [docs/PAGES.md](docs/PAGES.md)                         | The 516 generated pages: what is built, why the comparison set is curated, and the IndexNow pipeline                                |
 | [docs/SEO_PROGRAM.md](docs/SEO_PROGRAM.md)             | The search baseline, the 90-day plan written before the results, and the dated change log                                           |
@@ -498,7 +499,7 @@ just a confident guess.
   them. It reports ranges and exclusions, and refuses to invent a dollar amount when current pricing is
   unavailable.
 - **Exact counting downloads a ~3 MB tokenizer chunk**, and only when you paste text for an OpenAI-family
-  model. The initial page is about 123 KB gzipped, and CI fails if it passes 123.
+  model. The home page loads about 89 KB of script gzipped, and CI fails if it passes 91.
 
 ## Privacy, precisely
 
