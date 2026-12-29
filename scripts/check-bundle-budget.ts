@@ -6,9 +6,11 @@
  * time and never notice, so the limit is written down and checked in CI.
  *
  * The tokenizer is measured separately and given a much larger allowance: it is
- * dynamically imported and only fetched when someone actually pastes text for
- * an OpenAI-family model. It must never join the initial chunk — a regression
- * that inlines it would blow the initial budget, which is the point.
+ * fetched only when someone actually pastes text for an OpenAI-family model. It
+ * must never join the initial chunk — a regression that inlines it would blow the
+ * initial budget, which is the point. Each vocabulary is a file of its own and a
+ * paste needs one of them, so what is measured is the counting script plus the
+ * largest vocabulary.
  *
  *   npm run build && npm run check:budget
  */
@@ -73,7 +75,8 @@ const BUDGETS = {
   // kilobyte of headroom, as before.
   initialJs: 123,
   initialCss: 40,
-  tokenizer: 2048,
+  // 2048 until 2026-12-29, when both vocabularies were one file (a measured 1603).
+  tokenizer: 1200,
 };
 
 async function gzippedKb(path: string): Promise<number> {
@@ -90,16 +93,20 @@ async function main(): Promise<void> {
   const files = await readdir(ASSETS);
   let initialJs = 0;
   let initialCss = 0;
-  let tokenizer = 0;
+  let counter = 0;
+  const vocabularies: number[] = [];
 
   for (const file of files) {
     const path = join(ASSETS, file);
     if (!(await stat(path)).isFile()) continue;
     const kb = await gzippedKb(path);
-    if (file.startsWith('tokenizer-')) tokenizer += kb;
+    if (file.startsWith('tokenizer-worker-')) counter += kb;
+    else if (file.startsWith('tokenizer-')) vocabularies.push(kb);
     else if (file.endsWith('.js')) initialJs += kb;
     else if (file.endsWith('.css')) initialCss += kb;
   }
+
+  const tokenizer = counter + Math.max(0, ...vocabularies);
 
   const results = [
     { name: 'initial JS', actual: initialJs, budget: BUDGETS.initialJs },
@@ -116,8 +123,10 @@ async function main(): Promise<void> {
     );
   }
 
-  if (tokenizer === 0) {
-    console.error('✗ no tokenizer chunk found — it may have been inlined into the initial bundle');
+  if (counter === 0 || vocabularies.length < 2) {
+    console.error(
+      '✗ the tokenizer should be a counting script and one file per vocabulary — it may have been inlined',
+    );
     failed = true;
   }
 

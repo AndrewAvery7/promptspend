@@ -485,13 +485,17 @@ export default defineConfig(({ mode }) => {
           // The video estimator's recalculation, loaded by the /video/ pages.
           videoEstimator: resolve(projectRoot, 'src/chrome/video-estimator.ts'),
         },
+      },
+    },
+    // The token-counting worker. Each vocabulary is a file of its own, fetched
+    // only when a model needs it. The names say what they are, because the size
+    // check (scripts/check-bundle-budget.ts) sorts files by name.
+    worker: {
+      format: 'es',
+      rollupOptions: {
         output: {
-          // Keep the tokenizer out of the initial bundle — it is only fetched
-          // when a visitor pastes text for an OpenAI-family model.
-          manualChunks(id) {
-            if (id.includes('js-tiktoken')) return 'tokenizer';
-            return undefined;
-          },
+          entryFileNames: 'assets/tokenizer-worker-[hash].js',
+          chunkFileNames: 'assets/tokenizer-[name]-[hash].js',
         },
       },
     },
