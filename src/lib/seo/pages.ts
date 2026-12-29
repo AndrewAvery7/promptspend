@@ -629,9 +629,13 @@ export function pairDifferences(
     const caches = leftCache !== undefined ? left : right;
     const other = caches === left ? right : left;
     // "On file", because a missing rate is a gap in this catalog, not proof
-    // that the vendor publishes none.
+    // that the vendor publishes none, unless the vendor's own table shows that.
     out.push(
-      `${name(caches)} has a cached-input rate, which cuts the cost of resending a long, unchanging prompt; we have none on file for ${name(other)}.`,
+      `${name(caches)} has a cached-input rate, which cuts the cost of resending a long, unchanging prompt; ${
+        other.pricing.noCachedInputPrice === true
+          ? `the vendor publishes no cached-input price for ${name(other)}`
+          : `we have none on file for ${name(other)}`
+      }.`,
     );
   } else if (
     leftCache !== undefined &&

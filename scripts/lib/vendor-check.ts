@@ -496,6 +496,9 @@ function judgeRate(row: Checkable, rate: PageRate | undefined, asOf: Date): Vend
   ) {
     problems.push(`cached input $${pageStandard.cachedInput} vs recorded $${base.cachedInput}`);
   }
+  if (pricing.noCachedInputPrice === true && pageStandard?.cachedInput !== undefined) {
+    problems.push(`page now lists cached input $${pageStandard.cachedInput}; recorded as not published`);
+  }
 
   if (problems.length > 0) {
     return { id, url, status: 'mismatch', detail: problems.join('; ') };

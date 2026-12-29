@@ -3042,69 +3042,73 @@
       }
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture (the mistral maker rule; the named family covers Large, Medium and Codestral only). Mistral's model card for Mistral Small 4 (v26.03, API id mistral-small-2603; read 2026-12-02): Input $0.15, Output $0.6 per 1M tokens, 256K context, GA, hybrid instruct and reasoning, image input. Matches the feed. Release date 2026-03-16 from https://mistral.ai/news/mistral-small-4/ (read 2026-12-07): \"March 16, 2026 ... Mistral API and AI Studio ... Hugging Face Repository\". Capability score 70 (2026-12-13): Artificial Analysis Intelligence Index 4 (Mistral Small 4, Reasoning, its only listed setting), read on the leaderboard (artificialanalysis.ai/leaderboards/models) on 2026-12-13; the page printed no index version that day, and the anchors show no re-base since the v5.0.2 read of 2026-11-25 (Claude Opus 5.5 59, Kimi K3.1 Pro 47, both unchanged). Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x index, r = 0.88): 68.44 + 1.80 = 70.24, rounded to 70. Below the new-flagship bar of 90, so it publishes no new comparison pages; it feeds the value map. Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Nothing is said about cached input, so no further discount is assumed on it.",
+      "$note": "Added 2026-12-02 by vendor-wide capture (the mistral maker rule; the named family covers Large, Medium and Codestral only). Mistral's model card for Mistral Small 4 (v26.03, API id mistral-small-2603; read 2026-12-02): Input $0.15, Output $0.6 per 1M tokens, 256K context, GA, hybrid instruct and reasoning, image input. Matches the feed. Release date 2026-03-16 from https://mistral.ai/news/mistral-small-4/ (read 2026-12-07): \"March 16, 2026 ... Mistral API and AI Studio ... Hugging Face Repository\". Capability score 70 (2026-12-13): Artificial Analysis Intelligence Index 4 (Mistral Small 4, Reasoning, its only listed setting), read on the leaderboard (artificialanalysis.ai/leaderboards/models) on 2026-12-13; the page printed no index version that day, and the anchors show no re-base since the v5.0.2 read of 2026-11-25 (Claude Opus 5.5 59, Kimi K3.1 Pro 47, both unchanged). Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x index, r = 0.88): 68.44 + 1.80 = 70.24, rounded to 70. Below the new-flagship bar of 90, so it publishes no new comparison pages; it feeds the value map. Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Cached input (read 2026-12-29, docs.mistral.ai/inference/pricing, Generalist models table, Standard, USD): the row prints \"Mistral Small 4 | $0.15 | - | $0.6\", a dash under Cached input, and the model card gives no cached price either. The feed's cached figure is therefore not published (`noCachedInputPrice`).",
       "id": "mistral-mistral-small-2603",
       "displayName": "Mistral Small 4",
       "capabilityIndex": 70,
       "releaseDate": "2026-03-16",
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
-      "verifiedUrl": "https://docs.mistral.ai/models/model-cards/mistral-small-4-0-26-03",
-      "verifyHint": "Read this model card's own Input and Output price in USD only.",
+      "verifiedUrl": "https://docs.mistral.ai/inference/pricing",
+      "verifiedAs": "Mistral Small 4",
+      "verifyHint": "Read the Generalist models table, Standard tab, USD, the \"Mistral Small 4\" row only (not Batch, Priority or Regional inference). A dash under Cached input means no price.",
       "pricing": {
         "input": 0.15,
         "output": 0.6,
         "batchDiscount": 0.5,
-        "batchCachedInputDiscount": 1
+        "noCachedInputPrice": true
       }
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture. Mistral's model card for Ministral 3 (3B), v25.12 (read 2026-12-02): Input $0.1, Output $0.1 per 1M tokens, context 256K, image input. The feed's context (131,072) is lower than the card's 256K, so the card's figure is set here. Release date 2025-12-02 from https://mistral.ai/news/mistral-3 (read 2026-12-07): \"Mistral 3 is available today on Mistral AI Studio, Amazon Bedrock, Azure Foundry, Hugging Face\". Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Nothing is said about cached input, so no further discount is assumed on it.",
+      "$note": "Added 2026-12-02 by vendor-wide capture. Mistral's model card for Ministral 3 (3B), v25.12 (read 2026-12-02): Input $0.1, Output $0.1 per 1M tokens, context 256K, image input. The feed's context (131,072) is lower than the card's 256K, so the card's figure is set here. Release date 2025-12-02 from https://mistral.ai/news/mistral-3 (read 2026-12-07): \"Mistral 3 is available today on Mistral AI Studio, Amazon Bedrock, Azure Foundry, Hugging Face\". Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Cached input (read 2026-12-29, docs.mistral.ai/inference/pricing, Generalist models table, Standard, USD): the row prints \"Ministral 3 (3B) | $0.1 | - | $0.1\", a dash under Cached input, and the model card gives no cached price either. The feed's cached figure is therefore not published (`noCachedInputPrice`).",
       "id": "mistral-ministral-3-3b-2512",
       "displayName": "Ministral 3 3B",
       "releaseDate": "2025-12-02",
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
-      "verifiedUrl": "https://docs.mistral.ai/models/ministral-3-3b-25-12",
-      "verifyHint": "Read this model card's own Input and Output price in USD only.",
+      "verifiedUrl": "https://docs.mistral.ai/inference/pricing",
+      "verifiedAs": "Ministral 3 (3B)",
+      "verifyHint": "Read the Generalist models table, Standard tab, USD, the \"Ministral 3 (3B)\" row only (not Batch, Priority or Regional inference). A dash under Cached input means no price.",
       "pricing": {
         "input": 0.1,
         "output": 0.1,
         "batchDiscount": 0.5,
-        "batchCachedInputDiscount": 1
+        "noCachedInputPrice": true
       },
       "contextWindow": 262144
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture. Mistral's model card for Ministral 3 (8B), v25.12 (read 2026-12-02): Input $0.15, Output $0.15 per 1M tokens, context 256K, image input. Matches the feed. Release date 2025-12-02 from https://mistral.ai/news/mistral-3 (read 2026-12-07): \"Mistral 3 is available today on Mistral AI Studio, Amazon Bedrock, Azure Foundry, Hugging Face\". Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Nothing is said about cached input, so no further discount is assumed on it.",
+      "$note": "Added 2026-12-02 by vendor-wide capture. Mistral's model card for Ministral 3 (8B), v25.12 (read 2026-12-02): Input $0.15, Output $0.15 per 1M tokens, context 256K, image input. Matches the feed. Release date 2025-12-02 from https://mistral.ai/news/mistral-3 (read 2026-12-07): \"Mistral 3 is available today on Mistral AI Studio, Amazon Bedrock, Azure Foundry, Hugging Face\". Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Cached input (read 2026-12-29, docs.mistral.ai/inference/pricing, Generalist models table, Standard, USD): the row prints \"Ministral 3 (8B) | $0.15 | - | $0.15\", a dash under Cached input, and the model card gives no cached price either. The feed's cached figure is therefore not published (`noCachedInputPrice`).",
       "id": "mistral-ministral-3-8b-2512",
       "displayName": "Ministral 3 8B",
       "releaseDate": "2025-12-02",
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
-      "verifiedUrl": "https://docs.mistral.ai/models/ministral-3-8b-25-12",
-      "verifyHint": "Read this model card's own Input and Output price in USD only.",
+      "verifiedUrl": "https://docs.mistral.ai/inference/pricing",
+      "verifiedAs": "Ministral 3 (8B)",
+      "verifyHint": "Read the Generalist models table, Standard tab, USD, the \"Ministral 3 (8B)\" row only (not Batch, Priority or Regional inference). A dash under Cached input means no price.",
       "pricing": {
         "input": 0.15,
         "output": 0.15,
         "batchDiscount": 0.5,
-        "batchCachedInputDiscount": 1
+        "noCachedInputPrice": true
       }
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture. Mistral's model card for Ministral 3 (14B), v25.12 (read 2026-12-02): Input $0.2, Output $0.2 per 1M tokens, context 256K, image input; also published as ministral-14b-2512, which the start line keeps out so the model is listed once. Matches the feed. Release date 2025-12-02 from https://mistral.ai/news/mistral-3 (read 2026-12-07): \"Mistral 3 is available today on Mistral AI Studio, Amazon Bedrock, Azure Foundry, Hugging Face\". Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Nothing is said about cached input, so no further discount is assumed on it.",
+      "$note": "Added 2026-12-02 by vendor-wide capture. Mistral's model card for Ministral 3 (14B), v25.12 (read 2026-12-02): Input $0.2, Output $0.2 per 1M tokens, context 256K, image input; also published as ministral-14b-2512, which the start line keeps out so the model is listed once. Matches the feed. Release date 2025-12-02 from https://mistral.ai/news/mistral-3 (read 2026-12-07): \"Mistral 3 is available today on Mistral AI Studio, Amazon Bedrock, Azure Foundry, Hugging Face\". Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Cached input (read 2026-12-29, docs.mistral.ai/inference/pricing, Generalist models table, Standard, USD): the row prints \"Ministral 3 (14B) | $0.2 | - | $0.2\", a dash under Cached input, and the model card gives no cached price either. The feed's cached figure is therefore not published (`noCachedInputPrice`).",
       "id": "mistral-ministral-3-14b-2512",
       "displayName": "Ministral 3 14B",
       "releaseDate": "2025-12-02",
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
-      "verifiedUrl": "https://docs.mistral.ai/models/ministral-3-14b-25-12",
-      "verifyHint": "Read this model card's own Input and Output price in USD only.",
+      "verifiedUrl": "https://docs.mistral.ai/inference/pricing",
+      "verifiedAs": "Ministral 3 (14B)",
+      "verifyHint": "Read the Generalist models table, Standard tab, USD, the \"Ministral 3 (14B)\" row only (not Batch, Priority or Regional inference). A dash under Cached input means no price.",
       "pricing": {
         "input": 0.2,
         "output": 0.2,
         "batchDiscount": 0.5,
-        "batchCachedInputDiscount": 1
+        "noCachedInputPrice": true
       }
     },
     {
