@@ -41,7 +41,7 @@ export function DataView({ catalog, theme, onToast, followModels }: DataViewProp
   return (
     <section aria-labelledby="data-heading">
       <p className="eyebrow">Data &amp; Alerts</p>
-      <h1 className="headline" id="data-heading">
+      <h1 className="headline" id="data-heading" tabIndex={-1}>
         Every number shows its work.
       </h1>
       <p className="subhead">

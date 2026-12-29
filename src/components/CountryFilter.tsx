@@ -63,13 +63,12 @@ export function CountryFilter({ countries, selected, onChange, label }: CountryF
             type="button"
             className={`country-toggle${on ? ' is-on' : ''}`}
             aria-pressed={on}
-            /* The description, not the name: the code stays the label so what a
-               voice-control user says matches what is printed on the chip. */
             title={countryName(code)}
             onClick={() => toggle(code)}
           >
             <Flag country={code} />
-            <span>{code}</span>
+            {/* The code first, as printed, so asking for "CN" by voice works. */}
+            <span>{code}</span> <span className="visually-hidden">{countryName(code)},</span>
             <span className="country-toggle__count">
               {count}
               <span className="visually-hidden"> {count === 1 ? 'model' : 'models'}</span>

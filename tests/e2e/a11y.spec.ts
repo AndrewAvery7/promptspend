@@ -17,8 +17,8 @@ import { isPhoneHeader, menuSheet, openView } from './lib/nav';
  * and only the phone version can have an unlabeled toggle.
  */
 
-/** WCAG 2.1 A and AA. The level the rest of the project already claims. */
-const STANDARD = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+/** WCAG 2.2 A and AA: 2.1, plus the size of anything you tap or click. */
+const STANDARD = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 /** The app's four views, reached through the nav rather than by URL. */
 const VIEWS = ['Estimate', 'Compare', 'Learn', 'Data & Alerts'] as const;
@@ -95,6 +95,45 @@ test.describe('the app', () => {
       // from it. Auditing before it lands would audit an empty shell and pass.
       await page.waitForLoadState('networkidle');
       await audit(page);
+    });
+  }
+});
+
+/** What opens on top of the page, which an audit of the page at rest never sees. */
+test.describe('with something open', () => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test.describe(colorScheme, () => {
+      test.use({ colorScheme });
+
+      test.beforeEach(async ({ page }) => {
+        await page.goto('/');
+        await page.waitForLoadState('networkidle');
+      });
+
+      test('search', async ({ page }) => {
+        await page.getByRole('button', { name: /^Search/ }).click();
+        await page.getByRole('combobox', { name: 'Search models and commands' }).fill('claude');
+        await expect(page.getByRole('option').first()).toBeVisible();
+        await audit(page);
+      });
+
+      test('the guided tour', async ({ page }) => {
+        await page.goto('/#tour');
+        await expect(page.getByRole('dialog', { name: 'Choose your models' })).toBeVisible();
+        await audit(page);
+      });
+
+      test('the appearance settings', async ({ page }) => {
+        if (isPhoneHeader(page)) await page.getByRole('button', { name: 'Menu', exact: true }).click();
+        else await page.getByRole('button', { name: 'Appearance options' }).click();
+        await audit(page);
+      });
+
+      test('a help note', async ({ page }) => {
+        await page.locator('.hint').first().click();
+        await expect(page.locator('.hint-pop')).toBeVisible();
+        await audit(page);
+      });
     });
   }
 });

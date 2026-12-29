@@ -86,6 +86,7 @@ export function Header(props: HeaderProps) {
   const section = props.section ?? 'text';
   const [paletteOpen, setPaletteOpen] = useState(false);
   const paletteRef = useRef<HTMLDivElement>(null);
+  const paletteButtonRef = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menu = useHeaderMenu(headerRef, menuButtonRef);
@@ -109,7 +110,10 @@ export function Header(props: HeaderProps) {
       if (!paletteRef.current?.contains(event.target as Node)) setPaletteOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setPaletteOpen(false);
+      if (event.key !== 'Escape') return;
+      setPaletteOpen(false);
+      // The swatch that had the keyboard is gone with the menu.
+      paletteButtonRef.current?.focus();
     };
     document.addEventListener('mousedown', onClick);
     document.addEventListener('keydown', onKey);
@@ -309,6 +313,7 @@ export function Header(props: HeaderProps) {
             type="button"
             className="icon-button"
             aria-label="Appearance options"
+            ref={paletteButtonRef}
             aria-expanded={paletteOpen}
             onClick={() => setPaletteOpen((open) => !open)}
           >

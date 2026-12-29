@@ -1,10 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import type { Command } from '@/components/CommandPalette';
-import { Header, VIEWS, type SiteSection, type ViewId } from '@/components/Header';
-import { ACCENTS, type useAppearance } from '@/state/useAppearance';
-import { loadCatalog, type Catalog } from '@/lib/pricing/catalog';
-import { modelSlug } from '@/lib/seo/slug';
-import { NAV_LABELS } from '@/lib/links';
+import { Header, type SiteSection, type ViewId } from '@/components/Header';
+import type { useAppearance } from '@/state/useAppearance';
+import type { Catalog } from '@/lib/pricing/catalog';
 
 // Fetched when search is first opened: these pages are read far more than searched.
 const CommandPalette = lazy(async () => ({
@@ -37,7 +34,7 @@ export interface SiteHeaderProps {
   appearance: ReturnType<typeof useAppearance>;
   /** Null while unknown; the line is then drawn empty rather than wrong. */
   freshness: { pricesChangedOn: string | null; sourcesCheckedOn: string | null; degraded: boolean } | null;
-  /** A catalog the page already holds. Without one, the palette reads its own on first use. */
+  /** A catalog the page already holds. Without one, the search reads its own when opened. */
   catalog?: Catalog | null;
 }
 
@@ -51,25 +48,6 @@ export function SiteHeader({
   catalog,
 }: SiteHeaderProps) {
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [fetched, setFetched] = useState<Catalog | null>(null);
-  const models = catalog ?? fetched;
-
-  // The palette needs the model list, and the generated pages do not carry it.
-  // Read it the first time the palette opens, not on every page view.
-  useEffect(() => {
-    if (!paletteOpen || catalog || fetched) return;
-    let cancelled = false;
-    loadCatalog(`${base}data/pricing.json`)
-      .then((loaded) => {
-        if (!cancelled) setFetched(loaded);
-      })
-      .catch(() => {
-        /* the palette still offers everything but the model pages */
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [paletteOpen, catalog, fetched, base]);
 
   // Ctrl/Cmd-K opens the palette from anywhere, as it does in the calculator.
   useEffect(() => {
@@ -85,66 +63,6 @@ export function SiteHeader({
 
   const goTo = useCallback((path: string) => window.location.assign(`${base}${path}`), [base]);
   const goToView = useCallback((view: ViewId) => goTo(view === 'estimate' ? '' : `#${view}`), [goTo]);
-
-  const buildCommands = (): Command[] => {
-    const list: Command[] = VIEWS.map((entry) => ({
-      id: `view-${entry.id}`,
-      label: `Go to ${entry.label}`,
-      kind: 'view',
-      run: () => goToView(entry.id),
-    }));
-    list.push(
-      { id: 'tour', label: 'Start the guided tour', kind: 'tour', run: () => goTo('#tour') },
-      {
-        id: 'theme',
-        label: appearance.theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode',
-        kind: 'theme',
-        run: appearance.toggleTheme,
-      },
-      {
-        id: 'free-tiers',
-        label: 'Compare free tiers: which providers let you start free',
-        kind: 'page',
-        run: () => goTo('free-tiers/'),
-      },
-      { id: 'receipt', label: `Open ${NAV_LABELS.receipt}`, kind: 'page', run: () => goTo('receipt/') },
-      { id: 'models', label: 'Every model, by price', kind: 'page', run: () => goTo('models/') },
-      { id: 'providers', label: 'Prices by provider', kind: 'page', run: () => goTo('providers/') },
-      { id: 'compare-pages', label: 'Head-to-head comparisons', kind: 'page', run: () => goTo('compare/') },
-      { id: 'apps', label: 'Get the iPhone and Android apps', kind: 'page', run: () => goTo('app/') },
-      {
-        id: 'canvas-cool',
-        label: 'Canvas: cool paper',
-        kind: 'color',
-        run: () => appearance.setCanvas('cool'),
-      },
-      {
-        id: 'canvas-warm',
-        label: 'Canvas: warm cream',
-        kind: 'color',
-        run: () => appearance.setCanvas('warm'),
-      },
-    );
-    for (const accent of ACCENTS) {
-      list.push({
-        id: `accent-${accent.id}`,
-        label: `Accent: ${accent.label}`,
-        kind: 'color',
-        run: () => appearance.setAccent(accent.id),
-      });
-    }
-    if (models) {
-      for (const model of models.selectableModels) {
-        list.push({
-          id: `model-${model.id}`,
-          label: `${model.displayName}: price page`,
-          kind: models.providerName(model),
-          run: () => goTo(`models/${modelSlug(model.id)}/`),
-        });
-      }
-    }
-    return list;
-  };
 
   return (
     <>
@@ -172,7 +90,14 @@ export function SiteHeader({
       />
       {paletteOpen && (
         <Suspense fallback={null}>
-          <CommandPalette commands={buildCommands()} onClose={() => setPaletteOpen(false)} />
+          <CommandPalette
+            base={base}
+            catalog={catalog}
+            appearance={appearance}
+            onView={goToView}
+            onTour={() => goTo('#tour')}
+            onClose={() => setPaletteOpen(false)}
+          />
         </Suspense>
       )}
     </>

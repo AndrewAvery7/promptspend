@@ -152,7 +152,7 @@ export function CompareView({
   return (
     <section aria-labelledby="compare-heading">
       <p className="eyebrow">Compare</p>
-      <h1 className="headline" id="compare-heading">
+      <h1 className="headline" id="compare-heading" tabIndex={-1}>
         {spread ? (
           <>
             The most expensive model costs <em>{formatCount(Math.round(spread.multiple))}&nbsp;times</em> the
@@ -515,6 +515,7 @@ function ValueMap({ catalog, selectedIds, onToggle, countries, asOf }: CompareVi
                       refocus.current = model.id;
                       onToggle(model.id);
                     }
+                    if (event.key === 'Escape') setHover(null);
                   }}
                   onFocus={(event) => {
                     // Position from the dot's own box, not (0, 0). The tooltip

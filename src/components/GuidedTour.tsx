@@ -7,35 +7,36 @@ export interface TourStep {
   target: string;
 }
 
+/** One short sentence each, so the card stays small on a phone, and true at every width. */
 export const TOUR_STEPS: TourStep[] = [
   {
     title: 'Choose your models',
-    body: 'Pick up to four. Every pick gets its own cost card on the right — the spread between the cheapest and priciest is usually far bigger than people expect.',
+    body: 'Pick up to four. Each one gets its own cost card in the results.',
     target: 'panel-models',
   },
   {
-    title: 'Sliders or your real prompt — your choice',
-    body: 'Drag the sliders to sketch rough sizes, or switch a field to “Paste text” and drop in your actual prompt. Counts and costs update as you type.',
+    title: 'Rough sizes, or your real prompt',
+    body: 'Drag the sliders, or choose “Paste text” and drop in your own prompt.',
     target: 'panel-workload',
   },
   {
-    title: 'Mind the response length',
-    body: 'Output tokens cost three to six times what input tokens cost on most models, so a long answer adds up faster than a prompt of the same length.',
+    title: 'Watch the length of the answer',
+    body: 'On most models, a token written costs three to six times a token read.',
     target: 'panel-workload',
   },
   {
-    title: 'Conversations compound',
-    body: 'Every turn re-sends the history as input. Raise the turn count and watch the cost climb faster than a straight line.',
+    title: 'Long chats cost more',
+    body: 'Every turn sends the history again, so the cost climbs faster than the turns.',
     target: 'panel-workload',
   },
   {
-    title: 'Project to your real scale',
-    body: 'A few thousand conversations a day sounds small. The per-year figure on each card is the number your finance team will ask about.',
+    title: 'Set your real traffic',
+    body: 'Small amounts multiply. Each card shows what they come to over 12 months.',
     target: 'panel-scale',
   },
   {
-    title: 'Read the cards side by side',
-    body: 'Same workload, every model: monthly, yearly, cost per user and margin. The green card is cheapest, and the note underneath says what switching would save.',
+    title: 'Compare the results',
+    body: 'The green card is the cheapest. The note under the cards says what switching saves.',
     target: 'panel-results',
   },
 ];
@@ -49,10 +50,15 @@ interface GuidedTourProps {
 /**
  * A floating step card. It stays fixed at the bottom of the viewport so it is
  * always readable while the step's target panel is scrolled into view.
+ *
+ * A dialog that leaves the page usable: each step moves the keyboard to its
+ * heading, which is also how a screen reader gets to hear it, and every step
+ * has a way out that is not the Escape key, which a phone does not have.
  */
 export function GuidedTour({ step, onStep, onFinish }: GuidedTourProps) {
   const current = TOUR_STEPS[step];
-  const cardRef = useRef<HTMLElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     document.body.classList.add('tour-active');
@@ -60,13 +66,14 @@ export function GuidedTour({ step, onStep, onFinish }: GuidedTourProps) {
     return () => {
       document.body.classList.remove('tour-active');
       document.querySelectorAll('.tour-highlight').forEach((el) => el.classList.remove('tour-highlight'));
-      opener?.focus?.();
+      returnFocus(opener);
     };
   }, []);
 
   useEffect(() => {
     document.querySelectorAll('.tour-highlight').forEach((el) => el.classList.remove('tour-highlight'));
     if (!current) return;
+    titleRef.current?.focus({ preventScroll: true });
     const target = document.getElementById(current.target);
     if (!target) return;
     target.classList.add('tour-highlight');
@@ -105,22 +112,49 @@ export function GuidedTour({ step, onStep, onFinish }: GuidedTourProps) {
   const isLast = step === TOUR_STEPS.length - 1;
 
   return (
-    <aside className="tour-card" role="status" aria-live="polite" ref={cardRef}>
-      <span className="tour-card__step">
-        STEP {step + 1} / {TOUR_STEPS.length}
-      </span>
-      <div className="tour-card__body">
-        <b>{current.title}</b>
-        <span>{current.body}</span>
-      </div>
-      <div className="tour-card__nav">
-        <button type="button" onClick={() => onStep(step - 1)} disabled={step === 0}>
-          Back
+    <div className="tour-card" role="dialog" aria-labelledby="tour-title" ref={cardRef}>
+      <div className="tour-card__top">
+        <span className="tour-card__step">
+          STEP {step + 1} / {TOUR_STEPS.length}
+        </span>
+        <button type="button" className="tour-card__skip" onClick={onFinish}>
+          {isLast ? 'Close tour' : 'Skip tour'}
         </button>
-        <button type="button" className="primary" onClick={() => (isLast ? onFinish() : onStep(step + 1))}>
+      </div>
+      <h2
+        className="tour-card__title"
+        id="tour-title"
+        aria-describedby="tour-text"
+        tabIndex={-1}
+        ref={titleRef}
+      >
+        {current.title}
+      </h2>
+      <p id="tour-text">{current.body}</p>
+      <div className="tour-card__nav">
+        {step > 0 && (
+          <button type="button" className="button" onClick={() => onStep(step - 1)}>
+            Back
+          </button>
+        )}
+        <button
+          type="button"
+          className="button button--primary"
+          onClick={() => (isLast ? onFinish() : onStep(step + 1))}
+        >
           {isLast ? 'Finish' : 'Next'}
         </button>
       </div>
-    </aside>
+    </div>
   );
+}
+
+/** Back to what started the tour, or, when that has gone, to the header's own way into it. */
+function returnFocus(opener: HTMLElement | null) {
+  const shown = (element: HTMLElement | null | undefined) =>
+    element?.isConnected && element !== document.body && element.getClientRects().length > 0;
+  const start = [opener, ...document.querySelectorAll<HTMLElement>('button.tour-toggle, .menu-button')].find(
+    shown,
+  );
+  (start ?? opener)?.focus?.();
 }

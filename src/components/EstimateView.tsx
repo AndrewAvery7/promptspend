@@ -593,7 +593,7 @@ function Step({
   return (
     <section className={`panel panel--step${open ? ' is-open' : ''}`} id={id} aria-labelledby={titleId}>
       <div className="panel__head">
-        <h2 className="panel__title" id={titleId}>
+        <h2 className="panel__title" id={titleId} tabIndex={-1}>
           {number} · {title}
           <HelpTip label={title}>{help}</HelpTip>
         </h2>

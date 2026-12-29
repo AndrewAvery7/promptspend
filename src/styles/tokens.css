@@ -28,6 +28,9 @@
   --ink: #15181d;
   --muted: #5f6b78;
   --border: #dce2eb;
+  /* The outline of something you type in or press: 3:1 against all three
+   * surfaces, where `--border` (1.3:1) only separates one panel from the next. */
+  --control-border: #7d8896;
 
   --accent: #2456e6;
   --accent-soft: #e4eafc;
@@ -66,6 +69,7 @@
   --ink: #e9ecf2;
   --muted: #93a0b4;
   --border: #27303f;
+  --control-border: #68768c;
 
   --accent: #7c9dff;
   --accent-soft: rgb(124 157 255 / 15%);
@@ -143,6 +147,7 @@
   --ink: #191613;
   --muted: #6e6858;
   --border: #e0d8c4;
+  --control-border: #8b8371;
 }
 [data-theme='dark'][data-canvas='warm'] {
   --bg: #0c0e11;
@@ -151,6 +156,7 @@
   --ink: #f0ece1;
   --muted: #9c968a;
   --border: #2a2e34;
+  --control-border: #757067;
 }
 
 :root {

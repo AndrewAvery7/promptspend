@@ -280,7 +280,7 @@ describe('App', () => {
     await renderApp();
     await user.click(screen.getByRole('button', { name: /Take the tour/ }));
 
-    const tour = await screen.findByRole('status');
+    const tour = await screen.findByRole('dialog');
     expect(within(tour).getByText('STEP 1 / 6')).toBeInTheDocument();
     expect(document.body.classList.contains('tour-active')).toBe(true);
 
@@ -294,7 +294,7 @@ describe('App', () => {
     window.history.replaceState(null, '', '/#tour');
     await renderApp();
 
-    const tour = await screen.findByRole('status');
+    const tour = await screen.findByRole('dialog');
     expect(within(tour).getByText('STEP 1 / 6')).toBeInTheDocument();
     expect(window.location.hash).toBe('');
   });

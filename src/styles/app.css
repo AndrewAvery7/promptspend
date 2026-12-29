@@ -90,6 +90,35 @@ textarea {
   white-space: nowrap;
 }
 
+/* Off the screen until Tab reaches it (`SkipLink.tsx`). */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  z-index: 80;
+  padding: 10px 16px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.skip-link:focus {
+  left: 12px;
+  margin-top: 6px;
+}
+/* A place the keyboard is sent to, not a control: no ring around a whole page. */
+.main:focus,
+.headline:focus,
+.panel__title:focus {
+  outline: none;
+}
+.search-input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 /* ---------------------------------------------------------------- layout */
 .main {
   max-width: 1280px;
@@ -1114,7 +1143,7 @@ a.section-card:focus-visible {
   max-width: 100%;
   min-height: 32px;
   padding: 4px 10px 4px 13px;
-  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border: 1px solid var(--control-border);
   border-radius: 99px;
   background: var(--accent-soft);
   color: var(--ink);
@@ -1272,7 +1301,7 @@ a.section-card:focus-visible {
 .number-input {
   width: 100%;
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
   padding: 9px 12px;
   font-size: 0.88rem;
@@ -1523,7 +1552,7 @@ a.section-card:focus-visible {
   width: 100%;
   min-height: 84px;
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   font-size: 0.86rem;
@@ -1541,7 +1570,7 @@ a.section-card:focus-visible {
 }
 .mode-switch {
   display: inline-flex;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 7px;
   overflow: hidden;
 }
@@ -2122,7 +2151,7 @@ a.model-name:hover {
     gap: 7px;
     height: 44px;
     padding-left: 13px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--control-border);
     border-radius: var(--radius);
     background: var(--surface);
     font-size: 14px;
@@ -2294,6 +2323,7 @@ a.model-name:hover {
   margin-top: 26px;
 }
 .learn-card {
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -2316,11 +2346,28 @@ a.model-name:hover {
   font-weight: 700;
   color: var(--accent);
 }
-.learn-card h3 {
+.learn-card h2 {
   font-family: var(--font-display);
   font-size: 1.12rem;
   margin: 6px 0 8px;
   letter-spacing: -0.01em;
+}
+.learn-card h2 button {
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+}
+/* The whole closed card answers a click; once open, only its title does, so
+ * the lesson's words can be selected and its links pressed. */
+.learn-card h2 button[aria-expanded='false']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
 }
 .learn-card p {
   font-size: 0.87rem;
@@ -2354,7 +2401,7 @@ a.model-name:hover {
   padding: 24px;
   box-shadow: var(--shadow);
 }
-.token-lab h3 {
+.token-lab h2 {
   font-family: var(--font-display);
   font-size: 1.15rem;
   margin-bottom: 4px;
@@ -2368,7 +2415,7 @@ a.model-name:hover {
   width: 100%;
   min-height: 88px;
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius);
   padding: 12px 14px;
   font-size: 0.9rem;
@@ -2818,57 +2865,47 @@ a.model-name:hover {
   left: 50%;
   transform: translateX(-50%);
   z-index: 70;
-  width: min(760px, calc(100vw - 28px));
+  width: min(440px, calc(100vw - 28px));
+  max-height: calc(100vh - 44px);
+  overflow-y: auto;
   background: var(--surface);
   border: 1.5px solid var(--accent);
   border-radius: var(--radius-lg);
-  padding: 14px 18px;
+  padding: 14px 18px 16px;
   box-shadow: var(--shadow-lg);
+  font-size: 0.9rem;
+}
+.tour-card__top,
+.tour-card__nav {
   display: flex;
   align-items: center;
-  gap: 16px;
-  animation: rise-in 0.25s ease-out;
-}
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
+  gap: 8px;
 }
 .tour-card__step {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 12px;
   font-weight: 700;
   color: var(--accent);
-  white-space: nowrap;
 }
-.tour-card__body {
-  flex: 1;
-  font-size: 0.9rem;
+.tour-card__skip {
+  margin-left: auto;
+  border: none;
+  background: none;
+  padding: 4px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-decoration: underline;
 }
-.tour-card__body b {
-  display: block;
+.tour-card__title {
+  font-size: 1rem;
+  margin: 4px 0 2px;
+}
+.tour-card__title:focus {
+  outline: none;
 }
 .tour-card__nav {
-  display: flex;
-  gap: 8px;
-}
-.tour-card__nav button {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: var(--radius-sm);
-  padding: 6px 14px;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-.tour-card__nav button.primary {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
+  justify-content: flex-end;
+  margin-top: 12px;
 }
 .tour-highlight {
   outline: 2.5px solid var(--accent);
@@ -3022,7 +3059,7 @@ a.model-name:hover {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1.5px solid var(--border);
+  border: 1.5px solid var(--control-border);
   border-radius: 99px;
   padding: 5px 10px;
   background: var(--surface);
@@ -3247,7 +3284,7 @@ a.model-name:hover {
 .table-filters__context select {
   background: var(--surface-2);
   color: var(--ink);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
   padding: 8px 10px;
   font-size: 0.85rem;
@@ -3569,5 +3606,23 @@ code {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Windows contrast themes drop every background, which is how these say "on"
+ * and how a bar shows its length. */
+@media (forced-colors: active) {
+  .country-toggle.is-on,
+  .mode-switch button[aria-pressed='true'],
+  .section-card[aria-current='page'] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+  .example-card__track > *,
+  .split-bar > *,
+  .split-bar__in,
+  .split-bar__write,
+  .split-bar__out {
+    forced-color-adjust: none;
   }
 }
