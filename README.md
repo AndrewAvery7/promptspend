@@ -260,7 +260,7 @@ figure that disagrees with the calculator, because it is the same code. A test a
 `estimate_cost` also prices measured usage totals, such as a month from a usage export.
 
 And because MCP tool definitions load into your context on _every_ turn, the server's own overhead is
-measured, budgeted at 1,200, checked in CI and published: **~987 tokens**. Nothing else in the
+measured, budgeted at 1,200, checked in CI and published: **~1062 tokens**. Nothing else in the
 ecosystem appears to publish its own footprint. See [mcp/README.md](mcp/README.md). If even that is too
 much, the same three tools come as an **Agent Skill** that loads only when a price question comes up:
 see [skills/](skills/README.md).
