@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { DELIVERY_ALERT_TITLE, deliveryProblems, pushKeysProblem, runDeliveryAlarm } from './alarm';
 import { recordEvent } from './db/outbox';
 import type { Env } from './env';
-import { clearDatabase, subscribe } from '../test/helpers';
+import { clearDatabase, subscribe, subscribePush } from '../test/helpers';
 
 const live = {
   ...env,
@@ -61,6 +61,15 @@ describe('what counts as a problem', () => {
     const problems = (at: string) => deliveryProblems(live, new Date(at), outside().fetchImpl);
     expect(await problems('2026-12-28T14:00:00Z')).toEqual([]);
     expect((await problems('2026-12-28T16:00:00Z')).join()).toContain('digest');
+  });
+
+  it('includes a push that reached nobody', async () => {
+    await subscribePush('one', 'all');
+    await recordEvent(env.DB, 'e1', '{}', ['m']);
+    const problems = async () => (await deliveryProblems(live, tuesday, outside().fetchImpl)).join();
+    expect(await problems()).toBe('');
+    await env.DB.prepare("UPDATE deliveries SET outcome = 'failed:keys'").run();
+    expect(await problems()).toContain('reached nobody');
   });
 
   it('includes mail that is not going out, without saying how many or who', async () => {

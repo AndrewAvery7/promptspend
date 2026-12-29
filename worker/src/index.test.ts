@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from './index';
 import { recordEvent } from './db/outbox';
 import type { Env } from './env';
-import { clearDatabase, subscribe } from '../test/helpers';
+import { clearDatabase, subscribe, subscribePush } from '../test/helpers';
 import { signPayload } from './lib/signature';
 import type { ChangeSet } from './changes';
 
@@ -98,6 +98,25 @@ describe('meta endpoints', () => {
     const text = await response.text();
     expect(text).toContain('"emailQueue":"stuck"');
     expect(text).not.toContain('reader');
+  });
+
+  /** It said push was fine while every push ever sent had failed. */
+  it('says push is unproven until a device has taken one, and is unhealthy when nobody gets them', async () => {
+    const health = async () => {
+      const response = await healthWith({});
+      return [response.status, ((await response.json()) as { checks: { push: string } }).checks.push];
+    };
+    expect(await health()).toEqual([200, 'unproven']);
+
+    const device = await subscribePush('one', 'all');
+    await recordEvent(env.DB, 'e1', '{}', ['m']);
+    await env.DB.prepare("UPDATE deliveries SET outcome = 'failed:0'").run();
+    expect(await health()).toEqual([503, 'failing']);
+
+    await env.DB.prepare('UPDATE push_subscriptions SET last_success_at = ? WHERE id = ?')
+      .bind(new Date(Date.now() + 1000).toISOString(), device.id)
+      .run();
+    expect(await health()).toEqual([200, 'working']);
   });
 
   it('publishes the VAPID public key so the browser can subscribe', async () => {
@@ -673,6 +692,17 @@ describe('push subscribe', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
+  /** Run waits between attempts at once, and note how long they would have been. */
+  const skipWaits = () => {
+    const waits: number[] = [];
+    vi.spyOn(globalThis, 'setTimeout').mockImplementation(((run: () => void, ms: number) => {
+      waits.push(ms);
+      queueMicrotask(run);
+      return 0;
+    }) as unknown as typeof setTimeout);
+    return waits;
+  };
+
   const direct = async (path: string, body: unknown) =>
     worker.fetch!(
       new Request(`${API}${path}`, {
@@ -709,9 +739,21 @@ describe('push subscribe', () => {
     [403, 502],
     [500, 502],
   ])('does not add a device whose push service answers %i', async (answer, expected) => {
+    skipWaits();
     pushService.mockImplementation(async () => new Response(null, { status: answer }));
     expect((await signUp()).status).toBe(expected);
     expect(await devices()).toEqual([]);
+  });
+
+  /** Google says "no such subscription" for the first seconds after making one. */
+  it('waits up to fifteen seconds for a push service to know a new subscription', async () => {
+    const waits = skipWaits();
+    for (let i = 0; i < 6; i += 1) {
+      pushService.mockImplementationOnce(async () => new Response(null, { status: 410 }));
+    }
+    expect((await signUp()).status).toBe(200);
+    expect(await devices()).toEqual([{ endpoint: ENDPOINT, scope: 'followed' }]);
+    expect(waits.reduce((sum, ms) => sum + ms, 0)).toBe(15_000);
   });
 
   it('keeps a known device’s new choices when its push service has a bad moment', async () => {
