@@ -17,6 +17,12 @@
  *   genuinely new ones. Comparing the rendered *text* is what broke this
  *   before: it embeds the percentage and both sides' rates, so a standing
  *   disagreement that drifted 38% -> 39% read as brand new.
+ *
+ *   A flag stays until it is answered. Two of the rules compare against
+ *   yesterday ("moved more than half", "new model"), so by the second morning
+ *   there was nothing left to compare and the warning cleared itself with the
+ *   wrong price still published. A feed-only jump is now held, and a new
+ *   model's flag is carried, until a second source or a person agrees.
  */
 import type { Model, PricingCatalog } from '../../src/lib/pricing/types';
 import { withScheduled } from '../../packages/core/src/pricing/options';
@@ -31,7 +37,8 @@ import {
   specialtyInfo,
 } from '../../packages/core/src/pricing/specialty';
 import { pricingChanged } from './diff';
-import type { VendorCheckReport } from './vendor-check';
+import { closeEnough, type VendorCheckReport } from './vendor-check';
+import { newRowProblems, screenFeedKeys } from './feed-guard';
 import type { ShutdownItem } from './shutdowns';
 import {
   comparisonKey,
@@ -44,7 +51,8 @@ import {
 
 /** Cross-source disagreement beyond this fraction gets flagged, not published. */
 export const DISAGREEMENT_THRESHOLD = 0.2;
-/** A day-over-day move beyond this fraction requires human sign-off. */
+/** A day-over-day move beyond this fraction requires human sign-off. When only
+ *  the feed reports it, yesterday's price stays until a second source agrees. */
 export const CHANGE_REVIEW_THRESHOLD = 0.5;
 /** Hand-verified rows must be re-read periodically; otherwise a frozen
  * override can outlive a vendor repricing without any automated signal. */
@@ -77,6 +85,8 @@ export type ReviewCode =
   | 'vendor-page-mismatch'
   | 'vendor-shutdown'
   | 'day-move'
+  | 'change-pending'
+  | 'held-back'
   | 'new-model'
   | 'needs-first-party-limits'
   | 'specialty-price-differs'
@@ -131,13 +141,11 @@ function withoutEndedPromotion(pricing: Model['pricing'], isoDate: string): Mode
 }
 
 export function mergeCatalog(input: MergeInput): MergeResult {
-  const { litellm, openrouter, allowlist, overrides, previous, generatedAt, vendorCheck, shutdowns } = input;
+  const { openrouter, allowlist, overrides, previous, generatedAt, vendorCheck, shutdowns } = input;
   const shutdownById = new Map(
     (shutdowns ?? []).filter((item) => item.shutDown).map((item) => [item.id, item]),
   );
-  const vendorMismatchById = new Map(
-    (vendorCheck?.items ?? []).filter((item) => item.status === 'mismatch').map((item) => [item.id, item]),
-  );
+  const vendorReadingById = new Map((vendorCheck?.items ?? []).map((item) => [item.id, item]));
   const duplicateOverrideIds = overrides
     .map((override) => override.id)
     .filter((id, index, ids) => ids.indexOf(id) !== index);
@@ -156,13 +164,14 @@ export function mergeCatalog(input: MergeInput): MergeResult {
   // treat it as that same model rather than minting a second, colliding id.
   const publishedIdBySlug = new Map<string, string>();
   for (const id of previousById.keys()) publishedIdBySlug.set(modelSlug(id), id);
+  const { kept: litellm, held: unsafe } = screenFeedKeys(input.litellm);
   const reconciledLitellm = litellm.map((rate) => {
     if (previousById.has(rate.id)) return rate;
     const knownId = publishedIdBySlug.get(modelSlug(rate.id));
     return knownId ? { ...rate, id: knownId } : rate;
   });
   const feedById = new Map(reconciledLitellm.map((r) => [r.id, r]));
-  const review: ReviewItem[] = [];
+  const review: ReviewItem[] = unsafe.map((row) => ({ ...row, code: 'held-back', isNew: true }));
   const corrections: CorrectionItem[] = [];
   const staleIds: string[] = [];
   const models: Model[] = [];
@@ -287,11 +296,10 @@ export function mergeCatalog(input: MergeInput): MergeResult {
       });
       continue;
     }
-    const input_ = override?.pricing?.input ?? feed?.inputPerMillion;
-    const output = override?.pricing?.output ?? feed?.outputPerMillion;
-    if (typeof input_ !== 'number' || typeof output !== 'number') continue;
-
-    const cachedInput = override?.pricing?.cachedInput ?? feed?.cachedInputPerMillion;
+    const reportedInput = override?.pricing?.input ?? feed?.inputPerMillion;
+    const reportedOutput = override?.pricing?.output ?? feed?.outputPerMillion;
+    if (typeof reportedInput !== 'number' || typeof reportedOutput !== 'number') continue;
+    const reportedCached = override?.pricing?.cachedInput ?? feed?.cachedInputPerMillion;
     const source: Model['provenance']['source'] = override?.vendorVerified
       ? 'vendor'
       : feed
@@ -301,6 +309,49 @@ export function mergeCatalog(input: MergeInput): MergeResult {
     const reasons: Reason[] = [];
     const overrideSuppliesBasePrice =
       override?.pricing?.input !== undefined || override?.pricing?.output !== undefined;
+
+    // A price only the feed vouches for. A large move is held at yesterday's
+    // figure until a second source agrees: one bad entry in a community file
+    // must not become the published price, and warning about it after the fact
+    // proved too late. A row that says "read on the vendor's page" is held for
+    // any move at all, because the feed cannot move what the page confirmed.
+    const reported: Rates = {
+      input: reportedInput,
+      output: reportedOutput,
+      ...(reportedCached !== undefined ? { cachedInput: reportedCached } : {}),
+    };
+    const feedOnly = feed !== undefined && !overrideSuppliesBasePrice;
+    const reading = vendorReadingById.get(id);
+    const peer = feedOnly ? openrouter.get(comparisonKey(feed.sourceKey)) : undefined;
+    const onPage = reading?.page !== undefined && ratesAgree(reported, reading.page, before?.pricing);
+    const confirmed =
+      onPage ||
+      (!override?.vendorVerified &&
+        [override?.confirmedPrice, peer && ratesOf(peer)].some(
+          (source) => source !== undefined && ratesAgree(reported, source, before?.pricing),
+        ));
+    const move = before ? largestMove(before.pricing, reported) : 0;
+    const held =
+      before !== undefined &&
+      feedOnly &&
+      !confirmed &&
+      move > (override?.vendorVerified ? 0 : CHANGE_REVIEW_THRESHOLD);
+    const input_ = held ? before.pricing.input : reported.input;
+    const output = held ? before.pricing.output : reported.output;
+    const cachedInput = held
+      ? (override?.pricing?.cachedInput ?? before.pricing.cachedInput)
+      : reported.cachedInput;
+    const pendingChange = held
+      ? {
+          ...reported,
+          reportedOn: sameRates(before.provenance.pendingChange, reported)
+            ? before.provenance.pendingChange!.reportedOn
+            : isoDate,
+        }
+      : undefined;
+    // The page now prints the figure the feed moved to, so its disagreement
+    // was with the old price and is settled by publishing the new one.
+    const settledByPage = feedOnly && !held && move > 0 && onPage && !reading?.pagePromo;
 
     // Rung 1 still wins, but rung 2 must remain a drift detector. Without this
     // comparison a literal vendor override could mask a later repricing
@@ -345,7 +396,7 @@ export function mergeCatalog(input: MergeInput): MergeResult {
       // reading compared the page against a record that no longer exists.
       // Only a lastVerified date strictly after the reading's own date counts,
       // so a same-day hand edit cannot silence that morning's mismatch.
-      const mismatch = vendorMismatchById.get(id);
+      const mismatch = reading?.status === 'mismatch' && !settledByPage ? reading : undefined;
       const readAt = vendorCheck ? Date.parse(vendorCheck.checkedAt) : Number.NaN;
       const supersededByHandReading = Number.isFinite(readAt) && verifiedAt > readAt;
       if (mismatch && !supersededByHandReading) {
@@ -372,24 +423,32 @@ export function mergeCatalog(input: MergeInput): MergeResult {
     }
 
     // Rung 3: independent cross-check. Never overwrites, only raises a hand.
-    if (feed && !overrideSuppliesBasePrice) {
-      const peer = openrouter.get(comparisonKey(feed.sourceKey));
-      if (peer) {
-        const inputGap = relativeGap(input_, peer.inputPerMillion);
-        const outputGap = relativeGap(output, peer.outputPerMillion);
-        if (inputGap > DISAGREEMENT_THRESHOLD || outputGap > DISAGREEMENT_THRESHOLD) {
-          reasons.push({
-            code: 'openrouter-disagreement',
-            text:
-              `OpenRouter disagrees (${formatPct(Math.max(inputGap, outputGap))}): ` +
-              `$${peer.inputPerMillion}/$${peer.outputPerMillion} vs $${input_}/$${output}`,
-          });
-        }
+    if (peer) {
+      const inputGap = relativeGap(input_, peer.inputPerMillion);
+      const outputGap = relativeGap(output, peer.outputPerMillion);
+      if (inputGap > DISAGREEMENT_THRESHOLD || outputGap > DISAGREEMENT_THRESHOLD) {
+        reasons.push({
+          code: 'openrouter-disagreement',
+          text:
+            `OpenRouter disagrees (${formatPct(Math.max(inputGap, outputGap))}): ` +
+            `$${peer.inputPerMillion}/$${peer.outputPerMillion} vs $${input_}/$${output}`,
+        });
       }
     }
 
     // Rung 4: sanity rules against yesterday's published numbers.
-    if (before) {
+    const raisedBefore = before?.provenance.reviewCodes ?? [];
+    if (before && pendingChange) {
+      reasons.push({
+        code: 'change-pending',
+        text:
+          `the price feed moved ${formatPct(move)} (${showRates(before.pricing)} -> ${showRates(reported)}, ` +
+          `reported ${pendingChange.reportedOn}); still showing ${showRates(before.pricing)} until ` +
+          (override?.vendorVerified
+            ? "the vendor's own page agrees"
+            : "the vendor's page or a second source agrees"),
+      });
+    } else if (before && !feedOnly) {
       const inputMove = relativeGap(before.pricing.input, input_);
       const outputMove = relativeGap(before.pricing.output, output);
       if (inputMove > CHANGE_REVIEW_THRESHOLD || outputMove > CHANGE_REVIEW_THRESHOLD) {
@@ -400,7 +459,16 @@ export function mergeCatalog(input: MergeInput): MergeResult {
             `($${before.pricing.input}/$${before.pricing.output} -> $${input_}/$${output})`,
         });
       }
-    } else if (!override && previous) {
+    } else if (before && raisedBefore.includes('day-move') && !confirmed) {
+      // Published before changes were held, and never settled.
+      reasons.push({
+        code: 'day-move',
+        text: 'price moved more than half in one day and no second source has confirmed it since',
+      });
+    }
+    if (!override && (before ? raisedBefore.includes('new-model') && !confirmed : previous)) {
+      // Raised the morning it appears, and kept until a second source prints
+      // the same rates or a person writes an override for it.
       // Only interesting once there is a published catalog to be new *against*;
       // on a cold start every model is "new" and the flag would be noise.
       const group = specialty ? specialtyInfo({ specialty })?.label : undefined;
@@ -547,8 +615,15 @@ export function mergeCatalog(input: MergeInput): MergeResult {
         before?.capabilities ?? { reasoning: false, vision: false },
       provenance: {
         source,
-        lastVerified: override?.lastVerified ?? isoDate,
+        // A held price was not confirmed by anything today, so it keeps its
+        // date. One the vendor's page settled this morning was read today.
+        lastVerified: held
+          ? before.provenance.lastVerified
+          : settledByPage && override?.vendorVerified
+            ? isoDate
+            : (override?.lastVerified ?? isoDate),
         ...(lastChanged ? { lastChanged } : {}),
+        ...(pendingChange ? { pendingChange } : {}),
         ...(override?.verifiedUrl ? { verifiedUrl: override.verifiedUrl } : {}),
         ...(reasons.length > 0
           ? {
@@ -608,6 +683,21 @@ export function mergeCatalog(input: MergeInput): MergeResult {
           }
         : {}),
     };
+
+    // A new row is judged alone, before it can stop the morning: one typing
+    // mistake in someone else's file must not hold back every other price.
+    if (!before && previous) {
+      const problems = newRowProblems(model, allowlist.providers, generatedAt);
+      if (problems.length > 0) {
+        review.push({
+          id: id.slice(0, 40),
+          reason: `new model held back, not published: ${problems.join('; ').slice(0, 300)}`,
+          code: 'held-back',
+          isNew: true,
+        });
+        continue;
+      }
+    }
 
     models.push(model);
     for (const reason of reasons) {
@@ -710,6 +800,56 @@ function wasAlreadyRaised(before: Model | undefined, reason: Reason): boolean {
   const codes = before?.provenance.reviewCodes;
   if (codes && codes.length > 0) return codes.includes(reason.code);
   return stem(before?.provenance.reviewNote ?? '').includes(stem(reason.text));
+}
+
+type Rates = Pick<Model['pricing'], 'input' | 'output' | 'cachedInput'>;
+
+function ratesOf(rate: RawRate): Rates {
+  return {
+    input: rate.inputPerMillion,
+    output: rate.outputPerMillion,
+    ...(rate.cachedInputPerMillion !== undefined ? { cachedInput: rate.cachedInputPerMillion } : {}),
+  };
+}
+
+function sameRates(a: Rates | undefined, b: Rates): boolean {
+  return a !== undefined && a.input === b.input && a.output === b.output && a.cachedInput === b.cachedInput;
+}
+
+/** How far a price moved, as a share of the price it moved from: $1.00 to
+ *  $1.60 is 60%. (`relativeGap` compares two sources, where neither is the
+ *  starting point, and would call the same rise 38%.) */
+export function moveSize(from: number, to: number): number {
+  if (from === to) return 0;
+  return from === 0 ? 1 : Math.abs(to - from) / Math.abs(from);
+}
+
+/** The biggest move of any rate both sides carry. */
+function largestMove(from: Rates, to: Rates): number {
+  return Math.max(
+    moveSize(from.input, to.input),
+    moveSize(from.output, to.output),
+    from.cachedInput !== undefined && to.cachedInput !== undefined
+      ? moveSize(from.cachedInput, to.cachedInput)
+      : 0,
+  );
+}
+
+/**
+ * Whether a second source prints the rates the feed reports. A source silent
+ * on cached input still confirms the rest, unless cached input is itself what
+ * moved: silence is not agreement about the one figure in question.
+ */
+function ratesAgree(reported: Rates, source: Rates, published: Rates | undefined): boolean {
+  if (!closeEnough(reported.input, source.input) || !closeEnough(reported.output, source.output))
+    return false;
+  if (reported.cachedInput === undefined) return true;
+  if (source.cachedInput !== undefined) return closeEnough(reported.cachedInput, source.cachedInput);
+  return published?.cachedInput === undefined || closeEnough(reported.cachedInput, published.cachedInput);
+}
+
+function showRates(rates: Rates): string {
+  return `$${rates.input}/$${rates.output}${rates.cachedInput !== undefined ? ` (cached $${rates.cachedInput})` : ''}`;
 }
 
 export function relativeGap(a: number, b: number): number {

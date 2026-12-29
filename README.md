@@ -14,8 +14,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/models-222-2456E6.svg" alt="222 models tracked">
   <img src="https://img.shields.io/badge/providers-24-2456E6.svg" alt="24 providers">
-  <img src="https://img.shields.io/badge/tests-3181-blue.svg" alt="3181 tests">
-  <img src="https://img.shields.io/badge/initial%20payload-124%20KB%20gzip-blue.svg" alt="124 KB gzip initial payload">
+  <img src="https://img.shields.io/badge/tests-3273-blue.svg" alt="3273 tests">
+  <img src="https://img.shields.io/badge/initial%20payload-125%20KB%20gzip-blue.svg" alt="125 KB gzip initial payload">
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml/badge.svg" alt="Sync pricing"></a>
   <a href="https://mcprush.com/to/promptspend-mcp?ref=badge"><img src="https://mcprush.com/badge/promptspend-mcp/score.svg" alt="PromptSpend MCP on mcprush"></a>
@@ -131,9 +131,11 @@ written out against RFC 8291 and checked byte for byte against the RFC's own wor
 3. **The OpenRouter API** — an independent cross-check, never a source of record. Reseller pricing differs
    from first-party list pricing, so a disagreement of more than 20% _flags_ the model rather than
    changing it.
-4. **Sanity rules** — schema validation, non-negative rates, implausibility checks, a review flag on any
-   price that moved more than 50% in a single day, a floor on how many rows a source may return, and a cap
-   on how much the catalog may shrink in one run.
+4. **Sanity rules** — schema validation, non-negative rates, implausibility checks, a floor on how many
+   rows a source may return, and a cap on how much the catalog may shrink in one run. A price that only
+   the feed reports is **held** when it moves more than 50% in a day, or by any amount on a row read from
+   the vendor's page: yesterday's price stays, shown with "Change reported Dec 29, awaiting confirmation",
+   until the vendor's page, OpenRouter or a person confirms it.
 
 A diff is committed and deployed automatically, flags included: there is no human gate on publication,
 on purpose, because a flag that held the whole catalog once left the site's dates two days behind. A
@@ -433,7 +435,7 @@ there is a `Ctrl`/`Cmd`+`K` command palette.
 | Document                                               | What is in it                                                                                                                       |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)           | How the pipeline, the engine and the state layer work, and **why** each is shaped that way                                          |
-| [docs/TESTING.md](docs/TESTING.md)                     | What the 3181 tests cover, the uneven coverage thresholds, and what the suite deliberately does not cover                           |
+| [docs/TESTING.md](docs/TESTING.md)                     | What the 3273 tests cover, the uneven coverage thresholds, and what the suite deliberately does not cover                           |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)     | "The estimate does not match my bill", flagged prices, missing models, running it locally                                           |
 | [docs/PAGES.md](docs/PAGES.md)                         | The 517 generated pages: what is built, why the comparison set is curated, and the IndexNow pipeline                                |
 | [docs/SEO_PROGRAM.md](docs/SEO_PROGRAM.md)             | The search baseline, the 90-day plan written before the results, and the dated change log                                           |
@@ -496,7 +498,7 @@ just a confident guess.
   them. It reports ranges and exclusions, and refuses to invent a dollar amount when current pricing is
   unavailable.
 - **Exact counting downloads a ~3 MB tokenizer chunk**, and only when you paste text for an OpenAI-family
-  model. The initial page is about 124 KB gzipped, and CI fails if it passes 125.
+  model. The initial page is about 125 KB gzipped, and CI fails if it passes 125.
 
 ## Privacy, precisely
 

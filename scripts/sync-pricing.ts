@@ -31,6 +31,8 @@ import { fromLiteLLM, fromOpenRouter, type Override } from './lib/normalize';
 import { loadCaptureRules } from './lib/capture-rules';
 import { holdLikelyDuplicates } from './lib/capture-guard';
 import { mergeCatalog } from './lib/merge';
+import { autoCorrect, correctionLines } from './lib/auto-correct';
+import type { PriceEvidence } from '../src/lib/pricing/evidence';
 import { catalogHash, diffCatalogs, renderChangelogEntry, summarizeDiff } from './lib/diff';
 import { updateCatalogBadges } from './lib/readme-badges';
 import { isFreshReport, type VendorCheckReport } from './lib/vendor-check';
@@ -43,6 +45,7 @@ const CHANGELOG_PATH = resolve(ROOT, 'docs/pricing-changelog.md');
 const README_PATH = resolve(ROOT, 'README.md');
 const OVERRIDES_PATH = resolve(ROOT, 'data/pricing-overrides.json');
 const VENDOR_CHECK_PATH = resolve(ROOT, 'public/data/vendor-check.json');
+const EVIDENCE_PATH = resolve(ROOT, 'public/data/price-evidence.json');
 const SHUTDOWN_CHECK_PATH = resolve(ROOT, 'public/data/shutdown-check.json');
 
 const LITELLM_URL =
@@ -164,7 +167,9 @@ async function main(): Promise<void> {
 
   // The capture rules plus the start line and deliberate exclusions they depend on.
   const allowlist = loadCaptureRules(ROOT);
-  const overrides = (await readJson<{ models: Override[] }>(OVERRIDES_PATH))?.models ?? [];
+  const overridesFile = await readJson<{ models: Override[]; [key: string]: unknown }>(OVERRIDES_PATH);
+  let overrides = overridesFile?.models ?? [];
+  let evidence = await readJson<PriceEvidence>(EVIDENCE_PATH);
   const previous = await readJson<PricingCatalog>(CATALOG_PATH);
   const previousStatus = await readJson<SyncStatus>(STATUS_PATH);
 
@@ -172,7 +177,7 @@ async function main(): Promise<void> {
   // its reading here. Only this morning's counts: yesterday's disagreement
   // re-raised today would be a flag about a page nobody re-read.
   const vendorCheckFile = await readJson<VendorCheckReport>(VENDOR_CHECK_PATH);
-  const vendorCheck = isFreshReport(vendorCheckFile, generatedAt) ? vendorCheckFile : undefined;
+  let vendorCheck = isFreshReport(vendorCheckFile, generatedAt) ? vendorCheckFile : undefined;
   if (vendorCheck) {
     console.log(
       `→ vendor pages read ${vendorCheck.checkedAt}: ${vendorCheck.confirmed} confirmed, ` +
@@ -266,6 +271,23 @@ async function main(): Promise<void> {
     console.log(`  held ${row.sourceKey}: looks like ${row.likelyDuplicateOf} (same vendor, name and price)`);
   }
   console.log(`  OpenRouter cross-check pool: ${openrouter.size}`);
+
+  // Where the vendor's page and the feed agree that our record is out of date,
+  // the record is corrected before the merge, and the changelog says so.
+  const corrected = autoCorrect({
+    overrides,
+    litellm,
+    vendorCheck,
+    evidence,
+    isoDate: generatedAt.toISOString().slice(0, 10),
+  });
+  ({ overrides, vendorCheck, evidence } = corrected);
+  for (const item of corrected.corrections) {
+    console.log(
+      `✎ ${item.id}: record corrected $${item.from.input}/$${item.from.output} → ` +
+        `$${item.to.input}/$${item.to.output}; the vendor's page and the feed agree`,
+    );
+  }
 
   const { catalog, review, stale, corrections } = mergeCatalog({
     litellm,
@@ -384,6 +406,15 @@ async function main(): Promise<void> {
 
   if (!degraded) {
     await writeFile(CATALOG_PATH, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8');
+    if (corrected.corrections.length > 0) {
+      for (const [path, content] of [
+        [OVERRIDES_PATH, { ...overridesFile, models: overrides }],
+        [VENDOR_CHECK_PATH, vendorCheck],
+        [EVIDENCE_PATH, evidence],
+      ] as const) {
+        await writeFile(path, `${JSON.stringify(content, null, 2)}\n`, 'utf8');
+      }
+    }
 
     const readme = await readFile(README_PATH, 'utf8');
     const primaryModels = catalog.models.filter((model) => model.aliasOf === undefined).length;
@@ -395,7 +426,7 @@ async function main(): Promise<void> {
 
     if (!diff.isEmpty) {
       const date = generatedAt.toISOString().slice(0, 10);
-      const entry = renderChangelogEntry(date, diff);
+      const entry = renderChangelogEntry(date, diff) + correctionLines(corrected.corrections);
       if (existsSync(CHANGELOG_PATH)) {
         await appendFile(CHANGELOG_PATH, `\n${entry}`, 'utf8');
       } else {

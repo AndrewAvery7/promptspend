@@ -94,6 +94,7 @@ import {
   recentRepricings,
   type RateChange,
 } from './price-history-view';
+import { pendingChangeOf } from '../pricing/pending';
 import { promoFor, promoTitle, untilPromoEnds, type RateField } from '../pricing/promo';
 import {
   APP_PAGE_PATH,
@@ -1226,6 +1227,7 @@ function specialtyBadgeHtml(model: Model): string {
 
 export function renderModelPage(page: ModelPage, ctx: RenderContext, freeTier?: FreeTierLink): string {
   const { model, effective } = page;
+  const pending = pendingChangeOf(model);
   const faqs = modelFaq(page, { sourceLabel: sourceLabel(model), history: ctx.history });
   const crumbs: Crumb[] = [
     { label: 'PromptSpend', path: '/' },
@@ -1374,7 +1376,8 @@ ${
     : ''
 }
         ${page.promotional ? `<p class="note">These are promotional rates, in force until ${escapeHtml(formatDay(model.pricing.intro?.until ?? ''))}. From the next day the standard rates apply: ${escapeHtml(rate(model.pricing.input))} in / ${escapeHtml(rate(model.pricing.output))} out per 1M tokens.</p>` : ''}
-        ${model.provenance.needsReview ? `<p class="note">This row is flagged for review: ${escapeHtml(model.provenance.reviewNote ?? 'sources disagree')}. Check the vendor&rsquo;s own page before relying on it.</p>` : ''}
+        ${pending ? `<p class="note"><strong>${escapeHtml(pending.label)}.</strong> ${escapeHtml(pending.detail)}</p>` : ''}
+        ${model.provenance.needsReview && !pending ? `<p class="note">This row is flagged for review: ${escapeHtml(model.provenance.reviewNote ?? 'sources disagree')}. Check the vendor&rsquo;s own page before relying on it.</p>` : ''}
 
         ${leadActions(
           ctx,
@@ -3089,8 +3092,8 @@ ${longNotes}
         <p>
           A count made from pasted text here is an estimate, from an average number of characters per token.
           Anthropic says Claude 4.7 and later produce roughly 30% more tokens than earlier models for the same
-          text; our ratio does not separate the two, so the count for newer models may run low. For a closer
-          number, Anthropic&rsquo;s
+          text, so newer models use a ratio adjusted by that figure. We have not measured it ourselves. For a
+          closer number, Anthropic&rsquo;s
           <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting" rel="nofollow noopener">token counting endpoint</a>
           is free with an API key. What you are billed is the <code>usage</code> in the response.
         </p>

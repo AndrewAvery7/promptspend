@@ -18,6 +18,7 @@ and every worktree has them. Personal state (`settings.local.json`,
 The protected files: `data/published-pages.json` (the page ledger: hand-pruning
 it once made dozens of comparison URLs 404), `public/data/pricing.json`,
 `public/data/sync-status.json`, `public/data/vendor-check.json`,
+`public/data/price-evidence.json`,
 `public/data/free-tier-check.json` and `docs/pricing-changelog.md`.
 
 The formatter never blocks: a file Prettier cannot parse is reported, not
@@ -91,6 +92,18 @@ Never paste the token into a chat or a file in the repository.
 ## The daily shut-down check
 
 A vendor's pricing table can keep printing a rate long after the model behind it is gone, so the daily vendor-page check, which confirms prices, cannot see a shutdown. On 2026-10-29 o1, o1-pro, o3-mini and o4-mini had been shut down for six days, and Gemini 3.1 Flash Lite Preview for five months, while PromptSpend still showed all of them as current. `scripts/check-shutdowns.ts` runs every morning before the sync. It reads the deprecation pages of OpenAI, Anthropic, Google, Cohere and Mistral, which are plain tables, so no model or key is involved, and writes `public/data/shutdown-check.json`. The sync then raises a `vendor-shutdown` review flag on any live model whose shutdown date has passed, and the usual rolling issue says so. Only exact dates count ("Not sooner than…" never does). OpenAI's dated snapshots are not matched to their undated alias, because `gpt-4o-2024-05-13` can be shut down while `gpt-4o` lives on. The check never archives anything: the fix stays a deliberate `status: "deprecated"` override with a `$note` quoting the page, and once that is made the flag stops. Scheduled shutdowns are listed in the report too, so they can be seen coming. Google's page must be requested with `accept-language: en`; without it Google serves a randomly chosen machine translation whose headers the reader cannot find. Mistral's page renders its header and its rows as two separate tables, writes US dates with deprecation and retirement in one cell, and uses dated API ids the catalogue does not, so it is matched on the display name ("Mistral Medium 3"), with the version required whenever the page repeats a name ("Codestral" 25.01 and 24.05). Every page is read for both kinds of table, markdown and HTML, whichever it was asked for: Google switched its `.md` copy to plain HTML tables around 2026-12-17 and the check read nothing from it for twelve days. A page that gives fewer dated rows than its `minNotices` counts as unread, and an unread page keeps the dates it last gave, marked `lastReadOn`. Not covered, as of 2026-10-29: xAI (its retirement notices are one-off migration pages without a date per model), Alibaba (a policy page, no per-model dates), Amazon Bedrock (its lifecycle table is drawn in the browser), and DeepSeek, Moonshot, Z.ai, MiniMax, Xiaomi, Inception, Meta and Microsoft (no deprecation table published). Their models still rely on the vendor-page price check and the stale-row rule.
+
+## A price only the feed reports
+
+The LiteLLM feed is a public file that anybody can propose a change to. Until 2026-12-29 a jump of more than half was published at once with a flag, and the flag compared today with yesterday, so by the second morning it had cleared itself with the wrong price still up. Now `scripts/lib/merge.ts` holds such a change: the row keeps its last confirmed price and date, and `provenance.pendingChange` carries the reported rates and the day they were first seen. It is released by the vendor's own page (the daily vendor check looks for flagged rows too), by OpenRouter within 1%, or by a person writing the new rates as `confirmedPrice` on the row in `data/pricing-overrides.json`. A row marked `vendorVerified` whose price comes from the feed is held for a move of any size, and only the vendor's page releases it. Flags for a new model and for an unsettled jump also stay until a second source or a person answers them.
+
+New rows are checked alone before they join the catalog (`scripts/lib/feed-guard.ts`): a model id may hold only letters, digits and `. _ : / @ -`, and a display name at most 80 plain characters. A row that breaks a rule is left out and listed for review; it no longer stops every other price from publishing.
+
+## Which AI reads the vendor pages, and what it costs
+
+DeepSeek reads them, with Claude as the backup. Until 2026-12-29 the backup took over only when DeepSeek refused its key; now a page one reader fails on goes to the next at once, and a reader that fails twice running is set aside for the morning (`scripts/lib/reader-chain.ts`). `readers` in `public/data/vendor-check.json` is the cost log: calls, failures, tokens in, tokens served from cache, tokens written to it, tokens out and dollars at this catalog's own rates. The instructions are identical for every page and cached on both services. On 2026-12-29 a full reading took 53 calls and 2 to 4 cents, with three quarters or more of the input tokens from cache.
+
+The backup is needed only on a bad day, so it can stop working unnoticed. **Try a vendor-page reader** (`.github/workflows/check-readers.yml`, started by hand) runs the check with one reader and writes nothing. Use it before changing either model: `model` takes any model id, `only` limits it to some pages.
 
 ## The alarm on the checks themselves
 

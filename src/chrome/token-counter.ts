@@ -13,7 +13,8 @@
  */
 import { formatMoney } from '@/lib/engine/format';
 import type { Model, TokenizerSpec } from '@/lib/pricing/types';
-import { countTokens, estimateForModel, type TokenCount } from '@/lib/tokenize';
+import { countTokens } from '@/lib/tokenize/background';
+import { estimateForModel, type TokenCount } from '@/lib/tokenize/describe';
 
 /** How many characters, words and lines a piece of text has. */
 export function textStats(text: string): { characters: number; words: number; lines: number } {
@@ -82,31 +83,8 @@ export function initTokenCounter(doc: Document = document): void {
     show(out('tc-note'), count.note);
   }
 
-  async function update(): Promise<void> {
-    const run = ++latest;
-    const value = text!.value;
-    const stats = textStats(value);
-    show(out('tc-chars'), stats.characters.toLocaleString('en-US'));
-    show(out('tc-words'), stats.words.toLocaleString('en-US'));
-    show(out('tc-lines'), stats.lines.toLocaleString('en-US'));
-
+  function render(counts: ReadonlyMap<string, TokenCount>): void {
     const option = select!.selectedOptions[0];
-    if (option) renderSelected(estimateForModel(value, asModel(option)));
-
-    // One count per distinct tokenizer, then every row that shares it.
-    const counts = new Map<string, TokenCount>();
-    const keys = new Map<string, HTMLElement>();
-    for (const el of option ? [option, ...rows] : rows) {
-      const key = tokenizerKey(el);
-      if (!keys.has(key)) keys.set(key, el);
-    }
-    for (const [key, el] of keys) {
-      const count = await countTokens(value, asModel(el));
-      if (run !== latest) return;
-      counts.set(key, count);
-    }
-    if (run !== latest) return;
-
     if (option) renderSelected(counts.get(tokenizerKey(option))!);
     for (const row of rows) {
       const count = counts.get(tokenizerKey(row))!;
@@ -117,6 +95,33 @@ export function initTokenCounter(doc: Document = document): void {
         formatMoney(inputCost(count.tokens, Number(row.dataset.input))),
       );
     }
+  }
+
+  async function update(): Promise<void> {
+    const run = ++latest;
+    const value = text!.value;
+    const stats = textStats(value);
+    show(out('tc-chars'), stats.characters.toLocaleString('en-US'));
+    show(out('tc-words'), stats.words.toLocaleString('en-US'));
+    show(out('tc-lines'), stats.lines.toLocaleString('en-US'));
+
+    // One count per distinct tokenizer, shared by every row that uses it. The
+    // whole table gets an estimate first, so no row is ever left showing the
+    // previous text's figure while a tokenizer loads, or if one cannot.
+    const option = select!.selectedOptions[0];
+    const models = new Map<string, Model>();
+    for (const el of option ? [option, ...rows] : rows) {
+      const key = tokenizerKey(el);
+      if (!models.has(key)) models.set(key, asModel(el));
+    }
+    const counts = new Map([...models].map(([key, model]) => [key, estimateForModel(value, model)]));
+    render(counts);
+
+    for (const [key, model] of models) {
+      counts.set(key, await countTokens(value, model));
+      if (run !== latest) return;
+    }
+    render(counts);
   }
 
   let timer: ReturnType<typeof setTimeout> | undefined;

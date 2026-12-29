@@ -32,6 +32,16 @@ on their own schedule and are not releases.
   biggest lever when input is most of the bill.
 - **"Start from an example" picks its models from the live catalog**: each vendor's most capable model in the example's
   price tier. The old lists suggested a retired model and several their vendors had replaced.
+- **Pasting a large table, a DNA sequence or long Chinese text no longer freezes the page.** Counting took time
+  that grew with the square of the longest unbroken run, up to a minute. The count now runs in the background with
+  our own merge loop (`src/lib/tokenize/bpe.ts`), gives the same numbers as the published tokenizer, and falls back
+  to the labeled estimate if it takes longer than two seconds. Text containing `<|endoftext|>` is counted, not refused.
+- **A tokenizer that failed to download is tried again** on the next count, instead of leaving estimates until reload.
+- **Newer Claude models get their own token estimate.** Anthropic says Claude 4.7 and later produce about 30% more
+  tokens for the same text; the estimate used one ratio for every Claude model and ran low for the newer ones. The
+  new ratio (2.8 characters per token, from 3.6) comes from Anthropic's statement, not from our own measurement.
+- **Less to download.** Each OpenAI vocabulary is its own file, so a paste fetches only the one it needs, and the
+  Learn page's sample no longer fetches one at all until you edit it.
 - **A yearly figure is now the next 12 months, not this month times twelve.** A promotional price is counted only until
   it ends and the standard price after it, everywhere a year is shown: the calculator, the generated pages, the MCP
   server, the VS Code extension and the app. A model that is cheapest only because of a promotion is marked "cheapest

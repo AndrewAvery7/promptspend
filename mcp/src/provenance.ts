@@ -49,6 +49,14 @@ const SOURCE_TEXT: Record<ProvenanceBlock['source'], string> = {
  */
 function confidenceLine(model: Model): string {
   const p = model.provenance;
+  if (p.pendingChange) {
+    const { input, output, reportedOn } = p.pendingChange;
+    return (
+      `CHANGE REPORTED, NOT CONFIRMED — since ${reportedOn} one price feed reports ` +
+      `$${input} in / $${output} out per 1M tokens and no second source agrees yet. ` +
+      `The figure shown is the last confirmed price (${p.lastVerified}). Give both and say so.`
+    );
+  }
   if (p.needsReview) {
     return (
       `DISPUTED — two sources disagree on this price and no human has adjudicated it. ` +

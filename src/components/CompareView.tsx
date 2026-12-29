@@ -12,6 +12,7 @@ import { SpecializedFilter } from './SpecializedFilter';
 import { isSpecialized } from '@/lib/pricing/specialty';
 import { Rate, useAsOf } from './PromoRate';
 import { rateOn } from '@/lib/pricing/promo';
+import { pendingLabel } from '@/lib/pricing/pending';
 import { FREE_TIERS_URL } from '@/config';
 import { modelSlug } from '@/lib/seo/slug';
 
@@ -867,7 +868,11 @@ function CatalogTable({
                       {model.provenance.lastVerified.slice(5)}
                     </span>{' '}
                     {model.provenance.needsReview && (
-                      <ReviewBadge note={model.provenance.reviewNote} verifiedUrl={sourceUrl} />
+                      <ReviewBadge
+                        note={model.provenance.reviewNote}
+                        verifiedUrl={sourceUrl}
+                        label={pendingLabel(model)}
+                      />
                     )}
                   </td>
                 </tr>

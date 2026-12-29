@@ -50,7 +50,7 @@ const VERSION: string = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), '
  * o200k ranks whether or not anyone ever runs the estimate command.
  *
  * Marking them external keeps the dynamic import a real runtime `require`, so the
- * tables are read from disk on first use and never otherwise. The four files this
+ * tables are read from disk on first use and never otherwise. The files this
  * needs are shipped by the negation rules in `.vscodeignore`; the rest of
  * `node_modules` is excluded, which is what keeps the package at ~3.4 MB rather
  * than the 22 MB the full install weighs.
@@ -59,11 +59,7 @@ const VERSION: string = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), '
  * falls back to a clearly labeled estimate. That is a degraded answer, not a
  * wrong one.
  */
-const TOKENIZER_EXTERNALS = [
-  'js-tiktoken/lite',
-  'js-tiktoken/ranks/o200k_base',
-  'js-tiktoken/ranks/cl100k_base',
-];
+const TOKENIZER_EXTERNALS = ['js-tiktoken/ranks/o200k_base', 'js-tiktoken/ranks/cl100k_base'];
 
 const result = await build({
   entryPoints: [resolve(ROOT, 'src/extension.ts')],

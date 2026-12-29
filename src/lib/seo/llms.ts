@@ -19,6 +19,7 @@ import { untilPromoEnds } from '../pricing/promo';
 import { optionRates } from '../pricing/options';
 import { checkedPhrase } from '../pricing/provenance';
 import { blendedPricing, type PageSet } from './pages';
+import { pendingChangeOf } from '../pricing/pending';
 import { VERDICT_LABEL, type FreeTierPageSet } from './free-tier-pages';
 import {
   APP_PAGE_PATH,
@@ -242,6 +243,9 @@ ${freeTierSection}${imagesSection(siteUrl, images)}${videoSection(siteUrl, video
   absent the model is simply unscored; do not substitute a number.
 - \`provenance.needsReview\` marks a row where two independent sources disagreed
   and no human has adjudicated. **Do not present those as settled.**
+- \`provenance.pendingChange\` marks a row where one price feed reports a new
+  price and nothing else confirms it yet. The row still carries the last
+  confirmed price; the reported one is in this field with the day it appeared.
 
 ## License
 
@@ -309,7 +313,9 @@ export function renderLlmsFullTxt(set: PageSet, input: LlmsTxtInput): string {
         notes.push(`Specialized model (${page.specialty.label}): ${page.specialty.access}`);
       }
       if (model.provenance.needsReview) {
-        notes.push(`FLAGGED FOR REVIEW: ${model.provenance.reviewNote ?? 'awaiting a human check'}`);
+        const pending = pendingChangeOf(model);
+        if (pending) notes.push(`${pending.label}: ${pending.detail}`);
+        else notes.push(`FLAGGED FOR REVIEW: ${model.provenance.reviewNote ?? 'awaiting a human check'}`);
       }
       const cached = effective.cachedInput === undefined ? 'n/a' : rateText(effective.cachedInput);
       return `| [${cell(markdownLabel(model.displayName))}](${siteUrl}${page.path}) | ${cell(page.providerName)} | ${rateText(effective.input)} | ${rateText(effective.output)} | ${cached} | ${SOURCE_TYPE[model.provenance.source]} | ${checkedPhrase(model.provenance)} | ${cell(notes.join('; '))} |`;
