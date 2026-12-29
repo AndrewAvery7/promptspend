@@ -30,11 +30,12 @@ import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, existsSync, rmSync
 import { tmpdir } from 'node:os';
 import { resolve, dirname, relative, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildSync } from 'esbuild';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Every specifier `tools/build.ts` marks external, except `vscode` itself. */
-const SPECIFIERS = ['js-tiktoken/lite', 'js-tiktoken/ranks/o200k_base', 'js-tiktoken/ranks/cl100k_base'];
+const SPECIFIERS = ['js-tiktoken/ranks/o200k_base', 'js-tiktoken/ranks/cl100k_base'];
 
 /**
  * What ESM resolution picks, asked in a child process.
@@ -74,8 +75,8 @@ function packagedFiles(): Set<string> {
  * from inside it.
  *
  * The first version of this gate compared what ESM resolution picked against
- * the `vsce ls` list, and passed a package that was still broken:
- * `dist/lite.js` is a 70-byte stub that re-exports from a content-hashed
+ * the `vsce ls` list, and passed a package that was still broken: the library's
+ * `dist/lite.js`, which the extension used then, is a 70-byte stub that re-exports from a content-hashed
  * `chunk-*.js`, and that chunk was not shipped. Checking the entry points alone
  * cannot see a transitive import, and hard-coding the chunk's name would break
  * on the next js-tiktoken release when the hash changes.
@@ -96,17 +97,24 @@ function stageAndProbe(): { ok: true; tokens: number } | { ok: false; detail: st
       copyFileSync(source, target);
     }
 
+    // The encoder is part of the bundle, so the probe gets its own copy of it.
+    buildSync({
+      entryPoints: [resolve(ROOT, '../src/lib/tokenize/bpe.ts')],
+      outfile: join(stage, 'dist', 'bpe.mjs'),
+      format: 'esm',
+    });
+
     // Written into dist/ so the imports resolve exactly where the bundle sits.
     const probe = join(stage, 'dist', 'probe.mjs');
     mkdirSync(dirname(probe), { recursive: true });
     writeFileSync(
       probe,
       [
-        "const { Tiktoken } = await import('js-tiktoken/lite');",
+        "const { createEncoder } = await import('./bpe.mjs');",
         "const ranks = (await import('js-tiktoken/ranks/o200k_base')).default;",
         "await import('js-tiktoken/ranks/cl100k_base');",
         "const text = 'Summarize the following support ticket in three bullet points.';",
-        'process.stdout.write(String(new Tiktoken(ranks).encode(text).length));',
+        'process.stdout.write(String(createEncoder(ranks).count(text)));',
       ].join('\n'),
     );
 
@@ -144,8 +152,7 @@ if (!probed.ok) {
       `      it, and every token count silently becomes a calibrated estimate — including for\n` +
       `      OpenAI models, where running the real tokenizer is the entire claim.\n\n` +
       `      Whatever the message below names is missing from the package. Add a negation line\n` +
-      `      for it in .vscodeignore. Note the entry points are ESM stubs that re-export from a\n` +
-      `      content-hashed chunk, so a glob is safer than a filename.\n\n      ${probed.detail}`,
+      `      for it in .vscodeignore. \n\n      ${probed.detail}`,
   );
 } else if (!Number.isFinite(probed.tokens) || probed.tokens < 5 || probed.tokens > 40) {
   problems.push(

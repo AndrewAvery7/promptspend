@@ -179,6 +179,30 @@ describe('data/models-allowlist.json', () => {
     expect(familyOf('dashscope/qwen3.7-max')).toBe('alibaba-qwen');
   });
 
+  it('counts Claude 4.7 and later with the denser ratio Anthropic describes, and earlier models without it', () => {
+    const ratio = (key: string) => {
+      const tokenizer = ALLOWLIST.families.find((family) => family.id === familyOf(key))!.tokenizer;
+      return tokenizer.kind === 'approx' ? tokenizer.charsPerToken : null;
+    };
+    const older = [
+      'claude-opus-4-1',
+      'claude-opus-4-6',
+      'claude-sonnet-4-5',
+      'claude-sonnet-4-6',
+      'claude-haiku-4-5',
+    ];
+    const newer = [
+      'claude-opus-4-7',
+      'claude-opus-4-8',
+      'claude-sonnet-5',
+      'claude-haiku-5-5',
+      'claude-fable-5',
+    ];
+    // "approximately 30% more tokens for the same text", Anthropic's pricing page, read 2026-12-29.
+    for (const key of older) expect(ratio(key), key).toBe(3.6);
+    for (const key of [...newer, 'claude-opus-6']) expect(3.6 / ratio(key)!, key).toBeCloseTo(1.3, 1);
+  });
+
   it('gives every declared provider exactly one maker rule, built on one of its own families', () => {
     const makers = ALLOWLIST.makers ?? [];
     expect(makers.map((maker) => maker.providerId).sort()).toEqual(

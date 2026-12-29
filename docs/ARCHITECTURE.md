@@ -236,13 +236,17 @@ no way to display a number without also being able to display why it is that num
 
 A hybrid, because honesty is cheaper than false precision:
 
-- **Exact** for OpenAI-family models. `js-tiktoken/lite` plus a single ranks file, dynamically imported so
-  it never enters the initial bundle and is fetched only when someone pastes text.
+- **Exact** for OpenAI-family models, from `js-tiktoken`'s vocabulary files and our own merge loop
+  (`bpe.ts`), whose time grows with the text rather than with the square of its longest unbroken run. A test
+  holds its counts to the library's. The website counts in a worker (`background.ts`), so a paste cannot
+  hold up the page, and each vocabulary is a file of its own, fetched only when someone pastes text for a
+  model that needs it. The VS Code extension counts in its own thread (`index.ts`).
 - **Estimated** everywhere else, from published characters-per-token ratios held in the catalog per model,
   with CJK counted separately because it tokenizes two to three times more densely.
 
-The method is part of the return value, and the UI shows it. A failed tokenizer load degrades to the
-estimate rather than breaking the page.
+The method is part of the return value, and the UI shows it. A tokenizer that cannot load, or a count that
+runs past two seconds, degrades to the labeled estimate rather than breaking the page, and the next count
+tries again.
 
 ## State (`src/state/`)
 
@@ -254,7 +258,8 @@ whenever a field is in paste mode, and records which fields those were in `paste
 last step the link carried whatever the slider last said while the screen showed something else, and told
 the reader it had restored their estimate.
 
-Exact counts are cached because tokenising the same string twice is waste, but the cache is bounded and
+Each pasted text is measured once, and models that share a tokenizer share its count. Exact counts are
+cached because tokenising the same string twice is waste, but the cache is bounded and
 keyed by a hash rather than by the text: keying by the text left a full copy of every keystroke's prompt
 alive for the rest of the session.
 
@@ -337,7 +342,7 @@ runners actually report rather than to what anyone remembers.
 
 **What closed, and what did not.** This section used to name three gaps — no browser suite, no automated
 axe pass, no visual-regression snapshots — and call Playwright plus axe the obvious next investment. Both
-landed: 600 browser tests at four viewports, and an axe pass at WCAG 2.1 A and AA that immediately found
+landed: 604 browser tests at four viewports, and an axe pass at WCAG 2.1 A and AA that immediately found
 two real defects, each a scrollable region no keyboard could reach.
 
 Screenshot diffing is still absent, and now deliberately rather than pending. A visual suite has a real

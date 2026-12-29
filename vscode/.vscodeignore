@@ -24,17 +24,11 @@ package-lock.json
 # every token count degrades to a calibrated estimate with no error anywhere.
 # 0.1.4 shipped that way and reached the Marketplace.
 #
-# Three layers, each discovered by shipping the one above it:
+# The trap in the list:
 #
-#   1. **.js, not .cjs.** esbuild leaves a dynamic `import()` of an external
-#      module as a real `import()` even in a CommonJS bundle, and `import()`
-#      uses Node's ESM resolver — the `default` condition picks `dist/lite.js`,
-#      not the `require` condition's `dist/lite.cjs`.
-#   2. **`lite.js` is a seventy-byte stub** re-exporting from a content-hashed
-#      `chunk-*.js`, matched by glob here because that hash moves on every
-#      js-tiktoken rebuild.
-#   3. **That chunk imports `base64-js`**, a transitive dependency living in an
-#      entirely different package directory.
+#   **.js, not .cjs.** esbuild leaves a dynamic `import()` of an external module
+#   as a real `import()` even in a CommonJS bundle, and `import()` uses Node's
+#   ESM resolver, which picks the `.js` file and not the `require` one.
 #
 # Listed file by file rather than by whole subtree with exclusions: vsce's
 # matcher does not honor a re-exclusion underneath a broad negation, so
@@ -45,9 +39,5 @@ package-lock.json
 # them alone. It is what makes an incomplete list here a red build rather than
 # another silent degradation.
 !node_modules/js-tiktoken/package.json
-!node_modules/js-tiktoken/dist/lite.js
-!node_modules/js-tiktoken/dist/chunk-*.js
 !node_modules/js-tiktoken/dist/ranks/o200k_base.js
 !node_modules/js-tiktoken/dist/ranks/cl100k_base.js
-!node_modules/base64-js/package.json
-!node_modules/base64-js/index.js

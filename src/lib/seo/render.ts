@@ -3034,8 +3034,8 @@ ${longNotes}
         <p>
           A count made from pasted text here is an estimate, from an average number of characters per token.
           Anthropic says Claude 4.7 and later produce roughly 30% more tokens than earlier models for the same
-          text; our ratio does not separate the two, so the count for newer models may run low. For a closer
-          number, Anthropic&rsquo;s
+          text, so newer models use a ratio adjusted by that figure. We have not measured it ourselves. For a
+          closer number, Anthropic&rsquo;s
           <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting" rel="nofollow noopener">token counting endpoint</a>
           is free with an API key. What you are billed is the <code>usage</code> in the response.
         </p>
