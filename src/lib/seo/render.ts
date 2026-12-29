@@ -670,6 +670,8 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
             <ul>
               <li><a href="${escapeHtml(href(ctx, '/models/'))}">All model prices</a></li>
               <li><a href="${escapeHtml(href(ctx, '/providers/'))}">By provider</a></li>
+              <li><a href="${escapeHtml(href(ctx, '/cheapest/'))}">Cheapest by job</a></li>
+              <li><a href="${escapeHtml(href(ctx, '/price-index/'))}">Price index</a></li>
               <li><a href="${escapeHtml(href(ctx, FREE_TIERS_PATH))}">${escapeHtml(NAV_LABELS.freeTiers)}</a></li>
               <li><a href="${escapeHtml(href(ctx, CHANGES_PATH))}">Changes and new models</a></li>
               <li><a href="${escapeHtml(href(ctx, '/corrections/'))}">Corrections</a></li>
@@ -3239,6 +3241,13 @@ export function renderDataPage(input: DataPageInput, ctx: RenderContext): string
           away, from ${escapeHtml(history.firstDate)} onward (${history.rows} rows so far). Every row names the commit that published it.
           A fixed copy from before October 30, 2026, in the public domain, is archived on Zenodo:
           <a href="https://doi.org/${PRICE_HISTORY_DOI}">doi:${PRICE_HISTORY_DOI}</a>.
+        </p>
+
+        <h2 id="price-index">Price index</h2>
+        <p>
+          ${file('/data/price-index.csv', 'price-index.csv')} and ${file('/data/price-index.json', 'price-index.json')} hold
+          the middle price of a flagship and of a budget model, month by month. ${file('/price-index/', 'The price index page')}
+          explains the method and gives facts to quote, each with its own address.
         </p>
 
         <h2>Free-tier facts</h2>

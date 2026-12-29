@@ -9,6 +9,8 @@ import {
   FREE_TIERS_URL,
   CONTACT_EMAIL,
   CHANGES_PAGE_URL,
+  CHEAPEST_PAGE_URL,
+  PRICE_INDEX_URL,
   CORRECTIONS_PAGE_URL,
   TOPICS_PAGE_URL,
   CLAUDE_CALCULATOR_URL,
@@ -144,6 +146,12 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               </li>
               <li>
                 <a href={PROVIDERS_INDEX_URL}>By provider</a>
+              </li>
+              <li>
+                <a href={CHEAPEST_PAGE_URL}>Cheapest by job</a>
+              </li>
+              <li>
+                <a href={PRICE_INDEX_URL}>Price index</a>
               </li>
               <li>
                 <a href={FREE_TIERS_URL}>{NAV_LABELS.freeTiers}</a>
