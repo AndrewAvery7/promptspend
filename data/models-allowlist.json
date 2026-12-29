@@ -334,14 +334,26 @@
   ],
   "families": [
     {
-      "id": "anthropic-claude",
+      "id": "anthropic-claude-older",
       "providerId": "anthropic",
-      "include": ["^claude-(fable|opus|sonnet|haiku)-\\d+(-\\d+)?$"],
+      "include": ["^claude-(opus|sonnet|haiku)-4(-[0-6])?$"],
       "tokenizer": {
         "kind": "approx",
         "charsPerToken": 3.6,
         "cjkCharsPerToken": 1.5,
         "note": "Estimate — Anthropic's tokenizer is server-side; ratio calibrated on English prose"
+      },
+      "capabilities": { "reasoning": true, "vision": true }
+    },
+    {
+      "id": "anthropic-claude",
+      "providerId": "anthropic",
+      "include": ["^claude-(fable|opus|sonnet|haiku)-\\d+(-\\d+)?$"],
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 2.8,
+        "cjkCharsPerToken": 1.15,
+        "note": "Estimate — Anthropic's tokenizer is server-side; our older Claude ratio, adjusted for the roughly 30% more tokens Anthropic reports for Claude 4.7 and later"
       },
       "capabilities": { "reasoning": true, "vision": true }
     },

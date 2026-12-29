@@ -766,9 +766,9 @@
       },
       "tokenizer": {
         "kind": "approx",
-        "charsPerToken": 3.6,
-        "cjkCharsPerToken": 1.5,
-        "note": "Estimate — Anthropic's tokenizer is server-side; ratio calibrated on English prose"
+        "charsPerToken": 2.8,
+        "cjkCharsPerToken": 1.15,
+        "note": "Estimate — Anthropic's tokenizer is server-side; our older Claude ratio, adjusted for the roughly 30% more tokens Anthropic reports for Claude 4.7 and later"
       },
       "capabilities": {
         "reasoning": true,
@@ -798,9 +798,9 @@
       },
       "tokenizer": {
         "kind": "approx",
-        "charsPerToken": 3.6,
-        "cjkCharsPerToken": 1.5,
-        "note": "Estimate — Anthropic's tokenizer is server-side; ratio calibrated on English prose"
+        "charsPerToken": 2.8,
+        "cjkCharsPerToken": 1.15,
+        "note": "Estimate — Anthropic's tokenizer is server-side; our older Claude ratio, adjusted for the roughly 30% more tokens Anthropic reports for Claude 4.7 and later"
       },
       "capabilities": {
         "reasoning": true,
@@ -830,9 +830,9 @@
       },
       "tokenizer": {
         "kind": "approx",
-        "charsPerToken": 3.6,
-        "cjkCharsPerToken": 1.5,
-        "note": "Estimate — Anthropic's tokenizer is server-side; ratio calibrated on English prose"
+        "charsPerToken": 2.8,
+        "cjkCharsPerToken": 1.15,
+        "note": "Estimate — Anthropic's tokenizer is server-side; our older Claude ratio, adjusted for the roughly 30% more tokens Anthropic reports for Claude 4.7 and later"
       },
       "capabilities": {
         "reasoning": true,
@@ -901,9 +901,9 @@
       },
       "tokenizer": {
         "kind": "approx",
-        "charsPerToken": 3.6,
-        "cjkCharsPerToken": 1.5,
-        "note": "Estimate — Anthropic's tokenizer is server-side; ratio calibrated on English prose"
+        "charsPerToken": 2.8,
+        "cjkCharsPerToken": 1.15,
+        "note": "Estimate — Anthropic's tokenizer is server-side; our older Claude ratio, adjusted for the roughly 30% more tokens Anthropic reports for Claude 4.7 and later"
       },
       "capabilities": {
         "reasoning": true,
@@ -1026,9 +1026,9 @@
       },
       "tokenizer": {
         "kind": "approx",
-        "charsPerToken": 3.6,
-        "cjkCharsPerToken": 1.5,
-        "note": "Estimate — Anthropic's tokenizer is server-side; ratio calibrated on English prose"
+        "charsPerToken": 2.8,
+        "cjkCharsPerToken": 1.15,
+        "note": "Estimate — Anthropic's tokenizer is server-side; our older Claude ratio, adjusted for the roughly 30% more tokens Anthropic reports for Claude 4.7 and later"
       },
       "capabilities": {
         "reasoning": true,
@@ -1058,9 +1058,9 @@
       },
       "tokenizer": {
         "kind": "approx",
-        "charsPerToken": 3.6,
-        "cjkCharsPerToken": 1.5,
-        "note": "Estimate — Anthropic's tokenizer is server-side; ratio calibrated on English prose"
+        "charsPerToken": 2.8,
+        "cjkCharsPerToken": 1.15,
+        "note": "Estimate — Anthropic's tokenizer is server-side; our older Claude ratio, adjusted for the roughly 30% more tokens Anthropic reports for Claude 4.7 and later"
       },
       "capabilities": {
         "reasoning": true,
@@ -1090,9 +1090,9 @@
       },
       "tokenizer": {
         "kind": "approx",
-        "charsPerToken": 3.6,
-        "cjkCharsPerToken": 1.5,
-        "note": "Estimate — Anthropic's tokenizer is server-side; ratio calibrated on English prose"
+        "charsPerToken": 2.8,
+        "cjkCharsPerToken": 1.15,
+        "note": "Estimate — Anthropic's tokenizer is server-side; our older Claude ratio, adjusted for the roughly 30% more tokens Anthropic reports for Claude 4.7 and later"
       },
       "capabilities": {
         "reasoning": true,
@@ -1122,9 +1122,9 @@
       },
       "tokenizer": {
         "kind": "approx",
-        "charsPerToken": 3.6,
-        "cjkCharsPerToken": 1.5,
-        "note": "Estimate — Anthropic's tokenizer is server-side; ratio calibrated on English prose"
+        "charsPerToken": 2.8,
+        "cjkCharsPerToken": 1.15,
+        "note": "Estimate — Anthropic's tokenizer is server-side; our older Claude ratio, adjusted for the roughly 30% more tokens Anthropic reports for Claude 4.7 and later"
       },
       "capabilities": {
         "reasoning": true,
@@ -1154,9 +1154,9 @@
       },
       "tokenizer": {
         "kind": "approx",
-        "charsPerToken": 3.6,
-        "cjkCharsPerToken": 1.5,
-        "note": "Estimate — Anthropic's tokenizer is server-side; ratio calibrated on English prose"
+        "charsPerToken": 2.8,
+        "cjkCharsPerToken": 1.15,
+        "note": "Estimate — Anthropic's tokenizer is server-side; our older Claude ratio, adjusted for the roughly 30% more tokens Anthropic reports for Claude 4.7 and later"
       },
       "capabilities": {
         "reasoning": true,
@@ -1248,9 +1248,9 @@
       },
       "tokenizer": {
         "kind": "approx",
-        "charsPerToken": 3.6,
-        "cjkCharsPerToken": 1.5,
-        "note": "Estimate — Anthropic's tokenizer is server-side; ratio calibrated on English prose"
+        "charsPerToken": 2.8,
+        "cjkCharsPerToken": 1.15,
+        "note": "Estimate — Anthropic's tokenizer is server-side; our older Claude ratio, adjusted for the roughly 30% more tokens Anthropic reports for Claude 4.7 and later"
       },
       "capabilities": {
         "reasoning": true,
@@ -1281,9 +1281,9 @@
       },
       "tokenizer": {
         "kind": "approx",
-        "charsPerToken": 3.6,
-        "cjkCharsPerToken": 1.5,
-        "note": "Estimate — Anthropic's tokenizer is server-side; ratio calibrated on English prose"
+        "charsPerToken": 2.8,
+        "cjkCharsPerToken": 1.15,
+        "note": "Estimate — Anthropic's tokenizer is server-side; our older Claude ratio, adjusted for the roughly 30% more tokens Anthropic reports for Claude 4.7 and later"
       },
       "capabilities": {
         "reasoning": true,
@@ -1314,9 +1314,9 @@
       },
       "tokenizer": {
         "kind": "approx",
-        "charsPerToken": 3.6,
-        "cjkCharsPerToken": 1.5,
-        "note": "Estimate — Anthropic's tokenizer is server-side; ratio calibrated on English prose"
+        "charsPerToken": 2.8,
+        "cjkCharsPerToken": 1.15,
+        "note": "Estimate — Anthropic's tokenizer is server-side; our older Claude ratio, adjusted for the roughly 30% more tokens Anthropic reports for Claude 4.7 and later"
       },
       "capabilities": {
         "reasoning": true,

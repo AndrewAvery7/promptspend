@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { trackKeyEvent } from '@/lib/analytics/events';
 import { Catalog } from '@/lib/pricing/catalog';
-import type { Model } from '@/lib/pricing/types';
+import type { Model, TokenizerSpec } from '@/lib/pricing/types';
 import { compareModels, type ComparisonRow, type Workload } from '@/lib/engine/cost';
 import { buildInsights } from '@/lib/engine/insights';
-import { countTokens, estimateTokens } from '@/lib/tokenize';
+import { characterMix, estimateFromMix, type CharacterMix } from '../../packages/core/src/tokenize/estimate';
+import { countTokens } from '@/lib/tokenize/background';
 import {
   DEFAULT_SCENARIO,
   FIELD_KEYS,
@@ -34,9 +35,8 @@ export interface ModelTokens {
 }
 
 /**
- * Enough for a very large system prompt (roughly 50,000 tokens) and small
- * enough that tokenising it never blocks the main thread for long. Text past
- * this point is not silently priced — it is refused, and the UI says so.
+ * Enough for a very large system prompt (roughly 50,000 tokens). Text past this
+ * point is not silently priced — it is refused, and the UI says so.
  */
 export const MAX_PASTE_CHARS = 200_000;
 
@@ -76,6 +76,18 @@ function remember(cache: ReadonlyMap<string, number>, key: string, value: number
   }
   return next;
 }
+
+/** A pasted text, measured once however many models are priced on it. */
+interface MeasuredText {
+  hash: string;
+  mix: CharacterMix;
+}
+
+const measureText = (text: string): MeasuredText => ({ hash: hashText(text), mix: characterMix(text) });
+
+/** Models that share a tokenizer share a count, whichever box the text is in. */
+const exactKey = (tokenizer: TokenizerSpec, text: MeasuredText): string | null =>
+  tokenizer.kind === 'tiktoken' ? `${tokenizer.encoding}|${text.hash}` : null;
 
 /** Pick sensible starting models: a frontier one, a mid-tier one, two budget ones. */
 /** Whether `id` names a model a person may add: in the catalog and still sold. */
@@ -139,37 +151,42 @@ export function useEstimator(catalog: Catalog) {
     window.history.replaceState(null, '', `${window.location.pathname}?${query}`);
   }, [scenario]);
 
+  const systemText = useMemo(() => measureText(fields.system.text), [fields.system.text]);
+  const userText = useMemo(() => measureText(fields.user.text), [fields.user.text]);
+  const outputText = useMemo(() => measureText(fields.output.text), [fields.output.text]);
+  const measured = useMemo(
+    () => ({ system: systemText, user: userText, output: outputText }),
+    [systemText, userText, outputText],
+  );
+
   // Real tokenizer counts for the models that have one we can run locally.
   // Debounced, and abandoned wholesale when the inputs change again.
   useEffect(() => {
     let cancelled = false;
     const timer = window.setTimeout(() => {
-      const pending: Promise<void>[] = [];
+      const asked = new Set<string>();
       for (const model of models) {
-        if (model.tokenizer.kind !== 'tiktoken') continue;
         for (const field of FIELD_KEYS) {
           const state = fields[field];
           if (state.mode !== 'paste' || state.text.length === 0) continue;
-          const key = `${model.id}|${field}|${hashText(state.text)}`;
-          if (exactCounts.has(key)) continue;
-          pending.push(
-            countTokens(state.text, model).then((result) => {
-              if (cancelled || result.method !== 'exact') return;
-              setExactCounts((prev) =>
-                prev.get(key) === result.tokens ? prev : remember(prev, key, result.tokens),
-              );
-            }),
-          );
+          const key = exactKey(model.tokenizer, measured[field]);
+          if (key === null || exactCounts.has(key) || asked.has(key)) continue;
+          asked.add(key);
+          void countTokens(state.text, model).then((result) => {
+            if (cancelled || result.method !== 'exact') return;
+            setExactCounts((prev) =>
+              prev.get(key) === result.tokens ? prev : remember(prev, key, result.tokens),
+            );
+          });
         }
       }
-      void Promise.all(pending);
     }, TOKENIZE_DEBOUNCE_MS);
 
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [models, fields, exactCounts]);
+  }, [models, fields, measured, exactCounts]);
 
   const tokensForModel = useCallback(
     (model: Model): ModelTokens => {
@@ -178,10 +195,11 @@ export function useEstimator(catalog: Catalog) {
         const state = fields[field];
         if (state.mode !== 'paste') return sliderValue;
         if (state.text.length === 0) return 0;
-        const exact = exactCounts.get(`${model.id}|${field}|${hashText(state.text)}`);
+        const key = exactKey(model.tokenizer, measured[field]);
+        const exact = key === null ? undefined : exactCounts.get(key);
         if (exact !== undefined) return exact;
         method = 'estimate';
-        return estimateTokens(state.text, model.tokenizer);
+        return estimateFromMix(measured[field].mix, model.tokenizer);
       };
       return {
         system: read('system', scenario.systemTokens),
@@ -190,7 +208,7 @@ export function useEstimator(catalog: Catalog) {
         method,
       };
     },
-    [fields, exactCounts, scenario.systemTokens, scenario.userTokens, scenario.outputTokens],
+    [fields, measured, exactCounts, scenario.systemTokens, scenario.userTokens, scenario.outputTokens],
   );
 
   /**

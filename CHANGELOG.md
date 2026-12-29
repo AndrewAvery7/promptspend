@@ -9,6 +9,16 @@ on their own schedule and are not releases.
 
 ### Fixed
 
+- **Pasting a large table, a DNA sequence or long Chinese text no longer freezes the page.** Counting took time
+  that grew with the square of the longest unbroken run, up to a minute. The count now runs in the background with
+  our own merge loop (`src/lib/tokenize/bpe.ts`), gives the same numbers as the published tokenizer, and falls back
+  to the labeled estimate if it takes longer than two seconds. Text containing `<|endoftext|>` is counted, not refused.
+- **A tokenizer that failed to download is tried again** on the next count, instead of leaving estimates until reload.
+- **Newer Claude models get their own token estimate.** Anthropic says Claude 4.7 and later produce about 30% more
+  tokens for the same text; the estimate used one ratio for every Claude model and ran low for the newer ones. The
+  new ratio (2.8 characters per token, from 3.6) comes from Anthropic's statement, not from our own measurement.
+- **Less to download.** Each OpenAI vocabulary is its own file, so a paste fetches only the one it needs, and the
+  Learn page's sample no longer fetches one at all until you edit it.
 - **Typing 5000 in the calculator gives 5000.** Clearing "Monthly active users" used to refill the box with 1, so
   5000 became 15000 and cost per user and margin were wrong with nothing to say so. The box can now be empty while
   you type, and says what it used if an amount is missing, unreadable or past its limit (`src/components/NumberBox.tsx`).

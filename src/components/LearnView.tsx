@@ -2,12 +2,27 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Catalog } from '@/lib/pricing/catalog';
 import type { Model } from '@/lib/pricing/types';
 import { LEARN_MODULES } from '@/content/learn';
-import { countTokens, estimateForModel, type TokenCount } from '@/lib/tokenize';
+import { countTokens } from '@/lib/tokenize/background';
+import { estimateForModel, exactCount, type TokenCount } from '@/lib/tokenize/describe';
 import { formatCount } from '@/lib/engine/format';
 import { MAX_PASTE_CHARS } from '@/state/useEstimator';
 
 const SAMPLE =
   'Compare the cost of running this prompt on GPT-5.4, Claude Sonnet 5, and DeepSeek V3.2 at one million requests per month.';
+
+/**
+ * The sample's own count, so that opening this page downloads no vocabulary.
+ * `LearnView.test.tsx` recounts it.
+ */
+const SAMPLE_TOKENS = { o200k_base: 34 } as const;
+
+/** The stored answer, for the untouched sample on the tokenizer it was counted with. */
+function storedCount(text: string, model: Model): TokenCount | null {
+  const { tokenizer } = model;
+  return text === SAMPLE && tokenizer.kind === 'tiktoken' && tokenizer.encoding === 'o200k_base'
+    ? exactCount(SAMPLE_TOKENS.o200k_base, tokenizer.encoding)
+    : null;
+}
 
 export function LearnView({ catalog }: { catalog: Catalog }) {
   const [open, setOpen] = useState<string | null>(null);
@@ -92,7 +107,10 @@ function TokenLab({ catalog }: { catalog: Catalog }) {
    * one landed: a precise number for a string that is no longer on screen.
    */
   const estimates = useMemo(
-    () => Object.fromEntries(samples.map((model) => [model.id, estimateForModel(text, model)])),
+    () =>
+      Object.fromEntries(
+        samples.map((model) => [model.id, storedCount(text, model) ?? estimateForModel(text, model)]),
+      ),
     [samples, text],
   );
   const [measured, setMeasured] = useState<{ text: string; counts: Record<string, TokenCount> }>({
@@ -101,6 +119,7 @@ function TokenLab({ catalog }: { catalog: Catalog }) {
   });
 
   useEffect(() => {
+    if (text === SAMPLE) return;
     let cancelled = false;
     const timer = window.setTimeout(() => {
       void Promise.all(

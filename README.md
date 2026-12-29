@@ -14,7 +14,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/models-221-2456E6.svg" alt="221 models tracked">
   <img src="https://img.shields.io/badge/providers-24-2456E6.svg" alt="24 providers">
-  <img src="https://img.shields.io/badge/tests-2992-blue.svg" alt="2992 tests">
+  <img src="https://img.shields.io/badge/tests-3023-blue.svg" alt="3023 tests">
   <img src="https://img.shields.io/badge/initial%20payload-121%20KB%20gzip-blue.svg" alt="121 KB gzip initial payload">
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml/badge.svg" alt="Sync pricing"></a>
@@ -433,7 +433,7 @@ there is a `Ctrl`/`Cmd`+`K` command palette.
 | Document                                               | What is in it                                                                                                                       |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)           | How the pipeline, the engine and the state layer work, and **why** each is shaped that way                                          |
-| [docs/TESTING.md](docs/TESTING.md)                     | What the 2992 tests cover, the uneven coverage thresholds, and what the suite deliberately does not cover                           |
+| [docs/TESTING.md](docs/TESTING.md)                     | What the 3023 tests cover, the uneven coverage thresholds, and what the suite deliberately does not cover                           |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)     | "The estimate does not match my bill", flagged prices, missing models, running it locally                                           |
 | [docs/PAGES.md](docs/PAGES.md)                         | The 516 generated pages: what is built, why the comparison set is curated, and the IndexNow pipeline                                |
 | [docs/SEO_PROGRAM.md](docs/SEO_PROGRAM.md)             | The search baseline, the 90-day plan written before the results, and the dated change log                                           |
@@ -495,8 +495,8 @@ just a confident guess.
   tools or media, cache usage, hidden reasoning, or an exact billable model unless the conversation exposes
   them. It reports ranges and exclusions, and refuses to invent a dollar amount when current pricing is
   unavailable.
-- **Exact counting downloads a ~3 MB tokenizer chunk**, and only when you paste text for an OpenAI-family
-  model. The initial page is about 100 KB gzipped, and CI fails if it passes 105.
+- **Exact counting downloads a ~1.1 MB (compressed) vocabulary**, and only when you paste text for an OpenAI-family
+  model. The scripts built for the site are about 120 KB gzipped, and CI fails if they pass 122.
 
 ## Privacy, precisely
 

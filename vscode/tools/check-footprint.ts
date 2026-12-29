@@ -31,7 +31,7 @@ const BUNDLE = resolve(ROOT, 'dist/extension.cjs');
 const MAX_BUNDLE_KB = 100;
 
 /** Every specifier `tools/build.ts` marks external, except `vscode` itself. */
-const EXTERNALS = ['js-tiktoken/lite', 'js-tiktoken/ranks/o200k_base', 'js-tiktoken/ranks/cl100k_base'];
+const EXTERNALS = ['js-tiktoken/ranks/o200k_base', 'js-tiktoken/ranks/cl100k_base'];
 
 const problems: string[] = [];
 

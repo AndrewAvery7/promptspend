@@ -393,3 +393,26 @@ test('an amount can be typed: cleared, retyped, and past the end of its slider',
   );
   expect(overflow, 'nothing pushes the page sideways').toBeLessThanOrEqual(1);
 });
+
+test('a pasted text that used to freeze the page is counted exactly while the page keeps answering', async ({
+  page,
+}) => {
+  await page.goto('/?m=gpt-5.4');
+  const field = page.getByRole('group', { name: 'System prompt input mode' });
+  await field.getByRole('button', { name: /paste/i }).click();
+  // The longest pause between two ticks of the page's own clock while it counts.
+  await page.evaluate(() => {
+    const w = window as unknown as { longest: number };
+    let last = performance.now();
+    w.longest = 0;
+    setInterval(() => {
+      const now = performance.now();
+      w.longest = Math.max(w.longest, now - last);
+      last = now;
+    }, 20);
+  });
+  // 40,000 unbroken letters: about a minute on the page's thread before.
+  await page.locator('textarea').first().fill('ACGTTGCA'.repeat(5_000));
+  await expect(page.locator('.field__controls').first()).toContainText('raw text', { timeout: 20_000 });
+  expect(await page.evaluate(() => (window as unknown as { longest: number }).longest)).toBeLessThan(2_000);
+});
