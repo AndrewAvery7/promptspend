@@ -52,8 +52,9 @@
  * live catalog, so it cannot drift from the data under it; the generated pages
  * carry it as static HTML drawn at build time, and the animation is CSS alone. */
 .ticker {
-  display: flex;
-  align-items: center;
+  position: relative;
+  /* The Pause button's place. */
+  padding-right: 44px;
   background: var(--ink);
   color: var(--bg);
   white-space: nowrap;
@@ -62,8 +63,6 @@
   font-size: max(0.75rem, 12px);
 }
 .ticker__track {
-  flex: 1;
-  min-width: 0;
   overflow: hidden;
 }
 .ticker__lane {
@@ -89,14 +88,12 @@
   display: none;
 }
 .ticker__pause {
-  flex: none;
-  align-self: stretch;
+  /* Out of the flow, so it never sets the strip's height. */
+  position: absolute;
+  inset: 0 0 0 auto;
   display: grid;
   place-items: center;
   width: 44px;
-  /* Never the thing that sets the strip's height. */
-  height: 0;
-  min-height: 100%;
   padding: 0;
   border: none;
   background: none;
@@ -354,7 +351,7 @@ a.tour-toggle:hover {
    one more pill only if something gives: the search button reads "Search"
    (was "Search & commands") and this link reads "Apps". Both keep their full
    names for screen readers via `.visually-hidden`. Under 1020px this pill hides
-   with the tour button and the footer carries the link. */
+   and the footer carries the link. */
 .get-app {
   padding-right: 12px;
 }
@@ -745,6 +742,9 @@ a.tour-toggle:hover {
     white-space: nowrap;
   }
   .tour-toggle {
+    order: 2;
+  }
+  a.get-app {
     display: none;
   }
   .freshness {
@@ -771,6 +771,10 @@ a.tour-toggle:hover {
    * third of the screen for the whole read (270 of 812px, 2026-12-28). */
   .header {
     position: static;
+  }
+  /* In the Menu instead. */
+  .tour-toggle {
+    display: none;
   }
   /* One row: the logo, search, and a Menu button that holds everything else.
    * It was five rows, and the headline started 370px down an 844px screen. */

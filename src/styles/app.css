@@ -2849,6 +2849,13 @@ details.chosen summary {
   color: var(--muted);
   margin-top: 12px;
 }
+/* A link that ends a note can sit under another: 24px apart, so a finger or a
+   shaky hand meets one of them. */
+.privacy-note > a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+}
 
 /* ------------------------------------------------------ tour / palette / toast */
 /* The store badges and QR codes (`StoreBadges.tsx`) are styled in footer.css,

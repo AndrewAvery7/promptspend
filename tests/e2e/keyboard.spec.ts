@@ -19,6 +19,19 @@ const focused = (page: Page) =>
     return element?.id || element?.getAttribute('aria-label') || element?.textContent?.trim() || '';
   });
 
+/** The header's way into the tour; a phone keeps it in the Menu, which closes behind it. */
+async function startTour(page: Page) {
+  const phone = isPhoneHeader(page);
+  const way = page.getByRole('button', { name: phone ? 'Menu' : 'Guided tour', exact: true });
+  await way.focus();
+  await page.keyboard.press('Enter');
+  if (phone) {
+    await page.getByRole('button', { name: 'Take the guided tour' }).focus();
+    await page.keyboard.press('Enter');
+  }
+  return way;
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.home-shell')).toHaveCount(0);
@@ -81,9 +94,7 @@ test('closing search or the tour puts the keyboard back where it was', async ({ 
   await page.keyboard.press('Escape');
   await expect(search).toBeFocused();
 
-  const start = page.getByRole('button', { name: /^Take the tour/ });
-  await start.focus();
-  await page.keyboard.press('Enter');
+  const start = await startTour(page);
   await expect(page.getByRole('heading', { name: 'Choose your models' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -91,7 +102,7 @@ test('closing search or the tour puts the keyboard back where it was', async ({ 
 });
 
 test('every step of the tour stays on the screen', async ({ page }) => {
-  await page.getByRole('button', { name: /^Take the tour/ }).click();
+  await startTour(page);
   for (let step = 1; step <= 6; step += 1) {
     const card = page.getByRole('dialog');
     await expect(card).toContainText(`STEP ${step} / 6`);
