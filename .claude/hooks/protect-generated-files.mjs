@@ -39,6 +39,10 @@ const PROTECTED = new Map([
     "It is the daily vendor-page check's report, written by `npm run verify:vendors`.",
   ],
   [
+    'public/data/price-evidence.json',
+    'It records when each price was last seen on its vendor page, written by `npm run verify:vendors`.',
+  ],
+  [
     'public/data/free-tier-check.json',
     "It is the daily free-tier quote check's report, written by `npm run check:free-tiers`.",
   ],
