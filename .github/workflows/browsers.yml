@@ -1,0 +1,45 @@
+name: Safari and Firefox
+
+# A short check that the calculator works in the two engines the main browser
+# suite does not run (it is Chromium only). Its own workflow, so that a browser
+# download that fails cannot hold up the morning's prices, which publish through
+# `verify`.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browsers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    # macOS: WebKit needs no extra system packages there, and it is where Safari runs.
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The build reads the whole price history and refuses a shallow clone.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install reviewed dependencies only
+        run: |
+          npm ci --ignore-scripts
+          npm rebuild esbuild
+
+      - name: Install the browsers
+        run: npx playwright install webkit firefox
+
+      - name: Safari and Firefox checks
+        run: npm run test:browsers
