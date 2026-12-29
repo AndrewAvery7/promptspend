@@ -72,6 +72,14 @@ export function subscribePush(input: {
   return call('/v1/push/subscribe', { method: 'POST', body: JSON.stringify(input) });
 }
 
+/** What the service has saved for this browser, if anything. */
+export type PushStatus =
+  { subscribed: false } | { subscribed: true; scope: 'all' | 'followed'; models: string[] };
+
+export function fetchPushStatus(endpoint: string): Promise<PushStatus> {
+  return call('/v1/push/status', { method: 'POST', body: JSON.stringify({ endpoint }) });
+}
+
 export function unsubscribePush(endpoint: string): Promise<void> {
   return call('/v1/push/unsubscribe', { method: 'POST', body: JSON.stringify({ endpoint }) });
 }

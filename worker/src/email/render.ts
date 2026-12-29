@@ -25,7 +25,8 @@ import {
   type PriceChange,
   type WeekEntry,
 } from '../changes';
-import type { CatalogStatus } from '../catalog-status';
+import type { CatalogStatus, EndingPromotion } from '../catalog-status';
+import { DIGEST_WORKLOADS, monthlyBill } from '../workloads';
 
 const BRAND = '#2456e6';
 const INK = '#15181d';
@@ -163,7 +164,6 @@ ${siteUrl}`;
 }
 
 export interface Links {
-  confirmUrl?: string;
   unsubscribeUrl: string;
   preferencesUrl: string;
   siteUrl: string;
@@ -176,35 +176,59 @@ export interface RenderedEmail {
 }
 
 /** Double opt-in. Nothing else is ever sent to an unconfirmed address. */
-export function renderConfirmation(links: Links & { confirmUrl: string }, scopeLabel: string): RenderedEmail {
-  const body = `<h1 class="ps-ink" style="margin:0 0 14px;font:700 24px/1.25 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${INK};letter-spacing:-0.02em;">One click and you're set</h1>
+export function renderConfirmation(confirmUrl: string, siteUrl: string, scopeLabel: string): RenderedEmail {
+  const body = `<h1 class="ps-ink" style="margin:0 0 14px;font:700 24px/1.25 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${INK};letter-spacing:-0.02em;">Confirm your price alerts</h1>
 <p style="margin:0 0 4px;">Confirm this address and PromptSpend will tell you when ${escapeHtml(scopeLabel)}.</p>
-${button(links.confirmUrl, 'Confirm my subscription')}
-<p class="ps-muted" style="margin:14px 0 0;font-size:13.5px;color:${MUTED};">The link works for 48 hours. If you did not ask for this, ignore this message — nothing was subscribed and the address is deleted within a week.</p>`;
+${button(confirmUrl, 'Confirm my subscription')}
+<p class="ps-muted" style="margin:14px 0 0;font-size:13.5px;color:${MUTED};">The link opens a page with one button, and works for 48 hours. If you did not ask for this, ignore this message — nothing was subscribed and the address is deleted within a week.</p>`;
 
-  const text = `One click and you're set
+  const text = `Confirm your price alerts
 
 Confirm this address and PromptSpend will tell you when ${scopeLabel}.
 
-${links.confirmUrl}
+${confirmUrl}
 
-The link works for 48 hours. If you did not ask for this, ignore this
-message — nothing was subscribed and the address is deleted within a week.
+The link opens a page with one button, and works for 48 hours. If you did not
+ask for this, ignore this message — nothing was subscribed and the address is
+deleted within a week.
 
 --
-${links.siteUrl}`;
+${siteUrl}`;
 
   return {
     subject: 'Confirm your PromptSpend price alerts',
     html: layout({
       title: 'Confirm your PromptSpend price alerts',
-      preheader: 'One click to confirm — the link works for 48 hours.',
+      preheader: 'Confirm this address. The link works for 48 hours.',
       body,
       // No unsubscribe footer here: there is nothing yet to unsubscribe from,
       // and offering one would imply the address is already on a list.
-      footer: `<p style="margin:0;">Sent because someone entered this address at <a href="${escapeHtml(links.siteUrl)}" style="color:${BRAND};">${escapeHtml(links.siteUrl.replace(/^https:\/\//, ''))}</a>. No other mail will arrive unless you confirm.</p>`,
+      footer: `<p style="margin:0;">Sent because someone entered this address at <a href="${escapeHtml(siteUrl)}" style="color:${BRAND};">${escapeHtml(siteUrl.replace(/^https:\/\//, ''))}</a>. No other mail will arrive unless you confirm.</p>`,
     }),
     text,
+  };
+}
+
+/** For somebody who signs up on the website and is on the list already. */
+export function renderManageLink(manageUrl: string, siteUrl: string): RenderedEmail {
+  const heading = 'You already get these alerts';
+  const what =
+    'Somebody, probably you, entered this address in the PromptSpend sign-up form. It is on the list already, so nothing has changed. To choose other models or how often you hear from us, open your settings.';
+  const small =
+    'The link works for 30 days, and anybody who has it can change these settings, so do not forward it. If this was not you, ignore this message.';
+  const body = `<h1 class="ps-ink" style="margin:0 0 14px;font:700 24px/1.25 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${INK};letter-spacing:-0.02em;">${heading}</h1>
+<p style="margin:0 0 4px;">${what}</p>
+${button(manageUrl, 'Manage my alerts')}
+<p class="ps-muted" style="margin:14px 0 0;font-size:13.5px;color:${MUTED};">${small}</p>`;
+  return {
+    subject: 'Manage your PromptSpend price alerts',
+    html: layout({
+      title: 'Manage your PromptSpend price alerts',
+      preheader: 'You are on the list already. Change what you get here.',
+      body,
+      footer: `<p style="margin:0;">Sent because someone entered this address at <a href="${escapeHtml(siteUrl)}" style="color:${BRAND};">${escapeHtml(siteUrl.replace(/^https:\/\//, ''))}</a>.</p>`,
+    }),
+    text: `${heading}\n\n${what}\n\n${manageUrl}\n\n${small}\n\n--\n${siteUrl}`,
   };
 }
 
@@ -316,6 +340,7 @@ export function renderDigest(
   sets: ChangeSet[],
   links: Links,
   status: CatalogStatus | null = null,
+  ending: EndingPromotion[] = [],
 ): RenderedEmail {
   const entries = summariseWeek(sets);
   const quiet = entries.length === 0;
@@ -336,17 +361,21 @@ export function renderDigest(
   const intro = quiet
     ? 'Nothing moved in the models you follow this week.'
     : 'Here is everything that moved in the models you follow.';
+  const bills = billLines(entries);
+  const endings = ending.map(endingLine);
 
   const body = `<h1 class="ps-ink" style="margin:0 0 6px;font:700 24px/1.25 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${INK};letter-spacing:-0.02em;">${escapeHtml(headline)}</h1>
 <p style="margin:0;">${escapeHtml(intro)}</p>
 ${checked ? `<p class="ps-muted" style="margin:10px 0 0;font-size:13.5px;color:${MUTED};">${escapeHtml(checked)} <a href="${links.siteUrl}corrections/" style="color:${BRAND};">How prices are checked</a></p>` : ''}
 ${quiet ? '' : changeTable(entries)}
+${bills.length > 0 ? section('What that does to a monthly bill', bills, BILL_NOTE) : ''}
+${endings.length > 0 ? section('Promotions ending soon', endings) : ''}
 ${button(links.siteUrl, quiet ? 'Open PromptSpend' : 'See what it costs you')}`;
 
   const text = `${headline}
 
 ${intro}${checked ? `\n${checked}` : ''}
-${quiet ? '' : `\n${entries.map((entry) => `  • ${describeWeek(entry)}`).join('\n')}\n`}
+${quiet ? '' : `\n${entries.map((entry) => `  • ${describeWeek(entry)}`).join('\n')}\n`}${textSection('What that does to a monthly bill', bills, BILL_NOTE)}${textSection('Promotions ending soon', endings)}
 ${links.siteUrl}
 
 ${footerText(links.unsubscribeUrl, links.preferencesUrl, links.siteUrl)}`;
@@ -363,6 +392,50 @@ ${footerText(links.unsubscribeUrl, links.preferencesUrl, links.siteUrl)}`;
     }),
     text,
   };
+}
+
+const BILL_NOTE =
+  'Per month of 30 days, before caching or batch discounts. Support chatbot: 2,500 six-turn conversations a day. Document summarizer: 1,000 long documents a day. Coding agent: 200 twelve-turn sessions a day.';
+
+/** More than this many bills stops being something anybody reads. */
+const MAX_BILLS = 5;
+
+/** "Claude Sonnet 5: Support chatbot $1,234 → $1,500, …" for each price that moved. */
+function billLines(entries: WeekEntry[]): string[] {
+  const moved = entries.filter(
+    ({ change, returned }) => change.kind === 'price' && change.before && change.after && !returned,
+  );
+  const lines = moved
+    .slice(0, MAX_BILLS)
+    .map(
+      ({ change }) =>
+        `${change.displayName}: ${DIGEST_WORKLOADS.map(
+          (profile) =>
+            `${profile.label} ${wholeDollars(monthlyBill(profile, change.before!))} → ${wholeDollars(monthlyBill(profile, change.after!))}`,
+        ).join(', ')}`,
+    );
+  if (moved.length > MAX_BILLS) lines.push(`and ${moved.length - MAX_BILLS} more on the site`);
+  return lines;
+}
+
+function wholeDollars(amount: number): string {
+  if (amount > 0 && amount < 1) return 'under $1';
+  return `$${Math.round(amount).toLocaleString('en-US')}`;
+}
+
+function endingLine({ displayName, until, now, standard }: EndingPromotion): string {
+  return `${displayName}, through ${formatDay(until)}: ${formatDollars(now.input)} → ${formatDollars(standard.input)} input, ${formatDollars(now.output)} → ${formatDollars(standard.output)} output per 1M tokens, unless it is extended`;
+}
+
+function section(title: string, lines: string[], note = ''): string {
+  return `<h2 class="ps-ink" style="margin:22px 0 6px;font:600 16px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${INK};">${escapeHtml(title)}</h2>
+${lines.map((line) => `<p style="margin:0 0 6px;font-size:14px;">${escapeHtml(line)}</p>`).join('\n')}
+${note ? `<p class="ps-muted" style="margin:0;font-size:13px;color:${MUTED};">${escapeHtml(note)}</p>` : ''}`;
+}
+
+function textSection(title: string, lines: string[], note = ''): string {
+  if (lines.length === 0) return '';
+  return `\n${title}\n${lines.map((line) => `  • ${line}`).join('\n')}\n${note ? `${note}\n` : ''}`;
 }
 
 /** One line, and short enough that an inbox shows all of it. */
