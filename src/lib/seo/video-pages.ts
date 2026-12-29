@@ -27,6 +27,8 @@ import {
 } from '../video/estimate';
 import type { VideoCatalog, VideoModel, VideoPrice, VideoProvider, VideoResolution } from '../video/types';
 import type { Faq } from './faq';
+import { acrossOptions, modelMenus } from './media-parts';
+import { longList, verdictCard } from './price-cards';
 import { inBrackets } from './figures';
 import { fingerprint, recordedPairs, resolveLastmod, type LedgerPage, type PageLedger } from './ledger';
 import { fitDescription } from './pages';
@@ -464,11 +466,11 @@ function estimatorRows(models: readonly VideoModel[], input: EstimateInput, ctx:
   return estimateVideo(models, input)
     .map(
       (row) => `              <tr data-model="${escapeHtml(row.model.id)}">
-                <td><a href="${escapeHtml(href(ctx, `${VIDEO_ROOT}${row.model.id}/`))}">${escapeHtml(row.model.displayName)}</a></td>
-                <td class="num">${row.offered ? escapeHtml(formatVideoPrice(row.perSecond)) : '&mdash;'}</td>
-                <td class="num">${row.offered ? escapeHtml(formatVideoPrice(row.perClip)) : '&mdash;'}</td>
-                <td class="num">${row.offered ? escapeHtml(formatVideoPrice(row.perMonth)) : '&mdash;'}</td>
-                <td class="muted small">${escapeHtml(row.notes.join('; '))}</td>
+                <td class="r-name"><a href="${escapeHtml(href(ctx, `${VIDEO_ROOT}${row.model.id}/`))}">${escapeHtml(row.model.displayName)}</a></td>
+                <td class="num r-in r-second">${row.offered ? escapeHtml(formatVideoPrice(row.perSecond)) : '&mdash;'}</td>
+                <td class="num r-out r-clip">${row.offered ? escapeHtml(formatVideoPrice(row.perClip)) : '&mdash;'}</td>
+                <td class="num r-main r-month">${row.offered ? escapeHtml(formatVideoPrice(row.perMonth)) : '&mdash;'}</td>
+                <td class="muted small r-note">${escapeHtml(row.notes.join('; '))}</td>
               </tr>`,
     )
     .join('\n');
@@ -495,17 +497,14 @@ export function videoEstimator(
     .filter(comparable)
     .sort((a, b) => a.displayName.localeCompare(b.displayName));
   const slots = Array.from({ length: ESTIMATOR_SLOTS }, (_, i) => chosen[i]?.id ?? '');
-  const selects = slots
-    .map(
-      (id, i) => `            <label class="ve-field">
-              <span>Model ${i + 1}</span>
-              <select class="ve-model" data-slot="${i}">
-                <option value=""${id === '' ? ' selected' : ''}>None</option>
-${choices.map((m) => `                <option value="${escapeHtml(m.id)}"${m.id === id ? ' selected' : ''}>${escapeHtml(m.displayName)} (${escapeHtml(inBrackets(providerOf(catalog, m).name))})</option>`).join('\n')}
-              </select>
-            </label>`,
-    )
-    .join('\n');
+  const selects = modelMenus(
+    've',
+    choices.map((m) => ({
+      id: m.id,
+      label: `${m.displayName} (${inBrackets(providerOf(catalog, m).name)})`,
+    })),
+    slots,
+  );
   const d = DEFAULT_ESTIMATE;
   return `<section id="estimate" class="card ve" data-catalog="${escapeHtml(href(ctx, '/data/video.json'))}">
           <h2>${escapeHtml(heading)}</h2>
@@ -536,7 +535,7 @@ ${selects}
           </div>
           <p class="ve-needs-js note">Changing the inputs needs JavaScript. The figures below are for ${d.clipsPerMonth.toLocaleString('en-US')} clips a month of ${d.secondsPerClip} seconds at ${d.resolution} with sound.</p>
           <div class="tablewrap" tabindex="0">
-            <table class="ve-table">
+            <table class="rows ve-table">
               <caption class="unit cap">USD at each vendor&rsquo;s standard rate, cheapest first</caption>
               <thead><tr><th>Model</th><th class="num">Per second</th><th class="num">Per clip</th><th class="num">Per month</th><th>Notes</th></tr></thead>
               <tbody aria-live="polite">
@@ -633,12 +632,12 @@ export function renderVideoIndex(set: VideoPageSet, ctx: RenderContext): string 
         .map((r) => (r === 'any' ? 'Any' : r))
         .join(', ');
       return `            <tr>
-              <td><a href="${escapeHtml(href(ctx, page.path))}">${escapeHtml(page.model.displayName)}</a>${pillFor(page.model)}</td>
-              <td>${escapeHtml(page.provider.name)}</td>
-              <td class="num">${cellFor(withSound)}</td>
-              <td class="num">${cellFor(silent)}</td>
-              <td class="num">${escapeHtml(formatVideoPrice(fromPrice(page.model).usdPerSecond))}</td>
-              <td>${escapeHtml(resolutions)}</td>
+              <td class="r-name"><a href="${escapeHtml(href(ctx, page.path))}">${escapeHtml(page.model.displayName)}</a>${pillFor(page.model)}</td>
+              <td class="r-sub">${escapeHtml(page.provider.name)}</td>
+              <td class="num r-main r-sound">${cellFor(withSound)}</td>
+              <td class="num r-in r-silent">${cellFor(silent)}</td>
+              <td class="num r-out r-lowest">${escapeHtml(formatVideoPrice(fromPrice(page.model).usdPerSecond))}</td>
+              <td class="r-note r-sizes">${escapeHtml(resolutions)}</td>
             </tr>`;
     })
     .join('\n');
@@ -653,15 +652,19 @@ export function renderVideoIndex(set: VideoPageSet, ctx: RenderContext): string 
           vendor offers them; &ldquo;from&rdquo; is the lowest price a model lists at any resolution.
         </p>
         <p class="actions"><a class="cta" href="#estimate">Estimate a month of video</a> <a href="${escapeHtml(href(ctx, VIDEO_COMPARE_ROOT))}">Compare two models</a></p>
-        <div class="card tablewrap" tabindex="0">
-          <table>
+        ${longList(
+          `<div class="card tablewrap" tabindex="0">
+          <table class="rows">
             <caption class="unit cap">USD per second of video, cheapest at 720p first</caption>
             <thead><tr><th>Model</th><th>Provider</th><th class="num">720p with sound</th><th class="num">720p silent</th><th class="num">From</th><th>Resolutions priced</th></tr></thead>
             <tbody>
 ${rows}
             </tbody>
           </table>
-        </div>
+        </div>`,
+          ordered.length,
+          'video models',
+        )}
         ${videoEstimator(ctx, set.catalog, defaultEstimatorModels(set.catalog), 'Estimate a month of video')}
         <h2>How video prices work</h2>
         <p>
@@ -959,6 +962,29 @@ export function videoVerdict(pair: VideoComparisonPage): string {
   return `${cheap.displayName} costs ${formatVideoPrice(cp)} per second against ${formatVideoPrice(dp)} for ${dear.displayName}${basis}: ${pct}% less, or ${formatVideoPrice((dp - cp) * 100 * EXAMPLE_SECONDS)} saved on 100 clips of ${EXAMPLE_SECONDS} seconds.`;
 }
 
+/** The box a comparison opens with: who is cheaper, then whether that holds at every setting. */
+export function videoHeadline(pair: VideoComparisonPage): string {
+  const resolutions = [...new Set([...resolutionsOf(pair.a.model), ...resolutionsOf(pair.b.model)])]
+    .filter((r) => r !== 'any')
+    .sort((x, y) => RESOLUTION_ORDER.indexOf(x) - RESOLUTION_ORDER.indexOf(y));
+  const options = resolutions.flatMap((resolution) =>
+    (['on', 'off'] as const).map((sound) => ({
+      label: `${RESOLUTION_WORDS[resolution] ?? resolution} ${sound === 'on' ? 'with sound' : 'silent'}`,
+      prices: [
+        lookupPrice(pair.a.model, resolution, sound)?.price.usdPerSecond,
+        lookupPrice(pair.b.model, resolution, sound)?.price.usdPerSecond,
+      ] as [number | undefined, number | undefined],
+    })),
+  );
+  return `${videoVerdict(pair)} ${acrossOptions({
+    names: [pair.a.model.displayName, pair.b.model.displayName],
+    lead: Math.sign(headlinePrice(pair.a.model).usdPerSecond - headlinePrice(pair.b.model).usdPerSecond),
+    options,
+    kind: ['setting', 'settings'],
+    format: formatVideoPrice,
+  })}`;
+}
+
 function compareFaq(pair: VideoComparisonPage): Faq[] {
   return [
     {
@@ -1007,7 +1033,7 @@ export function renderVideoComparisonPage(pair: VideoComparisonPage, ctx: Render
   const body = `      ${breadcrumbHtml(ctx, crumbs)}
       <main id="main">
         <h1>${escapeHtml(pair.a.model.displayName)} vs ${escapeHtml(pair.b.model.displayName)}</h1>
-        <p class="lede">${escapeHtml(videoVerdict(pair))}</p>
+        ${verdictCard(videoHeadline(pair))}
         <div class="card tablewrap" tabindex="0">
           <table>
             <caption class="unit cap">USD per second of video at each vendor&rsquo;s standard rate</caption>
