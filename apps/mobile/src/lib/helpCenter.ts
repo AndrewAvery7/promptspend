@@ -244,7 +244,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     category: 'estimate',
     question: 'How accurate are pasted-text token estimates?',
     answer: [
-      'Token counts are calibrated estimates for the selected tokenizer family. Exact provider tokenizers and server-side message wrappers can produce different totals.',
+      'For OpenAI models the text is counted on your device with their own tokenizer and marked “exact”. Other companies do not publish theirs, so those counts are estimates and say so. Either way, a real request also bills message wrappers, tool definitions, and images.',
       'For a final budget or procurement decision, replace estimates with measured usage from a representative provider request when possible.',
     ],
     keywords: ['tokenizer', 'accurate', 'approximately', 'estimate', 'measured usage'],
@@ -628,7 +628,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     category: 'learn',
     question: 'How do I use the Token Lab?',
     answer: [
-      'Paste a representative text sample into the Token Lab. It shows approximate counts for several tokenizer families so you can see why the same text does not have one universal token count.',
+      'Paste a representative text sample into the Token Lab. It shows the count for several tokenizer families, exact for OpenAI and approximate for the rest, so you can see why the same text does not have one universal token count.',
       'The sample is processed on the device and is not saved, logged, shared, or uploaded.',
     ],
     keywords: ['token lab', 'paste', 'tokenizer', 'same text', 'private'],

@@ -65,8 +65,11 @@ in a polished native workflow.
 - Launch watchlists provide in-app intelligence. Native APNs/FCM push is a
   post-launch feature because the existing browser VAPID service cannot accept
   native notification tokens.
-- Pasted-text token counts remain labeled approximate until exact tokenizer
-  parity, memory, and performance pass on physical iOS and Android hardware.
+- Pasted text is counted exactly for OpenAI models and labeled as an estimate
+  for every other model. Each phone counts the shared golden samples
+  (`packages/core/src/tokenize/golden.ts`) before it shows an exact number and
+  keeps the estimate when one comes out differently. Memory and speed on
+  physical iOS and Android hardware are still to be recorded.
 - Long-term price-history charts, provider billing connections, actual-usage
   imports, routing simulation, teams, enterprise reporting, and benchmark-based
   Model Match are post-launch initiatives.
