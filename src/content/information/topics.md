@@ -16,6 +16,8 @@ PromptSpend answers a handful of questions about what LLM APIs cost. Each sectio
 ## Which of two models is cheaper for my work?
 
 - [Head-to-head comparisons](/compare/): two models costed on the same three workloads. The most-requested pairs also carry a verdict per workload, the point where the answer flips, both price histories and a sourced benchmark.
+- [Cheapest model by job](/cheapest/): a coding agent, a support chatbot, long documents, document search and classification, each ranked by what the job costs.
+- [Coding plan or API](/subscription-or-api/): how many coding sessions a month before a subscription costs less.
 - [The calculator](/): your own token counts, your own volume, up to four models side by side.
 
 ## What does each company charge?
@@ -31,6 +33,7 @@ PromptSpend answers a handful of questions about what LLM APIs cost. Each sectio
 ## What changed, and when?
 
 - [Changes and new models](/changes/): every model added and every vendor repricing, with our own corrections labeled apart; [new models only](/changes/#new-models). Also as a [feed](/feed.xml) and as [JSON](/data/price-history.json).
+- [Price index](/price-index/): the middle price of a flagship and a budget model, month by month, with a chart and facts to quote.
 - [Writing](/writing/): monthly price-movement reports and longer pieces.
 - [Corrections log](/corrections/): mistakes we found in our own work.
 

@@ -100,6 +100,11 @@ const SINGLE_PAGES: Readonly<Record<string, PageType>> = {
   api: 'feature',
   alerts: 'feature',
   'github-action': 'feature',
+  'subscription-or-api': 'feature',
+  // Not published yet: see src/lib/seo/price-sites-page.ts.
+  'llm-price-sites-compared': 'feature',
+  // The price index is a dataset with a page around it, so it reports as data.
+  'price-index': 'data',
 };
 
 /** The folders that hold one page per item, with a list page at their root. */
@@ -109,6 +114,8 @@ const COLLECTIONS: Readonly<Record<string, PageType>> = {
   compare: 'comparison',
   'free-tiers': 'free-tier',
   writing: 'article',
+  // Each job page is a ranked list of models, so it reports as a list too.
+  cheapest: 'hub',
 };
 
 /**

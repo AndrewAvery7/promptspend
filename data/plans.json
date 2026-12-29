@@ -1,0 +1,81 @@
+{
+  "note": "Coding plans compared with API prices on /subscription-or-api/. Every price and limit here was read on the vendor's own page on the day in readOn. Reread them all together: the build warns when the oldest is more than 45 days old.",
+  "vendors": [
+    {
+      "name": "Claude",
+      "covers": "Claude Code and the Claude apps, from one shared allowance",
+      "url": "https://claude.com/pricing",
+      "readOn": "2026-12-29",
+      "limits": "No exact limit is published. Anthropic says use depends on the model and the length of your work. Max is described as 5 times Pro.",
+      "exact": false,
+      "everyday": "claude-sonnet-5-6",
+      "top": "claude-opus-5-6",
+      "plans": [
+        { "name": "Pro", "usd": 20 },
+        { "name": "Max", "usd": 100 },
+        { "name": "Ultra", "usd": 200 }
+      ]
+    },
+    {
+      "name": "ChatGPT",
+      "covers": "Codex and ChatGPT",
+      "url": "https://learn.chatgpt.com/docs/pricing",
+      "readOn": "2026-12-29",
+      "limits": "OpenAI publishes wide estimates of messages per five hours for Plus and says they are not fixed limits. Weekly limits may also apply.",
+      "exact": false,
+      "everyday": "gpt-6.2-sol",
+      "top": "gpt-6.3-astra",
+      "plans": [
+        { "name": "Plus", "usd": 20 },
+        { "name": "Pro, first level", "usd": 100 },
+        { "name": "Pro, second level", "usd": 200 },
+        { "name": "Pro, third level", "usd": 500 }
+      ]
+    },
+    {
+      "name": "GitHub Copilot",
+      "covers": "Copilot in your editor and on GitHub",
+      "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
+      "readOn": "2026-12-29",
+      "limits": "The exception: each plan includes a stated number of credits, one credit is one cent, and models are charged at their API rates. So the plan wins once you use more than its price, up to the amount included. Unused credits do not carry over, and GitHub says part of the amount can change.",
+      "exact": true,
+      "everyday": "claude-sonnet-5-6",
+      "top": "claude-opus-5-6",
+      "plans": [
+        { "name": "Pro", "usd": 10, "includedUsd": 15 },
+        { "name": "Pro+", "usd": 39, "includedUsd": 70 },
+        { "name": "Max", "usd": 100, "includedUsd": 200 }
+      ]
+    },
+    {
+      "name": "Google AI",
+      "covers": "Antigravity and the Gemini apps",
+      "url": "https://gemini.google/subscriptions/",
+      "readOn": "2026-12-29",
+      "limits": "No exact limit is published. The two Ultra levels are described as multiples of Pro.",
+      "exact": false,
+      "everyday": "gemini-gemini-4-helium-eap",
+      "top": "gemini-gemini-4-neon",
+      "plans": [
+        { "name": "Pro", "usd": 19.99 },
+        { "name": "Ultra, first level", "usd": 99.99 },
+        { "name": "Ultra, second level", "usd": 199.99 }
+      ]
+    },
+    {
+      "name": "Grok",
+      "covers": "Grok Build and the Grok apps",
+      "url": "https://grok.com/pricing",
+      "readOn": "2026-12-29",
+      "limits": "No exact limit is published. Levels are described as multiples of one another. Models from other companies are charged separately.",
+      "exact": false,
+      "everyday": "xai-grok-4.7",
+      "top": null,
+      "plans": [
+        { "name": "Premium", "usd": 30 },
+        { "name": "Super", "usd": 100 },
+        { "name": "Ultra", "usd": 200 }
+      ]
+    }
+  ]
+}
