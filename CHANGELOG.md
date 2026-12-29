@@ -9,6 +9,11 @@ on their own schedule and are not releases.
 
 ### Fixed
 
+- **A page opened just before a release keeps working.** The scripts and styles of the last three days' releases stay on
+  the site (`scripts/keep-previous-assets.mjs`).
+- **The page-speed check notices a slowdown.** It judges the middle of three runs instead of the best, against limits
+  near what the pages really measure, covers the Receipt, the token counter and an article, and reports what outside
+  services add.
 - **Prices when the live list fails.** If today's list cannot be loaded within eight seconds, the calculator shows the
   copy saved with the site, says what day it is from, and offers to try again. A late status file no longer holds up
   the page, and one damaged row no longer hides every other price.

@@ -1,29 +1,72 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ATTEMPTS, BUDGET, LCP_BUDGET_BY_PAGE, overBudget } from './check-pagespeed';
+import {
+  BUDGET,
+  median,
+  needsAnotherRun,
+  overBudget,
+  PAGE_BUDGET,
+  PAGES,
+  weigh,
+  type Measure,
+} from './check-pagespeed';
+
+const good: Measure = { performance: 97, lcp: 905, cls: 0, tbt: 100, ownKb: 200, outsideKb: 400 };
 
 describe('overBudget', () => {
-  it('passes a page inside every limit', () => {
-    expect(overBudget({ performance: 95, lcp: 1300, cls: 0.01 })).toEqual([]);
+  it('passes a page inside or exactly on every limit', () => {
+    expect(overBudget(good)).toEqual([]);
+    expect(overBudget({ ...good, ...BUDGET })).toEqual([]);
   });
-  it('passes a page exactly on the limits', () => {
-    expect(overBudget({ performance: BUDGET.performance, lcp: BUDGET.lcp, cls: BUDGET.cls })).toEqual([]);
-  });
-  it('names each limit a page misses', () => {
-    const misses = overBudget({ performance: 60, lcp: 4000, cls: 0.3 });
-    expect(misses).toHaveLength(3);
+
+  it('names each limit a page misses, blocking time included', () => {
+    const misses = overBudget({ ...good, performance: 60, lcp: 4000, cls: 0.3, tbt: 900 });
+    expect(misses).toHaveLength(4);
     expect(misses[1]).toContain('4000 ms');
+    expect(misses[3]).toBe('blocking 900 ms > 450 ms');
   });
-  it('gives the homepage its own largest-paint limit, and only the homepage', () => {
-    const home = LCP_BUDGET_BY_PAGE['/']!;
-    expect(home).toBe(3000);
-    expect(overBudget({ performance: 95, lcp: 2900, cls: 0 }, '/')).toEqual([]);
-    expect(overBudget({ performance: 95, lcp: 3100, cls: 0 }, '/')[0]).toContain('> 3000 ms');
-    expect(overBudget({ performance: 95, lcp: 2900, cls: 0 }, '/models/')[0]).toContain(`> ${BUDGET.lcp} ms`);
+
+  it('catches a homepage that became twice as slow', () => {
+    expect(overBudget({ ...good, lcp: 1810 }, '/')).toEqual(['largest paint 1810 ms > 1500 ms']);
+  });
+
+  it('gives a page its own limit only where one is written down', () => {
+    expect(overBudget({ ...good, lcp: 3300 }, '/receipt/')).toEqual([]);
+    expect(overBudget({ ...good, lcp: 3600 }, '/receipt/')[0]).toContain('> 3500 ms');
+    for (const path of Object.keys(PAGE_BUDGET)) expect(PAGES).toContain(path);
   });
 });
 
-describe('retries', () => {
-  it('gives each page three tries before it fails the job', () => {
-    expect(ATTEMPTS).toBe(3);
+describe('the middle of three runs', () => {
+  it('is not swayed by one bad run or one lucky one', () => {
+    const slow = { ...good, performance: 73, tbt: 900 };
+    expect(overBudget(median([good, slow, good]))).toEqual([]);
+    expect(overBudget(median([slow, good, slow]))).toHaveLength(2);
   });
+
+  it('skips the third run only when the first two settle it', () => {
+    const slow = { ...good, tbt: 900 };
+    expect(needsAnotherRun([good], '/')).toBe(true);
+    expect(needsAnotherRun([good, good], '/')).toBe(false);
+    expect(needsAnotherRun([good, slow], '/')).toBe(true);
+    expect(needsAnotherRun([slow, slow, slow], '/')).toBe(false);
+  });
+});
+
+describe('what a page downloads', () => {
+  it('counts the site and the outside services apart', () => {
+    const requests = [
+      { url: 'https://promptspend.com/assets/a.js', transferSize: 2048 },
+      { url: 'https://www.googletagmanager.com/gtag/js', transferSize: 4096 },
+      { url: 'data:image/png;base64,AA', transferSize: 9999 },
+      { url: 'https://promptspend.com/x' },
+    ];
+    expect(weigh(requests, 'https://promptspend.com')).toEqual({ ownKb: 2, outsideKb: 4 });
+  });
+});
+
+it('measures an article that exists', () => {
+  const slug = PAGES.find((path) => path.startsWith('/writing/'))!.split('/')[2]!;
+  expect(existsSync(resolve(__dirname, `../src/content/writing/${slug}.md`))).toBe(true);
 });

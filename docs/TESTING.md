@@ -189,7 +189,8 @@ anyone adding them up.
 | `scripts/mobile-update-guard.test.ts` | 22 | The rules before an app update may be published over the air: it fits the native side of the store build (each changed package named), the commit is on `main` with CI passed on that app code and nothing uncommitted, a gradual rollout keeps the old update for everyone else, and a rollback re-signs the update before. |
 | `packages/core/src/pricing/tolerant.test.ts` | 9 | Reading a price file the way an installed app must: one unreadable model is left out and named, aliases that lead nowhere go with it, and the file is refused when its own shape is wrong or more than a tenth is unreadable. |
 | `scripts/lib/released-apps.test.ts` | 5 | Today's three price files pass the validators released apps were built with, and one value those apps do not know stops the publish. |
-| `scripts/check-pagespeed.test.ts` | 5 | The page-speed budget: a page inside or exactly on every limit passes, each limit a page misses is named, and only the homepage gets 3 s. |
+| `scripts/check-pagespeed.test.ts` | 8 | The page-speed budget: the middle of three runs is judged, each limit a page misses is named, a homepage twice as slow fails, and the site's own downloads are counted apart from outside services'. |
+| `scripts/keep-previous-assets.test.ts` | 5 | A release keeps the last three days' scripts and styles, never overwrites its own, and goes ahead when the live site cannot be read. |
 
 Six more packages, each with its own runtime, lockfile and CI job, plus the
 browser run:

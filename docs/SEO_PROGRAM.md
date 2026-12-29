@@ -48,6 +48,23 @@ The machine-readable copy is [seo/baseline-2026-10-29.json](seo/baseline-2026-10
 | Real visitors                | 22 visits and 29 page views in the 24 hours to 2026-10-29, bots excluded (Cloudflare's cookieless counter). The earlier belief of about 11 a day was lower; one day is a thin sample                                                                                                                                                                                       |
 | Page speed for real visitors | Cloudflare Web Analytics, 24 hours to 2026-10-29, bots excluded: the largest content takes about 1.3 seconds to appear at the 75th percentile (57 ms waiting for the server, 1.28 s drawing), inside the 2.5 second good range. Interaction delay is in the good range for every sample, and there are few. Layout shift was not read. About 22 visits, so indicative only |
 
+### Reading it again, once a month
+
+The automatic check (`scripts/check-pagespeed.ts`) is a simulation on one phone
+profile. How fast the site is for real people, tap delay included, is already
+measured by the Cloudflare beacon on every page, so nothing else is loaded for
+it. On the first Monday of the month:
+
+1. Cloudflare dashboard → **Web Analytics** → `promptspend.com` → **Core Web
+   Vitals**. Set the period to 30 days and leave bots out.
+2. Write the 75th percentile of the three numbers in the change log below: LCP
+   (headline; good is 2.5 s or less), INP (tap delay; 200 ms) and CLS (layout
+   shift; 0.1).
+3. Filter by device type, phone and then desktop, and look at the slowest pages
+   listed under each number.
+
+With few visits a number moves a lot by chance: compare months, not days.
+
 ## The 90-day plan, written before the results
 
 **Status: confirmed by Andrew on 2026-10-29, as proposed.** The thresholds were guesses when they were written and are not moved after the fact. If one proves badly chosen, the change log says so and the original stays here. Review dates: day 28 is 2026-11-26, day 59 is 2026-12-27 and day 90 is 2027-01-27.
