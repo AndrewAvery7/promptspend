@@ -4,9 +4,9 @@
 pricing catalog, plus the documentation for it. This file is the architecture,
 the runbook for switching it on, and the reasoning behind both.
 
-The code is `api/` — a Cloudflare Worker with **no D1, no KV, no secrets and no
-bindings of any kind.** It reads one public file and serves it back in several
-shapes. Anything it cannot reach is something it cannot leak.
+The code is `api/` — a Cloudflare Worker with **no D1, no KV and no secrets.**
+Its only bindings are two request counters (see [Fair use](#fair-use)). It reads
+public files and serves them back in several shapes. Anything it cannot reach is something it cannot leak.
 
 ---
 
@@ -31,23 +31,27 @@ themselves, cross-links between them.
 
 ## Endpoints
 
-| Endpoint              | Returns                                                                  |
-| --------------------- | ------------------------------------------------------------------------ |
-| `GET /`               | The developer hub (HTML)                                                 |
-| `GET /v1/models`      | Every model in full                                                      |
-| `GET /v1/models/:id`  | One model; 404 if unknown                                                |
-| `GET /v1/providers`   | Every provider, with a model count                                       |
-| `GET /v1/prices`      | Flat rows — the numbers only                                             |
-| `GET /v1/prices.csv`  | The same rows as CSV, RFC 4180                                           |
-| `GET /v1/health`      | Whether a valid catalog is readable, and how many rows are flagged       |
-| `GET /badge/:id.svg`  | An embeddable price badge for one model — price and confirmation date    |
-| `GET /badge/:id.json` | The same badge as a shields.io endpoint (`img.shields.io/endpoint?url=`) |
-| `GET /openapi.json`   | OpenAPI 3.1, with the server URL taken from the request                  |
-| `GET /llms.txt`       | The same index in the form an agent reads first                          |
-| `GET /robots.txt`     | Allow fetching; `/v1/` stays out of search via `X-Robots-Tag`            |
-| `GET /sitemap.xml`    | The single indexable developer-hub URL                                   |
-| `GET /style.css`      | The developer-hub stylesheet                                             |
-| `POST /mcp`           | The hosted MCP server (Streamable HTTP, stateless, JSON-RPC)             |
+| Endpoint                        | Returns                                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `GET /`                         | The developer hub (HTML)                                                                         |
+| `GET /status`                   | Whether each PromptSpend service works right now, for a person (noindex, no tags, no script)     |
+| `GET /v1/models`                | Every model in full                                                                              |
+| `GET /v1/models/:id`            | One model; 404 if unknown                                                                        |
+| `GET /v1/models/:id/history`    | Every recorded price change for one model, oldest first, retired models included                 |
+| `GET /v1/changes`               | What changed since `?since=`, newest first (default 30 days); `?change=` and `?provider=` filter |
+| `GET /v1/providers`             | Every provider, with a model count                                                               |
+| `GET /v1/prices`                | Flat rows — one per model, with rates, limits, source, confirmation date and review flag         |
+| `GET /v1/prices.csv`            | The same rows as CSV, RFC 4180; a cell a spreadsheet would run as a formula is neutralized       |
+| `GET /v1/health`                | Whether a valid catalog is readable, and how many rows are flagged                               |
+| `GET /badge/:id.svg`            | An embeddable price badge for one model — price and confirmation date                            |
+| `GET /badge/:id.json`           | The same badge as a shields.io endpoint (`img.shields.io/endpoint?url=`)                         |
+| `GET /openapi.json`             | OpenAPI 3.1, with the server URL taken from the request                                          |
+| `GET /llms.txt`                 | The same index in the form an agent reads first                                                  |
+| `GET /robots.txt`               | Allow fetching; `/v1/` stays out of search via `X-Robots-Tag`                                    |
+| `GET /sitemap.xml`              | The single indexable developer-hub URL                                                           |
+| `GET /.well-known/security.txt` | How to report a vulnerability (`src/lib/securityTxt.ts`)                                         |
+| `GET /style.css`                | The developer-hub stylesheet                                                                     |
+| `POST /mcp`                     | The hosted MCP server (Streamable HTTP, stateless, JSON-RPC)                                     |
 
 `/v1/models`, `/v1/prices` and `/v1/prices.csv` accept `?provider=`, `?status=`
 and `?aliases=include`. Routing aliases are excluded by default so one
@@ -60,7 +64,51 @@ provenance schema; clients that display evidence should still surface the stale
 flag and review note. If the feed recovers, the pipeline restores the row's
 prior status.
 
+### Errors
+
+`{ "error": "a sentence", "code": "model_not_found", "docs": "https://promptspend.dev/#errors" }`.
+The sentence may be reworded; the code may not. Codes live in one list,
+`ERROR_CODES` in `src/http.ts`, and the hub's table and the OpenAPI description
+are built from it. Errors are never cached.
+
+A parameter an endpoint does not have is a **warning, not an error**: the answer
+carries `warnings` and `X-PromptSpend-Warning`. It used to be ignored in silence,
+so `?limit=5` looked as if it worked. Refusing it would break callers that add a
+cache-buster, `scripts/check-public-api-parity.py` among them.
+
+### Fair use
+
+120 requests a minute per address to `/v1/`, 600 calls a minute to `/mcp` (each
+call in a batch counts), then 429 with `Retry-After`. The numbers are in
+`src/limits.ts` and `wrangler.jsonc`, and a test compares the two. Three things
+to know before changing them:
+
+- Counting is Cloudflare's rate-limiting binding: approximate, per location, and
+  forgotten after a minute. It bounds a runaway script; it is not a quota.
+- `/mcp` gets more because claude.ai and ChatGPT call from their own servers, so
+  thousands of people can share an address. Badges get no limit at all because
+  GitHub's image proxy fetches everybody's.
+- It fails open. A limiter that is missing or broken lets requests through and
+  writes a warning to the log, because a public price list being down is worse
+  than a caller being fast.
+
+`/mcp` also refuses a body over 64 KB (413) and a batch over 20 calls (400), and
+reads the catalog once per request however many calls the request holds.
+
+### Stability promise
+
+Within version 1, fields and endpoints are added but never removed or renamed,
+and new CSV columns go at the end. Anything that has to go is announced on the
+hub's changelog (`API_CHANGES` in `src/docs.ts`) at least 90 days ahead. Add a
+line there in the same pull request as any change to a response.
+`src/contract.test.ts` calls every endpoint and fails when an answer and
+`openapi.json` disagree, in either direction.
+
 ### Deliberate choices worth not undoing
+
+- **An ETag is a hash of the body**, not of the address and the catalog's
+  timestamp. A promotion ends at midnight without the catalog changing, and the
+  old tag told a polite caller that nothing had.
 
 - **`Access-Control-Allow-Origin: *`**, where the alerts API allowlists origins.
   The difference is what is at stake: that API accepts an email address, so a
@@ -88,7 +136,10 @@ prior status.
 ## License of the answers
 
 The API's answers are released under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (since 2026-10-30).
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (since 2026-10-30),
+and so, since 2026-12-29, is every other data file PromptSpend publishes. The
+one statement of it in code is `src/lib/license.ts`; every `/v1/` response says
+it in a `Link: <…>; rel="license"` header.
 Use them for anything, including commercially, and credit PromptSpend with a
 link to <https://promptspend.com> wherever you show or republish them, for
 example "Prices: PromptSpend (promptspend.com)". The badge carries its own
@@ -186,7 +237,7 @@ An API built to be called by agents was telling those agents not to call it.
 
 Keeping JSON out of a search index is what `X-Robots-Tag: noindex` is for —
 fetch it freely, just do not list it. That header is applied to every `/v1/`
-response in one place (`markUnindexable` in `src/index.ts`), because a header
+response in one place (`finishData` in `src/index.ts`), because a header
 that has to be remembered is one that will be forgotten the next time an
 endpoint is added. The documents — the hub, `openapi.json`, `llms.txt` — stay
 indexable, because being found is their whole job.
@@ -197,8 +248,8 @@ The content signals are equally deliberate:
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 ```
 
-These are the vendors' own published list prices, republished under MIT. There
-is nothing to reserve, and a price learned in a training crawl is wrong within
+These are the vendors' own published list prices, republished under CC BY
+4.0. There is nothing to reserve, and a price learned in a training crawl is wrong within
 the year anyway. Saying yes explicitly beats silence, because silence is what
 makes a crawler guess.
 
@@ -233,9 +284,3 @@ The naming reads backwards, and it is not worth fixing: `api.promptspend.dev` is
 baked into the deployed site's configuration, its Content Security Policy and
 every existing push subscription, and renaming it would invalidate all three to
 buy nothing but a tidier hostname.
-When an automated source stops listing a model, the retained last-known row is
-both marked `provenance.stale: true` and demoted from `status: "current"` to
-`"legacy"`. Raw consumers may therefore use `status` safely without knowing the
-provenance schema; clients that display evidence should still surface the stale
-flag and review note. If the feed recovers, the pipeline restores the row's
-prior status.

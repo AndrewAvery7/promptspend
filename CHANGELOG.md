@@ -18,6 +18,20 @@ on their own schedule and are not releases.
 - **A crafted lockfile can no longer add a false result to the GitHub Action.** Names that could not be model ids are
   ignored.
 
+### Changed
+
+- **One license for all the data: CC BY 4.0** (2026-12-29). The price catalog and the free-tier facts were MIT while the
+  price history and the API's answers were CC BY, and pages disagreed about which was which. Use any of it for anything,
+  including commercially, and credit PromptSpend, for example "Prices: PromptSpend (promptspend.com)". Copies you already
+  have keep the terms they came with. The code stays MIT.
+- **The pricing API has a published fair-use limit**: 120 requests a minute from one address, 600 a minute at `/mcp`,
+  then a 429 that says when to retry. Badges are not limited.
+
+### Fixed
+
+- **"Nothing changed" is now only said when nothing changed.** The API's ETag was made from the catalog's timestamp, so
+  on the morning a promotion ended a caller holding yesterday's answer was told it was current.
+- **API answers say when part of a request was ignored**, such as `?limit=5` or a misspelled provider.
 - **A price that only came off a community feed says "seen", not "verified".** The date on those rows means the feed
   still listed them. Fixed on the site, in the spreadsheet export, the API, the MCP server, the VS Code extension and the
   app, and the API's flat price list gains a `source` column.
@@ -97,6 +111,12 @@ on their own schedule and are not releases.
 - **Free-tier pages offer a next step beside the answer:** the free LLM API comparison and the provider's prices.
 
 ### Added
+
+- **Price changes in the API:** `/v1/changes?since=2026-12-01` and `/v1/models/{id}/history`. Flat price rows also carry
+  `source`, `needsReview`, `lastChanged` and `hasLongContextRates`, and every error has a fixed `code`.
+- **[promptspend.dev/status](https://promptspend.dev/status)** says whether each service is working right now, and the
+  developer page has curl, JavaScript and Python examples, every field, every error, and what will not change.
+- **`/.well-known/security.txt` on both domains** says where to report a vulnerability.
 
 - **The newest models are listed on the home page and on `/models/`.** Each links to its price page and its main
   comparison from the day it is added, chosen from the page ledger (`src/lib/seo/newest-models.ts`): new flagships

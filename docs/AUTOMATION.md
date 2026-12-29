@@ -56,34 +56,72 @@ figures that are only numbers: the badge, its alt text, the totals, each
 suite's count and each per-file row's count. It cannot invent what a new test
 file guards, so a missing table row is still reported for a person to write.
 
-## Deploying the API and alerts Workers on merge
+## Deploying the Workers on merge
 
 `.github/workflows/deploy-services.yml`. The Pages deploy publishes the website
-and touches neither Worker, so a merge that changed `api/` or `worker/` left the
-live service on the old version until somebody deployed by hand.
+and touches no Worker, so a merge that changed `api/`, `worker/` or `updates/`
+left the live service on the old version until somebody deployed by hand.
 
 It deploys only the Worker whose code changed, after the same `npm run verify`
 the package's CI job runs, and confirms the live service answers. It does
-**not** run database migrations: if a push changes `worker/migrations/`, the
-alerts job fails on purpose and says to run `npm run release` yourself.
+**not** run database migrations. Before every alerts deploy it asks the live
+database which migrations it has (`.github/scripts/pending-migrations.mjs`, one
+read) and stops if one is missing or the question cannot be answered; run
+`npm run release` in `worker/` yourself then. If something breaks, see
+[RECOVERY.md](RECOVERY.md).
 
 ### One-time setup (needs the account owner)
 
 Without these two secrets the workflow still runs, prints a warning naming the
 manual command, and succeeds, so a missing secret never turns a merge red.
 
-1. In the Cloudflare dashboard open **My Profile → API Tokens → Create Token**
-   and start from the **Edit Cloudflare Workers** template. Limit it to the one
-   account that holds the Workers. Copy the token once; Cloudflare shows it a
-   single time.
+1. In the Cloudflare dashboard open **My Profile → API Tokens → Create Token →
+   Create Custom Token** and give it only what the workflow uses:
+
+   | Scope   | Permission                 | Why                                             |
+   | ------- | -------------------------- | ----------------------------------------------- |
+   | Account | Workers Scripts: **Edit**  | Deploy the three Workers                        |
+   | Account | D1: **Read**               | Ask the alerts database which migrations it has |
+   | Account | Account Settings: **Read** | `wrangler` looks the account up                 |
+   | Zone    | Workers Routes: **Edit**   | Keep the Workers on their addresses             |
+
+   Limit the account rows to the one account that holds the Workers and the zone
+   row to `promptspend.dev`. The **Edit Cloudflare Workers** template also works,
+   but adds storage and every zone. The one thing to leave out on purpose is
+   **R2**: with it, a stolen key could replace the app updates (which are signed,
+   so phones would refuse them) or delete them.
+
 2. On the Workers overview page copy the **Account ID**.
 3. In GitHub open the repository's **Settings → Secrets and variables →
    Actions** and add two repository secrets: `CLOUDFLARE_API_TOKEN` (the token)
    and `CLOUDFLARE_ACCOUNT_ID` (the ID).
-4. Open **Actions → Deploy the API and alerts Workers → Run workflow** once to
-   confirm it deploys both and the final "answering" steps pass.
+4. Open **Actions → Deploy the API, alerts and app-update Workers → Run
+   workflow** once to confirm it deploys them and the final steps pass.
 
 Never paste the token into a chat or a file in the repository.
+
+## How other people's code is kept away from the keys
+
+`scripts/lib/workflow-safety.test.ts` holds every workflow to these rules:
+
+- A key goes to the one step that needs it, never to a whole job, so an install,
+  a build or a test cannot read it.
+- Every action is pinned to a commit, every install skips install scripts, and
+  every tool comes from a lockfile.
+- An input or a step's result reaches a script as an environment variable, never
+  pasted into it.
+- A new release waits seven days before Dependabot or the weekly mobile jobs
+  take it. Dependabot's security updates do not wait. For an urgent mobile fix,
+  read the release, then run **Mobile dependency triage** or **Expo drift check**
+  by hand with a smaller `min_age_days`.
+- The two weekly mobile jobs install and test with read-only access and hand a
+  patch of named files to a second job that installs nothing.
+
+**Publishing `@promptspend/mcp`** (`.github/workflows/publish-npm.yml`, started
+by hand) uses npm's trusted publishing: npm accepts the package because GitHub
+vouches for this workflow, so there is no npm key to steal, and npm shows which
+commit it was built from. It needs one setting on npmjs.com first; the
+workflow's header names it.
 
 ## The weekly watch on deferred additions
 
