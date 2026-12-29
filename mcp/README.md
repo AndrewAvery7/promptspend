@@ -109,7 +109,7 @@ asserted against the actual manifest, not typed once and trusted.
 on that UTC day, read from the [price history](../docs/PRICE_HISTORY.md) — useful
 for checking an old invoice. A day before PromptSpend began tracking the model is
 answered "not tracked", never with the first rate seen, and a later **correction**
-(PromptSpend had been reading the wrong page) is returned with the figure, so an
+(PromptSpend's own record was wrong) is returned with the figure, so an
 agent does not present a misreading as what the vendor charged.
 
 **`estimate_cost` with `usage`** prices measured totals — say a month from a usage

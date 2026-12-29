@@ -487,6 +487,8 @@ export default defineConfig(({ mode }) => {
           imageEstimator: resolve(projectRoot, 'src/chrome/image-estimator.ts'),
           // The video estimator's recalculation, loaded by the /video/ pages.
           videoEstimator: resolve(projectRoot, 'src/chrome/video-estimator.ts'),
+          // Copy buttons beside citations and snippets, loaded by /price-index/.
+          copyButton: resolve(projectRoot, 'src/chrome/copy-button.ts'),
         },
       },
     },

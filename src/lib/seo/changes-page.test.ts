@@ -125,7 +125,7 @@ describe('renderChangesPage', () => {
     expect(html).toContain('<h3>Corrections</h3>');
     expect(html).toContain('<h3>Models added</h3>');
     expect(html).toContain('<h3>Models removed</h3>');
-    expect(html).toContain('PromptSpend had been reading the wrong page');
+    expect(html).toContain('PromptSpend&rsquo;s own record was wrong');
   });
 
   it('offers price alerts to a reader who wants to hear about the next change', () => {

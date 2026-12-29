@@ -7,7 +7,7 @@
  * PromptSpend merely started recording ("cacheWrite — → 12.5"), so a feed of
  * them overstated how often vendors reprice. The history classifies every
  * move: a `price` is the vendor's number changing, a `correction` is
- * PromptSpend reading a better page in the same commit, and `coverage` is a
+ * PromptSpend's own mistake or its fix, and `coverage` is a
  * rate we began or stopped recording. Only the first is a change to anyone's
  * bill, and the feed says which is which instead of counting them together.
  *
@@ -29,7 +29,7 @@ export interface FeedDay {
   removed: Model[];
   /** The vendor's rate moved. */
   repriced: HistoryRow[];
-  /** PromptSpend had been reading the wrong page; the rate did not move. */
+  /** PromptSpend's own record was wrong; the rate did not move. */
   corrected: HistoryRow[];
 }
 
@@ -100,7 +100,7 @@ function body(d: FeedDay, siteUrl: string): string {
   return (
     section('Price changes — the vendor’s rate moved', d.repriced.map(move)) +
     section(
-      'Corrections — PromptSpend had been reading the wrong page; the vendor’s rate did not move',
+      'Corrections — PromptSpend’s own record was wrong; the vendor’s rate did not move',
       d.corrected.map(move),
     ) +
     section(

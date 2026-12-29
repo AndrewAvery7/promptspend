@@ -517,7 +517,7 @@ describe('get_price on a past date', () => {
     const r = getPriceOn(catalog, history, 'GPT Test Pro', '2026-08-20') as Record<string, unknown>;
     expect(r.input_per_million_usd).toBe(12);
     expect(r.tracked_since).toBe('2026-08-02');
-    expect(String(r.warning)).toContain('misreading');
+    expect(String(r.warning)).toContain('was wrong');
     expect((r.changes_since as { kind: string }[])[0]!.kind).toMatch(/^correction/);
   });
 

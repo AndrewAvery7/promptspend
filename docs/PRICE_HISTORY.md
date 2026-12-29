@@ -70,12 +70,40 @@ replace the base ones once a request's input passes `thresholdTokens`.
 | Value        | Meaning                                                                                                                                                    |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `listed`     | The model entered the catalog. One row per rate it arrived with.                                                                                           |
-| `price`      | A rate already recorded took a different value.                                                                                                            |
-| `correction` | A rate took a different value **in the same commit its source changed** — PromptSpend reading a better page, not the vendor repricing.                     |
+| `price`      | The vendor changed what it charges: a rate already recorded took a different value.                                                                        |
+| `correction` | A rate moved in PromptSpend's record only: our own mistake, or its fix. See [How a correction is told apart](#how-a-correction-is-told-apart).             |
 | `coverage`   | A rate PromptSpend was not recording appeared (or one stopped being recorded) on a model that stayed. Nobody's bill moved; the coverage did.               |
 | `delisted`   | The model left the catalog. One row per rate it carried. Rare: since 2026-09-29 retired models are archived with `status: deprecated` rather than removed. |
 
 For a study of vendor repricing, filter to `change = price`.
+
+#### How a correction is told apart
+
+A changed rate is a `price` unless one of these holds:
+
+1. **Its source changed in the same commit.** PromptSpend read a better page.
+2. **A promotion was added or dropped in the same commit, and the price in
+   force that day stayed the same.** The promotion was re-recorded; nobody's
+   bill moved.
+3. **A person ruled on it.** Some cases cannot be told from the catalog, such as
+   a community price list fixing its own mistake. They are listed in
+   [`scripts/lib/price-history-rulings.ts`](../scripts/lib/price-history-rulings.ts)
+   with the vendor page that settles each one. A ruling beats the two rules and
+   works in both directions.
+
+Rules 2 and 3 date from 2026-12-29. They changed the label, and nothing else, of
+25 rows:
+
+| Date       | Model                                  | Rows | Was          | Now          | Why                                                                   |
+| ---------- | -------------------------------------- | ---- | ------------ | ------------ | --------------------------------------------------------------------- |
+| 2026-08-16 | Claude Sonnet 5                        | 4    | `price`      | `correction` | Our mistake: the promotional price was written over the list price    |
+| 2026-08-22 | Claude Sonnet 5                        | 4    | `price`      | `correction` | The fix for it                                                        |
+| 2026-08-30 | Grok 3, Grok 4, Grok 4.1 Fast          | 8    | `price`      | `correction` | xAI had billed these retired models at the new rate since 2026-05-15  |
+| 2026-10-03 | Amazon Nova 2 Pro                      | 3    | `price`      | `correction` | The price list moved from Amazon's Priority tier to its Standard tier |
+| 2026-10-21 | Mistral Large 4 (listed under two ids) | 6    | `correction` | `price`      | Mistral's two-week launch discount ended                              |
+
+Copies exported before that date, the Zenodo version included, carry the old
+labels.
 
 ## What this data is, and is not
 
@@ -92,11 +120,12 @@ and four things follow from that:
    silently, but an unflagged aggregator figure has not been read off the
    vendor's page.
 3. **PromptSpend's own mistakes are in the record, and so are their fixes.**
-   History is never rewritten. The known case: on 2026-08-16 (`ee9939c`)
+   The dates and values are never rewritten. One case: on 2026-08-16 (`ee9939c`)
    `claude-sonnet-5` was recorded as a flat $2 / $10 when Anthropic was
    charging $3 / $15 with a promotional $2 / $10 until 2026-08-31; it was
    restored on 2026-08-22 (`1d3cd68`). Those two dates are not Anthropic
-   repricing. The move to $2 / $10 on 2026-09-01 is.
+   repricing, and both are labeled `correction`. The move to $2 / $10 on
+   2026-09-01 is a `price`: Anthropic dropped the $3 / $15 it had announced.
 4. **Not every rate is compared.** Promotional cache rates
    (`intro.cachedInput`, `intro.cacheWrite`) and regional or tiered tables
    that the catalog does not model are outside the comparison, so changes to

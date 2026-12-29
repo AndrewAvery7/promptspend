@@ -105,6 +105,8 @@ import { buildHistory, toCsv } from './lib/price-history';
 import { loadCatalogVersions } from './price-history-git';
 import type { PriceHistory } from '../src/lib/pricing/history';
 import { siteDate } from './lib/site-date';
+import { guidePages } from './lib/guide-pages';
+import { assertPlans, planWarnings } from '@/lib/seo/plan-page';
 import { EARLY_CLICKS_SCRIPT } from '@/lib/early-clicks';
 import { assertImageCatalog } from '@/lib/images/types';
 import { assertVideoCatalog } from '@/lib/video/types';
@@ -411,6 +413,7 @@ async function main(): Promise<void> {
   const claudeCalculatorScript = await entryFile('src/chrome/claude-calculator.ts');
   const imageEstimatorScript = await entryFile('src/chrome/image-estimator.ts');
   const videoEstimatorScript = await entryFile('src/chrome/video-estimator.ts');
+  const copyScript = await entryFile('src/chrome/copy-button.ts');
 
   // The image section, from its own file. Its pages, sitemap and provider-page
   // tables are built here; nothing in the text pages above reads it.
@@ -649,6 +652,28 @@ async function main(): Promise<void> {
   );
   await writeFileAt('404.html', renderNotFoundPage(ctx));
 
+  // The cheapest model for each job, the price index, and plans against the API.
+  const plans: unknown = JSON.parse(await readFile(resolve(ROOT, 'data/plans.json'), 'utf8'));
+  assertPlans(plans);
+  for (const warning of planWarnings(plans.vendors, catalog, asOf.toISOString().slice(0, 10)))
+    console.log(`::warning file=data/plans.json::${warning}`);
+  const guides = guidePages(
+    {
+      catalog,
+      set,
+      asOf,
+      catalogs: versions.map((version) => ({
+        date: new Date(version.committedAt).toISOString().slice(0, 10),
+        catalog: version.catalog,
+      })),
+      history,
+      plans: plans.vendors,
+      copyScript,
+    },
+    ctx,
+  );
+  for (const file of guides.files) await writeFileAt(file.path, file.contents);
+
   // The image section: its index (with the estimator), one page per model,
   // the comparisons and their index.
   await writeFileAt(fileFor(images.index.path), renderImagesIndex(images, ctx));
@@ -690,6 +715,7 @@ async function main(): Promise<void> {
         entry(CHANGES_PATH, changes.lastChangeDate),
         entry(TOKEN_COUNTER_PATH, set.modelsIndex.lastmod),
         entry(CLAUDE_CALCULATOR_PATH, set.modelsIndex.lastmod),
+        ...guides.sitemap.map((page) => entry(page.path, page.lastmod)),
         ...informationPages.map((page) => entry(page.path, page.updatedDate)),
       ],
     },
@@ -745,6 +771,7 @@ async function main(): Promise<void> {
     writing: newestFirstWriting,
     images,
     video,
+    guides: guides.llms,
   };
   await writeFileAt('llms.txt', renderLlmsTxt(set, llmsInput));
   // The long form and the homepage as markdown, announced in index.html's head.
@@ -762,7 +789,7 @@ async function main(): Promise<void> {
   const imagePageCount = 2 + images.models.length + images.comparisons.length;
   const videoPageCount = 2 + video.models.length + video.comparisons.length;
   console.log(
-    `✓ ${set.all.length + writingPages.length + informationPages.length + freeTierCount + imagePageCount + videoPageCount + 3} pages written under ${DIST}`,
+    `✓ ${set.all.length + writingPages.length + informationPages.length + freeTierCount + imagePageCount + videoPageCount + guides.sitemap.length + 3} pages written under ${DIST}`,
   );
   console.log(
     `  ${set.models.length} models, ${set.providers.length} providers, ${set.comparisons.length} comparisons, 3 indexes, ${writingPages.length} writing, ${informationPages.length} information, ${freeTierCount} free tier, 1 app, writing index, open-data page, 404`,
@@ -773,6 +800,7 @@ async function main(): Promise<void> {
   console.log(
     `  video      ${video.models.length} video models, ${video.comparisons.length} video comparisons, 2 indexes`,
   );
+  console.log(`  guides     ${guides.sitemap.length} (cheapest by job, price index, plan or API)`);
   const kept = set.comparisons.filter((page) => page.kept).length;
   if (kept > 0) console.log(`  ${kept} comparison(s) kept because they were published before`);
   if (set.retiredComparisons.length > 0) {

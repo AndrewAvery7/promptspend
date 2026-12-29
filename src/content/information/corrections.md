@@ -6,9 +6,15 @@ heading: Corrections log
 updated: 2026-12-29
 ---
 
-A price site is only useful if its mistakes are visible. This page lists the faults PromptSpend has found in its own data and publishing, newest first. Individual price corrections, where we read a better page and our number changed although the vendor's did not, are listed one by one on the [price changes page](/changes/) and labeled as corrections in the [feed](/feed.xml), so they are never confused with a vendor repricing. The [accuracy scoreboard](/accuracy/) counts both.
+A price site is only useful if its mistakes are visible. This page lists the faults PromptSpend has found in its own data and publishing, newest first. Individual price corrections, where our number changed although the vendor's did not, are listed one by one on the [price changes page](/changes/) and labeled as corrections in the [feed](/feed.xml), so they are never confused with a vendor repricing. The [accuracy scoreboard](/accuracy/) counts both.
 
 To report a mistake, email [info@promptspend.com](mailto:info@promptspend.com) with the model and the vendor page that shows the right figure.
+
+## December 2026: our own mistakes were counted as vendor price changes
+
+**What happened.** The price history marked 19 changes as the vendor's that were ours alone. In August 2026 we wrote Claude Sonnet 5's promotional price over its regular price and undid it six days later; Anthropic changed nothing on either day. Later that month the price list we read caught up with what xAI had charged for three retired Grok models since May. In October it moved Amazon Nova 2 Pro from the Priority price to the Standard one. The reverse happened once: when Mistral Large 4's launch discount ended in October, six price rises were marked as our correction.
+
+**What changed.** Each entry now says whose change it was. No date or price in the history was altered. A promotion that is re-recorded while the price in force stays the same is now marked as ours automatically, and the cases a program cannot judge are settled by hand against the vendor's page.
 
 ## October 2026: benchmark figures caught before publishing
 

@@ -71,6 +71,60 @@ describe('price on a past date', () => {
     ]);
   });
 
+  it('names a rate a later correction proves wrong, and stops at the next vendor change', () => {
+    const on = (date: string) => {
+      const r = priceOn(HISTORY, 'claude-sonnet-5', date);
+      return r.kind === 'ok' ? r.misread : null;
+    };
+    expect(on('2026-09-05')).toEqual(['output']);
+    expect(on('2026-09-10')).toEqual([]);
+    // While the promotion ran, $10 was what the vendor charged, and that was right.
+    expect(on('2026-08-15')).toEqual([]);
+
+    const later = (rows: Partial<HistoryRow>[]) =>
+      priceOn({ ...HISTORY, rows: rows.map(row) }, 'claude-sonnet-5', '2026-08-10');
+    const repriced = later([
+      { field: 'input', new_value: '3' },
+      { field: 'output', new_value: '15' },
+      { date: '2026-08-20', change: 'price', field: 'input', old_value: '3', new_value: '4' },
+      { date: '2026-08-25', change: 'correction', field: 'input', old_value: '4', new_value: '5' },
+    ]);
+    expect(repriced.kind === 'ok' && repriced.misread).toEqual([]);
+  });
+
+  it('does not call a price wrong because a mistake was made and undone after it', () => {
+    const step = (date: string, commit: string, change: HistoryRow['change'], rows: [string, string][]) =>
+      rows.map(([field, new_value]) => row({ date, commit, change, field, new_value }));
+    const sonnet: PriceHistory = {
+      ...HISTORY,
+      rows: [
+        ...HISTORY.rows.slice(0, 5),
+        ...step('2026-08-16', 'c1', 'correction', [
+          ['input', '2'],
+          ['output', '10'],
+        ]),
+        ...step('2026-08-16', 'c1', 'coverage', [
+          ['intro.input', ''],
+          ['intro.output', ''],
+          ['intro.until', ''],
+        ]),
+        ...step('2026-08-22', 'c2', 'correction', [
+          ['input', '3'],
+          ['output', '15'],
+        ]),
+        ...step('2026-08-22', 'c2', 'coverage', [
+          ['intro.input', '2'],
+          ['intro.output', '10'],
+          ['intro.until', '2026-08-31'],
+        ]),
+      ],
+    };
+    for (const date of ['2026-08-10', '2026-08-18', '2026-08-25']) {
+      const r = priceOn(sonnet, 'claude-sonnet-5', date);
+      expect(r.kind === 'ok' && [r.pricing.input, r.pricing.output, r.misread], date).toEqual([2, 10, []]);
+    }
+  });
+
   it('counts a change published on the day itself', () => {
     const r = priceOn(HISTORY, 'claude-sonnet-5', '2026-10-01');
     expect(r.kind === 'ok' && r.pricing.input).toBe(2.5);
