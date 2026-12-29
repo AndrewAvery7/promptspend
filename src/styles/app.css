@@ -1685,6 +1685,10 @@ a.section-card:focus-visible {
   align-self: flex-start;
 }
 @media (max-width: 600px) {
+  /* Clear of the narrower, steeper bars beside it. */
+  .run-chart__step:first-child .run-chart__cost {
+    padding-bottom: 20px;
+  }
   .run-chart__step.is-between .run-chart__number {
     visibility: hidden;
   }
