@@ -1117,12 +1117,12 @@
     },
     "meta": {
       "verdict": "none",
-      "answer": "No. Meta's Model API is pay-as-you-go (or a Muse Code subscription), and its sign-up guide has you add a payment method before you make requests. The cheaper Contributor-mode models are discounted, not free.",
+      "answer": "No. Meta's Model API is pay-as-you-go (or a Muse Code subscription), and its sign-up guide has you add a payment method before you make requests. Contributor mode, now only for Muse Code subscriptions, gives more usage from a paid plan; it is not free.",
       "card": "yes",
       "training": "no",
-      "trainingNote": "Only the opt-in Contributor-mode model variants, and Muse Code subscriptions (which default to Contributor mode), are used for training.",
+      "trainingNote": "Only Muse Code subscriptions in Contributor mode (their default) are used for training. The Contributor-mode models on the Model API were removed on December 16, 2026.",
       "whatsFree": "None (pay-as-you-go only)",
-      "updated": "2026-10-24",
+      "updated": "2026-12-29",
       "basis": {
         "verdict": ["meta-pay-as-you-go-or-subscription", "meta-signup-payment-method-before-requests"],
         "card": ["meta-signup-payment-method-before-requests", "meta-billing-setup-needs-card"],
@@ -1179,11 +1179,11 @@
         {
           "id": "meta-contributor-mode-trains",
           "topic": "data",
-          "statement": "The discounted Contributor-mode model variants are cheaper because Meta may train on what you send; this is a separate model choice, not the default.",
-          "quote": "Contributor mode offers discounted pricing or more usage in exchange for permission to use your content — the prompts, code, files, and context you send, plus the model responses you get back — to train future Meta models.",
+          "statement": "Contributor mode gives more usage in exchange for letting Meta train on what you send. It is offered only with a Muse Code subscription; Meta removed the Contributor-mode models from its API on December 16, 2026.",
+          "quote": "Contributor mode, available only with a Muse Code subscription, offers more usage in exchange for permission to use your content — the prompts, code, files, and context you send, plus the model responses you get back — to train future Meta models.",
           "url": "https://dev.meta.ai/docs/pricing-rate-limits",
           "readUrl": "https://dev.meta.ai/docs/pricing-rate-limits.md",
-          "readOn": "2026-10-24"
+          "readOn": "2026-12-29"
         },
         {
           "id": "meta-muse-code-defaults-to-contributor",

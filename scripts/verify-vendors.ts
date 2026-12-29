@@ -86,6 +86,7 @@ import {
   unreadVideoPage,
 } from './lib/video-check';
 import { assertVideoCatalog, type VideoCatalog } from '../src/lib/video/types';
+import { markFailingPages, type PageCheckReport } from './lib/check-health';
 import { isKeyRejection } from '../src/lib/free-tiers/check';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -458,7 +459,12 @@ async function main(): Promise<void> {
     }
   }
 
-  const report = buildReport(checkedAt, chain.active().label, pageReports, items);
+  const report = buildReport(
+    checkedAt,
+    chain.active().label,
+    markFailingPages(pageReports, items, await readJson<PageCheckReport>(REPORT_PATH), isoDate),
+    items,
+  );
   const { overrides, bumped } = applyConfirmations(overridesFile.models, items, isoDate);
 
   console.log(
@@ -576,7 +582,16 @@ async function checkImagePages(args: Args, checkedAt: Date): Promise<void> {
       pageReports.push({ url, ok: false, note: reason, modelIds });
     }
   }
-  const report = buildMediaReport(checkedAt, pageReports, items);
+  const report = buildMediaReport(
+    checkedAt,
+    markFailingPages(
+      pageReports,
+      items,
+      await readJson<PageCheckReport>(IMAGES_REPORT_PATH),
+      checkedAt.toISOString().slice(0, 10),
+    ),
+    items,
+  );
   const confirmedToday = applyImageConfirmations(catalog, items, checkedAt);
   // A partial run (--only) reads some pages, so it must not judge the others stale.
   const flags = args.only
@@ -684,7 +699,17 @@ async function checkVideoPages(args: Args, checkedAt: Date): Promise<void> {
       pageReports.push({ url, ok: false, note: reason, modelIds });
     }
   }
-  const report = buildVideoReport(checkedAt, pageReports, items, intros.ended);
+  const report = buildVideoReport(
+    checkedAt,
+    markFailingPages(
+      pageReports,
+      items,
+      await readJson<PageCheckReport>(VIDEO_REPORT_PATH),
+      checkedAt.toISOString().slice(0, 10),
+    ),
+    items,
+    intros.ended,
+  );
   const confirmedToday = applyVideoConfirmations(catalog, items, checkedAt);
   // A partial run (--only) reads some pages, so it must not judge the others stale.
   const flags = args.only

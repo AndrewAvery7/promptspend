@@ -7,8 +7,10 @@
  * Run by .github/workflows/sync-pricing.yml before the sync, which raises a
  * review flag on any still-live model whose shutdown date has passed. Needs no
  * keys: the pages are plain markdown or HTML tables. It never edits the
- * catalog and never fails the morning; an unreadable page is recorded as
- * unread. See scripts/lib/shutdowns.ts.
+ * catalog and never fails the morning. An unreadable page is recorded as
+ * unread, with the day the trouble began, and keeps the dates it last gave;
+ * scripts/watch-checks.ts opens an issue when that lasts a second day. See
+ * scripts/lib/shutdowns.ts.
  *
  *   npm run check:shutdowns              # read, match, write the report
  *   npm run check:shutdowns -- --dry-run # read and match, write nothing
@@ -17,7 +19,10 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { PricingCatalog } from '../src/lib/pricing/types';
+import { failingSince } from './lib/check-health';
 import {
+  blindReading,
+  carryForward,
   matchShutdowns,
   readNotices,
   SHUTDOWN_CHECK_SCHEMA_VERSION,
@@ -32,8 +37,9 @@ const CATALOG_PATH = resolve(ROOT, 'public/data/pricing.json');
 const REPORT_PATH = resolve(ROOT, 'public/data/shutdown-check.json');
 const FETCH_TIMEOUT_MS = 30_000;
 const MAX_PAGE_CHARS = 2_000_000;
+const ATTEMPTS = 3;
 
-async function readPage(source: ShutdownSource): Promise<string> {
+async function fetchPage(source: ShutdownSource): Promise<string> {
   // Ask for what the page is: a markdown source gets markdown, an HTML one HTML.
   const response = await fetch(source.url, {
     headers: {
@@ -51,6 +57,26 @@ async function readPage(source: ShutdownSource): Promise<string> {
   return text;
 }
 
+/** A blip is not a layout change: three tries before a page counts as unread. */
+async function readPage(source: ShutdownSource): Promise<string> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await fetchPage(source);
+    } catch (error) {
+      if (attempt === ATTEMPTS) throw error;
+      await new Promise((done) => setTimeout(done, attempt * 2000));
+    }
+  }
+}
+
+async function readPrevious(): Promise<ShutdownReport | undefined> {
+  try {
+    return JSON.parse(await readFile(REPORT_PATH, 'utf8')) as ShutdownReport;
+  } catch {
+    return undefined; // the first run, or a damaged report: nothing to carry forward
+  }
+}
+
 async function main(): Promise<void> {
   const dryRun = process.argv.includes('--dry-run');
   const checkedAt = new Date();
@@ -59,28 +85,49 @@ async function main(): Promise<void> {
   // Rows already archived are settled; asking about them again is noise.
   const live = catalog.models.filter((model) => model.status !== 'deprecated');
 
+  const previous = await readPrevious();
+  const sinceByUrl = new Map((previous?.sources ?? []).map((source) => [source.url, source]));
   const sources: ShutdownReport['sources'] = [];
+  const unread: ShutdownSource[] = [];
   const results: { source: ShutdownSource; notices: Notice[] }[] = [];
   for (const source of SOURCES) {
+    let notices: Notice[] = [];
+    let problem: string | undefined;
     try {
-      const notices = readNotices(source, await readPage(source));
-      // A deprecations page with no dated rows at all has changed shape; say so
-      // rather than report a clean bill of health.
-      if (notices.length === 0) throw new Error('no dated rows found — the page layout may have changed');
-      results.push({ source, notices });
+      notices = readNotices(source, await readPage(source));
+      problem = blindReading(source, notices);
+    } catch (error) {
+      problem = error instanceof Error ? error.message : String(error);
+    }
+    // Rows that did read are still used: a short reading is a warning about the
+    // page, not a reason to ignore the dates it gave.
+    results.push({ source, notices });
+    if (problem === undefined) {
       sources.push({ url: source.url, ok: true, notices: notices.length });
       console.log(`✓ ${source.label}: ${notices.length} dated model(s)`);
-    } catch (error) {
-      const note = error instanceof Error ? error.message : String(error);
-      sources.push({ url: source.url, ok: false, notices: 0, note });
-      console.warn(`::warning::could not read ${source.label} (${source.url}): ${note}`);
+      continue;
     }
+    unread.push(source);
+    const since = failingSince(sinceByUrl.get(source.url), previous?.checkedAt, today);
+    sources.push({
+      url: source.url,
+      ok: false,
+      notices: notices.length,
+      note: problem,
+      failingSince: since,
+    });
+    console.warn(
+      `::warning::could not read ${source.label} (${source.url}), failing since ${since}: ${problem}`,
+    );
   }
 
-  const items = matchShutdowns({ models: live, results, today });
+  const read = matchShutdowns({ models: live, results, today });
+  const kept = carryForward({ previous, unread, read, models: live, today });
+  const items = [...read, ...kept].sort((a, b) => a.id.localeCompare(b.id));
   for (const item of items) {
     console.log(
-      `  ${item.shutDown ? '✗ SHUT DOWN' : '· scheduled'} ${item.id} (${item.vendorName}) on ${item.date}`,
+      `  ${item.shutDown ? '✗ SHUT DOWN' : '· scheduled'} ${item.id} (${item.vendorName}) on ${item.date}` +
+        (item.lastReadOn ? ` (page unread today; last read ${item.lastReadOn})` : ''),
     );
   }
   const overdue = items.filter((item) => item.shutDown);
