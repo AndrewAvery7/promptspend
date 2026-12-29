@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Catalog } from '@/lib/pricing/catalog';
 import type { Model } from '@/lib/pricing/types';
 import { rateOn } from '@/lib/pricing/promo';
@@ -8,7 +8,9 @@ import { popularModels } from '@/lib/select/popular-models';
 import { MAX_MODELS } from '@/lib/url/scenario';
 import { CountryFilter, emptyReason } from './CountryFilter';
 import { ReviewBadge } from './Disclosure';
+import { FiltersButton } from './FiltersButton';
 import { CountryTag } from './Flag';
+import { ModelChips } from './ModelChips';
 import { SkipLink } from './SkipLink';
 import { Rate } from './PromoRate';
 import { SpecialtyBadge } from './SpecialtyBadge';
@@ -73,15 +75,6 @@ export function ModelPicker({
   }, [foundSentence]);
   const filterCount = countries.length + (showSpecialized ? 0 : 1);
 
-  // The button pressed is about to disappear, so focus moves to the nearest
-  // chip left, or to the count, instead of falling back to the top of the page.
-  const removeChip = (event: MouseEvent<HTMLButtonElement>, id: string) => {
-    const item = event.currentTarget.parentElement;
-    const next = item?.nextElementSibling ?? item?.previousElementSibling;
-    (next?.querySelector('button') ?? countRef.current)?.focus();
-    onToggle(id);
-  };
-
   const row = (model: Model) => (
     <ModelRow
       key={model.id}
@@ -116,22 +109,7 @@ export function ModelPicker({
             </button>
           )}
         </div>
-        {/* `role="list"` because `list-style: none` strips list semantics in Safari. */}
-        {chosen.length > 0 && (
-          <ul className="tray__chips" role="list" aria-label="Models being compared">
-            {chosen.map((model) => (
-              <li key={model.id}>
-                <button type="button" className="chip" onClick={(event) => removeChip(event, model.id)}>
-                  <span className="visually-hidden">Remove</span>{' '}
-                  <span className="chip__name">{model.displayName}</span>
-                  <svg viewBox="0 0 12 12" aria-hidden="true">
-                    <path d="M2.5 2.5l7 7M9.5 2.5l-7 7" />
-                  </svg>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+        <ModelChips models={chosen} onRemove={onToggle} fallbackFocus={countRef} />
       </div>
 
       <button
@@ -154,28 +132,12 @@ export function ModelPicker({
             aria-label="Search models"
             onChange={(event) => onSearch(event.target.value)}
           />
-          <button
-            type="button"
-            className="button picker__filters-button"
-            aria-expanded={filtersOpen}
-            aria-controls="model-filters"
-            onClick={() => setFiltersOpen((open) => !open)}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M2 4.5h12M4.5 8h7M6.5 11.5h3" />
-            </svg>
-            Filters
-            {/* A filter left on behind a closed button would make the catalog
-                look short with nothing to say why. */}
-            {filterCount > 0 && (
-              <>
-                {' '}
-                <span className="picker__filters-count">
-                  {filterCount} <span className="visually-hidden">on</span>
-                </span>
-              </>
-            )}
-          </button>
+          <FiltersButton
+            open={filtersOpen}
+            controls="model-filters"
+            count={filterCount}
+            onToggle={() => setFiltersOpen((open) => !open)}
+          />
         </div>
         <div id="model-filters" hidden={!filtersOpen}>
           <CountryFilter

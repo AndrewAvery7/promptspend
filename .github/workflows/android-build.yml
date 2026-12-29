@@ -61,8 +61,12 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Install
-        run: npm ci
+      # The build below installs once more inside its own copy of the project;
+      # apps/mobile/.npmrc switches install scripts off there too.
+      - name: Install reviewed dependencies only
+        run: |
+          npm ci --ignore-scripts
+          npm rebuild unrs-resolver
 
       - name: Release contract
         run: node scripts/check-release.mjs
@@ -85,6 +89,25 @@ jobs:
             'org.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=2g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8' \
             'org.gradle.workers.max=4' 'org.gradle.parallel=true' > ~/.gradle/gradle.properties
 
+      # react-native-fbsdk-next asks for "18.+", so each build took whatever Meta
+      # had published that day. This names the version instead, and stops the
+      # build if the name ever stops being used. Raise it on purpose.
+      - name: Pin Meta's Android SDK
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/pin-meta-sdk.gradle <<'GRADLE'
+          gradle.rootProject { ext.facebookSdkVersion = '18.3.0' }
+          allprojects {
+            configurations.configureEach {
+              resolutionStrategy.eachDependency { details ->
+                if (details.requested.group == 'com.facebook.android' && details.requested.version?.contains('+')) {
+                  throw new GradleException("${details.requested} is not pinned to an exact version")
+                }
+              }
+            }
+          }
+          GRADLE
+
       - name: Build the AAB on this runner
         env:
           EAS_BUILD_NO_EXPO_GO_WARNING: 'true'
@@ -94,7 +117,9 @@ jobs:
         with:
           name: promptspend-android-aab
           path: ${{ runner.temp }}/promptspend.aab
-          retention-days: 30
+          # Long enough to upload it to Play Console, which keeps its own copy.
+          # Anyone signed in to GitHub can download this one.
+          retention-days: 5
           if-no-files-found: error
 
       # Google Play's 16 KB page (2027-02-01) and code-size (2027-02-15) rules.

@@ -40,23 +40,7 @@ export function formatCount(value: number): string {
   return Math.round(value).toLocaleString('en-US');
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/**
- * `2026-12-31` as `Dec 31, 2026`. Read from the text rather than through
- * `Date`, so it cannot slip a day for a reader west of UTC; anything that is
- * not a calendar date is returned as it came.
- */
-export function formatDay(iso: string): string {
-  const [year, month, day] = iso.split('-').map(Number);
-  const name = MONTHS[(month ?? 0) - 1];
-  return year && name && day ? `${name} ${day}, ${year}` : iso;
-}
-
-/** "Dec 28", where the year is plain from its surroundings. */
-export function formatShortDay(iso: string): string {
-  return formatDay(iso).replace(/, \d{4}$/, '');
-}
+export { formatDay, formatShortDay } from './day';
 
 /** Fractions in, percent out. `0.98` -> `98%`. */
 export function formatPercent(fraction: number, digits = 0): string {
@@ -77,6 +61,21 @@ export function formatRate(dollarsPerMillion: number): string {
 export function formatRateColumn(dollarsPerMillion: number): string {
   const [whole, decimals = ''] = formatRate(dollarsPerMillion).split('.');
   return `${whole}.${decimals.padEnd(2, '0')}`;
+}
+
+/**
+ * A catalog price exactly as recorded, for places that quote a list price
+ * rather than work one out: `$1.25`, `$0.50`, `$0.035`, `$10`.
+ *
+ * `toFixed(2)` turned a $0.035 rate into $0.04 on the embeddable badge, 14%
+ * off, in other people's READMEs. A whole number stays whole; anything else
+ * gets at least two decimals and as many more as it needs.
+ */
+export function formatListPrice(dollarsPerMillion: number): string {
+  // Twelve places is far finer than any price and drops binary noise (0.1 + 0.2).
+  const exact = dollarsPerMillion.toFixed(12).replace(/0+$/, '');
+  const decimals = exact.length - exact.indexOf('.') - 1;
+  return `$${decimals === 0 ? exact.slice(0, -1) : dollarsPerMillion.toFixed(Math.max(2, decimals))}`;
 }
 
 export function formatContext(tokens: number): string {

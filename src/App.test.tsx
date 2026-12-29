@@ -278,7 +278,7 @@ describe('App', () => {
   it('runs the guided tour in a card that stays on screen', async () => {
     const user = userEvent.setup();
     await renderApp();
-    await user.click(screen.getByRole('button', { name: /Take the tour/ }));
+    await user.click(within(document.querySelector('header')!).getByRole('button', { name: 'Guided tour' }));
 
     const tour = await screen.findByRole('dialog');
     expect(within(tour).getByText('STEP 1 / 6')).toBeInTheDocument();
@@ -630,7 +630,6 @@ describe('home page order', () => {
     expect(screen.getByRole('link', { name: 'See which LLMs have a free tier' })).toBeInTheDocument();
     expect(screen.getByText('Where each price was read')).toBeInTheDocument();
     expect(screen.getByText(/models tracked/)).toBeInTheDocument();
-    expect(screen.getByText(/First time here\?/)).toBeInTheDocument();
     const aside = document.querySelector('.hero__aside') as HTMLElement;
     for (const item of [
       /iPhone & Android apps/,
@@ -667,15 +666,16 @@ describe('home page order', () => {
     expect(window.location.hash).toBe('');
   });
 
-  it("offers an example as the welcome banner's fastest way in, landing focus on step 1", async () => {
+  // The "First time here?" banner repeated these two offers, below everything it
+  // introduced. Both are at the top now: an example in step 1, the tour in the header.
+  it('gives a newcomer an example to start from and the tour, with no banner between them', async () => {
     const user = userEvent.setup();
     await renderApp();
-    const banner = screen.getByText(/First time here\?/).closest('.welcome') as HTMLElement;
-    await user.click(within(banner).getByRole('button', { name: 'Use an example' }));
-    expect(screen.getByRole('heading', { level: 2, name: /1 · Models/ })).toHaveFocus();
-    expect(screen.getByRole('group', { name: /Start from an example/ })).toBeInTheDocument();
-    // Using an example is not a reason to withdraw the tour.
-    expect(within(banner).getByRole('button', { name: 'Take the tour' })).toBeInTheDocument();
+    expect(screen.queryByText(/First time here\?/)).not.toBeInTheDocument();
+    const step1 = document.getElementById('panel-models')!;
+    expect(within(step1).getByRole('group', { name: /Start from an example/ })).toBeInTheDocument();
+    await user.click(within(document.querySelector('header')!).getByRole('button', { name: 'Guided tour' }));
+    expect(document.querySelector('.tour-card')).not.toBeNull();
   });
 
   it('takes the results straight to price alerts for the compared models', async () => {

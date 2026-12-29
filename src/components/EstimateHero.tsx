@@ -84,10 +84,12 @@ export function EstimateHero({
                 the subhead (owner, 2026-12-29). Every figure is the catalog's;
                 the full account of each is in `Provenance`, below the calculator. */}
           <p className="hero__facts">
-            <span>{models} models</span> <i aria-hidden="true">·</i>{' '}
-            <span>{catalog.providers.length} providers</span> <i aria-hidden="true">·</i>{' '}
-            <span>{vendorPct}% read from the vendor&apos;s own page</span> <i aria-hidden="true">·</i>{' '}
-            <span>No accounts or ads</span>
+            {/* The dots between them are drawn by the stylesheet, which leaves
+                none hanging at the end of a line. */}
+            <span className="hero__facts-row">
+              <span>{models} models</span> <span>{catalog.providers.length} providers</span>{' '}
+              <span>{vendorPct}% read from the vendor&apos;s own page</span> <span>No accounts or ads</span>
+            </span>
           </p>
           <p className="subhead hero__free-tiers">
             {/* Andrew's wording, 2026-11-11: the question stays plain text and only

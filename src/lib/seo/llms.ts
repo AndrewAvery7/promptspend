@@ -15,6 +15,7 @@
  * is worse than no number at all.
  */
 
+import { DATA_LICENSE } from '@/lib/license';
 import { untilPromoEnds } from '../pricing/promo';
 import { optionRates } from '../pricing/options';
 import { checkedPhrase } from '../pricing/provenance';
@@ -123,7 +124,7 @@ ${writing
 - [Claude token cost calculator](${siteUrl}/claude-token-cost-calculator/): the cost of a Claude API request from its input, output, cache write and cache read tokens, standard or batch, on every Claude model
 - [Changes and new models](${siteUrl}/changes/): every model added and every recorded price change, newest first, vendor repricing labeled apart from corrections. New models only: ${siteUrl}/changes/#new-models
 - [Price changes as an Atom feed](${siteUrl}/feed.xml): new models, price changes and corrections, one entry a day
-- [Open data](${siteUrl}/data/): the catalog (MIT), the price history (CC BY 4.0: credit PromptSpend) and the free-tier facts, with licenses and an archived DOI
+- [Open data](${siteUrl}/data/): the catalog, the price history and the free-tier facts, all ${DATA_LICENSE.name} (credit PromptSpend), with an archived DOI
 `
       : '';
   const freeTierSection = freeTiers
@@ -235,7 +236,9 @@ ${freeTierSection}${imagesSection(siteUrl, images)}${videoSection(siteUrl, video
 
 - \`cachedInput\` is the rate for input served from the provider's prompt cache;
   \`cacheWrite\` is what it costs to put a prefix there, and it is *higher* than
-  the base input rate at both OpenAI and Anthropic.
+  the base input rate at both OpenAI and Anthropic. When \`cachedInput\` is missing
+  we have no such rate on file; \`noCachedInputPrice: true\` means the vendor's own
+  price table shows none, which is not the same as free or as "no caching".
 - \`longContext\`, where a model has one, replaces the base rates for a request
   above its threshold — the **whole** request, not just the excess.
 - \`batchDiscount\` is a multiplier: 0.5 means half price. When it is missing we have no batch rate on file, which is not the same as the vendor offering none; \`noBatchDiscount: true\` means the vendor's own page shows there is none.
@@ -249,10 +252,11 @@ ${freeTierSection}${imagesSection(siteUrl, images)}${videoSection(siteUrl, video
 
 ## License
 
-MIT. Use the data in anything, including commercially. Attribution is
-appreciated and not required; a link to ${siteUrl} helps.
+The data is ${DATA_LICENSE.name} (${DATA_LICENSE.url}).
+Use it in anything, including commercially, and credit PromptSpend where you
+show or republish it, for example: "${DATA_LICENSE.credit}".
 
-Source: https://github.com/AndrewAvery7/promptspend
+The code is MIT: https://github.com/AndrewAvery7/promptspend
 `;
 }
 
@@ -317,7 +321,12 @@ export function renderLlmsFullTxt(set: PageSet, input: LlmsTxtInput): string {
         if (pending) notes.push(`${pending.label}: ${pending.detail}`);
         else notes.push(`FLAGGED FOR REVIEW: ${model.provenance.reviewNote ?? 'awaiting a human check'}`);
       }
-      const cached = effective.cachedInput === undefined ? 'n/a' : rateText(effective.cachedInput);
+      const cached =
+        effective.cachedInput !== undefined
+          ? rateText(effective.cachedInput)
+          : effective.noCachedInputPrice === true
+            ? 'not published'
+            : 'n/a';
       return `| [${cell(markdownLabel(model.displayName))}](${siteUrl}${page.path}) | ${cell(page.providerName)} | ${rateText(effective.input)} | ${rateText(effective.output)} | ${cached} | ${SOURCE_TYPE[model.provenance.source]} | ${checkedPhrase(model.provenance)} | ${cell(notes.join('; '))} |`;
     });
 
@@ -335,7 +344,7 @@ only that a feed listed it.
 
 Rows with "FLAGGED FOR REVIEW" in Notes are awaiting a human check (sources
 disagree, the price is stale, or the model is new): do not present those as settled. "n/a" means no cached-input
-rate is recorded. Where an intro rate is in force the table shows it, with its end
+rate is recorded; "not published" means the vendor's own price table shows none. Where an intro rate is in force the table shows it, with its end
 date and the standard rate in Notes.
 
 ## Models, cheapest first
@@ -356,7 +365,8 @@ ${rows.join('\n')}
 
 ## License
 
-MIT. Source: https://github.com/AndrewAvery7/promptspend
+Data: ${DATA_LICENSE.name} (${DATA_LICENSE.url}), credit "${DATA_LICENSE.credit}".
+Code: MIT, https://github.com/AndrewAvery7/promptspend
 `;
 }
 

@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { Catalog } from '@/lib/pricing/catalog';
 import { NAV_LABELS } from '@/lib/links';
 import { AdoptionStrip } from './AdoptionStrip';
@@ -20,13 +19,10 @@ export function HomeBelow({
   base,
   catalog,
   onOpenData,
-  children,
 }: {
   base: string;
   catalog: Catalog;
   onOpenData: () => void;
-  /** Drawn last, so the buttons above keep their places in the pre-drawn page (`early-clicks.ts`). */
-  children?: ReactNode;
 }) {
   return (
     <div className="home-below">
@@ -73,7 +69,6 @@ export function HomeBelow({
         </p>
       </section>
       <AdoptionStrip base={base} />
-      {children}
     </div>
   );
 }

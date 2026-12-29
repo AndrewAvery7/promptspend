@@ -19,12 +19,15 @@ import {
   findCheaper,
   getPrice,
   getPriceOn,
+  shorten,
   type CheaperInput,
   type EstimateInput,
 } from '../../mcp/src/tools';
-import { readCatalog, readHistory } from './catalog';
+import type { PriceHistory } from '../../src/lib/pricing/history';
+import { readCatalog, readHistory, type CatalogRead } from './catalog';
 import type { Env } from './env';
-import { corsHeaders } from './http';
+import { corsHeaders, ERROR_DOCS } from './http';
+import { MAX_BATCH, MAX_BODY_BYTES, RETRY_AFTER_SECONDS, readCapped, withinLimit } from './limits';
 
 /** Newest first. A client asking for one of these gets it back; anything else gets the newest. */
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
@@ -42,6 +45,8 @@ const PARSE_ERROR = -32700;
 const INVALID_REQUEST = -32600;
 const METHOD_NOT_FOUND = -32601;
 const INVALID_PARAMS = -32602;
+/** In the range JSON-RPC leaves to servers. */
+const RATE_LIMITED = -32029;
 
 function headers(extra: Record<string, string> = {}): Record<string, string> {
   return {
@@ -56,11 +61,47 @@ function headers(extra: Record<string, string> = {}): Record<string, string> {
   };
 }
 
-function reply(body: unknown, status = 200): Response {
+function reply(body: unknown, status = 200, extra: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: headers({ 'Content-Type': 'application/json; charset=utf-8' }),
+    headers: headers({ 'Content-Type': 'application/json; charset=utf-8', ...extra }),
   });
+}
+
+function tooMany(): Response {
+  return reply(
+    rpcError(
+      null,
+      RATE_LIMITED,
+      `Too many calls from this address. Try again in ${RETRY_AFTER_SECONDS} seconds.`,
+    ),
+    429,
+    { 'Retry-After': String(RETRY_AFTER_SECONDS) },
+  );
+}
+
+/**
+ * The public files, read at most once per HTTP request however many calls it
+ * carries. Unpacking the catalog is the expensive part of a call.
+ */
+class Sources {
+  private catalog?: Promise<{ read: CatalogRead; catalog: Catalog }>;
+  private history?: Promise<PriceHistory>;
+  constructor(
+    private readonly env: Env,
+    private readonly ctx: ExecutionContext,
+  ) {}
+  readCatalog() {
+    this.catalog ??= readCatalog(this.env, this.ctx).then((read) => ({
+      read,
+      catalog: new Catalog(read.catalog),
+    }));
+    return this.catalog;
+  }
+  readHistory() {
+    this.history ??= readHistory(this.env, this.ctx);
+    return this.history;
+  }
 }
 
 function rpcError(id: RpcId, code: number, message: string) {
@@ -68,14 +109,15 @@ function rpcError(id: RpcId, code: number, message: string) {
 }
 
 /** Answer one tools/call. Tool failures are results with isError, not protocol errors — the spec's split. */
-async function callTool(params: unknown, env: Env, ctx: ExecutionContext) {
+async function callTool(params: unknown, sources: Sources) {
   const { name, arguments: rawArgs } = (params ?? {}) as { name?: unknown; arguments?: unknown };
   const args = (rawArgs && typeof rawArgs === 'object' ? rawArgs : {}) as Record<string, unknown>;
   if (typeof name !== 'string' || !TOOLS.some((t) => t.name === name)) return null;
 
-  let read;
+  let read: CatalogRead;
+  let catalog: Catalog;
   try {
-    read = await readCatalog(env, ctx);
+    ({ read, catalog } = await sources.readCatalog());
   } catch {
     return {
       content: [
@@ -88,7 +130,6 @@ async function callTool(params: unknown, env: Env, ctx: ExecutionContext) {
     };
   }
 
-  const catalog = new Catalog(read.catalog);
   const generatedAt = read.catalog.generatedAt;
   let result: unknown;
   try {
@@ -98,7 +139,7 @@ async function callTool(params: unknown, env: Env, ctx: ExecutionContext) {
         result =
           args.as_of === undefined
             ? getPrice(catalog, generatedAt, modelName)
-            : getPriceOn(catalog, await readHistory(env, ctx), modelName, String(args.as_of));
+            : getPriceOn(catalog, await sources.readHistory(), modelName, String(args.as_of));
         break;
       }
       case 'estimate_cost':
@@ -133,7 +174,7 @@ async function callTool(params: unknown, env: Env, ctx: ExecutionContext) {
 }
 
 /** One JSON-RPC message in, one response object out (or null for a notification). */
-async function handle(message: RpcRequest, env: Env, ctx: ExecutionContext): Promise<object | null> {
+async function handle(message: RpcRequest, sources: Sources): Promise<object | null> {
   const isRequest = message.id !== undefined;
   const id: RpcId = typeof message.id === 'string' || typeof message.id === 'number' ? message.id : null;
 
@@ -164,13 +205,13 @@ async function handle(message: RpcRequest, env: Env, ctx: ExecutionContext): Pro
     case 'tools/list':
       return { jsonrpc: '2.0', id, result: { tools: TOOLS } };
     case 'tools/call': {
-      const result = await callTool(message.params, env, ctx);
+      const result = await callTool(message.params, sources);
       return result
         ? { jsonrpc: '2.0', id, result }
         : rpcError(id, INVALID_PARAMS, `Unknown tool. Available: ${TOOLS.map((t) => t.name).join(', ')}.`);
     }
     default:
-      return rpcError(id, METHOD_NOT_FOUND, `Method not found: ${message.method}`);
+      return rpcError(id, METHOD_NOT_FOUND, `Method not found: ${shorten(message.method)}`);
   }
 }
 
@@ -182,7 +223,11 @@ export async function mcpResponse(request: Request, env: Env, ctx: ExecutionCont
     // anything, so it declines, which the spec permits. DELETE ends a session,
     // and there are none.
     return new Response(
-      JSON.stringify({ error: 'This MCP endpoint accepts POST only. Point an MCP client at this URL.' }),
+      JSON.stringify({
+        error: 'This MCP endpoint accepts POST only. Point an MCP client at this URL.',
+        code: 'method_not_allowed',
+        docs: ERROR_DOCS,
+      }),
       {
         status: 405,
         headers: headers({ 'Content-Type': 'application/json; charset=utf-8', Allow: 'POST, OPTIONS' }),
@@ -190,21 +235,40 @@ export async function mcpResponse(request: Request, env: Env, ctx: ExecutionCont
     );
   }
 
+  // Counted before the body is read, so a flood of junk costs as little as it can.
+  if (!(await withinLimit(request, env.MCP_LIMITER))) return tooMany();
+
+  const raw = await readCapped(request, MAX_BODY_BYTES);
+  if (raw === null) {
+    return reply(
+      rpcError(null, INVALID_REQUEST, `The request body is over the ${MAX_BODY_BYTES / 1024} KB limit.`),
+      413,
+    );
+  }
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(raw);
   } catch {
     return reply(rpcError(null, PARSE_ERROR, 'The request body is not valid JSON.'), 400);
   }
 
+  const sources = new Sources(env, ctx);
   if (Array.isArray(body)) {
     if (body.length === 0) return reply(rpcError(null, INVALID_REQUEST, 'Empty batch.'), 400);
-    const answers = (await Promise.all(body.map((m) => handle((m ?? {}) as RpcRequest, env, ctx)))).filter(
+    if (body.length > MAX_BATCH) {
+      return reply(
+        rpcError(null, INVALID_REQUEST, `A batch may hold at most ${MAX_BATCH} calls. Split this one.`),
+        400,
+      );
+    }
+    // Each call in a batch counts, or a batch would be a way around the limit.
+    if (body.length > 1 && !(await withinLimit(request, env.MCP_LIMITER, body.length - 1))) return tooMany();
+    const answers = (await Promise.all(body.map((m) => handle((m ?? {}) as RpcRequest, sources)))).filter(
       (a): a is object => a !== null,
     );
     return answers.length ? reply(answers) : new Response(null, { status: 202, headers: headers() });
   }
 
-  const answer = await handle((body ?? {}) as RpcRequest, env, ctx);
+  const answer = await handle((body ?? {}) as RpcRequest, sources);
   return answer ? reply(answer) : new Response(null, { status: 202, headers: headers() });
 }

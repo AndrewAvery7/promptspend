@@ -75,9 +75,7 @@ export function MobileCostBar({ rows, isExample, resultsId, targetId }: MobileCo
     <div className="mobile-cost-bar" role="region" aria-label="Cheapest selected model, monthly cost">
       <p className="mobile-cost-bar__text">
         <span className="mobile-cost-bar__label">
-          {isExample ? 'Example' : 'Your estimate'}
-          {rows.length > 1 &&
-            (cheapest.isCheapestOverYear === false ? ' · cheapest today' : ` · cheapest of ${rows.length}`)}
+          {barLabel(isExample, rows.length, cheapest.isCheapestOverYear === false)}
         </span>{' '}
         {/* In full, on a second line when it must: which model it is matters as
             much as the figure. */}
@@ -93,4 +91,11 @@ export function MobileCostBar({ rows, isExample, resultsId, targetId }: MobileCo
       </button>
     </div>
   );
+}
+
+/** Short enough for one line beside the price on the narrowest phones. */
+function barLabel(isExample: boolean, models: number, onlyToday: boolean): string {
+  if (models < 2) return isExample ? 'Example' : 'Your estimate';
+  const which = onlyToday ? 'cheapest today' : `cheapest of ${models}`;
+  return isExample ? `Example: ${which}` : `Your ${which}`;
 }

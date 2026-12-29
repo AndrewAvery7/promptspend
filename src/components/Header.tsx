@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { Accent, Canvas, Theme } from '@/state/useAppearance';
+import { formatDay } from '@/lib/engine/day';
 import { NAV_LABELS } from '@/lib/links';
 import { HeaderMenuButton, HeaderMenuSheet, PaletteOptions, useHeaderMenu } from './HeaderMenu';
 
@@ -294,12 +295,15 @@ export function Header(props: HeaderProps) {
             ) : (
               <>
                 <b>prices last changed</b>{' '}
-                {props.pricesChangedOn ?? 'no change recorded since tracking began'}
+                {props.pricesChangedOn
+                  ? formatDay(props.pricesChangedOn)
+                  : 'no change recorded since tracking began'}
                 {props.sourcesCheckedOn && (
                   <>
                     {' · '}
                     <span className="freshness__checked">
-                      {props.degraded ? 'last clean check' : 'sources checked'} {props.sourcesCheckedOn}
+                      {props.degraded ? 'last clean check' : 'sources checked'}{' '}
+                      {formatDay(props.sourcesCheckedOn)}
                     </span>
                   </>
                 )}

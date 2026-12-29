@@ -46,8 +46,8 @@ export const LIMITS = {
   outputTokens: [0, 200_000],
   turns: [1, 200],
   conversationsPerDay: [0, 100_000_000],
-  monthlyActiveUsers: [1, 100_000_000],
-  revenuePerUserPerMonth: [0, 100_000],
+  monthlyActiveUsers: [1, 1_000_000_000],
+  revenuePerUserPerMonth: [0, 1_000_000],
   cachedInputShare: [0, 1],
   reasoningMultiplier: [1, 10],
 } as const satisfies Record<string, readonly [number, number]>;
@@ -92,6 +92,14 @@ export function encodeScenario(scenario: Scenario): string {
   if (scenario.useBatchApi) params.set(KEYS.useBatchApi, '1');
   if (scenario.pastedFields.length > 0) params.set(KEYS.pastedFields, scenario.pastedFields.join(','));
   return params.toString();
+}
+
+/**
+ * The address to share. `/estimate/` is the one the phone apps claim, so it
+ * opens the app where that is installed and the calculator everywhere else.
+ */
+export function shareUrl(scenario: Scenario, site = 'https://promptspend.com/'): string {
+  return `${site}estimate/?${encodeScenario(scenario)}`;
 }
 
 export function decodeScenario(search: string, base: Scenario = DEFAULT_SCENARIO): Scenario {

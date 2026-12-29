@@ -77,6 +77,8 @@ export interface PriceBlock {
   input_per_million_usd: number;
   output_per_million_usd: number;
   cached_input_per_million_usd?: number;
+  /** Set when the vendor's own price table shows no cached-input price. */
+  cached_input_note?: string;
   cache_write_per_million_usd?: number;
   cache_write_1h_per_million_usd?: number;
   context_window: number;
@@ -122,6 +124,8 @@ function priceBlock(catalog: Catalog, model: Model, asOf: Date): PriceBlock {
     provenance: provenanceOf(model),
   };
   if (p.cachedInput !== undefined) block.cached_input_per_million_usd = p.cachedInput;
+  else if (p.noCachedInputPrice === true)
+    block.cached_input_note = 'Not published: the vendor shows no cached-input price for this model.';
   if (p.cacheWrite !== undefined) block.cache_write_per_million_usd = p.cacheWrite;
   if (model.pricing.cacheWrite1h !== undefined)
     block.cache_write_1h_per_million_usd = model.pricing.cacheWrite1h;
@@ -197,8 +201,8 @@ function isVideoQuery(catalog: Catalog, query: string): boolean {
 
 /** The media-section pointer for a query, or undefined for a text query. */
 function mediaPointer(catalog: Catalog, query: string) {
-  if (isVideoQuery(catalog, query)) return videoSectionPointer(query);
-  if (isImageQuery(catalog, query)) return imageSectionPointer(query);
+  if (isVideoQuery(catalog, query)) return videoSectionPointer(shorten(query));
+  if (isImageQuery(catalog, query)) return imageSectionPointer(shorten(query));
   return undefined;
 }
 
@@ -222,13 +226,25 @@ function withMediaNote<T extends object>(result: T, imageModels: string[], video
     : { ...result, ...imageNote(imageModels), ...videoNote(videoModels) };
 }
 
+/** Longest piece of a caller's own text repeated back to it. No model name comes close. */
+const MAX_ECHO = 100;
+
+/**
+ * Cut a caller's text before repeating it in an answer. What comes back goes
+ * into an assistant's context, so an answer must not be a way to put a page of
+ * somebody's text there under this server's name.
+ */
+export function shorten(text: string): string {
+  return text.length > MAX_ECHO ? `${text.slice(0, MAX_ECHO - 1)}…` : text;
+}
+
 function notFound(catalog: Catalog, query: string) {
   const suggestions = catalog.selectableModels
     .map((m) => m.id)
     .filter((id) => id.split('-')[0] === query.trim().toLowerCase().split(/[-\s]/)[0])
     .slice(0, 8);
   return {
-    error: `No model matching "${query}" in the PromptSpend catalog.`,
+    error: `No model matching "${shorten(query)}" in the PromptSpend catalog.`,
     did_you_mean: suggestions.length > 0 ? suggestions : undefined,
     hint: 'Use list ids from https://promptspend.dev/v1/prices, or call estimate_cost with a provider name.',
   };
@@ -373,15 +389,15 @@ export function estimateCost(catalog: Catalog, generatedAt: string, input: Estim
   const videoModels: string[] = [];
   for (const name of input.models) {
     if (isVideoQuery(catalog, name)) {
-      videoModels.push(name);
+      videoModels.push(shorten(name));
       continue;
     }
     if (isImageQuery(catalog, name)) {
-      imageModels.push(name);
+      imageModels.push(shorten(name));
       continue;
     }
     const m = resolveModel(catalog, name);
-    if (!m) unknown.push(name);
+    if (!m) unknown.push(shorten(name));
     else if (m.aliasOf === undefined && !Catalog.isSelectable(m)) retired.push(m.id);
     else resolved.push(m);
   }
@@ -645,7 +661,8 @@ function validateEstimateInput(input: EstimateInput): string | null {
       return 'usage must be an object of token totals: input, output, cache_read, cache_write.';
     const keys = Object.keys(u);
     const bad = keys.find((k) => !['input', 'output', 'cache_read', 'cache_write'].includes(k));
-    if (bad) return `usage has an unknown field "${bad}"; use input, output, cache_read and cache_write.`;
+    if (bad)
+      return `usage has an unknown field "${shorten(bad)}"; use input, output, cache_read and cache_write.`;
     for (const k of keys) {
       const v = u[k];
       if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > 1e13)

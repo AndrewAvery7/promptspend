@@ -47,6 +47,7 @@ import { optionRates } from '../pricing/options';
 import { isVendorChecked } from '../pricing/provenance';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Header } from '../../components/Header';
+import { DATA_LICENSE } from '../license';
 import { DEFAULT_SCENARIO, encodeScenario } from '../url/scenario';
 import { GA_POLICY_COLLECT_ORIGINS, GA_POLICY_SCRIPT_ORIGINS } from '../analytics/config';
 import { AHREFS_ORIGIN } from '../analytics/ahrefs';
@@ -87,6 +88,7 @@ import {
   workloadVerdict,
   type BenchmarkEntry,
 } from './featured';
+import { RATE_LABEL } from '../pricing/history';
 import {
   correctionCount,
   hasChartableMove,
@@ -888,6 +890,13 @@ function rateRows(model: Model, pricing: Pricing): string {
         'cachedInput',
       ),
     );
+  } else if (pricing.noCachedInputPrice === true) {
+    rows.push(`            <tr>
+              <th scope="row">Cached input</th>
+              <td class="num"><span class="muted">not published</span></td>
+              <td class="num"><span class="muted">not published</span></td>
+              <td class="muted">The vendor&rsquo;s price table shows no cached-input price for this model. Estimates count cached tokens at the full input rate.</td>
+            </tr>`);
   }
   if (pricing.cacheWrite !== undefined) {
     rows.push(
@@ -1045,23 +1054,6 @@ export function faqLd(faqs: Faq[]): unknown[] {
 
 // ------------------------------------------------------- price history
 
-const FIELD_LABEL: Record<string, string> = {
-  input: 'Input',
-  output: 'Output',
-  cachedInput: 'Cached input',
-  cacheWrite: 'Cache write',
-  cacheWrite1h: 'Cache write (1 hour)',
-  cacheStoragePerMillionTokenHour: 'Cache storage / hour',
-  batchDiscount: 'Batch discount',
-  batchCachedInputDiscount: 'Batch discount on cached input',
-  'longContext.thresholdTokens': 'Long-context threshold',
-  'longContext.input': 'Long-context input',
-  'longContext.output': 'Long-context output',
-  'intro.input': 'Intro input',
-  'intro.output': 'Intro output',
-  'intro.until': 'Intro rate ends',
-};
-
 function historyValue(raw: string, unit: string): string {
   if (raw === '') return 'not recorded';
   if (unit === 'multiplier') return `×${raw}`;
@@ -1077,7 +1069,7 @@ function historyRow(change: RateChange): string {
       : 'PromptSpend corrected a misreading; the vendor&rsquo;s rate did not move';
   return `            <tr>
               <td class="when">${escapeHtml(change.date)}</td>
-              <th scope="row">${escapeHtml(FIELD_LABEL[change.field] ?? change.field)}</th>
+              <th scope="row">${escapeHtml(RATE_LABEL[change.field] ?? change.field)}</th>
               <td class="num">${escapeHtml(historyValue(change.from, change.unit))}</td>
               <td class="num">${escapeHtml(historyValue(change.to, change.unit))}</td>
               <td class="muted">${what}</td>
@@ -1168,7 +1160,7 @@ function recentChangesSection(set: PageSet, ctx: RenderContext): string {
       return `            <tr>
               <td class="when">${escapeHtml(move.date)}</td>
               <td><a href="${escapeHtml(href(ctx, entry.path))}">${escapeHtml(entry.model.displayName)}</a></td>
-              <th scope="row">${escapeHtml(FIELD_LABEL[move.field] ?? move.field)}</th>
+              <th scope="row">${escapeHtml(RATE_LABEL[move.field] ?? move.field)}</th>
               <td class="num">${escapeHtml(rate(move.from))}</td>
               <td class="num">${escapeHtml(rate(move.to))}</td>
               <td class="num ${change < 0 ? 'save' : 'cost'}">${escapeHtml(`${change < 0 ? '−' : '+'}${formatPercent(Math.abs(change))}`)} <span class="unit">${direction}</span></td>
@@ -1598,18 +1590,23 @@ function providerDetail(page: ProviderPage, ctx: RenderContext): string {
       : `Output prices across ${name}'s ${current.length} current models run from ${money(cheapest.effective.output)} per 1M tokens (${cheapest.model.displayName}${untilPromoEnds(cheapest.model.pricing, cheapest.effective)}) to ${money(dearest.effective.output)} (${dearest.model.displayName}${untilPromoEnds(dearest.model.pricing, dearest.effective)})${cheapest.effective.output > 0 ? `, a ${(dearest.effective.output / cheapest.effective.output).toFixed(0)}x spread` : ''}. Picking the smallest model that does the job is usually the biggest saving available.`;
 
   const cached = current.filter((entry) => entry.effective.cachedInput !== undefined);
+  const unpublished = current
+    .filter((entry) => entry.model.pricing.noCachedInputPrice === true)
+    .map((entry) => entry.model.displayName);
   const discounts =
     current.length === 1
       ? `${
           cached.length > 0
             ? `${cheapest.model.displayName} has a cached-input rate, ${Math.round((1 - cheapest.effective.cachedInput! / cheapest.effective.input) * 100)}% off its fresh input rate`
-            : `We have no cached-input rate on file for ${cheapest.model.displayName}`
+            : cheapest.model.pricing.noCachedInputPrice === true
+              ? `${name} does not publish a cached-input price for ${cheapest.model.displayName}`
+              : `We have no cached-input rate on file for ${cheapest.model.displayName}`
         }. ${batchSentence(cheapest.model)}`
       : `${cached.length} of ${current.length} current models have a cached-input rate on file${
           cached.length > 0
             ? `, from ${Math.round((1 - cached[0]!.effective.cachedInput! / cached[0]!.effective.input) * 100)}% off the fresh input rate on ${cached[0]!.model.displayName}`
             : ''
-        }. ${batchCoverage(current.map((entry) => entry.model))}`;
+        }. ${unpublished.length > 0 ? `${name} does not publish a cached-input price for ${sentenceList(unpublished)}. ` : ''}${batchCoverage(current.map((entry) => entry.model))}`;
 
   let moves = '';
   if (ctx.history) {
@@ -2627,7 +2624,7 @@ function changesTable(
           : `<td class="num ${row.change < 0 ? 'save' : 'cost'}">${escapeHtml(`${row.change < 0 ? '−' : '+'}${formatPercent(Math.abs(row.change))}`)} <span class="unit">${row.change < 0 ? 'cut' : 'rise'}</span></td>`;
       return `              <tr>
                 <td>${link(row)}</td>
-                <th scope="row">${escapeHtml(FIELD_LABEL[row.field] ?? row.field)}</th>
+                <th scope="row">${escapeHtml(RATE_LABEL[row.field] ?? row.field)}</th>
                 <td class="num">${changeCell(row.from, row.unit)}</td>
                 <td class="num">${changeCell(row.to, row.unit)}</td>${withPercent ? `\n                ${percent}` : ''}
               </tr>`;
@@ -3156,9 +3153,10 @@ export interface DataPageInput {
  * The page that describes the files the site already publishes as data.
  *
  * The facts here are the ones the repository already states (docs/PRICE_HISTORY.md
- * and llms.txt): the catalog is MIT, the price history is CC BY 4.0 (CC0 up to
- * 2026-10-30, which covers the archived copy), and the history
- * has an archived copy with a DOI. Nothing is printed that changes every day,
+ * and src/lib/license.ts): all the data is CC BY 4.0. Copies taken before the
+ * switch keep the terms they came with: the price history was CC0 up to
+ * 2026-10-30, which covers its archived copy with a DOI, and the catalog and
+ * free-tier facts were MIT up to 2026-12-29. Nothing is printed that changes every day,
  * so the page's date in the sitemap moves only when a price does.
  */
 export function renderDataPage(input: DataPageInput, ctx: RenderContext): string {
@@ -3178,12 +3176,26 @@ export function renderDataPage(input: DataPageInput, ctx: RenderContext): string
           and no sign-up. The pages on this site are built from the same files.
         </p>
 
+        <h2 id="license">One license for all of it</h2>
+        <p>
+          The catalog, the price history, the free-tier facts and the pricing API’s answers are all released under
+          <a href="${DATA_LICENSE.url}" rel="license">${DATA_LICENSE.name}</a>. Use them for anything, including
+          commercially, and credit PromptSpend wherever you show or republish them. Copy this line, or the HTML version:
+        </p>
+        <pre><code>${escapeHtml(DATA_LICENSE.credit)}</code></pre>
+        <pre><code>${escapeHtml(DATA_LICENSE.creditHtml)}</code></pre>
+        <p>
+          Copies you already have keep the terms they came with: the catalog and free-tier facts were MIT until
+          29 December 2026, and the price history was public domain
+          (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>) until 30 October 2026. The code
+          that builds all of it stays MIT.
+        </p>
+
         <h2>The price catalog</h2>
         <p>
           ${file('/data/pricing.json', 'pricing.json')} holds ${input.models} models from ${input.providers} providers.
           Every price carries the vendor page it came from and the date it was last confirmed, and the file is
-          rebuilt every morning. License: MIT. Use it in anything, including commercially; a link back is
-          appreciated and not required. Notes on reading a price correctly are in ${file('/llms.txt', 'llms.txt')}.
+          rebuilt every morning. Notes on reading a price correctly are in ${file('/llms.txt', 'llms.txt')}.
         </p>
 
         <h2>Price history</h2>
@@ -3191,17 +3203,14 @@ export function renderDataPage(input: DataPageInput, ctx: RenderContext): string
           ${file('/data/price-history.csv', 'price-history.csv')} and ${file('/data/price-history.json', 'price-history.json')}
           list every rate PromptSpend has published: one row for each rate that appeared, moved, was restated or went
           away, from ${escapeHtml(history.firstDate)} onward (${history.rows} rows so far). Every row names the commit that published it.
-          License: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Use it for anything,
-          including commercially, as long as you credit PromptSpend with a link to promptspend.com.
-          Copies published before 30 October 2026 stay public domain
-          (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>), including the archived copy on
-          Zenodo, <a href="https://doi.org/${PRICE_HISTORY_DOI}">doi:${PRICE_HISTORY_DOI}</a>.
+          A fixed copy from before 30 October 2026, in the public domain, is archived on Zenodo:
+          <a href="https://doi.org/${PRICE_HISTORY_DOI}">doi:${PRICE_HISTORY_DOI}</a>.
         </p>
 
         <h2>Free-tier facts</h2>
         <p>
           ${file('/data/free-tiers.json', 'free-tiers.json')} records what each tracked provider says about free use,
-          with a link and the date it was read on every fact. License: MIT, like the rest of the repository.
+          with a link and the date it was read on every fact.
         </p>
 
         <h2>Price changes as a feed</h2>
@@ -3215,15 +3224,13 @@ export function renderDataPage(input: DataPageInput, ctx: RenderContext): string
         <p>
           The same prices as JSON or CSV, keyless and open to browsers, at
           <a href="${escapeHtml(ctx.apiUrl)}">${escapeHtml(ctx.apiUrl.replace(/^https?:\/\//, ''))}</a>.
-          Its answers are released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>:
-          credit PromptSpend wherever you show or republish them. Endpoints, filters and an example row are on
+          Endpoints, filters and an example row are on
           ${file('/api/', 'the pricing API page')}; a coding agent can use the same prices through ${file('/mcp/', 'the MCP server')}.
         </p>
 
         <h2>Citing it</h2>
         <p>
-          Credit PromptSpend, with a link to promptspend.com, wherever you use the price history or the API.
-          To cite a fixed version, use the archived price history's DOI. For the catalog, a link to PromptSpend is enough. The code
+          The credit line above is enough. To cite a fixed version, use the archived price history’s DOI. The code
           that builds all of it is open source on <a href="https://github.com/AndrewAvery7/promptspend">GitHub</a>.
         </p>
       </main>`;
@@ -3233,7 +3240,6 @@ export function renderDataPage(input: DataPageInput, ctx: RenderContext): string
     name: string,
     description: string,
     anchor: string,
-    license: string,
     downloads: { path: string; type: string }[],
     extra: Record<string, unknown> = {},
   ): Record<string, unknown> => ({
@@ -3242,7 +3248,7 @@ export function renderDataPage(input: DataPageInput, ctx: RenderContext): string
     description,
     url: `${absolute(ctx, DATA_PAGE_PATH)}#${anchor}`,
     creator,
-    license,
+    license: DATA_LICENSE.url,
     isAccessibleForFree: true,
     dateModified: history.lastChangeDate,
     distribution: downloads.map((download) => ({
@@ -3254,7 +3260,7 @@ export function renderDataPage(input: DataPageInput, ctx: RenderContext): string
   });
 
   const description =
-    'Download PromptSpend’s LLM price catalog, its price history and its free-tier facts as plain files, with the license for each and no key or sign-up.';
+    'Download PromptSpend’s LLM price catalog, its price history and its free-tier facts as plain files, under one open license (CC BY 4.0), with no key or sign-up.';
   return layout(ctx, {
     pageType: 'data',
     path: DATA_PAGE_PATH,
@@ -3272,14 +3278,12 @@ export function renderDataPage(input: DataPageInput, ctx: RenderContext): string
         'PromptSpend LLM API price catalog',
         `Current API prices for ${input.models} language models from ${input.providers} providers, each with the vendor page it came from and the date it was last confirmed. Rebuilt every morning.`,
         'catalog',
-        'https://opensource.org/licenses/MIT',
         [{ path: '/data/pricing.json', type: 'application/json' }],
       ),
       dataset(
         'PromptSpend LLM API price history',
         'Every rate PromptSpend has published for an LLM API: one row for each rate that appeared, moved, was restated or went away, each naming the commit that published it.',
         'history',
-        'https://creativecommons.org/licenses/by/4.0/',
         [
           { path: '/data/price-history.csv', type: 'text/csv' },
           { path: '/data/price-history.json', type: 'application/json' },
@@ -3293,7 +3297,6 @@ export function renderDataPage(input: DataPageInput, ctx: RenderContext): string
         'PromptSpend free-tier facts',
         'What each tracked LLM provider says about free use of its API, with a link and the date it was read on every fact.',
         'free-tiers',
-        'https://opensource.org/licenses/MIT',
         [{ path: '/data/free-tiers.json', type: 'application/json' }],
       ),
     ],
