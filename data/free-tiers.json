@@ -147,7 +147,7 @@
       "training": "opt-out",
       "whatsFree": "Vibe usage only; Free mode no longer includes an API allowance",
       "limits": "The lowest of its plans; the numbers are shown only in the logged-in Admin panel",
-      "updated": "2026-12-11",
+      "updated": "2026-12-29",
       "basis": {
         "verdict": ["mistral-default", "mistral-shared-allowance"],
         "card": ["mistral-shared-allowance", "mistral-tiers"],
@@ -166,10 +166,10 @@
         {
           "id": "mistral-shared-allowance",
           "topic": "credits",
-          "statement": "Pro and Team plans have two separate monthly allowances, one for Vibe and one for the API. Free mode includes only Vibe usage.",
-          "quote": "Pro and Team plans include both Vibe usage and API usage, as two separate monthly allowances. Free mode includes only Vibe usage. Enterprise allowances depend on your contract. Usage consumes these allowances first.",
+          "statement": "Pro, Max and Team plans have two separate monthly allowances, one for Vibe and one for the API. Free mode includes only Vibe usage.",
+          "quote": "Pro, Max, and Team plans include both Vibe usage and API usage, as two separate monthly allowances. Free mode includes only Vibe usage. Enterprise allowances depend on your contract. Usage consumes these allowances first.",
           "url": "https://docs.mistral.ai/admin/billing-usage/subscriptions",
-          "readOn": "2026-12-11"
+          "readOn": "2026-12-29"
         },
         {
           "id": "mistral-limits",
@@ -958,7 +958,7 @@
         {
           "id": "xai-tiers",
           "topic": "upgrade",
-          "statement": "Rate-limit tiers unlock automatically with total API spend since 1 January 2026.",
+          "statement": "Rate-limit tiers unlock automatically with total API spend since January 1, 2026.",
           "quote": "Your tier is based on cumulative spend on the Grok API since January 1, 2026. Tiers unlock automatically as your spend increases.",
           "url": "https://docs.x.ai/developers/rate-limits",
           "readUrl": "https://docs.x.ai/developers/rate-limits.md",
@@ -1230,7 +1230,7 @@
       "trainingNote": "This is the API platform's privacy policy. The separate MiMo Desktop app has its own policy that says inputs may be used for training with an opt-out.",
       "whatsFree": "Unclear: bonus credit after a first top-up; TTS models free for a limited time",
       "limits": "100 requests and 10M tokens a minute for mimo-v2.6-flash; no separate free figures",
-      "updated": "2026-10-24",
+      "updated": "2026-12-29",
       "basis": {
         "verdict": [
           "xiaomi-welcome-bonus-needs-first-recharge",
@@ -1305,7 +1305,7 @@
           "statement": "The service agreement says paid usage needs a topped-up balance first.",
           "quote": "When using the Xiaomi MiMo Open Platform Paid Service, you should complete the account recharge in advance. As long as the account balance is sufficient, you can use the services of this platform normally.",
           "url": "https://mimo.mi.com/docs/quick-start/terms/user-agreement",
-          "readOn": "2026-10-24"
+          "readOn": "2026-12-29"
         },
         {
           "id": "xiaomi-overseas-topup-methods",

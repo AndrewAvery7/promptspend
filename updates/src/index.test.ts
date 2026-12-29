@@ -192,20 +192,21 @@ describe('gradual rollout', () => {
   });
 
   it('serves the fallback, or "no update" when there was none, over HTTP', async () => {
-    const manifest = MANIFEST.replace('7c5a2f0e', '8d6b3f1f');
+    const earlier = MANIFEST.replace('"runtimeVersion":"0.1.2"', '"runtimeVersion":"0.3.0"');
+    const manifest = earlier.replace('7c5a2f0e', '8d6b3f1f');
     await publish('0.3.0', 'ios', {
       kind: 'update',
       manifest,
       signature: await sign(manifest),
       rollout: {
         percent: 10,
-        fallback: { kind: 'update', manifest: MANIFEST, signature: await sign(MANIFEST) },
+        fallback: { kind: 'update', manifest: earlier, signature: await sign(earlier) },
       },
     });
     const ask = (value: string) =>
       getManifest({ 'expo-runtime-version': '0.3.0', 'expo-extra-params': `rollout-group="${value}"` });
     expect((await parts(await ask('0'))).get('manifest')!.body).toBe(manifest);
-    expect((await parts(await ask('19'))).get('manifest')!.body).toBe(MANIFEST);
+    expect((await parts(await ask('19'))).get('manifest')!.body).toBe(earlier);
 
     await publish('0.3.1', 'ios', {
       kind: 'update',
@@ -219,6 +220,45 @@ describe('gradual rollout', () => {
   it('says it can do this, so the publish script can check first', async () => {
     const response = await SELF.fetch(`${ORIGIN}/`);
     expect(response.headers.get('x-promptspend-features')).toBe('rollout');
+  });
+});
+
+describe('a release stored in the wrong place', () => {
+  // A good signature is not enough: these are all correctly signed.
+  const signedFor = (platform: string, runtimeVersion: string) =>
+    JSON.stringify({ ...JSON.parse(MANIFEST), runtimeVersion, metadata: { platform } });
+
+  it('is not served to the other platform', async () => {
+    const manifest = signedFor('ios', '0.4.0');
+    const record: ReleaseRecord = { kind: 'update', manifest, signature: await sign(manifest) };
+    await publish('0.4.0', 'ios', record);
+    await publish('0.4.0', 'android', record);
+    expect((await getManifest({ 'expo-runtime-version': '0.4.0' })).status).toBe(200);
+    const wrong = await getManifest({ 'expo-runtime-version': '0.4.0', 'expo-platform': 'android' });
+    expect(wrong.status).toBe(500);
+    expect(await wrong.text()).not.toContain('launchAsset');
+  });
+
+  it('is not served to another version', async () => {
+    await publish('0.4.1', 'ios', { kind: 'update', manifest: MANIFEST, signature: await sign(MANIFEST) });
+    expect((await getManifest({ 'expo-runtime-version': '0.4.1' })).status).toBe(500);
+  });
+
+  it('includes a rollback directive', async () => {
+    const directive = JSON.stringify({
+      type: 'rollBackToEmbedded',
+      parameters: { commitTime: '2026-12-29T16:00:00.000Z' },
+      extra: { platform: 'ios', runtimeVersion: '0.4.2' },
+    });
+    const record: ReleaseRecord = { kind: 'rollback', directive, signature: await sign(directive) };
+    await publish('0.4.2', 'ios', record);
+    await publish('0.4.2', 'android', record);
+    await publish('0.4.3', 'ios', record);
+    const ask = async (platform: string, version: string) =>
+      (await getManifest({ 'expo-platform': platform, 'expo-runtime-version': version })).status;
+    expect(await ask('ios', '0.4.2')).toBe(200);
+    expect(await ask('android', '0.4.2')).toBe(500);
+    expect(await ask('ios', '0.4.3')).toBe(500);
   });
 });
 

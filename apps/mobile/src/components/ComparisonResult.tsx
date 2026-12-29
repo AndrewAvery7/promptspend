@@ -24,12 +24,20 @@ import { STACK_FROM_FONT_SCALE } from '@/theme/tokens';
 
 interface ComparisonResultProps {
   catalog: Catalog;
+  /** Opens the alert form with these models already chosen. */
+  onAlerts?: () => void;
   rows: readonly ComparisonRow[];
   wrapTourTarget?: (content: ReactNode) => ReactNode;
   validateAction?: () => void;
 }
 
-export function ComparisonResult({ catalog, rows, validateAction, wrapTourTarget }: ComparisonResultProps) {
+export function ComparisonResult({
+  catalog,
+  onAlerts,
+  rows,
+  validateAction,
+  wrapTourTarget,
+}: ComparisonResultProps) {
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { fontScale, width } = useWindowDimensions();
@@ -253,6 +261,19 @@ export function ComparisonResult({ catalog, rows, validateAction, wrapTourTarget
       >
         <Text style={styles.shareButtonText}>{isSharing ? 'Opening share menu...' : 'Share comparison'}</Text>
       </Pressable>
+
+      {onAlerts && (
+        <Pressable
+          accessibilityHint="Opens the alert form with these models already chosen"
+          accessibilityRole="button"
+          onPress={onAlerts}
+          style={({ pressed }) => [styles.shareButton, pressed && styles.pressed]}
+        >
+          <Text style={styles.shareButtonText}>
+            {rows.length === 1 ? 'Get price alerts for this model' : 'Get price alerts for these models'}
+          </Text>
+        </Pressable>
+      )}
 
       <Pressable
         accessibilityRole="button"

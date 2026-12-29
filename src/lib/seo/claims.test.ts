@@ -15,7 +15,9 @@ import { batchOffer } from '../pricing/batch';
 import { assertCatalog, type Model, type PricingCatalog } from '../pricing/types';
 import { Catalog } from '../pricing/catalog';
 import { comparisonFaq, modelFaq, providerFaq } from './faq';
+import { ratePhrase } from './figures';
 import { workloadVerdict } from './featured';
+import { renderLlmsFullTxt } from './llms';
 import { buildPages, type PageSet } from './pages';
 import { renderComparisonPage, renderModelPage, renderProviderPage, type RenderContext } from './render';
 
@@ -266,7 +268,7 @@ describe('which model a provider page calls cheapest and dearest', () => {
     for (const { page, answer } of answers) {
       const rates = page.models
         .filter((entry) => Catalog.isSelectable(entry.model))
-        .map(({ effective }) => `$${Number(effective.input.toFixed(4))}`);
+        .map(({ effective }) => ratePhrase(effective.input));
       const quoted = [...answer.matchAll(/at (\$\d+(?:\.\d+)?)/g)].map((match) => match[1]!);
       expect(quoted.length, page.path).toBeGreaterThan(0);
       for (const figure of quoted) expect(rates, page.path).toContain(figure);
@@ -338,6 +340,61 @@ describe('a price change the vendor has announced', () => {
       expect(html, page.path).toContain(`From ${formatDay(from)}`);
       if (cacheWrite !== undefined)
         expect(html, page.path).toContain(`cache writes at $${cacheWrite} per 1M`);
+    }
+  });
+});
+
+describe('a model whose vendor publishes no cached-input price', () => {
+  // Mistral's price table prints a dash under "Cached input" for these four;
+  // the site used to publish a tenth of the input rate, taken from the feed.
+  const unpublished = today.models.filter((page) => page.model.pricing.noCachedInputPrice === true);
+  const priced = /cached[- ]input[^.|]{0,60}\$\d/i;
+
+  it('covers the Mistral models whose row shows a dash', () => {
+    expect(unpublished.map((page) => page.model.displayName).sort()).toEqual(
+      expect.arrayContaining(['Ministral 3 14B', 'Ministral 3 3B', 'Ministral 3 8B', 'Mistral Small 4']),
+    );
+    for (const { model } of unpublished) expect(model.pricing.cachedInput, model.id).toBeUndefined();
+  });
+
+  it('says the price is not published, and never that caching is absent or free', () => {
+    for (const page of unpublished) {
+      const said = text(renderModelPage(page, ctx));
+      const row = said.match(/Cached input not published not published [^.]+\./)?.[0];
+      expect(row, page.path).toContain('shows no cached-input price for this model');
+      expect(said, page.path).not.toMatch(priced);
+      expect(said, page.path).not.toMatch(
+        /(no|does not support|without) (prompt )?caching(?! and no batch)/i,
+      );
+      expect(said, page.path).not.toMatch(/cach\w+[^.]{0,30}\bfree\b/i);
+    }
+  });
+
+  it('names them on the provider page and in the full catalog', () => {
+    const provider = today.providers.find((page) => page.provider.id === 'mistral')!;
+    const said = text(renderProviderPage(provider, ctx));
+    expect(said).toMatch(/does not publish a cached-input price for [^.]*Ministral 3 3B/);
+    const full = renderLlmsFullTxt(today, {
+      siteUrl: ctx.siteUrl,
+      apiUrl: ctx.apiUrl,
+      generatedAt: ctx.generatedAt,
+    });
+    for (const { model } of unpublished) {
+      const line = full.split('\n').find((row) => row.startsWith(`| [${model.displayName}](`));
+      expect(line, model.id).toContain('| not published |');
+    }
+  });
+
+  it('gives cached tokens the batch discount instead of charging them full price', () => {
+    for (const { model } of unpublished) {
+      if (model.pricing.batchDiscount === undefined) continue;
+      const load = { systemTokens: 0, userTokens: 10_000, outputTokens: 0, turns: 1 };
+      const cached = conversationCost(model, load, { cachedInputShare: 1, useBatchApi: true });
+      const fresh = conversationCost(model, load, { cachedInputShare: 0, useBatchApi: true });
+      expect(cached.total, model.id).toBeCloseTo(fresh.total, 12);
+      expect(cached.assumptions.join(' ')).toContain(
+        `${model.displayName} publishes no cached-input rate, so cached tokens are counted at the full input rate.`,
+      );
     }
   });
 });

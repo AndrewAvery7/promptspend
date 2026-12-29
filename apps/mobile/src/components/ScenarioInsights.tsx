@@ -2,16 +2,37 @@ import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '@/components/AppText';
-import { type ComparisonRow } from '@promptspend/core';
+import { renderEmphasis, type ComparisonRow, type Workload } from '@promptspend/core';
+import { buildInsights } from '@promptspend/core/engine/insights';
 
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
-import { formatMoney, formatPercent } from '@/lib/format';
+import { formatMoney, formatPercent, regional } from '@/lib/format';
 
-export function ScenarioInsights({ onLearn, rows }: { onLearn: () => void; rows: readonly ComparisonRow[] }) {
+const REGIONAL = {
+  money: formatMoney,
+  percent: formatPercent,
+  times: (value: number) => regional(value.toFixed(1)),
+};
+
+/** The website's own sentences about this scenario, from the shared core. */
+export function ScenarioInsights({
+  onLearn,
+  revenuePerUser,
+  rows,
+  workload,
+}: {
+  onLearn: () => void;
+  revenuePerUser: number;
+  rows: readonly ComparisonRow[];
+  workload: Workload;
+}) {
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const insights = useMemo(() => buildInsights(rows), [rows]);
+  const insights = useMemo(
+    () => buildInsights(rows, workload, revenuePerUser, REGIONAL),
+    [revenuePerUser, rows, workload],
+  );
   if (insights.length === 0) return null;
   return (
     <View style={styles.card}>
@@ -19,9 +40,24 @@ export function ScenarioInsights({ onLearn, rows }: { onLearn: () => void; rows:
         What this scenario is telling you
       </Text>
       {insights.map((insight) => (
-        <View key={insight} style={styles.row}>
+        <View key={insight.id} style={styles.row}>
           <Text style={styles.marker}>→</Text>
-          <Text style={styles.body}>{insight}</Text>
+          <Text style={styles.body}>
+            {renderEmphasis(insight.text).map((part, index) => (
+              <Text
+                key={index}
+                style={
+                  part.emphasis === 'strong'
+                    ? styles.strong
+                    : part.emphasis === 'em'
+                      ? styles.emphasis
+                      : undefined
+                }
+              >
+                {part.text}
+              </Text>
+            ))}
+          </Text>
         </View>
       ))}
       <Pressable
@@ -35,38 +71,6 @@ export function ScenarioInsights({ onLearn, rows }: { onLearn: () => void; rows:
   );
 }
 
-function buildInsights(rows: readonly ComparisonRow[]): string[] {
-  const first = rows[0];
-  if (!first) return [];
-  const result: string[] = [];
-  const total = first.breakdown.inputCost + first.breakdown.cacheWriteCost + first.breakdown.outputCost;
-  const outputShare = total > 0 ? first.breakdown.outputCost / total : 0;
-  const inputTokens = first.breakdown.inputTokens;
-  const historyShare = inputTokens > 0 ? first.breakdown.historyTokens / inputTokens : 0;
-  if (outputShare >= 0.5)
-    result.push(
-      `Output drives ${formatPercent(outputShare)} of ${first.model.displayName}’s modeled conversation cost. Shorter responses are the first lever to test.`,
-    );
-  if (historyShare >= 0.25)
-    result.push(
-      `Repeated conversation history is ${formatPercent(historyShare)} of billed input. Summarization or shorter sessions can flatten the curve.`,
-    );
-  if (first.breakdown.cacheSavings > 0)
-    result.push(
-      `The cache assumption saves about ${formatMoney(first.breakdown.cacheSavings)} per conversation after the modeled write.`,
-    );
-  const last = rows[rows.length - 1];
-  if (rows.length > 1 && last && last.deltaPerMonth > 0)
-    result.push(
-      `The current shortlist spans ${formatMoney(last.deltaPerMonth)} per month and ${formatMoney(last.scaled.perYear - first.scaled.perYear)} per year on the same workload.`,
-    );
-  if (first.scaled.margin !== null)
-    result.push(
-      `AI-only gross margin is ${formatPercent(first.scaled.margin, 1)} at the entered revenue and active-user assumptions.`,
-    );
-  return result;
-}
-
 function createStyles(theme: MobileTheme) {
   return StyleSheet.create({
     card: { backgroundColor: theme.accentSoft, borderRadius: 16, gap: 10, padding: 18 },
@@ -74,6 +78,8 @@ function createStyles(theme: MobileTheme) {
     row: { alignItems: 'flex-start', flexDirection: 'row', gap: 8 },
     marker: { color: theme.accent, fontSize: 15, fontWeight: '900' },
     body: { color: theme.text, flex: 1, fontSize: 13, lineHeight: 19 },
+    strong: { fontWeight: '700' },
+    emphasis: { fontStyle: 'italic' },
     button: {
       alignItems: 'center',
       borderColor: theme.accent,

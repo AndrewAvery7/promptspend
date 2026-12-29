@@ -34,6 +34,7 @@ import { formatContext, formatDay, formatMoney } from '../engine/format';
 import { batchOffer, batchSentence } from '../pricing/batch';
 import { untilPromoEnds } from '../pricing/promo';
 import { featuredPairs, firstSeenFrom, type FeaturedRule } from './featured-pairs';
+import { ratePhrase } from './figures';
 import { fingerprint, recordedPairs, resolveLastmod, type LedgerPage, type PageLedger } from './ledger';
 import { assertUniqueSlugs, comparisonSlug, modelSlug, slugify } from './slug';
 import { WORKLOAD_PROFILES, type WorkloadProfile } from './workloads';
@@ -356,10 +357,6 @@ export function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-function rate(value: number): string {
-  return `$${Number(value.toFixed(4))}`;
-}
-
 /**
  * The first candidate that fits.
  *
@@ -402,9 +399,9 @@ function workedExample(model: Model, profile: WorkloadProfile, asOf: Date): Work
 function modelTitle(model: Model, pricing: Pricing): string {
   const name = model.displayName;
   return fitTitle([
-    `${name} pricing — ${rate(pricing.input)} in / ${rate(pricing.output)} out per 1M tokens`,
-    `${name} pricing — ${rate(pricing.input)}/${rate(pricing.output)} per 1M tokens`,
-    `${name} pricing — ${rate(pricing.input)}/${rate(pricing.output)} per 1M`,
+    `${name} pricing — ${ratePhrase(pricing.input)} in / ${ratePhrase(pricing.output)} out per 1M tokens`,
+    `${name} pricing — ${ratePhrase(pricing.input)}/${ratePhrase(pricing.output)} per 1M tokens`,
+    `${name} pricing — ${ratePhrase(pricing.input)}/${ratePhrase(pricing.output)} per 1M`,
     `${name} API pricing`,
   ]);
 }
@@ -423,8 +420,8 @@ function modelDescription(
     // A search result outlives the promotion it quotes, so it carries the end
     // date and the price after it. Only the last, priceless form is a fallback.
     const until = formatDay(intro.until);
-    const now = `${rate(pricing.input)} in / ${rate(pricing.output)} out`;
-    const then = `${rate(model.pricing.input)} / ${rate(model.pricing.output)}`;
+    const now = `${ratePhrase(pricing.input)} in / ${ratePhrase(pricing.output)} out`;
+    const then = `${ratePhrase(model.pricing.input)} / ${ratePhrase(model.pricing.output)}`;
     return fitDescription([
       `${providerName}'s ${model.displayName} costs ${now} per 1M tokens until ${until}, then ${then}. Priced here on three real workloads.`,
       `${model.displayName} costs ${now} per 1M tokens until ${until}, then ${then}. Priced on three real workloads.`,
@@ -433,10 +430,10 @@ function modelDescription(
     ]);
   }
   return fitDescription([
-    `${providerName}'s ${model.displayName} costs ${rate(pricing.input)} per 1M input tokens and ${rate(pricing.output)} per 1M output tokens. See three real workloads priced, the source and its check date.`,
-    `${providerName}'s ${model.displayName} costs ${rate(pricing.input)} per 1M input tokens and ${rate(pricing.output)} per 1M output tokens. Priced here on three real workloads.`,
-    `${model.displayName}: ${rate(pricing.input)} per 1M input tokens, ${rate(pricing.output)} per 1M output. A support chatbot on it runs ${formatCompactMoney(chatbotMonthly)}/mo.`,
-    `${model.displayName}: ${rate(pricing.input)} in / ${rate(pricing.output)} out per 1M tokens. Costed on three real workloads.`,
+    `${providerName}'s ${model.displayName} costs ${ratePhrase(pricing.input)} per 1M input tokens and ${ratePhrase(pricing.output)} per 1M output tokens. See three real workloads priced, the source and its check date.`,
+    `${providerName}'s ${model.displayName} costs ${ratePhrase(pricing.input)} per 1M input tokens and ${ratePhrase(pricing.output)} per 1M output tokens. Priced here on three real workloads.`,
+    `${model.displayName}: ${ratePhrase(pricing.input)} per 1M input tokens, ${ratePhrase(pricing.output)} per 1M output. A support chatbot on it runs ${formatCompactMoney(chatbotMonthly)}/mo.`,
+    `${model.displayName}: ${ratePhrase(pricing.input)} in / ${ratePhrase(pricing.output)} out per 1M tokens. Costed on three real workloads.`,
     `${model.displayName} API pricing, with its source and check date.`,
   ]);
 }
@@ -629,9 +626,13 @@ export function pairDifferences(
     const caches = leftCache !== undefined ? left : right;
     const other = caches === left ? right : left;
     // "On file", because a missing rate is a gap in this catalog, not proof
-    // that the vendor publishes none.
+    // that the vendor publishes none, unless the vendor's own table shows that.
     out.push(
-      `${name(caches)} has a cached-input rate, which cuts the cost of resending a long, unchanging prompt; we have none on file for ${name(other)}.`,
+      `${name(caches)} has a cached-input rate, which cuts the cost of resending a long, unchanging prompt; ${
+        other.pricing.noCachedInputPrice === true
+          ? `the vendor publishes no cached-input price for ${name(other)}`
+          : `we have none on file for ${name(other)}`
+      }.`,
     );
   } else if (
     leftCache !== undefined &&
@@ -817,7 +818,7 @@ function comparisonPage(
       ...(promos.length > 0
         ? []
         : [
-            `${left.displayName} costs ${rate(leftEffective.input)}/${rate(leftEffective.output)} per 1M tokens and ${right.displayName} ${rate(rightEffective.input)}/${rate(rightEffective.output)}. Here is the monthly bill for each on three real workloads.`,
+            `${left.displayName} costs ${ratePhrase(leftEffective.input)}/${ratePhrase(leftEffective.output)} per 1M tokens and ${right.displayName} ${ratePhrase(rightEffective.input)}/${ratePhrase(rightEffective.output)}. Here is the monthly bill for each on three real workloads.`,
           ]),
       `${left.displayName} against ${right.displayName} on rates, context window and the monthly bill for three real workloads.`,
       `${left.displayName} vs ${right.displayName}: rates and monthly cost, side by side.`,
@@ -1126,7 +1127,7 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
       const only = owned.length === 1 ? owned[0]!.model : undefined;
       const from =
         cheapest && cheapestRate !== undefined
-          ? `${rate(cheapestRate)} per 1M input tokens${until}`
+          ? `${ratePhrase(cheapestRate)} per 1M input tokens${until}`
           : undefined;
       const path = `${PROVIDERS_ROOT}${slug}/`;
       // The table is its rows: a provider page changes when one of its models

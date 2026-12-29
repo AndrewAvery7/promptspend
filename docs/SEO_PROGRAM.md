@@ -48,6 +48,23 @@ The machine-readable copy is [seo/baseline-2026-10-29.json](seo/baseline-2026-10
 | Real visitors                | 22 visits and 29 page views in the 24 hours to 2026-10-29, bots excluded (Cloudflare's cookieless counter). The earlier belief of about 11 a day was lower; one day is a thin sample                                                                                                                                                                                       |
 | Page speed for real visitors | Cloudflare Web Analytics, 24 hours to 2026-10-29, bots excluded: the largest content takes about 1.3 seconds to appear at the 75th percentile (57 ms waiting for the server, 1.28 s drawing), inside the 2.5 second good range. Interaction delay is in the good range for every sample, and there are few. Layout shift was not read. About 22 visits, so indicative only |
 
+### Reading it again, once a month
+
+The automatic check (`scripts/check-pagespeed.ts`) is a simulation on one phone
+profile. How fast the site is for real people, tap delay included, is already
+measured by the Cloudflare beacon on every page, so nothing else is loaded for
+it. On the first Monday of the month:
+
+1. Cloudflare dashboard → **Web Analytics** → `promptspend.com` → **Core Web
+   Vitals**. Set the period to 30 days and leave bots out.
+2. Write the 75th percentile of the three numbers in the change log below: LCP
+   (headline; good is 2.5 s or less), INP (tap delay; 200 ms) and CLS (layout
+   shift; 0.1).
+3. Filter by device type, phone and then desktop, and look at the slowest pages
+   listed under each number.
+
+With few visits a number moves a lot by chance: compare months, not days.
+
 ## The 90-day plan, written before the results
 
 **Status: confirmed by Andrew on 2026-10-29, as proposed.** The thresholds were guesses when they were written and are not moved after the fact. If one proves badly chosen, the change log says so and the original stays here. Review dates: day 28 is 2026-11-26, day 59 is 2026-12-27 and day 90 is 2027-01-27.
@@ -99,6 +116,7 @@ Every deploy, report, outreach message and setting change that could move these 
 | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-29 | **Featured comparisons by rule, live prices in articles.** (1) `featured-pairs.ts` picks the 30 on every build; the five pairs with the retired Gemini 4 Argon gave way to five current ones. (2) Every comparison of two current models carries the verdict per workload. (3) The two cost articles take their price tables from the catalog, and the build warns about retired models and ended offers in articles. No page, title or held list changed; `npm run review:held-comparisons` is ready for the 2027-01-27 checkpoint. See `PAGES.md`            |
+| 2026-12-29 | New family page `/models/gpt-5-6/` for "gpt-5.6 pricing", which was a 404: in the sitemap, linked from its three members. Image, video, free-tier and cover-less article pages get share images of their own. Prices and dates written one way on every generated page, which changes the words of nearly every page once without moving any `lastmod`. The three list-page headings (SEO-11) are held until after the day-90 review so they do not blur it                                                                                                    |
 | 2026-12-28 | Ahrefs crawl of 2026-12-28: 21 meta descriptions over 160 characters reworded (video, image, Claude calculator), and `check:seo` now enforces 160. Model descriptions no longer carry the daily check date, which changed about 185 of them each morning with no change to `dateModified`. Left alone on purpose: the 113 comparisons held out of the sitemap, and IndexNow only hearing about real content changes                                                                                                                                            |
 | 2026-12-24 | **Shipped three days before the day-59 review.** (1) `/free-tiers/` rewritten for "free llm api" (title, H1, limits, sources, Q&A), linked from the home page, provider pages, token counter, two articles. (2) New `/claude-token-cost-calculator/`; home title and H1 now lead with "AI token cost calculator". (4) Newest models and their main comparison listed on the home page and `/models/`, from data. (3) Image and video detail pages: no change; decide about 2027-01-24.                                                                         |
 | 2026-12-12 | Model pages: the 14 models with a sourced benchmark row (`data/benchmarks.json`) show it in an Independent benchmark section, and every model page lists its featured comparisons first among its six comparison links, so those links reach the pages with full analysis                                                                                                                                                                                                                                                                                      |

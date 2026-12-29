@@ -107,6 +107,34 @@ ${video.models
 `;
 }
 
+/** One row of `/v1/prices`, from today's catalog, so a reader knows the shape before fetching it. */
+function exampleRow(set: PageSet): string {
+  const page = set.models.find((entry) => entry.rank !== null) ?? set.models[0];
+  if (!page) return '';
+  const { model, effective } = page;
+  const row = {
+    id: model.id,
+    provider: model.providerId,
+    displayName: model.displayName,
+    input: effective.input,
+    output: effective.output,
+    cachedInput: effective.cachedInput ?? null,
+    cacheWrite: effective.cacheWrite ?? null,
+    contextWindow: model.contextWindow,
+    status: model.status,
+    lastVerified: model.provenance.lastVerified,
+    source: model.provenance.source,
+  };
+  return `
+One row of \`/v1/prices\`, shortened to its main fields. \`source\` is \`vendor\` when
+\`lastVerified\` is the day the price was read on the vendor's own page:
+
+\`\`\`json
+${JSON.stringify(row)}
+\`\`\`
+`;
+}
+
 export function renderLlmsTxt(set: PageSet, input: LlmsTxtInput): string {
   const { siteUrl, apiUrl, generatedAt, freeTiers, writing, images, video } = input;
   const writingSection =
@@ -203,7 +231,7 @@ came from.
 - [Receipt specification](${siteUrl}/receipt/spec.json): the exact visible instructions, scope and failure behavior used by the copy object
 - [Full catalog as one markdown file](${siteUrl}/llms-full.txt): every model's rates in a single table, cheapest first
 - [Homepage as markdown](${siteUrl}/index.md): what the tool does and where everything lives
-
+${exampleRow(set)}
 Prefer the API over scraping these pages. It is faster, it is versioned, and it
 will not break when the HTML changes.
 
@@ -236,7 +264,9 @@ ${freeTierSection}${imagesSection(siteUrl, images)}${videoSection(siteUrl, video
 
 - \`cachedInput\` is the rate for input served from the provider's prompt cache;
   \`cacheWrite\` is what it costs to put a prefix there, and it is *higher* than
-  the base input rate at both OpenAI and Anthropic.
+  the base input rate at both OpenAI and Anthropic. When \`cachedInput\` is missing
+  we have no such rate on file; \`noCachedInputPrice: true\` means the vendor's own
+  price table shows none, which is not the same as free or as "no caching".
 - \`longContext\`, where a model has one, replaces the base rates for a request
   above its threshold — the **whole** request, not just the excess.
 - \`batchDiscount\` is a multiplier: 0.5 means half price. When it is missing we have no batch rate on file, which is not the same as the vendor offering none; \`noBatchDiscount: true\` means the vendor's own page shows there is none.
@@ -319,7 +349,12 @@ export function renderLlmsFullTxt(set: PageSet, input: LlmsTxtInput): string {
         if (pending) notes.push(`${pending.label}: ${pending.detail}`);
         else notes.push(`FLAGGED FOR REVIEW: ${model.provenance.reviewNote ?? 'awaiting a human check'}`);
       }
-      const cached = effective.cachedInput === undefined ? 'n/a' : rateText(effective.cachedInput);
+      const cached =
+        effective.cachedInput !== undefined
+          ? rateText(effective.cachedInput)
+          : effective.noCachedInputPrice === true
+            ? 'not published'
+            : 'n/a';
       return `| [${cell(markdownLabel(model.displayName))}](${siteUrl}${page.path}) | ${cell(page.providerName)} | ${rateText(effective.input)} | ${rateText(effective.output)} | ${cached} | ${SOURCE_TYPE[model.provenance.source]} | ${checkedPhrase(model.provenance)} | ${cell(notes.join('; '))} |`;
     });
 
@@ -337,7 +372,7 @@ only that a feed listed it.
 
 Rows with "FLAGGED FOR REVIEW" in Notes are awaiting a human check (sources
 disagree, the price is stale, or the model is new): do not present those as settled. "n/a" means no cached-input
-rate is recorded. Where an intro rate is in force the table shows it, with its end
+rate is recorded; "not published" means the vendor's own price table shows none. Where an intro rate is in force the table shows it, with its end
 date and the standard rate in Notes.
 
 ## Models, cheapest first

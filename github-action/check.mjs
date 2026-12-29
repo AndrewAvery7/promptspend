@@ -28,6 +28,13 @@ export const LOCK_COMMENT =
   'Commit it. The check fails when a rate recorded here moves or a model here is retired; ' +
   're-run with update: true to accept the new rates.';
 
+/**
+ * What a model id may look like. The lockfile can come from a stranger's pull
+ * request, and its names end up in this action's outputs and messages, so one
+ * with a line break, markup or shell characters in it is not a model name.
+ */
+export const MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,120}$/;
+
 /** A comma- or newline-separated input, trimmed, without blanks or duplicates. */
 export function parseList(text) {
   return [
@@ -106,7 +113,11 @@ export function evaluate({ lock, models, watched, failOn, today }) {
   const warnings = [];
   const next = {};
 
-  for (const id of [...watched].sort()) {
+  const names = [...watched].filter((id) => MODEL_ID.test(id)).sort();
+  if (names.length < watched.length)
+    warnings.push(`${watched.length - names.length} name(s) that cannot be model ids were ignored.`);
+
+  for (const id of names) {
     const model = byId.get(id);
     if (!model) {
       warnings.push(`${id}: not in the PromptSpend catalog, so it is not checked.`);
@@ -120,8 +131,9 @@ export function evaluate({ lock, models, watched, failOn, today }) {
     const before = lock?.models?.[id];
     const changes = [];
     if (before) {
-      for (const field of new Set([...Object.keys(before.rates ?? {}), ...Object.keys(now.rates)])) {
-        const from = before.rates?.[field];
+      for (const field of RATE_FIELDS) {
+        const recorded = before.rates?.[field];
+        const from = typeof recorded === 'number' ? recorded : undefined;
         const to = now.rates[field];
         if (from !== to) changes.push({ field, from: from ?? null, to: to ?? null });
       }

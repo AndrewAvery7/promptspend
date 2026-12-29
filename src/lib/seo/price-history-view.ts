@@ -17,89 +17,14 @@
  */
 import type { HistoryRow, PriceHistory } from '../pricing/history';
 
-/** The two headline rates, the only ones drawn as lines. */
-export type ChartRate = 'input' | 'output';
-
-export interface StepPoint {
-  date: string;
-  value: number;
-}
-
-export interface RateChange {
-  date: string;
-  field: string;
-  /** Empty means the rate had not been recorded. */
-  from: string;
-  to: string;
-  unit: string;
-  /** `price`: the vendor changed it. `correction`: PromptSpend read a better page. */
-  kind: 'price' | 'correction';
-}
-
-export interface ModelHistory {
-  /** The day PromptSpend first listed the model; null if it never did. */
-  listedOn: string | null;
-  /** Set when the model has since left the catalog. */
-  delistedOn: string | null;
-  /** Step series for the two headline rates, oldest first. */
-  series: Record<ChartRate, StepPoint[]>;
-  /** Every vendor repricing and correction, any rate, oldest first. */
-  changes: RateChange[];
-}
-
-const CHART_RATES: readonly ChartRate[] = ['input', 'output'];
-
-function numeric(raw: string): number | null {
-  if (raw.trim() === '') return null;
-  const value = Number(raw);
-  return Number.isFinite(value) ? value : null;
-}
-
-export function modelHistory(history: PriceHistory, modelId: string): ModelHistory {
-  const series: Record<ChartRate, StepPoint[]> = { input: [], output: [] };
-  const changes: RateChange[] = [];
-  let listedOn: string | null = null;
-  let delistedOn: string | null = null;
-
-  // Rows are in commit order, which is date order.
-  for (const row of history.rows) {
-    if (row.model_id !== modelId) continue;
-
-    if (row.change === 'listed') {
-      // A re-listing after a delisting starts the record afresh.
-      if (listedOn === null || delistedOn !== null) {
-        listedOn = listedOn ?? row.date;
-        delistedOn = null;
-      }
-    } else if (row.change === 'delisted') {
-      delistedOn = row.date;
-    }
-
-    if (row.change === 'price' || row.change === 'correction') {
-      changes.push({
-        date: row.date,
-        field: row.field,
-        from: row.old_value,
-        to: row.new_value,
-        unit: row.unit,
-        kind: row.change,
-      });
-    }
-
-    if (row.change === 'listed' || row.change === 'price' || row.change === 'correction') {
-      const rate = CHART_RATES.find((name) => name === row.field);
-      const value = rate ? numeric(row.new_value) : null;
-      if (rate && value !== null) series[rate].push({ date: row.date, value });
-    }
-  }
-
-  return { listedOn, delistedOn, series, changes };
-}
-
-/** Whether a headline rate ever took more than one value: the only case a line says anything. */
-export function hasChartableMove(view: ModelHistory): boolean {
-  return CHART_RATES.some((rate) => new Set(view.series[rate].map((point) => point.value)).size > 1);
-}
+export {
+  hasChartableMove,
+  modelHistory,
+  type ChartRate,
+  type ModelHistory,
+  type RateChange,
+  type StepPoint,
+} from '../pricing/history';
 
 export interface Repricing {
   date: string;
@@ -139,4 +64,10 @@ export function recentRepricings(history: PriceHistory, limit: number): Repricin
 
 export function correctionCount(history: PriceHistory): number {
   return history.rows.filter((row) => row.change === 'correction').length;
+}
+
+function numeric(raw: string): number | null {
+  if (raw.trim() === '') return null;
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : null;
 }

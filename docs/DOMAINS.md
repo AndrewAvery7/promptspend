@@ -88,6 +88,36 @@ The naming reads backwards — `api.promptspend.dev` is the private alerts API a
 into the deployed site's configuration, its Content Security Policy and every
 existing push subscription.
 
+### What Cloudflare keeps, and for how long
+
+| Address     | Kept                                  | Why                                            |
+| ----------- | ------------------------------------- | ---------------------------------------------- |
+| Pages       | 10 minutes, in the browser            | GitHub Pages' own answer; Cloudflare adds none |
+| `/assets/*` | 1 year, in the browser and Cloudflare | A built file's name changes when its text does |
+
+The one-year rule lives in the Cloudflare dashboard (**Caching → Cache Rules**).
+On December 29, 2026 it also covered "not found" answers, so a file missing for a
+moment could stay missing in a visitor's browser for a year. Two settings limit
+it to real files:
+
+1. In that Cache Rule, **Edge TTL → Status code TTL**: range 400 to 599, **no
+   store**.
+2. **Rules → Transform Rules → Modify Response Header**: when
+   `starts_with(http.request.uri.path, "/assets/") and http.response.code ge 400`,
+   set static `Cache-Control` to `no-store`. A Cache Rule cannot set the browser's
+   time by status code, so this needs its own rule.
+
+Then **Caching → Configuration → Purge Everything**, once. To check, ask for a
+file that does not exist and look for `no-store`:
+
+```bash
+curl -sI https://promptspend.com/assets/not-a-file-$RANDOM.js | grep -i cache-control
+```
+
+Each release also keeps the scripts and styles of the last three days
+(`scripts/keep-previous-assets.mjs`, listed in `/release-assets.json`), so a page
+opened just before a release still finds its own.
+
 ### Why `.dev` is not simply a redirect
 
 A redirect is the safe answer and it earns nothing. The most valuable asset this
@@ -262,8 +292,9 @@ Every step is reversible without data loss.
 
 - **Site:** clear the `SITE_URL` and `BASE_PATH` variables and redeploy. The
   `CNAME` file stops being emitted and Pages falls back to `github.io`.
-- **API:** remove `routes` from `wrangler.jsonc` and deploy; the
-  `workers.dev` hostname never goes away.
+- **API:** remove `routes` from `wrangler.jsonc`, add `"workers_dev": true` and
+  deploy; the `workers.dev` hostname is off while the Worker has routes (404 on
+  December 29, 2026).
 - **Email:** set `EMAIL_TRANSPORT` back to `console`. Flows keep working and log
   instead of sending.
 

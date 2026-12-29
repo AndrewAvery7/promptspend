@@ -10,7 +10,7 @@ only updates signed with PromptSpend's key.
 | Storage                 | R2 bucket `promptspend-updates`                                                              |
 | App configuration       | `apps/mobile/app.json` → `runtimeVersion`, `updates`                                         |
 | Signing certificate     | `apps/mobile/certs/certificate.pem` (in the repo; public)                                    |
-| Signing private key     | `%USERPROFILE%\.promptspend\updates-signing\private-key.pem` (never in the repo)             |
+| Signing private key     | On the maintainer's computer and in the password manager (never in the repo)                 |
 | Publish / rollback tool | `apps/mobile/scripts/publish-update.mjs`                                                     |
 | Protocol                | [Expo Updates v1](https://docs.expo.dev/technical-specs/expo-updates-1/)                     |
 
@@ -98,7 +98,7 @@ run `node scripts/publish-update.mjs --verify` and confirm a phone running the
 From a clean checkout of `main` that has the fix merged:
 
 ```powershell
-Set-Location "C:\Users\andre\OneDrive\Documents\Claude\Projects\PromptSpend\promptspend\apps\mobile"
+Set-Location "<your checkout>\apps\mobile"
 npm.cmd ci
 Set-Location ..\..\updates
 npm.cmd ci
@@ -173,16 +173,23 @@ recover, fix the problem and publish a normal update, which replaces the
 directive.
 
 `node scripts/publish-update.mjs --verify` checks what is live without changing
-anything.
+anything. The service-health workflow does the same four times a day for every
+version the stores have (`scripts/check-live-updates.mjs`) and opens an issue if
+a signature, a file, the platform or the version is wrong.
+
+The platform and version are part of what is signed, so an iPhone update copied
+to the Android address, or an old version's update to a new one, is refused by
+the server and reported by the check, though its signature is good. Updates
+signed before December 29, 2026 name no platform and are still accepted.
 
 ## The signing key
 
 - The private key signs every update. With it, anyone could run code on every
-  phone that has the app. It lives only at
-  `%USERPROFILE%\.promptspend\updates-signing\private-key.pem`.
-- **Back it up to the password manager** (owner step; nobody has confirmed it is
-  done as of December 29, 2026). If it is lost, no further updates can
-  be published to existing builds. Publishing resumes only from a new store
+  phone that has the app. It is on the maintainer's computer, outside every
+  repository, with a copy in the password manager (confirmed December 29, 2026).
+  Where exactly is not written here on purpose: this repository is public. The
+  publish script finds it, or takes its place from `PROMPTSPEND_UPDATES_KEY`.
+- If both copies are lost, no further updates can be published to existing builds. Publishing resumes only from a new store
   release carrying a new certificate.
 - If it leaks: generate a new pair, commit the new certificate, bump `version`
   and ship a store release. Then publish a rollback to the old versions if
@@ -194,8 +201,8 @@ anything.
 Regenerating (only for rotation):
 
 ```powershell
-Set-Location "C:\Users\andre\OneDrive\Documents\Claude\Projects\PromptSpend\promptspend\apps\mobile"
-npx.cmd expo-updates codesigning:generate --key-output-directory "$env:USERPROFILE\.promptspend\updates-signing" --certificate-output-directory certs --certificate-validity-duration-years 10 --certificate-common-name "Crestwood Holdings Management LLC - PromptSpend updates"
+Set-Location "<your checkout>\apps\mobile"
+npx.cmd expo-updates codesigning:generate --key-output-directory "<the key folder>" --certificate-output-directory certs --certificate-validity-duration-years 10 --certificate-common-name "Crestwood Holdings Management LLC - PromptSpend updates"
 ```
 
 ## Privacy
@@ -211,10 +218,11 @@ points anywhere but `updates.promptspend.dev`, or if signing is removed.
 
 ## Deploying the server
 
-The Worker is deployed by hand, like the other Workers in this repo:
+A merge to `main` that changes `updates/` deploys it (`deploy-services.yml`),
+then checks that every live update still verifies. By hand:
 
 ```powershell
-Set-Location "C:\Users\andre\OneDrive\Documents\Claude\Projects\PromptSpend\promptspend\updates"
+Set-Location "<your checkout>\updates"
 npm.cmd ci
 npm.cmd run verify
 npx.cmd wrangler deploy

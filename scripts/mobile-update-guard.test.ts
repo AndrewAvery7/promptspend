@@ -1,8 +1,11 @@
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 // @ts-expect-error plain JavaScript, shared with the command-line scripts
 import * as guard from '../apps/mobile/scripts/lib/release-guard.mjs';
+// @ts-expect-error plain JavaScript, shared with the command-line scripts
+import { checkLiveUpdate, madeFor } from '../apps/mobile/scripts/lib/live-update.mjs';
 // @ts-expect-error plain JavaScript, shared with the command-line scripts
 import * as release from '../apps/mobile/scripts/lib/update-release.mjs';
 
@@ -153,10 +156,11 @@ describe('back to the previous update', () => {
 
   it('sends the same files under a new id and time, or phones would ignore them', () => {
     const manifest = JSON.stringify({ id: 'old', createdAt: 'then', launchAsset: { hash: 'A' } });
-    expect(JSON.parse(reissue(manifest, 'new', 'now'))).toEqual({
+    expect(JSON.parse(reissue(manifest, 'new', 'now', 'ios'))).toEqual({
       id: 'new',
       createdAt: 'now',
       launchAsset: { hash: 'A' },
+      metadata: { platform: 'ios' },
     });
   });
 });
@@ -165,4 +169,63 @@ it('uses the same number of rollout groups in the app, the server and the publis
   const inApp = /ROLLOUT_GROUPS = (\d+)/.exec(read('apps/mobile/src/lib/appUpdates.ts'))?.[1];
   const onServer = /ROLLOUT_GROUPS = (\d+)/.exec(read('updates/src/index.ts'))?.[1];
   expect([inApp, onServer]).toEqual([String(release.ROLLOUT_GROUPS), String(release.ROLLOUT_GROUPS)]);
+});
+
+describe('checking what the live server offers', () => {
+  const keys = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const file = Buffer.from('the app code');
+  const hash = createHash('sha256').update(file).digest('base64url');
+  const manifestFor = (platform: string, runtimeVersion: string) =>
+    JSON.stringify({
+      id: 'one',
+      runtimeVersion,
+      launchAsset: { key: 'bundle', hash, url: `https://updates.test/assets/${hash}` },
+      assets: [],
+      metadata: madeFor(platform, runtimeVersion).manifest,
+    });
+  const signed = (body: string, key = keys.privateKey) =>
+    sign('sha256', Buffer.from(body), key).toString('base64');
+
+  /** A server that answers every manifest request with this signed part. */
+  const check = (
+    name: 'manifest' | 'directive',
+    body: string,
+    { signature = signed(body), served = file }: { signature?: string; served?: Buffer } = {},
+  ) =>
+    checkLiveUpdate({
+      platform: 'ios',
+      runtimeVersion: '1.0.0',
+      certificate: keys.publicKey,
+      fetch: async (url: string) =>
+        url.includes('/assets/')
+          ? new Response(new Uint8Array(served))
+          : new Response(
+              `--b\r\ncontent-disposition: form-data; name="${name}"\r\nexpo-signature: sig="${signature}", keyid="main"\r\n\r\n${body}\r\n--b--\r\n`,
+              { headers: { 'content-type': 'multipart/mixed; boundary=b' } },
+            ),
+    });
+
+  it('accepts an update signed for this platform and version', async () => {
+    expect(await check('manifest', manifestFor('ios', '1.0.0'))).toMatchObject({ ok: true, id: 'one' });
+  });
+
+  it('refuses a well-signed update made for the other platform or another version', async () => {
+    expect((await check('manifest', manifestFor('android', '1.0.0'))).message).toContain(
+      'signed for android',
+    );
+    expect((await check('manifest', manifestFor('ios', '0.9.0'))).message).toContain('version 0.9.0');
+    const directive = JSON.stringify({
+      type: 'rollBackToEmbedded',
+      extra: madeFor('android', '1.0.0').directive,
+    });
+    expect((await check('directive', directive)).ok).toBe(false);
+  });
+
+  it('refuses a changed manifest, another key and a changed file', async () => {
+    const body = manifestFor('ios', '1.0.0');
+    const other = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
+    expect((await check('manifest', body.replace('one', 'two'), { signature: signed(body) })).ok).toBe(false);
+    expect((await check('manifest', body, { signature: signed(body, other) })).ok).toBe(false);
+    expect((await check('manifest', body, { served: Buffer.from('other code') })).ok).toBe(false);
+  });
 });

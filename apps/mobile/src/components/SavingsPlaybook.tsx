@@ -14,6 +14,8 @@ import { LiveText } from '@/components/Live';
 import { formatMoney, formatPercent } from '@/lib/format';
 
 interface SavingsPlaybookProps {
+  /** The day the rest of the screen is priced on. */
+  asOf: Date;
   batchEnabled: boolean;
   cacheEnabled: boolean;
   cacheSharePercent: number;
@@ -26,6 +28,7 @@ interface SavingsPlaybookProps {
 }
 
 export function SavingsPlaybook({
+  asOf,
   batchEnabled,
   cacheEnabled,
   cacheSharePercent,
@@ -57,6 +60,7 @@ export function SavingsPlaybook({
         comparisonRows,
         model,
         options: {
+          asOf,
           cachedInputShare: cacheEnabled ? cacheSharePercent / 100 : 0,
           reasoningMultiplier,
           useBatchApi: batchEnabled,
@@ -65,6 +69,7 @@ export function SavingsPlaybook({
         workload: effectiveWorkload,
       }),
     [
+      asOf,
       batchEnabled,
       cacheEnabled,
       cacheSharePercent,

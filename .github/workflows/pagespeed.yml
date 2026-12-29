@@ -14,13 +14,16 @@ on:
 permissions:
   contents: read
 
+# Releases can land minutes apart. Only the newest is worth measuring.
+concurrency:
+  group: pagespeed
+  cancel-in-progress: true
+
 jobs:
   pagespeed:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -32,3 +35,5 @@ jobs:
       - if: github.event_name == 'workflow_run'
         run: sleep 60
       - run: npx tsx scripts/check-pagespeed.ts
+        env:
+          PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
