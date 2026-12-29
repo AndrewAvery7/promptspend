@@ -1048,6 +1048,14 @@ a.section-card:focus-visible {
   background: var(--warn-soft);
   color: var(--warn);
 }
+/* A badge that is a sentence ("Change reported Dec 29, awaiting confirmation"):
+   it wraps inside a table cell instead of widening the column. */
+.badge--sentence {
+  letter-spacing: 0;
+  white-space: normal;
+  text-align: left;
+  border-radius: 8px;
+}
 .badge--cheapest {
   background: var(--save);
   color: #fff;

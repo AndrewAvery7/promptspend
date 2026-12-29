@@ -86,8 +86,12 @@ shape that DeepSeek's JSON mode is only told about; the report names which one r
 raises `vendor-page-mismatch` carrying both figures. A page that cannot be read changes nothing, and the
 30-day rule remains the backstop for one that stays unreadable. Three things are deliberate:
 
-- **It never writes a price.** The page is evidence; the override is the claim. Only a person resolves a
-  mismatch, the same way only a person resolves an OpenRouter disagreement.
+- **It never writes a price, and an AI reading alone never moves one.** The page is evidence; the override
+  is the claim. A reading whose figure the page does not print is thrown away. A person resolves a
+  mismatch, with one exception the owner approved on 2026-12-29: when the vendor's page and the feed agree
+  within 1%, the sync corrects the record itself (`scripts/lib/auto-correct.ts`) and says so in
+  `docs/pricing-changelog.md`. The new figures must be found on the page in plain code, the move must be
+  half or less, no promotion may be involved, and every other rate on the row must still be printed.
 - **The reading is blind.** The model is told which rows to find and nothing about what the record says,
   so it cannot confirm a figure by echoing it. A row may carry a `verifyHint` — one sentence naming where
   on the page to read, handed to the reader verbatim — and that is the one thing a person may say to it.
@@ -102,6 +106,15 @@ raises `vendor-page-mismatch` carrying both figures. A page that cannot be read 
   recorded `intro`, the date moves — that is the figure visitors are billed and the site shows — and the
   list price stays a claim the page cannot settle until the window closes, when the page prints it and the
   check catches any error the morning it starts to matter.
+
+**Why each figure has its own date.** `lastVerified` is one date for a row, and it moves when the input,
+output and cached-input rates are confirmed. A row can also hold cache writes, storage, long-prompt rates
+and a promotion's own rates, and for those the row's date claimed more than anyone had checked.
+`public/data/price-evidence.json` is the exact record: for every figure, the last day it was seen on the
+vendor's page, the page, and the line it stands in. Plain code finds it (`scripts/lib/price-evidence.ts`);
+where a page's layout defeats that, a rate the AI reading confirmed is dated without a line. A figure that
+was never found has no entry. `figureChecks` in `src/lib/pricing/evidence.ts` turns this into what a page
+may truthfully say.
 
 **`lastChanged` is optional, and absent is a real answer.** It is written only when `pricingChanged`
 — the same comparison the changelog uses, exported from `scripts/lib/diff.ts` so the two cannot form a
@@ -236,13 +249,17 @@ no way to display a number without also being able to display why it is that num
 
 A hybrid, because honesty is cheaper than false precision:
 
-- **Exact** for OpenAI-family models. `js-tiktoken/lite` plus a single ranks file, dynamically imported so
-  it never enters the initial bundle and is fetched only when someone pastes text.
+- **Exact** for OpenAI-family models, from `js-tiktoken`'s vocabulary files and our own merge loop
+  (`bpe.ts`), whose time grows with the text rather than with the square of its longest unbroken run. A test
+  holds its counts to the library's. The website counts in a worker (`background.ts`), so a paste cannot
+  hold up the page, and each vocabulary is a file of its own, fetched only when someone pastes text for a
+  model that needs it. The VS Code extension counts in its own thread (`index.ts`).
 - **Estimated** everywhere else, from published characters-per-token ratios held in the catalog per model,
   with CJK counted separately because it tokenizes two to three times more densely.
 
-The method is part of the return value, and the UI shows it. A failed tokenizer load degrades to the
-estimate rather than breaking the page.
+The method is part of the return value, and the UI shows it. A tokenizer that cannot load, or a count that
+runs past two seconds, degrades to the labeled estimate rather than breaking the page, and the next count
+tries again.
 
 ## State (`src/state/`)
 
@@ -254,7 +271,8 @@ whenever a field is in paste mode, and records which fields those were in `paste
 last step the link carried whatever the slider last said while the screen showed something else, and told
 the reader it had restored their estimate.
 
-Exact counts are cached because tokenising the same string twice is waste, but the cache is bounded and
+Each pasted text is measured once, and models that share a tokenizer share its count. Exact counts are
+cached because tokenising the same string twice is waste, but the cache is bounded and
 keyed by a hash rather than by the text: keying by the text left a full copy of every keystroke's prompt
 alive for the rest of the session.
 
@@ -337,7 +355,7 @@ runners actually report rather than to what anyone remembers.
 
 **What closed, and what did not.** This section used to name three gaps — no browser suite, no automated
 axe pass, no visual-regression snapshots — and call Playwright plus axe the obvious next investment. Both
-landed: 600 browser tests at four viewports, and an axe pass at WCAG 2.1 A and AA that immediately found
+landed: 604 browser tests at four viewports, and an axe pass at WCAG 2.1 A and AA that immediately found
 two real defects, each a scrollable region no keyboard could reach.
 
 Screenshot diffing is still absent, and now deliberately rather than pending. A visual suite has a real

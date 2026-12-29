@@ -9,6 +9,7 @@ import { validateCatalog, type PricingCatalog } from '../src/lib/pricing/types';
 import { validateSpecialties } from '../src/lib/pricing/specialty';
 import type { SyncStatus } from '../src/lib/pricing/health';
 import { catalogHash } from './lib/diff';
+import { displayNameProblem } from './lib/feed-guard';
 import { validateImageSection } from './lib/image-catalog';
 import { validateVideoSection } from './lib/video-catalog';
 
@@ -19,7 +20,15 @@ const STATUS_PATH = resolve(ROOT, 'public/data/sync-status.json');
 const catalog = JSON.parse(await readFile(CATALOG_PATH, 'utf8')) as PricingCatalog;
 // validateSpecialties is the publishing pipeline's strict check for
 // specialized models; installed apps run validateCatalog alone.
-const errors = [...validateCatalog(catalog), ...validateSpecialties(catalog)];
+// The name rule is the pipeline's alone too, for the same reason.
+const errors = [
+  ...validateCatalog(catalog),
+  ...validateSpecialties(catalog),
+  ...catalog.models.flatMap((model) => {
+    const why = displayNameProblem(model.displayName);
+    return why === undefined ? [] : [`${model.id}: display name ${why}`];
+  }),
+];
 
 if (errors.length > 0) {
   console.error(`✗ ${CATALOG_PATH} is invalid:`);

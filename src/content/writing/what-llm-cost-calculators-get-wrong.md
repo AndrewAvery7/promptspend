@@ -59,7 +59,10 @@ runnable tokenizer (`o200k_base`), so an exact count is possible
 client-side. Anthropic doesn't ship a public tokenizer at all — counting
 happens server-side — so anything outside OpenAI's family is necessarily a
 calibrated estimate: roughly 3.6 characters per token for English prose, 1.5
-for CJK text, tuned against real samples rather than the model's own code.
+for CJK text on Claude 4.6 and earlier, and fewer (about 2.8 and 1.15) on
+Claude 4.7 and later, which
+[Anthropic says](https://platform.claude.com/docs/en/about-claude/pricing)
+produce about 30% more tokens for the same text.
 A calculator that applies one ratio to every model it lists is applying an
 OpenAI-shaped assumption to providers that never agreed to it, and it won't
 say which of its numbers are exact and which are guesses, because it isn't

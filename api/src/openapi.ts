@@ -270,6 +270,18 @@ export function openApiDocument(origin: string): unknown {
           needsReview: { type: 'boolean' },
           reviewNote: { type: 'string' },
           reviewCodes: { type: 'array', items: { type: 'string' } },
+          pendingChange: {
+            type: 'object',
+            description:
+              'A new price one feed reports and no second source confirms yet. The row keeps the last confirmed price until one does.',
+            required: ['input', 'output', 'reportedOn'],
+            properties: {
+              input: { type: 'number' },
+              output: { type: 'number' },
+              cachedInput: { type: 'number' },
+              reportedOn: { type: 'string', format: 'date' },
+            },
+          },
           stale: { type: 'boolean' },
           statusBeforeStale: {
             type: 'string',

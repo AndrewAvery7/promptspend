@@ -515,6 +515,24 @@ describe('rendered pages', () => {
     expect(html).toContain('sources disagree by 40%');
   });
 
+  it('shows the confirmed price and says a reported change is waiting', () => {
+    const provenance = {
+      source: 'litellm' as const,
+      lastVerified: '2026-12-28',
+      needsReview: true,
+      reviewNote: 'the price feed moved 900%',
+      pendingChange: { input: 5, output: 15, reportedOn: '2026-12-29' },
+    };
+    const set = buildPages(catalog([model('held', { pricing: { input: 0.5, output: 1.5 }, provenance })]), {
+      asOf: ASOF,
+    });
+    const html = renderModelPage(set.models[0]!, recordingContext());
+
+    expect(html).toContain('Change reported Dec 29, awaiting confirmation');
+    expect(html).toContain('$5 in / $15 out');
+    expect(html).not.toContain('flagged for review');
+  });
+
   it('shows a small gap as a percentage and a large one as a multiple', () => {
     const set = buildPages(
       catalog([
