@@ -8,6 +8,7 @@ export * from './pricing/catalog';
 export * from './pricing/health';
 export * from './pricing/promo';
 export * from './pricing/specialty';
+export * from './pricing/tolerant';
 export * from './pricing/types';
 export * from './images/types';
 export * from './video/types';

@@ -17,6 +17,11 @@ export function helpHref(entryId: string): Href {
   return `${String(APP_ROUTES.learn)}?help=${encodeURIComponent(entryId)}` as Href;
 }
 
+/** Home with every saved scenario listed, for choosing what to remove. */
+export function savedScenariosHref(): Href {
+  return `${String(APP_ROUTES.home)}?saved=all` as Href;
+}
+
 /** One image model's page inside the Images section. */
 export function imageModelHref(modelId: string): Href {
   return `${String(APP_ROUTES.images)}?model=${encodeURIComponent(modelId)}` as Href;

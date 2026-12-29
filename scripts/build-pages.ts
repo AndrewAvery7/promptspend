@@ -20,7 +20,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { articleMeta, imageSize } from '@/lib/seo/article-meta';
-import { dirname, resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { PricingCatalog } from '@/lib/pricing/types';
@@ -118,6 +118,14 @@ const INFORMATION_DIR = resolve(ROOT, 'src/content/information');
 const FREE_TIERS = resolve(ROOT, 'data/free-tiers.json');
 const FREE_TIER_CHECK = resolve(ROOT, 'public/data/free-tier-check.json');
 const SYNC_STATUS = resolve(ROOT, 'public/data/sync-status.json');
+/**
+ * The address the phone app reads prices from. `/data/` stays for older apps
+ * and everyone else. When a price file has to change in a way released apps
+ * cannot read, the new form gets the next number and this one keeps being
+ * written in the old form until those apps are gone.
+ */
+const APP_DATA_VERSION = 'v2';
+const APP_DATA_FILES = [CATALOG, SYNC_STATUS, IMAGE_CATALOG, VIDEO_CATALOG];
 const FEATURED = resolve(ROOT, 'data/featured-comparisons.json');
 const SITEMAP_HELD = resolve(ROOT, 'data/sitemap-held-comparisons.json');
 const BENCHMARKS = resolve(ROOT, 'data/benchmarks.json');
@@ -301,6 +309,10 @@ async function main(): Promise<void> {
     console.error('✗ dist/ does not exist — run `npm run build` first.');
     process.exitCode = 1;
     return;
+  }
+
+  for (const file of APP_DATA_FILES) {
+    await writeFileAt(`data/${APP_DATA_VERSION}/${basename(file)}`, await readFile(file, 'utf8'));
   }
 
   const raw: unknown = JSON.parse(await readFile(CATALOG, 'utf8'));

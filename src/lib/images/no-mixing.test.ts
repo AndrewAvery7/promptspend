@@ -70,6 +70,10 @@ const IMAGE_FILE_READERS = new Set([
   'apps/mobile/src/data/imageCatalog.ts',
   'apps/mobile/src/data/__tests__/imageCatalog-test.ts',
   'apps/mobile/src/lib/__tests__/imageNoMixing-test.ts',
+  // These check that released apps can read each published file. They look
+  // at one catalog at a time and never use a price.
+  'scripts/lib/released-apps.test.ts',
+  'packages/core/src/pricing/tolerant.test.ts',
 ]);
 
 /** Every text tool, by the file that loads its prices. Each must read pricing.json. */
