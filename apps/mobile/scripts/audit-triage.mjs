@@ -283,7 +283,8 @@ function tryFix(before) {
     },
   });
   const changed = run('git', ['diff', '--quiet', '--', 'package.json', 'package-lock.json']).status !== 0;
-  if (!changed) return `No non-major fix at least ${MIN_RELEASE_AGE_DAYS} days old was available; package.json and the lockfile are unchanged.`;
+  if (!changed)
+    return `No non-major fix at least ${MIN_RELEASE_AGE_DAYS} days old was available; package.json and the lockfile are unchanged.`;
   // `npm audit fix` also takes whatever patch releases are newer — on
   // 2026-09-06 it moved expo 57.0.19 → 57.0.20 and fixed nothing. A lockfile
   // change that removes no finding is Expo patch drift, which expo-drift.yml

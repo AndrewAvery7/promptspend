@@ -210,7 +210,9 @@ describe('checking what the live server offers', () => {
   });
 
   it('refuses a well-signed update made for the other platform or another version', async () => {
-    expect((await check('manifest', manifestFor('android', '1.0.0'))).message).toContain('signed for android');
+    expect((await check('manifest', manifestFor('android', '1.0.0'))).message).toContain(
+      'signed for android',
+    );
     expect((await check('manifest', manifestFor('ios', '0.9.0'))).message).toContain('version 0.9.0');
     const directive = JSON.stringify({
       type: 'rollBackToEmbedded',

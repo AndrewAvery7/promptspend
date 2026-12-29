@@ -451,6 +451,6 @@ describe('what SECURITY.md says about the site itself', () => {
   });
 
   it('says who sets the headers a static host cannot', () => {
-    expect(security).toContain("Cloudflare, in front of it, adds the ones a `<meta>` tag cannot carry");
+    expect(security).toContain('Cloudflare, in front of it, adds the ones a `<meta>` tag cannot carry');
   });
 });

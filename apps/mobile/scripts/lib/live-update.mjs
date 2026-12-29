@@ -53,7 +53,11 @@ export async function checkLiveUpdate({
   origin = UPDATE_ORIGIN,
 }) {
   const where = `${platform} ${runtimeVersion}`;
-  const bad = (message) => ({ ok: false, kind: /** @type {const} */ ('error'), message: `${where}: ${message}` });
+  const bad = (message) => ({
+    ok: false,
+    kind: /** @type {const} */ ('error'),
+    message: `${where}: ${message}`,
+  });
   const response = await get(`${origin}/manifest`, {
     headers: {
       'expo-protocol-version': '1',
@@ -66,7 +70,11 @@ export async function checkLiveUpdate({
     },
   });
   if (response.status === 204) {
-    return { ok: true, kind: 'none', message: `${where}: nothing published (phones run the code they shipped with)` };
+    return {
+      ok: true,
+      kind: 'none',
+      message: `${where}: nothing published (phones run the code they shipped with)`,
+    };
   }
   const boundary = /boundary=([^;]+)/.exec(response.headers.get('content-type') ?? '')?.[1];
   if (response.status !== 200 || !boundary) {
@@ -86,7 +94,11 @@ export async function checkLiveUpdate({
     const wrong = wrongTarget(name, signed, platform, runtimeVersion);
     if (wrong) return bad(`the ${name} does not belong here: ${wrong}`);
     if (name === 'directive') {
-      return { ok: true, kind: 'directive', message: `${where}: rollback directive live and signed (${signed.type})` };
+      return {
+        ok: true,
+        kind: 'directive',
+        message: `${where}: rollback directive live and signed (${signed.type})`,
+      };
     }
     for (const asset of [signed.launchAsset, ...signed.assets]) {
       const file = await get(asset.url);
