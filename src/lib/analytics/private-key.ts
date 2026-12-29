@@ -13,10 +13,17 @@ export function carriesPrivateKey(address: string): boolean {
   if (!address) return false;
   try {
     const url = new URL(address);
-    return PRIVATE_ADDRESS_PARAMS.some((name) => url.searchParams.has(name));
+    return (
+      PRIVATE_ADDRESS_PARAMS.some((name) => url.searchParams.has(name)) || hashCarriesPrivateKey(url.hash)
+    );
   } catch {
     return true;
   }
+}
+
+/** Whether the part after `#` is a private key (`#alerts=<token>`), where links emailed since 2027 put it. */
+export function hashCarriesPrivateKey(hash: string): boolean {
+  return PRIVATE_ADDRESS_PARAMS.some((name) => hash.startsWith(`#${name}=`));
 }
 
 /** Whether this page view's address or referrer carries an alert link's private key. */

@@ -81,18 +81,44 @@ export async function readJson<T>(request: Request, maxBytes = 16 * 1024): Promi
 }
 
 /**
- * A stable pseudonymous identifier for a caller.
+ * The part of an address that says whose connection it is.
+ *
+ * One IPv6 home or server is handed a whole /64, more addresses than anybody
+ * could count, so limits that count single addresses do not limit it at all.
+ */
+export function networkOf(ip: string): string {
+  if (!ip.includes(':')) return ip;
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
+  if (mapped) return mapped[1];
+  const [head, tail] = ip.toLowerCase().split('::');
+  const groups = head ? head.split(':') : [];
+  if (tail !== undefined) {
+    const last = tail ? tail.split(':') : [];
+    while (groups.length + last.length < 8) groups.push('0');
+    groups.push(...last);
+  }
+  return `${groups
+    .slice(0, 4)
+    .map((group) => group.replace(/^0+(?=.)/, ''))
+    .join(':')}::/64`;
+}
+
+/**
+ * A stable pseudonymous identifier for a caller or an address.
  *
  * Rate limiting needs to tell callers apart, and consent records need to show a
- * signup was not fabricated — neither needs the address itself. Hashing with
+ * signup was not fabricated; neither needs the address itself. Hashing with
  * the token secret means the table cannot be turned back into a list of IPs
  * even by someone holding a copy of it.
  */
-export async function hashClientIp(request: Request, secret: string): Promise<string> {
-  const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
-  const data = new TextEncoder().encode(`${secret}:${ip}`);
+export async function pseudonym(value: string, secret: string): Promise<string> {
+  const data = new TextEncoder().encode(`${secret}:${value}`);
   const digest = await crypto.subtle.digest('SHA-256', data);
   return [...new Uint8Array(digest).subarray(0, 12)]
     .map((byte) => byte.toString(16).padStart(2, '0'))
     .join('');
+}
+
+export function hashClientIp(request: Request, secret: string): Promise<string> {
+  return pseudonym(networkOf(request.headers.get('CF-Connecting-IP') ?? 'unknown'), secret);
 }

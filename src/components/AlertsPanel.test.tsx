@@ -368,6 +368,66 @@ describe('browser push', () => {
     });
   });
 
+  /** A browser that signed up on an earlier visit. */
+  function stubSubscribedBrowser(status: { status?: number; body: unknown }) {
+    const { subscription, registration } = stubPushCapableBrowser();
+    registration.pushManager.getSubscription.mockResolvedValue(subscription as never);
+    handlers.push(
+      (url) => (url.endsWith('/v1/push/status') ? status : undefined),
+      (url) => (url.endsWith('/v1/push/subscribe') ? { body: { ok: true } } : undefined),
+    );
+    return subscription;
+  }
+  const pushCard = () => within(screen.getByRole('heading', { name: 'Browser push' }).closest('article')!);
+  const lastSubscribe = () => requests.filter(({ url }) => url.endsWith('/v1/push/subscribe')).at(-1)?.body;
+
+  /** It showed "Everything" whatever had been saved, and saving then made that true. */
+  it('shows what was saved, so saving again does not replace it', async () => {
+    const user = userEvent.setup();
+    stubSubscribedBrowser({ body: { subscribed: true, scope: 'followed', models: ['deepseek-v3.2'] } });
+    renderPanel();
+    await waitFor(() => expect(pushCard().getByRole('checkbox', { name: /DeepSeek V3\.2/ })).toBeChecked());
+    await user.click(pushCard().getByRole('button', { name: 'Save what I follow' }));
+    await waitFor(() =>
+      expect(lastSubscribe()).toMatchObject({ scope: 'followed', models: ['deepseek-v3.2'] }),
+    );
+  });
+
+  it('says so when the service no longer sends to this browser, and offers to reconnect', async () => {
+    const user = userEvent.setup();
+    const subscription = stubSubscribedBrowser({ body: { subscribed: false } });
+    renderPanel();
+    await user.click(await screen.findByRole('button', { name: 'Reconnect alerts' }));
+    await screen.findByRole('button', { name: /Send a test/ });
+    // The dead one is given up first: asking again only hands it back.
+    expect(subscription.unsubscribe).toHaveBeenCalled();
+    expect(lastSubscribe()).toMatchObject({ scope: 'all' });
+  });
+
+  it('says it could not look when the service does not answer', async () => {
+    stubSubscribedBrowser({ status: 500, body: { error: 'Something went wrong on our side.' } });
+    renderPanel();
+    expect(await screen.findByText(/could not load what this browser follows/)).toBeInTheDocument();
+  });
+
+  /** The browser kept its half, so the next visit said alerts were on. */
+  it('undoes the browser half when the service refuses the sign-up', async () => {
+    const user = userEvent.setup();
+    const { subscription, registration } = stubPushCapableBrowser();
+    registration.pushManager.subscribe.mockImplementation(async () => {
+      registration.pushManager.getSubscription.mockResolvedValue(subscription as never);
+      return subscription;
+    });
+    handlers.push((url) =>
+      url.endsWith('/v1/push/subscribe') ? { status: 502, body: { error: 'Refused.' } } : undefined,
+    );
+    renderPanel();
+    await user.click(await screen.findByRole('button', { name: /Turn on push alerts/ }));
+    expect(await screen.findByText('Refused.')).toBeInTheDocument();
+    expect(subscription.unsubscribe).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /Turn on push alerts/ })).toBeEnabled();
+  });
+
   /**
    * A denial is permanent from JavaScript's point of view — the prompt cannot
    * be raised again. Saying "try again" would be advice that cannot work.

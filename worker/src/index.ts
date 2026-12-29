@@ -6,7 +6,7 @@
  * dependency would be more code than the thing it routes.
  */
 
-import { emailEnabled, pushEnabled, requireSecret, siteUrl, type Env } from './env';
+import { emailEnabled, pushEnabled, requireSecret, siteUrl, tokenSecrets, type Env } from './env';
 import {
   HttpError,
   badRequest,
@@ -15,6 +15,7 @@ import {
   json,
   noContent,
   notFound,
+  pseudonym,
   readJson,
   tooManyRequests,
   unauthorized,
@@ -32,6 +33,7 @@ import {
   requireSubscriptionKeys,
 } from './lib/validate';
 import {
+  MAX_CODE_GUESSES,
   activateEmail,
   activateLaunch,
   deleteEmailManageCode,
@@ -39,14 +41,17 @@ import {
   findEmailByAddress,
   findEmailById,
   findLaunchById,
+  findPushByEndpoint,
   getFollows,
   latestEmailManageCode,
   pruneEmailManageCodes,
   prunePendingLaunch,
   prunePendingSubscribers,
   pruneRateLimits,
-  rejectEmailManageCode,
+  recordPushSuccess,
+  renewPushSubscription,
   setFollows,
+  spendManageCodeGuess,
   storeEmailManageCode,
   unsubscribeEmail,
   unsubscribeLaunch,
@@ -54,16 +59,19 @@ import {
   upsertPendingEmail,
   upsertPushSubscription,
   withinRateLimit,
+  type EmailSubscriber,
 } from './db/queries';
 import { changedModelIds, validateChangeSet, type ChangeSet } from './changes';
 import { createTransport } from './email/transport';
-import { renderConfirmation, renderManageCode } from './email/render';
-import { buildNotificationPayload, sendPush } from './push/send';
-import { lastDeliveries, pruneDeliveryLog, queueHealth, recordEvent } from './db/outbox';
-import { deliverDue, digestIsDue, queueDigest } from './fanout';
-import { pushKeysProblem, runDeliveryAlarm } from './alarm';
+import { renderManageCode } from './email/render';
+import { buildNotificationPayload, sendPush, type PushTarget } from './push/send';
+import { lastDeliveries, pruneDeliveryLog, queueHealth, recordEvent, recordMail } from './db/outbox';
+import { deliverDue, digestIsDue, preferencesLink, queueDigest } from './fanout';
+import { SIGNUP_TOTAL, pushKeysProblem, runDeliveryAlarm } from './alarm';
 import {
+  confirmLaunchPage,
   confirmLaunchUnsubscribePage,
+  confirmSubscriptionPage,
   confirmUnsubscribePage,
   expiredLinkPage,
   launchConfirmedPage,
@@ -173,16 +181,22 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return handlePushSubscribe(request, env);
     case 'POST /v1/push/unsubscribe':
       return handlePushUnsubscribe(request, env);
+    case 'POST /v1/push/renew':
+      return handlePushRenew(request, env);
+    case 'POST /v1/push/status':
+      return handlePushStatus(request, env);
     case 'POST /v1/push/test':
       return handlePushTest(request, env);
     case 'POST /v1/email/subscribe':
-      return handleEmailSubscribe(request, env);
+      return handleEmailSubscribe(request, env, ctx);
     case 'POST /v1/email/manage/request':
       return handleEmailManageRequest(request, env, ctx);
     case 'POST /v1/email/manage/verify':
       return handleEmailManageVerify(request, env);
     case 'GET /v1/email/confirm':
-      return handleEmailConfirm(request, env);
+      return handleEmailConfirmGet(request, env);
+    case 'POST /v1/email/confirm':
+      return handleEmailConfirmPost(request, env);
     case 'GET /v1/email/unsubscribe':
       return handleUnsubscribeGet(request, env);
     case 'POST /v1/email/unsubscribe':
@@ -190,7 +204,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     case 'POST /v1/launch/subscribe':
       return handleLaunchSubscribe();
     case 'GET /v1/launch/confirm':
-      return handleLaunchConfirm(request, env);
+      return handleLaunchConfirmGet(request, env);
+    case 'POST /v1/launch/confirm':
+      return handleLaunchConfirmPost(request, env);
     case 'GET /v1/launch/unsubscribe':
       return handleLaunchUnsubscribeGet(request, env);
     case 'POST /v1/launch/unsubscribe':
@@ -278,14 +294,57 @@ async function handlePushSubscribe(request: Request, env: Env): Promise<Response
 
   const body = await readJson<Record<string, unknown>>(request);
   const endpoint = requirePushEndpoint(body.endpoint);
-  const keys = requireSubscriptionKeys(body.keys);
+  const keys = await requireSubscriptionKeys(body.keys);
   const scope = requireScope(body.scope);
   const modelIds = requireModelIds(body.models, scope);
 
+  // Anybody can make up an address on a real push service, and a list full of
+  // those would slow down everyone else's alerts. So a device counts once it has
+  // taken a message, which also shows its owner that alerts work. A device that
+  // is on the list and working is not asked again.
+  const known = await findPushByEndpoint(env.DB, endpoint);
+  const proven = known !== null && known.failure_count === 0;
+  if (!proven) await sendWelcomePush(env, { endpoint, ...keys });
+
   const subscription = await upsertPushSubscription(env.DB, { endpoint, ...keys, scope });
+  if (!proven) await recordPushSuccess(env.DB, subscription.id);
   await setFollows(env.DB, 'push', subscription.id, modelIds);
 
   return json({ ok: true, scope, models: modelIds }, request, env);
+}
+
+/**
+ * A browser swapped the device's address for a new one. Move the subscription.
+ *
+ * Knowing the old address is the authority to do it, as it is for leaving: only
+ * the browser and this service ever have it.
+ */
+async function handlePushRenew(request: Request, env: Env): Promise<Response> {
+  await guard(request, env, 'push-renew', 30);
+  const body = await readJson<Record<string, unknown>>(request);
+  const oldEndpoint = requirePushEndpoint(body.oldEndpoint, { leaving: true });
+  const endpoint = requirePushEndpoint(body.endpoint);
+  const keys = await requireSubscriptionKeys(body.keys);
+  // Not added when unknown: what this person chose is lost, and guessing
+  // "everything" is how people ended up with alerts they never asked for. The
+  // alerts panel offers to reconnect instead.
+  if (!(await renewPushSubscription(env.DB, oldEndpoint, { endpoint, ...keys }))) throw notFound();
+  return json({ ok: true }, request, env);
+}
+
+/** What this service has saved for one device, so the panel need not guess. */
+async function handlePushStatus(request: Request, env: Env): Promise<Response> {
+  await guard(request, env, 'push-status', 120);
+  const body = await readJson<Record<string, unknown>>(request);
+  const known = await findPushByEndpoint(env.DB, requirePushEndpoint(body.endpoint, { leaving: true }));
+  // After five failures in a row a device is no longer sent anything, so telling
+  // its owner "subscribed" would be false.
+  if (!known || known.failure_count >= 5) return json({ subscribed: false }, request, env);
+  return json(
+    { subscribed: true, scope: known.scope, models: await getFollows(env.DB, 'push', known.id) },
+    request,
+    env,
+  );
 }
 
 async function handlePushUnsubscribe(request: Request, env: Env): Promise<Response> {
@@ -294,7 +353,7 @@ async function handlePushUnsubscribe(request: Request, env: Env): Promise<Respon
   // this proves, and the endpoint is the browser's own. The worst an attacker
   // with someone's endpoint can do is stop notifications they could equally
   // have caused by spamming the endpoint until it was pruned.
-  await deletePushSubscription(env.DB, requirePushEndpoint(body.endpoint));
+  await deletePushSubscription(env.DB, requirePushEndpoint(body.endpoint, { leaving: true }));
   return noContent(request, env);
 }
 
@@ -305,10 +364,15 @@ async function handlePushTest(request: Request, env: Env): Promise<Response> {
 
   const body = await readJson<Record<string, unknown>>(request);
   const endpoint = requirePushEndpoint(body.endpoint);
-  const keys = requireSubscriptionKeys(body.keys);
+  const keys = await requireSubscriptionKeys(body.keys);
+  await sendWelcomePush(env, { endpoint, ...keys });
+  return json({ ok: true }, request, env);
+}
 
+/** Show the device what an alert looks like. Throws unless its push service took the message. */
+async function sendWelcomePush(env: Env, target: PushTarget): Promise<void> {
   const outcome = await sendPush(
-    { endpoint, ...keys },
+    target,
     buildNotificationPayload({
       title: 'PromptSpend alerts are on',
       body: 'This is what a price change will look like.',
@@ -322,9 +386,9 @@ async function handlePushTest(request: Request, env: Env): Promise<Response> {
     },
   );
 
-  if (outcome.status === 'sent') return json({ ok: true }, request, env);
+  if (outcome.status === 'sent') return;
   if (outcome.status === 'gone') {
-    await deletePushSubscription(env.DB, endpoint);
+    await deletePushSubscription(env.DB, target.endpoint);
     throw badRequest('That subscription is no longer valid. Try turning alerts off and on again.');
   }
   throw new HttpError(502, 'The push service would not accept the message.', JSON.stringify(outcome));
@@ -332,7 +396,12 @@ async function handlePushTest(request: Request, env: Env): Promise<Response> {
 
 // ----------------------------------------------------------------- email
 
-async function handleEmailSubscribe(request: Request, env: Env): Promise<Response> {
+const DAY_SECONDS = 24 * 60 * 60;
+
+/** Emails one address can be sent by the sign-up form in a day. Works even if the human check is beaten. */
+const MAX_SIGNUP_MAIL_PER_ADDRESS = 3;
+
+async function handleEmailSubscribe(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   if (!emailEnabled(env)) throw new HttpError(503, 'Email alerts are not configured yet.');
   const ipHash = await guard(request, env, 'email-subscribe', 10);
 
@@ -355,48 +424,45 @@ async function handleEmailSubscribe(request: Request, env: Env): Promise<Respons
   const scope = requireScope(body.scope);
   const modelIds = requireModelIds(body.models, scope);
 
+  // Both limits treat every address alike, subscribed or not, so neither says
+  // which it is. The total is counted second: one address cannot use it up.
+  const addressKey = await pseudonym(`address:${email.toLowerCase()}`, requireSecret(env, 'TOKEN_SECRET'));
+  if (
+    !(await withinRateLimit(env.DB, `signup-address:${addressKey}`, MAX_SIGNUP_MAIL_PER_ADDRESS, DAY_SECONDS))
+  ) {
+    throw new HttpError(
+      429,
+      'We have already sent three emails to this address today. Check its spam folder, or try again tomorrow.',
+    );
+  }
+  if (!(await withinRateLimit(env.DB, SIGNUP_TOTAL.bucket, SIGNUP_TOTAL.limit, SIGNUP_TOTAL.windowSeconds))) {
+    throw new HttpError(503, 'Sign-ups are paused for today. Please try again tomorrow.');
+  }
+
   const existing = await findEmailByAddress(env.DB, email);
-  if (existing?.status === 'active') {
+  if (existing?.status !== 'active') {
+    const subscriber = await upsertPendingEmail(env.DB, {
+      email,
+      cadence,
+      scope,
+      consentIpHash: ipHash,
+      modelIds,
+    });
+    await recordMail(env.DB, subscriber.id, 'confirm');
+  } else if (body.client === 'mobile') {
     // A public subscribe form is not authority to rewrite an existing
-    // subscriber's choices. Send the owner a short-lived management code and
-    // keep the HTTP response indistinguishable from a new subscription.
-    await sendEmailManagementCode(env, email);
-    return json({ ok: true, pending: true }, request, env);
+    // subscriber's choices. The app has a place to type a code...
+    ctx.waitUntil(sendEmailManagementCode(env, email));
+  } else {
+    // ...and the website does not, so it gets a link to the same settings.
+    await recordMail(env.DB, existing.id, 'manage');
   }
 
-  const subscriber = await upsertPendingEmail(env.DB, {
-    email,
-    cadence,
-    scope,
-    consentIpHash: ipHash,
-    modelIds,
-  });
-
-  const token = await issueToken(requireSecret(env, 'TOKEN_SECRET'), 'confirm', subscriber.id);
-  const confirmUrl = `${new URL(request.url).origin}/v1/email/confirm?t=${encodeURIComponent(token)}`;
-  const scopeLabel =
-    scope === 'all'
-      ? 'any model in the catalog changes price'
-      : `${modelIds.length === 1 ? 'the model' : `any of the ${modelIds.length} models`} you follow changes price`;
-
-  const message = renderConfirmation(
-    { confirmUrl, unsubscribeUrl: confirmUrl, preferencesUrl: siteUrl(env), siteUrl: siteUrl(env) },
-    scopeLabel,
-  );
-
-  const result = await createTransport(env).send({
-    to: subscriber.email,
-    subject: message.subject,
-    html: message.html,
-    text: message.text,
-  });
-  if (!result.ok) {
-    throw new HttpError(502, 'We could not send the confirmation email. Please try again.', result.detail);
-  }
-
-  // The response is identical whether or not this address was already
-  // subscribed, so the endpoint cannot be used to test whether someone has an
-  // account here.
+  // Sending starts after the reply, and is tried again if it fails. The reply is
+  // the same whether or not this address was already subscribed, and no longer
+  // depends on the mail service, so it cannot be used to test whether someone
+  // has an account here.
+  ctx.waitUntil(background('sign-up mail', () => deliverDue(env, AFTER_REPLY_BUDGET_MS)));
   return json({ ok: true, pending: true }, request, env);
 }
 
@@ -480,18 +546,12 @@ async function handleEmailManageVerify(request: Request, env: Env): Promise<Resp
   // Always do the same database lookup and HMAC work, including for an unknown
   // address, so response time does not reveal whether a person subscribes.
   const subjectId = subscriber?.id ?? '00000000-0000-0000-0000-000000000000';
-  const stored = await latestEmailManageCode(env.DB, subjectId);
+  // The guess is counted before it is compared, so guesses sent at the same
+  // moment cannot slip through together.
+  const stored = await spendManageCodeGuess(env.DB, subjectId);
   const candidateHash = await hashManageCode(requireSecret(env, 'TOKEN_SECRET'), subjectId, code);
-  if (!subscriber || subscriber.status !== 'active') {
-    throw badRequest('That code is invalid or expired. Request a new one.');
-  }
-  if (!stored || stored.expires_at < new Date().toISOString() || stored.attempts >= 5) {
-    if (stored) await deleteEmailManageCode(env.DB, stored.id);
-    throw badRequest('That code is invalid or expired. Request a new one.');
-  }
-
-  if (!manageCodeMatches(stored.code_hash, candidateHash)) {
-    await rejectEmailManageCode(env.DB, stored.id);
+  if (subscriber?.status !== 'active' || !stored || !manageCodeMatches(stored.code_hash, candidateHash)) {
+    if (stored && stored.attempts >= MAX_CODE_GUESSES) await deleteEmailManageCode(env.DB, stored.id);
     throw badRequest('That code is invalid or expired. Request a new one.');
   }
 
@@ -514,23 +574,38 @@ async function handleEmailManageVerify(request: Request, env: Env): Promise<Resp
   );
 }
 
-async function handleEmailConfirm(request: Request, env: Env): Promise<Response> {
+/** The token of a page's own form, or of a mail client's one-click request. */
+async function postedToken(request: Request): Promise<string> {
+  const inAddress = new URL(request.url).searchParams.get('t');
+  if (inAddress) return inAddress;
+  const posted = (await request.formData().catch(() => null))?.get('t');
+  return typeof posted === 'string' ? posted : '';
+}
+
+const confirmLinkProblem = (reason: string, again: string): Response =>
+  expiredLinkPage(
+    reason === 'expired'
+      ? `Confirmation links are valid for 48 hours. ${again} and we will send a fresh one.`
+      : 'That confirmation link could not be verified.',
+  );
+
+/** Asks. Only the button on the page confirms: see `confirmSubscriptionPage`. */
+async function handleEmailConfirmGet(request: Request, env: Env): Promise<Response> {
   const token = new URL(request.url).searchParams.get('t') ?? '';
-  const result = await verifyToken(requireSecret(env, 'TOKEN_SECRET'), 'confirm', token);
-  if (!result.ok) {
-    return expiredLinkPage(
-      result.reason === 'expired'
-        ? 'Confirmation links are valid for 48 hours. Subscribe again and we will send a fresh one.'
-        : 'That confirmation link could not be verified.',
-    );
-  }
+  const result = await verifyToken(tokenSecrets(env), 'confirm', token);
+  if (!result.ok) return confirmLinkProblem(result.reason, 'Subscribe again');
+  return confirmSubscriptionPage(token);
+}
+
+async function handleEmailConfirmPost(request: Request, env: Env): Promise<Response> {
+  const result = await verifyToken(tokenSecrets(env), 'confirm', await postedToken(request));
+  if (!result.ok) return confirmLinkProblem(result.reason, 'Subscribe again');
 
   await activateEmail(env.DB, result.subjectId);
   const subscriber = await findEmailById(env.DB, result.subjectId);
   if (!subscriber) return expiredLinkPage('That subscription no longer exists.');
 
-  const preferences = await issueToken(requireSecret(env, 'TOKEN_SECRET'), 'preferences', result.subjectId);
-  const manageUrl = `${siteUrl(env)}?alerts=${encodeURIComponent(preferences)}`;
+  const manageUrl = await preferencesLink(env, result.subjectId);
 
   return page({
     title: 'Subscribed',
@@ -545,7 +620,7 @@ async function handleEmailConfirm(request: Request, env: Env): Promise<Response>
 
 async function handleUnsubscribeGet(request: Request, env: Env): Promise<Response> {
   const token = new URL(request.url).searchParams.get('t') ?? '';
-  const result = await verifyToken(requireSecret(env, 'TOKEN_SECRET'), 'unsubscribe', token);
+  const result = await verifyToken(tokenSecrets(env), 'unsubscribe', token);
   if (!result.ok) return expiredLinkPage('That unsubscribe link could not be verified.');
   return confirmUnsubscribePage(token);
 }
@@ -554,14 +629,7 @@ async function handleUnsubscribePost(request: Request, env: Env): Promise<Respon
   // Two shapes arrive here: our own form (urlencoded body) and RFC 8058
   // one-click from a mail client, which sends `List-Unsubscribe=One-Click` as
   // the body and puts the token in the query string.
-  const url = new URL(request.url);
-  let token = url.searchParams.get('t') ?? '';
-  if (!token) {
-    const form = await request.formData().catch(() => null);
-    token = typeof form?.get('t') === 'string' ? (form.get('t') as string) : '';
-  }
-
-  const result = await verifyToken(requireSecret(env, 'TOKEN_SECRET'), 'unsubscribe', token);
+  const result = await verifyToken(tokenSecrets(env), 'unsubscribe', await postedToken(request));
   if (!result.ok) return expiredLinkPage('That unsubscribe link could not be verified.');
 
   await unsubscribeEmail(env.DB, result.subjectId);
@@ -592,16 +660,16 @@ async function handleLaunchSubscribe(): Promise<Response> {
   );
 }
 
-async function handleLaunchConfirm(request: Request, env: Env): Promise<Response> {
+async function handleLaunchConfirmGet(request: Request, env: Env): Promise<Response> {
   const token = new URL(request.url).searchParams.get('t') ?? '';
-  const result = await verifyToken(requireSecret(env, 'TOKEN_SECRET'), 'launch-confirm', token);
-  if (!result.ok) {
-    return expiredLinkPage(
-      result.reason === 'expired'
-        ? 'Confirmation links are valid for 48 hours. Sign up again and we will send a fresh one.'
-        : 'That confirmation link could not be verified.',
-    );
-  }
+  const result = await verifyToken(tokenSecrets(env), 'launch-confirm', token);
+  if (!result.ok) return confirmLinkProblem(result.reason, 'Sign up again');
+  return confirmLaunchPage(token);
+}
+
+async function handleLaunchConfirmPost(request: Request, env: Env): Promise<Response> {
+  const result = await verifyToken(tokenSecrets(env), 'launch-confirm', await postedToken(request));
+  if (!result.ok) return confirmLinkProblem(result.reason, 'Sign up again');
 
   await activateLaunch(env.DB, result.subjectId);
   const subscriber = await findLaunchById(env.DB, result.subjectId);
@@ -619,7 +687,7 @@ async function handleLaunchConfirm(request: Request, env: Env): Promise<Response
 
 async function handleLaunchUnsubscribeGet(request: Request, env: Env): Promise<Response> {
   const token = new URL(request.url).searchParams.get('t') ?? '';
-  const result = await verifyToken(requireSecret(env, 'TOKEN_SECRET'), 'launch-unsubscribe', token);
+  const result = await verifyToken(tokenSecrets(env), 'launch-unsubscribe', token);
   if (!result.ok) return expiredLinkPage('That unsubscribe link could not be verified.');
   return confirmLaunchUnsubscribePage(token);
 }
@@ -627,14 +695,7 @@ async function handleLaunchUnsubscribeGet(request: Request, env: Env): Promise<R
 async function handleLaunchUnsubscribePost(request: Request, env: Env): Promise<Response> {
   // Two shapes, same as the price-alert unsubscribe: our own form posts the
   // token in an urlencoded body, RFC 8058 one-click puts it in the query string.
-  const url = new URL(request.url);
-  let token = url.searchParams.get('t') ?? '';
-  if (!token) {
-    const form = await request.formData().catch(() => null);
-    token = typeof form?.get('t') === 'string' ? (form.get('t') as string) : '';
-  }
-
-  const result = await verifyToken(requireSecret(env, 'TOKEN_SECRET'), 'launch-unsubscribe', token);
+  const result = await verifyToken(tokenSecrets(env), 'launch-unsubscribe', await postedToken(request));
   if (!result.ok) return expiredLinkPage('That unsubscribe link could not be verified.');
 
   await unsubscribeLaunch(env.DB, result.subjectId);
@@ -643,26 +704,32 @@ async function handleLaunchUnsubscribePost(request: Request, env: Env): Promise<
 
 // ----------------------------------------------------------- preferences
 
-async function subjectFromPreferencesToken(request: Request, env: Env): Promise<string> {
+/** Whose settings the request may touch. */
+async function subscriberFromLink(request: Request, env: Env): Promise<EmailSubscriber> {
   const url = new URL(request.url);
   const authorization = request.headers.get('Authorization') ?? '';
   const bearer = authorization.startsWith('Bearer ') ? authorization.slice(7).trim() : '';
   const token = bearer || url.searchParams.get('t') || '';
-  const secret = requireSecret(env, 'TOKEN_SECRET');
-  let result = await verifyToken(secret, bearer ? 'mobile-preferences' : 'preferences', token);
+  const secrets = tokenSecrets(env);
+  let result = await verifyToken(secrets, bearer ? 'mobile-preferences' : 'preferences', token);
   // A preference link from an alert email can be handed to the native app.
   // Once captured, the app removes it from navigation and carries it only in
   // the Authorization header. Keep those existing links interoperable.
-  if (bearer && !result.ok) result = await verifyToken(secret, 'preferences', token);
+  if (bearer && !result.ok) result = await verifyToken(secrets, 'preferences', token);
   if (!result.ok) throw unauthorized(`preferences token ${result.reason}`);
-  return result.subjectId;
+  const subscriber = await findEmailById(env.DB, result.subjectId);
+  if (!subscriber) throw notFound();
+  // Set to cancel every link one person was sent before that moment: see
+  // docs/ALERTS.md. The column arrives with migration 0004; without it no link
+  // is cancelled.
+  if (subscriber.links_valid_from && result.issuedAt * 1000 < Date.parse(subscriber.links_valid_from)) {
+    throw unauthorized('preferences link cancelled');
+  }
+  return subscriber;
 }
 
 async function handleGetPreferences(request: Request, env: Env): Promise<Response> {
-  const id = await subjectFromPreferencesToken(request, env);
-  const subscriber = await findEmailById(env.DB, id);
-  if (!subscriber) throw notFound();
-
+  const subscriber = await subscriberFromLink(request, env);
   return json(
     {
       // The address is echoed so the UI can say *which* subscription is being
@@ -672,7 +739,7 @@ async function handleGetPreferences(request: Request, env: Env): Promise<Respons
       status: subscriber.status,
       cadence: subscriber.cadence,
       scope: subscriber.scope,
-      models: await getFollows(env.DB, 'email', id),
+      models: await getFollows(env.DB, 'email', subscriber.id),
     },
     request,
     env,
@@ -680,10 +747,10 @@ async function handleGetPreferences(request: Request, env: Env): Promise<Respons
 }
 
 async function handleSetPreferences(request: Request, env: Env): Promise<Response> {
-  const id = await subjectFromPreferencesToken(request, env);
+  const subscriber = await subscriberFromLink(request, env);
+  const { id } = subscriber;
   const body = await readJson<Record<string, unknown>>(request);
-  const subscriber = await findEmailById(env.DB, id);
-  if (!subscriber || subscriber.status !== 'active') throw notFound();
+  if (subscriber.status !== 'active') throw notFound();
 
   if (body.unsubscribe === true) {
     await unsubscribeEmail(env.DB, id);

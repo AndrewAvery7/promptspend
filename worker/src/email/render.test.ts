@@ -64,6 +64,31 @@ describe('the instant alert', () => {
 });
 
 describe('the digest', () => {
+  it('says what a move does to three ordinary monthly bills', () => {
+    const { text, html } = renderDigest(
+      [set(change({ before: { input: 5, output: 30 }, after: { input: 10, output: 30 } }))],
+      links,
+    );
+    // Worked out by hand. A chatbot conversation is 26,700 tokens in and 5,400 out:
+    // $0.2955 before and $0.429 after, 75,000 times a month.
+    for (const part of [text, html]) expect(part).toContain('Support chatbot $22,163 → $32,175');
+    expect(text).toContain('before caching or batch discounts');
+  });
+
+  it('lists promotions about to end, and leaves both parts out when there is nothing in them', () => {
+    const ending = {
+      modelId: 'model-two',
+      displayName: 'Model Two',
+      until: '2027-01-03',
+      now: { input: 0.05, output: 0.25 },
+      standard: { input: 0.1, output: 0.5 },
+    };
+    expect(renderDigest([], links, null, [ending]).text).toContain(
+      'Model Two, through January 3: $0.05 → $0.10 input, $0.25 → $0.50 output per 1M tokens, unless it is extended',
+    );
+    expect(renderDigest([], links).text).not.toMatch(/monthly bill|ending soon/);
+  });
+
   it('claims nothing it has not checked in a quiet week', () => {
     const mail = renderDigest([], links);
     expect(mail.subject).toBe('A quiet week in LLM pricing');
