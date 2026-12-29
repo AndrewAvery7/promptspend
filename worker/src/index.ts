@@ -72,7 +72,7 @@ import {
   unsubscribedPage,
 } from './pages';
 import { mobileTurnstilePage } from './turnstile-page';
-import { runSyncWatch } from './sync-watch';
+import { runNotifyWatch, runSyncWatch } from './sync-watch';
 
 /** Must match the digest entry in wrangler.jsonc `triggers.crons` exactly. */
 const DIGEST_CRON = '0 14 * * MON';
@@ -103,6 +103,16 @@ export default {
           (async () => {
             const result = await runSyncWatch(env, new Date(event.scheduledTime));
             console.log(`sync watch: ${JSON.stringify(result)}`);
+          })(),
+        ),
+      );
+      // Separate, so trouble with one never stops the other.
+      ctx.waitUntil(
+        background(
+          'alert check watch',
+          (async () => {
+            const result = await runNotifyWatch(env, new Date(event.scheduledTime));
+            console.log(`alert check watch: ${JSON.stringify(result)}`);
           })(),
         ),
       );

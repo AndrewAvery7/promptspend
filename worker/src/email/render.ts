@@ -13,7 +13,18 @@
  * forces the content to make sense without layout.
  */
 
-import { describeChange, formatRate, type ChangeSet, type PriceChange } from '../changes';
+import {
+  countChanges,
+  describeChange,
+  describeWeek,
+  formatDay,
+  formatDollars,
+  summariseWeek,
+  titleFor,
+  type ChangeSet,
+  type PriceChange,
+  type WeekEntry,
+} from '../changes';
 
 const BRAND = '#2456e6';
 const INK = '#15181d';
@@ -94,12 +105,24 @@ function button(href: string, label: string): string {
 </td></tr></table>`;
 }
 
-/** A change rendered as a row: name, provider chip, and the movement itself. */
-function changeRow(change: PriceChange): string {
+/**
+ * A change rendered as a row: name, provider chip, and what happened.
+ *
+ * A plain price move is drawn as before → after for both sides. Anything with
+ * more to say than that (a promotion, a price that moved twice) uses the same
+ * sentence as the plain-text part, so the two cannot disagree.
+ */
+function changeRow({ change, path }: WeekEntry): string {
+  const muted = (text: string) => `<span class="ps-muted" style="color:${MUTED};">${escapeHtml(text)}</span>`;
+  const side = (before: number, after: number, label: string) =>
+    before === after
+      ? muted(`${formatDollars(after)} ${label}`)
+      : `${muted(`${formatDollars(before)} → `)}<b>${escapeHtml(formatDollars(after))}</b>${muted(` ${label}`)}`;
+
   const movement =
-    change.kind === 'price' && change.before && change.after
-      ? `<span class="ps-muted" style="color:${MUTED};">${escapeHtml(formatRate(change.before.input))} → </span><b>${escapeHtml(formatRate(change.after.input))}</b><span class="ps-muted" style="color:${MUTED};"> in · ${escapeHtml(formatRate(change.before.output))} → </span><b>${escapeHtml(formatRate(change.after.output))}</b><span class="ps-muted" style="color:${MUTED};"> out</span>`
-      : `<span class="ps-muted" style="color:${MUTED};">${escapeHtml(describeChange(change))}</span>`;
+    change.kind === 'price' && change.before && change.after && !change.promotion && !path
+      ? `${side(change.before.input, change.after.input, 'input')}${muted(' · ')}${side(change.before.output, change.after.output, 'output')}${muted(' per 1M tokens')}`
+      : `<span class="ps-ink" style="color:${INK};">${escapeHtml(withoutName(describeWeek({ change, path }), change))}</span>`;
 
   return `<tr><td class="ps-rule" style="padding:13px 0;border-bottom:1px solid ${BORDER};">
 <div class="ps-ink" style="font-weight:600;color:${INK};">${escapeHtml(change.displayName)}
@@ -108,8 +131,15 @@ function changeRow(change: PriceChange): string {
 </td></tr>`;
 }
 
-function changeTable(changes: PriceChange[]): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 4px;">${changes
+/** The row already carries the model's name in bold, so its sentence drops it. */
+function withoutName(sentence: string, change: PriceChange): string {
+  const rest = sentence.startsWith(change.displayName) ? sentence.slice(change.displayName.length) : sentence;
+  const trimmed = rest.replace(/^[:\s]+/, '');
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+}
+
+function changeTable(entries: WeekEntry[]): string {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 4px;">${entries
     .map(changeRow)
     .join('')}</table>`;
 }
@@ -250,16 +280,16 @@ ${siteUrl}`;
 }
 
 export function renderInstantAlert(set: ChangeSet, links: Links): RenderedEmail {
-  const headline =
-    set.changes.length === 1 ? '1 model just changed price' : `${set.changes.length} models just changed`;
+  const headline = titleFor(set);
+  const detected = `Detected ${formatDay(set.generatedAt)} in the daily price check.`;
 
   const body = `<h1 class="ps-ink" style="margin:0 0 6px;font:700 24px/1.25 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${INK};letter-spacing:-0.02em;">${escapeHtml(headline)}</h1>
-<p class="ps-muted" style="margin:0;font-size:13.5px;color:${MUTED};">Detected ${escapeHtml(formatWhen(set.generatedAt))} in the daily catalog sync.</p>
-${changeTable(set.changes)}
+<p class="ps-muted" style="margin:0;font-size:13.5px;color:${MUTED};">${escapeHtml(detected)}</p>
+${changeTable(set.changes.map((change) => ({ change })))}
 ${button(links.siteUrl, 'Re-run your estimate')}`;
 
   const text = `${headline}
-Detected ${formatWhen(set.generatedAt)} in the daily catalog sync.
+${detected}
 
 ${set.changes.map((change) => `  • ${describeChange(change)}`).join('\n')}
 
@@ -268,7 +298,9 @@ Re-run your estimate: ${links.siteUrl}
 ${footerText(links.unsubscribeUrl, links.preferencesUrl, links.siteUrl)}`;
 
   return {
-    subject: subjectFor(set),
+    // Says what happened, not that something happened: "PromptSpend update" is
+    // what a reader learns nothing from and eventually stops opening.
+    subject: subjectLine(headline),
     html: layout({
       title: headline,
       preheader: set.changes.map(describeChange).join(' · ').slice(0, 140),
@@ -280,38 +312,38 @@ ${footerText(links.unsubscribeUrl, links.preferencesUrl, links.siteUrl)}`;
 }
 
 export function renderDigest(sets: ChangeSet[], links: Links): RenderedEmail {
-  const changes = dedupeChanges(sets.flatMap((set) => set.changes));
-  const headline =
-    changes.length === 0
-      ? 'A quiet week in LLM pricing'
-      : `${changes.length} pricing change${changes.length === 1 ? '' : 's'} this week`;
+  const entries = summariseWeek(sets);
+  const quiet = entries.length === 0;
+  const headline = quiet
+    ? 'A quiet week in LLM pricing'
+    : `This week in LLM pricing: ${countChanges(entries.map((entry) => entry.change))}`;
 
-  const intro =
-    changes.length === 0
-      ? 'Nothing moved in the models you follow. The catalog was checked every morning and every source agreed.'
-      : 'Here is everything that moved in the models you follow.';
+  // Only what is known. It used to add that "every source agreed", which
+  // nothing had checked and which was sometimes untrue.
+  const intro = quiet
+    ? 'Nothing moved in the models you follow this week.'
+    : 'Here is everything that moved in the models you follow.';
 
   const body = `<h1 class="ps-ink" style="margin:0 0 6px;font:700 24px/1.25 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${INK};letter-spacing:-0.02em;">${escapeHtml(headline)}</h1>
 <p style="margin:0;">${escapeHtml(intro)}</p>
-${changes.length > 0 ? changeTable(changes) : ''}
-${button(links.siteUrl, changes.length > 0 ? 'See what it costs you' : 'Open PromptSpend')}`;
+${quiet ? '' : changeTable(entries)}
+${button(links.siteUrl, quiet ? 'Open PromptSpend' : 'See what it costs you')}`;
 
   const text = `${headline}
 
 ${intro}
-${changes.length > 0 ? `\n${changes.map((change) => `  • ${describeChange(change)}`).join('\n')}\n` : ''}
+${quiet ? '' : `\n${entries.map((entry) => `  • ${describeWeek(entry)}`).join('\n')}\n`}
 ${links.siteUrl}
 
 ${footerText(links.unsubscribeUrl, links.preferencesUrl, links.siteUrl)}`;
 
   return {
-    subject: headline,
+    subject: subjectLine(headline),
     html: layout({
       title: headline,
-      preheader:
-        changes.length === 0
-          ? 'No price changes in the models you follow.'
-          : changes.map(describeChange).join(' · ').slice(0, 140),
+      preheader: quiet
+        ? 'No price changes in the models you follow.'
+        : entries.map(describeWeek).join(' · ').slice(0, 140),
       body,
       footer: footerHtml(links.unsubscribeUrl, links.preferencesUrl, links.siteUrl),
     }),
@@ -319,36 +351,8 @@ ${footerText(links.unsubscribeUrl, links.preferencesUrl, links.siteUrl)}`;
   };
 }
 
-/**
- * Subject lines say what happened, not that something happened.
- *
- * "PromptSpend update" is what a reader learns nothing from and eventually stops
- * opening; the model and the direction belong in the inbox list.
- */
-function subjectFor(set: ChangeSet): string {
-  if (set.changes.length === 1) {
-    const [change] = set.changes;
-    if (change.kind === 'price' && change.before && change.after) {
-      const direction = change.after.input > change.before.input ? 'up' : 'down';
-      return `${change.displayName} price ${direction}`;
-    }
-    return describeChange(change).slice(0, 90);
-  }
-  const providers = new Set(set.changes.map((change) => change.provider));
-  return `${set.changes.length} price changes — ${[...providers].slice(0, 3).join(', ')}${
-    providers.size > 3 ? ' and more' : ''
-  }`;
-}
-
-/** Later reports about the same model supersede earlier ones within a digest. */
-function dedupeChanges(changes: PriceChange[]): PriceChange[] {
-  const byModel = new Map<string, PriceChange>();
-  for (const change of changes) byModel.set(change.modelId, change);
-  return [...byModel.values()].sort((a, b) => a.displayName.localeCompare(b.displayName));
-}
-
-function formatWhen(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return 'today';
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+/** One line, and short enough that an inbox shows all of it. */
+function subjectLine(headline: string): string {
+  const line = headline.replace(/\s+/g, ' ').trim();
+  return line.length <= 110 ? line : `${line.slice(0, 109).trimEnd()}…`;
 }

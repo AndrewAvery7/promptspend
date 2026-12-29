@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Env } from './env';
-import { ALERT_TITLE, ageHours, runSyncWatch, todaysSyncHandled, type WorkflowRun } from './sync-watch';
+import {
+  ALERT_TITLE,
+  ageHours,
+  runNotifyWatch,
+  runSyncWatch,
+  todaysNotifyHandled,
+  todaysSyncHandled,
+  type WorkflowRun,
+} from './sync-watch';
 
 const env = {
   GITHUB_REPO: 'example/repo',
@@ -145,5 +153,38 @@ describe('runSyncWatch', () => {
   it('fails loudly when GitHub refuses the token', async () => {
     const impl = (async () => new Response('Bad credentials', { status: 401 })) as typeof fetch;
     await expect(runSyncWatch(env, new Date('2026-11-27T07:17:00Z'), impl)).rejects.toThrow(/401/);
+  });
+});
+
+describe('the daily alert check', () => {
+  const now = new Date('2027-01-01T09:17:00Z');
+
+  it('starts the notifier when nothing has run it today', async () => {
+    const { impl, calls } = fake({ runs: [run('2026-12-31T07:22:36Z', 'completed', 'success')] });
+    expect(await runNotifyWatch(env, now, impl)).toMatchObject({ dispatched: true });
+    expect(calls.find((c) => c.method === 'POST')).toMatchObject({
+      url: 'https://api.github.com/repos/example/repo/actions/workflows/notify-alerts.yml/dispatches',
+      body: { ref: 'main', inputs: { daily_check: 'true' } },
+    });
+  });
+
+  it('leaves it alone once today’s run succeeded, and on the first firing', async () => {
+    const done = fake({ runs: [run('2027-01-01T07:22:36Z', 'completed', 'success')] });
+    expect(await runNotifyWatch(env, now, done.impl)).toMatchObject({ dispatched: false });
+
+    const early = fake({});
+    expect(await runNotifyWatch(env, new Date('2027-01-01T07:17:00Z'), early.impl)).toMatchObject({
+      dispatched: false,
+    });
+    expect(early.calls).toEqual([]);
+  });
+
+  it('starts another when the latest run failed, even after an earlier success', () => {
+    const success = run('2027-01-01T07:22:36Z', 'completed', 'success');
+    expect(todaysNotifyHandled([success, run('2027-01-01T08:40:00Z', 'completed', 'failure')], now)).toBe(
+      false,
+    );
+    expect(todaysNotifyHandled([success, run('2027-01-01T08:40:00Z', 'in_progress', null)], now)).toBe(true);
+    expect(todaysNotifyHandled([], now)).toBe(false);
   });
 });
