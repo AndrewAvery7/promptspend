@@ -11,7 +11,7 @@
  * is the most quietly damaging thing this extension could produce.
  */
 import type { Catalog } from '@/lib/pricing/catalog';
-import { checkedPhrase, isVendorChecked } from '@/lib/pricing/provenance';
+import { isVendorChecked } from '@/lib/pricing/provenance';
 import type { Model } from '@/lib/pricing/types';
 import {
   formatDay,
@@ -76,7 +76,9 @@ export function inlineText(
   const pricing = effectivePricing(match.model.pricing, asOf);
 
   const parts = [`${formatRate(pricing.input)} / ${formatRate(pricing.output)} per M`];
-  if (detail === 'full') parts.push(checkedPhrase(provenance));
+  if (detail === 'full') {
+    parts.push(`${isVendorChecked(provenance) ? 'confirmed' : 'seen'} ${provenance.lastVerified}`);
+  }
 
   // The ceiling is shown only when the request can actually happen.
   //
