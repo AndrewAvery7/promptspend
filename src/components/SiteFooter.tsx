@@ -31,6 +31,7 @@ import {
   MODELS_INDEX_URL,
   ACCESSIBILITY_URL,
   ACCURACY_URL,
+  COST_MATH_URL,
   PRIVACY_URL,
   TERMS_URL,
   OPEN_VSX_URL,
@@ -220,6 +221,9 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               </li>
               <li>
                 <a href={ACCURACY_URL}>How accurate they are</a>
+              </li>
+              <li>
+                <a href={COST_MATH_URL}>Test our cost math</a>
               </li>
               <li>
                 <a href={WRITING_INDEX_URL}>{NAV_LABELS.articles}</a>

@@ -58,6 +58,12 @@ export interface AccuracyReport {
   fromFeed: number;
   main: Tally;
   other: Tally;
+  /** Seen with the line the price stood in, found by the program itself. */
+  quoted: number;
+  /** Seen by the AI reader only, with no line kept. */
+  aiRead: number;
+  /** Not seen, on a model whose price comes from a public list. */
+  listedNotSeen: number;
   /** Seen on the vendor's page on `checkedOn` itself. */
   seenSameDay: number;
   vendors: VendorAccuracy[];
@@ -88,6 +94,8 @@ export function accuracyReport(input: {
   const other: Tally = { figures: 0, seen: 0 };
   const vendors = new Map<string, VendorAccuracy>();
   let seenSameDay = 0;
+  let quoted = 0;
+  let listedNotSeen = 0;
 
   for (const model of models) {
     const vendor = vendors.get(model.providerId) ?? {
@@ -102,7 +110,11 @@ export function accuracyReport(input: {
       const group = MAIN_FIELDS.has(check.field) ? main : other;
       group.figures += 1;
       vendor.figures += 1;
-      if (check.verifiedOn === undefined) continue;
+      if (check.verifiedOn === undefined) {
+        if (!isVendorChecked(model.provenance)) listedNotSeen += 1;
+        continue;
+      }
+      if (check.line !== undefined) quoted += 1;
       group.seen += 1;
       vendor.seen += 1;
       if (check.verifiedOn === checkedOn) seenSameDay += 1;
@@ -130,6 +142,9 @@ export function accuracyReport(input: {
     fromFeed: models.length - vendorRead,
     main,
     other,
+    quoted,
+    aiRead: main.seen + other.seen - quoted,
+    listedNotSeen,
     seenSameDay,
     vendors: [...vendors.values()].sort((a, b) => b.figures - a.figures || a.name.localeCompare(b.name)),
     history: {
@@ -222,6 +237,9 @@ function inline(report: AccuracyReport): Record<string, string> {
     models: `${report.models}`,
     vendorRead: `${report.vendorRead}`,
     fromFeed: plural(report.fromFeed, 'model', 'models'),
+    quoted: plural(report.quoted, 'price', 'prices'),
+    aiRead: plural(report.aiRead, 'price', 'prices'),
+    listed: `${report.listedNotSeen}`,
     seenSameDay: `${report.seenSameDay}`,
     checkedOn: formatDay(report.checkedOn),
     since: formatDay(report.history.since),

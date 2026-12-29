@@ -70,6 +70,7 @@ export const PRIVACY_URL = `${import.meta.env.BASE_URL}privacy/`;
 export const TERMS_URL = `${import.meta.env.BASE_URL}terms/`;
 export const ACCESSIBILITY_URL = `${import.meta.env.BASE_URL}accessibility/`;
 export const ACCURACY_URL = `${import.meta.env.BASE_URL}accuracy/`;
+export const COST_MATH_URL = `${import.meta.env.BASE_URL}cost-math/`;
 
 /** A real multi-page entry, not one of the calculator's client-state views. */
 export const RECEIPT_URL = `${import.meta.env.BASE_URL}receipt/`;

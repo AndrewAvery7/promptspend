@@ -109,6 +109,7 @@ import {
   OPEN_VSX_URL,
   ACCESSIBILITY_PATH,
   ACCURACY_PATH,
+  COST_MATH_PATH,
   PRIVACY_PATH,
   TERMS_PATH,
   SUPPORT_PATH,
@@ -705,6 +706,7 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
             <ul>
               <li><a href="${escapeHtml(href(ctx, '/about/'))}">How we check prices</a></li>
               <li><a href="${escapeHtml(href(ctx, ACCURACY_PATH))}">How accurate they are</a></li>
+              <li><a href="${escapeHtml(href(ctx, COST_MATH_PATH))}">Test our cost math</a></li>
               <li><a href="${escapeHtml(href(ctx, WRITING_INDEX_PATH))}">${escapeHtml(NAV_LABELS.articles)}</a></li>
               <li><a href="${escapeHtml(href(ctx, FAQ_PATH))}">Questions (FAQ)</a></li>
               <li><a href="${escapeHtml(href(ctx, SUPPORT_PATH))}">Support</a></li>
@@ -1452,7 +1454,7 @@ ${specRows.map(([label, value]) => `            <tr><th scope="row">${escapeHtml
           </p>
           ${
             model.provenance.verifiedUrl
-              ? `<p><a href="${escapeHtml(model.provenance.verifiedUrl)}" rel="nofollow noopener">The vendor page a human checked</a></p>`
+              ? `<p><a href="${escapeHtml(model.provenance.verifiedUrl)}" rel="nofollow noopener">The vendor page we checked</a></p>`
               : page.provider?.pricingUrl
                 ? `<p><a href="${escapeHtml(page.provider.pricingUrl)}" rel="nofollow noopener">${escapeHtml(page.providerName)}&rsquo;s own pricing page</a></p>`
                 : ''

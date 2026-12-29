@@ -173,8 +173,8 @@ export function EstimateView({
                 <b>Two ways to fill this in:</b> drag the <b>sliders</b> to sketch rough sizes, or switch a
                 field to <b>Paste text</b> and drop in your real prompt — the token count and every
                 model&apos;s cost update live as you type. Pasted text stays in your browser. The numbers you
-                enter are kept in the page address, which Google, Microsoft, Meta, LinkedIn and Ahrefs
-                receive: <a href={PRIVACY_URL}>what each one gets</a>.
+                enter are kept in the page address, which Google, Microsoft, Meta, LinkedIn and sometimes
+                Ahrefs receive: <a href={PRIVACY_URL}>what each one gets</a>.
               </span>
             </p>
 
