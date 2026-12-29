@@ -24,6 +24,9 @@ export interface WorkloadProfile {
   detail: string;
   workload: Workload;
   scale: Scale;
+  /** Why a batch queue, which answers within a day, cannot take this work.
+   *  Absent when it can. */
+  notForBatch?: string;
 }
 
 export const WORKLOAD_PROFILES: readonly WorkloadProfile[] = [
@@ -35,6 +38,7 @@ export const WORKLOAD_PROFILES: readonly WorkloadProfile[] = [
       'An 800-token system prompt, 400-token questions and 900-token answers, over six turns — each turn re-sending everything before it.',
     workload: { systemTokens: 800, userTokens: 400, outputTokens: 900, turns: 6 },
     scale: { conversationsPerDay: 2_500, monthlyActiveUsers: 1_500, revenuePerUserPerMonth: 0 },
+    notForBatch: 'not suited to live chat',
   },
   {
     id: 'summarizer',
@@ -53,5 +57,6 @@ export const WORKLOAD_PROFILES: readonly WorkloadProfile[] = [
       'A 3,000-token system prompt, 1,500-token instructions and 2,500-token responses over twelve turns. Long sessions are where the quadratic cost of re-sent history stops being theoretical.',
     workload: { systemTokens: 3_000, userTokens: 1_500, outputTokens: 2_500, turns: 12 },
     scale: { conversationsPerDay: 200, monthlyActiveUsers: 120, revenuePerUserPerMonth: 0 },
+    notForBatch: 'not suited to live sessions',
   },
 ] as const;

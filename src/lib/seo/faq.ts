@@ -29,6 +29,7 @@ import type { PriceHistory } from '../pricing/history';
 import type { FreeTierRecord, FreeTierVerdict } from '../free-tiers/types';
 import type { ComparisonPage, ModelPage, ProviderPage } from './pages';
 import { ratePhrase } from './figures';
+import { cachingBasis } from './price-cards';
 import type { FreeTierPage } from './free-tier-pages';
 import { claudeRequestCost, type ClaudeUsage } from '../claude-cost';
 import type { ClaudeCalculatorInput } from './claude-calculator-page';
@@ -93,6 +94,20 @@ export function modelFaq(page: ModelPage, input: ModelFaqInput): Faq[] {
     faqs.push({
       question: `How much does ${name} cost to run for a month?`,
       answer: `On PromptSpend's three standard workloads, ${name} costs about ${list(parts)} each month.${after} No prompt caching and no batch discount is assumed, and the same workloads are costed on every model page, so the figures compare directly.`,
+    });
+  }
+
+  const saved = page.examples.flatMap((example) =>
+    typeof example.cached === 'string' ? [] : [{ example, cached: example.cached }],
+  );
+  if (saved.length > 0 && effective.cachedInput !== undefined) {
+    const bills = saved.map(
+      ({ example, cached }) =>
+        `${formatMoney(cached.perMonth)} instead of ${formatMoney(example.perMonth)} for a ${example.profile.label.toLowerCase()}`,
+    );
+    faqs.push({
+      question: `How much does ${name} cost with prompt caching?`,
+      answer: `Input read from the cache costs ${ratePhrase(effective.cachedInput)} per 1M tokens instead of ${ratePhrase(effective.input)}. The monthly bill is about ${list(bills)}. ${cachingBasis([effective])}${effective.cacheWrite === undefined ? '' : ` A cache write costs ${ratePhrase(effective.cacheWrite)} per 1M tokens.`}`,
     });
   }
 

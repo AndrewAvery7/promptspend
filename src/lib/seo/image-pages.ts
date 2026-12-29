@@ -26,6 +26,8 @@ import {
 } from '../images/estimate';
 import type { ImageCatalog, ImageModel, ImagePrice, ImageProvider, ImageSize } from '../images/types';
 import type { Faq } from './faq';
+import { acrossOptions, modelMenus } from './media-parts';
+import { longList, verdictCard } from './price-cards';
 import { inBrackets } from './figures';
 import { fingerprint, recordedPairs, resolveLastmod, type LedgerPage, type PageLedger } from './ledger';
 import { fitDescription } from './pages';
@@ -436,11 +438,11 @@ function estimatorRows(models: readonly ImageModel[], input: EstimateInput, ctx:
   return estimateImages(models, input)
     .map(
       (row) => `              <tr data-model="${escapeHtml(row.model.id)}">
-                <td><a href="${escapeHtml(href(ctx, `${IMAGES_ROOT}${row.model.id}/`))}">${escapeHtml(row.model.displayName)}</a></td>
-                <td class="num">${row.offered ? escapeHtml(formatImagePrice(row.perImage + row.inputPerImage)) : '&mdash;'}</td>
-                <td class="num">${row.offered ? escapeHtml(formatImagePrice(row.perMonth)) : '&mdash;'}</td>
-                <td class="num">${row.offered ? escapeHtml(formatImagePrice(row.perYear)) : '&mdash;'}</td>
-                <td class="muted small">${escapeHtml(row.notes.join('; '))}</td>
+                <td class="r-name"><a href="${escapeHtml(href(ctx, `${IMAGES_ROOT}${row.model.id}/`))}">${escapeHtml(row.model.displayName)}</a></td>
+                <td class="num r-in r-each">${row.offered ? escapeHtml(formatImagePrice(row.perImage + row.inputPerImage)) : '&mdash;'}</td>
+                <td class="num r-main r-month">${row.offered ? escapeHtml(formatImagePrice(row.perMonth)) : '&mdash;'}</td>
+                <td class="num r-out r-year">${row.offered ? escapeHtml(formatImagePrice(row.perYear)) : '&mdash;'}</td>
+                <td class="muted small r-note">${escapeHtml(row.notes.join('; '))}</td>
               </tr>`,
     )
     .join('\n');
@@ -462,17 +464,14 @@ export function imageEstimator(
     .filter(comparable)
     .sort((a, b) => a.displayName.localeCompare(b.displayName));
   const slots = Array.from({ length: ESTIMATOR_SLOTS }, (_, i) => chosen[i]?.id ?? '');
-  const selects = slots
-    .map(
-      (id, i) => `            <label class="ie-field">
-              <span>Model ${i + 1}</span>
-              <select class="ie-model" data-slot="${i}">
-                <option value=""${id === '' ? ' selected' : ''}>None</option>
-${choices.map((m) => `                <option value="${escapeHtml(m.id)}"${m.id === id ? ' selected' : ''}>${escapeHtml(m.displayName)} (${escapeHtml(inBrackets(providerOf(catalog, m).name))})</option>`).join('\n')}
-              </select>
-            </label>`,
-    )
-    .join('\n');
+  const selects = modelMenus(
+    'ie',
+    choices.map((m) => ({
+      id: m.id,
+      label: `${m.displayName} (${inBrackets(providerOf(catalog, m).name)})`,
+    })),
+    slots,
+  );
   return `<section id="estimate" class="card ie" data-catalog="${escapeHtml(href(ctx, '/data/images.json'))}">
           <h2>${escapeHtml(heading)}</h2>
           <div class="ie-inputs">
@@ -498,7 +497,7 @@ ${selects}
           </div>
           <p class="ie-needs-js note">Changing the inputs needs JavaScript. The figures below are for ${DEFAULT_ESTIMATE.imagesPerMonth.toLocaleString('en-US')} standard-quality ${DEFAULT_ESTIMATE.size} images a month.</p>
           <div class="tablewrap" tabindex="0">
-            <table class="ie-table">
+            <table class="rows ie-table">
               <caption class="unit cap">USD at each vendor&rsquo;s standard rate, cheapest first</caption>
               <thead><tr><th>Model</th><th class="num">Per image</th><th class="num">Per month</th><th class="num">Per year</th><th>Notes</th></tr></thead>
               <tbody aria-live="polite">
@@ -580,11 +579,11 @@ export function renderImagesIndex(set: ImagePageSet, ctx: RenderContext): string
               ? ' <span class="pill">preview</span>'
               : '';
       return `            <tr>
-              <td><a href="${escapeHtml(href(ctx, page.path))}">${escapeHtml(page.model.displayName)}</a>${pill}</td>
-              <td>${escapeHtml(page.provider.name)}</td>
-              <td class="num">${at1k ? escapeHtml(formatImagePrice(at1k.price.usd)) : '<span class="muted">&mdash;</span>'}</td>
-              <td class="num">${escapeHtml(formatImagePrice(fromPrice(page.model).usd))}</td>
-              <td>${escapeHtml(sizes)}</td>
+              <td class="r-name"><a href="${escapeHtml(href(ctx, page.path))}">${escapeHtml(page.model.displayName)}</a>${pill}</td>
+              <td class="r-sub">${escapeHtml(page.provider.name)}</td>
+              <td class="num r-main r-1k">${at1k ? escapeHtml(formatImagePrice(at1k.price.usd)) : '<span class="muted">&mdash;</span>'}</td>
+              <td class="num r-in r-from">${escapeHtml(formatImagePrice(fromPrice(page.model).usd))}</td>
+              <td class="r-note r-sizes">${escapeHtml(sizes)}</td>
             </tr>`;
     })
     .join('\n');
@@ -599,15 +598,19 @@ export function renderImagesIndex(set: ImagePageSet, ctx: RenderContext): string
           is the like-for-like figure where a vendor offers it.
         </p>
         <p class="actions"><a class="cta" href="#estimate">Estimate a month of images</a> <a href="${escapeHtml(href(ctx, IMAGE_COMPARE_ROOT))}">Compare two models</a></p>
-        <div class="card tablewrap" tabindex="0">
-          <table>
+        ${longList(
+          `<div class="card tablewrap" tabindex="0">
+          <table class="rows">
             <caption class="unit cap">USD per image, cheapest at 1K first</caption>
             <thead><tr><th>Model</th><th>Provider</th><th class="num">1K standard</th><th class="num">From</th><th>Sizes priced</th></tr></thead>
             <tbody>
 ${rows}
             </tbody>
           </table>
-        </div>
+        </div>`,
+          ordered.length,
+          'image models',
+        )}
         ${imageEstimator(ctx, set.catalog, defaultEstimatorModels(set.catalog), 'Estimate a month of images')}
         <h2>How image prices work</h2>
         <p>
@@ -868,6 +871,24 @@ export function imageVerdict(pair: ImageComparisonPage): string {
   return `${cheap.displayName} costs ${formatImagePrice(cp)} per image against ${formatImagePrice(dp)} for ${dear.displayName}: ${pct}% less, or ${formatImagePrice((dp - cp) * 1000)} saved per 1,000 images.`;
 }
 
+/** The box a comparison opens with: who is cheaper, then whether that holds at every size. */
+export function imageHeadline(pair: ImageComparisonPage): string {
+  const sizes = [...new Set([...sizesOf(pair.a.model), ...sizesOf(pair.b.model)])].filter((s) => s !== 'any');
+  const at = (model: ImageModel, size: ImageSize) => lookupPrice(model, size, 'standard')?.price.usd;
+  const a = lookupPrice(pair.a.model, '1K', 'standard')?.price ?? fromPrice(pair.a.model);
+  const b = lookupPrice(pair.b.model, '1K', 'standard')?.price ?? fromPrice(pair.b.model);
+  return `${imageVerdict(pair)} ${acrossOptions({
+    names: [pair.a.model.displayName, pair.b.model.displayName],
+    lead: Math.sign(a.usd - b.usd),
+    options: sizes.map((size) => ({
+      label: SIZE_WORDS[size] ?? size,
+      prices: [at(pair.a.model, size), at(pair.b.model, size)],
+    })),
+    kind: ['size', 'sizes'],
+    format: formatImagePrice,
+  })}`;
+}
+
 function compareFaq(pair: ImageComparisonPage): Faq[] {
   return [
     {
@@ -908,7 +929,7 @@ export function renderImageComparisonPage(pair: ImageComparisonPage, ctx: Render
   const body = `      ${breadcrumbHtml(ctx, crumbs)}
       <main id="main">
         <h1>${escapeHtml(pair.a.model.displayName)} vs ${escapeHtml(pair.b.model.displayName)}</h1>
-        <p class="lede">${escapeHtml(imageVerdict(pair))}</p>
+        ${verdictCard(imageHeadline(pair))}
         <div class="card tablewrap" tabindex="0">
           <table>
             <caption class="unit cap">USD per image at standard quality (each vendor&rsquo;s middle tier where it has several)</caption>

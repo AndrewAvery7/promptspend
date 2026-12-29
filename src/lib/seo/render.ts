@@ -81,6 +81,22 @@ import { tokenizerAttributes, type TokenCounterInput } from './token-counter-pag
 import { FRAMING_CAVEAT } from '../tokenize';
 import type { ChangeRow, ChangesPageInput } from './changes-page';
 import { rateFigure, ratePhrase, writeDays, writeDaysInHtml } from './figures';
+import {
+  BEFORE_DISCOUNTS,
+  cachingBasis,
+  cheaperWays,
+  checkedCell,
+  longList,
+  pairBills,
+  pairCards,
+  priceCard,
+  priceCheck,
+  promoTag,
+  verdictCard,
+  withTableRoles,
+} from './price-cards';
+import type { PriceEvidence } from '../pricing/evidence';
+import { WORKLOAD_PROFILES } from './workloads';
 import { priceChartSvg } from './price-chart';
 import {
   cacheBreakEvenSentence,
@@ -204,6 +220,11 @@ export interface RenderContext {
    * the rule in `featured-pairs.ts`. Absent in a test context.
    */
   featured?: ReadonlySet<string>;
+  /**
+   * The day each stored price was last found on its vendor's page, from
+   * `/data/price-evidence.json`. Absent, a page falls back to the row's date.
+   */
+  evidence?: PriceEvidence;
   /** Sourced benchmark figures by model id, from `data/benchmarks.json`. */
   benchmarks?: ReadonlyMap<string, BenchmarkEntry>;
   /** The token counter's own script, as a site path; the page has no counting without it. */
@@ -528,7 +549,7 @@ ${
     : ''
 }${siteHeader(ctx, input.path)}
     <div class="wrap">
-${writeDaysInHtml(input.body)}
+${withTableRoles(writeDaysInHtml(input.body))}
       <p class="credit">
         Standard list prices in US dollars, checked ${escapeHtml(formatDay(ctx.generatedAt.slice(0, 10)))}.
       </p>
@@ -836,17 +857,6 @@ function calculatorLink(ctx: RenderContext, modelIds: string[], label: string): 
 }
 
 /**
- * The action offered next to the headline, before any explanation. A visitor
- * who searched for a model's price gets the way to apply that price to their
- * own workload without scrolling past the rate table and the worked examples.
- * It adds a second route to the same calculator link the page already ends
- * with; nothing is removed to make room for it.
- */
-function leadActions(ctx: RenderContext, modelIds: string[], label: string, extra = ''): string {
-  return `<p class="actions"><a class="cta" href="${escapeHtml(calculatorHref(ctx, modelIds))}">${escapeHtml(label)}</a>${extra}</p>`;
-}
-
-/**
  * The rate card. `pricing` is the model's rates in force on the page's date;
  * the four rates a promotion can move are marked when it has moved them.
  */
@@ -968,9 +978,9 @@ function rateRows(model: Model, pricing: Pricing): string {
     const marker = field ? promoIcon(model, pricing, field) : '';
     return `            <tr>
               <th scope="row">${escapeHtml(label)}</th>
-              <td class="num">${escapeHtml(rateFigure(value))}${marker}</td>
-              <td class="num">${escapeHtml(perThousand(value))}</td>
-              <td class="muted">${note}</td>
+              <td class="num rates__price">${escapeHtml(rateFigure(value))}${marker}</td>
+              <td class="num rates__per1k">${escapeHtml(perThousand(value))}</td>
+              <td class="muted rates__note">${note}</td>
             </tr>`;
   }
 }
@@ -1172,12 +1182,12 @@ function recentChangesSection(set: PageSet, ctx: RenderContext): string {
       const change = (move.to - move.from) / move.from;
       const direction = change < 0 ? 'cut' : 'rise';
       return `            <tr>
-              <td class="when">${escapeHtml(move.date)}</td>
-              <td><a href="${escapeHtml(href(ctx, entry.path))}">${escapeHtml(entry.model.displayName)}</a></td>
-              <th scope="row">${escapeHtml(RATE_LABEL[move.field] ?? move.field)}</th>
-              <td class="num">${escapeHtml(rateFigure(move.from))}</td>
-              <td class="num">${escapeHtml(rateFigure(move.to))}</td>
-              <td class="num ${change < 0 ? 'save' : 'cost'}">${escapeHtml(`${change < 0 ? '−' : '+'}${formatPercent(Math.abs(change))}`)} <span class="unit">${direction}</span></td>
+              <td class="when r-note">${escapeHtml(move.date)}</td>
+              <td class="r-name"><a href="${escapeHtml(href(ctx, entry.path))}">${escapeHtml(entry.model.displayName)}</a></td>
+              <td class="r-sub">${escapeHtml(RATE_LABEL[move.field] ?? move.field)}</td>
+              <td class="num r-was">${escapeHtml(rateFigure(move.from))}</td>
+              <td class="num r-now">${escapeHtml(rateFigure(move.to))}</td>
+              <td class="num r-main ${change < 0 ? 'save' : 'cost'}">${escapeHtml(`${change < 0 ? '−' : '+'}${formatPercent(Math.abs(change))}`)} <span class="unit">${direction}</span></td>
             </tr>`;
     })
     .join('\n');
@@ -1186,7 +1196,7 @@ function recentChangesSection(set: PageSet, ctx: RenderContext): string {
     moves.length === 0
       ? `<p class="muted">No vendor has changed a published rate since tracking began on ${escapeHtml(ctx.history.firstDate)}.</p>`
       : `<div class="card tablewrap" tabindex="0">
-          <table>
+          <table class="rows">
             <caption class="unit cap">Vendor rate changes, newest first. USD per 1M tokens.</caption>
             <thead><tr><th>Date</th><th>Model</th><th>Rate</th><th class="num">Was</th><th class="num">Now</th><th class="num">Change</th></tr></thead>
             <tbody>
@@ -1234,6 +1244,7 @@ function specialtyBadgeHtml(model: Model): string {
 export function renderModelPage(page: ModelPage, ctx: RenderContext, freeTier?: FreeTierLink): string {
   const { model, effective } = page;
   const pending = pendingChangeOf(model);
+  const check = priceCheck(model, effective, ctx.evidence);
   const faqs = modelFaq(page, { sourceLabel: sourceLabel(model), history: ctx.history });
   const crumbs: Crumb[] = [
     { label: 'PromptSpend', path: '/' },
@@ -1247,6 +1258,8 @@ export function renderModelPage(page: ModelPage, ctx: RenderContext, freeTier?: 
           <h3>${escapeHtml(example.profile.label)}</h3>
           <p class="unit">${escapeHtml(example.profile.summary)}</p>
           <p class="big">${escapeHtml(formatMoney(example.perMonth))}<span class="unit"> / month</span></p>
+          <p class="unit">${example.promo ? 'at the intro price, ' : ''}${BEFORE_DISCOUNTS}</p>
+          ${cheaperWays(example, model, batchOffer(model.pricing).state)}
           <p class="unit">${escapeHtml(formatMoney(example.perConversation))} per conversation &middot; ${escapeHtml(formatMoney(example.perYear))} over the next 12 months</p>${
             example.promo
               ? `\n          <p class="note">Promotional price until ${escapeHtml(formatDay(example.promo.until))}; then ${escapeHtml(formatMoney(example.promo.perMonthAfter))} / month.</p>`
@@ -1264,17 +1277,17 @@ export function renderModelPage(page: ModelPage, ctx: RenderContext, freeTier?: 
       ? spec
         ? `<p class="muted">No other current ${escapeHtml(spec.label.toLowerCase())} model in the catalog is cheaper on a blended rate.</p>`
         : `<p class="muted">No current, non-stale model in the catalog is cheaper on a blended rate.</p>`
-      : `<div class="tablewrap" tabindex="0"><table>
-          <thead><tr><th>Model</th><th class="num">Input</th><th class="num">Output</th><th class="num">Blended saving</th><th></th></tr></thead>
+      : `<div class="card tablewrap" tabindex="0"><table class="rows">
+          <thead><tr><th>Model</th><th class="num">Input</th><th class="num">Output</th><th class="num">Blended saving</th><th>Compare</th></tr></thead>
           <tbody>
 ${page.alternatives
   .map(
     (alt) => `            <tr>
-              <td><a href="${escapeHtml(href(ctx, `/models/${alt.slug}/`))}">${escapeHtml(alt.model.displayName)}</a></td>
-              <td class="num">${rateCell(alt.model, alt.effective, 'input')}</td>
-              <td class="num">${rateCell(alt.model, alt.effective, 'output')}</td>
-              <td class="num save">${escapeHtml(formatPercent(alt.saving))}</td>
-              <td>${
+              <td class="r-name"><a href="${escapeHtml(href(ctx, `/models/${alt.slug}/`))}">${escapeHtml(alt.model.displayName)}</a></td>
+              <td class="num r-in">${rateCell(alt.model, alt.effective, 'input')}</td>
+              <td class="num r-out">${rateCell(alt.model, alt.effective, 'output')}</td>
+              <td class="num save r-main r-less">${escapeHtml(formatPercent(alt.saving))}</td>
+              <td class="r-sub">${
                 alt.comparisonPath
                   ? `<a href="${escapeHtml(href(ctx, alt.comparisonPath))}">side by side</a>`
                   : ''
@@ -1374,11 +1387,15 @@ ${page.alternatives
   const body = `      ${breadcrumbHtml(ctx, crumbs)}
       <main id="main">
         <h1>${escapeHtml(page.heading)}</h1>
-        <p class="lede">
+        ${priceCard(page, check, calculatorHref(ctx, [model.id]))}
+        <p class="model-line">
           <a href="${escapeHtml(href(ctx, page.providerPath))}">${escapeHtml(page.providerName)}</a> &middot;
           <code>${escapeHtml(model.id)}</code> &middot;
-          ${escapeHtml(formatContext(model.contextWindow))} context${estimate}
-          ${page.rank ? ` &middot; ${ordinal(page.rank.position)} cheapest of ${page.rank.total} current models` : ''}
+          ${escapeHtml(formatContext(model.contextWindow))} context${estimate}${
+            page.rank
+              ? ` &middot; ${page.rank.position === 1 ? 'the cheapest' : `${ordinal(page.rank.position)} cheapest`} of ${page.rank.total} current models`
+              : ''
+          }
         </p>
 ${
   spec
@@ -1390,23 +1407,14 @@ ${
 `
     : ''
 }
-        ${page.promotional ? `<p class="note">These are promotional rates, in force until ${escapeHtml(formatDay(model.pricing.intro?.until ?? ''))}. From the next day the standard rates apply: ${escapeHtml(ratePhrase(model.pricing.input))} in / ${escapeHtml(ratePhrase(model.pricing.output))} out per 1M tokens.</p>` : ''}
         ${pending ? `<p class="note"><strong>${escapeHtml(pending.label)}.</strong> ${escapeHtml(pending.detail)}</p>` : ''}
         ${model.provenance.needsReview && !pending ? `<p class="note">This row is flagged for review: ${escapeHtml(model.provenance.reviewNote ?? 'sources disagree')}. Check the vendor&rsquo;s own page before relying on it.</p>` : ''}
 
-        ${leadActions(
-          ctx,
-          [model.id],
-          `Estimate ${model.displayName} for your workload`,
-          ` <a href="#source">Source and check date</a>`,
-        )}
-        <p class="muted small">${isVendorChecked(model.provenance) ? 'Rates last checked against' : 'Rates seen in'} ${escapeHtml(sourceLabel(model))} on <strong>${escapeHtml(model.provenance.lastVerified)}</strong>${isVendorChecked(model.provenance) ? '' : ', and not checked on the vendor&rsquo;s own page'}.</p>
-
         <h2>What ${escapeHtml(model.displayName)} costs</h2>
         <div class="card tablewrap" tabindex="0">
-          <table>
-            <caption class="unit cap">USD, standard tier, global endpoint</caption>
-            <thead><tr><th>Rate</th><th class="num">Per 1M tokens</th><th class="num">Per 1K tokens</th><th>What it covers</th></tr></thead>
+          <table class="rates">
+            <caption class="unit cap">USD per 1M tokens, standard tier, global endpoint</caption>
+            <thead><tr><th>Rate</th><th class="num">Per 1M tokens</th><th class="num rates__per1k">Per 1K tokens</th><th>What it covers</th></tr></thead>
             <tbody>
 ${rateRows(model, effective)}
             </tbody>
@@ -1414,7 +1422,7 @@ ${rateRows(model, effective)}
         </div>
 ${otherWaysToPay(model, effective)}
         <h2>What that means in practice</h2>
-        <p class="muted">The same three workloads are costed on every model page, so these numbers are directly comparable across the catalog. No prompt caching and no batch discount is assumed — the figures are what you pay before you optimize anything.</p>
+        <p class="muted">The same three workloads are costed on every model page, so these numbers are directly comparable across the catalog. The large figure is the bill at ${page.promotional ? 'today&rsquo;s promotional price' : 'the published price'}, ${BEFORE_DISCOUNTS}.${effective.cachedInput === undefined ? '' : ` ${escapeHtml(cachingBasis([effective]))}`}</p>
         <div class="grid">
 ${examples}
         </div>
@@ -1738,6 +1746,23 @@ ${rows
         <p><a href="${escapeHtml(href(ctx, VIDEO_ROOT))}">Every video model&rsquo;s price</a></p>`;
 }
 
+/** Characters of a provider's name that fit a phone's second line with the rest of it. */
+const LONG_PROVIDER_NAME = 13;
+
+/** What the figures in a price list are, and what puts the rows in order. A
+ *  phone hides the column headings, so this is all that explains them there. */
+const priceListCaption = () =>
+  `USD per 1M tokens, cheapest first by blended rate (75% input, 25% output). The monthly bill is a support chatbot: ${WORKLOAD_PROFILES[0]!.summary}, at today’s prices, ${BEFORE_DISCOUNTS}.`;
+
+/** What a model can do beyond text, after its check date in a provider's list. */
+function traits(model: Model): string {
+  const names = [
+    ...(model.capabilities.reasoning ? ['reasoning'] : []),
+    ...(model.capabilities.vision ? ['vision'] : []),
+  ];
+  return names.length === 0 ? '' : ` <span class="traits">&middot; ${names.join(', ')}</span>`;
+}
+
 export function renderProviderPage(page: ProviderPage, ctx: RenderContext, freeTier?: FreeTierLink): string {
   const faqs = providerFaq(
     page,
@@ -1752,15 +1777,16 @@ export function renderProviderPage(page: ProviderPage, ctx: RenderContext, freeT
   const rows = page.models
     .map(
       (entry) => `            <tr>
-              <td><a href="${escapeHtml(href(ctx, entry.path))}">${escapeHtml(entry.model.displayName)}</a>${specialtyBadgeHtml(entry.model)}${
+              <td class="r-name"><a href="${escapeHtml(href(ctx, entry.path))}">${escapeHtml(entry.model.displayName)}</a>${specialtyBadgeHtml(entry.model)}${
                 entry.model.status === 'current'
                   ? ''
                   : ` <span class="pill">${escapeHtml(statusPill(entry.model))}</span>`
               }</td>
-              <td class="num">${rateCell(entry.model, entry.effective, 'input')}</td>
-              <td class="num">${rateCell(entry.model, entry.effective, 'output')}</td>
-              <td class="num">${escapeHtml(formatContext(entry.model.contextWindow))}</td>
-              <td>${entry.model.capabilities.reasoning ? '<span class="pill">reasoning</span> ' : ''}${entry.model.capabilities.vision ? '<span class="pill">vision</span>' : ''}</td>
+              <td class="num r-in">${rateCell(entry.model, entry.effective, 'input')}</td>
+              <td class="num r-out">${rateCell(entry.model, entry.effective, 'output')}</td>
+              <td class="num r-sub r-context">${escapeHtml(formatContext(entry.model.contextWindow))}</td>
+              <td class="num r-main r-month">${escapeHtml(formatMoney(entry.chatbotPerMonth))}</td>
+              <td class="r-note">${promoTag(entry.model, entry.effective, ctx.generatedAt)}${checkedCell(priceCheck(entry.model, entry.effective, ctx.evidence), ctx.generatedAt, href(ctx, entry.path))}${traits(entry.model)}</td>
             </tr>`,
     )
     .join('\n');
@@ -1775,13 +1801,13 @@ export function renderProviderPage(page: ProviderPage, ctx: RenderContext, freeT
         </p>${
           freeTier
             ? `
-        <p class="lede">Free tier: ${verdictBadge(freeTier.verdict)} <a href="${escapeHtml(href(ctx, freeTier.path))}">What ${escapeHtml(page.provider.name)} gives you free, in its own words</a> &middot; <a href="${escapeHtml(href(ctx, FREE_TIERS_PATH))}">Compare every free LLM API</a></p>`
+        <p class="lede">Free tier: ${verdictBadge(freeTier.verdict)} &middot; <a href="${escapeHtml(href(ctx, freeTier.path))}">What ${escapeHtml(page.provider.name)} says about free use</a> &middot; <a href="${escapeHtml(href(ctx, FREE_TIERS_PATH))}">Compare every free LLM API</a></p>`
             : ''
         }
         <div class="card tablewrap" tabindex="0">
-          <table>
-            <caption class="unit cap">USD per 1M tokens, cheapest first by blended rate</caption>
-            <thead><tr><th>Model</th><th class="num">Input</th><th class="num">Output</th><th class="num">Context</th><th></th></tr></thead>
+          <table class="rows">
+            <caption class="unit cap">${escapeHtml(priceListCaption())}</caption>
+            <thead><tr><th>Model</th><th class="num">Input</th><th class="num">Output</th><th class="num">Context</th><th class="num">Chatbot / month</th><th>Price checked, and features</th></tr></thead>
             <tbody>
 ${rows}
             </tbody>
@@ -1829,19 +1855,6 @@ ${faqSection(faqs)}      </main>`;
 }
 
 // --------------------------------------------------------- comparison page
-
-/**
- * The size of a gap, in whichever unit reads better.
- *
- * "1.0×" for a 5% difference is technically true and tells the reader nothing;
- * "+400%" for a fivefold difference is arithmetic nobody wants to do. The
- * switch is at 1.5×, which is roughly where people stop thinking in percentages.
- */
-function gap(multiple: number): string {
-  if (!Number.isFinite(multiple)) return '';
-  if (multiple >= 1.5) return `${Number(multiple.toFixed(multiple < 10 ? 1 : 0))}×`;
-  return `+${Math.round((multiple - 1) * 100)}%`;
-}
 
 /**
  * The analysis below the tables. Every pair of current models gets the verdict,
@@ -1927,28 +1940,6 @@ export function renderComparisonPage(page: ComparisonPage, ctx: RenderContext): 
   const spec = (label: string, left: string, right: string): string =>
     `            <tr><th scope="row">${escapeHtml(label)}</th><td class="num">${left}</td><td class="num">${right}</td></tr>`;
 
-  const workloadRows = page.rows
-    .map(
-      (row) => `            <tr>
-              <th scope="row">${escapeHtml(row.profile.label)}<br /><span class="unit">${escapeHtml(row.profile.summary)}</span></th>
-              <td class="num${row.cheaper === 'left' ? ' save' : ''}">${escapeHtml(formatMoney(row.left))}</td>
-              <td class="num${row.cheaper === 'right' ? ' save' : ''}">${escapeHtml(formatMoney(row.right))}</td>
-              <td class="num">${row.cheaper === 'tie' ? 'the same' : `${escapeHtml(formatMoney(row.difference))} <span class="unit">(${escapeHtml(gap(row.multiple))})</span>`}</td>
-            </tr>`,
-    )
-    .join('\n');
-
-  // A pair is kept once published, so one side can be a model its vendor has
-  // since shut down. The numbers are still its last published rates; the
-  // reader needs to know they can no longer be bought.
-  const retiredNotes = [page.left, page.right]
-    .filter((model) => model.status === 'deprecated')
-    .map(
-      (model) =>
-        `<p class="note">${escapeHtml(model.displayName)} has been retired by its vendor. Its column shows the last rates it was sold at, kept for reference.</p>`,
-    )
-    .join('\n        ');
-
   const differences =
     page.differences.length > 0
       ? `<ul>
@@ -1977,24 +1968,14 @@ ${page.related
   const body = `      ${breadcrumbHtml(ctx, crumbs)}
       <main id="main">
         <h1>${escapeHtml(page.heading)}</h1>
-        <p class="lede">
-          ${escapeHtml(page.leftProvider)} against ${escapeHtml(page.rightProvider)}, costed on the same three workloads.
-          <strong>${escapeHtml(page.verdict)}</strong>
-        </p>
-        ${retiredNotes}
-        ${leadActions(ctx, [page.left.id, page.right.id], 'Run this comparison on your own numbers')}
+        ${verdictCard(page.headline.text)}
+        ${pairCards(page, href(ctx, `/models/${page.leftSlug}/`), href(ctx, `/models/${page.rightSlug}/`))}
+        <p class="actions"><a class="cta" href="${escapeHtml(calculatorHref(ctx, [page.left.id, page.right.id]))}">Run this on your own numbers</a></p>
+        <p class="lede">${escapeHtml(page.leftProvider)} against ${escapeHtml(page.rightProvider)}, costed on the same three workloads: ${escapeHtml(sentenceList(WORKLOAD_PROFILES.map((profile) => `a ${profile.label.toLowerCase()}`)))}.</p>
 
         <h2>Monthly bill, side by side</h2>
-        <div class="card tablewrap" tabindex="0">
-          <table>
-            <thead><tr><th>Workload</th><th class="num">${escapeHtml(page.left.displayName)}</th><th class="num">${escapeHtml(page.right.displayName)}</th><th class="num">Difference</th></tr></thead>
-            <tbody>
-${workloadRows}
-            </tbody>
-          </table>
-        </div>
-${page.promoNotes.map((note) => `        <p class="note">${escapeHtml(note)}</p>\n`).join('')}        <p class="muted">No prompt caching and no batch discount on either side, so the comparison is like for like. Both figures assume 30 days a month.</p>
-${featuredAnalysis(page, ctx)}
+        ${pairBills(page)}
+${page.promoNotes.map((note) => `        <p class="note">${escapeHtml(note)}</p>\n`).join('')}${featuredAnalysis(page, ctx)}
         <h2>The rate cards</h2>
         <div class="card tablewrap" tabindex="0">
           <table>
@@ -2138,10 +2119,11 @@ function newestModelsSection(newest: readonly NewestModel[], ctx: RenderContext)
       const comparison = model.comparison
         ? ` Compare: <a href="${escapeHtml(href(ctx, model.comparison.path))}">${escapeHtml(model.comparison.label)}</a>.`
         : '';
-      return `          <li><a href="${escapeHtml(href(ctx, model.path))}">${escapeHtml(model.name)} pricing</a>: ${escapeHtml(ratePhrase(model.input))} in, ${escapeHtml(ratePhrase(model.output))} out per 1M tokens${escapeHtml(model.until ?? '')}, added ${dateTag(model.added)}.${comparison}</li>`;
+      return `          <li><a href="${escapeHtml(href(ctx, model.path))}">${escapeHtml(model.name)} pricing</a>: ${escapeHtml(rateFigure(model.input))} in, ${escapeHtml(rateFigure(model.output))} out per 1M tokens${escapeHtml(model.until ?? '')}, added ${dateTag(model.added)}.${comparison}</li>`;
     })
     .join('\n');
   return `        <h2>Newest models</h2>
+        <p class="unit">New flagships first, then the latest additions.</p>
         <ul class="plain">
 ${items}
         </ul>
@@ -2164,22 +2146,28 @@ export function renderModelsIndex(
   // current and would have quietly dumped the legacy models at the bottom in id
   // order. A table that claims to be sorted by price has to be.
   const ordered = [...set.models].sort(
-    (a, b) => blendedPricing(a.effective) - blendedPricing(b.effective) || a.id.localeCompare(b.id),
+    // Equal rates by the bill beside them, or $241 prints above $201. Rounded,
+    // because two sums that both come to 0.1 can differ in the last bit.
+    (a, b) =>
+      Number((blendedPricing(a.effective) - blendedPricing(b.effective)).toFixed(9)) ||
+      (a.examples[0]?.perMonth ?? 0) - (b.examples[0]?.perMonth ?? 0) ||
+      a.id.localeCompare(b.id),
   );
 
   const rows = ordered
     .map(
-      (entry) => `            <tr>
-              <td><a href="${escapeHtml(href(ctx, entry.path))}">${escapeHtml(entry.model.displayName)}</a>${specialtyBadgeHtml(entry.model)}${
+      (entry) => `            <tr${entry.providerName.length > LONG_PROVIDER_NAME ? ' class="r-tight"' : ''}>
+              <td class="r-name"><a href="${escapeHtml(href(ctx, entry.path))}">${escapeHtml(entry.model.displayName)}</a>${specialtyBadgeHtml(entry.model)}${
                 entry.model.status === 'current'
                   ? ''
                   : ` <span class="pill">${escapeHtml(statusPill(entry.model))}</span>`
               }</td>
-              <td><a href="${escapeHtml(href(ctx, entry.providerPath))}">${escapeHtml(entry.providerName)}</a></td>
-              <td class="num">${rateCell(entry.model, entry.effective, 'input')}</td>
-              <td class="num">${rateCell(entry.model, entry.effective, 'output')}</td>
-              <td class="num">${escapeHtml(formatContext(entry.model.contextWindow))}</td>
-              <td class="num">${escapeHtml(formatMoney(entry.examples[0]?.perMonth ?? 0))}</td>
+              <td class="r-sub"><a href="${escapeHtml(href(ctx, entry.providerPath))}">${escapeHtml(entry.providerName)}</a></td>
+              <td class="num r-in">${rateCell(entry.model, entry.effective, 'input')}</td>
+              <td class="num r-out">${rateCell(entry.model, entry.effective, 'output')}</td>
+              <td class="num r-sub2 r-context">${escapeHtml(formatContext(entry.model.contextWindow))}</td>
+              <td class="num r-main r-month">${escapeHtml(formatMoney(entry.examples[0]?.perMonth ?? 0))}</td>
+              <td class="r-note">${promoTag(entry.model, entry.effective, ctx.generatedAt)}${checkedCell(priceCheck(entry.model, entry.effective, ctx.evidence), ctx.generatedAt, href(ctx, entry.path))}</td>
             </tr>`,
     )
     .join('\n');
@@ -2189,18 +2177,22 @@ export function renderModelsIndex(
         <h1>${escapeHtml(page.heading)}</h1>
         <p class="lede">
           ${set.models.length} models from ${set.providers.length} providers, cheapest first on a blended rate
-          (75% input, 25% output). The last column is what a support chatbot handling 2,500 six-turn
+          (75% input, 25% output). The monthly bill is what a support chatbot handling 2,500 six-turn
           conversations a day would cost on each — the same workload, every row.
         </p>
-${newestModelsSection(newest, ctx)}        <div class="card tablewrap" tabindex="0">
-          <table>
-            <caption class="unit cap">USD per 1M tokens</caption>
-            <thead><tr><th>Model</th><th>Provider</th><th class="num">Input</th><th class="num">Output</th><th class="num">Context</th><th class="num">Chatbot / month</th></tr></thead>
+${newestModelsSection(newest, ctx)}        ${longList(
+    `<div class="card tablewrap" tabindex="0">
+          <table class="rows">
+            <caption class="unit cap">${escapeHtml(priceListCaption())}</caption>
+            <thead><tr><th>Model</th><th>Provider</th><th class="num">Input</th><th class="num">Output</th><th class="num">Context</th><th class="num">Chatbot / month</th><th>Price checked</th></tr></thead>
             <tbody>
 ${rows}
             </tbody>
           </table>
-        </div>
+        </div>`,
+    ordered.length,
+    'models',
+  )}
         ${recentChangesSection(set, ctx)}
         ${calculatorLink(ctx, [], 'Price your own workload')}
 ${latestArticlesHtml(ctx)}      </main>`;
@@ -2254,14 +2246,14 @@ export function renderProvidersIndex(
   const rows = set.providers
     .map(
       (entry) => `            <tr>
-              <td><a href="${escapeHtml(href(ctx, entry.path))}">${escapeHtml(entry.provider.name)}</a></td>
-              <td>${escapeHtml(entry.provider.country)}</td>
-              <td class="num">${entry.models.length}</td>
-              <td>${entry.cheapest ? escapeHtml(entry.cheapest.displayName) : '—'}</td>
-              <td class="num">${entry.models[0] ? rateCell(entry.models[0].model, entry.models[0].effective, 'input') : '—'}</td>${
+              <td class="r-name"><a href="${escapeHtml(href(ctx, entry.path))}">${escapeHtml(entry.provider.name)}</a></td>
+              <td class="r-sub">${escapeHtml(entry.provider.country)}</td>
+              <td class="num r-main r-models">${entry.models.length}</td>
+              <td class="r-note r-cheapest">${entry.cheapest ? escapeHtml(entry.cheapest.displayName) : '—'}</td>
+              <td class="num r-in r-only">${entry.models[0] ? rateCell(entry.models[0].model, entry.models[0].effective, 'input') : '—'}</td>${
                 freeTiers
                   ? `
-              <td>${freeTierCell(ctx, freeTiers.get(entry.id))}</td>`
+              <td class="r-note2">${freeTierCell(ctx, freeTiers.get(entry.id))}</td>`
                   : ''
               }
             </tr>`,
@@ -2273,7 +2265,7 @@ export function renderProvidersIndex(
         <h1>${escapeHtml(page.heading)}</h1>
         <p class="lede">${set.providers.length} providers tracked. &ldquo;Cheapest model&rdquo; is by blended rate, not by input price alone — a model with cheap input and expensive output is not a cheap model.</p>
         <div class="card tablewrap" tabindex="0">
-          <table>
+          <table class="rows">
             <thead><tr><th>Provider</th><th>Country</th><th class="num">Models</th><th>Cheapest model</th><th class="num">Its input rate</th>${freeTiers ? '<th>Free tier</th>' : ''}</tr></thead>
             <tbody>
 ${rows}
@@ -2661,18 +2653,18 @@ function changesTable(
     .map((row) => {
       const percent =
         row.change === null
-          ? '<td class="num"></td>'
-          : `<td class="num ${row.change < 0 ? 'save' : 'cost'}">${escapeHtml(`${row.change < 0 ? '−' : '+'}${formatPercent(Math.abs(row.change))}`)} <span class="unit">${row.change < 0 ? 'cut' : 'rise'}</span></td>`;
+          ? '<td class="num r-main"></td>'
+          : `<td class="num r-main ${row.change < 0 ? 'save' : 'cost'}">${escapeHtml(`${row.change < 0 ? '−' : '+'}${formatPercent(Math.abs(row.change))}`)} <span class="unit">${row.change < 0 ? 'cut' : 'rise'}</span></td>`;
       return `              <tr>
-                <td>${link(row)}</td>
-                <th scope="row">${escapeHtml(RATE_LABEL[row.field] ?? row.field)}</th>
-                <td class="num">${changeCell(row.from, row.unit)}</td>
-                <td class="num">${changeCell(row.to, row.unit)}</td>${withPercent ? `\n                ${percent}` : ''}
+                <td class="r-name">${link(row)}</td>
+                <td class="r-sub">${escapeHtml(RATE_LABEL[row.field] ?? row.field)}</td>
+                <td class="num r-was">${changeCell(row.from, row.unit)}</td>
+                <td class="num r-now">${changeCell(row.to, row.unit)}</td>${withPercent ? `\n                ${percent}` : ''}
               </tr>`;
     })
     .join('\n');
   return `          <div class="card tablewrap" tabindex="0">
-            <table>
+            <table class="rows">
               <caption class="unit cap">${escapeHtml(caption)}</caption>
               <thead><tr><th>Model</th><th>Rate</th><th class="num">Was</th><th class="num">Now</th>${withPercent ? '<th class="num">Change</th>' : ''}</tr></thead>
               <tbody>
@@ -2871,11 +2863,11 @@ export function renderTokenCounterPage(input: TokenCounterInput, ctx: RenderCont
   const rows = input.models
     .map(
       (m) => `              <tr data-input="${m.input}" ${attributeString(tokenizerAttributes(m.tokenizer))}>
-                <td><a href="${escapeHtml(href(ctx, m.path))}">${escapeHtml(m.name)}</a></td>
-                <td>${escapeHtml(m.providerName)}</td>
-                <td class="num tc-row-tokens">&mdash;</td>
-                <td class="tc-row-method">&mdash;</td>
-                <td class="num tc-row-cost">&mdash;</td>
+                <td class="r-name"><a href="${escapeHtml(href(ctx, m.path))}">${escapeHtml(m.name)}</a></td>
+                <td class="r-sub">${escapeHtml(m.providerName)}</td>
+                <td class="num r-in r-tokens tc-row-tokens">&mdash;</td>
+                <td class="r-out tc-row-method">&mdash;</td>
+                <td class="num r-main tc-row-cost">&mdash;</td>
               </tr>`,
     )
     .join('\n');
@@ -2917,15 +2909,19 @@ ${options}
           models. The cost is for sending this text as input at each model&rsquo;s
           <a href="${escapeHtml(href(ctx, '/models/'))}">current input price</a>.
         </p>
-        <div class="card tablewrap" tabindex="0">
-          <table>
+        ${longList(
+          `<div class="card tablewrap" tabindex="0">
+          <table class="rows">
             <caption class="unit cap">USD for this text as input. Rates in force when the page was built.</caption>
             <thead><tr><th>Model</th><th>Provider</th><th class="num">Tokens</th><th>Count</th><th class="num">As input</th></tr></thead>
             <tbody>
 ${rows}
             </tbody>
           </table>
-        </div>
+        </div>`,
+          input.models.length,
+          'models',
+        )}
 
         <h2>What a token is</h2>
         <p>
