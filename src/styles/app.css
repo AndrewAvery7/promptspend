@@ -1126,6 +1126,7 @@ a.section-card:focus-visible {
   align-items: center;
   justify-content: flex-end;
   gap: 2px 6px;
+  margin-left: auto;
   font-size: 0.78rem;
   font-weight: 500;
 }
@@ -1139,6 +1140,7 @@ a.section-card:focus-visible {
 }
 .number-box--wide {
   display: flex;
+  margin-left: 0;
 }
 .number-box--wide .number-input {
   width: 100%;
@@ -1152,6 +1154,15 @@ a.section-card:focus-visible {
 .number-box__message {
   flex-basis: 100%;
   color: var(--warn);
+  text-align: right;
+}
+.number-box--wide .number-box__message {
+  text-align: left;
+}
+/* On a small phone the box gives way (its unit drops below it), not the words
+   on these buttons. */
+.field__controls .mode-switch {
+  flex: none;
 }
 .field__value--estimate {
   color: var(--warn);
