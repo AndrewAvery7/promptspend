@@ -31,7 +31,16 @@ export interface ShutdownSource {
   /** Who is speaking, for the review note: "OpenAI's deprecations page". */
   label: string;
   url: string;
+  /** What to ask the server for. Both table formats are read whichever arrives. */
   format: 'markdown' | 'html';
+  /**
+   * The fewest dated rows a healthy reading has. A page that loads but gives
+   * fewer has changed shape, and counts as unread: Google's page went from 56
+   * dates to none on 2026-12-17, and the next change could leave three of them.
+   * Set well under today's count, because vendors do prune old rows; lower it
+   * by hand if a vendor really does shorten its list.
+   */
+  minNotices: number;
   /** Header of the column naming the model. */
   modelColumn: RegExp;
   /** Header of the column holding the shutdown date. */
@@ -61,6 +70,7 @@ export const SOURCES: readonly ShutdownSource[] = [
     label: "OpenAI's deprecations page",
     url: 'https://developers.openai.com/api/docs/deprecations.md',
     format: 'markdown',
+    minNotices: 60,
     // "Affected model" since 2026-12, when the dates also turned bold.
     modelColumn: /^(model snapshot|model \/ system|deprecated model|model|legacy model|affected model)/i,
     dateColumn: /^shutdown date/i,
@@ -70,6 +80,7 @@ export const SOURCES: readonly ShutdownSource[] = [
     label: "Anthropic's model deprecations page",
     url: 'https://platform.claude.com/docs/en/about-claude/model-deprecations.md',
     format: 'markdown',
+    minNotices: 4,
     modelColumn: /^api model name/i,
     dateColumn: /retirement date/i,
     state: { column: /^current state/i, active: /^active$/i },
@@ -79,9 +90,11 @@ export const SOURCES: readonly ShutdownSource[] = [
     providerId: 'google',
     label: "Google's Gemini API deprecations page",
     // Moved to AI Studio in 2026-12; the old address now opens an app shell with
-    // no tables, and the .md copy writes its tables in Markdoc.
+    // no tables. The .md copy wrote its tables in Markdoc at first and as plain
+    // HTML from about 2026-12-17, which read as nothing for twelve days.
     url: 'https://aistudio.google.com/docs/deprecations.md',
     format: 'markdown',
+    minNotices: 20,
     modelColumn: /^model$/i,
     dateColumn: /^shutdown date/i,
   },
@@ -90,6 +103,7 @@ export const SOURCES: readonly ShutdownSource[] = [
     label: "Cohere's deprecations page",
     url: 'https://docs.cohere.com/docs/deprecations.md',
     format: 'markdown',
+    minNotices: 1,
     modelColumn: /^deprecated model$/i,
     dateColumn: /^shutdown date/i,
   },
@@ -98,6 +112,7 @@ export const SOURCES: readonly ShutdownSource[] = [
     label: "Mistral's models page",
     url: 'https://docs.mistral.ai/models/',
     format: 'html',
+    minNotices: 20,
     modelColumn: /^model$/i,
     // One cell holds both dates: "5/22/2026 8/31/2026" is deprecation, then retirement.
     dateColumn: /retirement/i,
@@ -128,6 +143,8 @@ export interface ShutdownItem {
   shutDown: boolean;
   source: string;
   url: string;
+  /** Set when the page could not be read this morning: the day (YYYY-MM-DD) this date was last read there. */
+  lastReadOn?: string;
 }
 
 export const SHUTDOWN_CHECK_SCHEMA_VERSION = 1;
@@ -135,8 +152,17 @@ export const SHUTDOWN_CHECK_SCHEMA_VERSION = 1;
 export interface ShutdownReport {
   schemaVersion: number;
   checkedAt: string;
-  sources: { url: string; ok: boolean; notices: number; note?: string }[];
+  sources: ShutdownSourceReading[];
   items: ShutdownItem[];
+}
+
+export interface ShutdownSourceReading {
+  url: string;
+  ok: boolean;
+  notices: number;
+  note?: string;
+  /** The first day (YYYY-MM-DD) of the present run of failures; absent while the page reads. */
+  failingSince?: string;
 }
 
 const MONTHS = [
@@ -271,12 +297,28 @@ function displayName(cell: string): string {
   return cell.replace(/[↗→]/g, '').replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * Every dated row on the page, whichever way its tables are written. A page
+ * asked for as markdown can still hold HTML tables (Google's does), so both
+ * readers always run; a row both of them find is counted once.
+ */
 export function readNotices(source: ShutdownSource, text: string): Notice[] {
+  const other = source.format === 'html' ? 'markdown' : 'html';
+  const seen = new Set<string>();
+  return [...readNoticesAs(source, text, source.format), ...readNoticesAs(source, text, other)].filter(
+    (notice) => {
+      const key = `${notice.name}|${notice.version ?? ''}|${notice.date}`;
+      return seen.has(key) ? false : seen.add(key);
+    },
+  );
+}
+
+function readNoticesAs(source: ShutdownSource, text: string, format: ShutdownSource['format']): Notice[] {
   const notices: Notice[] = [];
   // Carried into the next table only when this one held nothing but its header:
   // Mistral renders its header and its rows as two separate tables.
   let carried: string[] | null = null;
-  for (const table of tables(text, source.format)) {
+  for (const table of tables(text, format)) {
     // A page can restate its header inside one table (Google does, per section).
     let header: string[] | null = carried;
     carried = null;
@@ -384,6 +426,48 @@ export function matchShutdowns(args: {
     }
   }
   return items.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** Why this reading cannot be trusted, or nothing when it can. */
+export function blindReading(source: ShutdownSource, notices: readonly Notice[]): string | undefined {
+  if (notices.length === 0) return 'no dated rows found — the page layout may have changed';
+  if (notices.length < source.minNotices) {
+    return `only ${notices.length} dated row(s) found where at least ${source.minNotices} are expected — the page layout may have changed`;
+  }
+  return undefined;
+}
+
+/**
+ * What an unread page said the last time it was read. A date a vendor has
+ * published does not stop being true because we cannot open the page today:
+ * Gemini 3.1 Flash-Lite's 2027-05-07 shutdown vanished from the report the day
+ * Google changed its layout. Kept until the page reads again, marked with the
+ * day it was last seen. A kept date that has now passed counts as shut down,
+ * except where the page also states a lifecycle state we can no longer see.
+ */
+export function carryForward(args: {
+  previous: ShutdownReport | undefined;
+  unread: readonly ShutdownSource[];
+  read: readonly ShutdownItem[];
+  models: readonly { id: string }[];
+  today: string;
+}): ShutdownItem[] {
+  const { previous } = args;
+  if (!previous || previous.schemaVersion !== SHUTDOWN_CHECK_SCHEMA_VERSION) return [];
+  const sources = new Map(args.unread.map((source) => [source.url, source]));
+  const live = new Set(args.models.map((model) => model.id));
+  const have = new Set(args.read.map((item) => item.id));
+  return previous.items.flatMap((item) => {
+    const source = sources.get(item.url);
+    if (!source || !live.has(item.id) || have.has(item.id)) return [];
+    return [
+      {
+        ...item,
+        shutDown: item.shutDown || (!source.state && item.date <= args.today),
+        lastReadOn: item.lastReadOn ?? previous.checkedAt.slice(0, 10),
+      },
+    ];
+  });
 }
 
 const REPORT_MAX_AGE_MS = 36 * 60 * 60 * 1000;

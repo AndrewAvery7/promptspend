@@ -154,7 +154,8 @@ jobs:
       # gone, so the check above cannot see a shutdown. This reads the vendors'
       # deprecation pages (OpenAI, Anthropic, Google, Cohere, Mistral) and the sync below raises
       # a review flag on any live model past its shutdown date. No keys; never
-      # fails the morning.
+      # fails the morning. Allowed to fail here because watch-checks.yml, started
+      # below, reads the report and raises the alarm when a page goes unread.
       - name: Read the vendors' deprecation pages
         continue-on-error: true
         run: npm run check:shutdowns
@@ -467,6 +468,15 @@ jobs:
           echo "Pushed a commit — dispatching the workflows GITHUB_TOKEN will not trigger on its own."
           gh workflow run deploy.yml --ref main
           gh workflow run notify-alerts.yml --ref main
+
+      # The checks above may fail or read nothing without stopping the prices, so
+      # something else has to notice. Started on every run, a failed one included,
+      # after the commit steps, so it reads the reports this run just published.
+      - name: Start the alarm that watches the checks above
+        if: always() && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run watch-checks.yml --ref main
 
       # A bot commit dispatches Pages asynchronously. Wait for both public
       # surfaces even on a no-op sync; failures flow to the existing /fail ping.
