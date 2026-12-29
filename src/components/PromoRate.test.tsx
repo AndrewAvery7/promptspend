@@ -46,11 +46,11 @@ describe('Rate', () => {
     // rate — which appears only inside the marker's explanation.
     expect(visible(container)).toBe('$0.75/M');
 
-    const marker = getByTitle('Promotional rate until Dec 31, 2026 — standard rate $1.5/M');
+    const marker = getByTitle('Promotional rate until Dec 31, 2026 — standard rate $1.50/M');
     expect(marker).toHaveClass('rate-promo');
     // The glyph is decoration; the sentence reaches a screen reader as text.
     expect(marker.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-    expect(marker.querySelector('.visually-hidden')?.textContent).toContain('standard rate $1.5/M');
+    expect(marker.querySelector('.visually-hidden')?.textContent).toContain('standard rate $1.50/M');
   });
 
   it('falls back to the standard figure, unmarked, once the promotion has expired', () => {
@@ -106,7 +106,7 @@ describe('promoFor', () => {
 
   it('phrases the tooltip with the expiry and the standard rate', () => {
     expect(promoTitle({ until: '2026-12-31', standard: 1.5 })).toBe(
-      'Promotional rate until Dec 31, 2026 — standard rate $1.5/M',
+      'Promotional rate until Dec 31, 2026 — standard rate $1.50/M',
     );
   });
 });

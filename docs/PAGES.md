@@ -64,6 +64,63 @@ least three members have pages (`src/lib/seo/family-pages.ts`), so a pair or a
 single model never gets one. A member that is retired stays in the table, marked,
 so the address is permanent. There is one today, outside the counts above.
 
+A comparison URL that was published once but can no longer be built — one of
+its two models has lost its page — is written as a short signpost instead of
+being left to 404: it says the comparison is retired, links to whichever model
+survives and to `/compare/`, carries `<meta name="robots" content="noindex">`
+and a canonical to the surviving model's page (or `/compare/`), and is kept out
+of the sitemap and out of the counts above. There are none today.
+
+## The answer comes first
+
+A model page opens with a card: the input and output price, one real monthly
+bill, the way into the calculator, and where and when the price was read. A
+comparison opens with a verdict (who is cheaper, by how much, and whether the
+winner is still sold), then the two models side by side. Both are built in
+`src/lib/seo/price-cards.ts`; everything else on the page follows them.
+
+- The tick beside "Checked on ... own page" appears only when the price was read
+  on the vendor's own page. The date is the older of the two days
+  `price-evidence.json` last found the input and the output price there. A price
+  from a feed says so, with no tick.
+- The bill in the card is the first example the model can run. A model whose
+  context window is too small for all three gets no bill.
+- No bill is called "list price": while a promotion runs it is not one. A bill
+  is "before caching or batch discounts", or at the intro price with its last day
+  and the bill after it.
+- The bill with caching is the calculator's own sum (`priceModel`) at the largest
+  share of its history a job can reuse, in whole percent: 71% for the chatbot, 85%
+  for the coding agent. That sum counts one cache write per conversation, and the
+  page says so (`cachingBasis`). `caching-bill.test.ts` holds the page to the
+  calculator's figure.
+- Each worked example also shows the bill with prompt caching and through the
+  batch queue, or says why not. "With caching" means every turn after the first
+  rereads the whole earlier conversation from cache (`ownCacheCeiling`), the most
+  a conversation can reuse. A vendor with no cached or batch price on file is
+  said to have none on file, never none.
+- A retired model is never recommended. The verdict names it and points to the
+  other one.
+
+### Tables on a phone
+
+Under 640px a price list is laid out as rows by `css.ts`: name and deciding
+figure on one line, the rest beneath. It is the same `<table>`, marked
+`class="rows"`, with a class on each cell for its place (`r-name`, `r-main`,
+`r-sub`, `r-in`, `r-out`, `r-note`). Laying a table out as a grid makes browsers
+stop announcing it as a table, so `withTableRoles()` adds the roles back to every
+`rows`, `rates` and `bills` table. A script that rebuilds rows (the two media
+estimators) must write the same classes and roles.
+
+Days in those lists are short ("Jan 6"), never break across lines, and carry a
+year only when they are more than half a year from the build (`listDay`). The
+caption says what the monthly figure is for and what the rows are sorted by,
+because a phone hides the column headings.
+
+A list of more than 30 rows shows the first 25 with a "Show all" control. That
+control and the comparison's "With caching" switch are form controls read by
+`:has()`: no script, every row and both tables in the HTML, and a browser without
+`:has()` shows everything.
+
 ## How prices and dates are written
 
 `src/lib/seo/figures.ts` writes both, for every page. A price has at least two
@@ -73,13 +130,6 @@ wherever the words came from: `layout` rewrites ISO days in the text of the
 page, and leaves attributes, code and quoted text alone.
 `src/lib/seo/written-style.test.ts` reads the published pages and fails on
 either.
-
-A comparison URL that was published once but can no longer be built — one of
-its two models has lost its page — is written as a short signpost instead of
-being left to 404: it says the comparison is retired, links to whichever model
-survives and to `/compare/`, carries `<meta name="robots" content="noindex">`
-and a canonical to the surviving model's page (or `/compare/`), and is kept out
-of the sitemap and out of the counts above. There are none today.
 
 ## The rule these pages live or die by
 
