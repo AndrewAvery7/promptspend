@@ -14,7 +14,7 @@ On the calculator's [Data & Alerts tab](/#data), choose an email digest or brows
 
 ## In a feed reader
 
-Every change is published to the Atom feed at `https://promptspend.com/feed.xml`, one entry a day: new models, price changes and corrections. A correction (PromptSpend had misread a page) is labeled apart from a repricing (the vendor changed a rate). Any feed reader, or any chat tool that reads feeds, can follow it.
+Every change is published to the Atom feed at `https://promptspend.com/feed.xml`, one entry a day: new models, price changes and corrections. A correction (PromptSpend's own record was wrong) is labeled apart from a repricing (the vendor changed a rate). Any feed reader, or any chat tool that reads feeds, can follow it.
 
 ## In your build
 

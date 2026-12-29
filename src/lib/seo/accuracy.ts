@@ -65,7 +65,7 @@ export interface AccuracyReport {
     since: string;
     /** Prices a vendor changed. */
     repriced: number;
-    /** Prices we had wrong and put right. */
+    /** Moves in our record that were our own mistake or its fix. */
     corrected: number;
     corrections: OwnCorrection[];
   };

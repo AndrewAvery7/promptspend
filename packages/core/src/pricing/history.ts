@@ -11,8 +11,8 @@
  * for a day we have no record of. A day before a model was listed therefore
  * returns `not_tracked`, never the first rate we saw.
  *
- * A `correction` row is PromptSpend reading a better page, not the vendor
- * repricing — so a figure published before a later correction may not be what
+ * A `correction` row is a mistake in PromptSpend's record being put right (or,
+ * once, being made), not the vendor repricing — so a figure published before a later correction may not be what
  * the vendor actually charged. Those corrections are returned alongside the
  * rate, so the caller can say so rather than present the old figure as fact.
  */
@@ -104,8 +104,10 @@ export type PriceOn =
       listedOn: string;
       source: string;
       sourceUrl: string;
-      /** Rate moves after the date, oldest first. Corrections mean the old figure was a misreading. */
+      /** Rate moves after the date, oldest first. */
       later: LaterChange[];
+      /** The rates in `pricing` that later corrections showed to be wrong. */
+      misread: string[];
     };
 
 function setPath(target: Record<string, unknown>, path: string, raw: string): void {
@@ -134,6 +136,57 @@ function tidy(pricing: Record<string, unknown>): Pricing {
   )
     delete pricing.longContext;
   return pricing as unknown as Pricing;
+}
+
+/**
+ * Which of the rates in force on `date` later corrections prove wrong.
+ *
+ * Not simply every rate with a later correction: a mistake made and undone
+ * after the date leaves two of them behind, and the figure before both was
+ * right all along. So the corrections are applied to the rates of the day and
+ * the result is compared. A vendor's own change ends the search for that rate,
+ * because what follows it corrects a newer price.
+ */
+function misreadOn(standard: Pricing, rows: readonly HistoryRow[], date: string): string[] {
+  const when = new Date(`${date}T12:00:00Z`);
+  const later = rows.filter((r) => r.date > date);
+  const correcting = new Set(later.filter((r) => r.change === 'correction').map((r) => r.commit));
+  if (correcting.size === 0) return [];
+
+  const state = structuredClone(standard) as unknown as Record<string, unknown>;
+  const repriced = new Set<string>();
+  const corrected = new Set<string>();
+  for (const row of later) {
+    if (row.change === 'price') repriced.add(row.field);
+    if (repriced.has(row.field)) continue;
+    // A promotion restored by a correction arrives as coverage rows in its commit.
+    const promotion =
+      row.change === 'coverage' && row.field.startsWith('intro.') && correcting.has(row.commit);
+    if (row.change !== 'correction' && !promotion) continue;
+    setPath(state, row.field, row.new_value);
+    if (row.change === 'correction') corrected.add(row.field);
+  }
+
+  const fixed = tidy(state);
+  const before = effectivePricing(standard, when) as unknown as Record<string, unknown>;
+  const after = effectivePricing(fixed, when) as unknown as Record<string, unknown>;
+  // The history does not record promotional cache rates, so while a promotion
+  // is in force only its input and output rates can be judged.
+  const promoted = after !== (fixed as unknown);
+  return [...corrected].filter((field) => {
+    if (promoted && field !== 'input' && field !== 'output') return false;
+    return at(before, field) !== at(after, field);
+  });
+}
+
+function at(value: unknown, path: string): unknown {
+  return path
+    .split('.')
+    .reduce<unknown>(
+      (node, key) =>
+        typeof node === 'object' && node !== null ? (node as Record<string, unknown>)[key] : undefined,
+      value,
+    );
 }
 
 /**
@@ -195,6 +248,7 @@ export function priceOn(history: PriceHistory, modelId: string, date: string): P
     source: current!.source,
     sourceUrl: current!.source_url,
     later,
+    misread: misreadOn(standard, rows, date),
   };
 }
 
@@ -216,7 +270,7 @@ export interface RateChange {
   from: string;
   to: string;
   unit: string;
-  /** `price`: the vendor changed it. `correction`: PromptSpend read a better page. */
+  /** `price`: the vendor changed it. `correction`: PromptSpend's record was wrong. */
   kind: 'price' | 'correction';
 }
 
