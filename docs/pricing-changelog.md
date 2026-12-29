@@ -2459,3 +2459,12 @@ value that moves in the same run as its source URL is a correction.
 - **Coverage** `xai-grok-4.7` — longContext.cachedInput now tracked: — → 1
 - **Review** `xai-grok-4.7` — provenance.source: litellm → vendor
 - **Review** `xai-grok-4.7` — provenance.verifiedUrl: — → https://docs.x.ai/developers/pricing
+
+## 2026-12-29
+
+- **Added** `minimax-minimax-m4-highspeed` — MiniMax M4 Highspeed ($1.6 in / $6.2 out per 1M)
+- **Coverage** `dashscope-qwen4-35b-a3b` — cacheWrite now tracked: — → 0.075
+- **Coverage** `dashscope-qwen4-35b-a3b` — cacheWrite1h now tracked: — → 0.12
+- **Coverage** `dashscope-qwen4-max` — cacheWrite now tracked: — → 1.875
+- **Coverage** `dashscope-qwen4-max` — cacheWrite1h now tracked: — → 3
+- **Coverage** `gpt-5.6-terra` — cacheStoragePerMillionTokenHour no longer published: 4.5 → —

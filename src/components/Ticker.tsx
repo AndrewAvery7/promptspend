@@ -1,5 +1,6 @@
 import type { Catalog } from '@/lib/pricing/catalog';
 import { Rate, useAsOf } from './PromoRate';
+import { effectivePricing } from '@/lib/engine/cost';
 import { isSpecialized } from '@/lib/pricing/specialty';
 
 /**
@@ -29,12 +30,13 @@ export function Ticker({ catalog, asOf: fixedAsOf }: { catalog: Catalog; asOf?: 
 
 function buildItems(catalog: Catalog, asOf: Date): { key: string; node: React.ReactNode }[] {
   const items: { key: string; node: React.ReactNode }[] = [];
-  const spread = catalog.rateSpread();
+  const spread = catalog.rateSpread(asOf);
 
   const cheapestInput = [...catalog.selectableModels]
     // General-purpose models only: a specialized model is not a choice this ranks.
     .filter((m) => m.pricing.input > 0 && !isSpecialized(m))
-    .sort((a, b) => a.pricing.input - b.pricing.input)[0];
+    // By the price in force, which is the one printed: "today" has to mean it.
+    .sort((a, b) => effectivePricing(a.pricing, asOf).input - effectivePricing(b.pricing, asOf).input)[0];
 
   if (cheapestInput) {
     items.push({

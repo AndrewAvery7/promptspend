@@ -520,10 +520,14 @@ export async function overRateLimit(
   return row !== null;
 }
 
-/** Housekeeping for the cron: counters are worthless once their window passes. The longest is a day. */
+/**
+ * Housekeeping for the cron: counters are worthless once their window passes.
+ * The longest is a day. App error counts share the table (`app-errors.ts`) and
+ * stay until they have been reported.
+ */
 export async function pruneRateLimits(db: D1Database, olderThanSeconds = 48 * 3600): Promise<void> {
   await db
-    .prepare('DELETE FROM rate_limits WHERE window_start < ?')
+    .prepare(`DELETE FROM rate_limits WHERE window_start < ? AND bucket NOT LIKE 'app-error|%'`)
     .bind(Math.floor(Date.now() / 1000) - olderThanSeconds)
     .run();
 }

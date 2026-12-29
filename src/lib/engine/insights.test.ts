@@ -32,6 +32,17 @@ describe('scenario insights', () => {
     expect(insights.map((insight) => insight.id)).toEqual(['output-share']);
   });
 
+  it('names input as the lever when input is most of the bill', () => {
+    // Document Q&A: long passages in, a short answer out.
+    const retrieval = { systemTokens: 600, userTokens: 12000, outputTokens: 200, turns: 1 };
+    const rows = compareModels([model('solo', 2, 10)], retrieval, scale);
+    const [first] = buildInsights(rows, retrieval, 0);
+
+    expect(first?.id).toBe('input-share');
+    expect(first?.text).toMatch(/^Input is \*\*93%\*\* of the bill/);
+    expect(first?.text).not.toContain('response length');
+  });
+
   it('explains history, caching, margin, and price spread from one scenario', () => {
     const rows = compareModels([model('lower cost', 1, 4), model('higher cost', 8, 30)], workload, scale, {
       cachedInputShare: 0.6,

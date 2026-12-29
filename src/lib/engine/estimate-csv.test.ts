@@ -124,14 +124,25 @@ describe('estimateCsv', () => {
       expect(perConversation, row.model_id).toBeCloseTo(Number(row.cost_per_conversation), 5);
       const perMonth = perConversation * Number(notes.get('conversations per day')) * 30;
       expect(perMonth, row.model_id).toBeCloseTo(Number(row.cost_per_month), 1);
-      const daysLeft =
-        row.promotion_ends === ''
-          ? 360
-          : (Date.parse(row.promotion_ends!) - Date.parse(notes.get('exported')!.slice(0, 10))) / 86_400_000 +
-            1;
-      const promoDays = Math.min(360, daysLeft);
-      const later = Number(row.cost_per_month_after_promotion || 0);
-      const perYear = (perMonth / 30) * promoDays + (later / 30) * (360 - promoDays);
+      // Each day a price moves starts a new stretch, billed at that day's rate.
+      const today = Date.parse(notes.get('exported')!.slice(0, 10));
+      const dayOf = (date: string) => Math.min(360, (Date.parse(date) - today) / 86_400_000);
+      const stretches = [{ day: 0, monthly: perMonth }];
+      if (row.promotion_ends !== '')
+        stretches.push({
+          day: Math.min(360, dayOf(row.promotion_ends!) + 1),
+          monthly: Number(row.cost_per_month_after_promotion),
+        });
+      if (row.announced_change_from !== '')
+        stretches.push({
+          day: dayOf(row.announced_change_from!),
+          monthly: Number(row.cost_per_month_after_announced_change),
+        });
+      stretches.sort((a, b) => a.day - b.day);
+      const perYear = stretches.reduce(
+        (sum, { day, monthly }, i) => sum + (monthly / 30) * ((stretches[i + 1]?.day ?? 360) - day),
+        0,
+      );
       expect(perYear, row.model_id).toBeCloseTo(Number(row.cost_per_year), 0);
       const perUser = perMonth / Number(notes.get('monthly active users'));
       expect(perUser, row.model_id).toBeCloseTo(Number(row.cost_per_user), 3);
@@ -143,6 +154,19 @@ describe('estimateCsv', () => {
     expect(Number(row.input_per_1m)).toBe(promoted.pricing.input / 2);
     expect(Number(row.standard_input_per_1m)).toBe(promoted.pricing.input);
     expect(row.promotion_ends).toBe('2027-01-15');
+  });
+
+  it('says when an announced change starts, and whether the vendor page was read', () => {
+    const { rows } = build({ cachedInputShare: 0.6 });
+    const carbon = rows.find((r) => r.model_id === 'gemini-gemini-4-carbon')!;
+    expect(carbon.announced_change_from).toBe('2027-01-12');
+    expect(Number(carbon.cost_per_month_after_announced_change)).toBeGreaterThan(
+      Number(carbon.cost_per_month),
+    );
+    for (const row of rows)
+      expect(row.price_check, row.model_id).toBe(
+        row.source === 'vendor' ? 'verified on vendor page' : 'seen in community feed',
+      );
   });
 
   it('carries a link that reopens the same estimate', () => {

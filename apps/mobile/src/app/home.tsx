@@ -17,7 +17,7 @@ import { AppText as Text, TYPE_ROLES } from '@/components/AppText';
 import { AppFooter } from '@/components/AppFooter';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { formatMoney, priceModel, type Model } from '@promptspend/core';
+import { checkedPhrase, formatMoney, priceModel, type Model } from '@promptspend/core';
 
 import {
   AppearanceSheet,
@@ -47,6 +47,8 @@ import {
 } from '@/state/useLaunchState';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+
+export { ScreenErrorBoundary as ErrorBoundary } from '@/components/ErrorScreen';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -601,7 +603,7 @@ export default function HomeScreen() {
                       <Text style={[styles.watchBadge, attention && styles.watchBadgeWarning]}>{status}</Text>
                     </View>
                     <Text style={styles.watchMeta}>
-                      {catalog?.providerName(model)} · verified {model.provenance.lastVerified}
+                      {catalog?.providerName(model)} · {checkedPhrase(model.provenance)}
                     </Text>
                     <Text style={styles.watchPrice}>
                       {rates.input}/{rates.output} per 1M

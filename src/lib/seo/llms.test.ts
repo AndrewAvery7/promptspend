@@ -218,7 +218,7 @@ describe('renderLlmsFullTxt', () => {
       expect(text).toContain(`](https://promptspend.com/models/${id}/)`);
     }
     expect(text.indexOf('/models/cheap/)')).toBeLessThan(text.indexOf('/models/dear/)'));
-    expect(text).toContain('| $0.1 | $0.4 | $0.01 | vendor pricing page | 2026-08-01 |');
+    expect(text).toContain('| $0.1 | $0.4 | $0.01 | vendor pricing page | verified 2026-08-01 |');
     const links = [...text.matchAll(/\]\(([^)]+)\)/g)].map((match) => match[1]!);
     for (const link of links) expect(link).toMatch(/^https:\/\//);
   });

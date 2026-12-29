@@ -387,6 +387,25 @@ describe('Catalog', () => {
     expect(spread!.multiple).toBeLessThan(15 / 0.28);
   });
 
+  it('measures the spread on the prices in force, so it agrees with the table', () => {
+    const promoted = new Catalog({
+      ...CATALOG,
+      models: [
+        ...CATALOG.models,
+        {
+          ...CATALOG.models[1]!,
+          id: 'half-price',
+          pricing: { input: 0.4, output: 0.8, intro: { input: 0.1, output: 0.2, until: '2026-12-31' } },
+        },
+      ],
+    });
+    const during = promoted.rateSpread(new Date('2026-12-31T23:00:00Z'))!;
+    expect(during.cheapest.id).toBe('half-price');
+    expect(during.cheapestRate).toBeCloseTo(0.75 * 0.1 + 0.25 * 0.2, 10);
+    const after = promoted.rateSpread(new Date('2027-01-01T00:00:00Z'))!;
+    expect(after.cheapest.id).toBe('deepseek-v3.2');
+  });
+
   it('keeps aliases out of the picker, the spread and the model count', () => {
     const withAlias = new Catalog({
       ...CATALOG,

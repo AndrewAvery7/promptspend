@@ -25,9 +25,10 @@
  * exactly the things this project documents everyone getting wrong.
  */
 import { compareModels, effectivePricing, type Workload, type Scale } from '@/lib/engine/cost';
+import { optionRates, type OptionRates } from '@/lib/pricing/options';
 import { batchMultipliers, batchOffer } from '@/lib/pricing/batch';
 import { Catalog } from '@/lib/pricing/catalog';
-import type { Model, Pricing } from '@/lib/pricing/types';
+import type { Model, Pricing, ScheduledChange } from '@/lib/pricing/types';
 import { isCalendarDate, priceOn, type PriceHistory } from '@/lib/pricing/history';
 import { provenanceOf } from './provenance';
 import { imageSectionPointer, looksLikeImageModel, looksLikeVideoModel, videoSectionPointer } from './media';
@@ -87,6 +88,12 @@ export interface PriceBlock {
   limits_estimated?: boolean;
   /** Present on a specialized model (healthcare, legal, life sciences, cybersecurity). */
   specialized?: SpecializedBlock;
+  /** When the rates above apply, for a vendor that bills by time of day. */
+  rates_apply?: string;
+  /** A price change the vendor has announced for a later day. */
+  announced_change?: ScheduledChange;
+  /** Other published ways to buy the same tokens. `estimate_cost` does not use them. */
+  other_published_rates?: { option: string; when: string; per_million_usd: OptionRates }[];
   promotional_pricing?: {
     in_force_until: string;
     standard_input_per_million_usd: number;
@@ -123,6 +130,15 @@ function priceBlock(catalog: Catalog, model: Model, asOf: Date): PriceBlock {
   if (model.limitsSource !== undefined) block.limits_source = model.limitsSource;
   if (model.limitsNote !== undefined) block.limits_note = model.limitsNote;
   if (model.limitsEstimated === true) block.limits_estimated = true;
+  if (p.ratesApply !== undefined) block.rates_apply = p.ratesApply;
+  if (p.scheduled !== undefined) block.announced_change = p.scheduled;
+  if (p.rateOptions !== undefined) {
+    block.other_published_rates = p.rateOptions.map((option) => ({
+      option: option.label,
+      when: option.when,
+      per_million_usd: optionRates(p, option),
+    }));
+  }
   const specialized = specializedBlock(model);
   if (specialized) block.specialized = specialized;
   // A promoted rate that silently differs from the vendor's headline number is
