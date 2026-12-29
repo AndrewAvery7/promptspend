@@ -7,6 +7,7 @@ import { buildInsights } from '@/lib/engine/insights';
 import { exampleModels, type ExampleTier } from '@/lib/select/example-models';
 import { characterMix, estimateFromMix, type CharacterMix } from '../../packages/core/src/tokenize/estimate';
 import { countTokens } from '@/lib/tokenize/background';
+import { modelsFromLink } from '@/lib/url/link-models';
 import {
   DEFAULT_SCENARIO,
   FIELD_KEYS,
@@ -112,13 +113,16 @@ export function defaultSelection(catalog: Catalog): string[] {
 }
 
 export function useEstimator(catalog: Catalog) {
-  const [scenario, setScenario] = useState<Scenario>(() => {
-    const fromUrl = decodeScenario(window.location.search);
-    // A shared link can name a model that has been retired since it was made;
-    // it is dropped like an unknown id rather than priced as if still sold.
-    const modelIds = fromUrl.modelIds.filter((id) => isSelectableId(catalog, id));
-    return { ...fromUrl, modelIds: modelIds.length > 0 ? modelIds : defaultSelection(catalog) };
+  // A shared link can name a model that has been retired since it was made. It
+  // is not priced as if still sold, and `linkRemovals` says it was left out.
+  const [fromLink] = useState(() => {
+    const decoded = decodeScenario(window.location.search);
+    return { decoded, ...modelsFromLink(catalog, decoded.modelIds) };
   });
+  const [scenario, setScenario] = useState<Scenario>(() => ({
+    ...fromLink.decoded,
+    modelIds: fromLink.modelIds.length > 0 ? fromLink.modelIds : defaultSelection(catalog),
+  }));
 
   const [fields, setFields] = useState<Record<FieldKey, FieldState>>({
     system: { mode: 'slider', text: '' },
@@ -130,7 +134,7 @@ export function useEstimator(catalog: Catalog) {
    * True when the scenario arrived from a shared link that had pasted fields.
    * The counts are real; the text behind them is not ours to have.
    */
-  const [restoredFromPaste] = useState(() => decodeScenario(window.location.search).pastedFields.length > 0);
+  const [restoredFromPaste] = useState(() => fromLink.decoded.pastedFields.length > 0);
 
   const [exactCounts, setExactCounts] = useState<ReadonlyMap<string, number>>(() => new Map());
   const [oversized, setOversized] = useState(false);
@@ -458,6 +462,8 @@ export function useEstimator(catalog: Catalog) {
     oversized,
     /** A shared link brought counts from someone else's prompt, not the text. */
     restoredFromPaste: restoredFromPaste && !hasPastedText,
+    /** What the link named that could not be shown, in plain sentences. */
+    linkRemovals: fromLink.removed,
     update,
     updateNumber,
     toggleModel,

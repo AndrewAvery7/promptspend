@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
+import { Catalog } from '@/lib/pricing/catalog';
 import { SCHEMA_VERSION, type PricingCatalog } from '@/lib/pricing/types';
 
 /**
@@ -15,6 +16,12 @@ import { SCHEMA_VERSION, type PricingCatalog } from '@/lib/pricing/types';
 vi.mock('@/config', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/config')>()),
   ALERTS_API: '',
+}));
+
+/** The build's own copy of the prices: absent unless a test puts one here. */
+const savedCopy = vi.hoisted(() => ({ load: null as null | (() => Promise<unknown>) }));
+vi.mock('@/lib/pricing/saved-catalog', () => ({
+  loadSavedCatalog: () => savedCopy.load?.() ?? Promise.reject(new Error('no saved copy')),
 }));
 
 const CATALOG: PricingCatalog = {
@@ -56,9 +63,20 @@ const CATALOG: PricingCatalog = {
   ],
 };
 
+// The app fetches these when first opened. Loaded here once, so a slow machine
+// spends that time before the tests and not inside one's one-second wait.
+beforeAll(() =>
+  Promise.all([
+    import('@/components/CompareView'),
+    import('@/components/LearnView'),
+    import('@/components/DataView'),
+  ]),
+);
+
 beforeEach(() => {
   window.history.replaceState(null, '', '/');
   localStorage.clear();
+  savedCopy.load = null;
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => new Response(JSON.stringify(CATALOG), { status: 200 })),
@@ -344,6 +362,30 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(screen.getByText(/Know your AI API bill/)).toBeInTheDocument());
   });
+
+  it('shows the saved prices with their date when live ones cannot be had, until they can', async () => {
+    const user = userEvent.setup();
+    savedCopy.load = async () => new Catalog(CATALOG);
+    let failing = true;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        failing
+          ? new Response('nope', { status: 500 })
+          : new Response(JSON.stringify(CATALOG), { status: 200 }),
+      ),
+    );
+    await renderApp();
+    expect(screen.getAllByRole('article')).toHaveLength(2);
+    expect(
+      screen.getByText(/Showing prices from Aug 1\. Live prices could not be loaded\./),
+    ).toBeInTheDocument();
+
+    failing = false;
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(screen.queryByText(/Showing prices from/)).not.toBeInTheDocument());
+    expect(screen.getAllByRole('article')).toHaveLength(2);
+  });
 });
 
 describe('honesty of the default estimate', () => {
@@ -434,6 +476,64 @@ describe('sharing a pasted prompt', () => {
     window.history.replaceState(null, '', '/?m=claude-sonnet-5&sys=94&px=system');
     await renderApp();
     expect(screen.getByText(/Restored from a shared link/)).toBeInTheDocument();
+  });
+});
+
+describe('what a link or a download carries', () => {
+  it('says which models a link named that can no longer be shown', async () => {
+    window.history.replaceState(null, '', '/?m=claude-sonnet-5,gone-model-1');
+    await renderApp();
+    expect(screen.getAllByRole('article')).toHaveLength(1);
+    expect(
+      screen.getByText(/This link included gone-model-1, which is not in our price list/),
+    ).toBeInTheDocument();
+  });
+
+  it('says nothing about a link whose models are all here', async () => {
+    window.history.replaceState(null, '', '/?m=claude-sonnet-5');
+    await renderApp();
+    expect(screen.queryByText(/This link included/)).not.toBeInTheDocument();
+  });
+
+  it('downloads a file that names the workload it priced', async () => {
+    const blobs: Blob[] = [];
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, {
+        createObjectURL: (blob: Blob) => {
+          blobs.push(blob);
+          return 'blob:test';
+        },
+        revokeObjectURL: () => {},
+      }),
+    );
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    window.history.replaceState(null, '', '/?m=claude-sonnet-5&t=7&cpd=1234');
+    await renderApp();
+    fireEvent.click(screen.getByRole('button', { name: /csv/i }));
+    expect(click).toHaveBeenCalledTimes(1);
+    const text = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.readAsText(blobs[0]!);
+    });
+    expect(text).toContain('Claude Sonnet 5');
+    expect(text).toContain('1234');
+    expect(text).toMatch(/cpd=1234/);
+    click.mockRestore();
+  });
+});
+
+describe('the caching share', () => {
+  it('says how much of the chat can be reused, and warns past it', async () => {
+    window.history.replaceState(null, '', '/?m=claude-sonnet-5&sys=800&usr=400&out=900&t=6&cache=0.5');
+    await renderApp();
+    // 6 turns of 800 + 400, plus 15 re-sent exchanges of 1,300: 26,700 tokens in,
+    // of which the last request's 7,700 were each sent fresh once. 71% is left.
+    const line = screen.getByText(/This 6-turn chat can reuse at most about 71%/);
+    expect(line).not.toHaveTextContent('too low');
+    fireEvent.change(screen.getByLabelText('Cache-hit share'), { target: { value: '0.9' } });
+    await waitFor(() => expect(line).toHaveTextContent(/these costs are too low/));
   });
 });
 

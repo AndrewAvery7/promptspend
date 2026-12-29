@@ -24,59 +24,27 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ASSETS = resolve(ROOT, 'dist/assets');
 const README = resolve(ROOT, 'README.md');
 
-/** Gzipped kilobytes. Raise deliberately, with a note about what bought it. */
+/**
+ * Gzipped kilobytes of script each kind of page loads before anyone touches it.
+ * Raise deliberately, with a note about what bought it.
+ *
+ * Until 2026-12-29 one number covered every script in the build added together
+ * (122 KB at the end), so a script for one page counted against all of them and
+ * no page's own weight was known. The notes behind that number are in this
+ * file's history. Each limit below is the measured size plus about two kilobytes.
+ */
+const PAGES: Record<string, number> = {
+  'index.html': 91,
+  'receipt/index.html': 76,
+  'token-counter/index.html': 63,
+  'claude-token-cost-calculator/index.html': 63,
+  'images/index.html': 63,
+  'video/index.html': 63,
+  'models/index.html': 60,
+  'free-tiers/index.html': 60,
+};
+
 const BUDGETS = {
-  // 100 until 2026-10-24, then 105: the generated pages' live header (its script,
-  // the shared header sheet and the theme script) is built into this same folder
-  // and this check adds up every file in it, so those ~3 KB are counted here
-  // although the calculator never loads them.
-  // 107 from 2026-10-29: the token counter's own script (src/chrome/token-counter.ts)
-  // lands in the same folder, and the code it shares with the calculator is split
-  // into a small chunk of its own, adding about 1.5 KB to this sum. The calculator's
-  // own load is unchanged.
-  // 109 from 2026-11-10: the homepage conversion pass — the "Start from an example"
-  // chips (five workloads and their suggested model ids), the phone cost bar and
-  // the hero's "Estimate my cost" jump — estimated at about 1.2 KB gzip, taking the
-  // sum from about 107 to a measured 108.2. This one is the calculator's own load.
-  // 110 from 2026-11-28: the footer's "Listed on" row grew (PeerPush back on
-  // 2026-11-27, MCP Market's grade on 2026-11-28, and the line break that puts
-  // the MCP strips on a row of their own), taking the sum to a measured 109.1.
-  // 111 from 2026-12-03: hand-drawn flags for Japan and South Korea (Sakana AI and
-  // Upstage, listed in #448) so every listed country shows its flag, about 0.3 KB,
-  // taking the sum to a measured 110.3.
-  // 112 from 2026-12-09: models listed since then (the catalog's model ids and
-  // names ride in the calculator's load) took the sum to a measured 111.01 when
-  // Muse Ember 1.1 was added; a whole kilobyte of headroom, as before.
-  // 113 from 2026-12-17: specialized-model labels (OpenAI's healthcare, legal,
-  // life sciences and cybersecurity groups: the group table, the badge, the
-  // "Show specialized models" switch and the same-group swap rule) took the sum
-  // to a measured 112.05 before the 15 models themselves reach the catalog; a
-  // whole kilobyte of headroom, as before.
-  // 115 from 2026-12-19: the image section's estimator script (1.6 KB, loaded
-  // only by the /images/ pages; the homepage gains nothing but the header's
-  // section switcher, about 0.1 KB) took the sum to a measured 113.7. An
-  // earlier draft shared the image catalog validator with the homepage's chunk
-  // and cost 3.5 KB; estimate.ts imports types only so that cannot recur.
-  // 117 from 2026-12-19: the video section's estimator script (1.8 KB, loaded
-  // only by the /video/ pages, and like the image one importing types only)
-  // took the sum to a measured 116.0; the homepage gains only the switcher's
-  // Video link. A whole kilobyte of headroom, as before.
-  // 120 from 2026-12-24: the Claude token cost calculator's script (1.3 KB, loaded
-  // only by that page) and the home page's links to the free-API comparison and
-  // the calculators and its newest models (about 1 KB) took the sum to a measured
-  // 118.7; a whole kilobyte of headroom, as before.
-  // 123 from 2026-12-29, for two changes that landed the same day and measured
-  // 121.8 together. Promotions are counted only until they end (the yearly
-  // figure, "cheapest today", and the end date beside each promotional price)
-  // and a missing batch rate is told apart from a vendor that offers none. All
-  // in the calculator's own load, about 1 KB.
-  // The other is the number box beside every slider (reading typed amounts,
-  // its limits and its messages, about 1 KB, the calculator's own load). About a
-  // kilobyte of headroom, as before.
-  // 125 later the same day: the alert sign-up's choices, the rule that picks the
-  // example models from the catalog, and announced price changes and time-of-day
-  // rates in the engine took the sum to a measured 123.5.
-  initialJs: 125,
   initialCss: 40,
   // 2048 until 2026-12-29, when both vocabularies were one file (a measured 1603).
   tokenizer: 1200,
@@ -84,6 +52,24 @@ const BUDGETS = {
 
 async function gzippedKb(path: string): Promise<number> {
   return gzipSync(await readFile(path)).length / 1024;
+}
+
+/**
+ * Every script a page fetches by itself: the ones its HTML names, and the ones
+ * those import. A dynamic `import()` is not followed, because nothing loads it
+ * until it is needed.
+ */
+async function pageScripts(page: string): Promise<Set<string>> {
+  const found = new Set<string>();
+  const visit = async (file: string): Promise<void> => {
+    if (found.has(file) || !existsSync(join(ASSETS, file))) return;
+    found.add(file);
+    const code = await readFile(join(ASSETS, file), 'utf8');
+    for (const [, next] of code.matchAll(/(?:from|import)\s*["']\.\/([^"']+\.js)["']/g)) await visit(next!);
+  };
+  const html = await readFile(resolve(ROOT, 'dist', page), 'utf8');
+  for (const [, file] of html.matchAll(/(?:src|href)="[^"]*\/assets\/([^"?/]+\.js)/g)) await visit(file!);
+  return found;
 }
 
 async function main(): Promise<void> {
@@ -94,7 +80,6 @@ async function main(): Promise<void> {
   }
 
   const files = await readdir(ASSETS);
-  let initialJs = 0;
   let initialCss = 0;
   let counter = 0;
   const vocabularies: number[] = [];
@@ -105,24 +90,33 @@ async function main(): Promise<void> {
     const kb = await gzippedKb(path);
     if (file.startsWith('tokenizer-worker-')) counter += kb;
     else if (file.startsWith('tokenizer-')) vocabularies.push(kb);
-    else if (file.endsWith('.js')) initialJs += kb;
     else if (file.endsWith('.css')) initialCss += kb;
   }
 
   const tokenizer = counter + Math.max(0, ...vocabularies);
 
-  const results = [
-    { name: 'initial JS', actual: initialJs, budget: BUDGETS.initialJs },
+  const results: { name: string; actual: number; budget: number }[] = [];
+  let initialJs = 0;
+  for (const [page, budget] of Object.entries(PAGES)) {
+    const scripts = await pageScripts(page);
+    let actual = 0;
+    for (const file of scripts) actual += await gzippedKb(join(ASSETS, file));
+    if (page === 'index.html') initialJs = actual;
+    // A page whose scripts were not found would pass any limit.
+    if (scripts.size === 0) actual = Number.POSITIVE_INFINITY;
+    results.push({ name: `/${page.replace('index.html', '')}`, actual, budget });
+  }
+  results.push(
     { name: 'initial CSS', actual: initialCss, budget: BUDGETS.initialCss },
     { name: 'tokenizer (lazy)', actual: tokenizer, budget: BUDGETS.tokenizer },
-  ];
+  );
 
   let failed = false;
   for (const { name, actual, budget } of results) {
     const ok = actual <= budget;
     if (!ok) failed = true;
     console.log(
-      `${ok ? '✓' : '✗'} ${name.padEnd(18)} ${actual.toFixed(1).padStart(7)} KB gzip / ${budget} KB budget`,
+      `${ok ? '✓' : '✗'} ${name.padEnd(32)} ${actual.toFixed(1).padStart(7)} KB gzip / ${budget} KB budget`,
     );
   }
 

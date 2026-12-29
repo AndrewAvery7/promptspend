@@ -417,3 +417,33 @@ test('a pasted text that used to freeze the page is counted exactly while the pa
   await expect(page.locator('.field__controls').first()).toContainText('raw text', { timeout: 20_000 });
   expect(await page.evaluate(() => (window as unknown as { longest: number }).longest)).toBeLessThan(2_000);
 });
+
+test('the prices are asked for once, before the app starts', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url());
+    if (
+      /\/data\/(pricing|sync-status)\.json$/.test(pathname) ||
+      /\/assets\/(app|CompareView)-/.test(pathname)
+    ) {
+      asked.push(pathname.replace(/.*\/(pricing|sync-status|app|CompareView).*/, '$1'));
+    }
+  });
+  await page.goto('/');
+  await expect(page.getByLabel('Monthly active users')).toBeVisible();
+  expect(asked.filter((name) => name === 'pricing')).toHaveLength(1);
+  expect(asked.filter((name) => name === 'sync-status')).toHaveLength(1);
+  expect(asked, 'a view nobody opened is not downloaded').not.toContain('CompareView');
+});
+
+test('saved prices stand in, dated, when the live list cannot be had', async ({ page }) => {
+  await page.route('**/data/pricing.json', (route) => route.abort());
+  await page.goto('/');
+  await expect(
+    page.getByText(/^Showing prices from \w+ \d+\. Live prices could not be loaded\./),
+  ).toBeVisible();
+  await expect(page.locator('.cost-card').first()).toContainText('$');
+  await page.unroute('**/data/pricing.json');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByText(/^Showing prices from/)).toHaveCount(0);
+});

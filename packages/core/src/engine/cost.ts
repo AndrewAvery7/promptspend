@@ -1,8 +1,11 @@
 import type { Model, Pricing } from '../pricing/types';
+import { effectivePricing } from '../pricing/effective';
 import { withScheduled } from '../pricing/options';
 import { batchMultipliers, batchOffer, type BatchMultipliers } from '../pricing/batch';
 import { formatDay } from './format';
 import { costPico, isExactCost, picoToDollars } from './money';
+
+export { effectivePricing };
 
 /** One typical exchange, described in tokens. */
 export interface Workload {
@@ -83,27 +86,18 @@ export function sessionTokens(w: Workload): SessionTokens {
   };
 }
 
-/** Pricing in force on a given date, honoring promotional windows. */
-export function effectivePricing(pricing: Pricing, asOf: Date): Pricing {
-  const intro = pricing.intro;
-  if (!intro) return pricing;
-  // A date-only promotion includes the full named UTC calendar day. Parsing
-  // YYYY-MM-DD alone yields midnight and used to expire the rate 24 hours early.
-  const until = Date.parse(`${intro.until}T23:59:59.999Z`);
-  if (Number.isNaN(until) || asOf.getTime() > until) return pricing;
-  return {
-    ...pricing,
-    input: intro.input,
-    output: intro.output,
-    // Cache rates are a multiple of the input rate, so a promotion moves them
-    // too. Only override where the vendor actually publishes the promoted
-    // figure — otherwise the standard rate stands, which errs high.
-    ...(intro.cachedInput !== undefined ? { cachedInput: intro.cachedInput } : {}),
-    ...(intro.cacheWrite !== undefined ? { cacheWrite: intro.cacheWrite } : {}),
-    ...(intro.cacheStoragePerMillionTokenHour !== undefined
-      ? { cacheStoragePerMillionTokenHour: intro.cacheStoragePerMillionTokenHour }
-      : {}),
-  };
+/**
+ * The most of a conversation's input that can come from its own cache.
+ *
+ * Every turn after the first can reuse the whole request before it, and has to
+ * send its own new message and the last reply fresh. The first turn has nothing
+ * to reuse. A higher share is only possible if the same system prompt is still
+ * cached from somebody else's conversation.
+ */
+export function ownCacheCeiling(w: Workload): number {
+  const { inputTokens, peakRequestTokens } = sessionTokens(w);
+  // Every token in the last request was sent fresh exactly once.
+  return inputTokens > 0 ? 1 - peakRequestTokens / inputTokens : 0;
 }
 
 /** Whether one request is billed at the model's long-context rates. */
@@ -447,6 +441,13 @@ export interface YearAhead {
     /** The monthly bill once the standard price is back. */
     perMonthAfter: number;
   } | null;
+  /** A price change the vendor has announced for later in that year. */
+  change?: {
+    /** The first day of the new price, YYYY-MM-DD. */
+    from: string;
+    /** The monthly bill from that day. */
+    perMonthAfter: number;
+  };
 }
 
 /**
@@ -501,6 +502,9 @@ export function yearAhead(
             perMonthAfter: at(new Date(promoEnds)).perMonth,
           }
         : null,
+    ...(scheduled && changes !== null && changes > startOfToday
+      ? { change: { from: scheduled.from, perMonthAfter: at(new Date(changes)).perMonth } }
+      : {}),
   };
 }
 

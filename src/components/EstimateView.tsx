@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { isVendorChecked } from '@/lib/pricing/provenance';
 import type { Catalog } from '@/lib/pricing/catalog';
 import { PRICING_SCOPE } from '@/config';
-import { csvDocument } from '@/lib/engine/csv';
 import { formatCount, formatTokens } from '@/lib/engine/format';
-import { SUGGESTED_CACHE_SHARE } from '@/lib/engine/cost';
-import { LIMITS, MAX_MODELS } from '@/lib/url/scenario';
+import { ownCacheCeiling, SUGGESTED_CACHE_SHARE } from '@/lib/engine/cost';
+import { estimateCsv } from '@/lib/engine/estimate-csv';
+import { LIMITS, MAX_MODELS, type Scenario } from '@/lib/url/scenario';
 import { MAX_PASTE_CHARS, type FieldKey, type useEstimator } from '@/state/useEstimator';
 import { EstimateHero } from './EstimateHero';
 import { AssumptionList, CostCards, InsightList, WarningList } from './CostCards';
@@ -136,6 +135,12 @@ export function EstimateView({
             ✕
           </button>
         </div>
+      )}
+
+      {estimator.linkRemovals.length > 0 && (
+        <p className="note note--info" role="status">
+          <span>{estimator.linkRemovals.join(' ')}</span>
+        </p>
       )}
 
       {estimator.restoredFromPaste && (
@@ -452,6 +457,7 @@ export function EstimateView({
                           estimator.updateNumber('cachedInputShare', Number(event.target.value))
                         }
                       />
+                      <CacheCeiling scenario={scenario} />
                     </div>
                   )}
                 </div>
@@ -633,11 +639,7 @@ export function EstimateView({
             >
               Share scenario
             </button>
-            <button
-              type="button"
-              className="button"
-              onClick={() => downloadCsv(rows, catalog, scenario.cachedInputShare, onToast)}
-            >
+            <button type="button" className="button" onClick={() => downloadCsv(estimator, catalog, onToast)}>
               Export CSV
             </button>
             {/* The comparison is the moment someone knows which models they
@@ -662,102 +664,36 @@ export function EstimateView({
   );
 }
 
-/**
- * The export carries everything needed to reproduce the number, not just the
- * number. A figure a colleague cannot re-derive is a figure they cannot argue
- * with, which is worse than useless in a budget conversation.
- */
-function downloadCsv(
-  rows: ReturnType<typeof useEstimator>['rows'],
-  catalog: Catalog,
-  cachedShare: number,
-  onToast: (message: string) => void,
-) {
-  if (rows.length === 0) return;
+/** How much of this chat could really be reused, and a warning past it. */
+function CacheCeiling({ scenario }: { scenario: Scenario }) {
+  const ceiling = Math.round(ownCacheCeiling(scenario) * 100);
+  const over = Math.round(scenario.cachedInputShare * 100) > ceiling;
+  return (
+    <p className={over ? 'field__note field__note--warn' : 'field__note'} aria-live="polite">
+      {scenario.turns === 1
+        ? 'A single-turn chat has no history of its own to reuse.'
+        : `This ${scenario.turns}-turn chat can reuse at most about ${ceiling}% from its own history.`}
+      {over &&
+        ' Your setting is higher, so these costs are too low unless many conversations share the same cached system prompt.'}
+    </p>
+  );
+}
 
-  const assumptions = [...new Set(rows.flatMap((row) => row.breakdown.assumptions))];
-  const warnings = [...new Set(rows.flatMap((row) => row.breakdown.warnings))];
-  const notIncluded = [...new Set(rows.flatMap((row) => row.breakdown.notIncluded))];
-
-  const preamble: unknown[][] = [
-    ['PromptSpend estimate'],
-    ['exported', new Date().toISOString()],
-    ['prices last changed', catalog.pricesLastChanged() ?? 'none recorded'],
-    ['sources last checked', catalog.sourcesLastChecked() ?? 'unknown'],
-    ['scope', PRICING_SCOPE],
-    ['cache-hit share assumed', `${Math.round(cachedShare * 100)}%`],
-    ...assumptions.map((text) => ['assumption', text]),
-    ...warnings.map((text) => ['warning', text]),
-    ...notIncluded.map((text) => ['not included', text]),
-    [],
-  ];
-
-  const header = [
-    'model',
-    'model_id',
-    'provider',
-    'status',
-    'source',
-    'last_verified',
-    'vendor_url',
-    'flagged_for_review',
-    'tokenizer',
-    'input_per_1m',
-    'output_per_1m',
-    'cached_input_per_1m',
-    'cache_write_per_1m',
-    'cache_storage_per_1m_token_hour',
-    'input_tokens_per_conversation',
-    'output_tokens_per_conversation',
-    'peak_request_tokens',
-    'long_context_turns',
-    'cost_per_conversation',
-    'cost_per_month',
-    'cost_per_year',
-    'cost_per_user',
-    'margin',
-    // Appended, so a sheet reading columns by position is undisturbed.
-    'price_check',
-  ];
-
-  const body = rows.map((row) => {
-    const { model, breakdown, scaled } = row;
-    return [
-      model.displayName,
-      model.id,
-      catalog.providerName(model),
-      model.status,
-      model.provenance.source,
-      model.provenance.lastVerified,
-      model.provenance.verifiedUrl ?? catalog.provider(model)?.pricingUrl ?? '',
-      model.provenance.needsReview ? 'yes' : 'no',
-      model.tokenizer.kind === 'tiktoken' ? `exact:${model.tokenizer.encoding}` : 'estimated:ratio',
-      model.pricing.input,
-      model.pricing.output,
-      model.pricing.cachedInput ?? '',
-      model.pricing.cacheWrite ?? '',
-      model.pricing.cacheStoragePerMillionTokenHour ?? '',
-      Math.round(breakdown.inputTokens),
-      Math.round(breakdown.outputTokens),
-      Math.round(breakdown.peakRequestTokens),
-      breakdown.longContextTurns,
-      scaled.perConversation.toFixed(6),
-      scaled.perMonth.toFixed(2),
-      scaled.perYear.toFixed(2),
-      scaled.costPerUser.toFixed(4),
-      scaled.margin === null ? '' : scaled.margin.toFixed(4),
-      isVendorChecked(model.provenance) ? 'verified on vendor page' : 'seen in community feed',
-    ];
+function downloadCsv(estimator: Estimator, catalog: Catalog, onToast: (message: string) => void) {
+  if (estimator.rows.length === 0) return;
+  const csv = estimateCsv({
+    rows: estimator.rows,
+    catalog,
+    scenario: estimator.scenario,
+    tokensFor: estimator.tokensForModel,
+    pageUrl: `${window.location.origin}${window.location.pathname}`,
+    now: new Date(),
   });
-
-  const blob = new Blob([csvDocument([...preamble, header, ...body])], {
-    type: 'text/csv;charset=utf-8',
-  });
-  const url = URL.createObjectURL(blob);
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const link = document.createElement('a');
   link.href = url;
   link.download = 'promptspend-estimate.csv';
   link.click();
   URL.revokeObjectURL(url);
-  onToast('CSV downloaded — assumptions and sources included');
+  onToast('CSV downloaded — workload, rates, assumptions and sources included');
 }
