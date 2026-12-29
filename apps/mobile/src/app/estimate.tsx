@@ -11,7 +11,6 @@ import { useRouter, useIsFocused, useLocalSearchParams } from 'expo-router';
 import {
   ActivityIndicator,
   Alert,
-  KeyboardAvoidingView,
   Platform,
   Pressable,
   RefreshControl,
@@ -23,6 +22,7 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 
+import { AboveKeyboard } from '@/components/AboveKeyboard';
 import { AppText as Text, FONT_FAMILIES } from '@/components/AppText';
 import { AppFooter } from '@/components/AppFooter';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -386,11 +386,7 @@ function Workspace({
     <NumericDraftScopeProvider active={isFocused}>
       <WebDocumentHead description={documentMeta.description} title={documentMeta.title} />
       <SafeAreaView role="main" style={styles.safeArea} edges={['top', 'right', 'left']}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          keyboardVerticalOffset={0}
-          style={styles.flex}
-        >
+        <AboveKeyboard>
           <ScrollView
             contentContainerStyle={styles.content}
             contentInsetAdjustmentBehavior="automatic"
@@ -1000,7 +996,7 @@ function Workspace({
               selectedComparisonIds={comparisonIds}
             />
           )}
-        </KeyboardAvoidingView>
+        </AboveKeyboard>
       </SafeAreaView>
     </NumericDraftScopeProvider>
   );

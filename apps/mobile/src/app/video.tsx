@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AboveKeyboard } from '@/components/AboveKeyboard';
 import { AppText as Text, TYPE_ROLES } from '@/components/AppText';
 import { VideoEstimator, VideoModelDetail, VideoModelList } from '@/components/VideoSection';
 import { NumericDraftScopeProvider } from '@/components/NumericDraftScope';
@@ -91,71 +92,73 @@ export default function VideoScreen() {
         title={model ? `${model.displayName} video prices — PromptSpend` : 'AI video prices — PromptSpend'}
       />
       <SafeAreaView edges={['top', 'right', 'left']} role="main" style={styles.safeArea}>
-        <ScrollView
-          contentContainerStyle={styles.content}
-          contentInsetAdjustmentBehavior="automatic"
-          keyboardDismissMode="on-drag"
-          keyboardShouldPersistTaps="handled"
-          ref={scrollRef}
-          refreshControl={
-            <RefreshControl
-              accessibilityLabel="Refresh video prices"
-              colors={[theme.accent]}
-              onRefresh={() => void refresh()}
-              refreshing={refreshing}
-              tintColor={theme.accent}
-            />
-          }
-          testID="video-scroll-view"
-        >
-          <View style={styles.brandIdentity}>
-            <View accessibilityElementsHidden style={styles.brandMark}>
-              <View style={styles.brandMarkInner} />
+        <AboveKeyboard>
+          <ScrollView
+            contentContainerStyle={styles.content}
+            contentInsetAdjustmentBehavior="automatic"
+            keyboardDismissMode="on-drag"
+            keyboardShouldPersistTaps="handled"
+            ref={scrollRef}
+            refreshControl={
+              <RefreshControl
+                accessibilityLabel="Refresh video prices"
+                colors={[theme.accent]}
+                onRefresh={() => void refresh()}
+                refreshing={refreshing}
+                tintColor={theme.accent}
+              />
+            }
+            testID="video-scroll-view"
+          >
+            <View style={styles.brandIdentity}>
+              <View accessibilityElementsHidden style={styles.brandMark}>
+                <View style={styles.brandMarkInner} />
+              </View>
+              <Text style={styles.brandName}>PromptSpend</Text>
             </View>
-            <Text style={styles.brandName}>PromptSpend</Text>
-          </View>
-          <SectionSwitcher current="video" />
+            <SectionSwitcher current="video" />
 
-          {!model && (
-            <View style={styles.hero}>
-              <Text style={styles.eyebrow}>VIDEO</Text>
-              <Text accessibilityRole="header" style={styles.title}>
-                What a second of AI video costs.
-              </Text>
-              <Text style={styles.summary}>
-                Video-generation prices per second, read from each vendor&rsquo;s own pricing page, at every
-                resolution and with or without sound.
-              </Text>
-            </View>
-          )}
-
-          {result?.warning ? <LiveText style={styles.warning}>{result.warning}</LiveText> : null}
-
-          {!catalog ? (
-            <LiveView style={styles.gateCard}>
-              <Text accessibilityRole="header" style={styles.gateTitle}>
-                {error ? 'Video prices paused' : 'Loading video prices…'}
-              </Text>
-              {error ? <Text style={styles.gateText}>{error} Pull down to try again.</Text> : null}
-            </LiveView>
-          ) : model ? (
-            <VideoModelDetail
-              catalog={catalog}
-              model={model}
-              onBack={() => router.navigate(APP_ROUTES.video)}
-            />
-          ) : (
-            <>
-              {modelId ? (
-                <Text style={styles.warning}>
-                  That video model is not listed. Showing every model instead.
+            {!model && (
+              <View style={styles.hero}>
+                <Text style={styles.eyebrow}>VIDEO</Text>
+                <Text accessibilityRole="header" style={styles.title}>
+                  What a second of AI video costs.
                 </Text>
-              ) : null}
-              <VideoModelList catalog={catalog} onOpenModel={(id) => router.navigate(videoModelHref(id))} />
-              <VideoEstimator catalog={catalog} />
-            </>
-          )}
-        </ScrollView>
+                <Text style={styles.summary}>
+                  Video-generation prices per second, read from each vendor&rsquo;s own pricing page, at every
+                  resolution and with or without sound.
+                </Text>
+              </View>
+            )}
+
+            {result?.warning ? <LiveText style={styles.warning}>{result.warning}</LiveText> : null}
+
+            {!catalog ? (
+              <LiveView style={styles.gateCard}>
+                <Text accessibilityRole="header" style={styles.gateTitle}>
+                  {error ? 'Video prices paused' : 'Loading video prices…'}
+                </Text>
+                {error ? <Text style={styles.gateText}>{error} Pull down to try again.</Text> : null}
+              </LiveView>
+            ) : model ? (
+              <VideoModelDetail
+                catalog={catalog}
+                model={model}
+                onBack={() => router.navigate(APP_ROUTES.video)}
+              />
+            ) : (
+              <>
+                {modelId ? (
+                  <Text style={styles.warning}>
+                    That video model is not listed. Showing every model instead.
+                  </Text>
+                ) : null}
+                <VideoModelList catalog={catalog} onOpenModel={(id) => router.navigate(videoModelHref(id))} />
+                <VideoEstimator catalog={catalog} />
+              </>
+            )}
+          </ScrollView>
+        </AboveKeyboard>
       </SafeAreaView>
     </NumericDraftScopeProvider>
   );
