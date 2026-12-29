@@ -54,10 +54,13 @@ const html = renderPriceSitesPage(
     hashInline: () => '',
   },
 )
-  .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '')
+  // The preview runs no script at all, so opening it counts no visit.
+  .replace(
+    /<meta http-equiv="Content-Security-Policy"[^>]*>/,
+    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src ${SITE} data:">`,
+  )
   .replace(/<link rel="stylesheet"[^>]*>/g, '')
   .replace('</head>', () => `<style>${(styles.length > 0 ? styles : [PAGE_CSS]).join('\n')}</style></head>`)
-  .replace(/<script(?! type="application\/ld\+json")[\s\S]*?<\/script>/g, '')
   .replace(/\b(href|src)="\/(?!\/)/g, `$1="${SITE}/`)
   .replace(/<a (?![^>]*target=)(?=[^>]*href="https:)/g, '<a target="_blank" ');
 await mkdir(dirname(out), { recursive: true });
