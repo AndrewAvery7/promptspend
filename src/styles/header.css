@@ -1005,7 +1005,8 @@ a.tour-toggle:hover {
   }
   .logo,
   .nav a,
-  .get-app {
+  .get-app,
+  .ticker {
     min-height: 44px;
   }
   .nav a {
