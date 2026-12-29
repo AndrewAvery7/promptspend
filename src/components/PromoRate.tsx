@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { Model } from '@/lib/pricing/types';
 import { promoTitle, rateOn, type Promo, type RateField } from '@/lib/pricing/promo';
-import { formatRate } from '@/lib/engine/format';
+import { formatRate, formatRateColumn } from '@/lib/engine/format';
 
 /**
  * The moment the page decides which rates are in force.
@@ -62,6 +62,8 @@ interface RateProps {
   asOf: Date;
   /** Printed directly after the figure, before the marker — `/M`, say. */
   suffix?: string;
+  /** At least two decimals, for rates listed one above another. */
+  column?: boolean;
 }
 
 /**
@@ -72,11 +74,12 @@ interface RateProps {
  * straight from the catalog, which is the standard rate whatever the vendor
  * is charging this month.
  */
-export function Rate({ model, field, asOf, suffix = '' }: RateProps) {
+export function Rate({ model, field, asOf, suffix = '', column = false }: RateProps) {
   const { value, promo } = rateOn(model, field, asOf);
+  const format = column ? formatRateColumn : formatRate;
   return (
     <>
-      {formatRate(value ?? model.pricing[field])}
+      {format(value ?? model.pricing[field])}
       {suffix}
       {promo && <PromoIcon promo={promo} />}
     </>

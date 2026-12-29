@@ -13,20 +13,8 @@
  * failure worth catching, because a dead pipeline and a quiet market look
  * identical from a change date alone.
  */
+import { formatShortDay } from '@/lib/engine/format';
 import type { Catalog, Freshness } from '@/lib/pricing/catalog';
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/**
- * `2026-08-06` → `6 Aug`. Parsed by hand rather than through `Date` so the
- * label cannot shift by a day for a reader west of UTC, which is exactly the
- * kind of quiet wrongness this chip exists to avoid.
- */
-export function shortDate(iso: string): string {
-  const [year, month, day] = iso.split('-').map(Number);
-  if (!year || !month || !day) return iso;
-  return `${day} ${MONTHS[month - 1] ?? '?'}`;
-}
 
 export interface SyncChipContent {
   level: Freshness['level'];
@@ -43,14 +31,14 @@ export interface SyncChipContent {
  */
 export function syncChipContent(freshness: Freshness, pricesLastChanged: string | null): SyncChipContent {
   const prices = pricesLastChanged
-    ? `PRICES CHANGED ${shortDate(pricesLastChanged)}`
+    ? `PRICES CHANGED ${formatShortDay(pricesLastChanged)}`
     : 'NO PRICE CHANGE RECORDED';
 
   if (freshness.level === 'unknown' || !freshness.checkedOn) {
     return { level: 'unknown', checked: 'CHECK STATUS UNAVAILABLE', prices };
   }
 
-  const when = freshness.ageDays === 0 ? 'TODAY' : shortDate(freshness.checkedOn);
+  const when = freshness.ageDays === 0 ? 'TODAY' : formatShortDay(freshness.checkedOn);
   const checked = freshness.level === 'stale' ? `LAST CLEAN CHECK ${when}` : `CHECKED ${when}`;
   return { level: freshness.level, checked, prices };
 }

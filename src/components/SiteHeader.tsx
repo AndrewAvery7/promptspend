@@ -1,10 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CommandPalette, type Command } from '@/components/CommandPalette';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import type { Command } from '@/components/CommandPalette';
 import { Header, VIEWS, type SiteSection, type ViewId } from '@/components/Header';
 import { ACCENTS, type useAppearance } from '@/state/useAppearance';
 import { loadCatalog, type Catalog } from '@/lib/pricing/catalog';
 import { modelSlug } from '@/lib/seo/slug';
 import { NAV_LABELS } from '@/lib/links';
+
+// Fetched when search is first opened: these pages are read far more than searched.
+const CommandPalette = lazy(async () => ({
+  default: (await import('@/components/CommandPalette')).CommandPalette,
+}));
 
 /**
  * The calculator's header for every page that is not the calculator: the
@@ -81,7 +86,7 @@ export function SiteHeader({
   const goTo = useCallback((path: string) => window.location.assign(`${base}${path}`), [base]);
   const goToView = useCallback((view: ViewId) => goTo(view === 'estimate' ? '' : `#${view}`), [goTo]);
 
-  const commands = useMemo<Command[]>(() => {
+  const buildCommands = (): Command[] => {
     const list: Command[] = VIEWS.map((entry) => ({
       id: `view-${entry.id}`,
       label: `Go to ${entry.label}`,
@@ -139,7 +144,7 @@ export function SiteHeader({
       }
     }
     return list;
-  }, [appearance, goTo, goToView, models]);
+  };
 
   return (
     <>
@@ -165,7 +170,11 @@ export function SiteHeader({
         onAccent={appearance.setAccent}
         onCanvas={appearance.setCanvas}
       />
-      {paletteOpen && <CommandPalette commands={commands} onClose={() => setPaletteOpen(false)} />}
+      {paletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPalette commands={buildCommands()} onClose={() => setPaletteOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 }

@@ -8,13 +8,13 @@ import { formatCount } from '@/lib/engine/format';
 import { MAX_PASTE_CHARS } from '@/state/useEstimator';
 
 const SAMPLE =
-  'Compare the cost of running this prompt on GPT-5.4, Claude Sonnet 5, and DeepSeek V3.2 at one million requests per month.';
+  'Compare the cost of running this prompt on GPT-5.4, Claude Sonnet 5, and DeepSeek V4.1 Flash at one million requests per month.';
 
 /**
  * The sample's own count, so that opening this page downloads no vocabulary.
  * `LearnView.test.tsx` recounts it.
  */
-const SAMPLE_TOKENS = { o200k_base: 34 } as const;
+const SAMPLE_TOKENS = { o200k_base: 35 } as const;
 
 /** The stored answer, for the untouched sample on the tokenizer it was counted with. */
 function storedCount(text: string, model: Model): TokenCount | null {

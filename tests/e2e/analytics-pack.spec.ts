@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { expect, test, type Page, type Request } from './lib/test';
+import { openPicker, openSteps, openView } from './lib/nav';
 import { GOOGLE_ANALYTICS_ENABLED } from '../../src/lib/analytics/config';
 import { PAGE_TYPES } from '../../src/lib/analytics/page-type';
 
@@ -222,6 +223,8 @@ test.describe('analytics test pack, on promptspend.com', () => {
     // The calculator: model search, then every field switched to "Paste text".
     await page.goto(`${LIVE}/`);
     await expect.poll(async () => (await queued(page)).length).toBeGreaterThan(0);
+    await openPicker(page);
+    await openSteps(page);
     await page.getByLabel('Search models').waitFor();
     const pasteButtons = page.getByRole('button', { name: 'Paste text' });
     for (let i = 0; i < (await pasteButtons.count()); i += 1) {
@@ -310,6 +313,7 @@ test.describe('analytics test pack, on promptspend.com', () => {
     // model_added: the default scenario already has the most models allowed,
     // so untick one, then tick a model that is not yet chosen. (Ticking
     // re-sorts the list, so the boxes are clicked, not `check`ed.)
+    await openPicker(page);
     await page.locator('.model-row input[type="checkbox"]:checked').first().click();
     await page.locator('.model-row input[type="checkbox"]:not(:checked)').first().click();
     await expect
@@ -317,7 +321,7 @@ test.describe('analytics test pack, on promptspend.com', () => {
       .toBe(true);
     // install_copy: a Copy button on the Data view.
     // (Through the menu: a fresh load would start a new page and its own queue.)
-    await page.getByRole('button', { name: 'Data & Alerts' }).click();
+    await openView(page, 'Data & Alerts');
     await page.locator('[data-ga-install]').first().click();
     // store_click: an App Store link, kept from leaving the page.
     await page.evaluate(() =>

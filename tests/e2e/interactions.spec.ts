@@ -1,4 +1,5 @@
 import { expect, test } from './lib/test';
+import { isPhoneHeader, menuSheet, openSteps, openView } from './lib/nav';
 
 /**
  * The handful of interactions whose failure mode is layout rather than logic.
@@ -11,7 +12,7 @@ import { expect, test } from './lib/test';
 
 test('the CHECK popover opens fully on screen, at any width', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  await openView(page, 'Compare');
   await expect(page.locator('table.catalog')).toBeVisible();
 
   const badge = page.getByRole('button', { name: 'Why this price is flagged' }).first();
@@ -127,7 +128,7 @@ test('the install command copy button writes to the clipboard', async ({ page, c
   // Data & Alerts rather than the landing hero: the hero aside used to carry the
   // MCP install command and now advertises all four surfaces without a command,
   // because every install route lives together on that panel instead.
-  await page.getByRole('button', { name: 'Data & Alerts', exact: true }).click();
+  await openView(page, 'Data & Alerts');
   await page.locator('.build-grid').waitFor();
   await page.locator('.build-grid .copy-button').first().click();
 
@@ -145,7 +146,7 @@ test('the Share button copies a link the phone apps open', async ({ page, contex
   test.skip(browserName !== 'chromium', 'clipboard permissions are chromium-specific here');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/?m=claude-sonnet-5&t=9&sys=1234');
-  await page.getByRole('button', { name: 'Share scenario' }).click();
+  await page.getByRole('button', { name: 'Share this estimate' }).click();
   await expect(page.locator('.toast')).toContainText('Scenario link copied');
 
   const link = await page.evaluate(() => navigator.clipboard.readText());
@@ -171,7 +172,7 @@ test('the Share button copies a link the phone apps open', async ({ page, contex
  */
 test('the value map never prints one model label through another', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  await openView(page, 'Compare');
   // Wait for the labels themselves, not just the frame around them. An earlier
   // version of this test asserted the svg was visible and then measured before
   // the catalog had loaded: it found zero labels, zero pairs, and passed while
@@ -255,15 +256,18 @@ test('a click on Compare before the prices arrive still opens Compare', async ({
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => 'psEarlyClick' in window);
-  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  // On a phone the way to Compare is the Menu button, so that is the early tap.
+  const phone = isPhoneHeader(page);
+  await page.getByRole('button', { name: phone ? 'Menu' : 'Compare', exact: true }).click();
   await expect(page.locator('table.catalog'), 'nothing is live yet').toHaveCount(0);
   release();
+  if (phone) await menuSheet(page).getByRole('button', { name: 'Compare', exact: true }).click();
   await expect(page.locator('table.catalog')).toBeVisible();
 });
 
 test('a dot shows its details on hover and on keyboard focus', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  await openView(page, 'Compare');
   const dot = page.locator('.value-map svg g[tabindex="0"]').first();
   await expect(dot).toBeAttached();
   const tip = page.locator('.chart-tooltip');
@@ -305,7 +309,7 @@ test('a dot shows its details on hover and on keyboard focus', async ({ page }) 
 test('the Compare shortlist and the Estimate cards report the same monthly cost', async ({ page }) => {
   await page.goto('/');
 
-  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  await openView(page, 'Compare');
   const items = page.locator('.shortlist li');
   await expect(items.first()).toBeVisible();
   const shortlist = await items.evaluateAll((nodes) =>
@@ -317,7 +321,7 @@ test('the Compare shortlist and the Estimate cards report the same monthly cost'
   );
   expect(shortlist.length, 'the default selection should populate the shortlist').toBeGreaterThan(1);
 
-  await page.getByRole('button', { name: 'Estimate', exact: true }).click();
+  await openView(page, 'Estimate');
   await expect(page.locator('.cost-card__total').first()).toBeVisible();
   const cards = await page.locator('.card-grid > *').evaluateAll((nodes) =>
     nodes.map((n) => ({
@@ -352,7 +356,7 @@ test('the shortlist stays on screen, and updates, while the chart is in use', as
   // opposite of the design at three of the four viewports.
   test.skip((viewport?.width ?? 0) < 1080, 'single column below 1080px, by design');
   await page.goto('/');
-  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  await openView(page, 'Compare');
 
   const side = page.locator('.compare-layout__side');
   const map = page.locator('.value-map');
@@ -388,6 +392,7 @@ test('the shortlist stays on screen, and updates, while the chart is in use', as
 
 test('an amount can be typed: cleared, retyped, and past the end of its slider', async ({ page }) => {
   await page.goto('/');
+  await openSteps(page);
   const users = page.getByLabel('Monthly active users');
   await users.click();
   await page.keyboard.press('End');
@@ -418,6 +423,7 @@ test('a pasted text that used to freeze the page is counted exactly while the pa
   page,
 }) => {
   await page.goto('/?m=gpt-5.4');
+  await openSteps(page);
   const field = page.getByRole('group', { name: 'System prompt input mode' });
   await field.getByRole('button', { name: /paste/i }).click();
   // The longest pause between two ticks of the page's own clock while it counts.
@@ -449,7 +455,7 @@ test('the prices are asked for once, before the app starts', async ({ page }) =>
     }
   });
   await page.goto('/');
-  await expect(page.getByLabel('Monthly active users')).toBeVisible();
+  await expect(page.locator('.cost-card').first()).toBeVisible();
   expect(asked.filter((name) => name === 'pricing')).toHaveLength(1);
   expect(asked.filter((name) => name === 'sync-status')).toHaveLength(1);
   expect(asked, 'a view nobody opened is not downloaded').not.toContain('CompareView');
@@ -465,4 +471,114 @@ test('saved prices stand in, dated, when the live list cannot be had', async ({ 
   await page.unroute('**/data/pricing.json');
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText(/^Showing prices from/)).toHaveCount(0);
+});
+
+test('Compare says four are chosen, explains a refused fifth, and lets one be swapped', async ({ page }) => {
+  await page.goto('/');
+  await openView(page, 'Compare');
+  const count = page.locator('#chosen-count');
+  await expect(count).toHaveText('4 of 4 chosen. Remove one to add another.');
+  await expect(page.locator('main')).not.toContainText('Tick any model to add it');
+
+  const unticked = page.locator('table.catalog tbody input[type=checkbox]:not(:checked):enabled').first();
+  await unticked.click();
+  await expect(page.locator('.toast')).toHaveText('4 of 4 models chosen. Remove one to add another.');
+
+  // On a phone the chips open from the count.
+  if ((page.viewportSize()?.width ?? 0) < 640) await count.click();
+  const chips = page.locator('.chosen .chip');
+  await expect(chips).toHaveCount(4);
+  await chips.first().click();
+  await expect(count).toHaveText('3 of 4 chosen. Tick a model to add it.');
+  await expect(page.locator('main')).toContainText('Tick any model to add it');
+  await unticked.click();
+  await expect(chips).toHaveCount(4);
+});
+
+/** How many lines an element's own text takes. */
+const lines = (locator: import('@playwright/test').Locator) =>
+  locator.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const tops = [...range.getClientRects()].filter((box) => box.width > 1).map((box) => box.bottom);
+    return new Set(tops.map((bottom) => Math.round(bottom / 8))).size;
+  });
+
+test('a phone keeps its short lines on one line, and shows a price on the first screen of Compare', async ({
+  page,
+}) => {
+  test.skip((page.viewportSize()?.width ?? 0) > 400, 'phone layout');
+  for (const width of [page.viewportSize()!.width, 360]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const label = page.locator('.mobile-cost-bar__label');
+    await expect(label).toHaveText('Example: cheapest of 4');
+    expect(await lines(label), `cost bar label at ${width}px`).toBe(1);
+    const summary = page.locator('.step__summary').first();
+    await expect(summary).toHaveText(/^6 turns of 1,200 tokens in, 900 out$/);
+    expect(await lines(summary), `step 2 summary at ${width}px`).toBe(1);
+
+    await openSteps(page);
+    await page.getByLabel('Turns per conversation, exact number').fill('7');
+    await expect(label).toHaveText('Your cheapest of 4');
+    expect(await lines(label), `own cost bar label at ${width}px`).toBe(1);
+
+    await openView(page, 'Compare');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const price = await page.locator('table.catalog tbody .col-cost').first().boundingBox();
+    expect(price!.y + price!.height, `first price at ${width}px`).toBeLessThan(844);
+    // The filters are one press away, and say when one is on.
+    const filters = page.getByRole('button', { name: /^Filters/ });
+    await expect(page.locator('#catalog-filters')).toBeHidden();
+    await filters.click();
+    await page.getByLabel('Minimum context').selectOption('500000');
+    await expect(filters).toHaveText(/1 on/);
+  }
+});
+
+test('no separator is left at the end of a line of facts, and a source fits on one line', async ({
+  page,
+}) => {
+  await page.goto('/');
+  // The live page, not the drawing it replaces: measured mid-swap, everything is 0.
+  await expect(page.locator('.home-shell')).toHaveCount(0);
+  await expect(page.locator('.hero__facts')).toBeVisible();
+  // Each dot sits before its fact, so the first on every line must be out of sight.
+  const stray = await page.locator('.hero__facts').evaluate((box) => {
+    const left = box.getBoundingClientRect().left;
+    const facts = [...box.querySelectorAll('.hero__facts-row > span')].map((fact) =>
+      fact.getBoundingClientRect(),
+    );
+    const starts = new Map<number, number>();
+    for (const fact of facts) {
+      const row = Math.round(fact.top);
+      starts.set(row, Math.min(starts.get(row) ?? Infinity, fact.left));
+    }
+    return [...starts.values()].filter((start) => start > left - 10);
+  });
+  expect(stray).toEqual([]);
+
+  if ((page.viewportSize()?.width ?? 0) < 900) return;
+  await openView(page, 'Compare');
+  const cells = page.locator('table.catalog tbody .source-cell');
+  await expect(cells.first()).toBeVisible();
+  const wrapped = await cells.evaluateAll((all) =>
+    all
+      .filter((cell) => {
+        const parts = [...cell.querySelectorAll('a, .source-cell__date')].map((part) =>
+          Math.round(part.getBoundingClientRect().bottom),
+        );
+        return Math.max(...parts) - Math.min(...parts) > 6;
+      })
+      .map((cell) => cell.textContent),
+  );
+  expect(wrapped).toEqual([]);
+  // The title and what is under it share a left edge.
+  const title = await page.locator('th.col-source').evaluate((cell) => {
+    const range = document.createRange();
+    range.selectNodeContents(cell);
+    return range.getBoundingClientRect().left;
+  });
+  const first = await cells.first().locator('> a').first().boundingBox();
+  expect(Math.abs(title - first!.x)).toBeLessThan(2);
 });
