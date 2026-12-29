@@ -291,7 +291,8 @@ test('the Compare shortlist and the Estimate cards report the same monthly cost'
   await expect(items.first()).toBeVisible();
   const shortlist = await items.evaluateAll((nodes) =>
     nodes.map((n) => ({
-      name: n.querySelector('.shortlist__name')?.textContent?.replace('CHEAPEST', '').trim() ?? '',
+      // The name only: the "CHEAPEST" tag and a promotion's end date sit beside it.
+      name: n.querySelector('.shortlist__name')?.firstChild?.textContent?.trim() ?? '',
       cost: n.querySelector('.shortlist__cost')?.textContent?.trim() ?? '',
     })),
   );

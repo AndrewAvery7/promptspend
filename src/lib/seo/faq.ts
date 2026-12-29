@@ -21,6 +21,7 @@
  */
 import { formatContext, formatDay, formatMoney } from '../engine/format';
 import { SUGGESTED_CACHE_SHARE } from '../engine/cost';
+import { untilPromoEnds } from '../pricing/promo';
 import type { PriceHistory } from '../pricing/history';
 import type { FreeTierRecord, FreeTierVerdict } from '../free-tiers/types';
 import type { ComparisonPage, ModelPage, ProviderPage } from './pages';
@@ -103,7 +104,7 @@ export function modelFaq(page: ModelPage, input: ModelFaqInput): Faq[] {
       .slice(0, 3)
       .map(
         (alt) =>
-          `${alt.model.displayName} (${usd(alt.effective.input)} in, ${usd(alt.effective.output)} out)`,
+          `${alt.model.displayName} (${usd(alt.effective.input)} in, ${usd(alt.effective.output)} out${untilPromoEnds(alt.model.pricing, alt.effective)})`,
       );
     faqs.push({
       question: `Is there a cheaper alternative to ${name}?`,
@@ -174,8 +175,8 @@ export function providerFaq(
       question: `How much do ${name} API models cost?`,
       answer:
         page.models.length === 1
-          ? `PromptSpend tracks one ${name} model, ${cheapest.model.displayName}, at ${usd(cheapest.effective.input)} per 1M input tokens and ${usd(cheapest.effective.output)} per 1M output tokens.`
-          : `PromptSpend tracks ${page.models.length} ${name} models. The cheapest${general.length < page.models.length ? ' general-purpose model' : ''} on a blended rate is ${cheapest.model.displayName}, at ${usd(cheapest.effective.input)} per 1M input tokens and ${usd(cheapest.effective.output)} per 1M output tokens; the most expensive is ${dearest.model.displayName}, at ${usd(dearest.effective.input)} in and ${usd(dearest.effective.output)} out.`,
+          ? `PromptSpend tracks one ${name} model, ${cheapest.model.displayName}, at ${usd(cheapest.effective.input)} per 1M input tokens and ${usd(cheapest.effective.output)} per 1M output tokens${untilPromoEnds(cheapest.model.pricing, cheapest.effective)}.`
+          : `PromptSpend tracks ${page.models.length} ${name} models. The cheapest${general.length < page.models.length ? ' general-purpose model' : ''} on a blended rate is ${cheapest.model.displayName}, at ${usd(cheapest.effective.input)} per 1M input tokens and ${usd(cheapest.effective.output)} per 1M output tokens${untilPromoEnds(cheapest.model.pricing, cheapest.effective)}; the most expensive is ${dearest.model.displayName}, at ${usd(dearest.effective.input)} in and ${usd(dearest.effective.output)} out${untilPromoEnds(dearest.model.pricing, dearest.effective)}.`,
     });
   }
   if (freeTier) {
@@ -253,7 +254,7 @@ export function freeTierFaq(page: FreeTierPage): Faq[] {
   if (page.after) {
     faqs.push({
       question: `What does ${name} cost after the free tier?`,
-      answer: `${name}'s lowest-priced model on sale today is ${page.after.model.displayName}, at ${usd(page.after.effective.input)} per million input tokens and ${usd(page.after.effective.output)} per million output tokens.`,
+      answer: `${name}'s lowest-priced model on sale today is ${page.after.model.displayName}, at ${usd(page.after.effective.input)} per million input tokens and ${usd(page.after.effective.output)} per million output tokens${untilPromoEnds(page.after.model.pricing, page.after.effective)}.`,
     });
   }
   return faqs;

@@ -63,7 +63,12 @@ const BUDGETS = {
   // only by that page) and the home page's links to the free-API comparison and
   // the calculators and its newest models (about 1 KB) took the sum to a measured
   // 118.7; a whole kilobyte of headroom, as before.
-  initialJs: 120,
+  // 122 from 2026-12-29: promotions are counted only until they end (the yearly
+  // figure, "cheapest today", and the end date beside each promotional price)
+  // and a missing batch rate is told apart from a vendor that offers none. All
+  // in the calculator's own load, taking the sum to a measured 120.8; a whole
+  // kilobyte of headroom, as before.
+  initialJs: 122,
   initialCss: 40,
   tokenizer: 2048,
 };

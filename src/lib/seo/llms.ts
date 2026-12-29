@@ -15,6 +15,7 @@
  * is worse than no number at all.
  */
 
+import { untilPromoEnds } from '../pricing/promo';
 import { blendedPricing, type PageSet } from './pages';
 import { VERDICT_LABEL, type FreeTierPageSet } from './free-tier-pages';
 import {
@@ -148,7 +149,7 @@ ${freeTiers.pages
     .slice(0, HIGHLIGHT_COUNT)
     .map(
       (page) =>
-        `- [${markdownLabel(page.model.displayName)}](${siteUrl}${page.path}): $${Number(page.effective.input.toFixed(4))} in / $${Number(page.effective.output.toFixed(4))} out per 1M tokens, ${markdownLabel(page.providerName)}`,
+        `- [${markdownLabel(page.model.displayName)}](${siteUrl}${page.path}): $${Number(page.effective.input.toFixed(4))} in / $${Number(page.effective.output.toFixed(4))} out per 1M tokens${untilPromoEnds(page.model.pricing, page.effective)}, ${markdownLabel(page.providerName)}`,
     )
     .join('\n');
 

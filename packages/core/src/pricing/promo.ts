@@ -28,3 +28,11 @@ export function rateOn(
 export function promoTitle(promo: Promo): string {
   return `Promotional rate until ${formatDay(promo.until)} — standard rate ${formatRate(promo.standard)}/M`;
 }
+
+/**
+ * ` until Jan 3, 2027` when the rates being quoted are promotional, else
+ * nothing: for a sentence that quotes a rate with no room for a full note.
+ */
+export function untilPromoEnds(pricing: Pricing, effective: Pricing): string {
+  return pricing.intro && effective !== pricing ? ` until ${formatDay(pricing.intro.until)}` : '';
+}

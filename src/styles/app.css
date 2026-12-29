@@ -731,6 +731,7 @@ a.section-card:focus-visible {
 }
 .shortlist__name {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   font-size: 0.84rem;
@@ -747,6 +748,12 @@ a.section-card:focus-visible {
   border-radius: 4px;
   padding: 1px 4px;
   flex: none;
+}
+.shortlist__promo {
+  flex-basis: 100%;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--muted);
 }
 .shortlist__cost {
   font-size: 0.84rem;

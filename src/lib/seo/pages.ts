@@ -32,6 +32,7 @@ import {
 import { effectivePricing, priceModel, type YearAhead } from '../engine/cost';
 import { formatContext, formatDay, formatMoney } from '../engine/format';
 import { batchOffer, batchSentence } from '../pricing/batch';
+import { untilPromoEnds } from '../pricing/promo';
 import { fingerprint, recordedPairs, resolveLastmod, type LedgerPage, type PageLedger } from './ledger';
 import { assertUniqueSlugs, comparisonSlug, modelSlug, slugify } from './slug';
 import { WORKLOAD_PROFILES, type WorkloadProfile } from './workloads';
@@ -1101,11 +1102,14 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
       );
       const cheapest = cheapestEntry?.model;
       const cheapestRate = cheapestEntry?.effective.input;
+      const until = cheapestEntry ? untilPromoEnds(cheapestEntry.model.pricing, cheapestEntry.effective) : '';
       // "All 1 models compared" is wrong twice over, so a provider with a single
       // model names that model instead of counting it.
       const only = owned.length === 1 ? owned[0]!.model : undefined;
       const from =
-        cheapest && cheapestRate !== undefined ? `${rate(cheapestRate)} per 1M input tokens` : undefined;
+        cheapest && cheapestRate !== undefined
+          ? `${rate(cheapestRate)} per 1M input tokens${until}`
+          : undefined;
       const path = `${PROVIDERS_ROOT}${slug}/`;
       // The table is its rows: a provider page changes when one of its models
       // does, or when one arrives or leaves.

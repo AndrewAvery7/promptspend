@@ -92,7 +92,7 @@ import {
   recentRepricings,
   type RateChange,
 } from './price-history-view';
-import { promoFor, promoTitle, type RateField } from '../pricing/promo';
+import { promoFor, promoTitle, untilPromoEnds, type RateField } from '../pricing/promo';
 import {
   APP_PAGE_PATH,
   APP_STORE_ID,
@@ -1533,8 +1533,8 @@ function providerDetail(page: ProviderPage, ctx: RenderContext): string {
       .replace(/\.$/, '')}`;
   const spread =
     current.length === 1
-      ? `${name} has one current model here, ${cheapest.model.displayName}, at ${money(cheapest.effective.input)} per 1M input tokens and ${money(cheapest.effective.output)} per 1M output tokens.`
-      : `Output prices across ${name}'s ${current.length} current models run from ${money(cheapest.effective.output)} per 1M tokens (${cheapest.model.displayName}) to ${money(dearest.effective.output)} (${dearest.model.displayName})${cheapest.effective.output > 0 ? `, a ${(dearest.effective.output / cheapest.effective.output).toFixed(0)}x spread` : ''}. Picking the smallest model that does the job is usually the biggest saving available.`;
+      ? `${name} has one current model here, ${cheapest.model.displayName}, at ${money(cheapest.effective.input)} per 1M input tokens and ${money(cheapest.effective.output)} per 1M output tokens${untilPromoEnds(cheapest.model.pricing, cheapest.effective)}.`
+      : `Output prices across ${name}'s ${current.length} current models run from ${money(cheapest.effective.output)} per 1M tokens (${cheapest.model.displayName}${untilPromoEnds(cheapest.model.pricing, cheapest.effective)}) to ${money(dearest.effective.output)} (${dearest.model.displayName}${untilPromoEnds(dearest.model.pricing, dearest.effective)})${cheapest.effective.output > 0 ? `, a ${(dearest.effective.output / cheapest.effective.output).toFixed(0)}x spread` : ''}. Picking the smallest model that does the job is usually the biggest saving available.`;
 
   const cached = current.filter((entry) => entry.effective.cachedInput !== undefined);
   const discounts =
@@ -2041,7 +2041,7 @@ function newestModelsSection(newest: readonly NewestModel[], ctx: RenderContext)
       const comparison = model.comparison
         ? ` Compare: <a href="${escapeHtml(href(ctx, model.comparison.path))}">${escapeHtml(model.comparison.label)}</a>.`
         : '';
-      return `          <li><a href="${escapeHtml(href(ctx, model.path))}">${escapeHtml(model.name)} pricing</a>: ${escapeHtml(rate(model.input))} in, ${escapeHtml(rate(model.output))} out per 1M tokens, added ${dateTag(model.added)}.${comparison}</li>`;
+      return `          <li><a href="${escapeHtml(href(ctx, model.path))}">${escapeHtml(model.name)} pricing</a>: ${escapeHtml(rate(model.input))} in, ${escapeHtml(rate(model.output))} out per 1M tokens${escapeHtml(model.until ?? '')}, added ${dateTag(model.added)}.${comparison}</li>`;
     })
     .join('\n');
   return `        <h2>Newest models</h2>

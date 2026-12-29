@@ -180,6 +180,30 @@ describe('promotional prices on published pages', () => {
     }
   });
 
+  it('dates a promotional rate quoted in passing, on any page', () => {
+    const wrong: string[] = [];
+    let quoted = 0;
+    const pages = [
+      ...today.models.map((page) => [page.path, renderModelPage(page, ctx)] as const),
+      ...today.providers.map((page) => [page.path, renderProviderPage(page, ctx)] as const),
+    ];
+    for (const [path, html] of pages) {
+      const page = text(html);
+      for (const { model, effective } of promoted) {
+        // "SubQ Savant 1.5 ($0.05 in, …" and "SubQ Savant 1.5, at $0.05 per …"
+        const quote = `${model.displayName}(?: \\(|, at )\\$${effective.input}(?: in\\b| per)`;
+        for (const match of page.matchAll(new RegExp(quote, 'g'))) {
+          quoted++;
+          const rest = page.slice(match.index, match.index + 200);
+          if (!rest.includes(`until ${formatDay(model.pricing.intro!.until)}`))
+            wrong.push(`${path}: ${rest}`);
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(quoted).toBeGreaterThan(0);
+  });
+
   it('never calls twelve times this month "a year"', () => {
     for (const page of today.models) {
       expect(text(renderModelPage(page, ctx)), page.path).not.toMatch(/\$[\d,.]+ a year/);

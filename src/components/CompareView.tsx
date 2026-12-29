@@ -121,7 +121,17 @@ export function CompareView({
                   <li key={row.model.id}>
                     <span className="shortlist__name">
                       {row.model.displayName}
-                      {row.isCheapest && <b className="shortlist__tag">CHEAPEST</b>}
+                      {row.isCheapest && (
+                        <b className="shortlist__tag">
+                          {row.isCheapestOverYear ? 'CHEAPEST' : 'CHEAPEST TODAY'}
+                        </b>
+                      )}
+                      {row.yearAhead.promo && (
+                        <small className="shortlist__promo">
+                          until {formatDay(row.yearAhead.promo.until)}, then{' '}
+                          {formatMoney(row.yearAhead.promo.perMonthAfter)}/mo
+                        </small>
+                      )}
                     </span>
                     <span className="shortlist__cost mono">{formatMoney(row.scaled.perMonth)}/mo</span>
                   </li>

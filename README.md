@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/models-221-2456E6.svg" alt="221 models tracked">
   <img src="https://img.shields.io/badge/providers-24-2456E6.svg" alt="24 providers">
   <img src="https://img.shields.io/badge/tests-2895-blue.svg" alt="2895 tests">
-  <img src="https://img.shields.io/badge/initial%20payload-120%20KB%20gzip-blue.svg" alt="120 KB gzip initial payload">
+  <img src="https://img.shields.io/badge/initial%20payload-121%20KB%20gzip-blue.svg" alt="121 KB gzip initial payload">
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml/badge.svg" alt="Sync pricing"></a>
   <a href="https://mcprush.com/to/promptspend-mcp?ref=badge"><img src="https://mcprush.com/badge/promptspend-mcp/score.svg" alt="PromptSpend MCP on mcprush"></a>
@@ -496,7 +496,7 @@ just a confident guess.
   them. It reports ranges and exclusions, and refuses to invent a dollar amount when current pricing is
   unavailable.
 - **Exact counting downloads a ~3 MB tokenizer chunk**, and only when you paste text for an OpenAI-family
-  model. The initial page is about 100 KB gzipped, and CI fails if it passes 105.
+  model. The initial page is about 121 KB gzipped, and CI fails if it passes 122.
 
 ## Privacy, precisely
 
