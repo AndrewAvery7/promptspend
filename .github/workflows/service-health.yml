@@ -5,7 +5,9 @@ name: Service health
 # The alerts Worker files its own warning when messages stop getting out
 # (worker/src/alarm.ts), but nothing can report its own death. This asks the
 # alerts service, the developer API and the app-update server, and files an
-# issue when one of them does not answer or says it is unhealthy.
+# issue when one of them does not answer or says it is unhealthy. It also checks
+# that the app updates on offer still carry the right signature, platform,
+# version and files, and that security.txt has not nearly expired.
 #
 # Read-only: plain page reads, no sign-up, nothing sent. The answers it prints
 # hold no subscriber counts or addresses.
@@ -29,6 +31,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+
       - name: Ask each service
         id: check
         run: |
@@ -52,6 +60,24 @@ jobs:
           Developer API|https://promptspend.dev/v1/health|"ok": true
           App updates|https://updates.promptspend.dev/|PromptSpend app update server
           SERVICES
+
+          # What a phone would be offered, checked the way the app checks it.
+          if ! updates=$(node apps/mobile/scripts/check-live-updates.mjs 2>&1); then
+            echo "::error title=Signed app updates::an update on offer does not verify"
+            problems="$problems- **Signed app updates**: an update on offer does not verify. If nobody was publishing at that moment, treat it as tampering (docs/RECOVERY.md)."$'\n\n'"\`\`\`"$'\n'"$updates"$'\n'"\`\`\`"$'\n'
+          fi
+          echo "$updates"
+
+          # An expired security.txt must be ignored by whoever reads it.
+          expires=$(curl -sS --max-time 20 https://promptspend.com/.well-known/security.txt | tr -d '\r' | sed -n 's/^Expires: //p')
+          left=$(( ( $(date -u -d "${expires:-1970-01-01}" +%s) - $(date -u +%s) ) / 86400 ))
+          if [ "$left" -lt 30 ]; then
+            echo "::error title=security.txt::expires in $left days"
+            problems="$problems- **security.txt**: https://promptspend.com/.well-known/security.txt is missing or expires within 30 days (it says \"$expires\"). Raise EXPIRES in \`src/lib/securityTxt.ts\` and copy it to \`public/.well-known/security.txt\`."$'\n'
+          else
+            echo "  security.txt: valid for $left more days"
+          fi
+
           {
             echo 'problems<<END_OF_PROBLEMS'
             printf '%s' "$problems"

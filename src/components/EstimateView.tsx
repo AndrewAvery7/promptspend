@@ -16,7 +16,6 @@ import { useAsOf } from './PromoRate';
 import { SavingsCallout } from './SavingsCallout';
 import { StarterPicker } from './StarterPicker';
 import { MobileCostBar } from './MobileCostBar';
-import { jumpTo } from './jumpTo';
 
 type Estimator = ReturnType<typeof useEstimator>;
 
@@ -26,9 +25,6 @@ interface EstimateViewProps {
   search: string;
   onSearch: (value: string) => void;
   onToast: (message: string) => void;
-  showWelcome: boolean;
-  onStartTour: () => void;
-  onDismissWelcome: () => void;
   /** Opens Data & Alerts, where the editor/API story is told in full. */
   onOpenData: () => void;
   /** Opens the alerts form with these models already picked. */
@@ -77,15 +73,15 @@ export function EstimateView({
   search,
   onSearch,
   onToast,
-  showWelcome,
-  onStartTour,
-  onDismissWelcome,
   onOpenData,
   onFollowAlerts,
 }: EstimateViewProps) {
   const { scenario, fields, rows, insights } = estimator;
   const primaryModel = catalog.get(scenario.modelIds[0] ?? '');
   const primaryTokens = primaryModel ? estimator.tokensForModel(primaryModel) : null;
+  /** A size as it is priced: counted from pasted text, or set by the slider. */
+  const tokensOf = (key: FieldKey): number =>
+    fields[key].mode === 'paste' ? (primaryTokens?.[key] ?? 0) : scenario[FIELD_COPY[key].scenarioKey];
   const conversationsPerMonth = scenario.conversationsPerDay * 30;
   const cacheOn = scenario.cachedInputShare > 0;
   const asOf = useAsOf();
@@ -155,11 +151,9 @@ export function EstimateView({
             number={2}
             title="One conversation"
             help="Describe a single typical conversation. Scale, comparison and margin all multiply out from this."
-            summary={`${formatCount(scenario.systemTokens)} instructions · ${formatCount(
-              scenario.userTokens,
-            )} question · ${formatCount(scenario.outputTokens)} answer · ${scenario.turns} ${
-              scenario.turns === 1 ? 'turn' : 'turns'
-            }`}
+            summary={`${scenario.turns} ${scenario.turns === 1 ? 'turn' : 'turns'} of ${formatCount(
+              tokensOf('system') + tokensOf('user'),
+            )} tokens in, ${formatCount(tokensOf('output'))} out`}
           >
             <p className="note">
               <svg
@@ -186,7 +180,7 @@ export function EstimateView({
               const copy = FIELD_COPY[key];
               const state = fields[key];
               const pasted = state.mode === 'paste';
-              const tokens = pasted ? (primaryTokens?.[key] ?? 0) : scenario[copy.scenarioKey];
+              const tokens = tokensOf(key);
               const estimated = pasted && primaryTokens?.method !== 'exact';
               return (
                 <div className="field" key={key}>
@@ -529,33 +523,7 @@ export function EstimateView({
         </div>
       </div>
 
-      <HomeBelow base={import.meta.env.BASE_URL} catalog={catalog} onOpenData={onOpenData}>
-        {showWelcome && (
-          <div className="welcome">
-            {/* Two ways in, fastest first. An example gives a newcomer a real
-                number in one press; the tour explains why the numbers behave as
-                they do. */}
-            <span>
-              <b>First time here?</b> Pick an example workload for a first number in one tap, or take the
-              60-second guided tour from prompt to side-by-side costs.
-            </span>
-            <button type="button" className="welcome__example" onClick={() => jumpTo('models-title')}>
-              Use an example
-            </button>
-            <button type="button" className="welcome__start" onClick={onStartTour}>
-              Take the tour
-            </button>
-            <button
-              type="button"
-              className="welcome__dismiss"
-              aria-label="Dismiss the tour invitation"
-              onClick={onDismissWelcome}
-            >
-              ✕
-            </button>
-          </div>
-        )}
-      </HomeBelow>
+      <HomeBelow base={import.meta.env.BASE_URL} catalog={catalog} onOpenData={onOpenData} />
 
       <MobileCostBar
         rows={rows}

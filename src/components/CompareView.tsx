@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { checkedPhrase, isVendorChecked } from '@/lib/pricing/provenance';
 import { Catalog } from '@/lib/pricing/catalog';
 import type { Model } from '@/lib/pricing/types';
@@ -23,6 +23,9 @@ import { pendingLabel } from '@/lib/pricing/pending';
 import { FREE_TIERS_URL } from '@/config';
 import { modelSlug } from '@/lib/seo/slug';
 import { useNarrow } from './useNarrow';
+import { FiltersButton } from './FiltersButton';
+import { ModelChips } from './ModelChips';
+import { MAX_MODELS } from '@/lib/url/scenario';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -149,6 +152,13 @@ export function CompareView({
     />
   );
 
+  const freeTiers = (
+    <p className="subhead">
+      Want to try before you pay? <a href={FREE_TIERS_URL}>See which providers have a free tier</a>, in their
+      own words.
+    </p>
+  );
+
   return (
     <section aria-labelledby="compare-heading">
       <p className="eyebrow">Compare</p>
@@ -163,8 +173,9 @@ export function CompareView({
         )}
       </h1>
       <p className="subhead">
-        Compare {catalog.primaryModels.length} models by price and by what your workload would cost. Tick any
-        model to add it to your estimate.
+        Compare {catalog.primaryModels.length} models by price and by what your workload would cost.
+        {/* An invitation the page would refuse is not one: four are chosen from the start. */}
+        {selectedIds.length < MAX_MODELS && ' Tick any model to add it to your estimate.'}
       </p>
       {/* The multiple used to divide the priciest *output* rate by the cheapest
           *input* rate, which produced a far larger and entirely meaningless
@@ -182,10 +193,7 @@ export function CompareView({
           </p>
         </details>
       )}
-      <p className="subhead">
-        Want to try before you pay? <a href={FREE_TIERS_URL}>See which providers have a free tier</a>, in
-        their own words.
-      </p>
+      {!narrow && freeTiers}
       {/* Above the chart, not beside the table: it governs both, and a control
           that sits under the thing it filters reads as belonging to the table
           alone. Not on a phone, where the table comes first and has its own. */}
@@ -198,6 +206,7 @@ export function CompareView({
         />
       )}
       {narrow ? [table, chart] : [chart, table]}
+      {narrow && freeTiers}
     </section>
   );
 }
@@ -669,6 +678,8 @@ function CatalogTable({
   const [showSpecialized, setShowSpecialized] = useState(true);
   const narrow = useNarrow();
   const [showAll, setShowAll] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const countRef = useRef<HTMLElement>(null);
   const [settled, setSettled] = useState(false);
   useEffect(() => startTransition(() => setSettled(true)), []);
 
@@ -773,15 +784,44 @@ function CatalogTable({
     </th>
   );
 
+  const full = selectedIds.length >= MAX_MODELS;
+  const filterCount =
+    countries.length + (minContext > 0 ? 1 : 0) + (showSpecialized ? 0 : 1) + (showRetired ? 1 : 0);
+  const contextFilter = (
+    <label className="table-filters__context" htmlFor="catalog-min-context">
+      Minimum context
+      <select
+        id="catalog-min-context"
+        value={minContext}
+        onChange={(event) => setMinContext(Number(event.target.value))}
+      >
+        {CONTEXT_FLOORS.map((floor) => (
+          <option key={floor.value} value={floor.value}>
+            {floor.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  const count = (
+    <>
+      {selectedIds.length} of {MAX_MODELS} chosen.{' '}
+      {full ? 'Remove one to add another.' : 'Tick a model to add it.'}
+    </>
+  );
+  const chips = (
+    <ModelChips models={catalog.getAll([...selectedIds])} onRemove={onToggle} fallbackFocus={countRef} />
+  );
+  const costNote = (
+    <>
+      <b>Your cost</b> is the bill for the workload on Estimate ({formatCount(conversationsPerDay)}{' '}
+      conversations a day). Cheapest per month is not the same as best for the job: a low price does not show
+      that a model can do your task.
+    </>
+  );
+
   return (
     <>
-      {/* The same control as the one above the chart, driving the same state.
-          Repeated rather than moved: this table is the full catalog, so by
-          the time you have scrolled far enough to want a different country the
-          chips at the top of the page are long gone — and scrolling back up to
-          a control you cannot see, to change something you are looking at down
-          here, is the kind of small friction that stops people using a filter
-          at all. Both instances stay in step because neither owns the state. */}
       <div className="table-controls table-filters">
         <input
           id="catalog-search"
@@ -792,28 +832,32 @@ function CatalogTable({
           aria-label="Search the table by model or provider"
           onChange={(event) => setQuery(event.target.value)}
         />
-        <label className="table-filters__context" htmlFor="catalog-min-context">
-          Minimum context
-          <select
-            id="catalog-min-context"
-            value={minContext}
-            onChange={(event) => setMinContext(Number(event.target.value))}
-          >
-            {CONTEXT_FLOORS.map((floor) => (
-              <option key={floor.value} value={floor.value}>
-                {floor.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        {/* A phone keeps the filters behind one button, as the calculator does,
+            so the first prices are in the first screen. */}
+        {narrow ? (
+          <FiltersButton
+            open={filtersOpen}
+            controls="catalog-filters"
+            count={filterCount}
+            onToggle={() => setFiltersOpen((open) => !open)}
+          />
+        ) : (
+          contextFilter
+        )}
       </div>
-      <div className="table-controls">
+      {/* The same country control as the one above the chart, driving the same
+          state. Repeated rather than moved: this table is the full catalog, so
+          by the time you have scrolled far enough to want a different country
+          the chips at the top of the page are long gone. Both instances stay in
+          step because neither owns the state. */}
+      <div className="table-controls" id="catalog-filters" hidden={narrow && !filtersOpen}>
         <CountryFilter
           countries={catalog.countries()}
           selected={countries}
           onChange={onCountries}
           label="Show models from these countries, repeated beside the table"
         />
+        {narrow && contextFilter}
         <SpecializedFilter
           catalog={catalog}
           checked={showSpecialized}
@@ -831,16 +875,39 @@ function CatalogTable({
           {hidden > 0 && !showRetired ? ` (${hidden} hidden)` : ''}
         </label>
       </div>
+      {/* How many are chosen, and the way to swap one: a fifth tick is refused. */}
+      {narrow ? (
+        <details className="chosen">
+          <summary id="chosen-count" ref={countRef}>
+            {count}
+          </summary>
+          {chips}
+        </details>
+      ) : (
+        <div className="chosen">
+          <p
+            id="chosen-count"
+            className="selection-count"
+            ref={countRef as RefObject<HTMLParagraphElement>}
+            tabIndex={-1}
+          >
+            {count}
+          </p>
+          {chips}
+        </div>
+      )}
       {/* Says what is on screen and why, and how to get the rest back. A
           context floor or a search that quietly shortens the list is the same
           failure as a country filter nobody remembers setting. */}
       <p className="table-filters__status" role="status">
-        <span className="wide-only">
-          {rows.length} of {eligible} models shown
-        </span>
+        {!narrow && (
+          <>
+            {rows.length} of {eligible} models shown
+          </>
+        )}
         {filtered && (
           <>
-            <span className="wide-only"> · </span>
+            {!narrow && ' · '}
             <button
               type="button"
               className="linklike"
@@ -853,10 +920,7 @@ function CatalogTable({
             </button>
           </>
         )}
-        <span className="wide-only"> · </span>
-        <b>Your cost</b> is the bill for the workload on Estimate ({formatCount(conversationsPerDay)}{' '}
-        conversations a day). Cheapest per month is not the same as best for the job: a low price does not
-        show that a model can do your task.
+        {!narrow && <> · {costNote}</>}
       </p>
       {/* Phones only: the column titles, which are what sorts the table
           elsewhere, have no columns to sit on there. */}
@@ -908,7 +972,7 @@ function CatalogTable({
               {header('output', 'Output $/1M')}
               {header('context', 'Context')}
               {header('cost', 'Your cost /mo')}
-              <th className="align-left" role="columnheader" scope="col">
+              <th className="align-left col-source" role="columnheader" scope="col">
                 Source
               </th>
             </tr>
@@ -933,6 +997,7 @@ function CatalogTable({
                       type="checkbox"
                       checked={selectedIds.includes(model.id)}
                       disabled={!Catalog.isSelectable(model) && !selectedIds.includes(model.id)}
+                      aria-describedby={full && !selectedIds.includes(model.id) ? 'chosen-count' : undefined}
                       aria-label={
                         model.aliasOf
                           ? `${model.displayName} is an alias for ${model.aliasOf} — select that instead`
@@ -1040,6 +1105,7 @@ function CatalogTable({
           Show all {rows.length} models
         </button>
       )}
+      {narrow && <p className="table-filters__status">{costNote}</p>}
     </>
   );
 }

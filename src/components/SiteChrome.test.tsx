@@ -145,7 +145,7 @@ describe('the header', () => {
     expect(controls(page)).toContain('Switch to dark mode');
     expect(words(page, '.header .freshness__text')).toEqual(words(container, '.freshness__text'));
     expect(words(page, '.header .freshness__text')[0]).toBe(
-      'prices last changed 2026-07-04 · sources checked 2026-07-05',
+      'prices last changed Jul 4, 2026 · sources checked Jul 5, 2026',
     );
     expect(page.querySelector('.header .kbd-button')).not.toBeNull();
     expect(page.querySelector('.header a.get-app')?.getAttribute('href')).toBe('/app/');

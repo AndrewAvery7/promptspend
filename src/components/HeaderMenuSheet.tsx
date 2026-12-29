@@ -1,3 +1,4 @@
+import { formatDay } from '@/lib/engine/day';
 import { useState } from 'react';
 import { NAV_LABELS } from '@/lib/links';
 import type { HeaderProps, ViewId } from './Header';
@@ -85,18 +86,9 @@ export function HeaderMenuSheet({
       </div>
       {header.sourcesCheckedOn && (
         <p className={`menu-sheet__foot${header.degraded ? ' menu-sheet__foot--degraded' : ''}`}>
-          {header.degraded ? 'Last clean price check' : 'Prices checked'} {longDate(header.sourcesCheckedOn)}
+          {header.degraded ? 'Last clean price check' : 'Prices checked'} {formatDay(header.sourcesCheckedOn)}
         </p>
       )}
     </div>
   );
-}
-
-function longDate(iso: string): string {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
 }

@@ -76,7 +76,7 @@ describe('the live header on a generated page', () => {
   it('keeps the freshness line, the current page and the same controls once it is live', () => {
     const mount = openPage();
     expect(mount.querySelector('.freshness__text')?.textContent).toBe(
-      'prices last changed 2026-10-21 · sources checked 2026-10-24',
+      'prices last changed Oct 21, 2026 · sources checked Oct 24, 2026',
     );
     expect(within(mount).getByRole('link', { name: 'Free Tiers' })).toHaveAttribute('aria-current', 'page');
     expect(within(mount).getByRole('link', { name: /Apps/ })).toHaveAttribute('href', '/app/');

@@ -92,9 +92,9 @@ describe('MobileCostBar', () => {
       </>
     );
     const { rerender } = render(bar(true));
-    expect(screen.getByRole('region')).toHaveTextContent('Example · cheapest of 2');
+    expect(screen.getByRole('region')).toHaveTextContent('Example: cheapest of 2');
     rerender(bar(false));
-    expect(screen.getByRole('region')).toHaveTextContent('Your estimate · cheapest of 2');
+    expect(screen.getByRole('region')).toHaveTextContent('Your cheapest of 2');
   });
 
   it('"See all costs" moves focus to the results heading', async () => {

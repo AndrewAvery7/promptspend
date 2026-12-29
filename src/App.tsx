@@ -401,9 +401,6 @@ function Workspace({ catalog }: { catalog: Catalog }) {
             search={search}
             onSearch={setSearch}
             onToast={showToast}
-            showWelcome={!welcomeDismissed}
-            onStartTour={startTour}
-            onDismissWelcome={dismissWelcome}
             onOpenData={() => {
               scrollTarget.current = 'build-title';
               setView('data');

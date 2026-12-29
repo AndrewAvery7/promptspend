@@ -453,3 +453,110 @@ test('saved prices stand in, dated, when the live list cannot be had', async ({ 
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText(/^Showing prices from/)).toHaveCount(0);
 });
+
+test('Compare says four are chosen, explains a refused fifth, and lets one be swapped', async ({ page }) => {
+  await page.goto('/');
+  await openView(page, 'Compare');
+  const count = page.locator('#chosen-count');
+  await expect(count).toHaveText('4 of 4 chosen. Remove one to add another.');
+  await expect(page.locator('main')).not.toContainText('Tick any model to add it');
+
+  const unticked = page.locator('table.catalog tbody input[type=checkbox]:not(:checked):enabled').first();
+  await unticked.click();
+  await expect(page.locator('.toast')).toHaveText('4 of 4 models chosen. Remove one to add another.');
+
+  // On a phone the chips open from the count.
+  if ((page.viewportSize()?.width ?? 0) < 640) await count.click();
+  const chips = page.locator('.chosen .chip');
+  await expect(chips).toHaveCount(4);
+  await chips.first().click();
+  await expect(count).toHaveText('3 of 4 chosen. Tick a model to add it.');
+  await expect(page.locator('main')).toContainText('Tick any model to add it');
+  await unticked.click();
+  await expect(chips).toHaveCount(4);
+});
+
+/** How many lines an element's own text takes. */
+const lines = (locator: import('@playwright/test').Locator) =>
+  locator.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const tops = [...range.getClientRects()].filter((box) => box.width > 1).map((box) => box.bottom);
+    return new Set(tops.map((bottom) => Math.round(bottom / 8))).size;
+  });
+
+test('a phone keeps its short lines on one line, and shows a price on the first screen of Compare', async ({
+  page,
+}) => {
+  test.skip((page.viewportSize()?.width ?? 0) > 400, 'phone layout');
+  for (const width of [page.viewportSize()!.width, 360]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const label = page.locator('.mobile-cost-bar__label');
+    await expect(label).toHaveText('Example: cheapest of 4');
+    expect(await lines(label), `cost bar label at ${width}px`).toBe(1);
+    const summary = page.locator('.step__summary').first();
+    await expect(summary).toHaveText(/^6 turns of 1,200 tokens in, 900 out$/);
+    expect(await lines(summary), `step 2 summary at ${width}px`).toBe(1);
+
+    await openSteps(page);
+    await page.getByLabel('Turns per conversation, exact number').fill('7');
+    await expect(label).toHaveText('Your cheapest of 4');
+    expect(await lines(label), `own cost bar label at ${width}px`).toBe(1);
+
+    await openView(page, 'Compare');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const price = await page.locator('table.catalog tbody .col-cost').first().boundingBox();
+    expect(price!.y + price!.height, `first price at ${width}px`).toBeLessThan(844);
+    // The filters are one press away, and say when one is on.
+    const filters = page.getByRole('button', { name: /^Filters/ });
+    await expect(page.locator('#catalog-filters')).toBeHidden();
+    await filters.click();
+    await page.getByLabel('Minimum context').selectOption('500000');
+    await expect(filters).toHaveText(/1 on/);
+  }
+});
+
+test('no separator is left at the end of a line of facts, and a source fits on one line', async ({
+  page,
+}) => {
+  await page.goto('/');
+  // Each dot sits before its fact, so the first on every line must be out of sight.
+  const stray = await page.locator('.hero__facts').evaluate((box) => {
+    const left = box.getBoundingClientRect().left;
+    const facts = [...box.querySelectorAll('.hero__facts-row > span')].map((fact) =>
+      fact.getBoundingClientRect(),
+    );
+    const starts = new Map<number, number>();
+    for (const fact of facts) {
+      const row = Math.round(fact.top);
+      starts.set(row, Math.min(starts.get(row) ?? Infinity, fact.left));
+    }
+    return [...starts.values()].filter((start) => start > left - 10);
+  });
+  expect(stray).toEqual([]);
+
+  if ((page.viewportSize()?.width ?? 0) < 900) return;
+  await openView(page, 'Compare');
+  const cells = page.locator('table.catalog tbody .source-cell');
+  await expect(cells.first()).toBeVisible();
+  const wrapped = await cells.evaluateAll((all) =>
+    all
+      .filter((cell) => {
+        const parts = [...cell.querySelectorAll('a, .source-cell__date')].map((part) =>
+          Math.round(part.getBoundingClientRect().bottom),
+        );
+        return Math.max(...parts) - Math.min(...parts) > 6;
+      })
+      .map((cell) => cell.textContent),
+  );
+  expect(wrapped).toEqual([]);
+  // The title and what is under it share a left edge.
+  const title = await page.locator('th.col-source').evaluate((cell) => {
+    const range = document.createRange();
+    range.selectNodeContents(cell);
+    return range.getBoundingClientRect().left;
+  });
+  const first = await cells.first().locator('> a').first().boundingBox();
+  expect(Math.abs(title - first!.x)).toBeLessThan(2);
+});
