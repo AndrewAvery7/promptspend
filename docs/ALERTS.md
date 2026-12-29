@@ -28,23 +28,23 @@ used by anything.
 
 ### Endpoints
 
-| Method       | Path                       | Purpose                                               |
-| ------------ | -------------------------- | ----------------------------------------------------- |
-| `GET`        | `/health`                  | Configuration and dependency check                    |
-| `GET`        | `/v1/config`               | What the browser needs before offering either channel |
-| `POST`       | `/v1/push/subscribe`       | Register or update a push subscription                |
-| `POST`       | `/v1/push/unsubscribe`     | Forget one                                            |
-| `POST`       | `/v1/push/test`            | Send one notification to the caller's own endpoint    |
-| `POST`       | `/v1/email/subscribe`      | Start double opt-in                                   |
-| `POST`       | `/v1/email/manage/request` | Send an enumeration-resistant, short-lived code       |
-| `POST`       | `/v1/email/manage/verify`  | Exchange a valid one-time code for preferences        |
-| `GET`        | `/v1/email/confirm`        | Activate a subscription                               |
-| `GET`/`POST` | `/v1/email/unsubscribe`    | GET asks, POST acts (see below)                       |
-| `GET`/`POST` | `/v1/preferences`          | Read and update, authenticated by a signed token      |
-| `POST`       | `/v1/launch/subscribe`     | Closed: 410 Gone with the store links (see below)     |
-| `GET`        | `/v1/launch/confirm`       | Activate a launch signup                              |
-| `GET`/`POST` | `/v1/launch/unsubscribe`   | GET asks, POST acts                                   |
-| `POST`       | `/v1/notify`               | HMAC-signed, called by CI when prices move            |
+| Method       | Path                       | Purpose                                                 |
+| ------------ | -------------------------- | ------------------------------------------------------- |
+| `GET`        | `/health`                  | Are alerts getting out? (see [Diagnosing](#diagnosing)) |
+| `GET`        | `/v1/config`               | What the browser needs before offering either channel   |
+| `POST`       | `/v1/push/subscribe`       | Register or update a push subscription                  |
+| `POST`       | `/v1/push/unsubscribe`     | Forget one                                              |
+| `POST`       | `/v1/push/test`            | Send one notification to the caller's own endpoint      |
+| `POST`       | `/v1/email/subscribe`      | Start double opt-in                                     |
+| `POST`       | `/v1/email/manage/request` | Send an enumeration-resistant, short-lived code         |
+| `POST`       | `/v1/email/manage/verify`  | Exchange a valid one-time code for preferences          |
+| `GET`        | `/v1/email/confirm`        | Activate a subscription                                 |
+| `GET`/`POST` | `/v1/email/unsubscribe`    | GET asks, POST acts (see below)                         |
+| `GET`/`POST` | `/v1/preferences`          | Read and update, authenticated by a signed token        |
+| `POST`       | `/v1/launch/subscribe`     | Closed: 410 Gone with the store links (see below)       |
+| `GET`        | `/v1/launch/confirm`       | Activate a launch signup                                |
+| `GET`/`POST` | `/v1/launch/unsubscribe`   | GET asks, POST acts                                     |
+| `POST`       | `/v1/notify`               | HMAC-signed, called by CI when prices move              |
 
 ### The mobile-launch list (closed)
 
@@ -176,10 +176,25 @@ forgery primitive — an attacker registers an internal URL and the worker POSTs
 to it from Cloudflare's network on every price change.
 
 **Idempotency is a primary key, not a check.** Each (event, subscriber, channel)
-is claimed by an `INSERT … ON CONFLICT DO NOTHING`, so two concurrent fan-outs
-cannot both win. The event id is derived from the changes and from the run they
-are measured against, so a re-run of the notify job is a no-op while the same
-move happening again next month is news.
+is one row in `deliveries`, written in the same transaction as the event itself.
+The event id is derived from the changes and from the run they are measured
+against, so a re-run of the notify job is a no-op while the same move happening
+again next month is news.
+
+**Messages are owed, not attempted.** `worker/src/db/outbox.ts` keeps the list:
+a change queues everyone it is for, sending starts at once, and a timer every
+five minutes works through whatever is left. An email is tried for three days and
+a push for one, after growing waits; then it is no longer news. Two runs can
+never take the same message, and a run that dies holding one gives it back after
+twenty minutes. If it died in the moment between the provider accepting a message
+and the result being saved, that message is sent twice: repeating an alert is
+better than dropping it.
+
+**Only the person at fault pays for a failure.** An address is retired after
+three bounces in a row, and a bounce is only what the provider says is one: the
+address in `permanent_bounces`, or code 10205. An expired key, a paused account,
+an outage or a refused message never counts against anybody. A push service's
+refusal counts against one device only if other devices are getting through.
 
 **The notifier compares prices in force, not files.** Each run of
 `notify-alerts.yml` works out what a caller paid when the workflow last
@@ -242,22 +257,45 @@ running version. Run `npx wrangler deploy` afterwards and confirm with
 
 ### Diagnosing
 
+Two things watch this, and both file a GitHub issue that closes itself:
+
+- **From inside**, once an hour (`worker/src/alarm.ts`): _Price alerts are not
+  being delivered_. It covers a missing or refused email key (checked with
+  Cloudflare without sending anything), push keys that do not match, messages
+  waiting for over an hour, messages given up on, and a Monday digest that never
+  started. It needs `GITHUB_DISPATCH_TOKEN` with Issues read/write.
+- **From outside**, four times a day (`.github/workflows/service-health.yml`):
+  _A hosted service is unhealthy_. It asks this Worker, the developer API and the
+  app-update server, because nothing can report its own death.
+
+`https://api.promptspend.dev/health` answers 503 when any of these is wrong, and
+names it: a missing secret, a mismatched VAPID pair, an unreachable database, or
+a queue that is not moving. A mismatched pair is the nastiest: it produces
+valid-looking JWTs that every push service rejects, so it is checked explicitly
+rather than inferred. `lastDelivered` gives the day each kind of message last
+went out. It never says how many subscribers there are.
+
 ```bash
 cd worker && npx wrangler tail
 ```
 
-`/health` distinguishes the three things that silently stop this working: a
-missing secret, a mismatched VAPID pair, and an unreachable database. A
-mismatched pair is the nastiest — it produces valid-looking JWTs that every push
-service rejects, so it is checked explicitly rather than inferred.
+Each run logs what it sent, put back and gave up on, and why it stopped. No
+address is ever logged.
 
-### Scale ceiling
+### Scale
 
-A fan-out is capped at 700 sends per invocation, comfortably inside the Worker
-1000-subrequest limit, and reports a `deferred` count for anything beyond it.
-Past roughly that many subscribers the right change is a Cloudflare Queue
-between `/v1/notify` and the senders — worth building at the point the deferred
-count stops being zero, and not before.
+Nobody is left out however long the list: a run takes up to 1,500 messages and
+the next one, five minutes later, carries on. Email goes before push, and among
+devices those that have worked before go first, so junk sign-ups wait behind real
+subscribers. Around 10,000 instant subscribers a change would take over half an
+hour to reach everyone; that is the point to move to a Cloudflare Queue.
+
+### What is deleted, and when
+
+The four daily firings of the sync watch also clean up, whatever else happened:
+unconfirmed sign-ups after six days (the promise is a week), used or expired
+codes, abuse counters after two days, and the record of what was sent after a
+year.
 
 ---
 
@@ -267,7 +305,7 @@ count stops being zero, and not before.
 cd worker && npm test
 ```
 
-137 tests run inside workerd against a real D1, so the query layer
+198 tests run inside workerd against a real D1, so the query layer
 is exercised against genuine SQLite and the migrations are proved to apply. The
 full subscribe → confirm → change preferences → unsubscribe lifecycle is
 covered, as are signature rejection, replay rejection, CORS, and the SSRF

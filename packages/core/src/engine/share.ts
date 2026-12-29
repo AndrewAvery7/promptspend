@@ -23,7 +23,7 @@ export function buildEstimateShareText({ breakdown, model, scaled }: EstimateSha
     `• Estimated monthly cost: ${formatMoney(scaled.perMonth)}`,
     `• Per day: ${formatMoney(scaled.perDay)}`,
     `• Per conversation: ${formatMoney(breakdown.total)}`,
-    `• Per year: ${formatMoney(scaled.perYear)}`,
+    `• Next 12 months: ${formatMoney(scaled.perYear)}`,
     `• Cost per active user: ${formatMoney(scaled.costPerUser)}`,
     `• Input tokens per conversation: ${formatCount(breakdown.inputTokens)}`,
     `• Output tokens per conversation: ${formatCount(breakdown.outputTokens)}`,

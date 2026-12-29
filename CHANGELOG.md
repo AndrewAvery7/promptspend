@@ -19,6 +19,17 @@ on their own schedule and are not releases.
   new ratio (2.8 characters per token, from 3.6) comes from Anthropic's statement, not from our own measurement.
 - **Less to download.** Each OpenAI vocabulary is its own file, so a paste fetches only the one it needs, and the
   Learn page's sample no longer fetches one at all until you edit it.
+- **A yearly figure is now the next 12 months, not this month times twelve.** A promotional price is counted only until
+  it ends and the standard price after it, everywhere a year is shown: the calculator, the generated pages, the MCP
+  server, the VS Code extension and the app. A model that is cheapest only because of a promotion is marked "cheapest
+  today", with the model that costs less over the year named beside it.
+- **Every promotional price carries its end date and the price after it.** The regular price takes over by itself: at
+  midnight UTC in the calculator, and with that morning's price update on the generated pages. A retired model whose
+  promotion had ended would have stopped that update from publishing on January 1; it no longer can.
+- **"No batch discount" is said only when the vendor says so.** A missing rate now reads "we have no batch rate on file".
+  Published batch discounts were added for Gemini, Grok, Mistral, Amazon Nova, Kimi and older GPT models.
+- **Grok 4.7 prompts of 200,000 tokens or more are billed at xAI's long-prompt rates** ($4 in, $12 out). They were
+  estimated at the short-prompt rates, half of what xAI charges.
 - **Typing 5000 in the calculator gives 5000.** Clearing "Monthly active users" used to refill the box with 1, so
   5000 became 15000 and cost per user and margin were wrong with nothing to say so. The box can now be empty while
   you type, and says what it used if an amount is missing, unreadable or past its limit (`src/components/NumberBox.tsx`).

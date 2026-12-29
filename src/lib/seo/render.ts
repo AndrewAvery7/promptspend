@@ -55,7 +55,8 @@ import {
 } from '../analytics/ad-pixels';
 import { CLARITY_POLICY_ORIGINS } from '../analytics/clarity';
 import { isPageType, PAGE_TYPE_META, pageTypeForPath, type PageType } from '../analytics/page-type';
-import { formatContext, formatMoney, formatPercent } from '../engine/format';
+import { formatContext, formatDay, formatMoney, formatPercent } from '../engine/format';
+import { batchOffer, batchSentence } from '../pricing/batch';
 import type { PriceHistory } from '../pricing/history';
 import type { Model, Pricing } from '../pricing/types';
 import { specialtyInfo } from '../pricing/specialty';
@@ -91,7 +92,7 @@ import {
   recentRepricings,
   type RateChange,
 } from './price-history-view';
-import { promoFor, promoTitle, type RateField } from '../pricing/promo';
+import { promoFor, promoTitle, untilPromoEnds, type RateField } from '../pricing/promo';
 import {
   APP_PAGE_PATH,
   APP_STORE_ID,
@@ -832,6 +833,39 @@ function leadActions(ctx: RenderContext, modelIds: string[], label: string, extr
  * The rate card. `pricing` is the model's rates in force on the page's date;
  * the four rates a promotion can move are marked when it has moved them.
  */
+/** The batch line of a model's specification. A missing rate is said to be missing. */
+function batchFact(model: Model): string {
+  const offer = batchOffer(model.pricing);
+  if (offer.state === 'none') return 'No batch discount, according to the vendor&rsquo;s own page';
+  if (offer.state === 'unknown') return 'No batch rate on file';
+  return `${offer.percentOff}% off both rates for non-interactive work${
+    model.pricing.batchCachedInputDiscount === 1 ? '; no further discount assumed on cached input' : ''
+  }`;
+}
+
+/** How many of a provider's models have a batch discount, and what is known of the rest. */
+function batchCoverage(models: readonly Model[]): string {
+  const names = (state: string) =>
+    models.filter((model) => batchOffer(model.pricing).state === state).map((model) => model.displayName);
+  const none = names('none');
+  const offered = names('offered').length;
+  const unknown = names('unknown').length;
+  if (unknown === models.length) return 'We have no batch rate on file for any of them.';
+  return [
+    ...(offered > 0 ? [`${offered} of ${models.length} have a batch discount for work that can wait.`] : []),
+    ...(none.length > 0
+      ? [
+          `${sentenceList(none)} ${none.length === 1 ? 'has' : 'have'} none, according to the vendor's own page.`,
+        ]
+      : []),
+    ...(unknown > 0 ? [`We have no batch rate on file for the other ${unknown}.`] : []),
+  ].join(' ');
+}
+
+function sentenceList(items: readonly string[]): string {
+  return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+}
+
 function rateRows(model: Model, pricing: Pricing): string {
   const rows: string[] = [
     row('Input', pricing.input, 'Every token you send: prompt, history, documents.', 'input'),
@@ -889,13 +923,17 @@ function rateRows(model: Model, pricing: Pricing): string {
   }
   if (pricing.longContext !== undefined) {
     const tier = pricing.longContext;
+    const past = tier.thresholdInclusive
+      ? `from ${formatContext(tier.thresholdTokens)} tokens`
+      : `above ${formatContext(tier.thresholdTokens)}`;
     rows.push(
       row(
-        'Input above ' + formatContext(tier.thresholdTokens),
+        'Input ' + past,
         tier.input,
         'Requests past the threshold are billed <em>entirely</em> at this rate, not just the excess.',
       ),
-      row('Output above ' + formatContext(tier.thresholdTokens), tier.output, ''),
+      row('Output ' + past, tier.output, ''),
+      ...(tier.cachedInput !== undefined ? [row('Cached input ' + past, tier.cachedInput, '')] : []),
     );
   }
   return rows.join('\n');
@@ -956,6 +994,7 @@ const FIELD_LABEL: Record<string, string> = {
   cacheWrite1h: 'Cache write (1 hour)',
   cacheStoragePerMillionTokenHour: 'Cache storage / hour',
   batchDiscount: 'Batch discount',
+  batchCachedInputDiscount: 'Batch discount on cached input',
   'longContext.thresholdTokens': 'Long-context threshold',
   'longContext.input': 'Long-context input',
   'longContext.output': 'Long-context output',
@@ -1142,7 +1181,11 @@ export function renderModelPage(page: ModelPage, ctx: RenderContext, freeTier?: 
           <h3>${escapeHtml(example.profile.label)}</h3>
           <p class="unit">${escapeHtml(example.profile.summary)}</p>
           <p class="big">${escapeHtml(formatMoney(example.perMonth))}<span class="unit"> / month</span></p>
-          <p class="unit">${escapeHtml(formatMoney(example.perConversation))} per conversation &middot; ${escapeHtml(formatMoney(example.perYear))} a year</p>
+          <p class="unit">${escapeHtml(formatMoney(example.perConversation))} per conversation &middot; ${escapeHtml(formatMoney(example.perYear))} over the next 12 months</p>${
+            example.promo
+              ? `\n          <p class="note">Promotional price until ${escapeHtml(formatDay(example.promo.until))}; then ${escapeHtml(formatMoney(example.promo.perMonthAfter))} / month.</p>`
+              : ''
+          }
           <p class="muted small">${escapeHtml(example.profile.detail)}</p>
           ${example.warnings.map((warning) => `<p class="note">${escapeHtml(warning)}</p>`).join('')}
         </div>`,
@@ -1242,14 +1285,7 @@ ${page.alternatives
         ? `Exact, via <code>${escapeHtml(model.tokenizer.encoding)}</code>`
         : `Estimated at ~${escapeHtml(String(model.tokenizer.charsPerToken))} characters per token${model.tokenizer.note ? ` (${escapeHtml(model.tokenizer.note)})` : ''}`,
     ],
-    ...(model.pricing.batchDiscount !== undefined
-      ? ([
-          [
-            'Batch API',
-            `${formatPercent(1 - model.pricing.batchDiscount)} off both rates for non-interactive work`,
-          ],
-        ] as [string, string][])
-      : []),
+    ['Batch API', batchFact(model)],
     ...(page.aliases.length > 0
       ? ([
           [
@@ -1279,7 +1315,7 @@ ${
 `
     : ''
 }
-        ${page.promotional ? `<p class="note">These are promotional rates, in force until ${escapeHtml(model.pricing.intro?.until ?? '')}. The standard rates are ${escapeHtml(rate(model.pricing.input))} in / ${escapeHtml(rate(model.pricing.output))} out per 1M tokens.</p>` : ''}
+        ${page.promotional ? `<p class="note">These are promotional rates, in force until ${escapeHtml(formatDay(model.pricing.intro?.until ?? ''))}. From the next day the standard rates apply: ${escapeHtml(rate(model.pricing.input))} in / ${escapeHtml(rate(model.pricing.output))} out per 1M tokens.</p>` : ''}
         ${model.provenance.needsReview ? `<p class="note">This row is flagged for review: ${escapeHtml(model.provenance.reviewNote ?? 'sources disagree')}. Check the vendor&rsquo;s own page before relying on it.</p>` : ''}
 
         ${leadActions(
@@ -1497,23 +1533,22 @@ function providerDetail(page: ProviderPage, ctx: RenderContext): string {
       .replace(/\.$/, '')}`;
   const spread =
     current.length === 1
-      ? `${name} has one current model here, ${cheapest.model.displayName}, at ${money(cheapest.effective.input)} per 1M input tokens and ${money(cheapest.effective.output)} per 1M output tokens.`
-      : `Output prices across ${name}'s ${current.length} current models run from ${money(cheapest.effective.output)} per 1M tokens (${cheapest.model.displayName}) to ${money(dearest.effective.output)} (${dearest.model.displayName})${cheapest.effective.output > 0 ? `, a ${(dearest.effective.output / cheapest.effective.output).toFixed(0)}x spread` : ''}. Picking the smallest model that does the job is usually the biggest saving available.`;
+      ? `${name} has one current model here, ${cheapest.model.displayName}, at ${money(cheapest.effective.input)} per 1M input tokens and ${money(cheapest.effective.output)} per 1M output tokens${untilPromoEnds(cheapest.model.pricing, cheapest.effective)}.`
+      : `Output prices across ${name}'s ${current.length} current models run from ${money(cheapest.effective.output)} per 1M tokens (${cheapest.model.displayName}${untilPromoEnds(cheapest.model.pricing, cheapest.effective)}) to ${money(dearest.effective.output)} (${dearest.model.displayName}${untilPromoEnds(dearest.model.pricing, dearest.effective)})${cheapest.effective.output > 0 ? `, a ${(dearest.effective.output / cheapest.effective.output).toFixed(0)}x spread` : ''}. Picking the smallest model that does the job is usually the biggest saving available.`;
 
   const cached = current.filter((entry) => entry.effective.cachedInput !== undefined);
-  const batch = current.filter((entry) => entry.effective.batchDiscount !== undefined);
   const discounts =
     current.length === 1
-      ? `${cheapest.model.displayName} ${
+      ? `${
           cached.length > 0
-            ? `has a cached-input rate, ${Math.round((1 - cheapest.effective.cachedInput! / cheapest.effective.input) * 100)}% off its fresh input rate`
-            : 'lists no cached-input rate'
-        }. It ${batch.length > 0 ? 'has a' : 'lists no'} batch discount for work that can wait.`
-      : `${cached.length} of ${current.length} current models list a cached-input rate${
+            ? `${cheapest.model.displayName} has a cached-input rate, ${Math.round((1 - cheapest.effective.cachedInput! / cheapest.effective.input) * 100)}% off its fresh input rate`
+            : `We have no cached-input rate on file for ${cheapest.model.displayName}`
+        }. ${batchSentence(cheapest.model)}`
+      : `${cached.length} of ${current.length} current models have a cached-input rate on file${
           cached.length > 0
             ? `, from ${Math.round((1 - cached[0]!.effective.cachedInput! / cached[0]!.effective.input) * 100)}% off the fresh input rate on ${cached[0]!.model.displayName}`
             : ''
-        }. ${batch.length} list a batch discount for work that can wait.`;
+        }. ${batchCoverage(current.map((entry) => entry.model))}`;
 
   let moves = '';
   if (ctx.history) {
@@ -1821,8 +1856,9 @@ export function renderComparisonPage(page: ComparisonPage, ctx: RenderContext): 
     page.differences.length > 0
       ? `<ul>
 ${page.differences.map((line) => `          <li>${escapeHtml(line)}</li>`).join('\n')}
+          <li>${escapeHtml(page.batch)}</li>
         </ul>`
-      : `<p>Beyond price there is little to choose: the two match on context window, output ceiling, reasoning, vision, caching and batch pricing.</p>`;
+      : `<p>Beyond price there is little to choose: the two match on ${escapeHtml(sentenceList(page.shared))}. ${escapeHtml(page.batch)}</p>`;
 
   // Other comparisons that include either model: how a comparison is reached
   // from its siblings and not only from the index. Nothing is drawn when there
@@ -1860,7 +1896,7 @@ ${workloadRows}
             </tbody>
           </table>
         </div>
-        <p class="muted">No prompt caching and no batch discount on either side, so the comparison is like for like. Both figures assume 30 days a month.</p>
+${page.promoNotes.map((note) => `        <p class="note">${escapeHtml(note)}</p>\n`).join('')}        <p class="muted">No prompt caching and no batch discount on either side, so the comparison is like for like. Both figures assume 30 days a month.</p>
 ${featuredAnalysis(page, ctx)}
         <h2>The rate cards</h2>
         <div class="card tablewrap" tabindex="0">
@@ -2005,7 +2041,7 @@ function newestModelsSection(newest: readonly NewestModel[], ctx: RenderContext)
       const comparison = model.comparison
         ? ` Compare: <a href="${escapeHtml(href(ctx, model.comparison.path))}">${escapeHtml(model.comparison.label)}</a>.`
         : '';
-      return `          <li><a href="${escapeHtml(href(ctx, model.path))}">${escapeHtml(model.name)} pricing</a>: ${escapeHtml(rate(model.input))} in, ${escapeHtml(rate(model.output))} out per 1M tokens, added ${dateTag(model.added)}.${comparison}</li>`;
+      return `          <li><a href="${escapeHtml(href(ctx, model.path))}">${escapeHtml(model.name)} pricing</a>: ${escapeHtml(rate(model.input))} in, ${escapeHtml(rate(model.output))} out per 1M tokens${escapeHtml(model.until ?? '')}, added ${dateTag(model.added)}.${comparison}</li>`;
     })
     .join('\n');
   return `        <h2>Newest models</h2>

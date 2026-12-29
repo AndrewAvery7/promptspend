@@ -10,6 +10,7 @@
  * pages (`PageSet.newFlagships`), and the comparison beside each model is the
  * first one on its own page, where featured comparisons are listed first.
  */
+import { untilPromoEnds } from '../pricing/promo';
 import type { PageLedger } from './ledger';
 import type { ModelPage, PageSet } from './pages';
 
@@ -19,6 +20,8 @@ export interface NewestModel {
   /** USD per million tokens, in force on the build date. */
   input: number;
   output: number;
+  /** ` until Jan 3, 2027` while those rates are promotional. */
+  until?: string;
   /** The catalog date the model's page was first published, YYYY-MM-DD. */
   added: string;
   /** The model's main comparison, when it has one. */
@@ -71,6 +74,7 @@ export function newestModels(
       name: page.model.displayName,
       input: page.effective.input,
       output: page.effective.output,
+      ...(page.promotional ? { until: untilPromoEnds(page.model.pricing, page.effective) } : {}),
       added: added(page),
       ...(main ? { comparison: { path: main.path, label: main.label } } : {}),
     };

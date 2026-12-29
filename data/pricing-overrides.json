@@ -297,14 +297,25 @@
       "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
     },
     {
-      "$note": "OpenAI documents that the bare `gpt-5.6` id routes to GPT-5.6 Sol. Marking it an alias keeps one purchasable model from appearing twice in the picker and twice on the value map; the row stays in the catalog table so anyone searching for the id still finds it.",
+      "$note": "OpenAI documents that the bare `gpt-5.6` id routes to GPT-5.6 Sol. Marking it an alias keeps one purchasable model from appearing twice in the picker and twice on the value map; the row stays in the catalog table so anyone searching for the id still finds it. Cache-write, batch and long-context rates copied from gpt-5.6-sol on 2026-12-29: the alias is billed as that model, and without them it was estimated below it.",
       "id": "gpt-5.6",
       "contextWindow": 1050000,
       "maxInput": 922000,
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5.6",
       "displayName": "GPT-5.6 (routes to Sol)",
       "aliasOf": "gpt-5.6-sol",
-      "verifiedUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-sol"
+      "verifiedUrl": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+      "pricing": {
+        "cacheWrite": 6.25,
+        "batchDiscount": 0.5,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 10,
+          "output": 45,
+          "cachedInput": 1,
+          "cacheWrite": 12.5
+        }
+      }
     },
     {
       "$note": "Read on 2026-08-26. OpenAI’s pricing page now prints $4/$0.40/$5.00/$20 short-context and $8/$0.80/$10/$30 long-context for gpt-5.6-sol, and states: \"GPT-5.6 Sol’s promotional pricing is available at least through November 21, 2026.\" Those are promotional rates, not a repricing, so per the rule recorded on claude-sonnet-5 they go in `intro` and the list price stays as `pricing`. The list price is not reprinted on the page, but every promotional figure is exactly a uniform 20% off input and 33% off output of the recorded list set — 5→4, 30→20, 0.5→0.4, 6.25→5, 10→8, 45→30, 1→0.8, 12.5→10 — all eight reconcile, which is what confirms $5/$30 is still the correct base. Note \"at least through\": the window may be extended, so treat 2026-11-21 as a floor and re-read before it lapses. Schema limit: `intro` carries no long-context variant, so the promotional $8/$30 long-context tier cannot be expressed and `longContext` still shows list. This row stays flagged as `override-drift` by design — the feed reports the promotional $4/$20 while the base is $5/$30, exactly as it does for claude-sonnet-5. Re-read on 2026-10-14 to answer a recurring vendor-page-mismatch flag (\"promotional rate $2/$10 vs recorded intro $4/$20\"): the page is unchanged. Standard short-context still prints $4 / $0.40 cached / $5 cache writes / $20, long-context $8 / $0.80 / $10 / $30, and the promotion still runs \"at least through November 21, 2026\". The $2/$10 the automated reader reported is the Batch and Flex tiers, which print exactly half the Standard figures; reading those as the promotion then pushed the Standard $4/$20 into the list-price slot. The verifyHint below steers the reader to the Standard tier only. It names where to look, not what to find, so the reading stays blind. Capability score rescored 95 -> 88 (2026-10-24): Artificial Analysis Intelligence Index 47, mapped onto this scale through four existing rows that also appear in the index. The earlier 95 pre-dated that measurement. Re-read on 2026-11-24 after the intro lapsed on its 2026-11-21 floor and the daily vendor check reported a mismatch: the Standard table still prints $4 / $0.40 cached / $5 cache writes / $20 short-context, and the page now says \"GPT-5.6 Sol’s promotional pricing is available until November 30, 2026.\" The promotion was extended, not made permanent, so `intro.until` moves to 2026-11-30 and the list price stays $5/$30. Re-read before 2026-11-30. Re-read 2026-12-01 after the intro lapsed on 2026-11-30 and the morning check reported \"page lists $4/$20 vs recorded $5/$30\": the Standard table now prints gpt-5.6-sol at $5.00 input / $0.50 cached / $6.25 cache writes / $30.00 output, Batch and Flex at half ($2.50/$15), Fast at double ($10/$60), and no GPT-5.6 Sol promotional sentence remains. The promotion ended and the list price $5/$30 recorded since August is confirmed. The automated feed still reports the promotional $4/$20, so this row keeps its override-drift flag until the feed catches up.",
@@ -479,7 +490,7 @@
       }
     },
     {
-      "$note": "Capability score rescored 82 -> 74 (2026-10-24): Artificial Analysis Intelligence Index 30.4, an ESTIMATED index (computed from a subset of evaluations), mapped onto this scale through four existing rows that also appear in the index.",
+      "$note": "Capability score rescored 82 -> 74 (2026-10-24): Artificial Analysis Intelligence Index 30.4, an ESTIMATED index (computed from a subset of evaluations), mapped onto this scale through four existing rows that also appear in the index. Batch (read 2026-12-29, developers.openai.com/api/docs/pricing.md): half the Standard rates, cached input included.",
       "id": "gpt-5.2",
       "contextWindow": 400000,
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5.2",
@@ -487,10 +498,13 @@
       "capabilityIndex": 74,
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
-      "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
+      "pricing": {
+        "batchDiscount": 0.5
+      }
     },
     {
-      "$note": "Capability score rescored 80 -> 70 (2026-10-24): Artificial Analysis Intelligence Index 24.7, an ESTIMATED index (computed from a subset of evaluations), mapped onto this scale through four existing rows that also appear in the index. Marked legacy 2026-12-04: OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-04) lists `gpt-5.1`, `gpt-5.1-2025-11-13` as Deprecated with shutdown date Apr 1, 2027 and replacement `gpt-6.2-sol`. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
+      "$note": "Capability score rescored 80 -> 70 (2026-10-24): Artificial Analysis Intelligence Index 24.7, an ESTIMATED index (computed from a subset of evaluations), mapped onto this scale through four existing rows that also appear in the index. Marked legacy 2026-12-04: OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-04) lists `gpt-5.1`, `gpt-5.1-2025-11-13` as Deprecated with shutdown date Apr 1, 2027 and replacement `gpt-6.2-sol`. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes. Batch (read 2026-12-29, developers.openai.com/api/docs/pricing.md): half the Standard rates, cached input included.",
       "id": "gpt-5.1",
       "contextWindow": 400000,
       "limitsSource": "https://developers.openai.com/api/docs/models/gpt-5.1",
@@ -499,7 +513,10 @@
       "capabilityIndex": 70,
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
-      "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
+      "pricing": {
+        "batchDiscount": 0.5
+      }
     },
     {
       "$note": "ARCHIVED 2026-12-11 (status `deprecated`): shut down by OpenAI. Its deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-11) lists `gpt-5`, `gpt-5-2025-08-07` with shutdown date Dec 11, 2026, status Deprecated, and recommended replacement `gpt-6.2-sol`. The row keeps its last confirmed figures as a record and is hidden from every picker. Earlier note: Marked legacy 2026-12-04: OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-04) lists `gpt-5`, `gpt-5-2025-08-07` as Deprecated with shutdown date Dec 11, 2026 and replacement `gpt-6.2-sol`. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
@@ -575,7 +592,7 @@
       "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
     },
     {
-      "$note": "Capability score rescored 88 -> 74 (2026-10-24): Artificial Analysis Intelligence Index 29.7, mapped onto this scale through four existing rows that also appear in the index. The earlier 88 pre-dated that measurement.",
+      "$note": "Capability score rescored 88 -> 74 (2026-10-24): Artificial Analysis Intelligence Index 29.7, mapped onto this scale through four existing rows that also appear in the index. The earlier 88 pre-dated that measurement. Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input and output rates; cached input is listed as \"Same as Standard\", so it is not discounted.",
       "id": "gemini-gemini-3.1-pro-preview",
       "displayName": "Gemini 3.1 Pro",
       "capabilityIndex": 74,
@@ -588,14 +605,16 @@
           "input": 4,
           "output": 18,
           "cachedInput": 0.4
-        }
+        },
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
       },
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
       "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
     },
     {
-      "$note": "Capability score rescored 82 -> 77 (2026-10-24): Artificial Analysis Intelligence Index 34, mapped onto this scale through four existing rows that also appear in the index. The earlier 82 pre-dated that measurement.",
+      "$note": "Capability score rescored 82 -> 77 (2026-10-24): Artificial Analysis Intelligence Index 34, mapped onto this scale through four existing rows that also appear in the index. The earlier 82 pre-dated that measurement. Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input, output and cached-input rates.",
       "id": "gemini-gemini-3.6-flash",
       "displayName": "Gemini 3.6 Flash",
       "capabilityIndex": 77,
@@ -608,8 +627,10 @@
           "input": 0.75,
           "output": 3.75,
           "cachedInput": 0.075,
+          "cacheStoragePerMillionTokenHour": 0.5,
           "until": "2026-12-31"
-        }
+        },
+        "batchDiscount": 0.5
       },
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
@@ -639,7 +660,7 @@
       "status": "deprecated"
     },
     {
-      "$note": "Added 2026-11-11 to answer a new-model flag. Confirmed on Google's own pricing page (ai.google.dev/gemini-api/docs/pricing, read 2026-11-11): a \"Gemini 4 Carbon\" section for model id `gemini-4-carbon`, \"Our most capable reasoning model\", paid tier only. Standard rates per 1M tokens: input \"$2.00 through November 30, 2026. $4.00 starting December 1, 2026.\"; output (including thinking tokens) $10.00 through November 30, then $20.00; context caching $0.10 through November 30, then $0.20, \"Implicit caching only (explicit caching is not supported)\", so no storage price. The feed carries only the introductory $2/$10/$0.10, so the list price is recorded as the base with the introductory rate in an `intro` block that ends 2026-11-30; without it every estimate from December 1 would be understated by half. Batch and Flex are half the list price ($2/$10 from December 1); Priority is $7.20/$36 from December 1. Google's deprecations page lists gemini-4-carbon as released November 10, 2026 with no shutdown date. No capabilityIndex yet: that score is an editorial judgement. Capability score 95 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 60 (Gemini 4 Carbon (High)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). Re-read 2026-12-01 to answer a vendor-page-mismatch flag (\"page lists a promotional rate $2/$10 until 2026-11-30 that is not recorded\"): the Standard paid-tier table still prints \"$2.00 through November 30, 2026. $4.00 starting December 1, 2026.\", output \"$10.00 through November 30, 2026. $20.00 starting December 1, 2026.\" and caching \"$0.10 through November 30, 2026. $0.20 starting December 1, 2026.\" The promotion has ended and the in-force rate is $4/$20/$0.20, exactly as recorded; the reader had counted the lapsed promotion as current (scripts/lib/vendor-check.ts now ignores a page promotion whose last day is before the reading date).",
+      "$note": "Added 2026-11-11 to answer a new-model flag. Confirmed on Google's own pricing page (ai.google.dev/gemini-api/docs/pricing, read 2026-11-11): a \"Gemini 4 Carbon\" section for model id `gemini-4-carbon`, \"Our most capable reasoning model\", paid tier only. Standard rates per 1M tokens: input \"$2.00 through November 30, 2026. $4.00 starting December 1, 2026.\"; output (including thinking tokens) $10.00 through November 30, then $20.00; context caching $0.10 through November 30, then $0.20, \"Implicit caching only (explicit caching is not supported)\", so no storage price. The feed carries only the introductory $2/$10/$0.10, so the list price is recorded as the base with the introductory rate in an `intro` block that ends 2026-11-30; without it every estimate from December 1 would be understated by half. Batch and Flex are half the list price ($2/$10 from December 1); Priority is $7.20/$36 from December 1. Google's deprecations page lists gemini-4-carbon as released November 10, 2026 with no shutdown date. No capabilityIndex yet: that score is an editorial judgement. Capability score 95 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 60 (Gemini 4 Carbon (High)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). Re-read 2026-12-01 to answer a vendor-page-mismatch flag (\"page lists a promotional rate $2/$10 until 2026-11-30 that is not recorded\"): the Standard paid-tier table still prints \"$2.00 through November 30, 2026. $4.00 starting December 1, 2026.\", output \"$10.00 through November 30, 2026. $20.00 starting December 1, 2026.\" and caching \"$0.10 through November 30, 2026. $0.20 starting December 1, 2026.\" The promotion has ended and the in-force rate is $4/$20/$0.20, exactly as recorded; the reader had counted the lapsed promotion as current (scripts/lib/vendor-check.ts now ignores a page promotion whose last day is before the reading date). Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input, output and cached-input rates.",
       "id": "gemini-gemini-4-carbon",
       "providerId": "google",
       "displayName": "Gemini 4 Carbon",
@@ -652,7 +673,8 @@
           "output": 10,
           "cachedInput": 0.1,
           "until": "2026-11-30"
-        }
+        },
+        "batchDiscount": 0.5
       },
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
@@ -664,11 +686,13 @@
       "displayName": "Gemini 3.5 Flash-Lite",
       "capabilityIndex": 66,
       "pricing": {
-        "cacheStoragePerMillionTokenHour": 1
+        "cacheStoragePerMillionTokenHour": 1,
+        "batchDiscount": 0.5
       },
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
-      "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
+      "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+      "$note": "Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input, output and cached-input rates."
     },
     {
       "$note": "ARCHIVED 2026-12-03 (status `deprecated`): Google has withdrawn it. Its Gemini deprecations page (ai.google.dev/gemini-api/docs/deprecations, read 2026-12-03) lists `gemini-2.5-pro` with shutdown date December 1, 2026 and recommended replacement `gemini-3.8-flash`, adding: \"Effective December 1, 2026, the endpoint automatically routes API requests to `gemini-3.8-flash`\", billed \"at Gemini 3.8 Flash rates\". The pricing page no longer has a Gemini 2.5 Pro section, which is why the daily vendor-page check could not re-confirm it after 2026-12-01. The row keeps its last confirmed figures as a record and is hidden from every picker. Use Gemini 3.8 Flash instead. Earlier note: Capability score rescored 74 -> 63 (2026-10-24): Artificial Analysis Intelligence Index 16.1, mapped onto this scale through four existing rows that also appear in the index. The earlier 74 pre-dated that measurement.",
@@ -744,7 +768,7 @@
       "status": "deprecated"
     },
     {
-      "$note": "Capability score rescored 82 -> 72 (2026-10-24): Artificial Analysis Intelligence Index 27, mapped onto this scale through four existing rows that also appear in the index. The earlier 82 pre-dated that measurement. Re-read 2026-11-24 to clear a vendor-verification-stale flag: the old per-model URL (/docs/pricing/chat-k26) now redirects to the combined chat pricing page, whose K2 table prints \"kimi-k2.6 | $0.95 / MTok | $4.00 / MTok | $0.16 / MTok\" over a 262,144-token context, unchanged, so verifiedUrl now points at the page itself. The same page says K2 models closed to new users on October 31, 2026 and Kimi plans to retire all K2 series models by the end of December 2026. Archive this row then. Marked legacy 2026-12-04: the same K2 notice on Kimi's chat pricing page (read 2026-12-04) says K2 series models have not been available to newly registered users since October 31, 2026, and Kimi plans to retire all K2 series models by the end of December 2026. Still billed for existing users, so `legacy`; archive it when Kimi retires it.",
+      "$note": "Capability score rescored 82 -> 72 (2026-10-24): Artificial Analysis Intelligence Index 27, mapped onto this scale through four existing rows that also appear in the index. The earlier 82 pre-dated that measurement. Re-read 2026-11-24 to clear a vendor-verification-stale flag: the old per-model URL (/docs/pricing/chat-k26) now redirects to the combined chat pricing page, whose K2 table prints \"kimi-k2.6 | $0.95 / MTok | $4.00 / MTok | $0.16 / MTok\" over a 262,144-token context, unchanged, so verifiedUrl now points at the page itself. The same page says K2 models closed to new users on October 31, 2026 and Kimi plans to retire all K2 series models by the end of December 2026. Archive this row then. Marked legacy 2026-12-04: the same K2 notice on Kimi's chat pricing page (read 2026-12-04) says K2 series models have not been available to newly registered users since October 31, 2026, and Kimi plans to retire all K2 series models by the end of December 2026. Still billed for existing users, so `legacy`; archive it when Kimi retires it. Batch (read 2026-12-29, platform.kimi.ai/docs/pricing/batch): 60% of the standard price.",
       "id": "moonshot-kimi-k2.6",
       "status": "legacy",
       "displayName": "Kimi K2.6",
@@ -753,7 +777,8 @@
       "pricing": {
         "input": 0.95,
         "output": 4,
-        "cachedInput": 0.16
+        "cachedInput": 0.16,
+        "batchDiscount": 0.6
       },
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
@@ -957,7 +982,7 @@
       "status": "deprecated"
     },
     {
-      "$note": "Capability score 85 is an ESTIMATE, not a measurement: the index does not list this model, so it sits midway between Grok 4.5 (84) and Grok 4.7 (87), at the same price as both.",
+      "$note": "Capability score 85 is an ESTIMATE, not a measurement: the index does not list this model, so it sits midway between Grok 4.5 (84) and Grok 4.7 (87), at the same price as both. Batch (read 2026-12-29, docs.x.ai/developers/pricing): 20% off every token type, cached input included. The higher rates start at 200k tokens, not above it.",
       "id": "xai-grok-4.6",
       "providerId": "xai",
       "displayName": "Grok 4.6",
@@ -972,10 +997,12 @@
         "cachedInput": 0.5,
         "longContext": {
           "thresholdTokens": 200000,
+          "thresholdInclusive": true,
           "input": 4,
           "output": 12,
           "cachedInput": 1
-        }
+        },
+        "batchDiscount": 0.8
       }
     },
     {
@@ -991,14 +1018,17 @@
         "cachedInput": 0.3,
         "longContext": {
           "thresholdTokens": 200000,
+          "thresholdInclusive": true,
           "input": 4,
           "output": 12,
           "cachedInput": 0.6
-        }
-      }
+        },
+        "batchDiscount": 0.8
+      },
+      "$note": "Batch (read 2026-12-29, docs.x.ai/developers/pricing): 20% off every token type, cached input included. The higher rates start at 200k tokens, not above it."
     },
     {
-      "$note": "Capability score rescored 80 -> 70 (2026-10-24): Artificial Analysis Intelligence Index 24.9, mapped onto this scale through four existing rows that also appear in the index. The earlier 80 pre-dated that measurement.",
+      "$note": "Capability score rescored 80 -> 70 (2026-10-24): Artificial Analysis Intelligence Index 24.9, mapped onto this scale through four existing rows that also appear in the index. The earlier 80 pre-dated that measurement. Batch (read 2026-12-29, docs.x.ai/developers/pricing): 20% off every token type, cached input included. The higher rates start at 200k tokens, not above it.",
       "id": "xai-grok-4.3",
       "displayName": "Grok 4.3",
       "capabilityIndex": 70,
@@ -1011,10 +1041,12 @@
         "cachedInput": 0.2,
         "longContext": {
           "thresholdTokens": 200000,
+          "thresholdInclusive": true,
           "input": 2.5,
           "output": 5,
           "cachedInput": 0.4
-        }
+        },
+        "batchDiscount": 0.8
       }
     },
     {
@@ -1024,7 +1056,7 @@
       "status": "deprecated"
     },
     {
-      "$note": "RETIRED-MODEL BILLING, read on 2026-09-02 against xAI's own retirement notice. This row, xai-grok-3 and xai-grok-4 all sit at $1.25/$2.50, and an identical figure across three unrelated models is exactly what an unfilled feed placeholder looks like — the suspicion the Kimi K3 note warns about. It is NOT one, and this note exists so nobody 'corrects' it back. xAI's migration page states verbatim: \"you will be billed at `grok-4.3` pricing of $1.25 per 1M input tokens and $2.50 per 1M output tokens\", and names grok-3, grok-4-0709, grok-4-1-fast-reasoning and grok-4-1-fast-non-reasoning among the models retired on 2026-05-15. So xAI deliberately bills EVERY retired Grok at grok-4.3's rate, which is why three models converge on one number and why it equals the figure recorded on xai-grok-4.3. The counter-intuitive part is the tell that it is real: this row rose roughly 6x from $0.2/$0.5, because a retired cheap model is billed at the survivor's rate — the policy exists to push migration, so a rise is expected. Pinning it back to $0.2/$0.5 would understate what a caller is actually charged today, which is the worse error.",
+      "$note": "RETIRED-MODEL BILLING, read on 2026-09-02 against xAI's own retirement notice. This row, xai-grok-3 and xai-grok-4 all sit at $1.25/$2.50, and an identical figure across three unrelated models is exactly what an unfilled feed placeholder looks like — the suspicion the Kimi K3 note warns about. It is NOT one, and this note exists so nobody 'corrects' it back. xAI's migration page states verbatim: \"you will be billed at `grok-4.3` pricing of $1.25 per 1M input tokens and $2.50 per 1M output tokens\", and names grok-3, grok-4-0709, grok-4-1-fast-reasoning and grok-4-1-fast-non-reasoning among the models retired on 2026-05-15. So xAI deliberately bills EVERY retired Grok at grok-4.3's rate, which is why three models converge on one number and why it equals the figure recorded on xai-grok-4.3. The counter-intuitive part is the tell that it is real: this row rose roughly 6x from $0.2/$0.5, because a retired cheap model is billed at the survivor's rate — the policy exists to push migration, so a rise is expected. Pinning it back to $0.2/$0.5 would understate what a caller is actually charged today, which is the worse error. Batch (read 2026-12-29, docs.x.ai/developers/pricing): not in the batch list, and the page says \"Models not listed above have no batch discount\".",
       "id": "xai-grok-4-1-fast",
       "displayName": "Grok 4.1 Fast",
       "status": "legacy",
@@ -1036,11 +1068,12 @@
       "pricing": {
         "input": 1.25,
         "output": 2.5,
-        "cachedInput": 0.2
+        "cachedInput": 0.2,
+        "noBatchDiscount": true
       }
     },
     {
-      "$note": "Retired by xAI on 2026-05-15 and now billed at grok-4.3's rate — full reasoning on xai-grok-4-1-fast, verified against the same page in the same pass. grok-3 is named explicitly in the retirement list.",
+      "$note": "Retired by xAI on 2026-05-15 and now billed at grok-4.3's rate — full reasoning on xai-grok-4-1-fast, verified against the same page in the same pass. grok-3 is named explicitly in the retirement list. Batch (read 2026-12-29, docs.x.ai/developers/pricing): not in the batch list, and the page says \"Models not listed above have no batch discount\".",
       "id": "xai-grok-3",
       "displayName": "Grok 3",
       "status": "legacy",
@@ -1050,11 +1083,12 @@
       "pricing": {
         "input": 1.25,
         "output": 2.5,
-        "cachedInput": 0.2
+        "cachedInput": 0.2,
+        "noBatchDiscount": true
       }
     },
     {
-      "$note": "Retired by xAI and now billed at grok-4.3's rate — full reasoning on xai-grok-4-1-fast. Naming caveat, deliberately recorded: the retirement page lists `grok-4-0709` rather than a bare `grok-4`, and xAI's model page says a base name aliases to the latest stable version of that model. Both readings land on the same figure — the dated build is retired and billed at grok-4.3's rate, and an alias would resolve onto a retired build — so $1.25/$2.50 holds either way. Written down because the mapping is an inference, not a printed line: if xAI ever publishes a bare `grok-4` at its own price, re-read rather than assume.",
+      "$note": "Retired by xAI and now billed at grok-4.3's rate — full reasoning on xai-grok-4-1-fast. Naming caveat, deliberately recorded: the retirement page lists `grok-4-0709` rather than a bare `grok-4`, and xAI's model page says a base name aliases to the latest stable version of that model. Both readings land on the same figure — the dated build is retired and billed at grok-4.3's rate, and an alias would resolve onto a retired build — so $1.25/$2.50 holds either way. Written down because the mapping is an inference, not a printed line: if xAI ever publishes a bare `grok-4` at its own price, re-read rather than assume. Batch (read 2026-12-29, docs.x.ai/developers/pricing): not in the batch list, and the page says \"Models not listed above have no batch discount\".",
       "id": "xai-grok-4",
       "displayName": "Grok 4",
       "status": "legacy",
@@ -1065,11 +1099,12 @@
       "pricing": {
         "input": 1.25,
         "output": 2.5,
-        "cachedInput": 0.2
+        "cachedInput": 0.2,
+        "noBatchDiscount": true
       }
     },
     {
-      "$note": "Confirmed on 2026-09-02 against xAI's own pricing page, which prints $1.25 in / $0.20 cached / $2.50 out under 200k tokens and $2.50 / $0.40 / $5.00 at or above it. The long-context tier is the reason this row records a price at all — the automated feed carries only the short-context pair, so without this an estimate above 200k tokens would silently bill at half rate. xAI publishes three variants at this one rate (grok-4.20-0309-reasoning, -non-reasoning, and grok-4.20-multi-agent-0309), so a single catalog row is the right shape. This is also the rate every retired Grok is now billed at; see xai-grok-4-1-fast.",
+      "$note": "Confirmed on 2026-09-02 against xAI's own pricing page, which prints $1.25 in / $0.20 cached / $2.50 out under 200k tokens and $2.50 / $0.40 / $5.00 at or above it. The long-context tier is the reason this row records a price at all — the automated feed carries only the short-context pair, so without this an estimate above 200k tokens would silently bill at half rate. xAI publishes three variants at this one rate (grok-4.20-0309-reasoning, -non-reasoning, and grok-4.20-multi-agent-0309), so a single catalog row is the right shape. This is also the rate every retired Grok is now billed at; see xai-grok-4-1-fast. Batch (read 2026-12-29, docs.x.ai/developers/pricing): 20% off every token type, cached input included. The higher rates start at 200k tokens, not above it.",
       "id": "xai-grok-4.20",
       "displayName": "Grok 4.20",
       "vendorVerified": true,
@@ -1082,21 +1117,27 @@
         "cachedInput": 0.2,
         "longContext": {
           "thresholdTokens": 200000,
+          "thresholdInclusive": true,
           "input": 2.5,
           "output": 5,
           "cachedInput": 0.4
-        }
+        },
+        "batchDiscount": 0.8
       }
     },
     {
-      "$note": "Capability score rescored 71 -> 57 (2026-10-24): Artificial Analysis Intelligence Index 9.3, mapped onto this scale through four existing rows that also appear in the index. The earlier 71 pre-dated that measurement. Marked legacy 2026-12-04: Mistral's models page (docs.mistral.ai/models, \"Deprecated & retired models\" table, read 2026-12-04) lists Mistral Large 3 25.12 (`mistral-large-2512`) as deprecated October 31, 2026, retiring April 30, 2027, replacement Mistral Large 4. Still callable until then, so `legacy`; archive it once that date passes.",
+      "$note": "Capability score rescored 71 -> 57 (2026-10-24): Artificial Analysis Intelligence Index 9.3, mapped onto this scale through four existing rows that also appear in the index. The earlier 71 pre-dated that measurement. Marked legacy 2026-12-04: Mistral's models page (docs.mistral.ai/models, \"Deprecated & retired models\" table, read 2026-12-04) lists Mistral Large 3 25.12 (`mistral-large-2512`) as deprecated October 31, 2026, retiring April 30, 2027, replacement Mistral Large 4. Still callable until then, so `legacy`; archive it once that date passes. Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Nothing is said about cached input, so no further discount is assumed on it.",
       "id": "mistral-mistral-large-3",
       "status": "legacy",
       "displayName": "Mistral Large 3",
-      "capabilityIndex": 57
+      "capabilityIndex": 57,
+      "pricing": {
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
+      }
     },
     {
-      "$note": "Re-read 2026-11-11 to answer override-drift and vendor-page-mismatch flags. Mistral's model page (docs.mistral.ai/models/mistral-large-4, rendered in a browser, USD) now marks the model GA on November 5, 2026 (version v26.10) and prints $0.7 input, $0.07 cached input, $2.1 output per 1M tokens, with no strikethrough, launch or promotional wording; its id list shows `mistral-large-4` and `mistral-large-4-0`. The automated feed and the daily vendor-page check both read the same $0.7/$2.1. Mistral's changelog (read the same day) has no entry after October 22, so it gives no reason for the move; the record follows the page. If this turns out to be an unannounced promotion, the daily page check will raise a mismatch when the page changes. Previous figures were $1.36/$0.14/$4.18, the list price after the Public Preview launch discount (see history). History: Read on 2026-10-21 to answer an openrouter-disagreement flag (OpenRouter $1.36/$4.18 vs recorded $0.68/$2.09). Mistral's model page (rendered in a browser, USD) prints Mistral Large 4 at $1.36 input, $0.14 cached input, $4.18 output per 1M tokens, with no strikethrough or promotional wording; the API pricing page's Flagship table prints the same three figures. Mistral's changelog explains the gap: the model went into Public Preview on 2026-10-06 with \"Launch pricing: 50% off for 2 weeks\". The recorded $0.68/$0.068/$2.09 was that launch discount, published from the feed when the model was discovered; the window has now run out, so this is a genuine move to list price, not a correction. The promotion can no longer be recorded as `intro` because it has already lapsed. Same treatment as the pinned alias mistral-mistral-large-4-0. Capability score 81: Artificial Analysis Intelligence Index 38 for Mistral Large 4 Preview (read 2026-10-24), mapped onto this scale through four existing rows that also appear there.",
+      "$note": "Re-read 2026-11-11 to answer override-drift and vendor-page-mismatch flags. Mistral's model page (docs.mistral.ai/models/mistral-large-4, rendered in a browser, USD) now marks the model GA on November 5, 2026 (version v26.10) and prints $0.7 input, $0.07 cached input, $2.1 output per 1M tokens, with no strikethrough, launch or promotional wording; its id list shows `mistral-large-4` and `mistral-large-4-0`. The automated feed and the daily vendor-page check both read the same $0.7/$2.1. Mistral's changelog (read the same day) has no entry after October 22, so it gives no reason for the move; the record follows the page. If this turns out to be an unannounced promotion, the daily page check will raise a mismatch when the page changes. Previous figures were $1.36/$0.14/$4.18, the list price after the Public Preview launch discount (see history). History: Read on 2026-10-21 to answer an openrouter-disagreement flag (OpenRouter $1.36/$4.18 vs recorded $0.68/$2.09). Mistral's model page (rendered in a browser, USD) prints Mistral Large 4 at $1.36 input, $0.14 cached input, $4.18 output per 1M tokens, with no strikethrough or promotional wording; the API pricing page's Flagship table prints the same three figures. Mistral's changelog explains the gap: the model went into Public Preview on 2026-10-06 with \"Launch pricing: 50% off for 2 weeks\". The recorded $0.68/$0.068/$2.09 was that launch discount, published from the feed when the model was discovered; the window has now run out, so this is a genuine move to list price, not a correction. The promotion can no longer be recorded as `intro` because it has already lapsed. Same treatment as the pinned alias mistral-mistral-large-4-0. Capability score 81: Artificial Analysis Intelligence Index 38 for Mistral Large 4 Preview (read 2026-10-24), mapped onto this scale through four existing rows that also appear there. Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Nothing is said about cached input, so no further discount is assumed on it.",
       "id": "mistral-mistral-large-4",
       "displayName": "Mistral Large 4",
       "capabilityIndex": 81,
@@ -1106,11 +1147,13 @@
       "pricing": {
         "input": 0.7,
         "output": 2.1,
-        "cachedInput": 0.07
+        "cachedInput": 0.07,
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
       }
     },
     {
-      "$note": "Pinned alias of mistral-mistral-large-4, kept as its own row on purpose: Mistral's model page lists both `mistral-large-4` and `mistral-large-4-0` as API ids of the same model at the same price, people call it by either id, and removing the row would break its page and comparisons. Re-read 2026-11-11: GA on November 5, 2026, $0.7 input, $0.07 cached input, $2.1 output per 1M tokens, no promotion shown (see the sibling row). Previously $1.36/$0.14/$4.18. Also corrects the generated name \"Mistral Large 4 0\". 2026-12-18: added verifiedAs \"Mistral Large 4\": the model page prints only that name (with both API ids), so the daily vendor-page check had reported this row unconfirmed since 2026-12-14 for want of a \"Large 4.0\" entry. Capability score 81 (2026-12-22): Artificial Analysis Intelligence Index v5.1 24 (Mistral Large 4 (High), the highest effort listed), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/mistral-large-4) the same day. Mapped with the v5.1 fit (score = 70.87 + 0.429 x index): 70.87 + 0.429 x 24 = 81.2, rounded to 81, the same score its sibling row mistral-mistral-large-4 already carries. Anchors read the same day were unchanged (Claude Opus 5.5 55, Kimi K3.1 Pro 43).",
+      "$note": "Pinned alias of mistral-mistral-large-4, kept as its own row on purpose: Mistral's model page lists both `mistral-large-4` and `mistral-large-4-0` as API ids of the same model at the same price, people call it by either id, and removing the row would break its page and comparisons. Re-read 2026-11-11: GA on November 5, 2026, $0.7 input, $0.07 cached input, $2.1 output per 1M tokens, no promotion shown (see the sibling row). Previously $1.36/$0.14/$4.18. Also corrects the generated name \"Mistral Large 4 0\". 2026-12-18: added verifiedAs \"Mistral Large 4\": the model page prints only that name (with both API ids), so the daily vendor-page check had reported this row unconfirmed since 2026-12-14 for want of a \"Large 4.0\" entry. Capability score 81 (2026-12-22): Artificial Analysis Intelligence Index v5.1 24 (Mistral Large 4 (High), the highest effort listed), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/mistral-large-4) the same day. Mapped with the v5.1 fit (score = 70.87 + 0.429 x index): 70.87 + 0.429 x 24 = 81.2, rounded to 81, the same score its sibling row mistral-mistral-large-4 already carries. Anchors read the same day were unchanged (Claude Opus 5.5 55, Kimi K3.1 Pro 43). Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Nothing is said about cached input, so no further discount is assumed on it.",
       "id": "mistral-mistral-large-4-0",
       "displayName": "Mistral Large 4.0",
       "capabilityIndex": 81,
@@ -1121,7 +1164,9 @@
       "pricing": {
         "input": 0.7,
         "output": 2.1,
-        "cachedInput": 0.07
+        "cachedInput": 0.07,
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
       }
     },
     {
@@ -1131,11 +1176,15 @@
       "status": "deprecated"
     },
     {
-      "$note": "Capability score rescored 68 -> 61 (2026-10-24): Artificial Analysis Intelligence Index 14.2, mapped onto this scale through four existing rows that also appear in the index. The earlier 68 pre-dated that measurement. Marked legacy 2026-12-04: Mistral's models page (docs.mistral.ai/models, \"Deprecated & retired models\" table, read 2026-12-04) lists Mistral Medium 3.5 26.04 (`mistral-medium-3-5`, `mistral-medium-latest`) as deprecated October 31, 2026, retiring April 30, 2027, replacement Mistral Large 4. Still callable until then, so `legacy`; archive it once that date passes.",
+      "$note": "Capability score rescored 68 -> 61 (2026-10-24): Artificial Analysis Intelligence Index 14.2, mapped onto this scale through four existing rows that also appear in the index. The earlier 68 pre-dated that measurement. Marked legacy 2026-12-04: Mistral's models page (docs.mistral.ai/models, \"Deprecated & retired models\" table, read 2026-12-04) lists Mistral Medium 3.5 26.04 (`mistral-medium-3-5`, `mistral-medium-latest`) as deprecated October 31, 2026, retiring April 30, 2027, replacement Mistral Large 4. Still callable until then, so `legacy`; archive it once that date passes. Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Nothing is said about cached input, so no further discount is assumed on it.",
       "id": "mistral-mistral-medium-3-5",
       "status": "legacy",
       "displayName": "Mistral Medium 3.5",
-      "capabilityIndex": 61
+      "capabilityIndex": 61,
+      "pricing": {
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
+      }
     },
     {
       "$note": "Capability score rescored 75 -> 55 (2026-10-24): Artificial Analysis Intelligence Index 7, an ESTIMATED index (computed from a subset of evaluations), mapped onto this scale through four existing rows that also appear in the index.",
@@ -1144,7 +1193,7 @@
       "capabilityIndex": 55
     },
     {
-      "$note": "Added 2026-12-02. Amazon Ergo (Ergo-1.0), Amazon's first open-weight model, launched 2026-12-01: 1.1T-parameter mixture of experts, 55B active, sold on Bedrock and downloadable from Hugging Face (Amazon-FMR/Ergo). Bedrock sells it only through cross-Region inference profiles (Amazon's model card: \"In-Region inference is not supported\"), so the feed has no plain amazon.ergo-1.0 row; this row is the global profile, global.amazon.ergo-1.0, which is Amazon's headline price. The US-only profile (us.amazon.ergo-1.0) is the same model at +10% ($1.10 / $0.033 cached / $3.30) and is deliberately not a second row. Amazon's pricing page (read 2026-12-02), Standard tier, Global Cross-region Inference row: $1.00 input, $3.00 output, $0.03 cache read, $1.25 cache write (30 minutes) per 1M tokens; Flex and Batch are the same. The feed (LiteLLM, read 2026-12-02) carries exactly these figures. GeekWire quotes AWS's Peter DeSantis saying the price is not introductory, so there is no intro block. Context window: Amazon's model card says 1M tokens; the feed's 868,928 is lower, so Amazon's figure is set here. Maximum output 131,072 tokens (model card, matching the feed). Capability score 81: Artificial Analysis Intelligence Index 38 (artificialanalysis.ai/models/amazon-ergo, not an estimate), the same index as gpt-6-luna, mistral-large-4 and mimo-v2.6-flash, which all sit at 81. Vision false and reasoning true, from the feed's supports_vision / supports_reasoning flags.",
+      "$note": "Added 2026-12-02. Amazon Ergo (Ergo-1.0), Amazon's first open-weight model, launched 2026-12-01: 1.1T-parameter mixture of experts, 55B active, sold on Bedrock and downloadable from Hugging Face (Amazon-FMR/Ergo). Bedrock sells it only through cross-Region inference profiles (Amazon's model card: \"In-Region inference is not supported\"), so the feed has no plain amazon.ergo-1.0 row; this row is the global profile, global.amazon.ergo-1.0, which is Amazon's headline price. The US-only profile (us.amazon.ergo-1.0) is the same model at +10% ($1.10 / $0.033 cached / $3.30) and is deliberately not a second row. Amazon's pricing page (read 2026-12-02), Standard tier, Global Cross-region Inference row: $1.00 input, $3.00 output, $0.03 cache read, $1.25 cache write (30 minutes) per 1M tokens; Flex and Batch are the same. The feed (LiteLLM, read 2026-12-02) carries exactly these figures. GeekWire quotes AWS's Peter DeSantis saying the price is not introductory, so there is no intro block. Context window: Amazon's model card says 1M tokens; the feed's 868,928 is lower, so Amazon's figure is set here. Maximum output 131,072 tokens (model card, matching the feed). Capability score 81: Artificial Analysis Intelligence Index 38 (artificialanalysis.ai/models/amazon-ergo, not an estimate), the same index as gpt-6-luna, mistral-large-4 and mimo-v2.6-flash, which all sit at 81. Vision false and reasoning true, from the feed's supports_vision / supports_reasoning flags. Batch (read 2026-12-29, aws.amazon.com/products/ergo/pricing): the Batch section prints the same prices as Standard, so there is no discount.",
       "id": "global.amazon.ergo-1.0",
       "displayName": "Ergo 1.0",
       "releaseDate": "2026-12-01",
@@ -1159,11 +1208,12 @@
       "pricing": {
         "input": 1,
         "output": 3,
-        "cachedInput": 0.03
+        "cachedInput": 0.03,
+        "noBatchDiscount": true
       }
     },
     {
-      "$note": "Vendor-verified 2026-12-02 on Amazon's Nova pricing page: Global cross-Region inference, Standard Tier, \"Amazon Nova 2 Pro (Preview)\" $1.25 per 1M text input, $10.00 per 1M text output (Geo and in-region: $1.375 / $11.00). Cached input stays feed-sourced (the footnote's 75% below input = $0.3125). Capability score rescored 80 -> 61 (2026-10-24): Artificial Analysis Intelligence Index 14.2, an ESTIMATED index, mapped onto this scale through four existing rows that also appear in the index.",
+      "$note": "Vendor-verified 2026-12-02 on Amazon's Nova pricing page: Global cross-Region inference, Standard Tier, \"Amazon Nova 2 Pro (Preview)\" $1.25 per 1M text input, $10.00 per 1M text output (Geo and in-region: $1.375 / $11.00). Cached input stays feed-sourced (the footnote's 75% below input = $0.3125). Capability score rescored 80 -> 61 (2026-10-24): Artificial Analysis Intelligence Index 14.2, an ESTIMATED index, mapped onto this scale through four existing rows that also appear in the index. Batch (read 2026-12-29, aws.amazon.com/nova/pricing): half the Standard input and output rates; no separate cached-input price is printed, so none is assumed.",
       "id": "amazon.nova-2-pro-preview-20251202-v1-0",
       "displayName": "Nova 2 Pro",
       "capabilityIndex": 61,
@@ -1174,11 +1224,13 @@
       "verifyHint": "Read the Global cross-Region inference section's Standard Tier table only (\"Input modalities Text, Image, Video\" for Nova 2 Lite; the \"Text, Image, Video, Audio\" table's text columns for Nova 2 Pro). Ignore the Geo cross-Region and in-region tables, which are 10% higher, and the Priority, Flex and Batch tiers.",
       "pricing": {
         "input": 1.25,
-        "output": 10
+        "output": 10,
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
       }
     },
     {
-      "$note": "Vendor-verified 2026-12-02 on Amazon's Nova pricing page: Global cross-Region inference, Standard Tier, \"Amazon Nova 2 Lite | $0.30 | $2.50\". The page's Geo cross-Region and in-region Standard table lists it at $0.33 / $2.75 (10% higher); this catalog records global-endpoint prices (`$scope`), as for Ergo. Cached input stays feed-sourced: the page's footnote says cache reads are 75% below input, which is the feed's $0.075. Capability score rescored 64 -> 60 (2026-10-24): Artificial Analysis Intelligence Index 12.5, an ESTIMATED index, mapped onto this scale through four existing rows that also appear in the index.",
+      "$note": "Vendor-verified 2026-12-02 on Amazon's Nova pricing page: Global cross-Region inference, Standard Tier, \"Amazon Nova 2 Lite | $0.30 | $2.50\". The page's Geo cross-Region and in-region Standard table lists it at $0.33 / $2.75 (10% higher); this catalog records global-endpoint prices (`$scope`), as for Ergo. Cached input stays feed-sourced: the page's footnote says cache reads are 75% below input, which is the feed's $0.075. Capability score rescored 64 -> 60 (2026-10-24): Artificial Analysis Intelligence Index 12.5, an ESTIMATED index, mapped onto this scale through four existing rows that also appear in the index. Batch (read 2026-12-29, aws.amazon.com/nova/pricing): half the Standard input and output rates; no separate cached-input price is printed, so none is assumed.",
       "id": "amazon.nova-2-lite-v1-0",
       "displayName": "Nova 2 Lite",
       "capabilityIndex": 60,
@@ -1189,7 +1241,9 @@
       "verifyHint": "Read the Global cross-Region inference section's Standard Tier table only (\"Input modalities Text, Image, Video\" for Nova 2 Lite; the \"Text, Image, Video, Audio\" table's text columns for Nova 2 Pro). Ignore the Geo cross-Region and in-region tables, which are 10% higher, and the Priority, Flex and Batch tiers.",
       "pricing": {
         "input": 0.3,
-        "output": 2.5
+        "output": 2.5,
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
       }
     },
     {
@@ -1210,22 +1264,27 @@
       "providerId": "google",
       "displayName": "Gemini 3 Flash Preview",
       "pricing": {
-        "cacheStoragePerMillionTokenHour": 1
+        "cacheStoragePerMillionTokenHour": 1,
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
       },
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
-      "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
+      "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+      "$note": "Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input and output rates; cached input is listed as \"Same as Standard\", so it is not discounted."
     },
     {
       "id": "gemini-gemini-3.1-flash-lite",
       "providerId": "google",
       "displayName": "Gemini 3.1 Flash Lite",
       "pricing": {
-        "cacheStoragePerMillionTokenHour": 1
+        "cacheStoragePerMillionTokenHour": 1,
+        "batchDiscount": 0.5
       },
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
-      "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
+      "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+      "$note": "Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input, output and cached-input rates."
     },
     {
       "id": "gemini-gemini-3.5-flash",
@@ -1902,44 +1961,60 @@
       "releaseDate": "2026-05-07"
     },
     {
-      "$note": "Added 2026-10-24. OpenAI still sells the GPT-4.1 and GPT-4o families (listed under 'Other text/chat models' on the pricing page) but they are two generations behind, so they are marked legacy: shown with their rate card, kept out of comparisons. Provenance only: the page's figures match the feed, so the rate keeps flowing from the feed. gpt-4.1-nano is deliberately absent: the feed gives it a deprecation date of 2026-10-23 while the page still lists it, and that conflict is not ours to settle. Shutdown scheduled (recorded 2026-12-19): OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-19) lists `gpt-4.1`, `gpt-4.1-2025-04-14` as Deprecated with shutdown date Jan 14, 2027 and replacement `gpt-6-luna`, announced Oct 14, 2026; OpenAI emailed API customers the same date on 2026-12-19. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
+      "$note": "Added 2026-10-24. OpenAI still sells the GPT-4.1 and GPT-4o families (listed under 'Other text/chat models' on the pricing page) but they are two generations behind, so they are marked legacy: shown with their rate card, kept out of comparisons. Provenance only: the page's figures match the feed, so the rate keeps flowing from the feed. gpt-4.1-nano is deliberately absent: the feed gives it a deprecation date of 2026-10-23 while the page still lists it, and that conflict is not ours to settle. Shutdown scheduled (recorded 2026-12-19): OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-19) lists `gpt-4.1`, `gpt-4.1-2025-04-14` as Deprecated with shutdown date Jan 14, 2027 and replacement `gpt-6-luna`, announced Oct 14, 2026; OpenAI emailed API customers the same date on 2026-12-19. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes. Batch (read 2026-12-29, developers.openai.com/api/docs/pricing.md): half the Standard input and output rates. The Batch table prints no cached-input price for this model, so none is assumed.",
       "id": "gpt-4.1",
       "providerId": "openai",
       "displayName": "GPT-4.1",
       "status": "legacy",
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
-      "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
+      "pricing": {
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
+      }
     },
     {
-      "$note": "Shutdown scheduled (recorded 2026-12-19): OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-19) lists `gpt-4.1-mini`, `gpt-4.1-mini-2025-04-14` as Deprecated with shutdown date Jan 14, 2027 and replacement `gpt-6-luna`, announced Oct 14, 2026; OpenAI emailed API customers the same date on 2026-12-19. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
+      "$note": "Shutdown scheduled (recorded 2026-12-19): OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-19) lists `gpt-4.1-mini`, `gpt-4.1-mini-2025-04-14` as Deprecated with shutdown date Jan 14, 2027 and replacement `gpt-6-luna`, announced Oct 14, 2026; OpenAI emailed API customers the same date on 2026-12-19. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes. Batch (read 2026-12-29, developers.openai.com/api/docs/pricing.md): half the Standard input and output rates. The Batch table prints no cached-input price for this model, so none is assumed.",
       "id": "gpt-4.1-mini",
       "providerId": "openai",
       "displayName": "GPT-4.1 Mini",
       "status": "legacy",
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
-      "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
+      "pricing": {
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
+      }
     },
     {
-      "$note": "Shutdown scheduled (recorded 2026-12-19): OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-19) lists `gpt-4o`, `gpt-4o-2024-08-06`, `gpt-4o-2024-11-20` as Deprecated with shutdown date Jan 14, 2027 and replacement `gpt-6-luna`, announced Oct 14, 2026; OpenAI emailed API customers the same date on 2026-12-19. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
+      "$note": "Shutdown scheduled (recorded 2026-12-19): OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-19) lists `gpt-4o`, `gpt-4o-2024-08-06`, `gpt-4o-2024-11-20` as Deprecated with shutdown date Jan 14, 2027 and replacement `gpt-6-luna`, announced Oct 14, 2026; OpenAI emailed API customers the same date on 2026-12-19. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes. Batch (read 2026-12-29, developers.openai.com/api/docs/pricing.md): half the Standard input and output rates. The Batch table prints no cached-input price for this model, so none is assumed.",
       "id": "gpt-4o",
       "providerId": "openai",
       "displayName": "GPT-4o",
       "status": "legacy",
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
-      "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
+      "pricing": {
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
+      }
     },
     {
-      "$note": "Shutdown scheduled (recorded 2026-12-19): OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-19) lists `gpt-4o-mini`, `gpt-4o-mini-2024-07-18` as Deprecated with shutdown date Jan 14, 2027 and replacement `gpt-6-luna`, announced Oct 14, 2026; OpenAI emailed API customers the same date on 2026-12-19. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes.",
+      "$note": "Shutdown scheduled (recorded 2026-12-19): OpenAI's deprecations page (developers.openai.com/api/docs/deprecations.md, read 2026-12-19) lists `gpt-4o-mini`, `gpt-4o-mini-2024-07-18` as Deprecated with shutdown date Jan 14, 2027 and replacement `gpt-6-luna`, announced Oct 14, 2026; OpenAI emailed API customers the same date on 2026-12-19. Still callable until then, so `legacy`; archive it (`status: \"deprecated\"`) once the shutdown date passes. Batch (read 2026-12-29, developers.openai.com/api/docs/pricing.md): half the Standard input and output rates. The Batch table prints no cached-input price for this model, so none is assumed.",
       "id": "gpt-4o-mini",
       "providerId": "openai",
       "displayName": "GPT-4o Mini",
       "status": "legacy",
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
-      "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      "verifiedUrl": "https://developers.openai.com/api/docs/pricing",
+      "pricing": {
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
+      }
     },
     {
       "$note": "Added 2026-10-24. Read from Google's pricing page: $2.00 in / $10.00 out / $0.10 cached through November 30, 2026, then $4.00 / $20.00 / $0.20 from December 1, 2026. The feed reports the promotional rate as if it were the base, so the in-force rate is recorded as `intro` with its expiry and the base is the post-window price. Implicit caching only (no explicit-cache storage fee). WHEN THE WINDOW CLOSES the `intro` block must be removed or the catalog will fail validation ('intro expired before catalog.generatedAt'). Capability score 90: Artificial Analysis Intelligence Index 53 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there. Re-read 2026-12-01 to answer a vendor-page-mismatch flag (\"page lists a promotional rate $2/$10 until 2026-11-30 that is not recorded\"): the Standard paid-tier table prints input \"$2.00 through November 30, 2026. $4.00 starting December 1, 2026.\", output $10.00 then $20.00, caching $0.10 then $0.20 from December 1. The in-force rate is $4/$20/$0.20, exactly as recorded; the promotion lapsed on 2026-11-30. Marked legacy 2026-12-04: Google has deprecated it and set its shutdown. The deprecations page (aistudio.google.com/docs/deprecations, read 2026-12-04) lists `gemini-4-argon` with deprecation date October 13, 2026, shutdown date December 15, 2026 and replacement `gemini-4-carbon`, and says \"Effective December 15, 2026, it will no longer be available to select in Google AI Studio. API requests to `gemini-4-argon` will automatically route to `gemini-4-carbon` at Gemini 4 Carbon rates.\" The pricing page prints the same notice above its Argon table. Carbon's rates are identical ($4/$20/$0.20), so no estimate moves. Still sold until then, so `legacy` rather than `deprecated`; on or after December 15 archive it (`status: \"deprecated\"`), which the daily shut-down check will flag once the date passes. ARCHIVED 2026-12-15 (status `deprecated`): shut down by Google. The deprecations page (aistudio.google.com/docs/deprecations, re-read 2026-12-15) still lists `gemini-4-argon` with shutdown date December 15, 2026 and replacement `gemini-4-carbon`, and says \"Effective December 15, 2026, it will no longer be available to select in Google AI Studio. API requests to `gemini-4-argon` will automatically route to `gemini-4-carbon` at Gemini 4 Carbon rates.\" The row keeps its last confirmed figures as a record and is hidden from every picker.",
@@ -1964,7 +2039,7 @@
       }
     },
     {
-      "$note": "Added 2026-10-24. Google's pricing page still lists it, $0.10 text/image/video input, $0.40 output, $0.01 cached, $1.00 per million tokens per hour storage. The Vertex copy of this model carries a 2026-10-20 deprecation date in the feed, the Gemini API row does not. Legacy: two generations behind.",
+      "$note": "Added 2026-10-24. Google's pricing page still lists it, $0.10 text/image/video input, $0.40 output, $0.01 cached, $1.00 per million tokens per hour storage. The Vertex copy of this model carries a 2026-10-20 deprecation date in the feed, the Gemini API row does not. Legacy: two generations behind. Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input and output rates; cached input is listed as \"Same as Standard\", so it is not discounted.",
       "id": "gemini-gemini-2.5-flash-lite",
       "providerId": "google",
       "displayName": "Gemini 2.5 Flash-Lite",
@@ -1976,7 +2051,9 @@
         "input": 0.1,
         "output": 0.4,
         "cachedInput": 0.01,
-        "cacheStoragePerMillionTokenHour": 1
+        "cacheStoragePerMillionTokenHour": 1,
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
       }
     },
     {
@@ -2275,7 +2352,7 @@
       }
     },
     {
-      "$note": "Capability score 85: Artificial Analysis Intelligence Index 41 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there. Price corrected (2026-12-06): the feed carried Google's launch discount as the list price. Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served as aistudio.google.com/docs/pricing.md, read 2026-12-06), Gemini 3.8 Flash, Paid Tier: \"$0.75 through December 31, 2026. $1.50 starting January 1, 2027.\" (input), \"$3.75 through December 31, 2026. $7.50 starting January 1, 2027.\" (output), \"$0.075 through December 31, 2026. $0.15 starting January 1, 2027.\" (context caching), storage \"$0.50 / 1,000,000 tokens per hour ... through December 31, 2026\" and \"$1.00 ... starting January 1, 2027\". Recorded the way Gemini 3.6 Flash is: list price as the base, the discount as an intro block ending 2026-12-31 (storage at the list $1; the intro block has no storage field).",
+      "$note": "Capability score 85: Artificial Analysis Intelligence Index 41 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there. Price corrected (2026-12-06): the feed carried Google's launch discount as the list price. Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served as aistudio.google.com/docs/pricing.md, read 2026-12-06), Gemini 3.8 Flash, Paid Tier: \"$0.75 through December 31, 2026. $1.50 starting January 1, 2027.\" (input), \"$3.75 through December 31, 2026. $7.50 starting January 1, 2027.\" (output), \"$0.075 through December 31, 2026. $0.15 starting January 1, 2027.\" (context caching), storage \"$0.50 / 1,000,000 tokens per hour ... through December 31, 2026\" and \"$1.00 ... starting January 1, 2027\". Recorded the way Gemini 3.6 Flash is: list price as the base, the discount as an intro block ending 2026-12-31 (storage at the list $1; the intro block has no storage field). Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input, output and cached-input rates.",
       "id": "gemini-gemini-3.8-flash",
       "capabilityIndex": 85,
       "vendorVerified": true,
@@ -2290,14 +2367,35 @@
           "input": 0.75,
           "output": 3.75,
           "cachedInput": 0.075,
+          "cacheStoragePerMillionTokenHour": 0.5,
           "until": "2026-12-31"
-        }
+        },
+        "batchDiscount": 0.5
       }
     },
     {
       "id": "xai-grok-4.7",
       "capabilityIndex": 87,
-      "$note": "Capability score 87: Artificial Analysis Intelligence Index 46 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there."
+      "$note": "Capability score 87: Artificial Analysis Intelligence Index 46 (read 2026-10-24), mapped onto this scale through four existing rows that also appear there. Price verified 2026-12-29 on docs.x.ai/developers/pricing: $2 / $0.50 cached / $6 under 200k tokens and $4 / $1 / $12 for the whole request at or above 200k. Until this date the row came from the community feed, which carries no long-prompt rates, so every estimate above 200k tokens was half the real bill. Batch (read 2026-12-29, docs.x.ai/developers/pricing): 20% off every token type, cached input included. The higher rates start at 200k tokens, not above it.",
+      "providerId": "xai",
+      "displayName": "Grok 4.7",
+      "contextWindow": 500000,
+      "vendorVerified": true,
+      "lastVerified": "2026-12-29",
+      "verifiedUrl": "https://docs.x.ai/developers/pricing",
+      "pricing": {
+        "input": 2,
+        "output": 6,
+        "cachedInput": 0.5,
+        "longContext": {
+          "thresholdTokens": 200000,
+          "thresholdInclusive": true,
+          "input": 4,
+          "output": 12,
+          "cachedInput": 1
+        },
+        "batchDiscount": 0.8
+      }
     },
     {
       "$note": "Added 2026-10-29 after a coverage check found it missing. Read on OpenAI's own pricing page: \"gpt-5.5-pro (<272K context length) | $30.00 | $180.00\", long context $60 / $270 above 272K input tokens. No cached or cache-write rate is published (every cell is '-'). Batch is 50%, but the batch long-context cells are '-', so batch pricing above 272K is not published.",
@@ -2490,19 +2588,31 @@
       "displayName": "Command R"
     },
     {
-      "$note": "Name only, NOT a price claim (2026-10-29). Amazon's Nova pricing page confirms $0.035 / $0.14, but its cached rate is contradictory on the same page: a footnote says cache reads are \"75% less than on-demand input token price\" while the On Demand table prints N/A in the cache-read column. The feed's cached rate is that 75% figure, so the row stays feed-sourced rather than verified.",
+      "$note": "Name only, NOT a price claim (2026-10-29). Amazon's Nova pricing page confirms $0.035 / $0.14, but its cached rate is contradictory on the same page: a footnote says cache reads are \"75% less than on-demand input token price\" while the On Demand table prints N/A in the cache-read column. The feed's cached rate is that 75% figure, so the row stays feed-sourced rather than verified. Batch (read 2026-12-29, aws.amazon.com/nova/pricing): half the Standard input and output rates; no separate cached-input price is printed, so none is assumed.",
       "id": "amazon.nova-micro-v1-0",
-      "displayName": "Nova Micro"
+      "displayName": "Nova Micro",
+      "pricing": {
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
+      }
     },
     {
-      "$note": "Name only, NOT a price claim (2026-10-29). $0.06 / $0.24 confirmed on Amazon's page; cached rate contradictory there (footnote 75% off vs N/A in the table), see Nova Micro.",
+      "$note": "Name only, NOT a price claim (2026-10-29). $0.06 / $0.24 confirmed on Amazon's page; cached rate contradictory there (footnote 75% off vs N/A in the table), see Nova Micro. Batch (read 2026-12-29, aws.amazon.com/nova/pricing): half the Standard input and output rates; no separate cached-input price is printed, so none is assumed.",
       "id": "amazon.nova-lite-v1-0",
-      "displayName": "Nova Lite"
+      "displayName": "Nova Lite",
+      "pricing": {
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
+      }
     },
     {
-      "$note": "Name only, NOT a price claim (2026-10-29). $0.80 / $3.20 confirmed on Amazon's page; cached rate contradictory there (footnote 75% off vs N/A in the table), see Nova Micro.",
+      "$note": "Name only, NOT a price claim (2026-10-29). $0.80 / $3.20 confirmed on Amazon's page; cached rate contradictory there (footnote 75% off vs N/A in the table), see Nova Micro. Batch (read 2026-12-29, aws.amazon.com/nova/pricing): half the Standard input and output rates; no separate cached-input price is printed, so none is assumed.",
       "id": "amazon.nova-pro-v1-0",
-      "displayName": "Nova Pro"
+      "displayName": "Nova Pro",
+      "pricing": {
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
+      }
     },
     {
       "$note": "ARCHIVED 2026-10-29 (status `deprecated`): Google's Gemini API deprecations page lists `gemini-3.1-flash-lite-preview` with shutdown date \"May 25, 2026\" and recommends gemini-3.1-flash-lite. Found by the daily shut-down check on its first run; the row had stayed current for five months because its price kept matching.",
@@ -2528,25 +2638,31 @@
       }
     },
     {
-      "$note": "Capability score 96 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 62 (Gemini 4 Neon (Xhigh)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). Hand-verified 2026-12-06 (prompted by KIE's December 6 update email, which resells it at a discount): Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served from aistudio.google.com/docs/pricing) has a \"Gemini 4 Neon\" section for `gemini-4-neon`, not available on the Free tier; Standard paid tier per 1M tokens: input $3.00, output (including thinking tokens) $15.00, context caching $0.15, \"Implicit caching only (explicit caching is not supported)\". All three match the feed, so this is a provenance-only override (no `pricing` block) and the daily vendor check re-reads the page.",
+      "$note": "Capability score 96 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 62 (Gemini 4 Neon (Xhigh)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). Hand-verified 2026-12-06 (prompted by KIE's December 6 update email, which resells it at a discount): Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served from aistudio.google.com/docs/pricing) has a \"Gemini 4 Neon\" section for `gemini-4-neon`, not available on the Free tier; Standard paid tier per 1M tokens: input $3.00, output (including thinking tokens) $15.00, context caching $0.15, \"Implicit caching only (explicit caching is not supported)\". All three match the feed, so this is a provenance-only override (no `pricing` block) and the daily vendor check re-reads the page. Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input, output and cached-input rates.",
       "id": "gemini-gemini-4-neon",
       "displayName": "Gemini 4 Neon",
       "capabilityIndex": 96,
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
-      "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
+      "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+      "pricing": {
+        "batchDiscount": 0.5
+      }
     },
     {
-      "$note": "Capability score 93 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 54 (Gemini 4 Hydrogen (Xhigh)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). Hand-verified 2026-12-06 (prompted by KIE's December 6 update email, which resells it at a discount): Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served from aistudio.google.com/docs/pricing) has a \"Gemini 4 Hydrogen\" section for `gemini-4-hydrogen`; Standard paid tier per 1M tokens: input $1.50, output (including thinking tokens) $7.50, context caching $0.075, \"Implicit caching only (explicit caching is not supported)\"; the Free tier is \"Free of charge\". All three match the feed, so this is a provenance-only override (no `pricing` block) and the daily vendor check re-reads the page.",
+      "$note": "Capability score 93 (2026-11-25): Artificial Analysis Intelligence Index v5.0.2 54 (Gemini 4 Hydrogen (Xhigh)), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and independently re-checked the same day. Mapped onto this catalog's scale with the fit used since 2026-10-29 (score = 68.44 + 0.449 x v5, r = 0.88); the two calibration anchors read the same day sit where the fit expects (Claude Opus 5.5 59, Kimi K3.1 Pro 47). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). Hand-verified 2026-12-06 (prompted by KIE's December 6 update email, which resells it at a discount): Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served from aistudio.google.com/docs/pricing) has a \"Gemini 4 Hydrogen\" section for `gemini-4-hydrogen`; Standard paid tier per 1M tokens: input $1.50, output (including thinking tokens) $7.50, context caching $0.075, \"Implicit caching only (explicit caching is not supported)\"; the Free tier is \"Free of charge\". All three match the feed, so this is a provenance-only override (no `pricing` block) and the daily vendor check re-reads the page. Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input, output and cached-input rates.",
       "id": "gemini-gemini-4-hydrogen",
       "displayName": "Gemini 4 Hydrogen",
       "capabilityIndex": 93,
       "vendorVerified": true,
       "lastVerified": "2026-12-29",
-      "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
+      "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+      "pricing": {
+        "batchDiscount": 0.5
+      }
     },
     {
-      "$note": "Arrived from the feed on 2026-12-19 as \"Gemini 4 Helium Eap\" with a new-model flag. Read 2026-12-19 on Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served from aistudio.google.com/docs/pricing) and on the model page (aistudio.google.com/docs/models/gemini-helium): the section \"Gemini Helium\" for `gemini-helium`, Standard paid tier per 1M tokens: input $1.50, output (including thinking tokens) $7.50, context caching $0.075, \"Implicit caching only (explicit caching is not supported)\"; the Free tier is \"Free of charge\". All three match the feed, so this is a provenance-only override (no `pricing` block). The model page gives a 1,048,576-token unified context window and lists one version only, \"Stable: `gemini-helium`\". NAME: Google documents the model only as `gemini-helium` (\"Gemini Helium\", no \"4\" and no \"EAP\"); the feed's `gemini-4-helium-eap` label appears nowhere on Google's pages. It is matched to Gemini Helium by name, identical rates and identical context window, so the display name follows Google and `verifiedAs` points the daily vendor check at `gemini-helium`. If the feed later adds a separate `gemini-helium` row, the two are the same model. Release date 2026-12-18 from Google's Gemini API release notes (aistudio.google.com/docs/changelog, read 2026-12-19), under \"December 18, 2026\": \"Gemini Helium (`gemini-helium`) generally available (GA)\". Capability score 94 (2026-12-19): Artificial Analysis Intelligence Index v5.1 55 (Gemini Helium (Xhigh), the highest effort listed), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/gemini-helium: \"Gemini Helium scores 55 (xhigh), 50 (high), 40 (medium), 25 (low), and 21 (minimal)\") the same day. v5.1 re-based the index (Claude Opus 5.5 59 -> 55, Kimi K3.1 Pro 47 -> 43; models dropped 1 to 5 points, more at the top, so it is not a flat shift), so the v5.0.2 fit (68.44 + 0.449 x index) was retired and refitted the way it was first built: a straight line through every live catalog model that has a score and appears on the v5.1 leaderboard, 29 models (pinned alias ids counted once; Muse Wonder left out because the leaderboard shows two Muse Wonder rows and it is unclear which one this row is). New fit: score = 70.87 + 0.429 x v5.1, r = 0.945 (residual spread 1.8 points; the old fit had r = 0.88). 70.87 + 0.429 x 55 = 94.4, rounded to 94; leaving out any one of the 29 models moves it only between 94.2 and 94.6. Its v5.1 neighbours: Claude Opus 5.5 55 (97), Gemini 4 Carbon 55 (95), GPT-6.2 Sol 54 (94). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). UPDATE 2026-12-22: the feed dropped `gemini-4-helium-eap` (its preview label) after Google made the model GA on 2026-12-18, and the 2026-12-21 sync would have marked this row stale and legacy although Google still sells it. Re-read on Google's pricing page the same day: still $1.50 input, $7.50 output, $0.075 context caching on the Standard paid tier. The `pricing` block is now written here, so the row is hand-curated and no longer depends on the feed (merge.ts keeps a row with an override `pricing` block when the feed drops it); the daily vendor-page check keeps confirming it against `gemini-helium`. The id stays as it is so the model page and its comparison pages keep their addresses.",
+      "$note": "Arrived from the feed on 2026-12-19 as \"Gemini 4 Helium Eap\" with a new-model flag. Read 2026-12-19 on Google's pricing page (ai.google.dev/gemini-api/docs/pricing, served from aistudio.google.com/docs/pricing) and on the model page (aistudio.google.com/docs/models/gemini-helium): the section \"Gemini Helium\" for `gemini-helium`, Standard paid tier per 1M tokens: input $1.50, output (including thinking tokens) $7.50, context caching $0.075, \"Implicit caching only (explicit caching is not supported)\"; the Free tier is \"Free of charge\". All three match the feed, so this is a provenance-only override (no `pricing` block). The model page gives a 1,048,576-token unified context window and lists one version only, \"Stable: `gemini-helium`\". NAME: Google documents the model only as `gemini-helium` (\"Gemini Helium\", no \"4\" and no \"EAP\"); the feed's `gemini-4-helium-eap` label appears nowhere on Google's pages. It is matched to Gemini Helium by name, identical rates and identical context window, so the display name follows Google and `verifiedAs` points the daily vendor check at `gemini-helium`. If the feed later adds a separate `gemini-helium` row, the two are the same model. Release date 2026-12-18 from Google's Gemini API release notes (aistudio.google.com/docs/changelog, read 2026-12-19), under \"December 18, 2026\": \"Gemini Helium (`gemini-helium`) generally available (GA)\". Capability score 94 (2026-12-19): Artificial Analysis Intelligence Index v5.1 55 (Gemini Helium (Xhigh), the highest effort listed), read on the leaderboard (artificialanalysis.ai/leaderboards/models) and on its model page (artificialanalysis.ai/models/gemini-helium: \"Gemini Helium scores 55 (xhigh), 50 (high), 40 (medium), 25 (low), and 21 (minimal)\") the same day. v5.1 re-based the index (Claude Opus 5.5 59 -> 55, Kimi K3.1 Pro 47 -> 43; models dropped 1 to 5 points, more at the top, so it is not a flat shift), so the v5.0.2 fit (68.44 + 0.449 x index) was retired and refitted the way it was first built: a straight line through every live catalog model that has a score and appears on the v5.1 leaderboard, 29 models (pinned alias ids counted once; Muse Wonder left out because the leaderboard shows two Muse Wonder rows and it is unclear which one this row is). New fit: score = 70.87 + 0.429 x v5.1, r = 0.945 (residual spread 1.8 points; the old fit had r = 0.88). 70.87 + 0.429 x 55 = 94.4, rounded to 94; leaving out any one of the 29 models moves it only between 94.2 and 94.6. Its v5.1 neighbours: Claude Opus 5.5 55 (97), Gemini 4 Carbon 55 (95), GPT-6.2 Sol 54 (94). Scored so the model gets its day-one head-to-heads (NEW_FLAGSHIP_WINDOW_DAYS in src/lib/seo/pages.ts). UPDATE 2026-12-22: the feed dropped `gemini-4-helium-eap` (its preview label) after Google made the model GA on 2026-12-18, and the 2026-12-21 sync would have marked this row stale and legacy although Google still sells it. Re-read on Google's pricing page the same day: still $1.50 input, $7.50 output, $0.075 context caching on the Standard paid tier. The `pricing` block is now written here, so the row is hand-curated and no longer depends on the feed (merge.ts keeps a row with an override `pricing` block when the feed drops it); the daily vendor-page check keeps confirming it against `gemini-helium`. The id stays as it is so the model page and its comparison pages keep their addresses. Batch (read 2026-12-29, ai.google.dev/gemini-api/docs/pricing, Batch tab): half the Standard input, output and cached-input rates.",
       "id": "gemini-gemini-4-helium-eap",
       "displayName": "Gemini Helium",
       "capabilityIndex": 94,
@@ -2558,7 +2674,8 @@
       "pricing": {
         "input": 1.5,
         "output": 7.5,
-        "cachedInput": 0.075
+        "cachedInput": 0.075,
+        "batchDiscount": 0.5
       }
     },
     {
@@ -2656,7 +2773,7 @@
       }
     },
     {
-      "$note": "Added 2026-12-17 (Andrew asked for the Mistral 5 models). Mistral 5 Flash, a 422B (24B active) open-weight mixture-of-experts model co-pretrained with NVIDIA, released in Public Preview 2026-12-17. Sources read 2026-12-17: Mistral's API pricing page (docs.mistral.ai/inference/pricing, rendered in a browser, USD, Standard, Generalist models table) prints \"Mistral 5 Nano $0.105 $0.0125 $0.3\" and \"Mistral 5 Flash $0.21 $0.025 $0.6\" (input, cached input, output per 1M tokens); the launch post (mistral.ai/news/mistral-5, 2026-12-17) gives the same figures: \"Starting today in Preview, Mistral 5 Flash is priced at $0.21 input / M, $0.025 cached input / M, and $0.60 output / M tokens, with Mistral 5 Nano at: $0.105 input / M, $0.0125 cached input / M, and $0.30 output / M tokens.\" No discount, launch or end-date wording on either page, so there is no intro block. The model cards (docs.mistral.ai/models/mistral-5-flash and /mistral-5-nano) mark both Public Preview, v5.0, API ids `mistral-5-flash`/`mistral-5-0-flash` and `mistral-5-nano`/`mistral-5-0-nano`, context window 1M, max output 256K, and print no prices yet, which is why the daily check reads the pricing page instead. The feed (LiteLLM) carries the same input/output. OpenRouter lists both at exactly half ($0.105/$0.3 Flash, $0.0525/$0.15 Nano); that is a reseller's rate and is deliberately not recorded, since the vendor's own pages agree with each other and with the feed. Capability score 87: Artificial Analysis Intelligence Index v5.0.2 = 40.4 for Mistral 5 Flash (Max), not estimated (read 2026-12-17 via artificialanalysis.ai/models/mistral-5-0-flash); round(68.44 + 0.449 x 40.38) = 87. Anchors unchanged (Claude Opus 5.5 59.1, Kimi K3.1 Pro 46.6), so the index was not re-based.",
+      "$note": "Added 2026-12-17 (Andrew asked for the Mistral 5 models). Mistral 5 Flash, a 422B (24B active) open-weight mixture-of-experts model co-pretrained with NVIDIA, released in Public Preview 2026-12-17. Sources read 2026-12-17: Mistral's API pricing page (docs.mistral.ai/inference/pricing, rendered in a browser, USD, Standard, Generalist models table) prints \"Mistral 5 Nano $0.105 $0.0125 $0.3\" and \"Mistral 5 Flash $0.21 $0.025 $0.6\" (input, cached input, output per 1M tokens); the launch post (mistral.ai/news/mistral-5, 2026-12-17) gives the same figures: \"Starting today in Preview, Mistral 5 Flash is priced at $0.21 input / M, $0.025 cached input / M, and $0.60 output / M tokens, with Mistral 5 Nano at: $0.105 input / M, $0.0125 cached input / M, and $0.30 output / M tokens.\" No discount, launch or end-date wording on either page, so there is no intro block. The model cards (docs.mistral.ai/models/mistral-5-flash and /mistral-5-nano) mark both Public Preview, v5.0, API ids `mistral-5-flash`/`mistral-5-0-flash` and `mistral-5-nano`/`mistral-5-0-nano`, context window 1M, max output 256K, and print no prices yet, which is why the daily check reads the pricing page instead. The feed (LiteLLM) carries the same input/output. OpenRouter lists both at exactly half ($0.105/$0.3 Flash, $0.0525/$0.15 Nano); that is a reseller's rate and is deliberately not recorded, since the vendor's own pages agree with each other and with the feed. Capability score 87: Artificial Analysis Intelligence Index v5.0.2 = 40.4 for Mistral 5 Flash (Max), not estimated (read 2026-12-17 via artificialanalysis.ai/models/mistral-5-0-flash); round(68.44 + 0.449 x 40.38) = 87. Anchors unchanged (Claude Opus 5.5 59.1, Kimi K3.1 Pro 46.6), so the index was not re-based. Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Nothing is said about cached input, so no further discount is assumed on it.",
       "id": "mistral-mistral-5-flash",
       "displayName": "Mistral 5 Flash",
       "capabilityIndex": 87,
@@ -2671,11 +2788,13 @@
       "pricing": {
         "input": 0.21,
         "output": 0.6,
-        "cachedInput": 0.025
+        "cachedInput": 0.025,
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
       }
     },
     {
-      "$note": "Added 2026-12-17. Pinned alias of mistral-mistral-5-flash, kept as its own row on purpose (same treatment as mistral-mistral-large-4-0): Mistral's model card lists both `mistral-5-flash` and `mistral-5-0-flash` as API ids of the same v5.0 model at the same price, and people call it by either id. Also corrects the generated name \"Mistral 5 0 Flash\". See the sibling row for sources and the capability score.",
+      "$note": "Added 2026-12-17. Pinned alias of mistral-mistral-5-flash, kept as its own row on purpose (same treatment as mistral-mistral-large-4-0): Mistral's model card lists both `mistral-5-flash` and `mistral-5-0-flash` as API ids of the same v5.0 model at the same price, and people call it by either id. Also corrects the generated name \"Mistral 5 0 Flash\". See the sibling row for sources and the capability score. Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Nothing is said about cached input, so no further discount is assumed on it.",
       "id": "mistral-mistral-5-0-flash",
       "displayName": "Mistral 5.0 Flash",
       "capabilityIndex": 87,
@@ -2690,11 +2809,13 @@
       "pricing": {
         "input": 0.21,
         "output": 0.6,
-        "cachedInput": 0.025
+        "cachedInput": 0.025,
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
       }
     },
     {
-      "$note": "Added 2026-12-17 (Andrew asked for the Mistral 5 models). Mistral 5 Nano, a 95B (6.7B active) open-weight mixture-of-experts model co-pretrained with NVIDIA, released in Public Preview 2026-12-17. Sources read 2026-12-17: Mistral's API pricing page (docs.mistral.ai/inference/pricing, rendered in a browser, USD, Standard, Generalist models table) prints \"Mistral 5 Nano $0.105 $0.0125 $0.3\" and \"Mistral 5 Flash $0.21 $0.025 $0.6\" (input, cached input, output per 1M tokens); the launch post (mistral.ai/news/mistral-5, 2026-12-17) gives the same figures: \"Starting today in Preview, Mistral 5 Flash is priced at $0.21 input / M, $0.025 cached input / M, and $0.60 output / M tokens, with Mistral 5 Nano at: $0.105 input / M, $0.0125 cached input / M, and $0.30 output / M tokens.\" No discount, launch or end-date wording on either page, so there is no intro block. The model cards (docs.mistral.ai/models/mistral-5-flash and /mistral-5-nano) mark both Public Preview, v5.0, API ids `mistral-5-flash`/`mistral-5-0-flash` and `mistral-5-nano`/`mistral-5-0-nano`, context window 1M, max output 256K, and print no prices yet, which is why the daily check reads the pricing page instead. The feed (LiteLLM) carries the same input/output. OpenRouter lists both at exactly half ($0.105/$0.3 Flash, $0.0525/$0.15 Nano); that is a reseller's rate and is deliberately not recorded, since the vendor's own pages agree with each other and with the feed. Capability score 84: Artificial Analysis Intelligence Index v5.0.2 = 35.6 for Mistral 5 Nano (Max), not estimated (read 2026-12-17 via artificialanalysis.ai/models/mistral-5-0-nano); round(68.44 + 0.449 x 35.64) = 84. Anchors unchanged (Claude Opus 5.5 59.1, Kimi K3.1 Pro 46.6), so the index was not re-based.",
+      "$note": "Added 2026-12-17 (Andrew asked for the Mistral 5 models). Mistral 5 Nano, a 95B (6.7B active) open-weight mixture-of-experts model co-pretrained with NVIDIA, released in Public Preview 2026-12-17. Sources read 2026-12-17: Mistral's API pricing page (docs.mistral.ai/inference/pricing, rendered in a browser, USD, Standard, Generalist models table) prints \"Mistral 5 Nano $0.105 $0.0125 $0.3\" and \"Mistral 5 Flash $0.21 $0.025 $0.6\" (input, cached input, output per 1M tokens); the launch post (mistral.ai/news/mistral-5, 2026-12-17) gives the same figures: \"Starting today in Preview, Mistral 5 Flash is priced at $0.21 input / M, $0.025 cached input / M, and $0.60 output / M tokens, with Mistral 5 Nano at: $0.105 input / M, $0.0125 cached input / M, and $0.30 output / M tokens.\" No discount, launch or end-date wording on either page, so there is no intro block. The model cards (docs.mistral.ai/models/mistral-5-flash and /mistral-5-nano) mark both Public Preview, v5.0, API ids `mistral-5-flash`/`mistral-5-0-flash` and `mistral-5-nano`/`mistral-5-0-nano`, context window 1M, max output 256K, and print no prices yet, which is why the daily check reads the pricing page instead. The feed (LiteLLM) carries the same input/output. OpenRouter lists both at exactly half ($0.105/$0.3 Flash, $0.0525/$0.15 Nano); that is a reseller's rate and is deliberately not recorded, since the vendor's own pages agree with each other and with the feed. Capability score 84: Artificial Analysis Intelligence Index v5.0.2 = 35.6 for Mistral 5 Nano (Max), not estimated (read 2026-12-17 via artificialanalysis.ai/models/mistral-5-0-nano); round(68.44 + 0.449 x 35.64) = 84. Anchors unchanged (Claude Opus 5.5 59.1, Kimi K3.1 Pro 46.6), so the index was not re-based. Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Nothing is said about cached input, so no further discount is assumed on it.",
       "id": "mistral-mistral-5-nano",
       "displayName": "Mistral 5 Nano",
       "capabilityIndex": 84,
@@ -2709,11 +2830,13 @@
       "pricing": {
         "input": 0.105,
         "output": 0.3,
-        "cachedInput": 0.0125
+        "cachedInput": 0.0125,
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
       }
     },
     {
-      "$note": "Added 2026-12-17. Pinned alias of mistral-mistral-5-nano, kept as its own row on purpose (same treatment as mistral-mistral-large-4-0): Mistral's model card lists both `mistral-5-nano` and `mistral-5-0-nano` as API ids of the same v5.0 model at the same price. Also corrects the generated name \"Mistral 5 0 Nano\". See the sibling row for sources and the capability score.",
+      "$note": "Added 2026-12-17. Pinned alias of mistral-mistral-5-nano, kept as its own row on purpose (same treatment as mistral-mistral-large-4-0): Mistral's model card lists both `mistral-5-nano` and `mistral-5-0-nano` as API ids of the same v5.0 model at the same price. Also corrects the generated name \"Mistral 5 0 Nano\". See the sibling row for sources and the capability score. Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Nothing is said about cached input, so no further discount is assumed on it.",
       "id": "mistral-mistral-5-0-nano",
       "displayName": "Mistral 5.0 Nano",
       "capabilityIndex": 84,
@@ -2728,11 +2851,13 @@
       "pricing": {
         "input": 0.105,
         "output": 0.3,
-        "cachedInput": 0.0125
+        "cachedInput": 0.0125,
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
       }
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture (the mistral maker rule; the named family covers Large, Medium and Codestral only). Mistral's model card for Mistral Small 4 (v26.03, API id mistral-small-2603; read 2026-12-02): Input $0.15, Output $0.6 per 1M tokens, 256K context, GA, hybrid instruct and reasoning, image input. Matches the feed. Release date 2026-03-16 from https://mistral.ai/news/mistral-small-4/ (read 2026-12-07): \"March 16, 2026 ... Mistral API and AI Studio ... Hugging Face Repository\". Capability score 70 (2026-12-13): Artificial Analysis Intelligence Index 4 (Mistral Small 4, Reasoning, its only listed setting), read on the leaderboard (artificialanalysis.ai/leaderboards/models) on 2026-12-13; the page printed no index version that day, and the anchors show no re-base since the v5.0.2 read of 2026-11-25 (Claude Opus 5.5 59, Kimi K3.1 Pro 47, both unchanged). Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x index, r = 0.88): 68.44 + 1.80 = 70.24, rounded to 70. Below the new-flagship bar of 90, so it publishes no new comparison pages; it feeds the value map.",
+      "$note": "Added 2026-12-02 by vendor-wide capture (the mistral maker rule; the named family covers Large, Medium and Codestral only). Mistral's model card for Mistral Small 4 (v26.03, API id mistral-small-2603; read 2026-12-02): Input $0.15, Output $0.6 per 1M tokens, 256K context, GA, hybrid instruct and reasoning, image input. Matches the feed. Release date 2026-03-16 from https://mistral.ai/news/mistral-small-4/ (read 2026-12-07): \"March 16, 2026 ... Mistral API and AI Studio ... Hugging Face Repository\". Capability score 70 (2026-12-13): Artificial Analysis Intelligence Index 4 (Mistral Small 4, Reasoning, its only listed setting), read on the leaderboard (artificialanalysis.ai/leaderboards/models) on 2026-12-13; the page printed no index version that day, and the anchors show no re-base since the v5.0.2 read of 2026-11-25 (Claude Opus 5.5 59, Kimi K3.1 Pro 47, both unchanged). Mapped with the fit used since 2026-10-29 (score = 68.44 + 0.449 x index, r = 0.88): 68.44 + 1.80 = 70.24, rounded to 70. Below the new-flagship bar of 90, so it publishes no new comparison pages; it feeds the value map. Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Nothing is said about cached input, so no further discount is assumed on it.",
       "id": "mistral-mistral-small-2603",
       "displayName": "Mistral Small 4",
       "capabilityIndex": 70,
@@ -2743,11 +2868,13 @@
       "verifyHint": "Read this model card's own Input and Output price in USD only.",
       "pricing": {
         "input": 0.15,
-        "output": 0.6
+        "output": 0.6,
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
       }
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture. Mistral's model card for Ministral 3 (3B), v25.12 (read 2026-12-02): Input $0.1, Output $0.1 per 1M tokens, context 256K, image input. The feed's context (131,072) is lower than the card's 256K, so the card's figure is set here. Release date 2025-12-02 from https://mistral.ai/news/mistral-3 (read 2026-12-07): \"Mistral 3 is available today on Mistral AI Studio, Amazon Bedrock, Azure Foundry, Hugging Face\".",
+      "$note": "Added 2026-12-02 by vendor-wide capture. Mistral's model card for Ministral 3 (3B), v25.12 (read 2026-12-02): Input $0.1, Output $0.1 per 1M tokens, context 256K, image input. The feed's context (131,072) is lower than the card's 256K, so the card's figure is set here. Release date 2025-12-02 from https://mistral.ai/news/mistral-3 (read 2026-12-07): \"Mistral 3 is available today on Mistral AI Studio, Amazon Bedrock, Azure Foundry, Hugging Face\". Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Nothing is said about cached input, so no further discount is assumed on it.",
       "id": "mistral-ministral-3-3b-2512",
       "displayName": "Ministral 3 3B",
       "releaseDate": "2025-12-02",
@@ -2757,12 +2884,14 @@
       "verifyHint": "Read this model card's own Input and Output price in USD only.",
       "pricing": {
         "input": 0.1,
-        "output": 0.1
+        "output": 0.1,
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
       },
       "contextWindow": 262144
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture. Mistral's model card for Ministral 3 (8B), v25.12 (read 2026-12-02): Input $0.15, Output $0.15 per 1M tokens, context 256K, image input. Matches the feed. Release date 2025-12-02 from https://mistral.ai/news/mistral-3 (read 2026-12-07): \"Mistral 3 is available today on Mistral AI Studio, Amazon Bedrock, Azure Foundry, Hugging Face\".",
+      "$note": "Added 2026-12-02 by vendor-wide capture. Mistral's model card for Ministral 3 (8B), v25.12 (read 2026-12-02): Input $0.15, Output $0.15 per 1M tokens, context 256K, image input. Matches the feed. Release date 2025-12-02 from https://mistral.ai/news/mistral-3 (read 2026-12-07): \"Mistral 3 is available today on Mistral AI Studio, Amazon Bedrock, Azure Foundry, Hugging Face\". Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Nothing is said about cached input, so no further discount is assumed on it.",
       "id": "mistral-ministral-3-8b-2512",
       "displayName": "Ministral 3 8B",
       "releaseDate": "2025-12-02",
@@ -2772,11 +2901,13 @@
       "verifyHint": "Read this model card's own Input and Output price in USD only.",
       "pricing": {
         "input": 0.15,
-        "output": 0.15
+        "output": 0.15,
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
       }
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture. Mistral's model card for Ministral 3 (14B), v25.12 (read 2026-12-02): Input $0.2, Output $0.2 per 1M tokens, context 256K, image input; also published as ministral-14b-2512, which the start line keeps out so the model is listed once. Matches the feed. Release date 2025-12-02 from https://mistral.ai/news/mistral-3 (read 2026-12-07): \"Mistral 3 is available today on Mistral AI Studio, Amazon Bedrock, Azure Foundry, Hugging Face\".",
+      "$note": "Added 2026-12-02 by vendor-wide capture. Mistral's model card for Ministral 3 (14B), v25.12 (read 2026-12-02): Input $0.2, Output $0.2 per 1M tokens, context 256K, image input; also published as ministral-14b-2512, which the start line keeps out so the model is listed once. Matches the feed. Release date 2025-12-02 from https://mistral.ai/news/mistral-3 (read 2026-12-07): \"Mistral 3 is available today on Mistral AI Studio, Amazon Bedrock, Azure Foundry, Hugging Face\". Batch (read 2026-12-29, docs.mistral.ai/capabilities/batch): \"a 50% discount\" on batch workloads, stated for the API as a whole. Nothing is said about cached input, so no further discount is assumed on it.",
       "id": "mistral-ministral-3-14b-2512",
       "displayName": "Ministral 3 14B",
       "releaseDate": "2025-12-02",
@@ -2786,11 +2917,13 @@
       "verifyHint": "Read this model card's own Input and Output price in USD only.",
       "pricing": {
         "input": 0.2,
-        "output": 0.2
+        "output": 0.2,
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
       }
     },
     {
-      "$note": "Added 2026-12-02 by vendor-wide capture; vendor-verified the same day on Amazon's Nova pricing page. Nova Premier is not in the Global cross-Region tables at all; its only standard price is in the Geo cross-Region and in-region Standard Tier table: \"Amazon Nova Premier | $2.50 | $12.50\", matching the feed (from AWS's price list, us-east-1). Cached input stays feed-sourced ($0.625, the footnote's 75% below input). Release date 2025-04-30 from https://aws.amazon.com/blogs/aws/amazon-nova-premier-our-most-capable-model-for-complex-tasks-and-teacher-for-model-distillation/ (read 2026-12-07): \"Premier is available in Amazon Bedrock in the US East (N. Virginia), US East (Ohio), and US West (Oregon)\".",
+      "$note": "Added 2026-12-02 by vendor-wide capture; vendor-verified the same day on Amazon's Nova pricing page. Nova Premier is not in the Global cross-Region tables at all; its only standard price is in the Geo cross-Region and in-region Standard Tier table: \"Amazon Nova Premier | $2.50 | $12.50\", matching the feed (from AWS's price list, us-east-1). Cached input stays feed-sourced ($0.625, the footnote's 75% below input). Release date 2025-04-30 from https://aws.amazon.com/blogs/aws/amazon-nova-premier-our-most-capable-model-for-complex-tasks-and-teacher-for-model-distillation/ (read 2026-12-07): \"Premier is available in Amazon Bedrock in the US East (N. Virginia), US East (Ohio), and US West (Oregon)\". Batch (read 2026-12-29, aws.amazon.com/nova/pricing): half the Standard input and output rates; no separate cached-input price is printed, so none is assumed.",
       "id": "amazon.nova-premier-v1-0",
       "displayName": "Nova Premier",
       "releaseDate": "2025-04-30",
@@ -2801,7 +2934,9 @@
       "verifyHint": "Read the Geo cross-Region inference and in-region section's Standard Tier table (Nova Premier is not sold through global inference); ignore its Priority, Flex and Batch tables.",
       "pricing": {
         "input": 2.5,
-        "output": 12.5
+        "output": 12.5,
+        "batchDiscount": 0.5,
+        "batchCachedInputDiscount": 1
       }
     },
     {
@@ -3363,7 +3498,7 @@
       }
     },
     {
-      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Was on the later-additions watch list. A faster version of MiMo V2.6 Pro sold under its own model name, listed since speed versions joined the scope on 2026-12-03. Xiaomi's pay-as-you-go page (read 2026-12-03), Overseas Pricing table: \"mimo-v2.6-pro-ultraspeed · $0.036 · $4.35 · $8.7\" (cache hit, cache miss, output). The page says it does not support batch. Context 1,048,576 per OpenRouter, which also agrees on price; the same as MiMo V2.6 Pro. Capabilities copy MiMo V2.6 Pro. The id matches what the feed would give a xiaomi_mimo/ row, so a future feed row attaches here. Release date 2026-09-22 from https://mimo.xiaomi.com/mimo-v2-6/article (read 2026-12-07): \"September 22nd, 2026 ... MiMo-V2.6-Pro can also be called in UltraSpeed mode, at up to 20x the output speed. [pricing table lists MiMo-V2.6-Pro-UltraSpeed]\".",
+      "$note": "Added 2026-12-03 from the vendor's own page (see `$coverage`): the price feed does not carry it, and the daily vendor-page check re-reads the page below every morning. Was on the later-additions watch list. A faster version of MiMo V2.6 Pro sold under its own model name, listed since speed versions joined the scope on 2026-12-03. Xiaomi's pay-as-you-go page (read 2026-12-03), Overseas Pricing table: \"mimo-v2.6-pro-ultraspeed · $0.036 · $4.35 · $8.7\" (cache hit, cache miss, output). The page says it does not support batch. Context 1,048,576 per OpenRouter, which also agrees on price; the same as MiMo V2.6 Pro. Capabilities copy MiMo V2.6 Pro. The id matches what the feed would give a xiaomi_mimo/ row, so a future feed row attaches here. Release date 2026-09-22 from https://mimo.xiaomi.com/mimo-v2-6/article (read 2026-12-07): \"September 22nd, 2026 ... MiMo-V2.6-Pro can also be called in UltraSpeed mode, at up to 20x the output speed. [pricing table lists MiMo-V2.6-Pro-UltraSpeed]\". Batch (read 2026-12-29, MiMo pricing page): \"Not support batch API\".",
       "id": "xiaomi-mimo-mimo-v2.6-pro-ultraspeed",
       "providerId": "xiaomi",
       "displayName": "MiMo V2.6 Pro Ultraspeed",
@@ -3388,7 +3523,8 @@
       "pricing": {
         "input": 4.35,
         "output": 8.7,
-        "cachedInput": 0.036
+        "cachedInput": 0.036,
+        "noBatchDiscount": true
       }
     },
     {
