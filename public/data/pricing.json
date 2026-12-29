@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T12:28:28.628Z",
+  "generatedAt": "2026-12-29T15:54:35.097Z",
   "providers": [
     {
       "id": "anthropic",
@@ -2003,7 +2003,9 @@
       "pricing": {
         "input": 0.06,
         "output": 0.36,
-        "cachedInput": 0.003
+        "cachedInput": 0.003,
+        "cacheWrite": 0.075,
+        "cacheWrite1h": 0.12
       },
       "tokenizer": {
         "kind": "approx",
@@ -2032,7 +2034,9 @@
       "pricing": {
         "input": 1.5,
         "output": 4.5,
-        "cachedInput": 0.075
+        "cachedInput": 0.075,
+        "cacheWrite": 1.875,
+        "cacheWrite1h": 3
       },
       "tokenizer": {
         "kind": "approx",
@@ -2145,7 +2149,16 @@
       "pricing": {
         "input": 0.3,
         "output": 1.2,
-        "cachedInput": 0.006
+        "cachedInput": 0.006,
+        "ratesApply": "Peak-hour rates (01:00–04:00 and 06:00–10:00 UTC, Monday to Friday, except Chinese public holidays)",
+        "rateOptions": [
+          {
+            "label": "Off-peak",
+            "when": "At every other hour, and all day on weekends and Chinese public holidays.",
+            "multiplier": 0.5,
+            "applies": "all"
+          }
+        ]
       },
       "tokenizer": {
         "kind": "approx",
@@ -2175,7 +2188,16 @@
       "pricing": {
         "input": 1.32,
         "output": 3.96,
-        "cachedInput": 0.044
+        "cachedInput": 0.044,
+        "ratesApply": "Peak-hour rates (01:00–04:00 and 06:00–10:00 UTC, Monday to Friday, except Chinese public holidays)",
+        "rateOptions": [
+          {
+            "label": "Off-peak",
+            "when": "At every other hour, and all day on weekends and Chinese public holidays.",
+            "multiplier": 0.5,
+            "applies": "all"
+          }
+        ]
       },
       "tokenizer": {
         "kind": "approx",
@@ -2654,7 +2676,11 @@
         "input": 4,
         "output": 20,
         "cachedInput": 0.2,
-        "batchDiscount": 0.5
+        "batchDiscount": 0.5,
+        "scheduled": {
+          "from": "2027-01-12",
+          "cacheWrite": 5
+        }
       },
       "tokenizer": {
         "kind": "approx",
@@ -2684,7 +2710,11 @@
         "input": 1.5,
         "output": 7.5,
         "cachedInput": 0.075,
-        "batchDiscount": 0.5
+        "batchDiscount": 0.5,
+        "scheduled": {
+          "from": "2027-01-12",
+          "cacheWrite": 1.875
+        }
       },
       "tokenizer": {
         "kind": "approx",
@@ -2715,7 +2745,11 @@
         "input": 1.5,
         "output": 7.5,
         "cachedInput": 0.075,
-        "batchDiscount": 0.5
+        "batchDiscount": 0.5,
+        "scheduled": {
+          "from": "2027-01-12",
+          "cacheWrite": 1.875
+        }
       },
       "tokenizer": {
         "kind": "approx",
@@ -2745,7 +2779,11 @@
         "input": 3,
         "output": 15,
         "cachedInput": 0.15,
-        "batchDiscount": 0.5
+        "batchDiscount": 0.5,
+        "scheduled": {
+          "from": "2027-01-12",
+          "cacheWrite": 3.75
+        }
       },
       "tokenizer": {
         "kind": "approx",
@@ -3422,7 +3460,15 @@
           "output": 1.8,
           "cachedInput": 0.04,
           "cacheWrite": 0.5
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       },
       "tokenizer": {
         "kind": "tiktoken",
@@ -3460,7 +3506,15 @@
           "output": 45,
           "cachedInput": 1,
           "cacheWrite": 12.5
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       },
       "tokenizer": {
         "kind": "tiktoken",
@@ -3491,7 +3545,6 @@
         "output": 12,
         "cachedInput": 0.2,
         "cacheWrite": 2.5,
-        "cacheStoragePerMillionTokenHour": 4.5,
         "batchDiscount": 0.5,
         "longContext": {
           "thresholdTokens": 272000,
@@ -3499,7 +3552,15 @@
           "output": 18,
           "cachedInput": 0.4,
           "cacheWrite": 5
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       },
       "tokenizer": {
         "kind": "tiktoken",
@@ -3537,7 +3598,15 @@
           "output": 75,
           "cachedInput": 2,
           "cacheWrite": 25
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       },
       "tokenizer": {
         "kind": "tiktoken",
@@ -3691,7 +3760,27 @@
           "output": 0.75,
           "cachedInput": 0.02,
           "cacheWrite": 0.25
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "Background, 8-hour window",
+            "when": "Responses API requests that can wait up to 8 hours. Public beta.",
+            "multiplier": 0.6,
+            "applies": "all"
+          },
+          {
+            "label": "Background, 2-hour window",
+            "when": "Responses API requests that can wait up to 2 hours. Public beta.",
+            "multiplier": 0.7,
+            "applies": "all"
+          },
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       },
       "tokenizer": {
         "kind": "tiktoken",
@@ -3809,7 +3898,15 @@
           "output": 15,
           "cachedInput": 0.4,
           "cacheWrite": 5
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       },
       "tokenizer": {
         "kind": "tiktoken",
@@ -3847,7 +3944,15 @@
           "output": 15,
           "cachedInput": 0.2,
           "cacheWrite": 5
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       },
       "tokenizer": {
         "kind": "tiktoken",
@@ -3924,7 +4029,27 @@
           "output": 7.5,
           "cachedInput": 0.1,
           "cacheWrite": 2.5
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "Background, 8-hour window",
+            "when": "Responses API requests that can wait up to 8 hours. Public beta.",
+            "multiplier": 0.6,
+            "applies": "all"
+          },
+          {
+            "label": "Background, 2-hour window",
+            "when": "Responses API requests that can wait up to 2 hours. Public beta.",
+            "multiplier": 0.7,
+            "applies": "all"
+          },
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       },
       "tokenizer": {
         "kind": "tiktoken",
@@ -4003,7 +4128,27 @@
           "output": 60,
           "cachedInput": 0.8,
           "cacheWrite": 20
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "Background, 8-hour window",
+            "when": "Responses API requests that can wait up to 8 hours. Public beta.",
+            "multiplier": 0.6,
+            "applies": "all"
+          },
+          {
+            "label": "Background, 2-hour window",
+            "when": "Responses API requests that can wait up to 2 hours. Public beta.",
+            "multiplier": 0.7,
+            "applies": "all"
+          },
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       },
       "tokenizer": {
         "kind": "tiktoken",
@@ -4162,7 +4307,27 @@
           "output": 15,
           "cachedInput": 0.2,
           "cacheWrite": 5
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "Background, 8-hour window",
+            "when": "Responses API requests that can wait up to 8 hours. Public beta.",
+            "multiplier": 0.6,
+            "applies": "all"
+          },
+          {
+            "label": "Background, 2-hour window",
+            "when": "Responses API requests that can wait up to 2 hours. Public beta.",
+            "multiplier": 0.7,
+            "applies": "all"
+          },
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       },
       "tokenizer": {
         "kind": "tiktoken",
@@ -4241,7 +4406,27 @@
           "output": 60,
           "cachedInput": 0.8,
           "cacheWrite": 20
-        }
+        },
+        "rateOptions": [
+          {
+            "label": "Background, 8-hour window",
+            "when": "Responses API requests that can wait up to 8 hours. Public beta.",
+            "multiplier": 0.6,
+            "applies": "all"
+          },
+          {
+            "label": "Background, 2-hour window",
+            "when": "Responses API requests that can wait up to 2 hours. Public beta.",
+            "multiplier": 0.7,
+            "applies": "all"
+          },
+          {
+            "label": "12-hour cache write",
+            "when": "A cache entry kept for 12 hours instead of the default 30 minutes.",
+            "multiplier": 2,
+            "applies": "cacheWrite"
+          }
+        ]
       },
       "tokenizer": {
         "kind": "tiktoken",
@@ -4790,6 +4975,34 @@
       "releaseDate": "2026-12-03",
       "maxOutput": 128000,
       "capabilityIndex": 90
+    },
+    {
+      "id": "minimax-minimax-m4-highspeed",
+      "providerId": "minimax",
+      "displayName": "MiniMax M4 Highspeed",
+      "status": "current",
+      "contextWindow": 1000000,
+      "pricing": {
+        "input": 1.6,
+        "output": 6.2,
+        "cachedInput": 0.1
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 3.5,
+        "cjkCharsPerToken": 1.6,
+        "note": "Estimate — MiniMax tokenizer"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-29",
+        "verifiedUrl": "https://platform.minimax.io/docs/guides/pricing"
+      },
+      "maxOutput": 128000
     },
     {
       "id": "mistral-codestral-2508",

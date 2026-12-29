@@ -70,7 +70,7 @@ const FIELD_COPY: Record<
     scenarioKey: 'outputTokens',
     max: 32000,
     step: 50,
-    note: 'Output usually costs 3–5× input. This is the dial that moves your bill most.',
+    note: 'On most models a token written costs 3 to 6 times a token read.',
     placeholder: 'Paste a sample response, if you have one…',
   },
 };

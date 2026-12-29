@@ -13,12 +13,16 @@ export function formatMoney(dollars: number): string {
   const sign = dollars < 0 ? '-' : '';
   const value = Math.abs(dollars);
 
-  if (value >= 1000) return `${sign}$${Math.round(value).toLocaleString('en-US')}`;
+  // Decided on the rounded figure, or $999.60 prints as "$1000", with no comma.
+  if (Math.round(value) >= 1000) return `${sign}$${Math.round(value).toLocaleString('en-US')}`;
   if (value >= 100) return `${sign}$${value.toFixed(0)}`;
   if (value >= 1) return `${sign}$${value.toFixed(2)}`;
   if (value >= 0.01) return `${sign}$${value.toFixed(3)}`;
   if (value === 0) return '$0';
-  return `${sign}$${value.toPrecision(2)}`;
+  // Two significant digits, written out: `toPrecision` turns to "7.0e-7" below
+  // a millionth of a dollar.
+  const decimals = Math.min(20, 1 - Math.floor(Math.log10(value)));
+  return `${sign}$${value.toFixed(decimals)}`;
 }
 
 export function formatTokens(tokens: number): string {
@@ -55,8 +59,13 @@ export function formatPercent(fraction: number, digits = 0): string {
   return `${(fraction * 100).toFixed(digits)}%`;
 }
 
+/**
+ * A published rate at the precision it was published. Three decimals was not
+ * enough: DeepSeek's $0.0036 cached rate read $0.004, 11% high. Six only trims
+ * the noise a computed rate carries (0.30000000000000004).
+ */
 export function formatRate(dollarsPerMillion: number): string {
-  return `$${Number(dollarsPerMillion.toFixed(3))}`;
+  return `$${Number(dollarsPerMillion.toFixed(6))}`;
 }
 
 export function formatContext(tokens: number): string {

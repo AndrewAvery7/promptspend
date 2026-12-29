@@ -18,8 +18,10 @@ import { CountryBadge } from '@/components/CountryBadge';
 import { SpecialtyBadge } from '@/components/SpecialtyBadge';
 import {
   Catalog,
+  checkedPhrase,
   effectivePricing,
   formatContext,
+  sourceName,
   specialtyInfo,
   specialtyNote,
   type Model,
@@ -285,8 +287,8 @@ export function CatalogExplorer({
                 </Text>
               )}
               <Text style={styles.note}>
-                {model.provenance.source}
-                {model.provenance.needsReview ? ' · CHECK' : ''} · verified {model.provenance.lastVerified}
+                {sourceName(model.provenance)}
+                {model.provenance.needsReview ? ' · CHECK' : ''} · {checkedPhrase(model.provenance)}
               </Text>
               <View style={styles.modelActions}>
                 <Pressable
@@ -398,7 +400,7 @@ export function CatalogExplorer({
                 )}
                 {detail.limitsNote && <Text style={styles.body}>{detail.limitsNote}</Text>}
                 <Text style={styles.body}>
-                  Source: {detail.provenance.source}. Last verified {detail.provenance.lastVerified}.
+                  {sourceName(detail.provenance)}, {checkedPhrase(detail.provenance)}.
                 </Text>
                 {detail.provenance.reviewNote && (
                   <Text style={styles.warning}>{detail.provenance.reviewNote}</Text>

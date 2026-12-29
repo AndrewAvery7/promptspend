@@ -13,7 +13,9 @@ import { conversationCost, effectivePricing } from '../engine/cost';
 import { formatDay, formatMoney } from '../engine/format';
 import { batchOffer } from '../pricing/batch';
 import { assertCatalog, type Model, type PricingCatalog } from '../pricing/types';
-import { comparisonFaq, modelFaq } from './faq';
+import { Catalog } from '../pricing/catalog';
+import { comparisonFaq, modelFaq, providerFaq } from './faq';
+import { workloadVerdict } from './featured';
 import { buildPages, type PageSet } from './pages';
 import { renderComparisonPage, renderModelPage, renderProviderPage, type RenderContext } from './render';
 
@@ -237,5 +239,105 @@ describe('Grok 4.7 above 200,000 tokens', () => {
     expect(bill(199_000)).toBeCloseTo(0.199 * 2 + 0.001 * 6, 8);
     expect(bill(200_000)).toBeCloseTo(0.2 * 4 + 0.001 * 12, 8);
     expect(bill(250_000)).toBeCloseTo(0.25 * 4 + 0.001 * 12, 8);
+  });
+});
+
+describe('which model a provider page calls cheapest and dearest', () => {
+  const answers = today.providers
+    .filter((page) => page.models.some((entry) => Catalog.isSelectable(entry.model)))
+    .map((page) => ({ page, answer: providerFaq(page, undefined)[0]!.answer }));
+
+  it('never names a retired model', () => {
+    const wrong = answers.flatMap(({ page, answer }) =>
+      page.models
+        .filter((entry) => !Catalog.isSelectable(entry.model))
+        .filter(({ model }) => {
+          // "GPT-5" is inside "GPT-5 Mini", so match the whole name only.
+          const name = model.displayName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          return new RegExp(`(?:is|are|and|,) ${name}(?:, at| and |, [A-Z])`).test(answer);
+        })
+        .map(({ model }) => `${page.path}: ${model.displayName} in "${answer}"`),
+    );
+    expect(wrong).toEqual([]);
+    expect(answers.length).toBeGreaterThan(10);
+  });
+
+  it('quotes rates that a model still on sale really charges', () => {
+    for (const { page, answer } of answers) {
+      const rates = page.models
+        .filter((entry) => Catalog.isSelectable(entry.model))
+        .map(({ effective }) => `$${Number(effective.input.toFixed(4))}`);
+      const quoted = [...answer.matchAll(/at (\$\d+(?:\.\d+)?)/g)].map((match) => match[1]!);
+      expect(quoted.length, page.path).toBeGreaterThan(0);
+      for (const figure of quoted) expect(rates, page.path).toContain(figure);
+    }
+  });
+});
+
+describe('which rate a comparison says decides the bill', () => {
+  it('agrees with where the dollars go, on every comparison and workload', () => {
+    let checked = 0;
+    for (const page of today.comparisons) {
+      for (const row of page.rows) {
+        if (row.cheaper === 'tie') continue;
+        // The split is worked out again here from the engine, not read off the row.
+        const share = (model: Model): number => {
+          const cost = conversationCost(model, row.profile.workload, { asOf: TODAY });
+          return cost.outputCost / cost.total;
+        };
+        const [l, r] = [share(page.left), share(page.right)];
+        const sentence = workloadVerdict(row, page.left, page.right);
+        const says = (words: string) => sentence.includes(words);
+        expect(says('the output rate decides most'), sentence).toBe(l > 0.6 && r > 0.6);
+        expect(says('the input rate decides most'), sentence).toBe(l < 0.4 && r < 0.4);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(20);
+  });
+});
+
+describe('how strongly a page says a price was checked', () => {
+  it('says "seen", never "checked" or "verified", for a price that only came off a feed', () => {
+    const feedOnly = today.models.filter((page) => page.model.provenance.source !== 'vendor');
+    expect(feedOnly.length).toBeGreaterThan(0);
+    for (const page of feedOnly) {
+      const html = text(renderModelPage(page, ctx));
+      expect(html, page.path).not.toMatch(/(?:last checked|last verified|verified on|last confirmed)/i);
+      expect(html, page.path).toMatch(/seen in/i);
+      expect(html, page.path).toContain('not checked on the vendor’s own page');
+    }
+  });
+});
+
+describe('a vendor that bills by the hour', () => {
+  it('labels every quoted price as peak and prints the off-peak one with its hours', () => {
+    const pages = today.models.filter((page) => page.effective.ratesApply !== undefined);
+    expect(pages.map((page) => page.model.id).sort()).toEqual([
+      'deepseek-deepseek-v4-flash',
+      'deepseek-deepseek-v4-pro',
+    ]);
+    for (const page of pages) {
+      const html = text(renderModelPage(page, ctx));
+      expect(html).toMatch(/rates above are peak-hour rates \(.*UTC/);
+      expect(html).toContain(`Off-peak: $${Number((page.effective.input / 2).toFixed(6))} in`);
+      expect(modelFaq(page, { sourceLabel: 'x' })[0]!.answer).toMatch(/peak-hour rates .*Off-peak it costs/);
+    }
+  });
+});
+
+describe('a price change the vendor has announced', () => {
+  it('is dated on the page of every model it touches', () => {
+    const pages = today.models.filter(
+      (page) =>
+        page.model.pricing.scheduled && page.model.pricing.scheduled.from > catalog.generatedAt.slice(0, 10),
+    );
+    for (const page of pages) {
+      const { from, cacheWrite } = page.model.pricing.scheduled!;
+      const html = text(renderModelPage(page, ctx));
+      expect(html, page.path).toContain(`From ${formatDay(from)}`);
+      if (cacheWrite !== undefined)
+        expect(html, page.path).toContain(`cache writes at $${cacheWrite} per 1M`);
+    }
   });
 });

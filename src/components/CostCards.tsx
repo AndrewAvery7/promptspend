@@ -208,15 +208,31 @@ export function AssumptionList({ rows, scope }: { rows: ComparisonRow[]; scope?:
  */
 export function WarningList({ rows }: { rows: ComparisonRow[] }) {
   const warnings = [...new Set(rows.flatMap((row) => row.breakdown.warnings))];
-  if (warnings.length === 0) return null;
+  // A charge the estimate leaves out is not a sign the scenario is broken, so it
+  // gets its own heading, and no alert role to interrupt a screen reader.
+  const notIncluded = [...new Set(rows.flatMap((row) => row.breakdown.notIncluded))];
   return (
-    <div className="panel__body warning-list" role="alert">
-      <strong>This scenario would not run as described</strong>
-      <ul>
-        {warnings.map((warning) => (
-          <li key={warning}>{warning}</li>
-        ))}
-      </ul>
-    </div>
+    <>
+      {warnings.length > 0 && (
+        <div className="panel__body warning-list" role="alert">
+          <strong>This scenario would not run as described</strong>
+          <ul>
+            {warnings.map((warning) => (
+              <li key={warning}>{warning}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {notIncluded.length > 0 && (
+        <div className="panel__body warning-list warning-list--note">
+          <strong>Not included in this estimate</strong>
+          <ul>
+            {notIncluded.map((cost) => (
+              <li key={cost}>{cost}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
   );
 }

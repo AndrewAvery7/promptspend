@@ -280,6 +280,10 @@ export interface PriceRow {
   access: string | null;
   /** True when the token limits are an estimate (see the catalog's limitsNote). */
   limitsEstimated: boolean;
+  /** 'vendor' when `lastVerified` is the day the price was read on the vendor's
+   *  own page; a feed's name when it is only the day the feed listed it.
+   *  Added 2026-12-29. */
+  source: string;
 }
 
 export function priceRows(catalog: PricingCatalog, asOf: Date = new Date()): PriceRow[] {
@@ -309,6 +313,7 @@ export function priceRows(catalog: PricingCatalog, asOf: Date = new Date()): Pri
       basedOn: model.basedOn ?? null,
       access: model.access ?? null,
       limitsEstimated: model.limitsEstimated === true,
+      source: model.provenance.source,
     };
   });
 }
@@ -338,6 +343,7 @@ const CSV_COLUMNS: (keyof PriceRow)[] = [
   'basedOn',
   'access',
   'limitsEstimated',
+  'source',
 ];
 
 /** RFC 4180: quote anything containing a comma, quote or newline; double the quotes. */

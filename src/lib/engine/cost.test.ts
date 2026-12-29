@@ -121,8 +121,10 @@ describe('conversationCost', () => {
       },
     });
     const cached = conversationCost(gemini, WORKLOAD, { cachedInputShare: 0.6 });
-    expect(cached.warnings.join(' ')).toMatch(/\$4.5\/1M cached tokens\/hour/);
-    expect(conversationCost(gemini, WORKLOAD, NO_CACHE).warnings).toEqual([]);
+    expect(cached.notIncluded.join(' ')).toMatch(/\$4.5\/1M cached tokens\/hour/);
+    // Not a warning: the conversation runs, the estimate just leaves this out.
+    expect(cached.warnings).toEqual([]);
+    expect(conversationCost(gemini, WORKLOAD, NO_CACHE).notIncluded).toEqual([]);
   });
 
   it('bills the cache write, so caching is not free', () => {
