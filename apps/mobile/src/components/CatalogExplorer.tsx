@@ -20,7 +20,6 @@ import {
   Catalog,
   checkedPhrase,
   effectivePricing,
-  formatContext,
   sourceName,
   specialtyInfo,
   specialtyNote,
@@ -31,6 +30,8 @@ import { CountryFilter, countryName, emptyReason } from '@/components/CountryFil
 import { modelRateDisplay } from '@/lib/pricingDisplay';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { LiveText } from '@/components/Live';
+import { formatContext } from '@/lib/format';
 
 type SortKey = 'name' | 'provider' | 'input' | 'output' | 'context';
 const CATALOG_PAGE_SIZE = 20;
@@ -169,12 +170,12 @@ export function CatalogExplorer({
             </Text>
           </>
         ) : (
-          <Text accessibilityLiveRegion="polite" style={styles.empty}>
+          <LiveText style={styles.empty}>
             {countries.length > 0
               ? `No model from ${countries.map(countryName).join(' or ')} carries a capability estimate.`
               : 'No catalog model carries a capability estimate.'}{' '}
             Every matching model remains available in the catalog below.
-          </Text>
+          </LiveText>
         )}
       </View>
 
@@ -231,9 +232,9 @@ export function CatalogExplorer({
             value={showInactive}
           />
         </View>
-        <Text accessibilityLiveRegion="polite" style={styles.note}>
+        <LiveText quiet style={styles.note}>
           Showing {Math.min(visibleCount, models.length)} of {models.length} matching models
-        </Text>
+        </LiveText>
         {models.slice(0, visibleCount).map((model) => {
           const selected = selectedIds.includes(model.id);
           const country = catalog.provider(model)?.country;
@@ -302,11 +303,7 @@ export function CatalogExplorer({
                   <Text style={styles.detailText}>Details and source</Text>
                 </Pressable>
                 <Pressable
-                  accessibilityLabel={
-                    favoriteIds.includes(model.id)
-                      ? `Remove ${model.displayName} from watchlist`
-                      : `Watch ${model.displayName}`
-                  }
+                  accessibilityLabel={`${favoriteIds.includes(model.id) ? 'Watching' : 'Watch'} ${model.displayName}`}
                   accessibilityRole="button"
                   accessibilityState={{ selected: favoriteIds.includes(model.id) }}
                   onPress={() => onToggleFavorite(model.id)}
@@ -328,7 +325,6 @@ export function CatalogExplorer({
         {visibleCount < models.length && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Show more catalog models"
             onPress={() => setVisibleCount((count) => count + CATALOG_PAGE_SIZE)}
             style={({ pressed }) => [styles.sourceButton, pressed && styles.pressed]}
           >
@@ -338,10 +334,10 @@ export function CatalogExplorer({
           </Pressable>
         )}
         {models.length === 0 && (
-          <Text accessibilityLiveRegion="polite" style={styles.empty}>
+          <LiveText style={styles.empty}>
             {emptyReason(query, countries)}
             {!showInactive ? ' Turn on legacy models to include retired and unlisted entries.' : ''}
-          </Text>
+          </LiveText>
         )}
       </View>
 
@@ -435,9 +431,9 @@ export function CatalogExplorer({
                   </Pressable>
                 )}
                 {sourceError && (
-                  <Text accessibilityRole="alert" style={styles.warning}>
+                  <LiveText accessibilityRole="alert" style={styles.warning}>
                     {sourceError}
-                  </Text>
+                  </LiveText>
                 )}
               </>
             )}
@@ -488,7 +484,7 @@ function createStyles(theme: MobileTheme) {
     pressed: { opacity: 0.68 },
     section: { gap: 16 },
     heading: { gap: 8 },
-    eyebrow: { color: theme.accent, fontSize: 11, fontWeight: '900', letterSpacing: 1.2 },
+    eyebrow: { color: theme.accent, fontSize: 12, fontWeight: '900', letterSpacing: 1.2 },
     title: { color: theme.text, flex: 1, fontSize: 24, fontWeight: '800', lineHeight: 30 },
     body: { color: theme.mutedText, fontSize: 14, lineHeight: 21 },
     card: {
@@ -500,7 +496,7 @@ function createStyles(theme: MobileTheme) {
       padding: 18,
     },
     cardTitle: { color: theme.text, fontSize: 19, fontWeight: '800', lineHeight: 25 },
-    note: { color: theme.mutedText, fontSize: 11, lineHeight: 16 },
+    note: { color: theme.mutedText, fontSize: 12, lineHeight: 16 },
     empty: { color: theme.mutedText, fontSize: 14, lineHeight: 21, paddingVertical: 16, textAlign: 'center' },
     chart: {
       backgroundColor: theme.surfaceRaised,
@@ -589,7 +585,7 @@ function createStyles(theme: MobileTheme) {
     },
     modelCopy: { flex: 1, gap: 2 },
     modelName: { color: theme.text, fontSize: 15, fontWeight: '800', lineHeight: 20 },
-    provider: { color: theme.mutedText, fontSize: 11 },
+    provider: { color: theme.mutedText, fontSize: 12 },
     selectButton: {
       alignItems: 'center',
       borderColor: theme.accent,
@@ -601,12 +597,12 @@ function createStyles(theme: MobileTheme) {
     },
     selectButtonActive: { backgroundColor: theme.accent },
     selectButtonDisabled: { backgroundColor: theme.surfaceRaised, borderColor: theme.borderStrong },
-    selectText: { color: theme.accent, fontSize: 11, fontWeight: '800' },
+    selectText: { color: theme.accent, fontSize: 12, fontWeight: '800' },
     selectTextActive: { color: theme.onAccent },
     selectTextDisabled: { color: theme.mutedText },
     rates: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
     rate: { color: theme.text, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '700' },
-    promo: { color: theme.accent, fontSize: 11, fontWeight: '900', lineHeight: 16 },
+    promo: { color: theme.accent, fontSize: 12, fontWeight: '900', lineHeight: 16 },
     detailButton: { alignItems: 'flex-start', justifyContent: 'center', minHeight: 44 },
     detailText: { color: theme.accent, fontSize: 12, fontWeight: '800' },
     backdrop: { backgroundColor: 'rgba(0,0,0,0.48)', flex: 1, justifyContent: 'flex-end' },

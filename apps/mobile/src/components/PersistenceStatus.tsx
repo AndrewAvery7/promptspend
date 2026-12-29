@@ -1,14 +1,15 @@
-import { Alert, Pressable, View } from 'react-native';
+import { Alert, Pressable } from 'react-native';
 import { AppText as Text } from './AppText';
 import { useLaunchState } from '@/state/useLaunchState';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { LiveView } from '@/components/Live';
 
 export function PersistenceStatus() {
   const state = useLaunchState();
   const { theme } = useMobileTheme();
   if (!state.persistenceNotice) return null;
   return (
-    <View
+    <LiveView
       accessibilityRole="alert"
       style={{
         backgroundColor: theme.surface,
@@ -57,6 +58,6 @@ export function PersistenceStatus() {
           </Pressable>
         </>
       )}
-    </View>
+    </LiveView>
   );
 }

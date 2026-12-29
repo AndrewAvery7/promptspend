@@ -16,11 +16,12 @@ import {
 } from 'react-native';
 
 import { AppText as Text, TYPE_ROLES } from '@/components/AppText';
-import { effectivePricing, formatRate, isSpecialized, type Catalog, type Model } from '@promptspend/core';
+import { effectivePricing, isSpecialized, type Catalog, type Model } from '@promptspend/core';
 
 import { HELP_ENTRIES, helpSearchText } from '@/lib/helpCenter';
 import type { AccentName, CanvasName, MobileTheme, ThemeMode } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { formatRate } from '@/lib/format';
 
 export type AppSection = 'estimate' | 'compare' | 'receipt' | 'learn' | 'data';
 
@@ -108,6 +109,21 @@ export function PricingTicker({
           {reduceMotion ? 'Motion off' : paused ? 'Resume' : 'Pause'}
         </Text>
       </Pressable>
+    </View>
+  );
+}
+
+/** Holds the ticker's place while prices load, so nothing below it jumps. */
+export function PricingTickerSpace({ label }: { label?: string }) {
+  const { theme } = useMobileTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  return (
+    <View style={[styles.ticker, { minHeight: 54 }, !label && { opacity: 0 }]}>
+      {label && (
+        <View style={styles.tickerItem}>
+          <Text style={styles.tickerText}>{label}</Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -620,7 +636,7 @@ function createStyles(theme: MobileTheme) {
       overflow: 'hidden',
     },
     tickerItem: { flex: 1, justifyContent: 'center', minHeight: 52, paddingHorizontal: 14 },
-    tickerText: { color: theme.text, fontSize: 11, fontWeight: '800', letterSpacing: 0.4, lineHeight: 16 },
+    tickerText: { color: theme.text, fontSize: 12, fontWeight: '800', letterSpacing: 0.4, lineHeight: 16 },
     tickerPause: {
       alignItems: 'center',
       borderLeftColor: theme.border,
@@ -707,8 +723,8 @@ function createStyles(theme: MobileTheme) {
       paddingVertical: 8,
     },
     commandLabel: { color: theme.text, flex: 1, fontSize: 14, fontWeight: '700' },
-    commandKind: { color: theme.mutedText, fontSize: 11 },
-    tourStep: { color: theme.accent, fontSize: 11, fontWeight: '900', letterSpacing: 1.1 },
+    commandKind: { color: theme.mutedText, fontSize: 12 },
+    tourStep: { color: theme.accent, fontSize: 12, fontWeight: '900', letterSpacing: 1.1 },
     tourActions: { flexDirection: 'row', gap: 10 },
     secondaryButton: {
       alignItems: 'center',

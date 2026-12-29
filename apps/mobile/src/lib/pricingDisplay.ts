@@ -1,4 +1,5 @@
-import { formatRate, rateOn, type Model } from '@promptspend/core';
+import { rateOn, type Model } from '@promptspend/core';
+import { formatRate } from './format';
 
 export interface ModelRateDisplay {
   accessibility: string;

@@ -34,14 +34,18 @@ import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import type { ImageCatalog, ImageModel } from '@promptspend/core';
 import {
+  formatImagePrice as usImagePrice,
   estimateImages,
-  formatImagePrice,
   fromPrice,
   headlinePrice,
   sizesOf,
   type EstimatorQuality,
   type EstimatorSize,
 } from '@promptspend/core/images/estimate';
+import { LiveText, LiveView } from '@/components/Live';
+import { regional } from '@/lib/format';
+
+const formatImagePrice = (usd: number): string => regional(usImagePrice(usd));
 
 export { sourceHost };
 
@@ -229,7 +233,7 @@ export function ImageModelDetail({
         </Text>
         <Pressable
           accessibilityHint="Opens the vendor's pricing page in a browser"
-          accessibilityLabel="Open the vendor's pricing page"
+          accessibilityLabel={`Source: ${sourceHost(model.provenance.verifiedUrl)}, the vendor's pricing page`}
           accessibilityRole="link"
           onPress={() => void openSource()}
           testID="image-source-link"
@@ -240,9 +244,9 @@ export function ImageModelDetail({
           <Text style={styles.status}>Under review: {model.provenance.reviewNote}</Text>
         ) : null}
         {linkError ? (
-          <Text accessibilityLiveRegion="polite" style={styles.error}>
+          <LiveText style={styles.error}>
             This link could not open. Check your connection and try again.
-          </Text>
+          </LiveText>
         ) : null}
       </View>
     </View>
@@ -360,7 +364,15 @@ export function ImageEstimator({ catalog }: { catalog: ImageCatalog }) {
         })}
       </View>
 
-      <View accessibilityLiveRegion="polite" style={styles.results} testID="image-estimate-results">
+      <LiveView
+        announce={rows
+          .filter((row) => row.offered)
+          .map((row) => `${row.model.displayName}, ${formatImagePrice(row.perMonth)} per month`)
+          .join('. ')}
+        quiet
+        style={styles.results}
+        testID="image-estimate-results"
+      >
         {rows.length === 0 ? <Text style={styles.muted}>Choose up to four models to compare.</Text> : null}
         {rows.map((row) => (
           <View key={row.model.id} style={styles.resultRow} testID={`estimate-row-${row.model.id}`}>
@@ -381,7 +393,7 @@ export function ImageEstimator({ catalog }: { catalog: ImageCatalog }) {
             ))}
           </View>
         ))}
-      </View>
+      </LiveView>
       <Text style={styles.muted}>
         Quality is matched to each vendor&rsquo;s own tiers: Low takes its cheapest, High its dearest. A size
         a vendor lists no price for is shown as such, never guessed.
@@ -429,7 +441,7 @@ function createStyles(theme: MobileTheme) {
       fontWeight: '800',
       lineHeight: 22,
     },
-    priceUnit: { color: theme.mutedText, fontSize: 11, lineHeight: 14 },
+    priceUnit: { color: theme.mutedText, fontSize: 12, lineHeight: 16 },
     priceFrom: { color: theme.mutedText, fontSize: 12, fontVariant: ['tabular-nums'], lineHeight: 16 },
     priceRow: { borderTopColor: theme.border, borderTopWidth: 1, gap: 4, paddingVertical: 10 },
     priceRowHead: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'space-between' },

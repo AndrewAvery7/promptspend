@@ -12,7 +12,7 @@ export function AppFooter() {
 
 const styles = StyleSheet.create({
   footer: {
-    fontSize: 11,
+    fontSize: 12,
     lineHeight: 18,
     paddingVertical: 12,
     textAlign: 'center',
