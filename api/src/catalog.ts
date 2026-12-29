@@ -295,7 +295,7 @@ export function priceRows(catalog: PricingCatalog, asOf: Date = new Date()): Pri
       cachedInput: rates.cachedInput ?? null,
       cacheWrite: rates.cacheWrite ?? null,
       cacheWrite1h: model.pricing.cacheWrite1h ?? null,
-      cacheStoragePerMillionTokenHour: model.pricing.cacheStoragePerMillionTokenHour ?? null,
+      cacheStoragePerMillionTokenHour: rates.cacheStoragePerMillionTokenHour ?? null,
       contextWindow: model.contextWindow,
       maxInput: model.maxInput ?? null,
       maxOutput: model.maxOutput ?? null,

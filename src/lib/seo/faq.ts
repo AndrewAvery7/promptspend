@@ -19,7 +19,7 @@
  * it exists: no history, no "has the price changed" question; no free-tier
  * record, no free-tier question.
  */
-import { formatContext, formatMoney } from '../engine/format';
+import { formatContext, formatDay, formatMoney } from '../engine/format';
 import { SUGGESTED_CACHE_SHARE } from '../engine/cost';
 import type { PriceHistory } from '../pricing/history';
 import type { FreeTierRecord, FreeTierVerdict } from '../free-tiers/types';
@@ -61,7 +61,7 @@ export function modelFaq(page: ModelPage, input: ModelFaqInput): Faq[] {
   const faqs: Faq[] = [];
 
   const promo = page.promotional
-    ? ` These are promotional rates, in force until ${model.pricing.intro?.until ?? 'the promotion ends'}; the standard rates are ${usd(model.pricing.input)} in and ${usd(model.pricing.output)} out.`
+    ? ` These are promotional rates, in force until ${model.pricing.intro ? formatDay(model.pricing.intro.until) : 'the promotion ends'}; from the next day the standard rates of ${usd(model.pricing.input)} in and ${usd(model.pricing.output)} out apply.`
     : '';
   faqs.push({
     question: `How much does ${name} cost?`,
@@ -72,9 +72,14 @@ export function modelFaq(page: ModelPage, input: ModelFaqInput): Faq[] {
     const parts = page.examples.map(
       (example) => `${formatMoney(example.perMonth)} for a ${example.profile.label.toLowerCase()}`,
     );
+    const promoted = page.examples.flatMap((example) => (example.promo ? [example.promo] : []));
+    const after =
+      promoted.length > 0
+        ? ` That is at the promotional price, which ends on ${formatDay(promoted[0]!.until)}; after it the same workloads cost about ${list(promoted.map((promo) => formatMoney(promo.perMonthAfter)))}.`
+        : '';
     faqs.push({
       question: `How much does ${name} cost to run for a month?`,
-      answer: `On PromptSpend's three standard workloads, ${name} costs about ${list(parts)} each month. No prompt caching and no batch discount is assumed, and the same workloads are costed on every model page, so the figures compare directly.`,
+      answer: `On PromptSpend's three standard workloads, ${name} costs about ${list(parts)} each month.${after} No prompt caching and no batch discount is assumed, and the same workloads are costed on every model page, so the figures compare directly.`,
     });
   }
 
@@ -203,7 +208,7 @@ export function comparisonFaq(page: ComparisonPage): Faq[] {
     });
     faqs.push({
       question: `How much would ${left} and ${right} cost each month?`,
-      answer: `On PromptSpend's standard workloads, per month: ${parts.join('; ')}. No prompt caching and no batch discount is assumed.`,
+      answer: `On PromptSpend's standard workloads, per month: ${parts.join('; ')}.${page.promoNotes.map((note) => ` ${note}`).join('')} No prompt caching and no batch discount is assumed.`,
     });
   }
 
@@ -211,8 +216,8 @@ export function comparisonFaq(page: ComparisonPage): Faq[] {
     question: `How do ${left} and ${right} differ apart from price?`,
     answer:
       page.differences.length > 0
-        ? page.differences.join(' ')
-        : `PromptSpend records no other difference between them: context window, output ceiling, reasoning, vision, caching and batch pricing all match.`,
+        ? [...page.differences, page.batch].join(' ')
+        : `PromptSpend records no other difference between them: they match on ${list(page.shared)}. ${page.batch}`,
   });
   return faqs;
 }
@@ -408,7 +413,7 @@ export function siteFaq(): Faq[] {
     {
       question: 'Does it apply batch API discounts?',
       answer:
-        "Only if you ask. Under Advanced assumptions, the batch option applies each provider's published batch discount, typically about 50% off, for work that can wait. Where a provider publishes no batch discount, full rates are used and the results say so.",
+        "Only if you ask. Under Advanced assumptions, the batch option applies each provider's published batch discount, typically about 50% off, for work that can wait. Where we have no batch rate on file for a model, or its vendor offers none, full rates are used and the results say which.",
     },
     {
       question: 'How are reasoning tokens counted?',

@@ -197,8 +197,8 @@ describe('modelFaq', () => {
       { asOf: ASOF },
     ).models[0]!;
     const answer = modelFaq(promo, { sourceLabel: SOURCE })[0]!.answer;
-    expect(answer).toContain('promotional rates, in force until 2026-12-31');
-    expect(answer).toContain('standard rates are $2 in and $8 out');
+    expect(answer).toContain('promotional rates, in force until Dec 31, 2026');
+    expect(answer).toContain('from the next day the standard rates of $2 in and $8 out apply');
   });
 });
 

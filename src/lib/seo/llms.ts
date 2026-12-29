@@ -234,7 +234,7 @@ ${freeTierSection}${imagesSection(siteUrl, images)}${videoSection(siteUrl, video
   the base input rate at both OpenAI and Anthropic.
 - \`longContext\`, where a model has one, replaces the base rates for a request
   above its threshold — the **whole** request, not just the excess.
-- \`batchDiscount\` is a multiplier: 0.5 means half price.
+- \`batchDiscount\` is a multiplier: 0.5 means half price. When it is missing we have no batch rate on file, which is not the same as the vendor offering none; \`noBatchDiscount: true\` means the vendor's own page shows there is none.
 - \`capabilityIndex\` is a rough 0–100 estimate, not a benchmark. Where it is
   absent the model is simply unscored; do not substitute a number.
 - \`provenance.needsReview\` marks a row where two independent sources disagreed

@@ -19,13 +19,7 @@ import { AppText as Text, FONT_FAMILIES } from '@/components/AppText';
 import { AppFooter } from '@/components/AppFooter';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import {
-  conversationCost,
-  costAtScale,
-  formatMoney,
-  SUGGESTED_CACHE_SHARE,
-  type Model,
-} from '@promptspend/core';
+import { formatMoney, priceModel, rankRows, SUGGESTED_CACHE_SHARE, type Model } from '@promptspend/core';
 
 import { ComparisonModelPicker } from '@/components/ComparisonModelPicker';
 import { ComparisonResult } from '@/components/ComparisonResult';
@@ -175,15 +169,24 @@ export function EstimatorWorkspace({
     [catalog, selectedId],
   );
 
-  const breakdown = useMemo(
+  const priced = useMemo(
     () =>
       selectedModel
-        ? conversationCost(selectedModel, workloadForModel(selectedModel, promptInputs, workload), {
-            asOf: pricingAsOf,
-            cachedInputShare: cacheEnabled ? cacheSharePercent / 100 : 0,
-            reasoningMultiplier,
-            useBatchApi: batchEnabled,
-          })
+        ? priceModel(
+            selectedModel,
+            workloadForModel(selectedModel, promptInputs, workload),
+            {
+              conversationsPerDay: workload.conversationsPerDay,
+              monthlyActiveUsers: workload.monthlyActiveUsers,
+              revenuePerUserPerMonth: workload.revenuePerUserPerMonth,
+            },
+            {
+              asOf: pricingAsOf,
+              cachedInputShare: cacheEnabled ? cacheSharePercent / 100 : 0,
+              reasoningMultiplier,
+              useBatchApi: batchEnabled,
+            },
+          )
         : null,
     [
       batchEnabled,
@@ -196,17 +199,8 @@ export function EstimatorWorkspace({
       pricingAsOf,
     ],
   );
-  const scaled = useMemo(
-    () =>
-      breakdown
-        ? costAtScale(breakdown.total, {
-            conversationsPerDay: workload.conversationsPerDay,
-            monthlyActiveUsers: workload.monthlyActiveUsers,
-            revenuePerUserPerMonth: workload.revenuePerUserPerMonth,
-          })
-        : null,
-    [breakdown, workload.conversationsPerDay, workload.monthlyActiveUsers, workload.revenuePerUserPerMonth],
-  );
+  const breakdown = priced?.breakdown ?? null;
+  const scaled = priced?.scaled ?? null;
   const comparisonModels = useMemo(
     () =>
       catalog
@@ -257,11 +251,8 @@ export function EstimatorWorkspace({
   );
   const exportRows = useMemo(() => {
     if (section === 'compare') return comparisonRows;
-    if (!selectedModel || !breakdown || !scaled) return [];
-    return [
-      { model: selectedModel, breakdown, scaled, deltaPerMonth: 0, multipleOfCheapest: 1, isCheapest: true },
-    ];
-  }, [breakdown, comparisonRows, scaled, section, selectedModel]);
+    return priced ? rankRows([priced]) : [];
+  }, [comparisonRows, priced, section]);
 
   const toggleComparisonModel = useCallback(
     (id: string) => {

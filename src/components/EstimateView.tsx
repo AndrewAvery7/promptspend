@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Catalog } from '@/lib/pricing/catalog';
 import { PRICING_SCOPE } from '@/config';
 import { csvDocument } from '@/lib/engine/csv';
-import { formatCount, formatMoney, formatTokens } from '@/lib/engine/format';
+import { formatCount, formatTokens } from '@/lib/engine/format';
 import { SUGGESTED_CACHE_SHARE } from '@/lib/engine/cost';
 import { MAX_MODELS } from '@/lib/url/scenario';
 import { MAX_PASTE_CHARS, type FieldKey, type useEstimator } from '@/state/useEstimator';
@@ -14,6 +14,7 @@ import { CountryTag } from './Flag';
 import { SyncChip } from './SyncChip';
 import { Rate, useAsOf } from './PromoRate';
 import { rateOn } from '@/lib/pricing/promo';
+import { SavingsCallout } from './SavingsCallout';
 import { StarterPicker } from './StarterPicker';
 import { MobileCostBar } from './MobileCostBar';
 import { jumpTo } from './jumpTo';
@@ -602,37 +603,6 @@ export function EstimateView({
 
       <MobileCostBar rows={rows} resultsId="panel-results" targetId="results-title" />
     </section>
-  );
-}
-
-function SavingsCallout({ rows }: { rows: ReturnType<typeof useEstimator>['rows'] }) {
-  const cheapest = rows[0];
-  const priciest = rows[rows.length - 1];
-  if (!cheapest || !priciest || cheapest === priciest) return null;
-  const annual = (priciest.scaled.perMonth - cheapest.scaled.perMonth) * 12;
-  if (annual <= 0) return null;
-
-  return (
-    <div className="callout">
-      <svg
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="var(--save)"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M12 22V2M7 7l5-5 5 5" />
-      </svg>
-      <span>
-        Switching this workload from <b>{priciest.model.displayName}</b> to{' '}
-        <b>{cheapest.model.displayName}</b> saves <b>{formatMoney(annual)}/year</b>. Testing whether the
-        cheaper model clears your quality bar costs pennies.
-      </span>
-    </div>
   );
 }
 

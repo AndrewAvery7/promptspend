@@ -1,5 +1,5 @@
 import { effectivePricing } from '../engine/cost';
-import { formatRate } from '../engine/format';
+import { formatDay, formatRate } from '../engine/format';
 import type { Model, Pricing } from './types';
 
 export type RateField = 'input' | 'output' | 'cachedInput' | 'cacheWrite';
@@ -26,5 +26,5 @@ export function rateOn(
 }
 
 export function promoTitle(promo: Promo): string {
-  return `Promotional rate until ${promo.until} — standard rate ${formatRate(promo.standard)}/M`;
+  return `Promotional rate until ${formatDay(promo.until)} — standard rate ${formatRate(promo.standard)}/M`;
 }

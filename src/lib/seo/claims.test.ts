@@ -1,0 +1,217 @@
+/**
+ * Reads what the site actually publishes about prices, for the catalog it is
+ * published from, and fails when a sentence says more than the catalog knows.
+ *
+ * These run over the generated statements rather than over the functions that
+ * write them: every false claim this file exists for was written by a function
+ * whose own test passed.
+ */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { conversationCost, effectivePricing } from '../engine/cost';
+import { formatDay, formatMoney } from '../engine/format';
+import { batchOffer } from '../pricing/batch';
+import { assertCatalog, type Model, type PricingCatalog } from '../pricing/types';
+import { comparisonFaq, modelFaq } from './faq';
+import { buildPages, type PageSet } from './pages';
+import { renderComparisonPage, renderModelPage, renderProviderPage, type RenderContext } from './render';
+
+const raw: unknown = JSON.parse(
+  readFileSync(resolve(__dirname, '../../../public/data/pricing.json'), 'utf8'),
+);
+assertCatalog(raw);
+const published: PricingCatalog = raw;
+const TODAY = new Date(published.generatedAt);
+
+/** The live catalog with a promotion on it whatever the season: the oldest rows
+ *  lose their promotions, and these tests must not quietly run out of cases. */
+const UNTIL = new Date(TODAY.getTime() + 2 * 86_400_000).toISOString().slice(0, 10);
+const NEXT = new Date(Date.parse(UNTIL) + 86_400_000);
+const catalog: PricingCatalog = {
+  ...published,
+  models: published.models.map((model) =>
+    ['gemini-gemini-3.8-flash', 'gpt-6.1-terra'].includes(model.id)
+      ? {
+          ...model,
+          pricing: {
+            ...model.pricing,
+            intro: { input: model.pricing.input / 2, output: model.pricing.output / 2, until: UNTIL },
+          },
+        }
+      : model,
+  ),
+};
+
+const ctx: RenderContext = {
+  siteUrl: 'https://promptspend.com',
+  basePath: '/',
+  cssPath: '/assets/pages.css',
+  generatedAt: published.generatedAt,
+  apiUrl: 'https://promptspend.dev',
+  hashInline: (content) => `LEN${content.length}`,
+};
+
+const text = (html: string): string =>
+  html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&middot;/g, '·')
+    .replace(/&rsquo;/g, '’')
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, ' ');
+
+const today: PageSet = buildPages(catalog, { asOf: TODAY });
+const promoted = today.models.filter((page) => page.promotional);
+/** The standing note on every page about what the example bills leave out. */
+const withoutNote = (page: string): string =>
+  page.replace(/No prompt caching and no batch discount (is assumed|on either side)/g, '');
+
+describe('batch claims on published pages', () => {
+  const byId = new Map(catalog.models.map((model) => [model.id, model]));
+
+  it('never says a vendor has no batch discount unless its own page says so', () => {
+    const wrong: string[] = [];
+    const check = (where: string, html: string, models: readonly Model[]) => {
+      const page = withoutNote(text(html));
+      if (
+        /publishes no batch|lists no batch|Only (?:(?!\. ).){1,60} (offers|has) a batch discount/.test(page)
+      ) {
+        wrong.push(`${where}: a one-sided batch claim`);
+      }
+      const denied = /no batch discount/i.test(page);
+      const confirmed = models.some((model) => batchOffer(model.pricing).state === 'none');
+      if (denied && !confirmed) wrong.push(`${where}: denies a batch discount nobody confirmed`);
+    };
+    for (const page of today.models) check(page.path, renderModelPage(page, ctx), [page.model]);
+    for (const page of today.comparisons) {
+      check(page.path, renderComparisonPage(page, ctx), [page.left, page.right]);
+    }
+    for (const page of today.providers) {
+      check(
+        page.path,
+        renderProviderPage(page, ctx),
+        page.models.map((entry) => entry.model),
+      );
+    }
+    expect(wrong).toEqual([]);
+    expect(today.comparisons.length).toBeGreaterThan(100);
+  });
+
+  it('states every known batch discount on both sides of a comparison', () => {
+    for (const page of today.comparisons) {
+      for (const model of [page.left, page.right]) {
+        const offer = batchOffer(model.pricing);
+        if (offer.state === 'offered') expect(page.batch).toContain(`${offer.percentOff}%`);
+        if (offer.state === 'unknown') expect(page.batch).toContain('no batch rate on file');
+      }
+    }
+  });
+
+  // Read on the vendors' own pages on 2026-12-29. If a vendor drops one, the
+  // override changes and this list changes with it.
+  it.each([
+    ['xai-grok-4.7', 20],
+    ['xai-grok-4.3', 20],
+    ['gemini-gemini-4-carbon', 50],
+    ['gemini-gemini-3.8-flash', 50],
+    ['gpt-5.2', 50],
+    ['mistral-mistral-large-4', 50],
+    ['moonshot-kimi-k3', 40],
+  ])('carries the batch discount %s has on its vendor page', (id, percentOff) => {
+    expect(batchOffer(byId.get(id)!.pricing)).toEqual({ state: 'offered', percentOff });
+  });
+});
+
+describe('promotional prices on published pages', () => {
+  it('has promotions to check', () => {
+    expect(promoted.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('puts the end date and the price after it on every page that shows one', () => {
+    for (const page of promoted) {
+      const { intro } = page.model.pricing;
+      const until = formatDay(intro!.until);
+      const html = text(renderModelPage(page, ctx));
+      expect(html).toContain(until);
+      expect(page.description, page.path).toMatch(new RegExp(`until ${until}|with its source`));
+      for (const example of page.examples) {
+        // Worked out here from the standard rates, not read back from the page.
+        const standard = { ...page.model, pricing: { ...page.model.pricing, intro: undefined } } as Model;
+        const after =
+          conversationCost(standard, example.profile.workload).total *
+          example.profile.scale.conversationsPerDay *
+          30;
+        expect(html).toContain(`Promotional price until ${until}; then ${formatMoney(after)} / month.`);
+
+        const daysLeft =
+          (Date.parse(intro!.until) - Date.parse(TODAY.toISOString().slice(0, 10))) / 86_400_000 + 1;
+        const promoDays = Math.min(360, daysLeft);
+        const year = (example.perMonth / 30) * promoDays + (after / 30) * (360 - promoDays);
+        expect(example.perYear, `${page.path} ${example.profile.id}`).toBeCloseTo(year, 4);
+      }
+      const answers = modelFaq(page, { sourceLabel: 'the vendor' })
+        .map((faq) => faq.answer)
+        .join(' ');
+      expect(answers).toContain(`which ends on ${until}`);
+    }
+  });
+
+  it('dates the verdict of every comparison priced at a promotion', () => {
+    const pairs = today.comparisons.filter(
+      (page) => page.leftEffective !== page.left.pricing || page.rightEffective !== page.right.pricing,
+    );
+    expect(pairs.length).toBeGreaterThan(0);
+    for (const page of pairs) {
+      const answers = comparisonFaq(page)
+        .map((faq) => faq.answer)
+        .join(' ');
+      const html = text(renderComparisonPage(page, ctx));
+      for (const model of [page.left, page.right]) {
+        if (effectivePricing(model.pricing, TODAY) === model.pricing) continue;
+        const until = formatDay(model.pricing.intro!.until);
+        expect(page.verdict).toMatch(/(is at a promotional price|are at promotional prices) until/);
+        expect(page.verdict).toContain(until);
+        // One change of price is told once.
+        expect(page.verdict.split(until).length - 1).toBe(1);
+        expect(answers).toContain(until);
+        expect(html).toContain('After that the same three workloads cost');
+      }
+    }
+  });
+
+  it('never calls twelve times this month "a year"', () => {
+    for (const page of today.models) {
+      expect(text(renderModelPage(page, ctx)), page.path).not.toMatch(/\$[\d,.]+ a year/);
+    }
+  });
+
+  it('shows the standard price the day after, with nobody having touched the catalog', () => {
+    const tomorrow = buildPages(catalog, { asOf: NEXT });
+    for (const id of ['gemini-gemini-3.8-flash', 'gpt-6.1-terra']) {
+      const page = tomorrow.models.find((candidate) => candidate.model.id === id)!;
+      expect(page.promotional).toBe(false);
+      expect(page.effective.input).toBe(page.model.pricing.input);
+      const html = text(renderModelPage(page, ctx));
+      // Other models on the page may still be promotional; this date is over.
+      expect(html).not.toContain(formatDay(UNTIL));
+      for (const example of page.examples) expect(example.promo).toBeNull();
+    }
+  });
+});
+
+describe('Grok 4.7 above 200,000 tokens', () => {
+  it('bills the whole request at the long-prompt rates', () => {
+    const grok = catalog.models.find((model) => model.id === 'xai-grok-4.7')!;
+    const bill = (userTokens: number) =>
+      conversationCost(
+        grok,
+        { systemTokens: 0, userTokens, outputTokens: 1_000, turns: 1 },
+        { cachedInputShare: 0, asOf: TODAY },
+      ).total;
+    // $2/$6 per million below 200K, $4/$12 from 200K up, read on 2026-12-29.
+    expect(bill(199_000)).toBeCloseTo(0.199 * 2 + 0.001 * 6, 8);
+    expect(bill(200_000)).toBeCloseTo(0.2 * 4 + 0.001 * 12, 8);
+    expect(bill(250_000)).toBeCloseTo(0.25 * 4 + 0.001 * 12, 8);
+  });
+});

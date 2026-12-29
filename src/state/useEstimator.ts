@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { trackKeyEvent } from '@/lib/analytics/events';
 import { Catalog } from '@/lib/pricing/catalog';
 import type { Model } from '@/lib/pricing/types';
-import { compareModels, type ComparisonRow, type Workload } from '@/lib/engine/cost';
+import { priceModel, rankRows, type ComparisonRow, type PricedRow, type Workload } from '@/lib/engine/cost';
 import { buildInsights } from '@/lib/engine/insights';
 import { countTokens, estimateTokens } from '@/lib/tokenize';
 import {
@@ -247,7 +247,7 @@ export function useEstimator(catalog: Catalog) {
    * my workload" column, so the two cannot disagree.
    */
   const costFor = useCallback(
-    (model: Model): ComparisonRow => {
+    (model: Model): PricedRow => {
       const tokens = tokensForModel(model);
       const workload: Workload = {
         systemTokens: tokens.system,
@@ -255,32 +255,17 @@ export function useEstimator(catalog: Catalog) {
         outputTokens: tokens.output,
         turns: scenario.turns,
       };
-      return compareModels([model], workload, scenarioScale(scenario), {
+      return priceModel(model, workload, scenarioScale(scenario), {
         cachedInputShare: scenario.cachedInputShare,
         reasoningMultiplier: scenario.reasoningMultiplier,
         useBatchApi: scenario.useBatchApi,
-      })[0]!;
+      });
     },
     [scenario, tokensForModel],
   );
 
   const rows: ComparisonRow[] = useMemo(() => {
-    if (models.length === 0) return [];
-    const perModel = models.map(costFor);
-
-    perModel.sort((a, b) => a.scaled.perMonth - b.scaled.perMonth);
-    const cheapest = perModel[0]!;
-    return perModel.map((row) => ({
-      ...row,
-      deltaPerMonth: row.scaled.perMonth - cheapest.scaled.perMonth,
-      multipleOfCheapest:
-        cheapest.scaled.perMonth > 0
-          ? row.scaled.perMonth / cheapest.scaled.perMonth
-          : row.scaled.perMonth === 0
-            ? 1
-            : null,
-      isCheapest: row.scaled.perMonth === cheapest.scaled.perMonth,
-    }));
+    return rankRows(models.map(costFor));
   }, [models, costFor]);
 
   const insights = useMemo(

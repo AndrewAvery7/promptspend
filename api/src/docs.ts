@@ -180,7 +180,9 @@ ${rows}
               tiers, server-side tool fees and negotiated discounts are <em>not</em> included.</li>
           <li><code>longContext</code>, where present, replaces the base rates for a request above its
               threshold — the <em>whole</em> request, not just the excess.</li>
-          <li><code>batchDiscount</code> is a multiplier: <code>0.5</code> means half price.</li>
+          <li><code>batchDiscount</code> is a multiplier: <code>0.5</code> means half price. When it is
+              missing, no batch rate is on file; <code>noBatchDiscount: true</code> is what says the vendor
+              offers none.</li>
           <li><code>capabilityIndex</code> is a rough estimate and is absent when unscored. Do not
               substitute a number for a missing one.</li>
           <li><code>specialty</code> marks a specialized model sold for one field (<code>healthcare</code>,

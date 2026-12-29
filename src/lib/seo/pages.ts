@@ -29,8 +29,9 @@ import {
   specialtyInfo,
   specialtyNote,
 } from '../pricing/specialty';
-import { conversationCost, costAtScale, effectivePricing } from '../engine/cost';
-import { formatContext } from '../engine/format';
+import { effectivePricing, priceModel, type YearAhead } from '../engine/cost';
+import { formatContext, formatDay, formatMoney } from '../engine/format';
+import { batchOffer, batchSentence } from '../pricing/batch';
 import { fingerprint, recordedPairs, resolveLastmod, type LedgerPage, type PageLedger } from './ledger';
 import { assertUniqueSlugs, comparisonSlug, modelSlug, slugify } from './slug';
 import { WORKLOAD_PROFILES, type WorkloadProfile } from './workloads';
@@ -40,7 +41,10 @@ export interface WorkedExample {
   profile: WorkloadProfile;
   perConversation: number;
   perMonth: number;
+  /** The next twelve months, a promotion counted only until it ends. */
   perYear: number;
+  /** The promotion this example is priced at, and the bill once it ends. */
+  promo: YearAhead['promo'];
   inputTokens: number;
   outputTokens: number;
   /** Reasons this scenario could not actually run — a request past the
@@ -162,11 +166,19 @@ export interface ComparisonPage {
   /** Models are only paired when both are current and comparably priced, so
    *  "cheaper across all three" is the common case and worth stating once. */
   verdict: string;
+  /** One sentence per side priced at a promotion: when it ends, and what the
+   *  three workloads cost after it. Empty when neither side is. */
+  promoNotes: string[];
   /** What separates the two apart from price — context, output ceiling,
-   *  reasoning, vision, caching, batch — one sentence per real difference.
-   *  Empty when they match on all of it. Derived from the catalog, so it is
-   *  specific to this pair rather than a sentence every comparison shares. */
+   *  reasoning, vision, caching — one sentence per real difference. Empty when
+   *  they match on all of it. Derived from the catalog, so it is specific to
+   *  this pair rather than a sentence every comparison shares. */
   differences: string[];
+  /** What is known about batch pricing on each side. Never empty: a rate that
+   *  is not on file is said to be missing, not said to be absent. */
+  batch: string;
+  /** The traits both sides are known to share, for when nothing differs. */
+  shared: string[];
   /** True when today's curation would not pick this pair, and the page is
    *  built only because it was published before. See `buildComparisons`. */
   kept: boolean;
@@ -363,13 +375,13 @@ export function fitDescription(candidates: readonly string[], limit = 160): stri
 // --------------------------------------------------------------- model pages
 
 function workedExample(model: Model, profile: WorkloadProfile, asOf: Date): WorkedExample {
-  const breakdown = conversationCost(model, profile.workload, { asOf });
-  const scaled = costAtScale(breakdown.total, profile.scale);
+  const { breakdown, scaled, yearAhead } = priceModel(model, profile.workload, profile.scale, { asOf });
   return {
     profile,
     perConversation: breakdown.total,
     perMonth: scaled.perMonth,
     perYear: scaled.perYear,
+    promo: yearAhead.promo,
     inputTokens: breakdown.inputTokens,
     outputTokens: breakdown.outputTokens,
     warnings: breakdown.warnings,
@@ -395,6 +407,20 @@ function modelDescription(
   // No check date here: the sync moves it every morning, so 185 descriptions a
   // day changed while the page's `dateModified` rightly did not (Ahrefs,
   // 2026-12-28). The page itself shows the date beside its source.
+  const { intro } = model.pricing;
+  if (intro && pricing !== model.pricing) {
+    // A search result outlives the promotion it quotes, so it carries the end
+    // date and the price after it. Only the last, priceless form is a fallback.
+    const until = formatDay(intro.until);
+    const now = `${rate(pricing.input)} in / ${rate(pricing.output)} out`;
+    const then = `${rate(model.pricing.input)} / ${rate(model.pricing.output)}`;
+    return fitDescription([
+      `${providerName}'s ${model.displayName} costs ${now} per 1M tokens until ${until}, then ${then}. Priced here on three real workloads.`,
+      `${model.displayName} costs ${now} per 1M tokens until ${until}, then ${then}. Priced on three real workloads.`,
+      `${model.displayName}: ${now} per 1M tokens until ${until}, then ${then}.`,
+      `${model.displayName} API pricing, with its source and check date.`,
+    ]);
+  }
   return fitDescription([
     `${providerName}'s ${model.displayName} costs ${rate(pricing.input)} per 1M input tokens and ${rate(pricing.output)} per 1M output tokens. See three real workloads priced, the source and its check date.`,
     `${providerName}'s ${model.displayName} costs ${rate(pricing.input)} per 1M input tokens and ${rate(pricing.output)} per 1M output tokens. Priced here on three real workloads.`,
@@ -590,8 +616,11 @@ export function pairDifferences(
   const rightCache = cacheDiscount(rightRates);
   if ((leftCache === undefined) !== (rightCache === undefined)) {
     const caches = leftCache !== undefined ? left : right;
+    const other = caches === left ? right : left;
+    // "On file", because a missing rate is a gap in this catalog, not proof
+    // that the vendor publishes none.
     out.push(
-      `Only ${name(caches)} publishes a cached-input rate, which cuts the cost of resending a long, unchanging prompt.`,
+      `${name(caches)} has a cached-input rate, which cuts the cost of resending a long, unchanging prompt; we have none on file for ${name(other)}.`,
     );
   } else if (
     leftCache !== undefined &&
@@ -605,30 +634,60 @@ export function pairDifferences(
     );
   }
 
-  const leftBatch = left.pricing.batchDiscount;
-  const rightBatch = right.pricing.batchDiscount;
-  if ((leftBatch === undefined) !== (rightBatch === undefined)) {
-    const batches = leftBatch !== undefined ? left : right;
-    const discount = 1 - (leftBatch ?? rightBatch ?? 1);
-    out.push(
-      `Only ${name(batches)} offers a batch discount — ${Math.round(discount * 100)}% off both rates for work that can wait.`,
-    );
-  }
-
   return out;
 }
 
-function comparisonPage(
-  slug: string,
-  left: Model,
-  right: Model,
-  kept: boolean,
-  slugById: Map<string, string>,
-  printById: Map<string, string>,
-  catalog: Catalog,
-  asOf: Date,
-): ComparisonPage {
-  const rows: ComparisonRowData[] = WORKLOAD_PROFILES.map((profile) => {
+/** The workload the batch sentence is worked on: the one that can wait. */
+const BATCH_EXAMPLE = WORKLOAD_PROFILES.find((profile) => profile.id === 'summarizer')!;
+
+/**
+ * What batch does to this pair.
+ *
+ * Until 2026-12-29 this read "Only X offers a batch discount" whenever the
+ * other side's rate was missing from the catalog. On at least 49 of the 113
+ * pages that said it, the other vendor sold batch at half price.
+ */
+function pairBatch(left: Model, right: Model, asOf: Date): string {
+  const l = batchOffer(left.pricing);
+  const r = batchOffer(right.pricing);
+  if (l.state === 'unknown' && r.state === 'unknown') {
+    return `We have no batch rate on file for ${left.displayName} or ${right.displayName}.`;
+  }
+  const monthly = (model: Model, useBatchApi: boolean): string =>
+    formatMoney(
+      priceModel(model, BATCH_EXAMPLE.workload, BATCH_EXAMPLE.scale, { asOf, useBatchApi }).scaled.perMonth,
+    );
+  const example = BATCH_EXAMPLE.label.toLowerCase();
+  if (l.state !== 'offered' || r.state !== 'offered') {
+    return `${batchSentence(left)} ${batchSentence(right)}`;
+  }
+  const drop = (model: Model): [string, string] => [monthly(model, false), monthly(model, true)];
+  const [leftFrom, leftTo] = drop(left);
+  const [rightFrom, rightTo] = drop(right);
+  const offers =
+    l.percentOff === r.percentOff
+      ? `Both models offer a batch discount: ${l.percentOff}% off both rates for work that can wait.`
+      : `Both models offer a batch discount for work that can wait: ${l.percentOff}% off both rates on ${left.displayName} and ${r.percentOff}% on ${right.displayName}.`;
+  const effect =
+    leftFrom === rightFrom && leftTo === rightTo
+      ? `from ${leftFrom} to ${leftTo} a month on either model`
+      : `from ${leftFrom} to ${leftTo} a month on ${left.displayName} and from ${rightFrom} to ${rightTo} on ${right.displayName}`;
+  return `${offers} With it, the ${example} above drops ${effect}.`;
+}
+
+/** What the two are known to match on; a trait missing on either side is left out. */
+function sharedTraits(left: Model, right: Model): string[] {
+  const traits = ['context window'];
+  if (left.maxOutput !== undefined && right.maxOutput !== undefined) traits.push('output ceiling');
+  traits.push('reasoning', 'vision');
+  if (left.pricing.cachedInput !== undefined && right.pricing.cachedInput !== undefined) {
+    traits.push('cached-input discount');
+  }
+  return traits;
+}
+
+function pairRows(left: Model, right: Model, asOf: Date): ComparisonRowData[] {
+  return WORKLOAD_PROFILES.map((profile) => {
     const l = workedExample(left, profile, asOf).perMonth;
     const r = workedExample(right, profile, asOf).perMonth;
     const difference = Math.abs(l - r);
@@ -644,7 +703,10 @@ function comparisonPage(
       multiple: low > 0 ? high / low : 1,
     };
   });
+}
 
+/** Which model is cheaper on these three bills, in one sentence. */
+function pairVerdict(left: Model, right: Model, rows: readonly ComparisonRowData[]): string {
   const leftWins = rows.filter((row) => row.cheaper === 'left').length;
   const rightWins = rows.filter((row) => row.cheaper === 'right').length;
   // A tie is not a split. Two flagships launched at the same list price (Claude
@@ -655,14 +717,66 @@ function comparisonPage(
     wins === rows.length
       ? `${name} is cheaper on all three workloads.`
       : `${name} is cheaper on ${count[wins] ?? wins} of the three workloads and costs the same on the rest.`;
-  const verdict =
-    leftWins === 0 && rightWins === 0
-      ? `${left.displayName} and ${right.displayName} cost the same on all three workloads: their list rates match, so the choice comes down to the differences below.`
-      : rightWins === 0
-        ? oneSided(left.displayName, leftWins)
-        : leftWins === 0
-          ? oneSided(right.displayName, rightWins)
-          : `Neither is cheaper everywhere — which one wins depends on how much you read versus write.`;
+  return leftWins === 0 && rightWins === 0
+    ? `${left.displayName} and ${right.displayName} cost the same on all three workloads: their list rates match, so the choice comes down to the differences below.`
+    : rightWins === 0
+      ? oneSided(left.displayName, leftWins)
+      : leftWins === 0
+        ? oneSided(right.displayName, rightWins)
+        : `Neither is cheaper everywhere — which one wins depends on how much you read versus write.`;
+}
+
+/**
+ * For each side priced at a promotion: when it ends, what the three workloads
+ * cost then, and whether the answer changes. A verdict worked out at a price
+ * that ends in two days is only half an answer without this.
+ */
+function pairPromos(left: Model, right: Model, asOf: Date): { note: string; verdict: string }[] {
+  const running = [left, right].filter((model) => effectivePricing(model.pricing, asOf) !== model.pricing);
+  running.sort((a, b) => a.pricing.intro!.until.localeCompare(b.pricing.intro!.until));
+  let answer = pairVerdict(left, right, pairRows(left, right, asOf));
+  return running.map((model, index) => {
+    const until = model.pricing.intro!.until;
+    // Two promotions ending on one day are one change of price, told once.
+    const together =
+      running.length === 2 && running[0]!.pricing.intro!.until === running[1]!.pricing.intro!.until;
+    const dayAfter = new Date(Date.parse(`${until}T00:00:00Z`) + 86_400_000);
+    const after = WORKLOAD_PROFILES.map((profile) =>
+      formatMoney(workedExample(model, profile, dayAfter).perMonth),
+    );
+    const next = pairVerdict(left, right, pairRows(left, right, dayAfter));
+    const changed = next !== answer;
+    answer = next;
+    const name = model.displayName;
+    const subject = together
+      ? `${running[0]!.displayName} and ${running[1]!.displayName} are at promotional prices until ${formatDay(until)}`
+      : `${name} is at a promotional price until ${formatDay(until)}`;
+    return {
+      note: `${name} is at a promotional price until ${formatDay(until)}. After that the same three workloads cost ${after.slice(0, -1).join(', ')} and ${after.at(-1)} a month on it.`,
+      verdict:
+        together && index > 0
+          ? ''
+          : changed
+            ? `${subject}; from ${formatDay(isoDate(dayAfter))} the answer changes. ${next}`
+            : `${subject}, and the answer stays the same after it.`,
+    };
+  });
+}
+
+function comparisonPage(
+  slug: string,
+  left: Model,
+  right: Model,
+  kept: boolean,
+  slugById: Map<string, string>,
+  printById: Map<string, string>,
+  catalog: Catalog,
+  asOf: Date,
+): ComparisonPage {
+  const rows = pairRows(left, right, asOf);
+  const today = pairVerdict(left, right, rows);
+  const promos = pairPromos(left, right, asOf);
+  const verdict = [today, ...promos.map((promo) => promo.verdict)].filter(Boolean).join(' ');
 
   const leftProvider = catalog.providerName(left);
   const rightProvider = catalog.providerName(right);
@@ -684,7 +798,13 @@ function comparisonPage(
       `${left.displayName} vs ${right.displayName} pricing`,
     ]),
     description: fitDescription([
-      `${left.displayName} costs ${rate(leftEffective.input)}/${rate(leftEffective.output)} per 1M tokens and ${right.displayName} ${rate(rightEffective.input)}/${rate(rightEffective.output)}. Here is the monthly bill for each on three real workloads.`,
+      // A quoted promotional price would outlive the promotion in a search
+      // result, and there is no room here for two dates.
+      ...(promos.length > 0
+        ? []
+        : [
+            `${left.displayName} costs ${rate(leftEffective.input)}/${rate(leftEffective.output)} per 1M tokens and ${right.displayName} ${rate(rightEffective.input)}/${rate(rightEffective.output)}. Here is the monthly bill for each on three real workloads.`,
+          ]),
       `${left.displayName} against ${right.displayName} on rates, context window and the monthly bill for three real workloads.`,
       `${left.displayName} vs ${right.displayName}: rates and monthly cost, side by side.`,
     ]),
@@ -699,7 +819,10 @@ function comparisonPage(
     rightProvider,
     rows,
     verdict,
+    promoNotes: promos.map((promo) => promo.note),
     differences: pairDifferences(left, right, leftEffective, rightEffective),
+    batch: pairBatch(left, right, asOf),
+    shared: sharedTraits(left, right),
     kept,
     related: [], // filled in once every comparison exists, in `buildPages`
     fingerprint: print,

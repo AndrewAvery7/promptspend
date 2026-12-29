@@ -16,6 +16,25 @@ export function useAsOf(): Date {
   return useMemo(() => new Date(), []);
 }
 
+/** The price-tag drawing used wherever a promotional price is marked. */
+export function PromoTag() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M3 3h8l10 10-8 8L3 11z" />
+      <circle cx="7.5" cy="7.5" r="1.3" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 interface PromoIconProps {
   promo: Promo;
 }
@@ -31,19 +50,7 @@ export function PromoIcon({ promo }: PromoIconProps) {
   const title = promoTitle(promo);
   return (
     <span className="rate-promo" title={title}>
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M3 3h8l10 10-8 8L3 11z" />
-        <circle cx="7.5" cy="7.5" r="1.3" fill="currentColor" stroke="none" />
-      </svg>
+      <PromoTag />
       <span className="visually-hidden"> ({title})</span>
     </span>
   );

@@ -9,6 +9,17 @@ on their own schedule and are not releases.
 
 ### Fixed
 
+- **A yearly figure is now the next 12 months, not this month times twelve.** A promotional price is counted only until
+  it ends and the standard price after it, everywhere a year is shown: the calculator, the generated pages, the MCP
+  server, the VS Code extension and the app. A model that is cheapest only because of a promotion is marked "cheapest
+  today", with the model that costs less over the year named beside it.
+- **Every promotional price carries its end date and the price after it.** The regular price takes over by itself: at
+  midnight UTC in the calculator, and with that morning's price update on the generated pages.
+- **"No batch discount" is said only when the vendor says so.** A missing rate now reads "we have no batch rate on file".
+  Published batch discounts were added for Gemini, Grok, Mistral, Amazon Nova, Kimi and older GPT models.
+- **Grok 4.7 prompts of 200,000 tokens or more are billed at xAI's long-prompt rates** ($4 in, $12 out). They were
+  estimated at the short-prompt rates, half of what xAI charges.
+
 - **Things visitors clicked for nothing now do something** (Clarity recordings, week of 2026-12-20). The logo links
   home on every page, and opens the Estimate view in place inside the calculator. Model names in the Compare table
   open the model's price page. The free-tier verdict is plain words with a dot, no longer a pill that looks like a

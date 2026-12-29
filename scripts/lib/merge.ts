@@ -438,6 +438,10 @@ export function mergeCatalog(input: MergeInput): MergeResult {
       ...(override?.pricing?.batchDiscount !== undefined
         ? { batchDiscount: override.pricing.batchDiscount }
         : {}),
+      ...(override?.pricing?.batchCachedInputDiscount !== undefined
+        ? { batchCachedInputDiscount: override.pricing.batchCachedInputDiscount }
+        : {}),
+      ...(override?.pricing?.noBatchDiscount === true ? { noBatchDiscount: true } : {}),
       // A promotion is published through its last day and not after. The engine
       // already stops applying it on the morning after (`effectivePricing`), so
       // the price a visitor is billed is right either way; what an expired block

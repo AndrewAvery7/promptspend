@@ -115,7 +115,9 @@ function materiallyCheaper(match: ModelMatch, catalog: Catalog): Finding | undef
   // about quality. Saying nothing is better than recommending blind.
   if (capabilityBar === undefined || !targetRow) return undefined;
 
-  const best = cheaper[0];
+  // Cheaper today is not enough: a promotion that ends next week would send
+  // someone to a model that costs more for the rest of the year.
+  const best = cheaper.find((row) => row.scaled.perYear < targetRow.scaled.perYear);
   if (!best) return undefined;
 
   const saved = targetRow.scaled.perMonth - best.scaled.perMonth;
@@ -128,7 +130,7 @@ function materiallyCheaper(match: ModelMatch, catalog: Catalog): Finding | undef
       `${best.model.displayName} scores at or above ${match.model.displayName} on the capability ` +
       `estimate and costs ${formatMoney(best.scaled.perMonth)} a month against ` +
       `${formatMoney(targetRow.scaled.perMonth)} on a standard workload — ` +
-      `${formatMoney(saved * 12)} a year. That estimate is illustrative, not a benchmark, so this is ` +
+      `${formatMoney(targetRow.scaled.perYear - best.scaled.perYear)} over the next 12 months. That estimate is illustrative, not a benchmark, so this is ` +
       `worth testing rather than worth switching to blind.`,
   };
 }

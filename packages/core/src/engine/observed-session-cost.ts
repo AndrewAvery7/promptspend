@@ -1,5 +1,5 @@
 import type { Model, Pricing } from '../pricing/types';
-import { effectivePricing } from './cost';
+import { effectivePricing, promoAssumption, usesLongContextTier } from './cost';
 import { costPico, isExactCost, picoToDollars } from './money';
 
 /**
@@ -55,7 +55,7 @@ interface RateSet {
 
 function ratesFor(pricing: Pricing, requestInput: number): { rates: RateSet; longContext: boolean } {
   const tier = pricing.longContext;
-  if (tier && requestInput > tier.thresholdTokens) {
+  if (tier && usesLongContextTier(pricing, requestInput)) {
     return {
       longContext: true,
       rates: {
@@ -117,7 +117,7 @@ export function observedSessionCost(
   let usedWriteFallback = false;
 
   if (pricing !== model.pricing) {
-    assumptions.push(`Promotional pricing applied (ends ${model.pricing.intro?.until}).`);
+    assumptions.push(promoAssumption(model));
   }
 
   const charge = (count: number, rate: number): number => {

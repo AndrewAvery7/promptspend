@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Catalog } from '@/lib/pricing/catalog';
 import type { Model } from '@/lib/pricing/types';
-import { formatContext, formatCount, formatMoney, formatRate } from '@/lib/engine/format';
-import type { ComparisonRow } from '@/lib/engine/cost';
+import { formatContext, formatCount, formatDay, formatMoney, formatRate } from '@/lib/engine/format';
+import type { ComparisonRow, PricedRow } from '@/lib/engine/cost';
 import { HelpTip, ReviewBadge } from './Disclosure';
 import { CountryFilter } from './CountryFilter';
 import { CountryTag, countryName } from './Flag';
@@ -32,7 +32,7 @@ interface ComparePageProps extends Omit<CompareViewProps, 'countries'> {
   conversationsPerDay: number;
   onOpenEstimate: () => void;
   /** One model's bill for the workload set on Estimate. */
-  costFor: (model: Model) => ComparisonRow;
+  costFor: (model: Model) => PricedRow;
 }
 
 export function CompareView({
@@ -463,7 +463,7 @@ function ValueMap({ catalog, selectedIds, onToggle, countries, asOf }: CompareVi
                   aria-pressed={selected}
                   aria-label={`${model.displayName}, ${formatRate(input.value ?? model.pricing.input)} in and ${formatRate(
                     output.value ?? model.pricing.output,
-                  )} out per million tokens${promo ? ` (promotional rates until ${promo.until})` : ''}. ${
+                  )} out per million tokens${promo ? ` (promotional rates until ${formatDay(promo.until)})` : ''}. ${
                     selected ? 'In your estimate' : 'Add to your estimate'
                   }.`}
                   onClick={() => onToggle(model.id)}
@@ -556,7 +556,7 @@ const CONTEXT_FLOORS = [
 interface CatalogTableProps extends CompareViewProps {
   onCountries: (next: string[]) => void;
   asOf: Date;
-  costFor: (model: Model) => ComparisonRow;
+  costFor: (model: Model) => PricedRow;
   conversationsPerDay: number;
 }
 
