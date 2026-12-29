@@ -88,6 +88,7 @@ import {
   workloadVerdict,
   type BenchmarkEntry,
 } from './featured';
+import { RATE_LABEL } from '../pricing/history';
 import {
   correctionCount,
   hasChartableMove,
@@ -1053,23 +1054,6 @@ export function faqLd(faqs: Faq[]): unknown[] {
 
 // ------------------------------------------------------- price history
 
-const FIELD_LABEL: Record<string, string> = {
-  input: 'Input',
-  output: 'Output',
-  cachedInput: 'Cached input',
-  cacheWrite: 'Cache write',
-  cacheWrite1h: 'Cache write (1 hour)',
-  cacheStoragePerMillionTokenHour: 'Cache storage / hour',
-  batchDiscount: 'Batch discount',
-  batchCachedInputDiscount: 'Batch discount on cached input',
-  'longContext.thresholdTokens': 'Long-context threshold',
-  'longContext.input': 'Long-context input',
-  'longContext.output': 'Long-context output',
-  'intro.input': 'Intro input',
-  'intro.output': 'Intro output',
-  'intro.until': 'Intro rate ends',
-};
-
 function historyValue(raw: string, unit: string): string {
   if (raw === '') return 'not recorded';
   if (unit === 'multiplier') return `×${raw}`;
@@ -1085,7 +1069,7 @@ function historyRow(change: RateChange): string {
       : 'PromptSpend corrected a misreading; the vendor&rsquo;s rate did not move';
   return `            <tr>
               <td class="when">${escapeHtml(change.date)}</td>
-              <th scope="row">${escapeHtml(FIELD_LABEL[change.field] ?? change.field)}</th>
+              <th scope="row">${escapeHtml(RATE_LABEL[change.field] ?? change.field)}</th>
               <td class="num">${escapeHtml(historyValue(change.from, change.unit))}</td>
               <td class="num">${escapeHtml(historyValue(change.to, change.unit))}</td>
               <td class="muted">${what}</td>
@@ -1176,7 +1160,7 @@ function recentChangesSection(set: PageSet, ctx: RenderContext): string {
       return `            <tr>
               <td class="when">${escapeHtml(move.date)}</td>
               <td><a href="${escapeHtml(href(ctx, entry.path))}">${escapeHtml(entry.model.displayName)}</a></td>
-              <th scope="row">${escapeHtml(FIELD_LABEL[move.field] ?? move.field)}</th>
+              <th scope="row">${escapeHtml(RATE_LABEL[move.field] ?? move.field)}</th>
               <td class="num">${escapeHtml(rate(move.from))}</td>
               <td class="num">${escapeHtml(rate(move.to))}</td>
               <td class="num ${change < 0 ? 'save' : 'cost'}">${escapeHtml(`${change < 0 ? '−' : '+'}${formatPercent(Math.abs(change))}`)} <span class="unit">${direction}</span></td>
@@ -2640,7 +2624,7 @@ function changesTable(
           : `<td class="num ${row.change < 0 ? 'save' : 'cost'}">${escapeHtml(`${row.change < 0 ? '−' : '+'}${formatPercent(Math.abs(row.change))}`)} <span class="unit">${row.change < 0 ? 'cut' : 'rise'}</span></td>`;
       return `              <tr>
                 <td>${link(row)}</td>
-                <th scope="row">${escapeHtml(FIELD_LABEL[row.field] ?? row.field)}</th>
+                <th scope="row">${escapeHtml(RATE_LABEL[row.field] ?? row.field)}</th>
                 <td class="num">${changeCell(row.from, row.unit)}</td>
                 <td class="num">${changeCell(row.to, row.unit)}</td>${withPercent ? `\n                ${percent}` : ''}
               </tr>`;

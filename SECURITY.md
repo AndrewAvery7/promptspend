@@ -84,9 +84,11 @@ in spare time, so please allow a reasonable window before disclosing publicly.
 - **Anything that could transmit a pasted prompt.** Prompt text is the only
   sensitive data the page ever holds. It is never sent anywhere. The Content
   Security Policy is generated at build time (`vite.config.ts`) and opens
-  `connect-src` only for the alerts API origin and Turnstile's
-  `challenges.cloudflare.com`, so a compromised dependency has nowhere of its
-  own to send it.
+  `connect-src` only for named hosts: the alerts API, Turnstile, and the
+  measurement and advertising services listed under [Data handling](#data-handling).
+  A compromised dependency could not send text to a server of its own, but it
+  could send it to an account of its own at one of those services. What keeps
+  pasted text away from them is the code and its tests, not the policy.
 - **The alerts API.** Specifically: forging or replaying a `/v1/notify` call;
   using a confirm, unsubscribe or preferences token for a purpose or a
   subscriber it was not issued for; subscribing an address somebody does not
@@ -96,18 +98,21 @@ in spare time, so please allow a reasonable window before disclosing publicly.
   and rationale are in [docs/ALERTS.md](docs/ALERTS.md).
 - **Supply chain**: a dependency, a GitHub Action, or the LiteLLM/OpenRouter
   feeds being used to reach the deployed site. Actions are pinned to commit
-  SHAs; the pricing feeds are treated as untrusted input and cannot publish
-  without passing validation.
-- **Export safety**: the CSV export escapes and formula-neutralises every field
-  (`src/lib/engine/csv.ts`). A way past that is in scope.
+  SHAs, install scripts do not run, a new release waits seven days before it is
+  proposed, and a key reaches only the step that uses it; the pricing feeds are
+  treated as untrusted input and cannot publish without passing validation.
+- **Export safety**: the CSV export escapes and formula-neutralizes every field,
+  on the site (`src/lib/engine/csv.ts`) and in the API (`api/src/catalog.ts`). A
+  way past that is in scope.
 
 ## What is out of scope
 
 - Denial of service against GitHub Pages.
-- Missing headers that GitHub Pages does not allow a static site to set. The
-  CSP and referrer policy are declared in `<meta>` tags for that reason; if you
-  know a way to set real headers there, that is a welcome issue rather than a
-  vulnerability report.
+- The Content Security Policy being in a `<meta>` tag. GitHub Pages cannot set
+  headers. Cloudflare, in front of it, adds the ones a `<meta>` tag cannot carry:
+  `frame-ancestors 'none'`, `X-Frame-Options`, `Strict-Transport-Security`,
+  `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`. One of
+  those going missing is worth reporting.
 - Findings that depend on an attacker already controlling the visitor's browser
   or machine.
 

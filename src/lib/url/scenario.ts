@@ -11,6 +11,7 @@ export {
   clampField,
   decodeScenario,
   encodeScenario,
+  shareUrl,
   type FieldKey,
   type Scenario,
 } from '../../../packages/core/src/url/scenario';

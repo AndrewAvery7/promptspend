@@ -37,9 +37,8 @@
  *      the signature and every asset hash.
  *
  * Needs: a logged-in `wrangler` with R2 access to the promptspend-updates
- * bucket, and the private key at %USERPROFILE%\.promptspend\updates-signing\
- * private-key.pem (or PROMPTSPEND_UPDATES_KEY). The key is read, never printed
- * or copied. See docs/MOBILE_OTA_UPDATES.md.
+ * bucket, and the private signing key (PROMPTSPEND_UPDATES_KEY names its file
+ * when it is not in the usual place). The key is read, never printed or copied. See docs/MOBILE_OTA_UPDATES.md.
  */
 import { spawnSync } from 'node:child_process';
 import { createHash, createPublicKey, randomUUID, sign, verify } from 'node:crypto';
@@ -47,13 +46,12 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkLiveUpdate, madeFor, UPDATE_ORIGIN as ORIGIN } from './lib/live-update.mjs';
 import { nativeFingerprint } from './lib/native-fingerprint.mjs';
 import { commitWithPassedChecks, fitProblems, publishProblems, storeBuildFor } from './lib/release-guard.mjs';
 import { changeRollout, parsePercent, previousUpdate, reissue, withRollout } from './lib/update-release.mjs';
 
-const ORIGIN = 'https://updates.promptspend.dev';
 const BUCKET = 'promptspend-updates';
-const KEY_ID = 'main';
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = resolve(APP, '../..');
 const WRANGLER_DIR = join(REPO, 'updates');
@@ -152,6 +150,7 @@ if (args.rollback) {
     const directive = JSON.stringify({
       type: 'rollBackToEmbedded',
       parameters: { commitTime: new Date().toISOString() },
+      extra: madeFor(platform, runtimeVersions[platform]).directive,
     });
     const record = { kind: 'rollback', directive, signature: signAndCheck(directive) };
     publishRecord(platform, runtimeVersions[platform], record, { directive: JSON.parse(directive) });
@@ -172,7 +171,7 @@ if (args.rollbackToPrevious) {
     }
     const earlier = JSON.parse(r2GetText(historyKey(platform, runtimeVersion, previous.stamp)));
     const id = randomUUID();
-    const manifest = reissue(earlier.manifest, id, new Date().toISOString());
+    const manifest = reissue(earlier.manifest, id, new Date().toISOString(), platform);
     const record = { kind: 'update', manifest, signature: signAndCheck(manifest) };
     log(
       `${platform}: returning to "${previous.message}" (${previous.commit.slice(0, 7)}, ${previous.publishedAt})`,
@@ -205,7 +204,7 @@ try {
       runtimeVersion,
       launchAsset: strip(launchAsset),
       assets: assets.map(strip),
-      metadata: {},
+      metadata: madeFor(platform, runtimeVersion).manifest,
       // expo-constants reads the app config from here once an update is
       // running (expo-linking's scheme, for one), exactly as EAS does.
       extra: { expoClient },
@@ -400,66 +399,19 @@ function attempt(action) {
   }
 }
 
-/**
- * Ask the live server exactly what a phone asks, and check the answer the way
- * expo-updates does: signature against the app's certificate, then every
- * asset against the hash the manifest promises.
- */
+/** Check what the live server offers, and that it is the update just published. */
 async function verifyLive(platform, runtimeVersion, expectedId) {
-  const response = await fetch(`${ORIGIN}/manifest`, {
-    headers: {
-      'expo-protocol-version': '1',
-      'expo-platform': platform,
-      'expo-runtime-version': runtimeVersion,
-      accept: 'application/expo+json;q=0.9, application/json;q=0.8, multipart/mixed',
-      'expo-expect-signature': `sig, keyid="${KEY_ID}", alg="rsa-v1_5-sha256"`,
-      // The first group is in every gradual rollout, so this sees the newest.
-      'expo-extra-params': 'rollout-group="0"',
-    },
-  });
-  if (response.status === 204) {
-    log(`${platform} ${runtimeVersion}: nothing published (phones run the code they shipped with)`);
-    return expectedId === null;
-  }
-  const boundary = /boundary=([^;]+)/.exec(response.headers.get('content-type') ?? '')?.[1];
-  if (response.status !== 200 || !boundary) {
-    console.error(`${platform}: unexpected reply ${response.status} ${response.headers.get('content-type')}`);
+  const result = await checkLiveUpdate({ platform, runtimeVersion, certificate });
+  if (!result.ok) {
+    console.error(result.message);
     return false;
   }
-  const raw = Buffer.from(await response.arrayBuffer()).toString('utf8');
-  for (const chunk of raw.split(`--${boundary}`).slice(1, -1)) {
-    const [head, ...rest] = chunk.replace(/^\r\n/, '').split('\r\n\r\n');
-    const body = rest.join('\r\n\r\n').replace(/\r\n$/, '');
-    const name = /name="([^"]+)"/.exec(head)?.[1];
-    if (name !== 'manifest' && name !== 'directive') continue;
-    const signature = /expo-signature:.*sig="([^"]+)"/i.exec(head)?.[1] ?? '';
-    if (!verify('sha256', Buffer.from(body), certificate, Buffer.from(signature, 'base64'))) {
-      console.error(`${platform}: the ${name} signature does not verify against certs/certificate.pem`);
-      return false;
-    }
-    if (name === 'directive') {
-      log(`${platform} ${runtimeVersion}: rollback directive live and signed (${JSON.parse(body).type})`);
-      return expectedId === null;
-    }
-    const manifest = JSON.parse(body);
-    if (expectedId && manifest.id !== expectedId) {
-      console.error(`${platform}: live manifest is ${manifest.id}, expected ${expectedId}`);
-      return false;
-    }
-    for (const asset of [manifest.launchAsset, ...manifest.assets]) {
-      const bytes = Buffer.from(await (await fetch(asset.url)).arrayBuffer());
-      if (createHash('sha256').update(bytes).digest('base64url') !== asset.hash) {
-        console.error(`${platform}: asset ${asset.key} does not match its hash`);
-        return false;
-      }
-    }
-    log(
-      `${platform} ${runtimeVersion}: live update ${manifest.id} verified (signature + ${1 + manifest.assets.length} files)`,
-    );
-    return true;
+  log(result.message);
+  if (expectedId && result.id !== expectedId) {
+    console.error(`${platform}: live manifest is ${result.id ?? result.kind}, expected ${expectedId}`);
+    return false;
   }
-  console.error(`${platform}: reply had no manifest or directive part`);
-  return false;
+  return true;
 }
 
 function resolveRuntimeVersion(platform) {

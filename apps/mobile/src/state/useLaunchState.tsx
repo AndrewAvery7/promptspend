@@ -13,7 +13,12 @@ import {
 } from 'react';
 import { AppState } from 'react-native';
 
-import { Catalog, SUGGESTED_CACHE_SHARE, type Scenario as SharedScenario } from '@promptspend/core';
+import {
+  Catalog,
+  DEFAULT_SCENARIO,
+  SUGGESTED_CACHE_SHARE,
+  type Scenario as SharedScenario,
+} from '@promptspend/core';
 import { hasExactTokenizer } from '@promptspend/core/tokenize/exact';
 
 import {
@@ -58,14 +63,15 @@ export interface WorkloadState {
   userTokens: number;
 }
 
+/** The website's starting values, so both open on the same estimate. */
 export const DEFAULT_WORKLOAD: WorkloadState = {
-  conversationsPerDay: 2500,
-  monthlyActiveUsers: 1000,
-  outputTokens: 900,
-  revenuePerUserPerMonth: 0,
-  systemTokens: 800,
-  turns: 6,
-  userTokens: 400,
+  conversationsPerDay: DEFAULT_SCENARIO.conversationsPerDay,
+  monthlyActiveUsers: DEFAULT_SCENARIO.monthlyActiveUsers,
+  outputTokens: DEFAULT_SCENARIO.outputTokens,
+  revenuePerUserPerMonth: DEFAULT_SCENARIO.revenuePerUserPerMonth,
+  systemTokens: DEFAULT_SCENARIO.systemTokens,
+  turns: DEFAULT_SCENARIO.turns,
+  userTokens: DEFAULT_SCENARIO.userTokens,
 };
 
 export interface ScenarioPreset {
@@ -166,6 +172,9 @@ export interface SavedScenario extends ActiveDraft {
 }
 
 interface LaunchStateValue {
+  /** The models a "Get price alerts" button asked for; a new object each time. */
+  alertRequest: { modelIds: string[] } | null;
+  requestAlertsFor: (modelIds: string[]) => void;
   applySharedScenario: (scenario: SharedScenario) => void;
   applyPreset: (preset: ScenarioPreset) => void;
   batchEnabled: boolean;
@@ -290,6 +299,8 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
   const [checking, setChecking] = useState(true);
   const [checkFailed, setCheckFailed] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [alertRequest, setAlertRequest] = useState<{ modelIds: string[] } | null>(null);
+  const requestAlertsFor = useCallback((modelIds: string[]) => setAlertRequest({ modelIds }), []);
   const [savedScenarios, setSavedScenarios] = useState<SavedScenario[]>([]);
   const [onboardingComplete, setOnboardingComplete] = useState(false);
   const [persistenceNotice, setPersistenceNotice] = useState<string | null>(null);
@@ -770,6 +781,8 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
 
   const value = useMemo<LaunchStateValue>(
     () => ({
+      alertRequest,
+      requestAlertsFor,
       applySharedScenario,
       applyPreset,
       batchEnabled,
@@ -857,6 +870,8 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
       workload,
     }),
     [
+      alertRequest,
+      requestAlertsFor,
       applyPreset,
       applySharedScenario,
       changePromptInputs,
