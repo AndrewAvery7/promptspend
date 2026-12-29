@@ -106,6 +106,8 @@ async function manifest(request: Request, env: Env): Promise<Response> {
 
   const record = choose((await stored.json()) as ReleaseRecord, request.headers.get('expo-extra-params'));
   if (!record) return new Response(null, { status: 204, headers: PROTOCOL_HEADERS });
+  // A failed check leaves the phone on the code it has, which is the safe side.
+  if (!isFor(record, platform, runtimeVersion)) return text(500, 'the stored release is for another build');
   const signatureHeader = `sig="${record.signature}", keyid="${KEY_ID}"`;
 
   if (record.kind === 'rollback') {
@@ -147,6 +149,32 @@ export function choose(record: ReleaseRecord, extraParams: string | null): Signe
   const group = /(?:^|,)\s*rollout-group="(\d{1,2})"/.exec(extraParams ?? '')?.[1];
   const included = group !== undefined && (Number(group) + 1) * (100 / ROLLOUT_GROUPS) <= rollout.percent;
   return included ? release : rollout.fallback;
+}
+
+/**
+ * Was this release signed for the build that is asking?
+ *
+ * The signature proves who made a release, not where it belongs, so a record
+ * stored under the wrong name would otherwise be served and accepted. The signed
+ * text names its version and, since 2026-12-29, its platform; older releases name
+ * no platform and are served as before.
+ */
+export function isFor(release: SignedRelease, platform: string, runtimeVersion: string): boolean {
+  if (release.kind === 'update') {
+    const manifest = JSON.parse(release.manifest) as {
+      runtimeVersion?: string;
+      metadata?: { platform?: string };
+    };
+    return (
+      manifest.runtimeVersion === runtimeVersion && (manifest.metadata?.platform ?? platform) === platform
+    );
+  }
+  const { extra } = JSON.parse(release.directive) as {
+    extra?: { platform?: string; runtimeVersion?: string };
+  };
+  return (
+    (extra?.runtimeVersion ?? runtimeVersion) === runtimeVersion && (extra?.platform ?? platform) === platform
+  );
 }
 
 async function asset(hash: string, env: Env): Promise<Response> {
