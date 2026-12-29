@@ -4,9 +4,7 @@ import {
   AccessibilityInfo,
   ActivityIndicator,
   Alert,
-  KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,6 +12,7 @@ import {
   View,
 } from 'react-native';
 
+import { AboveKeyboard } from '@/components/AboveKeyboard';
 import { AppText as Text } from '@/components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -112,11 +111,7 @@ export function SavedScenarioSheet({
       visible
     >
       <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
-        <KeyboardAvoidingView
-          testID="saved-scenario-keyboard"
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.flex}
-        >
+        <AboveKeyboard testID="saved-scenario-keyboard">
           <ScrollView
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
@@ -241,7 +236,7 @@ export function SavedScenarioSheet({
               </Pressable>
             </View>
           </ScrollView>
-        </KeyboardAvoidingView>
+        </AboveKeyboard>
       </SafeAreaView>
     </Modal>
   );
