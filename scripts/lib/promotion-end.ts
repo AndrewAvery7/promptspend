@@ -11,7 +11,8 @@
  *
  *   - it is past 12:00 UTC on the day after, when the date is over everywhere;
  *   - the row is not flagged for review;
- *   - the vendor's page, read after the end, no longer shows the promotion.
+ *   - the vendor's page, read after the end, no longer shows the promotion. A
+ *     page that cannot be read gets one more day.
  *
  * While it waits, subscribers are taken to know what they were last told: the
  * promotion is on. That matters twice over. The sync takes an expired promotion
@@ -113,6 +114,12 @@ export function reasonToWait(id: string, promotion: LapsedPromotion, seen: Sight
   }
   if (item.pagePromo || (item.page && readsAs(item.page, promotion.intro))) {
     return "the vendor's page still shows the promotional price";
+  }
+  // One bad reading gets a second morning. After that the stated date decides,
+  // and the message claims no more than that.
+  const secondMorning = promotion.announceFrom.getTime() + DAY_MS;
+  if (item.status === 'unconfirmed' && !item.page && seen.at.getTime() < secondMorning) {
+    return "the vendor's page could not be read today";
   }
   return null;
 }

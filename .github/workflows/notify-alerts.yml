@@ -10,9 +10,11 @@ name: Notify price alerts
 # use GITHUB_TOKEN, which GitHub deliberately prevents from triggering another
 # workflow; sync-pricing.yml therefore dispatches this workflow explicitly only
 # after it has successfully pushed a published catalog to main. The daily check
-# is started on time by the alerts Worker (worker/src/sync-watch.ts), which also
-# starts it again if the day's latest run failed; the schedule below is the backup,
-# because GitHub starts scheduled runs hours late.
+# is started on time by the alerts Worker (worker/src/sync-watch.ts), after 12:00
+# UTC because that is when an ending from the day before may be announced
+# (scripts/lib/promotion-end.ts). The Worker also starts it again if the latest run
+# failed; the schedule below is the backup, because GitHub starts scheduled runs
+# hours late.
 #
 # "The last time it succeeded" is read from this workflow's own run history, so
 # a run that failed, was dropped from the queue or started late is caught up by
@@ -26,7 +28,7 @@ on:
     paths:
       - 'public/data/pricing.json'
   schedule:
-    - cron: '43 9 * * *'
+    - cron: '43 12 * * *'
   workflow_dispatch:
     inputs:
       daily_check:

@@ -152,12 +152,15 @@ describe('the end of a promotion', () => {
     expect(run!.changes[0]!.promotion).toEqual({ event: 'ended', until: '2026-12-27' });
   });
 
-  it('claims no check when the page could not be read', () => {
-    const [run] = play(
+  it('gives a page that could not be read one more day, then claims no check', () => {
+    const page = { status: 'unconfirmed' as const };
+    const runs = play(
       { at: '2026-12-27T07:22:00Z', catalog: onSale },
-      { at: '2026-12-28T13:17:00Z', catalog: lapsed, page: { status: 'unconfirmed' } },
+      { at: '2026-12-28T13:17:00Z', catalog: lapsed, page },
+      { at: '2026-12-29T13:17:00Z', catalog: lapsed, page },
     );
-    expect(run!.changes[0]!.promotion).not.toHaveProperty('checkedOn');
+    expect(events(runs)).toEqual([[], ['ended']]);
+    expect(runs[1]!.changes[0]!.promotion).not.toHaveProperty('checkedOn');
   });
 
   it('stays told: a flag raised later does not bring it back', () => {
