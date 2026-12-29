@@ -21,7 +21,7 @@ function viewFromHash(): ViewId | null {
   return VIEWS.some((v) => v.id === id) ? (id as ViewId) : null;
 }
 import { Ticker } from '@/components/Ticker';
-import { HomeGuides } from '@/components/HomeGuides';
+import { HomeGuidesDrawn } from '@/components/HomeGuidesDrawn';
 import { EstimateView } from '@/components/EstimateView';
 import { jumpTo } from '@/components/jumpTo';
 import { LazyView } from '@/components/LazyView';
@@ -381,7 +381,7 @@ function Workspace({ catalog }: { catalog: Catalog }) {
             }}
           />
         )}
-        {view === 'estimate' && <HomeGuides base={import.meta.env.BASE_URL} newest={__PS_NEWEST_MODELS__} />}
+        {view === 'estimate' && <HomeGuidesDrawn />}
         {view === 'compare' && (
           <LazyView key="compare" onShown={showTarget}>
             <CompareView

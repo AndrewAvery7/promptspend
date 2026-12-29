@@ -30,11 +30,8 @@ export function dispatchReceiptEvent(action: string) {
  * from the data, not stored, so editing the two sample fields by hand ends it
  * the same way an import does.
  */
-export function isSampleReceipt(data: ShareReceiptData): boolean {
-  return (
-    data.conversation === DEFAULT_SHARE_RECEIPT.conversation ||
-    data.estimatedTokens === DEFAULT_SHARE_RECEIPT.estimatedTokens
-  );
+export function isSampleReceipt(data: ShareReceiptData, sample = DEFAULT_SHARE_RECEIPT): boolean {
+  return data.conversation === sample.conversation || data.estimatedTokens === sample.estimatedTokens;
 }
 
 async function svgToPngFile(data: ShareReceiptData, isExample: boolean): Promise<File> {
@@ -63,8 +60,11 @@ function downloadFile(file: File) {
   URL.revokeObjectURL(url);
 }
 
-export function ShareReceiptBuilder() {
-  const [data, setData] = useState<ShareReceiptData>(DEFAULT_SHARE_RECEIPT);
+export function ShareReceiptBuilder({ example }: { example?: ShareReceiptData }) {
+  const sample = example ?? DEFAULT_SHARE_RECEIPT;
+  /** Null until something is typed or imported, so the sample can follow the live prices. */
+  const [own, setData] = useState<ShareReceiptData | null>(null);
+  const data = own ?? sample;
   const [assistantJson, setAssistantJson] = useState('');
   const [status, setStatus] = useState<BuilderStatus>({ kind: 'idle', message: '' });
   const [busyAction, setBusyAction] = useState<'download' | 'share' | null>(null);
@@ -72,7 +72,7 @@ export function ShareReceiptBuilder() {
   // An imported block replaces the whole sample, even when it happens to say
   // "47 visible turns" too, so it is never stamped as one.
   const [imported, setImported] = useState(false);
-  const isExample = !imported && isSampleReceipt(data);
+  const isExample = !imported && isSampleReceipt(data, sample);
 
   const importJson = () => {
     try {
@@ -126,9 +126,9 @@ export function ShareReceiptBuilder() {
         </div>
       </div>
       <p className="share-builder__intro">
-        Paste the structured block from your AI audit, review the facts, then download or share a private,
-        locally generated PNG. Nothing is uploaded. Until you import your own result, the preview is an
-        example and its image says so.
+        Paste the block at the end of the assistant&apos;s answer, check it, then save or share it as a
+        picture. It is made in your browser and nothing is uploaded. Until you import your own result, the
+        preview is an example, and its picture says so.
       </p>
 
       {/* Masked for Microsoft Clarity as a whole: the preview card and the edit
@@ -136,7 +136,7 @@ export function ShareReceiptBuilder() {
       <div className="share-builder__grid" data-clarity-mask="true">
         <div className="share-builder__controls">
           <label htmlFor="receipt-json">
-            <b>Assistant receipt JSON</b>
+            <b>The assistant&apos;s receipt block</b>
           </label>
           <textarea
             id="receipt-json"
@@ -158,7 +158,7 @@ export function ShareReceiptBuilder() {
                   <input
                     value={data[key]}
                     maxLength={key === 'note' ? 180 : 90}
-                    onChange={(event) => setData((current) => ({ ...current, [key]: event.target.value }))}
+                    onChange={(event) => setData({ ...data, [key]: event.target.value })}
                   />
                 </label>
               ))}
