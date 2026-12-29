@@ -3,14 +3,15 @@ slug: cheapest-llm-api
 title: What Is the Cheapest LLM API? December 2026 Prices
 description: Amazon Nova Micro is the cheapest LLM API at list price, $0.035 in and $0.14 out per million tokens. 141 models from 23 labs compared, prices as of Dec 21.
 published: 2026-12-21
+updated: 2026-12-29
 category: cost-guide
 image: /writing/cheapest-llm-api/cover.png
 imageAlt: Bar chart of the cost of 10,000 typical requests on the cheapest current model from each of ten major labs, at list prices confirmed December 21, 2026: Amazon Nova Micro $1.40, Mistral Ministral 3 3B $2.50, Microsoft Phi-4-mini $3.00, Alibaba Qwen 4 35B A3B $3.00, Meta Muse Ember 1.1 $3.15, OpenAI GPT-6 Luna $4.50, Anthropic Claude Haiku 5.5 $4.50, DeepSeek V4.1 Flash $12.00 at peak-hour rates, Google Gemini 3.1 Flash Lite $12.50, xAI Grok 4.20 $37.50
 ---
 
-The cheapest LLM API at list price today is Amazon Nova Micro, at $0.035 per million input tokens and $0.14 per million output tokens. Among the three best-known labs, OpenAI's GPT-6 Luna and Anthropic's Claude Haiku 5.5 tie at $0.10 in and $0.50 out, and Google's cheapest current model, Gemini 3.1 Flash Lite, costs $0.25 in and $1.50 out. Every price below was last confirmed on December 21, 2026.
+The cheapest LLM API at list price is Amazon Nova Micro, at $0.035 per million input tokens and $0.14 per million output tokens. Among the three best-known labs, OpenAI's GPT-6 Luna and Anthropic's Claude Haiku 5.5 tie at $0.10 in and $0.50 out, and Google's cheapest current model, Gemini 3.1 Flash Lite, costs $0.25 in and $1.50 out. Those prices were confirmed on December 29, 2026. The tables below refill from PromptSpend's catalog every morning; the commentary around them was written on December 21, 2026.
 
-That answer comes from PromptSpend's live catalog of 141 current general-purpose models from 23 labs. At the other end, GPT-5.5 Pro charges $30 in and $180 out, so the same request costs about a thousand times more on it than on Nova Micro. This article lists the cheapest models overall and the cheapest from each major lab, then covers the discounts that lower prices further and the costs a per-token price doesn't show.
+That answer comes from PromptSpend's live catalog, which held 141 current general-purpose models from 23 labs when this was written. At the other end, GPT-5.5 Pro charges $30 in and $180 out, so the same request costs about a thousand times more on it than on Nova Micro. This article lists the cheapest models overall and the cheapest from each major lab, then covers the discounts that lower prices further and the costs a per-token price doesn't show.
 
 ## How we compared prices
 
@@ -25,22 +26,9 @@ The rules for this comparison:
 
 ## The 10 cheapest LLM APIs right now
 
-| Model          | Lab       | Input $/M | Output $/M | Blended $/M | Context window |
-| -------------- | --------- | --------: | ---------: | ----------: | -------------: |
-| Nova Micro     | Amazon    |     0.035 |       0.14 |       0.061 |           128K |
-| Ministral 3 3B | Mistral   |      0.10 |       0.10 |       0.100 |           262K |
-| Nova Lite      | Amazon    |      0.06 |       0.24 |       0.105 |           300K |
-| Hy4 Flash      | Tencent   |      0.07 |      0.281 |       0.123 |             1M |
-| Phi-4-mini     | Microsoft |     0.075 |       0.30 |       0.131 |           131K |
-| Qwen 4 35B A3B | Alibaba   |      0.06 |       0.36 |       0.135 |             1M |
-| Muse Ember 1.1 | Meta      |      0.07 |       0.35 |       0.140 |             1M |
-| Ministral 3 8B | Mistral   |      0.15 |       0.15 |       0.150 |           262K |
-| Step 3.5 Flash | StepFun   |      0.10 |       0.30 |       0.150 |           256K |
-| Mistral 5 Nano | Mistral   |     0.105 |       0.30 |       0.154 |             1M |
+[[cheapest: 10]]
 
-All prices last confirmed December 21, 2026.
-
-The bottom of the market is crowded: these ten models come from seven labs and sit within about ten cents of each other on the blended price. Ministral 3 3B and 8B charge the same rate for input and output, which makes them unusually cheap for jobs that write long answers. And four of the ten accept about a million tokens of context, so a low price doesn't force you onto a short prompt.
+The bottom of the market is crowded. On December 21 the ten cheapest models came from seven labs and sat within about ten cents of each other on the blended price. Ministral 3 3B and 8B charge the same rate for input and output, which makes them unusually cheap for jobs that write long answers. And four of those ten accept about a million tokens of context, so a low price doesn't force you onto a short prompt.
 
 One caution: Amazon's Nova Micro and Nova Lite prices in PromptSpend come from the LiteLLM open-source price list and were then checked against Amazon's Bedrock pricing page. Those figures are for the US East (N. Virginia) region, and Bedrock prices can differ by region, so check the one you plan to use.
 
@@ -48,24 +36,13 @@ One caution: Amazon's Nova Micro and Nova Lite prices in PromptSpend come from t
 
 Most teams start with a lab they already know. Here is the lowest-priced current model from each of ten major labs, with the cost of 10,000 typical requests (2,000 tokens in, 500 out each).
 
-| Lab       | Cheapest current model           | Input $/M | Output $/M | 10,000 requests |
-| --------- | -------------------------------- | --------: | ---------: | --------------: |
-| Amazon    | Nova Micro                       |     0.035 |       0.14 |           $1.40 |
-| Mistral   | Ministral 3 3B                   |      0.10 |       0.10 |           $2.50 |
-| Microsoft | Phi-4-mini                       |     0.075 |       0.30 |           $3.00 |
-| Alibaba   | Qwen 4 35B A3B                   |      0.06 |       0.36 |           $3.00 |
-| Meta      | Muse Ember 1.1                   |      0.07 |       0.35 |           $3.15 |
-| OpenAI    | GPT-6 Luna                       |      0.10 |       0.50 |           $4.50 |
-| Anthropic | Claude Haiku 5.5                 |      0.10 |       0.50 |           $4.50 |
-| DeepSeek  | DeepSeek V4.1 Flash (peak hours) |      0.30 |       1.20 |          $12.00 |
-| Google    | Gemini 3.1 Flash Lite            |      0.25 |       1.50 |          $12.50 |
-| xAI       | Grok 4.20                        |      1.25 |       2.50 |          $37.50 |
+[[cheapest-by-lab: amazon, mistral, microsoft, alibaba, meta, openai, anthropic, deepseek, google, xai]]
 
-All prices last confirmed December 21, 2026. DeepSeek charges half these rates outside its peak hours (peak is 01:00 to 04:00 and 06:00 to 10:00 UTC, Monday to Friday).
+DeepSeek's row is its peak-hour price. It charges half that outside its peak hours (peak is 01:00 to 04:00 and 06:00 to 10:00 UTC, Monday to Friday).
 
 The math for one row, so you can check it: 10,000 requests send 20 million input tokens and receive 5 million output tokens. For GPT-6 Luna that is 20 × $0.10 plus 5 × $0.50, or $2 plus $2.50, which makes $4.50.
 
-DeepSeek, long known as the budget option, is no longer near the bottom: its cheapest current model costs more than eight times as much as Nova Micro per request at peak-hour rates, and about four times as much off-peak. And xAI's cheapest current model, Grok 4.20, costs more than eight times as much as OpenAI's and Anthropic's cheapest.
+DeepSeek, long known as the budget option, is no longer near the bottom: on December 21 its cheapest current model cost more than eight times as much as Nova Micro per request at peak-hour rates, and about four times as much off-peak. And xAI's cheapest current model, Grok 4.20, cost more than eight times as much as OpenAI's and Anthropic's cheapest.
 
 ## Discounts that push the floor lower
 
@@ -81,18 +58,11 @@ Say 1,500 of the 2,000 input tokens in our typical request are a repeated system
 
 Batch processing is the second. OpenAI and Anthropic both take 50% off requests you submit as a batch and collect later. That puts GPT-6 Luna and Claude Haiku 5.5 at $0.05 in and $0.25 out, about $2.25 for our 10,000 requests, cheaper than every model in the main table except Nova Micro.
 
-The third is a promotion. Several labs are running introductory prices right now, each with an end date:
+The third is a promotion: an introductory price with an end date.
 
-| Model                   | Promo price (in / out) | Price after the promo (in / out) | Promo ends                       |
-| ----------------------- | ---------------------: | -------------------------------: | -------------------------------- |
-| Upstage Solar Mini 4.5  |          $0.03 / $0.12 |                    $0.10 / $0.40 | January 6, 2027                  |
-| Google Gemini 3.8 Flash |          $0.75 / $3.75 |                    $1.50 / $7.50 | December 31, 2026                |
-| Google Gemini 3.6 Flash |          $0.75 / $3.75 |                    $1.50 / $7.50 | December 31, 2026                |
-| Tencent Hy4             |       $0.417 / $1.2505 |                  $0.834 / $2.501 | December 31, 2026 (Beijing time) |
+[[promotions]]
 
-All prices last confirmed December 21, 2026. Tencent states Hy4's promotion as 50% off its list price; the dollar figures are that discount applied.
-
-Until January 6, Solar Mini 4.5 is the cheapest model in the catalog, at a blended $0.0525 per million tokens. After that its price more than triples. Plan budgets on the price after the promotion, and treat the promotion as a bonus.
+On December 21 the cheapest model of all was on a promotion: Upstage's Solar Mini 4.5, at a blended $0.0525 per million tokens until January 6, 2027, after which its price more than triples. Plan budgets on the price after the promotion, and treat the promotion as a bonus.
 
 ## What a per-token price doesn't show
 
@@ -115,7 +85,7 @@ Four things can make a model with a low per-token price cost more than it looks.
 
 **What is the cheapest LLM API right now?**
 
-At standard list price, Amazon Nova Micro, at $0.035 per million input tokens and $0.14 per million output tokens (confirmed December 21, 2026). Until January 6, 2027, Upstage's introductory price for Solar Mini 4.5, $0.03 in and $0.12 out, is lower still.
+At standard list price, Amazon Nova Micro, at $0.035 per million input tokens and $0.14 per million output tokens (confirmed December 29, 2026). An introductory price can be lower for a while: on that day Upstage's Solar Mini 4.5 was at $0.03 in and $0.12 out.
 
 **Which is cheaper, OpenAI or Anthropic?**
 
@@ -123,7 +93,7 @@ At the low end they are tied: GPT-6 Luna and Claude Haiku 5.5 both cost $0.10 in
 
 **Is DeepSeek still the cheapest?**
 
-Not anymore. DeepSeek V4.1 Flash costs $0.30 in and $1.20 out during peak hours, and about 40 current models are cheaper on the blended price. Off-peak, its rates halve to $0.15 and $0.60. Its cached-input price, $0.006, is still one of the lowest anywhere.
+Not anymore. DeepSeek V4.1 Flash costs $0.30 in and $1.20 out during peak hours, and about 40 current models were cheaper on the blended price on December 21, 2026. Off-peak, its rates halve to $0.15 and $0.60. Its cached-input price, $0.006, is still one of the lowest anywhere.
 
 **How much does one AI request cost?**
 

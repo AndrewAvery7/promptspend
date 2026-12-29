@@ -3,16 +3,21 @@ import { Tabs, usePathname } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { AppState, type ColorValue } from 'react-native';
+import { AppState } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { LaunchStateProvider, useLaunchState } from '@/state/useLaunchState';
 import { GuidedTourProvider } from '@/components/GuidedTour';
-import { AppText, FONT_FAMILIES } from '@/components/AppText';
+import { fontFace } from '@/components/AppText';
 import { UpdateReadyBar } from '@/components/UpdateReadyBar';
+import { noteScreen, reportCrashes } from '@/lib/errorReports';
 import { getTabBarNavigatorStyle } from '@/lib/tabBarLayout';
 import { MobileThemeProvider, useMobileTheme } from '@/theme/useMobileTheme';
 import { askToTrack, initUsageStats, refreshAdConsent, trackEvent, trackScreen } from '@/lib/usageStats';
+
+export { AppErrorBoundary as ErrorBoundary } from '@/components/ErrorScreen';
+
+reportCrashes();
 
 // Expo Router reads this before the tab navigator mounts. Keeping Home as the
 // anchor puts it beneath any deep-linked tab, so back navigation lands there.
@@ -69,6 +74,7 @@ function UsageStatsTracker() {
       .catch(() => void initUsageStats());
   }, []);
   useEffect(() => {
+    noteScreen(pathname);
     trackScreen(pathname);
   }, [pathname]);
   return null;
@@ -89,9 +95,8 @@ function ThemedTabs() {
           tabBarInactiveTintColor: theme.mutedText,
           tabBarItemStyle: { minHeight: 58, paddingHorizontal: 0, paddingVertical: 4 },
           tabBarLabelStyle: {
-            fontFamily: FONT_FAMILIES.body,
+            ...fontFace('body', 600),
             fontSize: 11,
-            fontWeight: '600',
             lineHeight: 13,
           },
           tabBarStyle: {
@@ -142,11 +147,11 @@ function ThemedTabs() {
         <Tabs.Screen
           name="data"
           options={{
-            tabBarAccessibilityLabel: 'Data and Alerts',
+            tabBarAccessibilityLabel: 'Alerts and pricing data',
             tabBarIcon: ({ color, focused, size }) => (
               <Ionicons color={color as string} name={focused ? 'pulse' : 'pulse-outline'} size={size} />
             ),
-            tabBarLabel: ({ color }) => <DataAlertsTabLabel color={color} />,
+            tabBarLabel: 'Alerts',
             title: 'Data & Alerts',
           }}
         />
@@ -162,18 +167,5 @@ function ThemedTabs() {
         />
       </Tabs>
     </>
-  );
-}
-
-function DataAlertsTabLabel({ color }: { color: ColorValue }) {
-  return (
-    <AppText
-      maxFontSizeMultiplier={1.35}
-      ellipsizeMode="tail"
-      numberOfLines={1}
-      style={{ color, fontSize: 9, fontWeight: '600', lineHeight: 12, textAlign: 'center' }}
-    >
-      Data &amp; Alerts
-    </AppText>
   );
 }

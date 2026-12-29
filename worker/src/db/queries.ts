@@ -7,6 +7,7 @@
  */
 
 import { bytesToB64url, randomBytes } from '../lib/bytes';
+import type { ChangeSet } from '../changes';
 
 export type SubscriberKind = 'email' | 'push';
 export type Cadence = 'instant' | 'weekly';
@@ -316,6 +317,18 @@ export async function upsertPushSubscription(
     .first<PushSubscriptionRow>())!;
 }
 
+/** Save what a device chose, without saying anything about whether it works. */
+export async function savePushChoices(
+  db: D1Database,
+  id: string,
+  input: { p256dh: string; auth: string; scope: Scope },
+): Promise<void> {
+  await db
+    .prepare('UPDATE push_subscriptions SET p256dh = ?, auth = ?, scope = ?, last_seen_at = ? WHERE id = ?')
+    .bind(input.p256dh, input.auth, input.scope, nowIso(), id)
+    .run();
+}
+
 export async function findPushById(db: D1Database, id: string): Promise<PushSubscriptionRow | null> {
   return db.prepare('SELECT * FROM push_subscriptions WHERE id = ?').bind(id).first<PushSubscriptionRow>();
 }
@@ -470,6 +483,18 @@ export async function eventsById(db: D1Database, ids: string[]): Promise<EventRo
   return results;
 }
 
+/** What other events said that were measured from the same starting point. */
+export async function setsSince(db: D1Database, since: string, exceptId: string): Promise<ChangeSet[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT payload FROM events
+        WHERE id != ? AND json_valid(payload) AND json_extract(payload, '$.since') = ?`,
+    )
+    .bind(exceptId, since)
+    .all<{ payload: string }>();
+  return results.map((row) => JSON.parse(row.payload) as ChangeSet);
+}
+
 // ---------------------------------------------------------------- rate limit
 
 /**
@@ -505,8 +530,8 @@ export async function withinRateLimit(
   return (row?.count ?? 0) <= limit;
 }
 
-/** Whether a counter has gone past its limit in the current window, without adding to it. */
-export async function overRateLimit(
+/** Whether a counter has reached its limit in the current window, asked without adding to it. */
+export async function usedUp(
   db: D1Database,
   bucket: string,
   limit: number,
@@ -514,16 +539,20 @@ export async function overRateLimit(
 ): Promise<boolean> {
   const windowStart = Math.floor(Date.now() / 1000 / windowSeconds) * windowSeconds;
   const row = await db
-    .prepare('SELECT 1 AS over_limit FROM rate_limits WHERE bucket = ? AND window_start = ? AND count > ?')
+    .prepare('SELECT 1 AS used_up FROM rate_limits WHERE bucket = ? AND window_start = ? AND count >= ?')
     .bind(bucket, windowStart, limit)
     .first();
   return row !== null;
 }
 
-/** Housekeeping for the cron: counters are worthless once their window passes. The longest is a day. */
+/**
+ * Housekeeping for the cron: counters are worthless once their window passes.
+ * The longest is a day. App error counts share the table (`app-errors.ts`) and
+ * stay until they have been reported.
+ */
 export async function pruneRateLimits(db: D1Database, olderThanSeconds = 48 * 3600): Promise<void> {
   await db
-    .prepare('DELETE FROM rate_limits WHERE window_start < ?')
+    .prepare(`DELETE FROM rate_limits WHERE window_start < ? AND bucket NOT LIKE 'app-error|%'`)
     .bind(Math.floor(Date.now() / 1000) - olderThanSeconds)
     .run();
 }

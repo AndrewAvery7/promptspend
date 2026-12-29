@@ -1,3 +1,5 @@
+import { formatClock } from './format';
+
 interface PriceCheckInput {
   refreshedAt: Date;
   /** Whether a newer download is on its way. */
@@ -17,10 +19,5 @@ export function priceCheckLine({ checking, failed, now, refreshedAt }: PriceChec
 }
 
 function downloadTime(date: Date, now: Date): string {
-  const sameDay = date.toDateString() === now.toDateString();
-  return new Intl.DateTimeFormat('en-US', {
-    ...(sameDay ? {} : { month: 'short', day: 'numeric' }),
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(date);
+  return formatClock(date, date.toDateString() !== now.toDateString());
 }

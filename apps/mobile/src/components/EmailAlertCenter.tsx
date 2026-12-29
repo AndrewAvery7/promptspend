@@ -26,7 +26,6 @@ import {
   alertDraftValidationMessage,
   emailValidationMessage,
   fetchAlertsConfig,
-  fetchEmailAlertPreferences,
   requestEmailManagementCode,
   saveEmailAlertPreferences,
   subscribeEmailAlerts,
@@ -48,6 +47,7 @@ import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import { trackEvent } from '@/lib/usageStats';
 import { Catalog, type Model } from '@promptspend/core';
+import { LiveText, LiveView } from '@/components/Live';
 
 type Mode = 'subscribe' | 'manage';
 type VerificationPurpose = 'manage' | 'subscribe';
@@ -55,29 +55,27 @@ type PendingVerification = { nonce: string; purpose: VerificationPurpose };
 
 export function EmailAlertCenter({
   catalog,
-  preferencesToken,
   tourScrollRef,
 }: {
   catalog: Catalog;
-  preferencesToken?: string;
   tourScrollRef?: RefObject<ScrollViewInstance | null>;
 }) {
   const { isDark, theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [config, setConfig] = useState<AlertsConfig | null>(null);
   const [configAttempt, setConfigAttempt] = useState(0);
-  const [mode, setMode] = useState<Mode>(preferencesToken ? 'manage' : 'subscribe');
+  const [mode, setMode] = useState<Mode>('subscribe');
   const [draft, setDraft] = useState<EmailAlertDraft>({
     cadence: 'weekly',
     email: '',
     models: [],
     scope: 'all',
   });
-  const [token, setToken] = useState(preferencesToken ?? '');
+  const [token, setToken] = useState('');
   const [preferences, setPreferences] = useState<EmailAlertPreferences | null>(null);
   const [code, setCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
-  const [busy, setBusy] = useState(Boolean(preferencesToken));
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -131,22 +129,6 @@ export function EmailAlertCenter({
       active = false;
     };
   }, [configAttempt]);
-
-  useEffect(() => {
-    if (!preferencesToken) return;
-    void fetchEmailAlertPreferences(preferencesToken)
-      .then((value) => {
-        setPreferences(value);
-        setDraft(draftFromPreferences(value));
-        setToken(preferencesToken);
-      })
-      .catch(() => {
-        setToken('');
-        setPreferences(null);
-        setError('That email link is invalid or expired. Request a new secure code below.');
-      })
-      .finally(() => setBusy(false));
-  }, [preferencesToken]);
 
   const runWithVerification = (purpose: VerificationPurpose) => {
     setError(null);
@@ -289,7 +271,7 @@ export function EmailAlertCenter({
 
   if (!config) {
     return (
-      <View accessibilityLiveRegion="polite" style={styles.statusCard}>
+      <LiveView style={styles.statusCard}>
         {error ? (
           <>
             <Ionicons color={theme.warning} name="cloud-offline-outline" size={24} />
@@ -314,7 +296,7 @@ export function EmailAlertCenter({
             <Text style={styles.body}>Checking the secure alerts service…</Text>
           </>
         )}
-      </View>
+      </LiveView>
     );
   }
 
@@ -506,15 +488,11 @@ export function EmailAlertCenter({
       )}
 
       {error && (
-        <Text accessibilityLiveRegion="assertive" accessibilityRole="alert" style={styles.error}>
+        <LiveText urgent accessibilityRole="alert" style={styles.error}>
           {error}
-        </Text>
+        </LiveText>
       )}
-      {success && (
-        <Text accessibilityLiveRegion="polite" style={styles.success}>
-          {success}
-        </Text>
-      )}
+      {success && <LiveText style={styles.success}>{success}</LiveText>}
 
       <ModelAlertPicker
         catalog={catalog}
@@ -688,9 +666,9 @@ function EmailField({
         value={value}
       />
       {error && (
-        <Text accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.error}>
+        <LiveText accessibilityRole="alert" style={styles.error}>
           {error}
-        </Text>
+        </LiveText>
       )}
     </>
   );
@@ -811,9 +789,9 @@ function ModelAlertPicker({
             <Text style={styles.doneText}>Done</Text>
           </Pressable>
         </View>
-        <Text accessibilityLiveRegion="polite" style={styles.selectionCount}>
+        <LiveText quiet style={styles.selectionCount}>
           {selectedIds.length} selected · maximum 40
-        </Text>
+        </LiveText>
         <TextInput
           accessibilityLabel="Search models for alerts"
           autoCapitalize="none"
@@ -938,10 +916,10 @@ function TurnstileSheet({
           </Text>
         </View>
         {loading && (
-          <View accessibilityLiveRegion="polite" style={styles.verificationCopy}>
+          <LiveView style={styles.verificationCopy}>
             <ActivityIndicator color={theme.accent} />
             <Text style={styles.body}>Loading secure verification…</Text>
-          </View>
+          </LiveView>
         )}
         <WebView
           accessibilityLabel="Cloudflare secure anti-abuse verification"

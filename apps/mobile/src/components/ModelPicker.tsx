@@ -10,6 +10,7 @@ import { CountryFilter, countryName, emptyReason } from '@/components/CountryFil
 import { modelRateDisplay } from '@/lib/pricingDisplay';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { formatCount } from '@/lib/format';
 
 interface ModelPickerProps {
   asOf: Date;
@@ -53,7 +54,7 @@ export function ModelPicker({
         <Text style={styles.label}>Model</Text>
         <Pressable
           accessibilityHint="Opens the searchable model catalog"
-          accessibilityLabel={`Selected model, ${selected.displayName}`}
+          accessibilityLabel={`${selected.displayName}, selected model. Change`}
           accessibilityRole="button"
           onPress={() => setOpen(true)}
           style={({ pressed }) => [styles.selector, pressed && styles.pressed]}
@@ -73,9 +74,7 @@ export function ModelPicker({
         </Pressable>
         <Pressable
           accessibilityHint="Adds or removes the selected model from the local watchlist"
-          accessibilityLabel={
-            isFavorite ? `Remove ${selected.displayName} from watchlist` : `Watch ${selected.displayName}`
-          }
+          accessibilityLabel={`${isFavorite ? 'Watching this model' : 'Watch this model'}, ${selected.displayName}`}
           accessibilityRole="button"
           accessibilityState={{ selected: isFavorite }}
           onPress={onToggleFavorite}
@@ -165,7 +164,7 @@ export function ModelPicker({
                     <Text style={styles.rowName}>{item.displayName}</Text>
                     <Text style={styles.rowMeta}>
                       {catalog.providerName(item)}
-                      {country ? ` · ${country}` : ''} · {item.contextWindow.toLocaleString('en-US')} context
+                      {country ? ` · ${country}` : ''} · {formatCount(item.contextWindow)} context
                     </Text>
                   </View>
                   <View style={styles.rateBlock}>
@@ -224,7 +223,7 @@ function createStyles(theme: MobileTheme) {
       fontSize: 12,
       lineHeight: 17,
     },
-    promo: { color: theme.accent, fontSize: 10, fontWeight: '900', letterSpacing: 0.4 },
+    promo: { color: theme.accent, fontSize: 12, fontWeight: '900', letterSpacing: 0.4 },
     changeLabel: {
       color: theme.accent,
       fontSize: 14,
@@ -340,7 +339,7 @@ function createStyles(theme: MobileTheme) {
     },
     rateLabel: {
       color: theme.mutedText,
-      fontSize: 10,
+      fontSize: 12,
       textTransform: 'uppercase',
     },
     empty: {

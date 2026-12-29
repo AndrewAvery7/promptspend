@@ -40,6 +40,9 @@ import { toggleComparisonSelection } from '@/lib/comparison';
 import { useLaunchState } from '@/state/useLaunchState';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { LiveText } from '@/components/Live';
+
+export { ScreenErrorBoundary as ErrorBoundary } from '@/components/ErrorScreen';
 
 const FIELDS: { key: keyof ShareReceiptData; label: string }[] = [
   { key: 'conversation', label: 'Conversation' },
@@ -269,11 +272,7 @@ function ReceiptContent() {
             </View>
           </Step>
 
-          {notice ? (
-            <Text accessibilityLiveRegion="polite" style={styles.notice}>
-              {notice}
-            </Text>
-          ) : null}
+          {notice ? <LiveText style={styles.notice}>{notice}</LiveText> : null}
 
           <Step number="3" styles={styles} title="Review before sharing">
             <Text style={styles.body}>
@@ -516,7 +515,7 @@ function createStyles(theme: MobileTheme) {
     brandName: { color: theme.text, flexShrink: 1, fontSize: 21, fontWeight: '900' },
     hero: { gap: 12, paddingVertical: 14 },
     heroIntro: { gap: 12 },
-    eyebrow: { color: theme.accent, fontSize: 11, fontWeight: '900', letterSpacing: 1.3 },
+    eyebrow: { color: theme.accent, fontSize: 12, fontWeight: '900', letterSpacing: 1.3 },
     title: { color: theme.text, fontSize: 38, fontWeight: '900', letterSpacing: -1.2, lineHeight: 44 },
     summary: { color: theme.mutedText, fontSize: 17, lineHeight: 25 },
     helpButton: {
@@ -630,11 +629,11 @@ function createStyles(theme: MobileTheme) {
       paddingTop: 7,
     },
     receiptLabel: { color: '#666B76', fontSize: 7, fontWeight: '900', letterSpacing: 0.7 },
-    receiptValue: { color: '#171A21', fontSize: 11, fontWeight: '800', lineHeight: 14 },
+    receiptValue: { color: '#171A21', fontSize: 12, fontWeight: '800', lineHeight: 16 },
     difference: { borderTopColor: '#A8A8AA', borderTopWidth: 1, gap: 2, marginTop: 2, paddingTop: 8 },
     differenceValue: { color: '#2456E6', fontSize: 22, fontWeight: '900', lineHeight: 26 },
     receiptNote: { color: '#666B76', fontSize: 8, lineHeight: 11 },
-    receiptUrl: { color: '#171A21', fontSize: 9, fontWeight: '900', letterSpacing: 0.8, marginTop: 'auto' },
+    receiptUrl: { color: '#171A21', fontSize: 12, fontWeight: '900', letterSpacing: 0.8, marginTop: 'auto' },
     shareActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
     privateNote: { color: theme.mutedText, fontSize: 12, lineHeight: 18, textAlign: 'center' },
     websiteLink: { alignItems: 'center', minHeight: 48, justifyContent: 'center' },

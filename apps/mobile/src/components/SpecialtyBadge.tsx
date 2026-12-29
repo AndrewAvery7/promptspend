@@ -44,6 +44,6 @@ function createStyles(theme: MobileTheme, color: string) {
       paddingHorizontal: 8,
       paddingVertical: 2,
     },
-    text: { color, fontSize: 10, fontWeight: '700', letterSpacing: 0.5, lineHeight: 14 },
+    text: { color, fontSize: 12, fontWeight: '700', letterSpacing: 0.5, lineHeight: 16 },
   });
 }

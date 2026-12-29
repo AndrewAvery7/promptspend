@@ -18,6 +18,8 @@ import { cleanOldCsvExports } from '@/lib/csvExports';
 import { confirmRoom } from '@/lib/confirmRoom';
 import { savedScenariosHref } from '@/lib/routes';
 import { trackEvent } from '@/lib/usageStats';
+import { LiveText } from '@/components/Live';
+import { formatDate } from '@/lib/format';
 
 interface ScenarioActionsProps {
   batchEnabled: boolean;
@@ -133,7 +135,7 @@ export function ScenarioActions(props: ScenarioActionsProps) {
               );
               if (room === 'stop') return;
               const scenario = await launch.saveScenario(
-                `AI cost scenario · ${new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(new Date())}`,
+                `AI cost scenario · ${formatDate(new Date())}`,
                 {
                   conversationsPerDay: props.conversationsPerDay,
                   monthlyActiveUsers: props.monthlyActiveUsers,
@@ -156,9 +158,9 @@ export function ScenarioActions(props: ScenarioActionsProps) {
           <Text style={styles.buttonText}>{saveBusy ? 'Saving…' : 'Save on this device'}</Text>
         </Pressable>
         {savedName && (
-          <Text accessibilityLiveRegion="polite" style={styles.savedNotice}>
+          <LiveText style={styles.savedNotice}>
             Saved “{savedName}”. Rename or duplicate it from Home.
-          </Text>
+          </LiveText>
         )}
         <Pressable
           accessibilityHint="Previews a polished private image or readable text receipt"

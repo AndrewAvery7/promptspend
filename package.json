@@ -45,6 +45,7 @@
     "ping:indexnow": "tsx scripts/ping-indexnow.ts",
     "ping:indexnow:dry": "tsx scripts/ping-indexnow.ts --dry-run",
     "sync:pricing": "tsx scripts/sync-pricing.ts",
+    "review:held-comparisons": "tsx scripts/review-held-comparisons.ts",
     "sync:pricing:dry": "tsx scripts/sync-pricing.ts --dry-run",
     "export:price-history": "tsx scripts/export-price-history.ts",
     "verify:vendors": "tsx scripts/verify-vendors.ts",

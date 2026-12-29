@@ -27,6 +27,7 @@ import { defaultComparisonSelection } from '@/lib/comparison';
 import { priceCheckLine } from '@/lib/priceCheck';
 import { addScenario, mergeSavedData, type SavedData, type SavedDataMerge } from '@/lib/savedData';
 import { PRICE_RECHECK_MS } from '@/lib/useOnReturn';
+import { trackEvent, trackOnce } from '@/lib/usageStats';
 import { useExactTokens } from '@/lib/exactTokens';
 import {
   createDefaultPromptInputs,
@@ -456,6 +457,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
         } else {
           setCatalogResult(null);
           setCatalogError(message);
+          trackOnce({ name: 'prices_unavailable' });
         }
       } finally {
         if (request === refreshSequence.current) {
@@ -509,6 +511,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
         if (!current()) return;
         setCheckFailed(true);
         setCatalogError(error instanceof Error ? error.message : 'Current pricing is unavailable.');
+        trackOnce({ name: 'prices_unavailable' });
       })
       .finally(() => {
         if (current()) setChecking(false);
@@ -689,6 +692,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
           ...state,
           savedScenarios: addScenario(state.savedScenarios, scenario, replaceOldest),
         }));
+        if (saved) trackEvent({ name: 'scenario_saved' });
         return saved ? scenario : null;
       } catch (error) {
         setPersistenceNotice(error instanceof Error ? error.message : 'This scenario could not be saved.');
@@ -712,6 +716,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
   );
 
   const restoreScenario = useCallback((scenario: SavedScenario) => {
+    trackEvent({ name: 'scenario_reopened' });
     discardNumericDrafts();
     setRequestedId(scenario.selectedId);
     setRequestedComparison(scenario.comparisonIds.length > 0 ? [...scenario.comparisonIds] : null);
@@ -752,6 +757,16 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
     },
     [persist],
   );
+
+  // What the screens call. Presets and reopened scenarios use the plain setters.
+  const changeWorkload = useCallback<Dispatch<SetStateAction<WorkloadState>>>((next) => {
+    trackOnce({ name: 'estimate_changed' });
+    setWorkload(next);
+  }, []);
+  const changePromptInputs = useCallback<Dispatch<SetStateAction<PromptInputState>>>((next) => {
+    trackOnce({ name: 'estimate_changed' });
+    setPromptInputs(next);
+  }, []);
 
   const value = useMemo<LaunchStateValue>(
     () => ({
@@ -818,10 +833,10 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
       setCacheEnabled,
       setCacheSharePercent,
       setComparisonIds,
-      setPromptInputs,
+      setPromptInputs: changePromptInputs,
       setReasoningMultiplier,
       setSelectedId,
-      setWorkload,
+      setWorkload: changeWorkload,
       toggleFavorite: (id) =>
         persist((state) => ({
           ...state,
@@ -844,6 +859,8 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
     [
       applyPreset,
       applySharedScenario,
+      changePromptInputs,
+      changeWorkload,
       batchEnabled,
       cacheEnabled,
       cacheSharePercent,
@@ -885,6 +902,18 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
   );
 
   return <LaunchStateContext.Provider value={value}>{children}</LaunchStateContext.Provider>;
+}
+
+/**
+ * Freezes what the screen below it sees while `paused`. All tabs stay mounted,
+ * and without this a digit typed in Estimate also recalculates Compare, Data
+ * and Learn.
+ */
+export function PauseLaunchState({ children, paused }: PropsWithChildren<{ paused: boolean }>) {
+  const live = useLaunchState();
+  const [kept, setKept] = useState(live);
+  if (!paused && kept !== live) setKept(live);
+  return <LaunchStateContext.Provider value={paused ? kept : live}>{children}</LaunchStateContext.Provider>;
 }
 
 export function useLaunchState(): LaunchStateValue {

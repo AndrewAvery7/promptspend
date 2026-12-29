@@ -17,13 +17,14 @@ import { AppText as Text, TYPE_ROLES } from '@/components/AppText';
 import { AppFooter } from '@/components/AppFooter';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { checkedPhrase, formatMoney, priceModel, type Model } from '@promptspend/core';
+import { checkedPhrase, priceModel, type Model } from '@promptspend/core';
 
 import {
   AppearanceSheet,
   CommandSheet,
   GlobalActions,
   PricingTicker,
+  PricingTickerSpace,
   type AppSection,
 } from '@/components/AppChrome';
 import { FreshnessChip } from '@/components/FreshnessChip';
@@ -47,6 +48,10 @@ import {
 } from '@/state/useLaunchState';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { LiveText, LiveView } from '@/components/Live';
+import { formatMoney, formatCount, formatDateTime } from '@/lib/format';
+
+export { ScreenErrorBoundary as ErrorBoundary } from '@/components/ErrorScreen';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -230,6 +235,7 @@ export default function HomeScreen() {
           </View>
           <SectionSwitcher current="text" />
 
+          {!catalog && !launch.catalogError && <PricingTickerSpace />}
           {catalog && (
             <PricingTicker
               asOf={pricingAsOf}
@@ -289,7 +295,7 @@ export default function HomeScreen() {
           )}
 
           {!launch.catalogResult && (
-            <View accessibilityLiveRegion="polite" style={styles.statusCard}>
+            <LiveView style={styles.statusCard}>
               {launch.catalogError ? (
                 <>
                   <Ionicons color={theme.warning} name="cloud-offline-outline" size={28} />
@@ -310,14 +316,14 @@ export default function HomeScreen() {
                   <Text style={styles.body}>Validating the current catalog before showing cost figures.</Text>
                 </>
               )}
-            </View>
+            </LiveView>
           )}
 
           {launch.catalogResult?.warning && (
-            <View accessibilityRole="alert" style={styles.warningCard}>
+            <LiveView accessibilityRole="alert" style={styles.warningCard}>
               <Ionicons color={theme.warning} name="warning-outline" size={22} />
               <Text style={styles.warningText}>{launch.catalogResult.warning}</Text>
-            </View>
+            </LiveView>
           )}
 
           <PersistenceStatus />
@@ -434,7 +440,7 @@ export default function HomeScreen() {
                 <Text style={styles.presetTitle}>{preset.label}</Text>
                 <Text style={styles.presetDescription}>{preset.description}</Text>
                 <Text style={styles.presetMeta}>
-                  {preset.workload.conversationsPerDay.toLocaleString()} conversations/day
+                  {formatCount(preset.workload.conversationsPerDay)} conversations/day
                 </Text>
               </Pressable>
             ))}
@@ -447,13 +453,13 @@ export default function HomeScreen() {
             styles={styles}
           />
           {!launch.hydrated || launch.persistenceBlocked ? (
-            <View accessibilityLiveRegion="polite" style={styles.emptyCard}>
+            <LiveView style={styles.emptyCard}>
               <Text style={styles.body}>
                 {!launch.hydrated
                   ? 'Loading saved scenarios…'
                   : 'Saved scenarios are protected while storage recovery is pending. Use the recovery options above.'}
               </Text>
-            </View>
+            </LiveView>
           ) : launch.savedScenarios.length === 0 ? (
             <View style={styles.emptyCard}>
               <Ionicons color={theme.mutedText} name="albums-outline" size={28} />
@@ -482,7 +488,7 @@ export default function HomeScreen() {
                     <Text style={styles.savedMeta}>
                       {catalog?.get(scenario.selectedId)?.displayName ?? scenario.selectedId} ·{' '}
                       {shortDate(new Date(scenario.savedAt))} ·{' '}
-                      {scenario.workload.conversationsPerDay.toLocaleString()}/day
+                      {formatCount(scenario.workload.conversationsPerDay)}/day
                     </Text>
                     {catalog && !isSelectableId(catalog, scenario.selectedId) && (
                       <Text style={styles.savedRetired}>Model retired</Text>
@@ -523,13 +529,13 @@ export default function HomeScreen() {
             styles={styles}
           />
           {!launch.hydrated || launch.persistenceBlocked ? (
-            <View accessibilityLiveRegion="polite" style={styles.emptyCard}>
+            <LiveView style={styles.emptyCard}>
               <Text style={styles.body}>
                 {!launch.hydrated
                   ? 'Loading watched models…'
                   : 'Your watchlist is protected while storage recovery is pending.'}
               </Text>
-            </View>
+            </LiveView>
           ) : launch.favorites.length > 0 && !catalog ? (
             <View style={styles.emptyCard}>
               <Text style={styles.cardTitle}>{launch.favorites.length} watched models saved</Text>
@@ -565,7 +571,7 @@ export default function HomeScreen() {
                         This saved model is no longer in the validated catalog. Your watch choice was kept.
                       </Text>
                       <Pressable
-                        accessibilityLabel={`Remove ${id} from watchlist`}
+                        accessibilityLabel={`Remove from watchlist: ${id}`}
                         accessibilityRole="button"
                         onPress={() => launch.toggleFavorite(id)}
                         style={({ pressed }) => [styles.watchRemove, pressed && styles.pressed]}
@@ -634,7 +640,7 @@ export default function HomeScreen() {
         </ScrollView>
 
         {deletedScenario && (
-          <View accessibilityLiveRegion="polite" style={styles.undoBar}>
+          <LiveView style={styles.undoBar}>
             <Text style={styles.undoText}>
               {deletedScenarios.length} deleted · {deletedScenario.name}
             </Text>
@@ -658,7 +664,7 @@ export default function HomeScreen() {
             >
               <Ionicons color={theme.onAccent} name="close" size={20} />
             </Pressable>
-          </View>
+          </LiveView>
         )}
 
         <SavedScenarioSheet
@@ -794,9 +800,9 @@ function Onboarding({
               <Text style={styles.skipText}>Skip</Text>
             </Pressable>
           </View>
-          <Text accessibilityLiveRegion="polite" style={styles.onboardingStep}>
+          <LiveText quiet style={styles.onboardingStep}>
             STEP {step + 1} OF 3
-          </Text>
+          </LiveText>
           <Text accessibilityRole="header" style={styles.onboardingTitle}>
             {copy[step][0]}
           </Text>
@@ -817,7 +823,7 @@ function Onboarding({
                 >
                   <Text style={styles.onboardingPresetTitle}>{preset.label}</Text>
                   <Text style={styles.onboardingPresetMeta}>
-                    {preset.workload.conversationsPerDay.toLocaleString()}/day
+                    {formatCount(preset.workload.conversationsPerDay)}/day
                   </Text>
                 </Pressable>
               ))}
@@ -918,7 +924,7 @@ function presetIcon(id: string): keyof typeof Ionicons.glyphMap {
 
 function shortDate(date: Date): string {
   if (!Number.isFinite(date.getTime())) return 'Date unavailable';
-  return new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+  return formatDateTime(date);
 }
 
 type Styles = ReturnType<typeof createStyles>;
@@ -958,7 +964,7 @@ function createStyles(theme: MobileTheme) {
     hero: { gap: 10, paddingBottom: 4, paddingTop: 8 },
     heroIntro: { gap: 10 },
     heroActions: { gap: 10 },
-    eyebrow: { color: theme.accent, fontSize: 11, fontWeight: '900', letterSpacing: 1.5 },
+    eyebrow: { color: theme.accent, fontSize: 12, fontWeight: '900', letterSpacing: 1.5 },
     title: {
       color: theme.text,
       fontSize: 36,
@@ -1033,7 +1039,7 @@ function createStyles(theme: MobileTheme) {
     },
     metric: { flexGrow: 1, minWidth: 90 },
     metricValue: { color: theme.text, fontSize: 16, fontWeight: '800' },
-    metricLabel: { color: theme.mutedText, fontSize: 11, marginTop: 3 },
+    metricLabel: { color: theme.mutedText, fontSize: 12, marginTop: 3 },
     actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
     actionButton: {
       alignItems: 'center',
@@ -1114,7 +1120,7 @@ function createStyles(theme: MobileTheme) {
     },
     presetTitle: { color: theme.text, fontSize: 16, fontWeight: '800' },
     presetDescription: { color: theme.mutedText, flexGrow: 1, fontSize: 12, lineHeight: 18 },
-    presetMeta: { color: theme.accent, fontSize: 11, fontWeight: '800' },
+    presetMeta: { color: theme.accent, fontSize: 12, fontWeight: '800' },
     emptyCard: {
       alignItems: 'flex-start',
       backgroundColor: theme.surface,
@@ -1149,7 +1155,7 @@ function createStyles(theme: MobileTheme) {
     },
     savedName: { color: theme.text, fontSize: 15, fontWeight: '800' },
     savedRetired: { color: theme.warning, fontSize: 12, fontWeight: '800', lineHeight: 17, marginTop: 3 },
-    savedMeta: { color: theme.mutedText, fontSize: 11, lineHeight: 17, marginTop: 3 },
+    savedMeta: { color: theme.mutedText, fontSize: 12, lineHeight: 17, marginTop: 3 },
     showAllButton: { alignItems: 'center', justifyContent: 'center', minHeight: 48, paddingHorizontal: 14 },
     showAllText: { color: theme.accent, fontSize: 13, fontWeight: '800' },
     watchGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
@@ -1178,12 +1184,12 @@ function createStyles(theme: MobileTheme) {
       paddingVertical: 4,
     },
     watchBadgeWarning: { backgroundColor: theme.surfaceRaised, color: theme.warning },
-    watchMeta: { color: theme.mutedText, fontSize: 11 },
-    watchPrice: { color: theme.accent, fontSize: 11, fontWeight: '800', marginTop: 6 },
-    watchPromo: { color: theme.accent, fontSize: 10, fontWeight: '900', letterSpacing: 0.5 },
+    watchMeta: { color: theme.mutedText, fontSize: 12 },
+    watchPrice: { color: theme.accent, fontSize: 12, fontWeight: '800', marginTop: 6 },
+    watchPromo: { color: theme.accent, fontSize: 12, fontWeight: '900', letterSpacing: 0.5 },
     watchReview: { color: theme.warning, ...TYPE_ROLES.caption },
     watchRemove: { alignItems: 'center', alignSelf: 'flex-start', justifyContent: 'center', minHeight: 48 },
-    watchRemoveText: { color: theme.danger, fontSize: 11, fontWeight: '800' },
+    watchRemoveText: { color: theme.danger, fontSize: 12, fontWeight: '800' },
     undoBar: {
       alignItems: 'center',
       backgroundColor: theme.text,
@@ -1252,7 +1258,7 @@ function createStyles(theme: MobileTheme) {
       paddingHorizontal: 14,
     },
     onboardingPresetTitle: { color: theme.text, flex: 1, fontSize: 14, fontWeight: '800' },
-    onboardingPresetMeta: { color: theme.mutedText, fontSize: 11 },
+    onboardingPresetMeta: { color: theme.mutedText, fontSize: 12 },
     progressDots: { flexDirection: 'row', gap: 7 },
     progressDot: { backgroundColor: theme.border, borderRadius: 4, height: 7, width: 7 },
     progressDotActive: { backgroundColor: theme.accent, width: 24 },

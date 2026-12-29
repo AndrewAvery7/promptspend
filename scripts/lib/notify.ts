@@ -35,6 +35,8 @@ export interface PromotionNote {
   until?: string;
   /** What the model costs without the promotion. */
   standard?: Rates;
+  /** For one that ended: the day after its end on which the vendor's page showed the standard price. */
+  checkedOn?: string;
 }
 
 export interface OutboundChange {
@@ -57,6 +59,42 @@ export interface OutboundChange {
 export interface ComparisonTimes {
   before: Date;
   after: Date;
+}
+
+/** A promotion that is over by the record, whether or not that may be said yet. */
+export interface LapsedPromotion {
+  intro: NonNullable<Model['pricing']['intro']>;
+  /** Taken off the record before its last day. */
+  withdrawn: boolean;
+  announceFrom: Date;
+}
+
+/**
+ * Promotions whose end is not to be announced yet, by model id, at each of the
+ * two moments. See `promotion-end.ts`, which decides.
+ */
+export interface HeldPromotions {
+  before: ReadonlyMap<string, LapsedPromotion>;
+  after: ReadonlyMap<string, LapsedPromotion>;
+  /** Of those that may be announced: the day the vendor's page confirmed the standard price. */
+  checkedOn: Map<string, string>;
+}
+
+const NOTHING_HELD: HeldPromotions = { before: new Map(), after: new Map(), checkedOn: new Map() };
+
+/** One model as subscribers have it: the row, and the moment to read its price at. */
+interface Known {
+  model: Model;
+  at: Date;
+}
+
+/** With a held promotion put back and read on its last day, which is what they were told. */
+function knownAs(model: Model, at: Date, held: LapsedPromotion | undefined): Known {
+  if (!held) return { model, at };
+  return {
+    model: { ...model, pricing: { ...model.pricing, intro: held.intro } },
+    at: new Date(`${held.intro.until}T12:00:00Z`),
+  };
 }
 
 function providerName(catalog: PricingCatalog | undefined, providerId: string | undefined): string {
@@ -95,6 +133,7 @@ export function buildOutboundChanges(
   previous: PricingCatalog | undefined,
   next: PricingCatalog,
   times: ComparisonTimes = sameMoment(),
+  held: HeldPromotions = NOTHING_HELD,
 ): OutboundChange[] {
   const diff = diffCatalogs(previous, next);
   const priorById = new Map((previous?.models ?? []).map((model) => [model.id, model]));
@@ -118,7 +157,13 @@ export function buildOutboundChanges(
   for (const after of next.models) {
     const before = priorById.get(after.id);
     if (!before || after.aliasOf) continue;
-    const change = compareModel(before, after, times);
+    // Not to be announced as over yet, so nothing about this price is.
+    if (held.after.has(after.id)) continue;
+    const change = compareModel(
+      knownAs(before, times.before, held.before.get(after.id)),
+      { model: after, at: times.after },
+      held.checkedOn.get(after.id),
+    );
     if (!change) continue;
     changes.push({
       modelId: after.id,
@@ -156,14 +201,14 @@ function promotionNote(event: PromotionEvent, model: Model): PromotionNote {
 }
 
 function compareModel(
-  before: Model,
-  after: Model,
-  times: ComparisonTimes,
+  { model: before, at: beforeAt }: Known,
+  { model: after, at: afterAt }: Known,
+  checkedOn?: string,
 ): Pick<OutboundChange, 'kind' | 'before' | 'after' | 'promotion'> | null {
-  const paid = ratesAt(before, times.before);
-  const pays = ratesAt(after, times.after);
-  const wasPromoted = promotedAt(before, times.before);
-  const isPromoted = promotedAt(after, times.after);
+  const paid = ratesAt(before, beforeAt);
+  const pays = ratesAt(after, afterAt);
+  const wasPromoted = promotedAt(before, beforeAt);
+  const isPromoted = promotedAt(after, afterAt);
 
   // Only the headline rates count. A cache-write rate moving is real, but it is
   // not what somebody signed up to be interrupted about.
@@ -179,8 +224,11 @@ function compareModel(
     // Withdrawn early, that date is still to come and is not when it ended.
     else if (wasPromoted) {
       const until = before.pricing.intro!.until;
-      const lapsed = until < times.after.toISOString().slice(0, 10);
-      promotion = { event: 'ended', ...(lapsed ? { until } : {}) };
+      const lapsed = until < afterAt.toISOString().slice(0, 10);
+      promotion = {
+        event: 'ended',
+        ...(lapsed ? { until, ...(checkedOn ? { checkedOn } : {}) } : {}),
+      };
     }
     return { kind: 'price', before: paid, after: pays, ...(promotion ? { promotion } : {}) };
   }

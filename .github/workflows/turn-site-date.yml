@@ -1,0 +1,82 @@
+name: Show regular prices when a promotion ends
+
+# A promotion ends at midnight UTC. The calculator switches by itself; the
+# generated pages are only rebuilt by the 07:17 sync, so for hours they printed
+# a price nobody could still get. On a day a promotion has ended, this records
+# the day (scripts/lib/site-date.ts) and rebuilds the pages from the prices
+# already on file. On every other day it stops after one check.
+#
+# It fetches no price and never touches the catalog, so it must not start
+# sync-pricing.yml or notify-alerts.yml: the daily alert check tells subscribers
+# about an ended promotion, once, as it always has.
+#
+# The day is committed, not passed to the build, for two reasons. A merge later
+# that night would otherwise deploy the ended price again, and Pages keys a
+# deployment by commit, so a rebuild needs a commit of its own.
+#
+# Actions are pinned to commit SHAs, not tags, like every other workflow here.
+on:
+  schedule:
+    # GitHub starts scheduled runs late and sometimes drops one, so there is a
+    # second try. It finds nothing to do if the first one worked.
+    - cron: '5 0 * * *'
+    - cron: '35 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  # To start the deploy: a push by this token does not start one itself.
+  actions: write
+
+concurrency:
+  group: turn-site-date
+  cancel-in-progress: false
+
+jobs:
+  turn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          # push-with-retry.sh may have to replay this commit on a newer main.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install reviewed dependencies only
+        run: |
+          npm ci --ignore-scripts
+          npm rebuild esbuild
+
+      - name: Has a promotion ended since the pages were priced?
+        id: turn
+        run: npx tsx scripts/turn-site-date.ts
+
+      # The same record the sync keeps: which pages changed, and when.
+      - name: Record the changed pages, and deploy them
+        if: steps.turn.outputs.day != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAY: ${{ steps.turn.outputs.day }}
+        run: |
+          npx tsx scripts/check-pages.ts --fix
+          git config user.name "promptspend-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/site-date.json data/published-pages.json README.md docs/PAGES.md src/lib/seo/pages.ts
+          git commit -m "chore: regular prices from $DAY, a promotion ended"
+          bash .github/scripts/push-with-retry.sh
+          gh workflow run deploy.yml --ref main
+
+      # notify-alerts.yml compares only the newest commit with the one before,
+      # so the pages changed by this one have to be submitted from here.
+      - name: Submit the changed pages to IndexNow
+        if: steps.turn.outputs.day != ''
+        continue-on-error: true
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: npx tsx scripts/ping-indexnow.ts

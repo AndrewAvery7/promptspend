@@ -6,6 +6,7 @@ import type { Freshness } from '@promptspend/core';
 
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { formatDay } from '@/lib/format';
 
 interface FreshnessChipProps {
   freshness: Freshness;
@@ -20,10 +21,10 @@ export function FreshnessChip({ check = null, freshness, pricesChangedOn = null 
   const tone =
     freshness.level === 'fresh' ? theme.savings : freshness.level === 'stale' ? theme.danger : theme.warning;
   const label = freshness.checkedOn
-    ? `Sources checked ${formatDate(freshness.checkedOn)}`
+    ? `Sources checked ${formatDay(freshness.checkedOn)}`
     : 'Source check unavailable';
   const changeLabel = pricesChangedOn
-    ? `prices changed ${formatDate(pricesChangedOn)}`
+    ? `prices changed ${formatDay(pricesChangedOn)}`
     : 'no price change recorded';
   const statusLabel =
     freshness.level === 'fresh'
@@ -34,8 +35,8 @@ export function FreshnessChip({ check = null, freshness, pricesChangedOn = null 
   const statusIcon = freshness.level === 'fresh' ? '✓' : freshness.level === 'stale' ? '!' : '?';
   const visibleLabel = [
     statusLabel,
-    freshness.checkedOn ? `checked ${formatDate(freshness.checkedOn)}` : 'check unavailable',
-    pricesChangedOn ? `changed ${formatDate(pricesChangedOn)}` : 'no price change recorded',
+    freshness.checkedOn ? `checked ${formatDay(freshness.checkedOn)}` : 'check unavailable',
+    pricesChangedOn ? `changed ${formatDay(pricesChangedOn)}` : 'no price change recorded',
   ].join(' · ');
 
   const chip = (
@@ -48,7 +49,7 @@ export function FreshnessChip({ check = null, freshness, pricesChangedOn = null 
       <View style={[styles.status, { borderColor: tone }]}>
         <Text style={[styles.statusText, { color: tone }]}>{statusIcon}</Text>
       </View>
-      <Text ellipsizeMode="tail" numberOfLines={1} style={styles.label}>
+      <Text ellipsizeMode="tail" numberOfLines={2} style={styles.label}>
         {visibleLabel}
       </Text>
     </View>
@@ -59,14 +60,6 @@ export function FreshnessChip({ check = null, freshness, pricesChangedOn = null 
       {chip}
       <Text style={styles.check}>{check}</Text>
     </View>
-  );
-}
-
-function formatDate(isoDate: string): string {
-  const [year, month, day] = isoDate.split('-').map(Number);
-  if (!year || !month || !day) return isoDate;
-  return new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short' }).format(
-    new Date(year, month - 1, day),
   );
 }
 
@@ -86,6 +79,7 @@ function createStyles(theme: MobileTheme) {
       maxWidth: '100%',
       minHeight: 32,
       paddingHorizontal: 12,
+      paddingVertical: 6,
     },
     status: {
       alignItems: 'center',

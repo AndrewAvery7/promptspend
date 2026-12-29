@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type ComponentProps,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useRouter, useIsFocused, useLocalSearchParams } from 'expo-router';
 import {
   ActivityIndicator,
@@ -19,7 +27,7 @@ import { AppText as Text, FONT_FAMILIES } from '@/components/AppText';
 import { AppFooter } from '@/components/AppFooter';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { formatMoney, priceModel, rankRows, SUGGESTED_CACHE_SHARE, type Model } from '@promptspend/core';
+import { priceModel, rankRows, SUGGESTED_CACHE_SHARE, type Model } from '@promptspend/core';
 
 import { ComparisonModelPicker } from '@/components/ComparisonModelPicker';
 import { ComparisonResult } from '@/components/ComparisonResult';
@@ -28,6 +36,7 @@ import {
   CommandSheet,
   GlobalActions,
   PricingTicker,
+  PricingTickerSpace,
   type AppSection,
   isCompactAppChrome,
 } from '@/components/AppChrome';
@@ -68,7 +77,17 @@ import type { SavingsLever } from '@/lib/savingsPlaybook';
 import type { SensitivityDraft } from '@/lib/sensitivity';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
-import { DEFAULT_MODEL_ID, type WorkloadState, useLaunchState } from '@/state/useLaunchState';
+import { trackEvent } from '@/lib/usageStats';
+import {
+  DEFAULT_MODEL_ID,
+  PauseLaunchState,
+  type WorkloadState,
+  useLaunchState,
+} from '@/state/useLaunchState';
+import { LiveView, useAnnounceTotal } from '@/components/Live';
+import { formatMoney, formatDateTime } from '@/lib/format';
+
+export { ScreenErrorBoundary as ErrorBoundary } from '@/components/ErrorScreen';
 
 export default function EstimateScreen() {
   const params = useLocalSearchParams() as SharedScenarioParams;
@@ -92,13 +111,21 @@ export default function EstimateScreen() {
   return <EstimatorWorkspace section="estimate" />;
 }
 
-export function EstimatorWorkspace({
-  alertToken,
+/** Every tab but the one in front keeps its last numbers until it is opened. */
+export function EstimatorWorkspace(props: ComponentProps<typeof Workspace>) {
+  const isFocused = useIsFocused();
+  return (
+    <PauseLaunchState paused={!isFocused}>
+      <Workspace {...props} />
+    </PauseLaunchState>
+  );
+}
+
+function Workspace({
   helpEntryId,
   onHelpEntryConsumed,
   section,
 }: {
-  alertToken?: string;
   helpEntryId?: string;
   onHelpEntryConsumed?: () => void;
   section: AppSection;
@@ -207,6 +234,12 @@ export function EstimatorWorkspace({
   );
   const breakdown = priced?.breakdown ?? null;
   const scaled = priced?.scaled ?? null;
+  useAnnounceTotal(
+    section === 'estimate' && selectedModel && scaled
+      ? `${selectedModel.displayName}, ${formatMoney(scaled.perMonth)} per month`
+      : null,
+    isFocused,
+  );
   const comparisonModels = useMemo(
     () =>
       catalog
@@ -214,16 +247,19 @@ export function EstimatorWorkspace({
         : [],
     [catalog, comparisonIds],
   );
+  // Four models can wait for a gap in the typing; the field and the pinned total cannot.
+  const comparedInputs = useMemo(() => ({ promptInputs, workload }), [promptInputs, workload]);
+  const settledInputs = useDeferredValue(comparedInputs);
   const comparisonRows = useMemo(
     () =>
       compareModelsForInputs(
         comparisonModels,
-        promptInputs,
-        workload,
+        settledInputs.promptInputs,
+        settledInputs.workload,
         {
-          conversationsPerDay: workload.conversationsPerDay,
-          monthlyActiveUsers: workload.monthlyActiveUsers,
-          revenuePerUserPerMonth: workload.revenuePerUserPerMonth,
+          conversationsPerDay: settledInputs.workload.conversationsPerDay,
+          monthlyActiveUsers: settledInputs.workload.monthlyActiveUsers,
+          revenuePerUserPerMonth: settledInputs.workload.revenuePerUserPerMonth,
         },
         {
           cachedInputShare: cacheEnabled ? cacheSharePercent / 100 : 0,
@@ -237,9 +273,8 @@ export function EstimatorWorkspace({
       cacheEnabled,
       cacheSharePercent,
       comparisonModels,
-      promptInputs,
       reasoningMultiplier,
-      workload,
+      settledInputs,
       pricingAsOf,
     ],
   );
@@ -274,6 +309,7 @@ export function EstimatorWorkspace({
   };
 
   const updatePromptMode = (field: PromptFieldKey, inputMode: PromptInputMode) => {
+    if (inputMode !== promptInputs[field].mode) trackEvent({ name: 'input_mode', mode: inputMode });
     clearRestoredPasteNotice();
     setPromptInputs((current) => ({
       ...current,
@@ -322,6 +358,7 @@ export function EstimatorWorkspace({
       setCacheSharePercent(lever.proposedValue ?? SUGGESTED_CACHE_SHARE * 100);
     }
     if (lever.kind === 'batch') setBatchEnabled(true);
+    trackEvent({ name: 'savings_applied', idea: lever.kind });
   };
 
   const applySensitivityPreview = (draft: SensitivityDraft) => {
@@ -391,6 +428,9 @@ export function EstimatorWorkspace({
             </View>
             <SectionSwitcher current="text" />
 
+            {!catalog && section !== 'learn' && !catalogError && (
+              <PricingTickerSpace label={section === 'data' ? 'Loading current prices…' : undefined} />
+            )}
             {catalog && (
               <PricingTicker
                 asOf={pricingAsOf}
@@ -402,13 +442,14 @@ export function EstimatorWorkspace({
             {section === 'estimate' && breakdown && selectedModel && scaled && (
               <View style={styles.stickySummaryShell}>
                 <View
-                  accessibilityLabel={`${selectedModel.displayName}. ${formatMoney(scaled.perMonth)} per month and ${formatMoney(breakdown.total)} per conversation.`}
+                  accessible
+                  accessibilityLabel={`Live estimate. ${selectedModel.displayName}, ${formatMoney(scaled.perMonth)} per month, ${formatMoney(breakdown.total)} per conversation.`}
                   accessibilityRole="summary"
                   style={styles.stickySummary}
                 >
                   <View style={styles.stickySummaryCopy}>
                     <Text style={styles.stickySummaryEyebrow}>LIVE ESTIMATE</Text>
-                    <Text numberOfLines={1} style={styles.stickySummaryModel}>
+                    <Text numberOfLines={2} style={styles.stickySummaryModel}>
                       {selectedModel.displayName}
                     </Text>
                   </View>
@@ -450,8 +491,8 @@ export function EstimatorWorkspace({
             )}
 
             <PersistenceStatus />
-            {!catalogResult && section !== 'learn' && (
-              <View accessibilityLiveRegion="polite" style={styles.gateCard}>
+            {!catalogResult && section !== 'learn' && (section !== 'data' || catalogError) && (
+              <LiveView style={styles.gateCard}>
                 {catalogError ? (
                   <>
                     <Text accessibilityRole="header" style={styles.gateTitle}>
@@ -494,19 +535,19 @@ export function EstimatorWorkspace({
                     </Text>
                   </>
                 )}
-              </View>
+              </LiveView>
             )}
 
             {catalogResult?.warning && (
-              <View accessibilityRole="alert" style={styles.notice}>
+              <LiveView accessibilityRole="alert" style={styles.notice}>
                 <Text style={styles.noticeTitle}>
                   {catalogResult.source === 'cache' ? 'Working offline' : 'About these prices'}
                 </Text>
                 <Text style={styles.noticeText}>{catalogResult.warning}</Text>
                 {catalogResult.source === 'cache' && (
-                  <Text style={styles.noticeText}>Saved {formatTimestamp(catalogResult.refreshedAt)}.</Text>
+                  <Text style={styles.noticeText}>Saved {formatDateTime(catalogResult.refreshedAt)}.</Text>
                 )}
-              </View>
+              </LiveView>
             )}
 
             {section === 'estimate' && breakdown && selectedModel && scaled && (
@@ -523,7 +564,12 @@ export function EstimatorWorkspace({
               <ComparisonResult
                 catalog={catalog}
                 rows={comparisonRows}
-                validateAction={assertCurrentPricing}
+                validateAction={() => {
+                  assertCurrentPricing();
+                  if (settledInputs !== comparedInputs) {
+                    throw new Error('Updating the comparison. Please try again in a moment.');
+                  }
+                }}
                 wrapTourTarget={(content) => (
                   <TourTarget id="compare-results" scrollRef={scrollRef}>
                     {content}
@@ -547,7 +593,6 @@ export function EstimatorWorkspace({
                 asOf={pricingAsOf}
                 catalog={catalog}
                 onOpenHelp={() => router.navigate(helpHref('data-overview'))}
-                preferencesToken={alertToken}
                 tourScrollRef={scrollRef}
               />
             )}
@@ -615,7 +660,7 @@ export function EstimatorWorkspace({
                   </View>
 
                   {restoredPasteFields.length > 0 && (
-                    <View accessibilityRole="alert" style={styles.restoreNotice}>
+                    <LiveView accessibilityRole="alert" style={styles.restoreNotice}>
                       <View style={styles.restoreNoticeCopy}>
                         <Text style={styles.restoreNoticeTitle}>Private text was not restored</Text>
                         <Text style={styles.restoreNoticeText}>
@@ -632,7 +677,7 @@ export function EstimatorWorkspace({
                       >
                         <Text style={styles.restoreDismissText}>Dismiss</Text>
                       </Pressable>
-                    </View>
+                    </LiveView>
                   )}
 
                   <PromptInputField
@@ -959,13 +1004,6 @@ function sourceLabel(source: MobileCatalogResult['source']): string {
   return 'Validated 24-hour device cache';
 }
 
-function formatTimestamp(date: Date): string {
-  return new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(date);
-}
-
 const DOCUMENT_META: Record<AppSection, { description: string; title: string }> = {
   estimate: {
     description: 'Estimate one LLM API workload with current pricing evidence and transparent assumptions.',
@@ -1034,10 +1072,10 @@ function createStyles(theme: MobileTheme) {
     stickySummaryCopy: { flex: 1, gap: 2, minWidth: 0 },
     stickySummaryEyebrow: {
       color: theme.accent,
-      fontSize: 10,
+      fontSize: 12,
       fontWeight: '800',
       letterSpacing: 1,
-      lineHeight: 14,
+      lineHeight: 16,
     },
     stickySummaryModel: { color: theme.text, fontSize: 14, fontWeight: '700', lineHeight: 19 },
     stickySummaryCost: { alignItems: 'flex-end', flexShrink: 0, gap: 1 },
@@ -1048,7 +1086,7 @@ function createStyles(theme: MobileTheme) {
       fontWeight: '700',
       lineHeight: 25,
     },
-    stickySummaryUnit: { color: theme.mutedText, fontSize: 10, lineHeight: 14 },
+    stickySummaryUnit: { color: theme.mutedText, fontSize: 12, lineHeight: 16 },
     brandRow: {
       alignItems: 'center',
       flexDirection: 'row',
@@ -1192,7 +1230,7 @@ function createStyles(theme: MobileTheme) {
     },
     advancedToggleCopy: { flex: 1, gap: 2 },
     advancedToggleTitle: { color: theme.text, fontSize: 14, fontWeight: '800', lineHeight: 19 },
-    advancedToggleSummary: { color: theme.mutedText, fontSize: 11, lineHeight: 16 },
+    advancedToggleSummary: { color: theme.mutedText, fontSize: 12, lineHeight: 16 },
     advancedToggleAction: { color: theme.accent, fontSize: 13, fontWeight: '800', lineHeight: 18 },
     advancedContent: { gap: 16 },
     panelHeader: {
@@ -1303,7 +1341,7 @@ function createStyles(theme: MobileTheme) {
     },
     dataEyebrow: {
       color: theme.information,
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: '800',
       letterSpacing: 1.1,
     },
