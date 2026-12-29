@@ -67,6 +67,7 @@ const CATALOG: PricingCatalog = {
 // spends that time before the tests and not inside one's one-second wait.
 beforeAll(() =>
   Promise.all([
+    import('@/components/HomeBelow'),
     import('@/components/CompareView'),
     import('@/components/LearnView'),
     import('@/components/DataView'),

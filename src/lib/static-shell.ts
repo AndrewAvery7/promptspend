@@ -15,6 +15,10 @@
 export const APP_MOUNT_CLASS = 'app-mount';
 
 let staticNodes: Element[] = [];
+let belowHtml: string | null = null;
+
+/** The build's drawing of the blocks under the calculator, kept after the shell is gone; null where it drew none. */
+export const drawnBelow = (): string | null => belowHtml;
 
 /** The pre-drawn hero's faces (the "Shell" families in fonts.css), as `FontFaceSet.load` takes them. */
 const SHELL_FACES = [
@@ -30,6 +34,7 @@ const SHELL_FACES = [
 export function appContainer(root: HTMLElement): { container: HTMLElement; hasStaticShell: boolean } {
   if (!root.querySelector(':scope > .home-shell')) return { container: root, hasStaticShell: false };
   staticNodes = [...root.children];
+  belowHtml = root.querySelector('.home-shell .home-below')?.outerHTML ?? null;
   const mount = root.ownerDocument.createElement('div');
   mount.className = APP_MOUNT_CLASS;
   root.append(mount);
