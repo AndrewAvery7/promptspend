@@ -8,11 +8,26 @@
  * half-sent fan-out.
  */
 
-export type ChangeKind = 'added' | 'removed' | 'price' | 'flagged';
+export type ChangeKind = 'added' | 'removed' | 'price' | 'promotion' | 'flagged';
 
 export interface Rates {
   input: number;
   output: number;
+}
+
+/**
+ * What a promotion has to do with a change. The first three come with a price
+ * that moved (kind `price`); `extended` is news about one that has not (kind
+ * `promotion`).
+ */
+export type PromotionEvent = 'started' | 'ended' | 'changed' | 'extended';
+
+export interface PromotionNote {
+  event: PromotionEvent;
+  /** The promotion's last day, `YYYY-MM-DD`. */
+  until?: string;
+  /** What the model costs without the promotion. */
+  standard?: Rates;
 }
 
 export interface PriceChange {
@@ -22,6 +37,7 @@ export interface PriceChange {
   kind: ChangeKind;
   before?: Rates;
   after?: Rates;
+  promotion?: PromotionNote;
   note?: string;
 }
 
@@ -32,7 +48,8 @@ export interface ChangeSet {
   changes: PriceChange[];
 }
 
-const KINDS: ChangeKind[] = ['added', 'removed', 'price', 'flagged'];
+const KINDS: ChangeKind[] = ['added', 'removed', 'price', 'promotion', 'flagged'];
+const PROMOTION_EVENTS: PromotionEvent[] = ['started', 'ended', 'changed', 'extended'];
 const MAX_CHANGES = 200;
 
 function isRates(value: unknown): value is Rates {
@@ -45,6 +62,17 @@ function isRates(value: unknown): value is Rates {
     typeof rates.output === 'number' &&
     Number.isFinite(rates.output) &&
     rates.output >= 0
+  );
+}
+
+function isPromotionNote(value: unknown): value is PromotionNote {
+  if (typeof value !== 'object' || value === null) return false;
+  const note = value as Partial<PromotionNote>;
+  return (
+    PROMOTION_EVENTS.includes(note.event as PromotionEvent) &&
+    (note.until === undefined ||
+      (typeof note.until === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(note.until))) &&
+    (note.standard === undefined || isRates(note.standard))
   );
 }
 
@@ -79,6 +107,12 @@ export function validateChangeSet(value: unknown): string[] {
     if (change?.kind === 'price' && (!isRates(change.before) || !isRates(change.after))) {
       errors.push(`${label} is a price change but is missing valid before/after rates`);
     }
+    if (change?.kind === 'promotion' && (!change.promotion || !isRates(change.after))) {
+      errors.push(`${label} is about a promotion but does not say which, or at what rates`);
+    }
+    if (change?.promotion !== undefined && !isPromotionNote(change.promotion)) {
+      errors.push(`${label}.promotion is malformed`);
+    }
     if (change?.before !== undefined && !isRates(change.before)) errors.push(`${label}.before is malformed`);
     if (change?.after !== undefined && !isRates(change.after)) errors.push(`${label}.after is malformed`);
   });
@@ -108,6 +142,78 @@ export function formatRate(dollarsPerMillion: number): string {
   return `$${dollarsPerMillion.toFixed(decimals).replace(/\.?0+$/, '')}/M`;
 }
 
+/** Dollars the way a price list prints them: `$0.75`, `$1.50`, `$1.2505`, `$15`. */
+export function formatDollars(amount: number): string {
+  if (amount === 0) return 'free';
+  if (Number.isInteger(amount)) return `$${amount}`;
+  const exact = amount.toFixed(6).replace(/0+$/, '');
+  const decimals = exact.length - exact.indexOf('.') - 1;
+  return `$${amount.toFixed(Math.max(2, decimals))}`;
+}
+
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/** `2026-12-31` or a full timestamp as "December 31", read in UTC. */
+export function formatDay(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return 'today';
+  return `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}`;
+}
+
+const SIDES = ['input', 'output'] as const;
+
+/** "Input $0.75 → $1.50, output $3.75 → $7.50 per 1M tokens" */
+function movedRates(before: Rates, after: Rates): string {
+  const parts = SIDES.filter((side) => before[side] !== after[side]).map(
+    (side) => `${side} ${formatDollars(before[side])} → ${formatDollars(after[side])}`,
+  );
+  return `${capitalize(parts.join(', '))} per 1M tokens`;
+}
+
+function standingRates(rates: Rates): string {
+  return `${formatDollars(rates.input)} input, ${formatDollars(rates.output)} output per 1M tokens`;
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+const on = (day: string | undefined): string => (day ? ` ${formatDay(day)}` : '');
+const through = (day: string | undefined): string => (day ? ` through ${formatDay(day)}` : '');
+
+/** "promotion ended December 31" and its siblings. */
+function promotionPhrase(note: PromotionNote): string {
+  switch (note.event) {
+    case 'started':
+      return `promotion${through(note.until)}`;
+    case 'ended':
+      return `promotion ended${on(note.until)}`;
+    case 'changed':
+      return `promotional price changed${note.until ? `, runs${through(note.until)}` : ''}`;
+    case 'extended':
+      return `promotion extended${through(note.until)}`;
+  }
+}
+
+/** What happens to the price once a promotion that is still running is over. */
+function promotionAfterwards(note: PromotionNote | undefined): string {
+  if (!note?.standard || note.event === 'ended') return '';
+  return ` Then ${standingRates(note.standard)}, unless it is extended.`;
+}
+
 /**
  * A one-line human summary of a single change.
  *
@@ -117,17 +223,27 @@ export function formatRate(dollarsPerMillion: number): string {
 export function describeChange(change: PriceChange): string {
   switch (change.kind) {
     case 'added':
-      return change.after
-        ? `${change.displayName} added at ${formatRate(change.after.input)} in / ${formatRate(change.after.output)} out`
-        : `${change.displayName} added to the catalog`;
+      if (!change.after) return `${change.displayName} added to the catalog`;
+      return `${change.displayName} added at ${formatRate(change.after.input)} in / ${formatRate(change.after.output)} out${
+        change.promotion
+          ? ` (${promotionPhrase(change.promotion)}).${promotionAfterwards(change.promotion)}`
+          : ''
+      }`;
     case 'removed':
       return `${change.displayName} is no longer listed upstream`;
     case 'flagged':
       return `${change.displayName} flagged for review${change.note ? ` — ${change.note}` : ''}`;
+    case 'promotion': {
+      if (!change.promotion || !change.after) return `${change.displayName} promotion changed`;
+      return `${change.displayName}: ${promotionPhrase(change.promotion)}. Now ${standingRates(change.after)}.${promotionAfterwards(change.promotion)}`;
+    }
     case 'price': {
       if (!change.before || !change.after) return `${change.displayName} pricing changed`;
+      if (change.promotion) {
+        return `${change.displayName}: ${promotionPhrase(change.promotion)}. ${movedRates(change.before, change.after)}.${promotionAfterwards(change.promotion)}`;
+      }
       const parts: string[] = [];
-      for (const field of ['input', 'output'] as const) {
+      for (const field of SIDES) {
         const before = change.before[field];
         const after = change.after[field];
         if (before === after) continue;
@@ -143,18 +259,167 @@ export function describeChange(change: PriceChange): string {
   }
 }
 
-/** Headline for a whole change set — the push title and the email subject. */
-export function summariseChangeSet(set: ChangeSet): string {
-  const priceMoves = set.changes.filter((change) => change.kind === 'price');
-  if (set.changes.length === 1) return describeChange(set.changes[0]);
+/** "up 60%", "up from free", "down to free"; percentages in whole numbers. */
+function move(before: number, after: number): string {
+  const percent = percentChange(before, after);
+  if (percent === null) return 'up from free';
+  if (after === 0) return 'down to free';
+  const size = Math.abs(percent);
+  return `${percent > 0 ? 'up' : 'down'} ${size < 1 ? 'less than 1' : Math.round(size)}%`;
+}
 
-  if (priceMoves.length === set.changes.length) {
-    return `${priceMoves.length} price changes across ${countProviders(set)}`;
+/**
+ * Which way a price went, naming the side that moved.
+ *
+ * Direction is never taken from one side and applied to both: output going up
+ * with input unchanged used to be announced as "price down".
+ */
+function describeMove(before: Rates, after: Rates): string {
+  const input = before.input === after.input ? null : move(before.input, after.input);
+  const output = before.output === after.output ? null : move(before.output, after.output);
+  if (input && output) return input === output ? `price ${input}` : `input ${input}, output ${output}`;
+  if (input) return `input price ${input}`;
+  if (output) return `output price ${output}`;
+  return 'price unchanged';
+}
+
+/** The headline for one change: short enough for a subject line or a push title. */
+export function headlineFor(change: PriceChange): string {
+  const name = change.displayName;
+  switch (change.kind) {
+    case 'added':
+      return `New in the catalog: ${name}`;
+    case 'removed':
+      return `${name} is no longer listed`;
+    case 'flagged':
+      return `${name} flagged for review`;
+    case 'promotion':
+      return `${name} ${change.promotion ? promotionPhrase(change.promotion) : 'promotion changed'}`;
+    case 'price': {
+      if (!change.before || !change.after) return `${name} price changed`;
+      const moved = describeMove(change.before, change.after);
+      switch (change.promotion?.event) {
+        case 'started':
+          return `${name} promotion: ${moved}`;
+        case 'ended':
+          return `${name} promotion ended: ${moved}`;
+        default:
+          return `${name} ${moved}`;
+      }
+    }
   }
-  return `${set.changes.length} pricing updates across ${countProviders(set)}`;
+}
+
+const COUNTED: [ChangeKind, string, string][] = [
+  ['price', 'price change', 'price changes'],
+  ['promotion', 'promotion update', 'promotion updates'],
+  ['added', 'new model', 'new models'],
+  ['removed', 'model removed', 'models removed'],
+  ['flagged', 'model flagged', 'models flagged'],
+];
+
+/** "2 price changes, 1 new model": each kind of news counted as what it is. */
+export function countChanges(changes: PriceChange[]): string {
+  return COUNTED.map(([kind, one, many]) => {
+    const count = changes.filter((change) => change.kind === kind).length;
+    return count === 0 ? '' : `${count} ${count === 1 ? one : many}`;
+  })
+    .filter(Boolean)
+    .join(', ');
+}
+
+/** Headline for a whole change set in running text. */
+export function summariseChangeSet(set: ChangeSet): string {
+  if (set.changes.length === 1) return describeChange(set.changes[0]);
+  return `${countChanges(set.changes)} across ${countProviders(set)}`;
+}
+
+/** Headline for a whole change set: the push title and the email subject. */
+export function titleFor(set: ChangeSet): string {
+  if (set.changes.length === 1) return headlineFor(set.changes[0]);
+  const providers = [...new Set(set.changes.map((change) => change.provider))];
+  return `${countChanges(set.changes)}: ${providers.slice(0, 3).join(', ')}${providers.length > 3 ? ' and more' : ''}`;
 }
 
 function countProviders(set: ChangeSet): string {
   const providers = new Set(set.changes.map((change) => change.provider));
   return providers.size === 1 ? [...providers][0] : `${providers.size} providers`;
+}
+
+/** Only the changes one subscriber asked about; everything, for `null`. */
+export function narrowTo(set: ChangeSet, followed: Iterable<string> | null): ChangeSet {
+  if (followed === null) return set;
+  const ids = new Set(followed);
+  return { ...set, changes: set.changes.filter((change) => ids.has(change.modelId)) };
+}
+
+/** One model's week: where it started, where it ended, and how it got there. */
+export interface WeekEntry {
+  change: PriceChange;
+  /** Every price it had, oldest first, when it moved more than once. */
+  path?: Rates[];
+  /** True when it moved and finished the week where it began. */
+  returned?: boolean;
+}
+
+/**
+ * A week of change sets as one entry per model.
+ *
+ * Keeping only the last report made a price that went $5 → $10 → $5 read as a
+ * 50% cut. The entry spans the whole week instead: the first `before` against
+ * the last `after`, with the path between them when there was more than one step.
+ */
+export function summariseWeek(sets: ChangeSet[]): WeekEntry[] {
+  const byModel = new Map<string, PriceChange[]>();
+  const ordered = [...sets].sort((a, b) => Date.parse(a.generatedAt) - Date.parse(b.generatedAt));
+  for (const change of ordered.flatMap((set) => set.changes)) {
+    byModel.set(change.modelId, [...(byModel.get(change.modelId) ?? []), change]);
+  }
+
+  return [...byModel.values()]
+    .map(weekOf)
+    .sort((a, b) => a.change.displayName.localeCompare(b.change.displayName));
+}
+
+function weekOf(history: PriceChange[]): WeekEntry {
+  const last = history[history.length - 1];
+  if (last.kind === 'removed') return { change: last };
+
+  const added = history.find((change) => change.kind === 'added');
+  const moves = history.filter((change) => change.kind === 'price' && change.before && change.after);
+  const latest = moves[moves.length - 1];
+
+  // New this week: what matters is what it costs now, not each step to get there.
+  if (added) {
+    const promotion = latest
+      ? latest.promotion?.event === 'ended'
+        ? undefined
+        : latest.promotion
+      : added.promotion;
+    return { change: { ...added, after: latest?.after ?? added.after, promotion } };
+  }
+  if (!latest) return { change: last };
+  if (moves.length === 1) return { change: latest };
+
+  const path = [moves[0].before!, ...moves.map((change) => change.after!)];
+  const change = { ...latest, before: path[0], after: path[path.length - 1] };
+  const returned = change.before.input === change.after.input && change.before.output === change.after.output;
+  return { change, path, returned };
+}
+
+/** A week entry in words. Falls back to `describeChange` for a single step. */
+export function describeWeek(entry: WeekEntry): string {
+  const { change, path, returned } = entry;
+  if (!path) return describeChange(change);
+  const steps = SIDES.filter((side) => path.some((rates) => rates[side] !== path[0][side]))
+    .map((side) => {
+      const values = path
+        .map((rates) => rates[side])
+        .filter((value, i, all) => i === 0 || value !== all[i - 1]);
+      return `${side} ${values.map(formatDollars).join(' → ')}`;
+    })
+    .join(', ');
+  const lead = returned ? 'moved and came back' : `moved ${path.length - 1} times`;
+  const promotion = change.promotion ? `, ${promotionPhrase(change.promotion)}` : '';
+  return `${change.displayName}: ${lead}${promotion}. ${capitalize(steps)} per 1M tokens.`;
 }

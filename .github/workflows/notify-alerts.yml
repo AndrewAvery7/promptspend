@@ -1,40 +1,61 @@
 name: Notify price alerts
 
-# Fires when published prices actually change on the branch the site deploys
-# from — which is the only moment a subscriber would want to hear about.
+# Tells subscribers what changed since the last time this workflow succeeded.
+#
+# It runs when published prices change on the branch the site deploys from, and
+# once a day regardless: a promotion that ends by date doubles somebody's bill
+# without a single byte of the catalog changing.
 #
 # Human-reviewed merges arrive through the push trigger. Bot-authored commits
 # use GITHUB_TOKEN, which GitHub deliberately prevents from triggering another
 # workflow; sync-pricing.yml therefore dispatches this workflow explicitly only
-# after it has successfully pushed a published catalog to main.
+# after it has successfully pushed a published catalog to main. The daily check
+# is started on time by the alerts Worker (worker/src/sync-watch.ts), which also
+# starts it again if the day's latest run failed; the schedule below is the backup,
+# because GitHub starts scheduled runs hours late.
 #
-# The script exits 0 without sending anything when ALERTS_API or NOTIFY_SECRET
-# is unset, so this stays green until the worker has a domain.
+# "The last time it succeeded" is read from this workflow's own run history, so
+# a run that failed, was dropped from the queue or started late is caught up by
+# the next one. For the same reason nothing here may finish green without having
+# done its job: a green run is the promise that everything up to it was told.
+# (With ALERTS_API or NOTIFY_SECRET unset it does stay green, by design: that is
+# a repository with nobody to tell.)
 on:
   push:
     branches: [main]
     paths:
       - 'public/data/pricing.json'
+  schedule:
+    - cron: '43 9 * * *'
   workflow_dispatch:
+    inputs:
+      daily_check:
+        description: 'The daily check: no new commit, so nothing to submit to IndexNow'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-
-concurrency:
-  # Two pushes in quick succession must not race into two overlapping fan-outs.
-  # The worker deduplicates by event id as well, but not queueing them at all is
-  # cheaper than relying on that.
-  group: notify-alerts
-  cancel-in-progress: false
+  # Reads this workflow's own past runs to find the last successful one.
+  actions: read
 
 jobs:
   notify:
     runs-on: ubuntu-latest
+    concurrency:
+      # Two pushes in quick succession must not race into two overlapping
+      # fan-outs. GitHub keeps only the newest waiting run; one it drops is
+      # covered by the next, which compares with the last success rather than
+      # the last commit.
+      group: notify-alerts
+      cancel-in-progress: false
+    # The script waits up to 40 minutes for the site to publish the new prices.
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          # Pushes may contain several commits. The script uses the event's
-          # before SHA, so the complete reachable history must be available.
+          # The script reads the catalog as it was at the last successful run,
+          # so the complete reachable history must be available.
           fetch-depth: 0
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -51,16 +72,41 @@ jobs:
         env:
           ALERTS_API: ${{ vars.ALERTS_API }}
           NOTIFY_SECRET: ${{ secrets.NOTIFY_SECRET }}
-          BEFORE_SHA: ${{ github.event.before }}
+          CATALOG_URL: ${{ vars.SITE_URL && format('{0}/data/pricing.json', vars.SITE_URL) || '' }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: npx tsx scripts/notify-alerts.ts
 
-      # Same trigger, different audience: subscribers hear about the change,
-      # and so do the search engines whose model pages just went out of date.
-      #
-      # `continue-on-error` because this is an optimization on top of ordinary
-      # crawling. A refused submission must not turn a perfectly good pricing
-      # update into a red build — the script already downgrades its own failures
-      # to warnings, and this is the belt to that pair of braces.
+  # Same trigger, different audience: subscribers hear about the change, and so
+  # do the search engines whose model pages just went out of date.
+  #
+  # Its own job, so that waiting for the site before mailing people never delays
+  # or drops a submission. `continue-on-error` because this is an optimization
+  # on top of ordinary crawling: a refused submission must not turn a perfectly
+  # good pricing update red. The script already downgrades its own failures to
+  # warnings, and this is the belt to that pair of braces.
+  #
+  # Not on the daily check, which has no new commit: submitting the last one's
+  # pages again every day is how a host teaches a crawler to stop listening.
+  indexnow:
+    if: ${{ github.event_name != 'schedule' && inputs.daily_check != true }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The script compares this commit's page ledger with the one before.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install reviewed dependencies only
+        run: |
+          npm ci --ignore-scripts
+          npm rebuild esbuild
+
       - name: Submit the changed pages to IndexNow
         continue-on-error: true
         env:

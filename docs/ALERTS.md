@@ -15,7 +15,7 @@ the custom domain on, and what to do when something misbehaves.
 | Browser client  | `src/lib/alerts/`, `src/components/AlertsPanel.tsx`          |                                                   |
 | Native client   | `apps/mobile/src/lib/emailAlerts.ts`, `EmailAlertCenter.tsx` | Native UI; isolated Turnstile WebView only        |
 | Service worker  | `public/sw.js`                                               | Push display only — deliberately no offline cache |
-| Change notifier | `scripts/notify-alerts.ts`                                   | Runs on push to `main`                            |
+| Change notifier | `scripts/notify-alerts.ts`                                   | On a price push to `main`, and once a day         |
 
 There is no KV binding. There was one, and nothing ever read it; an unused
 binding is a claim about what this Worker can reach, and that claim should be
@@ -177,8 +177,28 @@ to it from Cloudflare's network on every price change.
 
 **Idempotency is a primary key, not a check.** Each (event, subscriber, channel)
 is claimed by an `INSERT … ON CONFLICT DO NOTHING`, so two concurrent fan-outs
-cannot both win. The event id is derived from the catalog hash, so a re-run of
-the notify job is a no-op.
+cannot both win. The event id is derived from the changes and from the run they
+are measured against, so a re-run of the notify job is a no-op while the same
+move happening again next month is news.
+
+**The notifier compares prices in force, not files.** Each run of
+`notify-alerts.yml` works out what a caller paid when the workflow last
+succeeded (that run's commit, at that run's time) and what they pay now, using
+the same `effectivePricing` the site and the API use. A promotion that ends by
+date therefore produces an alert although no file changed. Subscribers are told
+when a promotion starts, is extended or ends; a promotion about to end is not
+announced in advance.
+
+**A run that fails loses nothing.** The baseline is the last _successful_ run, so
+a failed, cancelled or dropped run is caught up by the next one. The price sync
+starts the workflow after publishing; the Worker's sync watch starts it at 09:17,
+13:17 or 19:17 UTC if the day has no successful run yet or the latest one failed
+(it needs `GITHUB_DISPATCH_TOKEN`), and the workflow's own schedule is the backup.
+
+**Nothing is sent before the site agrees.** The job reads the live catalog and
+waits up to 40 minutes for it to show every price in the message. If it never
+does, the run fails and sends nothing. To see what a comparison would say:
+`npx tsx scripts/notify-alerts.ts --dry-run --since <sha> --since-time <iso> --now <iso>`.
 
 **Notification is triggered by a push to `main`, not by the sync job.** A change
 that trips a sanity rule goes to a pull request first; notifying from the sync
@@ -247,7 +267,7 @@ count stops being zero, and not before.
 cd worker && npm test
 ```
 
-115 tests run inside workerd against a real D1, so the query layer
+137 tests run inside workerd against a real D1, so the query layer
 is exercised against genuine SQLite and the migrations are proved to apply. The
 full subscribe → confirm → change preferences → unsubscribe lifecycle is
 covered, as are signature rejection, replay rejection, CORS, and the SSRF
