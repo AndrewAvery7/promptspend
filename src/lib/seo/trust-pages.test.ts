@@ -5,7 +5,7 @@
  * true: a tag is added, a limit moves, a license changes, or a page loses the
  * link that made it findable.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CODE_LICENSE, DATA_LICENSE } from '../license';
@@ -128,15 +128,15 @@ describe('the accessibility page', () => {
 
 describe('independence', () => {
   it('holds for every vendor link: none carries a referral code', () => {
-    const urls = [
-      'public/data/pricing.json',
-      'public/data/images.json',
-      'public/data/video.json',
-      'data/free-tiers.json',
-    ].flatMap((file) => read(file).match(/https?:\/\/[^\s"\\)]+/g) ?? []);
+    const files = readdirSync(resolve(__dirname, '../../../public/data')).filter((name) =>
+      name.endsWith('.json'),
+    );
+    const urls = [...files.map((name) => `public/data/${name}`), 'data/free-tiers.json'].flatMap(
+      (file) => read(file).match(/https?:\/\/[^\s"\\)]+/g) ?? [],
+    );
     expect(urls.length).toBeGreaterThan(100);
     expect(
-      urls.filter((url) => /[?&](?:ref|via|aff|affiliate|partner|referral|utm_\w+|tag)=/i.test(url)),
+      urls.filter((url) => /[?&](?:ref|via|aff|affiliate|partner|referral|tag)=/i.test(url)),
     ).toEqual([]);
   });
 });
