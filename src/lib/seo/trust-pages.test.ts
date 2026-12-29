@@ -135,9 +135,9 @@ describe('independence', () => {
       (file) => read(file).match(/https?:\/\/[^\s"\\)]+/g) ?? [],
     );
     expect(urls.length).toBeGreaterThan(100);
-    expect(
-      urls.filter((url) => /[?&](?:ref|via|aff|affiliate|partner|referral|tag)=/i.test(url)),
-    ).toEqual([]);
+    expect(urls.filter((url) => /[?&](?:ref|via|aff|affiliate|partner|referral|tag)=/i.test(url))).toEqual(
+      [],
+    );
   });
 });
 
