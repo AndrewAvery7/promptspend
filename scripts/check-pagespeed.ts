@@ -50,17 +50,25 @@ export const BUDGET = {
    * unchanged homepage, so 300 would fail about one release in five for nothing.
    */
   tbt: 450,
+  /**
+   * Kilobytes the page downloads from the site itself: script, style, typefaces,
+   * pictures and prices. Pages measured 325-342 on 2026-12-29. What outside
+   * services add (471-520 KB that day) is reported and not judged.
+   */
+  ownKb: 400,
 } as const;
 
 /**
  * Pages with limits of their own, each with the reason.
  *
- * The Receipt draws its content by script, and measured 3.2-3.3 s on 2026-12-29
- * (review finding PERF-05). Its limit is that plus a little, so it cannot get
- * worse unnoticed. Delete this entry once the page is fixed.
+ * The homepage and the Receipt are apps, with more script than a page of text:
+ * 425 and 442 KB. The Receipt also draws its content by script, and measured
+ * 2.9-3.3 s on 2026-12-29 (review finding PERF-05). Its limit is that plus a
+ * little, so it cannot get worse unnoticed; delete it once the page is fixed.
  */
 export const PAGE_BUDGET: Readonly<Record<string, Partial<Record<keyof typeof BUDGET, number>>>> = {
-  '/receipt/': { lcp: 3500, performance: 80 },
+  '/': { ownKb: 500 },
+  '/receipt/': { lcp: 3500, ownKb: 520 },
 };
 
 /** Runs per page; the middle one counts. */
@@ -71,7 +79,7 @@ export interface Measure {
   lcp: number;
   cls: number;
   tbt: number;
-  /** Kilobytes downloaded from the site itself, and from everybody else. Reported, not judged. */
+  /** Kilobytes downloaded from the site itself, and from everybody else. */
   ownKb: number;
   outsideKb: number;
 }
@@ -102,6 +110,7 @@ export function overBudget(measure: Measure, path = ''): string[] {
   if (measure.lcp > budget.lcp) misses.push(`largest paint ${Math.round(measure.lcp)} ms > ${budget.lcp} ms`);
   if (measure.cls > budget.cls) misses.push(`layout shift ${measure.cls.toFixed(3)} > ${budget.cls}`);
   if (measure.tbt > budget.tbt) misses.push(`blocking ${Math.round(measure.tbt)} ms > ${budget.tbt} ms`);
+  if (measure.ownKb > budget.ownKb) misses.push(`download ${measure.ownKb} KB > ${budget.ownKb} KB`);
   return misses;
 }
 

@@ -21,10 +21,11 @@ describe('overBudget', () => {
   });
 
   it('names each limit a page misses, blocking time included', () => {
-    const misses = overBudget({ ...good, performance: 60, lcp: 4000, cls: 0.3, tbt: 900 });
-    expect(misses).toHaveLength(4);
+    const misses = overBudget({ ...good, performance: 60, lcp: 4000, cls: 0.3, tbt: 900, ownKb: 401 });
+    expect(misses).toHaveLength(5);
     expect(misses[1]).toContain('4000 ms');
     expect(misses[3]).toBe('blocking 900 ms > 450 ms');
+    expect(misses[4]).toBe('download 401 KB > 400 KB');
   });
 
   it('catches a homepage that became twice as slow', () => {
@@ -55,6 +56,10 @@ describe('the middle of three runs', () => {
 });
 
 describe('what a page downloads', () => {
+  it('never fails a page for what outside services add', () => {
+    expect(overBudget({ ...good, outsideKb: 5000 })).toEqual([]);
+  });
+
   it('counts the site and the outside services apart', () => {
     const requests = [
       { url: 'https://promptspend.com/assets/a.js', transferSize: 2048 },
