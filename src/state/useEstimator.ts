@@ -11,7 +11,6 @@ import {
   type PricedRow,
   type Workload,
 } from '@/lib/engine/cost';
-import { buildInsights } from '@/lib/engine/insights';
 import { defaultSelection, isSelectableId } from '@/lib/select/default-models';
 import { exampleModels, type ExampleTier } from '@/lib/select/example-models';
 import { characterMix, estimateFromMix, type CharacterMix } from '../../packages/core/src/tokenize/estimate';
@@ -312,22 +311,6 @@ export function useEstimator(catalog: Catalog) {
     return rankRows(models.map(costFor));
   }, [models, costFor]);
 
-  const insights = useMemo(
-    () =>
-      buildInsights(
-        rows,
-        {
-          systemTokens: scenario.systemTokens,
-          userTokens: scenario.userTokens,
-          outputTokens: scenario.outputTokens,
-          turns: scenario.turns,
-          followUpTokens: scenario.followUpTokens,
-        },
-        scenario.revenuePerUserPerMonth,
-      ),
-    [rows, scenario],
-  );
-
   const update = useCallback(<K extends keyof Scenario>(key: K, value: Scenario[K]) => {
     setScenario((prev) => ({ ...prev, [key]: value }));
   }, []);
@@ -499,7 +482,6 @@ export function useEstimator(catalog: Catalog) {
     fields,
     models,
     rows,
-    insights,
     oversized,
     isExample,
     /** A shared link brought counts from someone else's prompt, not the text. */
