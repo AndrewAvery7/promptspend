@@ -32,7 +32,7 @@ function worksWith(base: string): Array<{ name: string; href: string; external?:
 }
 
 /**
- * The homepage's social proof, under the hero: where PromptSpend runs, and how
+ * The homepage's social proof, under the calculator: where PromptSpend runs, and how
  * often its packages have been downloaded.
  *
  * Added after an outside audit (December 2026) marked the site down for having
@@ -42,7 +42,7 @@ function worksWith(base: string): Array<{ name: string; href: string; external?:
  * on the site names its source. The note says the counts include automated
  * installs, because they do.
  *
- * Drawn inside `EstimateHero`, so it is in the homepage's pre-drawn HTML too
+ * Drawn inside `HomeBelow`, so it is in the homepage's pre-drawn HTML too
  * (scripts/build-chrome-data.ts): a crawler that runs no script still sees it.
  */
 export function AdoptionStrip({ base }: { base: string }) {

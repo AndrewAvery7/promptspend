@@ -1,5 +1,6 @@
 import { answerOutsideBadgesLocally, expect, test } from './lib/test';
 import { APP_STORE_URL, GOOGLE_PLAY_URL } from '../../src/lib/links';
+import { isPhoneHeader, menuSheet, openSteps, openView } from './lib/nav';
 import { horizontalOverflow, report, smallTouchTargets, tinyText } from './lib/audit';
 
 /**
@@ -36,7 +37,7 @@ test.describe('the app', () => {
   for (const view of VIEWS) {
     test(`${view} fits its viewport`, async ({ page }) => {
       await page.goto('/');
-      await page.getByRole('button', { name: view, exact: true }).click();
+      await openView(page, view);
       // The catalog loads over the network; wait for content, not a timer.
       await expect(page.locator('main')).toBeVisible();
       await page.waitForLoadState('networkidle');
@@ -65,9 +66,26 @@ test.describe('the app', () => {
     expect(offenders, report('pieces of text are under 12px', offenders)).toEqual([]);
   });
 
-  test('a wide table scrolls itself, not the page', async ({ page }) => {
+  test('the folded steps and the open menu fit, with thumb-sized controls', async ({ page, isMobile }) => {
+    test.skip(!isPhoneHeader(page), 'phones only');
     await page.goto('/');
-    await page.getByRole('button', { name: 'Compare', exact: true }).click();
+    await openSteps(page);
+    for (const stage of ['steps open', 'menu open']) {
+      if (stage === 'menu open') {
+        await page.getByRole('button', { name: 'Menu', exact: true }).click();
+        await expect(menuSheet(page)).toBeVisible();
+      }
+      const wide = await horizontalOverflow(page);
+      expect(wide, report(`${stage}: elements push the page sideways`, wide)).toEqual([]);
+      if (!isMobile) continue;
+      const small = await smallTouchTargets(page);
+      expect(small, report(`${stage}: tap targets are under 44px`, small)).toEqual([]);
+    }
+  });
+
+  test('a wide table never widens the page: it fits, or it scrolls itself', async ({ page }) => {
+    await page.goto('/');
+    await openView(page, 'Compare');
     await expect(page.locator('table.catalog')).toBeVisible();
 
     const state = await page.evaluate(() => {
@@ -75,18 +93,51 @@ test.describe('the app', () => {
       const wrap = table?.closest('.table-wrap');
       return {
         pageScrolls: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+        fits: wrap ? table!.getBoundingClientRect().right <= wrap.getBoundingClientRect().right + 1 : false,
         wrapScrolls: wrap ? getComputedStyle(wrap).overflowX : null,
       };
     });
 
-    expect(state.wrapScrolls, 'the table needs a scrolling container').toMatch(/auto|scroll/);
+    if (!state.fits) {
+      expect(state.wrapScrolls, 'a table wider than its box needs to scroll').toMatch(/auto|scroll/);
+    }
     expect(state.pageScrolls, 'the table must not widen the document').toBe(false);
+  });
+
+  test('on a phone every Compare row shows its prices without a sideways scroll', async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) >= 640, 'phones only');
+    await page.goto('/');
+    await openView(page, 'Compare');
+    const row = page.locator('table.catalog tbody tr').first();
+    await row.scrollIntoViewIfNeeded();
+    for (const cell of ['.col-name', '.col-input', '.col-output', '.col-cost']) {
+      await expect(row.locator(cell), `${cell} is on screen`).toBeInViewport({ ratio: 1 });
+    }
+    await expect(row.locator('.col-cost')).toContainText(/\$[\d,.]+/);
+    await page.getByRole('button', { name: /^Show all/ }).click();
+    expect(await page.locator('table.catalog tbody tr').count()).toBeGreaterThan(100);
+  });
+
+  test('on a wide screen the results stop below the header, not under it', async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 1080, 'one column below this width');
+    await page.goto('/');
+    await expect(page.locator('.cost-card').first()).toBeVisible();
+    await page.evaluate(() => window.scrollTo({ top: 1000, behavior: 'instant' }));
+    const clear = () =>
+      page.evaluate(() => {
+        const header = document.querySelector('.header')!.getBoundingClientRect();
+        const results = document.querySelector('#panel-results')!.getBoundingClientRect();
+        return Math.round(results.top - header.bottom);
+      });
+    await expect.poll(clear, 'space between the header and the results').toBeGreaterThanOrEqual(0);
+    expect(await clear(), 'and the results are pinned, not scrolled away').toBeLessThan(60);
   });
 });
 
-test('the main navigation scrolls instead of squashing its items', async ({ page }) => {
-  // On a phone the six nav items do not fit. They must keep their size and
-  // scroll sideways; they used to shrink, wrap onto several lines and overlap.
+test('the main navigation never squashes its items', async ({ page }) => {
+  // They must keep their size; they used to shrink, wrap onto several lines and
+  // overlap. A phone has the Menu instead, tested below.
+  test.skip(isPhoneHeader(page), 'a phone has the Menu');
   await page.goto('/');
   const boxes = await page.locator('nav[aria-label="Main"] > *').evaluateAll((items) =>
     items.map((item) => {
@@ -116,14 +167,14 @@ test('on a phone the header keeps its controls on one row and scrolls away', asy
     await expect(search).toBeVisible();
     await expect(page.locator('.kbd-button kbd'), 'a phone has no Ctrl key').toBeHidden();
     const tops = await page
-      .locator('.header .logo, .header .kbd-button, .header .icon-button')
+      .locator('.header .logo, .header .kbd-button, .header .menu-button')
       .evaluateAll((items) =>
         items.map((item) => {
           const box = item.getBoundingClientRect();
           return Math.round(box.top + box.height / 2);
         }),
       );
-    expect(tops).toHaveLength(4);
+    expect(tops).toHaveLength(3);
     expect(Math.max(...tops) - Math.min(...tops), `${path}: a control wrapped`).toBeLessThan(8);
 
     await page.evaluate(() => window.scrollTo(0, 900));
@@ -131,11 +182,36 @@ test('on a phone the header keeps its controls on one row and scrolls away', asy
   }
 });
 
+test('the phone menu holds every section, and works from the keyboard', async ({ page }) => {
+  test.skip(!isPhoneHeader(page), 'phones only');
+  await page.goto('/');
+  const button = page.getByRole('button', { name: 'Menu', exact: true });
+  await button.focus();
+  await page.keyboard.press('Enter');
+  const sheet = menuSheet(page);
+  for (const name of ['Estimate', 'Compare', 'Learn', 'Data & Alerts']) {
+    await expect(sheet.getByRole('button', { name, exact: true })).toBeVisible();
+  }
+  await expect(sheet.getByRole('link', { name: 'Free Tiers' })).toHaveAttribute('href', /\/free-tiers\/$/);
+  await expect(sheet.getByRole('link', { name: 'PromptSpend It' })).toHaveAttribute('href', /\/receipt\/$/);
+  await expect(sheet.locator('[aria-current="page"]')).toHaveText('Estimate');
+
+  // Tab stays inside the open menu, and Escape gives the button back its focus.
+  for (let i = 0; i < 20; i += 1) {
+    await page.keyboard.press('Tab');
+    const inside = await page.evaluate(() => Boolean(document.activeElement?.closest('.header')));
+    expect(inside, `Tab ${i + 1} left the open menu`).toBe(true);
+  }
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeFocused();
+});
+
 test('the logo and the model names in Compare open their pages', async ({ page }) => {
   await page.goto('/providers/cohere/free/');
   await page.getByRole('link', { name: 'PromptSpend home' }).click();
   await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/(\?.*)?$/);
-  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  await openView(page, 'Compare');
   const names = page.locator('table.catalog a.model-name');
   await expect(names.first()).toBeVisible();
   const ink = await names

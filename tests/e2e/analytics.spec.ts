@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Request } from './lib/test';
+import { openSteps } from './lib/nav';
 import { GOOGLE_ANALYTICS_ENABLED } from '../../src/lib/analytics/config';
 
 /**
@@ -199,6 +200,7 @@ test.describe('on promptspend.com', () => {
     const recorder = await onLiveHost(page, baseURL!);
     await page.goto(`${LIVE}/`);
     const secret = 'PRIVATE PROMPT TEXT 7f3a';
+    await openSteps(page);
     await page.getByRole('button', { name: 'Paste text' }).first().click();
     await page.locator('textarea:visible').first().fill(secret);
     // The page now writes the changed scenario into its own address.
@@ -286,6 +288,7 @@ test.describe('Microsoft Clarity on promptspend.com', () => {
   test('masks the box that holds pasted text', async ({ page, baseURL }) => {
     await onLiveHost(page, baseURL!);
     await page.goto(`${LIVE}/`);
+    await openSteps(page);
     await page.getByRole('button', { name: 'Paste text' }).first().click();
     await expect(page.locator('textarea:visible').first()).toHaveAttribute('data-clarity-mask', 'true');
   });

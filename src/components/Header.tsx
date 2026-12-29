@@ -1,6 +1,8 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { ACCENTS, type Accent, type Canvas, type Theme } from '@/state/useAppearance';
+import type { Accent, Canvas, Theme } from '@/state/useAppearance';
+import { formatDay } from '@/lib/engine/day';
 import { NAV_LABELS } from '@/lib/links';
+import { HeaderMenuButton, HeaderMenuSheet, PaletteOptions, useHeaderMenu } from './HeaderMenu';
 
 export type ViewId = 'estimate' | 'compare' | 'learn' | 'data';
 
@@ -28,7 +30,7 @@ export const VIEWS: { id: ViewId; label: string }[] = [
   { id: 'data', label: NAV_LABELS.data },
 ];
 
-interface HeaderProps {
+export interface HeaderProps {
   /**
    * The calculator view in use, or null on a page that is not the calculator
    * (the Receipt page, the generated pages), where no view is highlighted.
@@ -85,6 +87,22 @@ export function Header(props: HeaderProps) {
   const section = props.section ?? 'text';
   const [paletteOpen, setPaletteOpen] = useState(false);
   const paletteRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const menu = useHeaderMenu(headerRef, menuButtonRef);
+
+  // The header's real height, for whatever has to stay clear of it: it is one,
+  // two or three rows tall depending on the window, and a number written into
+  // the stylesheet put half of it over the results.
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      document.documentElement.style.setProperty('--header-height', `${header.offsetHeight}px`);
+    });
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!paletteOpen) return;
@@ -103,7 +121,7 @@ export function Header(props: HeaderProps) {
   }, [paletteOpen]);
 
   return (
-    <header className="header">
+    <header className={`header${menu.open ? ' header--menu-open' : ''}`} ref={headerRef}>
       <div className="header__inner">
         {/* A link everywhere, as people expect of a logo: it was plain text until
             2026-12-28, and session recordings showed visitors clicking it for
@@ -145,7 +163,7 @@ export function Header(props: HeaderProps) {
           </span>
         </a>
 
-        <nav className="nav" aria-label="Main">
+        <nav className={`nav${section === 'text' ? '' : ' nav--section'}`} aria-label="Main">
           {section !== 'text' ? (
             (section === 'images' ? IMAGE_LINKS : VIDEO_LINKS).map((link) => (
               <a
@@ -273,12 +291,15 @@ export function Header(props: HeaderProps) {
             ) : (
               <>
                 <b>prices last changed</b>{' '}
-                {props.pricesChangedOn ?? 'no change recorded since tracking began'}
+                {props.pricesChangedOn
+                  ? formatDay(props.pricesChangedOn)
+                  : 'no change recorded since tracking began'}
                 {props.sourcesCheckedOn && (
                   <>
                     {' · '}
                     <span className="freshness__checked">
-                      {props.degraded ? 'last clean check' : 'sources checked'} {props.sourcesCheckedOn}
+                      {props.degraded ? 'last clean check' : 'sources checked'}{' '}
+                      {formatDay(props.sourcesCheckedOn)}
                     </span>
                   </>
                 )}
@@ -311,42 +332,7 @@ export function Header(props: HeaderProps) {
           </button>
           {paletteOpen && (
             <div className="palette__pop" role="group" aria-label="Appearance">
-              <div className="palette__row">
-                <span className="palette__label">Accent</span>
-                {ACCENTS.map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    className="swatch"
-                    style={{ background: option.swatch }}
-                    title={option.label}
-                    aria-label={`${option.label} accent`}
-                    aria-pressed={props.accent === option.id}
-                    onClick={() => props.onAccent(option.id)}
-                  />
-                ))}
-              </div>
-              <div className="palette__row">
-                <span className="palette__label">Canvas</span>
-                <button
-                  type="button"
-                  className="canvas-chip"
-                  aria-pressed={props.canvas === 'cool'}
-                  onClick={() => props.onCanvas('cool')}
-                >
-                  <i style={{ background: '#EBEFF5' }} />
-                  Cool
-                </button>
-                <button
-                  type="button"
-                  className="canvas-chip"
-                  aria-pressed={props.canvas === 'warm'}
-                  onClick={() => props.onCanvas('warm')}
-                >
-                  <i style={{ background: '#F5F1E8' }} />
-                  Warm
-                </button>
-              </div>
+              <PaletteOptions header={props} />
             </div>
           )}
         </div>
@@ -370,6 +356,10 @@ export function Header(props: HeaderProps) {
             <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
           </svg>
         </button>
+
+        {/* Phones only (header.css). Last, so the buttons before it keep their
+            places between the pre-drawn header and the live one (`early-clicks.ts`). */}
+        <HeaderMenuButton menu={menu} buttonRef={menuButtonRef} />
       </div>
       {/* The section switcher: which kind of AI pricing the page is about. A
           row of its own under the header on every page, short enough to fit a
@@ -385,6 +375,7 @@ export function Header(props: HeaderProps) {
           Video
         </a>
       </nav>
+      <HeaderMenuSheet menu={menu} header={props} />
     </header>
   );
 }

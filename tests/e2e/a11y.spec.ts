@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './lib/test';
+import { isPhoneHeader, menuSheet, openView } from './lib/nav';
 
 /**
  * Accessibility, audited by axe on every commit.
@@ -92,7 +93,7 @@ test.describe('the app', () => {
   for (const view of VIEWS) {
     test(`${view} has no accessibility violations`, async ({ page }) => {
       await page.goto('/');
-      await page.getByRole('button', { name: view, exact: true }).click();
+      await openView(page, view);
       await expect(page.locator('main')).toBeVisible();
       // The catalog arrives over the network and most of the page is rendered
       // from it. Auditing before it lands would audit an empty shell and pass.
@@ -127,7 +128,7 @@ test.describe('in the dark theme', () => {
     test(`${view} has no accessibility violations`, async ({ page }) => {
       await page.goto('/');
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-      await page.getByRole('button', { name: view, exact: true }).click();
+      await openView(page, view);
       await expect(page.locator('main')).toBeVisible();
       await page.waitForLoadState('networkidle');
       await audit(page);
@@ -157,10 +158,16 @@ test.describe('in the dark theme chosen by hand on a light computer', () => {
     test(`${view} has no accessibility violations`, async ({ page }) => {
       await page.addInitScript(() => localStorage.setItem('ps.theme', 'dark'));
       await page.goto('/');
-      await page.getByRole('button', { name: view, exact: true }).click();
+      await openView(page, view);
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
       await page.waitForLoadState('networkidle');
-      await expect(page.locator('nav[aria-label="Main"] [aria-current="page"]')).toHaveText(view);
+      if (isPhoneHeader(page)) {
+        await page.getByRole('button', { name: 'Menu', exact: true }).click();
+        await expect(menuSheet(page).locator('[aria-current="page"]')).toHaveText(view);
+        await page.keyboard.press('Escape');
+      } else {
+        await expect(page.locator('nav[aria-label="Main"] [aria-current="page"]')).toHaveText(view);
+      }
       await audit(page);
     });
   }

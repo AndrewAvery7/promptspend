@@ -39,7 +39,7 @@ function Page({ rows }: { rows: ComparisonRow[] }) {
           Your models, side by side
         </h2>
       </div>
-      <MobileCostBar rows={rows} resultsId="results" targetId="results-title" />
+      <MobileCostBar rows={rows} isExample resultsId="results" targetId="results-title" />
     </>
   );
 }
@@ -83,6 +83,20 @@ describe('MobileCostBar', () => {
     expect(screen.getByRole('region')).toBeInTheDocument();
   });
 
+  it('says whose estimate it is: the page example until something changes, then the visitor’s', () => {
+    const rows = [row('Cheap Model', 12.5), row('Dear Model', 900)];
+    const bar = (isExample: boolean) => (
+      <>
+        <div id="results" />
+        <MobileCostBar rows={rows} isExample={isExample} resultsId="results" targetId="results-title" />
+      </>
+    );
+    const { rerender } = render(bar(true));
+    expect(screen.getByRole('region')).toHaveTextContent('Example: cheapest of 2');
+    rerender(bar(false));
+    expect(screen.getByRole('region')).toHaveTextContent('Your cheapest of 2');
+  });
+
   it('"See all costs" moves focus to the results heading', async () => {
     const user = userEvent.setup();
     render(<Page rows={[row('Cheap Model', 1)]} />);
@@ -90,11 +104,9 @@ describe('MobileCostBar', () => {
     expect(screen.getByRole('heading', { name: 'Your models, side by side' })).toHaveFocus();
   });
 
-  // The truncation itself is CSS and jsdom has no layout; what can be checked
-  // is that the full name is still available when the visible one is clipped.
-  it('keeps a long model name available in full', () => {
+  it('writes a long model name out in full', () => {
     const long = 'An Extremely Long Model Name That Would Never Fit On A Phone (Preview, 2026-11)';
     render(<Page rows={[row(long, 3)]} />);
-    expect(screen.getByTitle(long)).toHaveClass('mobile-cost-bar__name');
+    expect(screen.getByText(long)).toHaveClass('mobile-cost-bar__name');
   });
 });

@@ -24,17 +24,8 @@ export function jumpTo(id: string): boolean {
   if (!target) return false;
   target.focus({ preventScroll: true });
 
-  // `.panel__title`'s fixed 110px scroll margin clears the sticky header on a
-  // desktop, but on a 375px phone the header wraps to two rows and is about
-  // 218px tall — measured 2026-11-10 — so the heading these buttons exist to
-  // show landed underneath it. The header's real height is read at the moment
-  // of the jump instead, and handed to the browser as this target's scroll
-  // margin, so `scrollIntoView` still does the scrolling. A CSSOM property
-  // write, not a `style` attribute, so the page's style policy allows it.
-  const header = document.querySelector('.header');
-  const headerHeight = header ? header.getBoundingClientRect().height : 0;
-  if (headerHeight > 0) target.style.scrollMarginTop = `${Math.ceil(headerHeight) + 12}px`;
-
+  // The sticky header is cleared by the page's own `scroll-padding-top`, which
+  // follows the header's measured height (app.css).
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   return true;

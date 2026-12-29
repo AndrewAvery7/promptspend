@@ -7,7 +7,7 @@ interface ProvenanceProps {
 }
 
 /**
- * Where each price was read — the hero's evidence block.
+ * Where each price was read — the home page's evidence block.
  *
  * The four figures that used to sit here as a row of numerals said nothing
  * about how they related. This turns them into one statement: this many
