@@ -1,7 +1,7 @@
 import { Suspense, lazy, useState } from 'react';
 import { drawnGuides } from '@/lib/static-shell';
 
-const Guides = lazy(async () => ({ default: (await import('./HomeGuides')).HomeGuides }));
+const Guides = lazy(async () => ({ default: (await import('./HomeGuidesLive')).HomeGuidesLive }));
 
 /**
  * The lists of guides at the foot of the home page.
@@ -17,7 +17,7 @@ export function HomeGuidesDrawn() {
   if (drawn) return <div dangerouslySetInnerHTML={{ __html: drawn }} />;
   return (
     <Suspense fallback={null}>
-      <Guides base={import.meta.env.BASE_URL} newest={__PS_NEWEST_MODELS__} />
+      <Guides />
     </Suspense>
   );
 }
