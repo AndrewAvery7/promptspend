@@ -3,12 +3,18 @@ import { Pressable, StyleSheet, TextInput, View, type ScrollViewInstance } from 
 import * as WebBrowser from 'expo-web-browser';
 
 import { AppText as Text } from '@/components/AppText';
-import { estimateTokens, formatCount, LEARN_MODULES, type Catalog, type Model } from '@promptspend/core';
+import { formatCount, LEARN_MODULES, type Catalog, type Model } from '@promptspend/core';
 
 import { HelpCenter } from '@/components/HelpCenter';
 import { TourTarget } from '@/components/GuidedTour';
 import type { HelpDestination } from '@/lib/helpCenter';
-import { MAX_PASTE_CHARS } from '@/lib/promptInput';
+import { useExactTokens } from '@/lib/exactTokens';
+import {
+  isExactCount,
+  MAX_PASTE_CHARS,
+  promptFieldTokens,
+  type PromptInputFieldState,
+} from '@/lib/promptInput';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import { trackEvent } from '@/lib/usageStats';
@@ -34,6 +40,10 @@ export function LearnSection({
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [openId, setOpenId] = useState<string | null>(null);
   const [text, setText] = useState(SAMPLE);
+  const texts = useMemo(() => [text], [text]);
+  // The sample is only a prompt to paste something: it does not open the token list.
+  const counts = useExactTokens(texts, text !== SAMPLE);
+  const field: PromptInputFieldState = { mode: 'text', text, openAiTokens: counts.get(text) ?? undefined };
   const samples = useMemo(() => (catalog ? pickSampleModels(catalog) : []), [catalog]);
   useEffect(() => {
     if (initialHelpEntryId) onHelpEntryConsumed?.();
@@ -84,8 +94,8 @@ export function LearnSection({
               Try it: the same text is a different token count on every model
             </Text>
             <Text style={styles.body}>
-              Paste any sample below. Counts are private, calculated on this device, and deliberately labeled
-              as estimates until exact tokenizers pass physical-device parity tests.
+              Paste any sample below. Everything is worked out on this device. OpenAI models are counted with
+              their own tokenizer; other companies do not publish theirs, so those are estimates and say so.
             </Text>
           </TourTarget>
           <View style={styles.labControls}>
@@ -120,10 +130,13 @@ export function LearnSection({
               {samples.map((model) => (
                 <View key={model.id} style={styles.tokenCell}>
                   <Text style={styles.tokenCount}>
-                    ≈ {formatCount(estimateTokens(text, model.tokenizer))}
+                    {isExactCount(field, model) ? '' : '≈ '}
+                    {formatCount(promptFieldTokens(field, 0, model))}
                   </Text>
                   <Text style={styles.tokenModel}>{model.displayName}</Text>
-                  <Text style={styles.tokenMethod}>calibrated estimate</Text>
+                  <Text style={styles.tokenMethod}>
+                    {isExactCount(field, model) ? 'exact count' : 'calibrated estimate'}
+                  </Text>
                 </View>
               ))}
             </View>
