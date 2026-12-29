@@ -177,6 +177,13 @@ export function priceSites(own: OwnFigures): PriceSite[] {
   return sites.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 }
 
+/** An address short enough for a phone: a file inside a repository is shown as the repository. */
+const addressLabel = (url: string): string =>
+  url
+    .replace(/^https:\/\/(www\.)?/, '')
+    .replace(/^(github\.com\/[^/]+\/[^/]+)\/.*$/, '$1')
+    .replace(/\/$/, '') || '/';
+
 export function renderPriceSitesPage(own: OwnFigures, ctx: RenderContext): string {
   const sites = priceSites(own);
   const heading = 'LLM price comparison sites, compared';
@@ -240,7 +247,7 @@ ${sites.map((site) => `          <li><strong>${escapeHtml(site.name)}.</strong> 
 
         <h2 id="read">What we read</h2>
         <ul>
-${sites.map((site) => `          <li>${escapeHtml(site.name)}: ${site.readAt.map((url) => link(url, url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '') || '/')).join(', ')}</li>`).join('\n')}
+${sites.map((site) => `          <li>${escapeHtml(site.name)}: ${site.readAt.map((url) => link(url, addressLabel(url))).join(', ')}</li>`).join('\n')}
         </ul>
         <p>
           Something wrong or out of date about your site? Write to
