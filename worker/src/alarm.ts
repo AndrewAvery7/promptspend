@@ -17,7 +17,7 @@
 import { emailEnabled, pushEnabled, type Env } from './env';
 import { queueHealth } from './db/outbox';
 import { digestIdFor, digestIsDue } from './fanout';
-import { eventsById, overRateLimit } from './db/queries';
+import { eventsById, usedUp } from './db/queries';
 import { assertKeyPairMatches } from './push/vapid';
 import { closeIssue, commentOnIssue, findOpenIssue, github, type Fetch } from './lib/github';
 
@@ -87,9 +87,15 @@ export async function deliveryProblems(env: Env, now: Date, fetchImpl: Fetch = f
     if (queue.expired[kind]) problems.push(`${name} were given up on in the last three days.`);
   }
 
-  if (await overRateLimit(env.DB, SIGNUP_TOTAL.bucket, SIGNUP_TOTAL.limit, SIGNUP_TOTAL.windowSeconds)) {
+  if (queue.unanswered) {
     problems.push(
-      `Email sign-ups are paused until midnight UTC: more than ${SIGNUP_TOTAL.limit} in one day, which looks like abuse. Existing subscribers are not affected.`,
+      'The email provider did not answer about some alerts, twice. They may have arrived or not, and are not sent again.',
+    );
+  }
+
+  if (await usedUp(env.DB, SIGNUP_TOTAL.bucket, SIGNUP_TOTAL.limit, SIGNUP_TOTAL.windowSeconds)) {
+    problems.push(
+      `Email sign-ups are paused until midnight UTC: ${SIGNUP_TOTAL.limit} arrived in one day, which looks like abuse. Existing subscribers are not affected.`,
     );
   }
 
@@ -123,13 +129,13 @@ export async function runDeliveryAlarm(env: Env, now: Date, fetchImpl: Fetch = f
   const body = [
     ...problems.map((problem) => `- **${problem}**`),
     '',
-    `Found at ${now.toISOString().slice(0, 16).replace('T', ' ')} UTC by the alerts Worker. An undelivered email is retried for three days and a push notification for one. Nobody is removed from the list over a fault of ours.`,
+    `Found at ${now.toISOString().slice(0, 16).replace('T', ' ')} UTC by the alerts Worker. An email the provider refused is retried for three days and a push notification for one. An email it never answered about is sent once more only, because it may have arrived. Nobody is removed from the list over a fault of ours.`,
     '',
     '### Where to look, in order',
     '',
     '1. **https://api.promptspend.dev/health** names the part that is failing.',
     '2. **The email key.** Cloudflare dashboard → My Profile → API Tokens. If it has expired, make a new one with *Email Sending: Edit*, then `cd worker; npx wrangler secret put EMAIL_API_TOKEN`.',
-    '3. **The sending domain.** Cloudflare dashboard → Compute → Email Service → Email Sending: is `promptspend.com` still verified, and is the account within its quota?',
+    '3. **The sending domain.** Cloudflare dashboard → Compute → Email Service → Email Sending: is `promptspend.com` still verified, is the account within its quota, and is our own sender address on the suppression list?',
     '4. **The log.** `cd worker; npx wrangler tail` shows each run and why it stopped.',
     '',
     'More in [docs/ALERTS.md](../blob/main/docs/ALERTS.md#diagnosing). This issue is reused, and closes itself when alerts are going out again.',

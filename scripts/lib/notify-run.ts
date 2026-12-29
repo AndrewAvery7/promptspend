@@ -71,6 +71,23 @@ export function chooseBaseline(
 }
 
 /**
+ * The successful runs up to and including the starting point, since a moment.
+ *
+ * What subscribers have been told is the sum of these, not only of the last.
+ */
+export function runsBehind(
+  runs: readonly WorkflowRunRecord[],
+  baselineId: number,
+  since: Date,
+): { sha: string; at: Date }[] {
+  const baseline = runs.find((run) => run.id === baselineId);
+  return runs
+    .filter((run) => run.conclusion === 'success' && baseline && run.run_number <= baseline.run_number)
+    .map((run) => ({ sha: run.head_sha, at: new Date(run.created_at) }))
+    .filter((run) => run.at >= since);
+}
+
+/**
  * An id the alerts Worker can deduplicate on.
  *
  * The same news measured from the same starting point has the same id, so

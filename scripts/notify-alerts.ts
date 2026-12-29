@@ -23,18 +23,28 @@
  * every morning.
  *
  * To see what a comparison would announce, without GitHub or the worker:
- *   npx tsx scripts/notify-alerts.ts --dry-run --since <sha> --since-time <iso> [--now <iso>]
+ *   npx tsx scripts/notify-alerts.ts --dry-run --since <sha> --since-time <iso> [--now <iso>] [--to <sha>]
  */
 
 import { createHmac } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { buildOutboundChanges, type OutboundChange } from './lib/notify';
-import { chooseBaseline, eventIdFor, notYetLive, type WorkflowRunRecord } from './lib/notify-run';
+import { chooseBaseline, eventIdFor, notYetLive, runsBehind, type WorkflowRunRecord } from './lib/notify-run';
+import {
+  heldPromotions,
+  HOLD_LIMIT_MS,
+  type CatalogVersion,
+  type Holds,
+  type Sighting,
+} from './lib/promotion-end';
+import type { VendorCheckReport } from './lib/vendor-check';
 import type { PricingCatalog } from '../src/lib/pricing/types';
 
 const CATALOG_PATH = 'public/data/pricing.json';
+const VENDOR_CHECK_PATH = 'public/data/vendor-check.json';
 const WORKFLOW = 'notify-alerts.yml';
+/** How far back a promotion whose end is still being held can have been removed. */
+const HISTORY_MS = HOLD_LIMIT_MS + 3 * 24 * 60 * 60 * 1000;
 const DRY_RUN = process.argv.includes('--dry-run');
 
 /** A deploy takes about ten minutes and may queue behind another. */
@@ -51,7 +61,7 @@ function option(name: string): string | undefined {
 }
 
 /** Read a file at a git revision. Missing is allowed; malformed is fatal. */
-function readAtRevision(revision: string, path: string): PricingCatalog | undefined {
+function readAtRevision<T>(revision: string, path: string): T | undefined {
   try {
     execFileSync('git', ['cat-file', '-e', `${revision}:${path}`], { stdio: 'ignore' });
   } catch {
@@ -61,7 +71,7 @@ function readAtRevision(revision: string, path: string): PricingCatalog | undefi
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   });
-  return JSON.parse(raw) as PricingCatalog;
+  return JSON.parse(raw) as T;
 }
 
 async function github<T>(path: string): Promise<T> {
@@ -93,6 +103,9 @@ interface Comparison {
   before: Date;
   after: Date;
   baselineKey: string;
+  baselineSha: string;
+  /** Earlier runs that succeeded, for as far back as an ending can be held. */
+  earlierRuns: { sha: string; at: Date }[];
 }
 
 /** The two states to compare, or null when there is nothing left to say. */
@@ -102,7 +115,14 @@ async function comparison(): Promise<Comparison | null> {
     const before = new Date(option('--since-time') ?? Number.NaN);
     if (Number.isNaN(before.getTime())) throw new Error('--since needs --since-time <iso timestamp>.');
     const after = new Date(option('--now') ?? Date.now());
-    return { previous: catalogAt(since), before, after, baselineKey: since };
+    return {
+      previous: catalogAt(since),
+      before,
+      after,
+      baselineKey: since,
+      baselineSha: since,
+      earlierRuns: [],
+    };
   }
 
   const runId = process.env.GITHUB_RUN_ID;
@@ -110,10 +130,11 @@ async function comparison(): Promise<Comparison | null> {
     throw new Error('Run outside GitHub Actions: pass --since <sha> --since-time <iso timestamp>.');
   }
   const current = await github<WorkflowRunRecord>(`/actions/runs/${runId}`);
+  let runs: WorkflowRunRecord[] = [];
   const choose = async () => {
-    const { workflow_runs: runs } = await github<{ workflow_runs: WorkflowRunRecord[] }>(
+    ({ workflow_runs: runs } = await github<{ workflow_runs: WorkflowRunRecord[] }>(
       `/actions/workflows/${WORKFLOW}/runs?branch=main&per_page=100`,
-    );
+    ));
     return chooseBaseline(runs, current);
   };
 
@@ -146,12 +167,58 @@ async function comparison(): Promise<Comparison | null> {
     before: baseline.at,
     after,
     baselineKey: String(baseline.runId),
+    baselineSha: baseline.sha,
+    earlierRuns: runsBehind(runs, baseline.runId, new Date(baseline.at.getTime() - HISTORY_MS)),
   };
 }
 
+/** Every published version of the catalog a held promotion could be in, newest first. */
+function historyUpTo(revision: string, at: Date): CatalogVersion[] {
+  const git = (...args: string[]) =>
+    execFileSync('git', ['log', '--first-parent', '--format=%H %cI', ...args, revision, '--', CATALOG_PATH], {
+      encoding: 'utf8',
+    })
+      .split('\n')
+      .filter(Boolean);
+  const start = new Date(at.getTime() - HISTORY_MS).toISOString();
+  // One version older than the window, which was in force when it began.
+  return [...git(`--since=${start}`), ...git(`--before=${start}`, '-1')].map((line) => {
+    const space = line.indexOf(' ');
+    return { at: new Date(line.slice(space + 1)), catalog: catalogAt(line.slice(0, space)) };
+  });
+}
+
+function sightingAt(sha: string, at: Date): Sighting {
+  const reading = readAtRevision<VendorCheckReport>(sha, VENDOR_CHECK_PATH);
+  return { at, catalog: catalogAt(sha), ...(reading ? { reading } : {}) };
+}
+
+/** Which endings to keep quiet about, with a line in the log for each. */
+function holdsFor(compared: Comparison, revision: string): Holds {
+  const { baselineSha, before, after, earlierRuns } = compared;
+  const holds = heldPromotions(
+    { ...sightingAt(baselineSha, before), history: historyUpTo(baselineSha, before) },
+    { ...sightingAt(revision, after), history: historyUpTo(revision, after) },
+    () => earlierRuns.map((run) => sightingAt(run.sha, run.at)),
+  );
+  for (const { modelId, until, reason } of holds.waiting) {
+    const days = Math.floor((after.getTime() - Date.parse(until)) / 86_400_000);
+    // Two mornings is ordinary. Longer means the page and the record disagree.
+    const mark = days > 3 ? '::warning::' : '';
+    console.log(`${mark}Not announcing the end of ${modelId}'s promotion (${until}) yet: ${reason}.`);
+  }
+  return holds;
+}
+
+/** Both sides of a comparison share most of their history. */
+const catalogs = new Map<string, PricingCatalog>();
+
 function catalogAt(sha: string): PricingCatalog {
-  const catalog = readAtRevision(sha, CATALOG_PATH);
+  const known = catalogs.get(sha);
+  if (known) return known;
+  const catalog = readAtRevision<PricingCatalog>(sha, CATALOG_PATH);
   if (!catalog) throw new Error(`No catalog at ${sha}; is the full history checked out?`);
+  catalogs.set(sha, catalog);
   return catalog;
 }
 
@@ -197,8 +264,10 @@ async function main(): Promise<void> {
   const compared = await comparison();
   if (!compared) return;
 
-  const next = JSON.parse(readFileSync(CATALOG_PATH, 'utf8')) as PricingCatalog;
-  const changes = buildOutboundChanges(compared.previous, next, compared);
+  // `--to` is for replaying a past morning; a real run announces what it checked out.
+  const revision = option('--to') ?? 'HEAD';
+  const next = catalogAt(revision);
+  const changes = buildOutboundChanges(compared.previous, next, compared, holdsFor(compared, revision));
   if (changes.length === 0) {
     console.log('No price, promotion or model changes since then: nothing to notify.');
     return;
@@ -207,6 +276,7 @@ async function main(): Promise<void> {
   const payload = {
     eventId: eventIdFor(changes, compared.baselineKey),
     generatedAt: compared.after.toISOString(),
+    since: compared.baselineKey,
     changes,
   };
 
