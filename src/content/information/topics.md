@@ -3,7 +3,7 @@ slug: topics
 title: Topic map, LLM API pricing by question | PromptSpend
 description: Every part of PromptSpend arranged by the question it answers, from one model's price to the cheapest model for a workload.
 heading: Topic map
-updated: 2026-12-02
+updated: 2026-12-29
 ---
 
 PromptSpend answers a handful of questions about what LLM APIs cost. Each section below names a question and the pages that answer it.
@@ -36,7 +36,7 @@ PromptSpend answers a handful of questions about what LLM APIs cost. Each sectio
 
 ## Can I use the data myself?
 
-- [Open data](/data/): the catalog (MIT licensed) and the full price history (CC BY 4.0) as JSON and CSV.
+- [Open data](/data/): the catalog, the full price history and the free-tier facts as JSON and CSV, all CC BY 4.0: credit PromptSpend.
 - [Pricing API](/api/): current prices as JSON or CSV, no key.
 - [MCP server](/mcp/): the same prices, with sources and dates, inside Claude Code, Cursor and other coding agents.
 

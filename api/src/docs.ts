@@ -6,9 +6,13 @@
  * split whatever either earns. So this page documents the API and nothing else,
  * links across to the calculator, and canonicalises to itself.
  *
- * Same discipline as the generated pages on .com — no JavaScript, one
+ * Same discipline as the generated pages on .com: no script of its own, one
  * stylesheet served from this Worker, and a policy tight enough to say so.
  */
+import { DATA_LICENSE } from '../../src/lib/license';
+import { ERROR_CODES } from './http';
+import { API_PER_MINUTE, MCP_PER_MINUTE } from './limits';
+import { PRICE_FIELDS } from './openapi';
 import { HUB_AHREFS_VERIFICATION, TRACKING_SCRIPT_PATH } from './tracking';
 
 export const DOCS_CSS = `:root{color-scheme:light dark;--bg:#ebeff5;--surface:#fff;--ink:#15181d;--muted:#5f6b78;--border:#dce2eb;--accent:#2456e6;--code:#f4f6fa}
@@ -34,6 +38,22 @@ tbody tr:last-child td{border-bottom:0}
 .tight-top{margin-top:0}
 .tight-bottom{margin-bottom:0}
 ul{padding-left:1.15rem}
+.up{color:#17663a;font-weight:600;white-space:nowrap}
+.down{color:#b3261e;font-weight:600;white-space:nowrap}
+@media (prefers-color-scheme:dark){.up{color:#6fd39a}.down{color:#ff9a92}}
+@media (max-width:640px){
+thead{position:absolute;clip-path:inset(50%)}
+tbody tr{display:block;padding:.6rem 0;border-bottom:1px solid var(--border)}
+tbody tr:last-child{border-bottom:0}
+tbody td{display:block;border:0;padding:.1rem 0}
+}
+.tabs{display:flex;flex-wrap:wrap;gap:0 .25rem}
+.tabs input{position:absolute;opacity:0}
+.tabs label{padding:.35rem .8rem;border:1px solid transparent;border-radius:8px;cursor:pointer;color:var(--muted)}
+.tabs input:checked+label{border-color:var(--accent);color:var(--ink);font-weight:600}
+.tabs input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.tabs .panel{display:none;order:9;width:100%}
+.tabs input:nth-of-type(1):checked~.panel:nth-of-type(1),.tabs input:nth-of-type(2):checked~.panel:nth-of-type(2),.tabs input:nth-of-type(3):checked~.panel:nth-of-type(3){display:block}
 footer{margin-top:3rem;padding-top:1.25rem;border-top:1px solid var(--border);color:var(--muted);font-size:.88rem}
 footer a{color:var(--muted)}
 `;
@@ -41,20 +61,53 @@ footer a{color:var(--muted)}
 const ENDPOINTS: [string, string][] = [
   ['GET /v1/models', 'Every model in full — rates, context window, tokenizer, capabilities, provenance.'],
   ['GET /v1/models/{id}', 'One model. 404 if the id is unknown.'],
+  [
+    'GET /v1/models/{id}/history',
+    'Every recorded price change for one model, oldest first. Retired models included.',
+  ],
+  [
+    'GET /v1/changes?since=YYYY-MM-DD',
+    'What changed since a day, newest first. Without <code>since</code>, the last 30 days.',
+  ],
   ['GET /v1/providers', 'Every provider, with how many models each publishes.'],
   [
     'GET /v1/prices',
-    'Flat rows: id, provider, input, output, cache rates, context window. The numbers only.',
+    'Flat rows: one per model, with its rates, limits, source and confirmation date. <a href="#fields">Every field</a>.',
   ],
   ['GET /v1/prices.csv', 'The same rows as CSV, for a spreadsheet.'],
   ['GET /v1/health', 'Whether this API can currently read and validate the catalog.'],
   ['GET /badge/{id}.svg', 'An embeddable price badge for one model — current price and confirmation date.'],
   ['GET /badge/{id}.json', 'The same badge as a shields.io endpoint, for img.shields.io/endpoint?url=.'],
+  ['GET /status', 'Whether each PromptSpend service is working right now, for a person to read.'],
   ['GET /openapi.json', 'OpenAPI 3.1 description of everything above.'],
   ['GET /llms.txt', 'The same, in the form an agent reads first.'],
   ['GET /sitemap.xml', 'The single indexable developer-hub URL.'],
   ['GET /style.css', 'The hub stylesheet.'],
 ];
+
+/**
+ * What changed in the API itself, newest first. Add a line in the pull request
+ * that changes a response; the stability promise below rests on this list.
+ */
+const API_CHANGES: [string, string][] = [
+  [
+    '2026-12-29',
+    'Added <code>/v1/changes</code>, <code>/v1/models/{id}/history</code> and <code>/status</code>. ' +
+      'Price rows gained <code>source</code>, <code>needsReview</code>, <code>lastChanged</code> and ' +
+      '<code>hasLongContextRates</code>, at the end of each row. Errors gained <code>code</code> and ' +
+      '<code>docs</code>. Unknown parameters now come back as a warning. ETags follow the response body. ' +
+      'A fair-use limit was published. The catalog’s license moved from MIT to CC BY 4.0, as the API’s ' +
+      'answers had since 2026-10-30.',
+  ],
+  [
+    '2026-12-17',
+    'Price rows gained <code>specialty</code>, <code>basedOn</code>, <code>access</code> and <code>limitsEstimated</code>.',
+  ],
+  ['2026-08-02', 'Version 1 opened.'],
+];
+
+/** How long a removal is announced before it happens. */
+const NOTICE_DAYS = 90;
 
 /**
  * The .com site's share card, reused here rather than drawn twice. Keep the
@@ -98,6 +151,7 @@ function organizationJsonLd(origin: string, siteOrigin: string): string {
         description:
           'Free, keyless JSON API for current LLM API prices, re-checked against the vendors every morning.',
         documentation: `${origin}/openapi.json`,
+        termsOfService: `${origin}/#license`,
         provider: { '@id': `${siteOrigin}/#organization` },
       },
     ],
@@ -111,6 +165,23 @@ export function docsPage(origin: string, siteOrigin: string): string {
     ([endpoint, description]) =>
       `            <tr><td><code>${endpoint}</code></td><td class="muted">${description}</td></tr>`,
   ).join('\n');
+  const typeOf = (type: string | string[]) => (Array.isArray(type) ? type.join(' or ') : type);
+  const fields = Object.entries(PRICE_FIELDS)
+    .map(
+      ([name, field]) =>
+        `            <tr><td><code>${name}</code></td><td class="muted">${typeOf(field.type)}</td><td class="muted">${field.description}</td></tr>`,
+    )
+    .join('\n');
+  const errors = Object.entries(ERROR_CODES)
+    .map(
+      ([code, { status, meaning }]) =>
+        `            <tr><td>${status}</td><td><code>${code}</code></td><td class="muted">${meaning}</td></tr>`,
+    )
+    .join('\n');
+  const changes = API_CHANGES.map(
+    ([date, what]) => `          <li><strong>${date}</strong>: ${what}</li>`,
+  ).join('\n');
+  const escaped = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
   return `<!doctype html>
 <html lang="en">
@@ -118,7 +189,7 @@ export function docsPage(origin: string, siteOrigin: string): string {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PromptSpend Pricing API — free, keyless LLM price data</title>
-    <meta name="description" content="A free, keyless, CORS-open JSON API for current LLM API prices, re-checked against the vendors every morning. OpenAPI described, MIT licensed." />
+    <meta name="description" content="A free, keyless, CORS-open JSON API for current LLM API prices, re-checked against the vendors every morning. OpenAPI described, CC BY 4.0." />
     <meta name="color-scheme" content="light dark" />
     <link rel="canonical" href="${origin}/" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -145,16 +216,38 @@ export function docsPage(origin: string, siteOrigin: string): string {
       <main>
         <h1>PromptSpend Pricing API</h1>
         <p class="lede">
-          Current published API prices for every language model this catalog tracks, as JSON. No key, no
-          account, no rate limit. Re-checked against every vendor each morning, and every row tells you
+          Current published API prices for every language model this catalog tracks, as JSON. No key and
+          no account. Re-checked against every vendor each morning, and every row tells you
           where its number came from and when it was last confirmed.
         </p>
 
         <div class="card">
           <p class="tight-top"><strong>Try it</strong></p>
-          <pre><code>curl ${origin}/v1/prices</code></pre>
+          <div class="tabs">
+            <input type="radio" name="lang" id="lang-curl" checked /><label for="lang-curl">curl</label>
+            <input type="radio" name="lang" id="lang-js" /><label for="lang-js">JavaScript</label>
+            <input type="radio" name="lang" id="lang-py" /><label for="lang-py">Python</label>
+            <div class="panel"><pre><code>curl "${origin}/v1/prices?provider=anthropic&amp;status=current"</code></pre></div>
+            <div class="panel"><pre><code>const response = await fetch("${origin}/v1/prices?provider=anthropic&amp;status=current");
+if (!response.ok) throw new Error((await response.json()).code);
+const { prices } = await response.json();
+for (const m of prices) console.log(m.displayName, m.input, m.output, m.lastVerified);</code></pre></div>
+            <div class="panel"><pre><code>import json, urllib.request
+
+request = urllib.request.Request(
+    "${origin}/v1/prices?provider=anthropic&amp;status=current",
+    headers={"User-Agent": "my-cost-report/1.0"},
+)
+with urllib.request.urlopen(request) as response:
+    for m in json.load(response)["prices"]:
+        print(m["displayName"], m["input"], m["output"], m["lastVerified"])</code></pre></div>
+          </div>
           <p class="muted tight-bottom">
-            Or from a browser, from any origin — CORS is open on every endpoint.
+            See the live answer:
+            <a href="/v1/prices?provider=anthropic&amp;status=current" target="_blank" rel="noopener">that request</a>,
+            <a href="/v1/changes" target="_blank" rel="noopener">what changed in the last 30 days</a>, or
+            <a href="/v1/models/claude-opus-5/history" target="_blank" rel="noopener">one model’s price history</a>.
+            It works from a browser on any site too: CORS is open on every endpoint.
           </p>
         </div>
 
@@ -171,7 +264,21 @@ ${rows}
           <code>/v1/models</code>, <code>/v1/prices</code> and <code>/v1/prices.csv</code> all accept
           <code>?provider=</code>, <code>?status=</code> and <code>?aliases=include</code>.
           Routing aliases are excluded by default, so one purchasable model is never counted twice.
+          <code>/v1/changes</code> accepts <code>?since=</code>, <code>?provider=</code> and
+          <code>?change=</code>; use <code>change=price</code> for vendor repricing alone, because a
+          <code>correction</code> is this catalog fixing its own misreading. A parameter an endpoint does not
+          have is ignored, and the answer says so in <code>warnings</code> and <code>X-PromptSpend-Warning</code>.
         </p>
+
+        <h2 id="fields">Fields of a price row</h2>
+        <div class="card tablewrap">
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>
+            <tbody>
+${fields}
+            </tbody>
+          </table>
+        </div>
 
         <h2>What a price means</h2>
         <ul>
@@ -194,8 +301,10 @@ ${rows}
 
         <h2>Freshness</h2>
         <p>
-          Every <code>/v1/</code> response carries <code>X-PromptSpend-Generated-At</code>, and list bodies repeat it as
-          <code>generatedAt</code>. Responses are cached for five minutes at the edge. If the origin is
+          Every answer read from the catalog carries <code>X-PromptSpend-Generated-At</code>, and list bodies repeat it as
+          <code>generatedAt</code>. The two history endpoints give the last day they cover as
+          <code>through</code>. Send an answer’s <code>ETag</code> back as <code>If-None-Match</code> and you get an
+          empty 304 until the body really differs. Responses are cached for five minutes at the edge. If the origin is
           unreachable, a retained copy is served with <code>X-PromptSpend-Stale: true</code>. The same warning
           appears when the daily sync is degraded or the catalog exceeds its 48-hour ceiling. Stale responses
           require revalidation, and <code>/v1/health</code> returns 503 until freshness recovers.
@@ -215,8 +324,8 @@ ${rows}
           since then carry the field; a field that quietly reported the last sync instead would say
           "changed today" every morning, which is the one failure a provenance API cannot afford. Treat its
           absence as "no change on record", never as "unknown freshness": <code>lastVerified</code>
-          answers that question, and it is always present. For which models have moved lately, read the
-          field from <code>/v1/prices</code>; it is current, where a sentence here would not be.
+          answers that question, and it is always present. For which models have moved lately, ask
+          <a href="/v1/changes?change=price">/v1/changes?change=price</a>.
         </p>
         <p>
           "Moved" is narrower than "differs", and the difference is the point. A rate going from absent to
@@ -225,6 +334,43 @@ ${rows}
           we had been reading the wrong page. Neither stamps <code>lastChanged</code>. Only a different
           number from the same source does.
         </p>
+
+        <h2 id="errors">Errors</h2>
+        <p>
+          Every error is JSON: <code>error</code> is a sentence for a person and may be reworded,
+          <code>code</code> is for your program and will not change.
+        </p>
+        <div class="card tablewrap">
+          <table>
+            <thead><tr><th>Status</th><th>Code</th><th>Meaning</th></tr></thead>
+            <tbody>
+${errors}
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="limits">Fair use</h2>
+        <p>
+          ${API_PER_MINUTE} requests a minute from one address to <code>/v1/</code>, and ${MCP_PER_MINUTE} calls a minute to
+          <code>/mcp</code>, where many people share an assistant’s servers. Past that the answer is a 429 with
+          <code>Retry-After</code>. The counts are approximate and kept for a minute. Prices are rebuilt once a day,
+          so fetching everything once and keeping it is always enough. Need more?
+          <!--email_off--><a href="mailto:info@promptspend.com">Write to us</a><!--/email_off-->.
+        </p>
+
+        <h2 id="stability">What will not change under you</h2>
+        <ul>
+          <li>Within version 1, fields and endpoints are added but never removed or renamed, and a field keeps
+              its meaning and its type. New CSV columns go at the end.</li>
+          <li>New values can appear in <code>provider</code>, <code>specialty</code> and <code>change</code>. Treat one you
+              do not know as unknown, not as an error.</li>
+          <li>If something ever has to go, it is listed below at least ${NOTICE_DAYS} days before it does.</li>
+        </ul>
+        <h3>API changelog</h3>
+        <ul>
+${changes}
+        </ul>
+        <p class="muted">Is it down, or is it you? <a href="/status">Service status</a>.</p>
 
         <h2>Example</h2>
         <pre><code>$ curl -s ${origin}/v1/models/claude-opus-5 | jq '{id, pricing, provenance}'
@@ -307,11 +453,17 @@ ${rows}
           <a href="https://github.com/AndrewAvery7/promptspend/tree/main/mcp">Source and the measurement.</a>
         </p>
 
-        <h2>Terms, such as they are</h2>
+        <h2 id="license">License and terms</h2>
+        <p>
+          The data is <a href="${DATA_LICENSE.url}" rel="license">${DATA_LICENSE.name}</a>: use it for anything,
+          including commercially, and credit PromptSpend wherever you show or republish it. Copy either line:
+        </p>
+        <pre><code>${DATA_LICENSE.credit}</code></pre>
+        <pre><code>${escaped(DATA_LICENSE.creditHtml)}</code></pre>
         <ul>
-          <li>MIT licensed, like the project. Use it in anything, including commercially.</li>
-          <li>Attribution is appreciated and not required. A link to
-              <a href="${siteOrigin}/">promptspend.com</a> helps.</li>
+          <li>A price badge carries its own credit. Using the numbers inside your own tools, where nobody else
+              sees them, needs no credit line.</li>
+          <li>The code is <a href="https://github.com/AndrewAvery7/promptspend/blob/main/LICENSE">MIT</a>.</li>
           <li>No SLA. It is a Cloudflare Worker in front of a static file, which is about as reliable as
               free gets, but do not put it in a payment path.</li>
           <li><strong>These are list prices, not a quote.</strong> Check the vendor before you commit money
@@ -337,6 +489,7 @@ ${rows}
           <a href="${siteOrigin}/app/">iPhone &amp; Android apps</a> &middot;
           <a href="/openapi.json">OpenAPI</a> &middot;
           <a href="/llms.txt">llms.txt</a> &middot;
+          <a href="/status">Status</a> &middot;
           <a href="https://github.com/AndrewAvery7/promptspend">Source</a> &middot;
           <!--email_off--><a href="mailto:info@promptspend.com">info@promptspend.com</a><!--/email_off-->
         </p>
@@ -360,8 +513,10 @@ export function llmsTxt(origin: string, siteOrigin: string): string {
 - [All models](${origin}/v1/models): full catalog — rates, context window, tokenizer, capabilities, provenance
 - [One model](${origin}/v1/models/claude-opus-5): a single entry by id
 - [Providers](${origin}/v1/providers): every provider with a model count
-- [Flat prices](${origin}/v1/prices): id, provider, input, output, cache rates, context window
+- [Flat prices](${origin}/v1/prices): one row per model with rates, limits, source, confirmation date and review flag
 - [Prices as CSV](${origin}/v1/prices.csv): the same rows, RFC 4180
+- [Changes](${origin}/v1/changes): what moved in the last 30 days, newest first; \`?since=YYYY-MM-DD\`, \`?change=price\` for vendor repricing alone
+- [One model's history](${origin}/v1/models/claude-opus-5/history): every recorded change, oldest first
 - [Health](${origin}/v1/health): whether the catalog is readable and valid
 - [Price badge](${origin}/badge/claude-opus-5.svg): embeddable SVG, price and confirmation date, per model id
 - [Price badge as shields.io endpoint](${origin}/badge/claude-opus-5.json): same data, for img.shields.io/endpoint
@@ -383,7 +538,13 @@ excluded by default so one purchasable model is not counted twice.
 - \`specialty\` marks a specialized model (\`healthcare\`, \`legal\`, \`life-sciences\`,
   \`cybersecurity\`), with \`access\` and \`basedOn\`. Never suggest one as a swap for a
   general-purpose model, or the other way round.
-- No SLA, MIT licensed, attribution appreciated.
+- No SLA. Fair use: ${API_PER_MINUTE} requests a minute per address, then 429 with Retry-After.
+
+## License
+
+Data: ${DATA_LICENSE.name} (${DATA_LICENSE.url}). Use it for anything,
+including commercially, and credit PromptSpend where you show it:
+"${DATA_LICENSE.credit}". Code: MIT.
 
 ## MCP server
 
