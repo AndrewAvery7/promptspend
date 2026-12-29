@@ -39,6 +39,36 @@ That makes one rule non-negotiable: **every store release bumps `version`**.
 It already does, because the stores require it. If native code changed without
 a version bump, an update could land on a build it does not fit.
 
+### The guard
+
+`apps/mobile/store/native-builds.json` holds, for each store build, the commit
+it was made from and a fingerprint of everything native in it (Expo's
+`@expo/fingerprint`: native packages and their versions, `app.json`, config
+plugins, embedded fonts and icons). Three things read it:
+
+- **`publish-update.mjs`** refuses to publish unless the fingerprint matches
+  the store build of that version on each platform, the commit is on `main`, CI
+  has passed on that app code, and nothing is uncommitted. `--check` asks the
+  question without doing anything.
+- **`npm run check:release`**, which CI runs on every pull request, fails when a
+  native change arrives without a new `version`. That includes a routine Expo
+  patch: on December 28, 2026 the weekly drift job moved `expo-updates` and six
+  other native packages on `main`, two days after the 0.2.6 builds.
+- **The weekly bots.** While the version is one the stores have, Expo's patches
+  wait on the branch `bot/expo-patches` for the next store build, and a security
+  fix that touches native code is reported instead of applied.
+
+The Android build workflow records its own build. After an iPhone build, record
+it from a checkout of the commit that was built:
+
+```powershell
+node scripts/record-store-build.mjs --platform ios --build-number 36
+```
+
+The 0.2.6 records were made afterwards, from commit `da4de9d`. The Android build
+log names that commit. The iPhone commit is inferred from the time of the build
+(`"commitConfirmed": false`); expo.dev shows it on the page of build 35.
+
 The first release that contains expo-updates is the first that can receive
 updates. Builds made before it (0.1.0, 0.1.1) never ask.
 
@@ -53,7 +83,8 @@ never receive 0.2.0 code, and must never be sent it. Two consequences:
   `main` reaches nobody. Do not treat it as a way to ship the SDK 58 work.
 - A JavaScript fix that 0.1.2 phones still need is published from a checkout of
   the last SDK 57 commit (`a692ee9`, the tip of `main` before the upgrade) with
-  the fix applied there, never from `main`. `app.json` there says 0.1.2, so the
+  the fix applied there, never from `main` (the script asks for
+  `--not-on-main "<why>"`, and still wants a store-build record). `app.json` there says 0.1.2, so the
   script targets the right runtime. Stop doing this once 0.1.2 is no longer in
   use.
 
@@ -85,14 +116,52 @@ The script:
 
 `--platform ios` or `--platform android` limits it to one platform.
 
+`node scripts/release-checklist.mjs update` runs the checks that can be
+automated and lists the ones that cannot.
+
 Phones download the update in the background the next time the app opens, and
-run it the time after that. Nothing asks the user.
+run it the time after that. When a download finishes while the app is open, a
+small bar offers "An improved version is ready · Restart". The app never
+restarts by itself, and the bar waits while the keyboard is open, because a
+restart clears pasted text.
+
+### Start with a share of phones
+
+```powershell
+node scripts/publish-update.mjs --rollout 10 --message "What changed"
+node scripts/publish-update.mjs --set-rollout 50
+node scripts/publish-update.mjs --set-rollout 100
+```
+
+Each phone draws a group from 0 to 19 at random, once, and sends only that
+number with its update checks (`src/lib/appUpdates.ts`). A twentieth of all
+phones share each number, so it identifies nobody. The server offers the new
+update to the groups inside the share and keeps everyone else on what was live
+before. A phone that has not drawn a group yet (its first launch, or code from
+before this existed) waits for 100%. So the **first** update that contains this
+code cannot itself be rolled out gradually; publish it in full.
+
+The share needs the update server from this repository version. The script asks
+the server first and refuses if it is older, because an older one would send the
+update to everybody.
 
 Needs `wrangler` logged in with access to the `promptspend-updates` R2 bucket
 (`npx wrangler whoami` from `updates/`). Each run keeps a copy under
 `history/<version>/<platform>/` in R2, with the commit and message.
 
 ## Roll back
+
+To the update before the current one:
+
+```powershell
+node scripts/publish-update.mjs --rollback-to-previous --message "Why"
+```
+
+The earlier files are still on the server; they are signed again with a new date,
+because phones only move to something newer than what they have. Updates
+published before December 29, 2026 are not in the index this uses.
+
+To the store build:
 
 ```powershell
 node scripts/publish-update.mjs --rollback --message "Why"
@@ -111,7 +180,8 @@ anything.
 - The private key signs every update. With it, anyone could run code on every
   phone that has the app. It lives only at
   `%USERPROFILE%\.promptspend\updates-signing\private-key.pem`.
-- **Back it up to the password manager.** If it is lost, no further updates can
+- **Back it up to the password manager** (owner step; nobody has confirmed it is
+  done as of December 29, 2026). If it is lost, no further updates can
   be published to existing builds. Publishing resumes only from a new store
   release carrying a new certificate.
 - If it leaks: generate a new pair, commit the new certificate, bump `version`
