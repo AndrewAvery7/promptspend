@@ -15,7 +15,7 @@ to publish past it.
 
 ## What the suite covers
 
-**3712 tests in all**: 2020 unit and integration tests in this package, 461 in
+**3728 tests in all**: 2036 unit and integration tests in this package, 461 in
 `apps/mobile/`, 264 in `worker/`, 107 in `api/`, 87 in `mcp/`, 17 in `updates/`, 144 in `vscode/`,
 and 612 browser tests across four viewports. Those eight figures are the whole suite and they sum to the
 total. Two earlier revisions did not: one claimed 533, which was neither the sum
