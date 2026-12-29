@@ -18,6 +18,7 @@ and every worktree has them. Personal state (`settings.local.json`,
 The protected files: `data/published-pages.json` (the page ledger: hand-pruning
 it once made dozens of comparison URLs 404), `public/data/pricing.json`,
 `public/data/sync-status.json`, `public/data/vendor-check.json`,
+`public/data/price-evidence.json`,
 `public/data/free-tier-check.json` and `docs/pricing-changelog.md`.
 
 The formatter never blocks: a file Prettier cannot parse is reported, not
@@ -97,6 +98,12 @@ A vendor's pricing table can keep printing a rate long after the model behind it
 The LiteLLM feed is a public file that anybody can propose a change to. Until 2026-12-29 a jump of more than half was published at once with a flag, and the flag compared today with yesterday, so by the second morning it had cleared itself with the wrong price still up. Now `scripts/lib/merge.ts` holds such a change: the row keeps its last confirmed price and date, and `provenance.pendingChange` carries the reported rates and the day they were first seen. It is released by the vendor's own page (the daily vendor check looks for flagged rows too), by OpenRouter within 1%, or by a person writing the new rates as `confirmedPrice` on the row in `data/pricing-overrides.json`. A row marked `vendorVerified` whose price comes from the feed is held for a move of any size, and only the vendor's page releases it. Flags for a new model and for an unsettled jump also stay until a second source or a person answers them.
 
 New rows are checked alone before they join the catalog (`scripts/lib/feed-guard.ts`): a model id may hold only letters, digits and `. _ : / @ -`, and a display name at most 80 plain characters. A row that breaks a rule is left out and listed for review; it no longer stops every other price from publishing.
+
+## Which AI reads the vendor pages, and what it costs
+
+DeepSeek reads them, with Claude as the backup. Until 2026-12-29 the backup took over only when DeepSeek refused its key; now a page one reader fails on goes to the next at once, and a reader that fails twice running is set aside for the morning (`scripts/lib/reader-chain.ts`). `readers` in `public/data/vendor-check.json` is the cost log: calls, failures, tokens in, tokens served from cache, tokens written to it, tokens out and dollars at this catalog's own rates. The instructions are identical for every page and cached on both services. On 2026-12-29 a full reading took 53 calls and 2 to 4 cents, with three quarters or more of the input tokens from cache.
+
+The backup is needed only on a bad day, so it can stop working unnoticed. **Try a vendor-page reader** (`.github/workflows/check-readers.yml`, started by hand) runs the check with one reader and writes nothing. Use it before changing either model: `model` takes any model id, `only` limits it to some pages.
 
 ## The alarm on the checks themselves
 

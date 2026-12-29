@@ -86,8 +86,12 @@ shape that DeepSeek's JSON mode is only told about; the report names which one r
 raises `vendor-page-mismatch` carrying both figures. A page that cannot be read changes nothing, and the
 30-day rule remains the backstop for one that stays unreadable. Three things are deliberate:
 
-- **It never writes a price.** The page is evidence; the override is the claim. Only a person resolves a
-  mismatch, the same way only a person resolves an OpenRouter disagreement.
+- **It never writes a price, and an AI reading alone never moves one.** The page is evidence; the override
+  is the claim. A reading whose figure the page does not print is thrown away. A person resolves a
+  mismatch, with one exception the owner approved on 2026-12-29: when the vendor's page and the feed agree
+  within 1%, the sync corrects the record itself (`scripts/lib/auto-correct.ts`) and says so in
+  `docs/pricing-changelog.md`. The new figures must be found on the page in plain code, the move must be
+  half or less, no promotion may be involved, and every other rate on the row must still be printed.
 - **The reading is blind.** The model is told which rows to find and nothing about what the record says,
   so it cannot confirm a figure by echoing it. A row may carry a `verifyHint` — one sentence naming where
   on the page to read, handed to the reader verbatim — and that is the one thing a person may say to it.
@@ -102,6 +106,15 @@ raises `vendor-page-mismatch` carrying both figures. A page that cannot be read 
   recorded `intro`, the date moves — that is the figure visitors are billed and the site shows — and the
   list price stays a claim the page cannot settle until the window closes, when the page prints it and the
   check catches any error the morning it starts to matter.
+
+**Why each figure has its own date.** `lastVerified` is one date for a row, and it moves when the input,
+output and cached-input rates are confirmed. A row can also hold cache writes, storage, long-prompt rates
+and a promotion's own rates, and for those the row's date claimed more than anyone had checked.
+`public/data/price-evidence.json` is the exact record: for every figure, the last day it was seen on the
+vendor's page, the page, and the line it stands in. Plain code finds it (`scripts/lib/price-evidence.ts`);
+where a page's layout defeats that, a rate the AI reading confirmed is dated without a line. A figure that
+was never found has no entry. `figureChecks` in `src/lib/pricing/evidence.ts` turns this into what a page
+may truthfully say.
 
 **`lastChanged` is optional, and absent is a real answer.** It is written only when `pricingChanged`
 — the same comparison the changelog uses, exported from `scripts/lib/diff.ts` so the two cannot form a

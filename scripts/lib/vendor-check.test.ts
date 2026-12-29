@@ -469,10 +469,28 @@ describe('compareGroup and unreadPage', () => {
 
   it('matches page entries to rows by id and reports the ones the page omitted', () => {
     const rates: PageRate[] = [{ id: 'claude-opus-5', found: true, input: 5, output: 25 }];
-    const items = compareGroup(rows, { models: rates }, ASOF);
+    const items = compareGroup(rows, { models: rates }, ASOF, 'Claude Opus 5 | $5 | $25 |');
     expect(items.map((i) => [i.id, i.status])).toEqual([
       ['claude-opus-5', 'confirmed'],
       ['claude-opus-4-7', 'unconfirmed'],
+    ]);
+  });
+
+  it('takes nothing from a reading whose figure the page does not print', () => {
+    const rates: PageRate[] = [{ id: 'claude-opus-5', found: true, input: 5, output: 52 }];
+    const [item] = compareGroup(rows, { models: rates }, ASOF, 'Claude Opus 5 | $5 | $25 |');
+    expect(item!.status).toBe('unconfirmed');
+    expect(item!.detail).toContain('$52, which the page does not print');
+    expect(item!.page).toBeUndefined();
+  });
+
+  it('proves a real disagreement from the page’s own words', () => {
+    const rates: PageRate[] = [{ id: 'claude-opus-5', found: true, input: 6, output: 30 }];
+    const [item] = compareGroup(rows, { models: rates }, ASOF, 'Claude Opus 5 | $6 | $30 |');
+    expect(item!.status).toBe('mismatch');
+    expect(item!.proof?.map((figure) => [figure.field, figure.value])).toEqual([
+      ['input', 6],
+      ['output', 30],
     ]);
   });
 

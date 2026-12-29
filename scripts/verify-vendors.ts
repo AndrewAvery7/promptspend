@@ -30,6 +30,7 @@
  *   Neither             the check is skipped, not failed.
  *   VENDOR_CHECK_MODEL  overrides the reader's model id (deepseek-v4-flash /
  *                       claude-opus-5 by default).
+ *   VENDOR_CHECK_READER deepseek or anthropic: use only that one, to test it.
  *   FIRECRAWL_API_KEY   optional; renders JavaScript-heavy pages. Without it a
  *                       plain fetch is used, which only serves server-rendered
  *                       pages faithfully.
@@ -59,10 +60,9 @@ import {
   markdownTwinUrl,
   htmlToText,
   parseJsonReply,
+  pageRow,
   parsePageExtraction,
   unreadPage,
-  type Checkable,
-  type PageExtraction,
   type VendorCheckItem,
   type VendorPageReport,
 } from './lib/vendor-check';
@@ -88,12 +88,17 @@ import {
 } from './lib/video-check';
 import { assertVideoCatalog, type VideoCatalog } from '../src/lib/video/types';
 import { markFailingPages, type PageCheckReport } from './lib/check-health';
+import { claudeTokens, deepseekTokens, readerChain, type Reader } from './lib/reader-chain';
+import { mergeEvidence, provePage, readFigures } from './lib/price-evidence';
+import type { FigureEvidence, PriceEvidence } from '../src/lib/pricing/evidence';
 import { isKeyRejection } from '../src/lib/free-tiers/check';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OVERRIDES_PATH = resolve(ROOT, 'data/pricing-overrides.json');
 const CATALOG_PATH = resolve(ROOT, 'public/data/pricing.json');
 const REPORT_PATH = resolve(ROOT, 'public/data/vendor-check.json');
+/** Every stored price, when it was last seen on its page, and the line it stands in. */
+const EVIDENCE_PATH = resolve(ROOT, 'public/data/price-evidence.json');
 /** The image section: its own catalog, its own report, its own warnings. */
 const IMAGES_PATH = resolve(ROOT, 'public/data/images.json');
 const IMAGES_REPORT_PATH = resolve(ROOT, 'public/data/vendor-check-images.json');
@@ -254,19 +259,12 @@ async function fetchMarkdownVariant(url: string): Promise<string | undefined> {
   }
 }
 
-/** One reading of one page. Nothing about the record goes in. */
-interface Reader {
-  /** Recorded in the report, so a reading can be traced to what produced it. */
-  label: string;
-  read(url: string, rows: Checkable[], pageText: string): Promise<PageExtraction>;
-}
-
 /** DeepSeek: JSON mode promises an object, not our shape, so the reply is
  *  validated and a failure earns one retry that quotes the problem back. */
 function deepseekReader(apiKey: string, model: string): Reader {
   return {
     label: `deepseek/${model}`,
-    async read(url, rows, pageText) {
+    async read(url, rows, pageText, used) {
       const userPrompt = buildExtractionPrompt(url, rows, pageText);
       let previousError: string | undefined;
       for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -283,8 +281,10 @@ function deepseekReader(apiKey: string, model: string): Reader {
           const body = (await response.text()).slice(0, 200).replace(/\s+/g, ' ');
           throw new Error(`DeepSeek responded ${response.status}${body ? ` (${body})` : ''}`);
         }
+        const payload: unknown = await response.json();
+        used(deepseekTokens(payload));
         try {
-          return parsePageExtraction(parseJsonReply(chatCompletionText(await response.json())));
+          return parsePageExtraction(parseJsonReply(chatCompletionText(payload)));
         } catch (error) {
           previousError = error instanceof Error ? error.message : String(error);
           if (attempt === 1) throw new Error(`the reading could not be used after a retry: ${previousError}`);
@@ -302,21 +302,28 @@ function anthropicReader(model: string): Reader {
   const client = new Anthropic();
   return {
     label: `anthropic/${model}`,
-    async read(url, rows, pageText) {
+    async read(url, rows, pageText, used) {
       const stream = client.messages.stream({
         model,
         max_tokens: 16_000,
-        system: EXTRACTION_SYSTEM_PROMPT,
+        // The rules are the same for every page, so they are cached: written by
+        // the first page of the morning, read back by the rest.
+        system: [{ type: 'text', text: EXTRACTION_SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
         messages: [{ role: 'user', content: buildExtractionPrompt(url, rows, pageText) }],
         output_config: { format: { type: 'json_schema', schema: EXTRACTION_SCHEMA } },
       });
       const message = await stream.finalMessage();
+      used(claudeTokens(message.usage));
       if (message.stop_reason === 'refusal') {
         throw new Error(
           `the reading was refused${message.stop_details?.explanation ? `: ${message.stop_details.explanation}` : ''}`,
         );
       }
       if (message.stop_reason === 'max_tokens') throw new Error('the reading was cut off at max_tokens');
+      // Any other ending ("schema_enforcement_failed" on newer models) can carry
+      // half an answer that still parses, so only a finished reply is used.
+      if (message.stop_reason !== 'end_turn')
+        throw new Error(`the reading ended early: ${message.stop_reason}`);
       const text = message.content
         .filter((block): block is Anthropic.TextBlock => block.type === 'text')
         .map((block) => block.text)
@@ -331,10 +338,11 @@ function anthropicReader(model: string): Reader {
 function chooseReaders(): Reader[] {
   const override = process.env.VENDOR_CHECK_MODEL;
   const readers: Reader[] = [];
-  if (process.env.DEEPSEEK_API_KEY) {
+  const wanted = process.env.VENDOR_CHECK_READER;
+  if (process.env.DEEPSEEK_API_KEY && wanted !== 'anthropic') {
     readers.push(deepseekReader(process.env.DEEPSEEK_API_KEY, override || DEFAULT_DEEPSEEK_MODEL));
   }
-  if (process.env.ANTHROPIC_API_KEY) {
+  if (process.env.ANTHROPIC_API_KEY && wanted !== 'deepseek') {
     readers.push(anthropicReader(readers.length === 0 && override ? override : DEFAULT_ANTHROPIC_MODEL));
   }
   return readers;
@@ -345,32 +353,6 @@ function isKeyRejected(error: unknown): boolean {
   if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError)
     return true;
   return error instanceof Error && /responded (401|403)\b/.test(error.message);
-}
-
-/** Read with the preferred reader; when it refuses the key, hand the rest of
- *  the morning to the next one rather than leave the pages unread. On the
- *  first live run a mistyped DeepSeek key produced 58 unconfirmed rows with a
- *  working Anthropic key sitting unused beside it. */
-function readerChain(readers: Reader[]): { read: Reader['read']; active(): Reader } {
-  let index = 0;
-  return {
-    active: () => readers[index]!,
-    async read(url, rows, pageText) {
-      for (;;) {
-        const reader = readers[index]!;
-        try {
-          return await reader.read(url, rows, pageText);
-        } catch (error) {
-          if (!isKeyRejected(error) || index + 1 >= readers.length) throw error;
-          const reason = error instanceof Error ? error.message : String(error);
-          index += 1;
-          console.warn(
-            `::warning::${reader.label} rejected its key (${reason.slice(0, 160)}) — check the secret. Continuing with ${readers[index]!.label}.`,
-          );
-        }
-      }
-    },
-  };
 }
 
 async function writeOutputs(lines: string[]): Promise<void> {
@@ -422,7 +404,10 @@ async function main(): Promise<void> {
     );
   }
   const pages = groupByPage(rows);
-  const chain = readerChain(readers);
+  const chain = readerChain(readers, {
+    keyRejected: isKeyRejected,
+    warn: (message) => console.warn(message),
+  });
   console.log(
     `→ ${rows.length} row(s) (hand-verified, or with an open question) across ${pages.size} vendor page(s), read by ${readers
       .map((reader) => reader.label)
@@ -434,6 +419,7 @@ async function main(): Promise<void> {
 
   const pageReports: VendorPageReport[] = [];
   const items: VendorCheckItem[] = [];
+  const proved = new Map<string, readonly FigureEvidence[]>();
 
   for (const [url, group] of pages) {
     // The rows this page is the recorded source of. One looked for here only
@@ -446,13 +432,31 @@ async function main(): Promise<void> {
       if (page.text.length > MAX_PAGE_CHARS) {
         throw new Error(`page is ${page.text.length} characters — too large to be a pricing page`);
       }
-      const extraction = await chain.read(url, group, page.text);
-      const compared = compareGroup(group, extraction, checkedAt);
+      // Plain code first: it needs no reader, so a morning when every reader is
+      // down still records which figures the page prints.
+      // It judges the figures the site publishes, whichever source each came from:
+      // a hand-kept row can leave its cached rate to the feed.
+      const shown = group.map((row) => {
+        const named = pageRow(row);
+        return { ...named, pricing: published.get(named.id) ?? named.pricing };
+      });
+      for (const [id, found] of provePage(page.text, shown, url, isoDate)) proved.set(id, found);
+      const { extraction, reader } = await chain.read(url, group, page.text);
+      const compared = compareGroup(group, extraction, checkedAt, page.text);
+      for (const { id, pricing } of shown) {
+        const rate = extraction.models.find((model) => model.id === id);
+        const found = proved.get(id) ?? [];
+        const read = readFigures(page.text, pricing, rate, url, isoDate);
+        proved.set(id, [
+          ...found,
+          ...read.filter(({ field }) => !found.some((entry) => entry.field === field)),
+        ]);
+      }
       items.push(...compared);
       pageReports.push({
         url,
         ok: true,
-        note: `${page.text.length} chars via ${page.via}, read by ${chain.active().label}`,
+        note: `${page.text.length} chars via ${page.via}, read by ${reader}`,
         modelIds,
       });
       for (const item of compared) console.log(`  ${label(item.status)} ${item.id}: ${item.detail}`);
@@ -464,11 +468,18 @@ async function main(): Promise<void> {
     }
   }
 
+  const usage = chain.usage(catalog?.models ?? []);
+  const readersUsed =
+    usage
+      .filter((row) => row.calls > 0)
+      .map((row) => row.reader)
+      .join(', then ') || null;
   const report = buildReport(
     checkedAt,
-    chain.active().label,
+    readersUsed,
     markFailingPages(pageReports, items, await readJson<PageCheckReport>(REPORT_PATH), isoDate),
     items,
+    usage,
   );
   const { overrides, bumped } = applyConfirmations(overridesFile.models, items, isoDate);
 
@@ -476,6 +487,19 @@ async function main(): Promise<void> {
     `\n→ ${report.confirmed} confirmed, ${report.mismatched} mismatched, ${report.unconfirmed} unconfirmed; ` +
       `${bumped.length} date(s) move to ${isoDate}`,
   );
+  for (const row of usage) {
+    console.log(
+      `  ${row.reader}: ${row.calls} call(s), ${row.failures} failure(s), ${row.inputTokens} tokens in ` +
+        `(${row.cachedInputTokens} from cache, ${row.cacheWriteTokens} written to it), ${row.outputTokens} out, ` +
+        `${row.costUsd === null ? 'cost unknown: the catalog does not list this model' : `$${row.costUsd}`}`,
+    );
+  }
+
+  const evidence = mergeEvidence(await readJson<PriceEvidence>(EVIDENCE_PATH), proved, published, checkedAt);
+  const today = Object.values(evidence.models)
+    .flat()
+    .filter((entry) => entry.verifiedOn === isoDate).length;
+  console.log(`→ ${today} separate figure(s) seen on their pages today`);
   const mismatches = items.filter((item) => item.status === 'mismatch');
   if (mismatches.length > 0) {
     console.log('\n⚠ the vendor page disagrees with the record — a human decides which is right:');
@@ -496,6 +520,7 @@ async function main(): Promise<void> {
   }
   await mkdir(dirname(REPORT_PATH), { recursive: true });
   await writeFile(REPORT_PATH, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+  await writeFile(EVIDENCE_PATH, `${JSON.stringify(evidence, null, 2)}\n`, 'utf8');
   console.log(
     `✓ wrote ${REPORT_PATH}${bumped.length > 0 ? ` and refreshed ${bumped.length} date(s) in ${OVERRIDES_PATH}` : ''}`,
   );
