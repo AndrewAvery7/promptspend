@@ -1,19 +1,22 @@
+import type { ExampleReceipt } from './exampleReceipt';
+
 interface ReceiptObjectProps {
+  /** A finished receipt to show what you will get; without one, the blanks to be filled in. */
+  example: ExampleReceipt | null;
   onCopy: () => void;
   copyState: 'idle' | 'copied' | 'failed';
 }
 
-const rows = [
-  ['MODEL', '?'],
-  ['VISIBLE INPUT', '?'],
-  ['VISIBLE OUTPUT', '?'],
-  ['CONTEXT RE-SENT', '?'],
-  ['HIDDEN REASONING', 'UNKNOWN'],
-] as const;
-
-export function ReceiptObject({ onCopy, copyState }: ReceiptObjectProps) {
+export function ReceiptObject({ example, onCopy, copyState }: ReceiptObjectProps) {
+  const rows: { label: string; value: string; work?: string }[] = [
+    { label: 'MODEL', value: example?.model ?? '?' },
+    { label: 'INPUT', value: example?.input ?? '?', work: example?.inputWork },
+    { label: 'OUTPUT', value: example?.output ?? '?', work: example?.outputWork },
+    { label: 'HIDDEN REASONING', value: 'NOT COUNTED' },
+  ];
   return (
     <article className="receipt-object" aria-labelledby="receipt-object-title">
+      {example && <p className="receipt-object__example">EXAMPLE</p>}
       <div className="receipt-object__brand">
         <span className="receipt-object__logo" aria-hidden="true">
           <svg width="28" height="28" viewBox="0 0 26 26" fill="none">
@@ -31,26 +34,23 @@ export function ReceiptObject({ onCopy, copyState }: ReceiptObjectProps) {
 
       <p className="receipt-object__kicker">AI COST CHECK</p>
       <h2 id="receipt-object-title">YOUR AI RECEIPT</h2>
-      <p className="receipt-object__scope">For the visible conversation immediately before this receipt</p>
+      <p className="receipt-object__scope">
+        {example ? example.share.conversation : 'For the conversation you paste it into'}
+      </p>
 
       <dl className="receipt-object__rows">
-        {rows.map(([label, value]) => (
+        {rows.map(({ label, value, work }) => (
           <div key={label}>
             <dt>{label}</dt>
             <dd>{value}</dd>
+            {work && <dd className="receipt-object__work">{work}</dd>}
           </div>
         ))}
       </dl>
 
       <div className="receipt-object__total">
         <span>TOTAL</span>
-        <strong>LET&apos;S FIND OUT.</strong>
-      </div>
-
-      <div className="receipt-object__trust" aria-label="Visible instructions, user initiated, one response">
-        <span>VISIBLE INSTRUCTIONS</span>
-        <span>USER INITIATED</span>
-        <span>ONE RESPONSE</span>
+        <strong>{example?.total ?? '?'}</strong>
       </div>
 
       <button type="button" className="receipt-object__copy" onClick={onCopy}>

@@ -14,7 +14,7 @@
  */
 
 /** The pre-drawn buttons this covers. Links work without scripts. */
-const BUTTONS = '.header button, .hero button';
+const BUTTONS = '.header button, .hero button, .receipt-hero button';
 
 interface EarlyClick {
   /** Position of the last button clicked among `BUTTONS`, or -1. */

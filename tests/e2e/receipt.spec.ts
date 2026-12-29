@@ -5,7 +5,7 @@ test.describe('PromptSpend Receipt', () => {
   test('is a real route with current pricing evidence and visible instructions', async ({ page }) => {
     const response = await page.goto('/receipt/');
     expect(response?.status()).toBe(200);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your prompt has a price tag.');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('See what an AI chat cost you.');
     await expect(page.getByRole('status').filter({ hasText: 'Pricing source ready' })).toBeVisible();
     await expect(page.locator('.receipt-instructions')).toContainText('PROMPTSPEND RECEIPT · v1.1.1');
     await expect(page.locator('.receipt-instructions')).toContainText('Current pricing unavailable');
@@ -19,6 +19,48 @@ test.describe('PromptSpend Receipt', () => {
       'href',
       'https://promptspend.com/receipt/spec.json',
     );
+  });
+
+  test('shows a finished receipt, marked as an example, whose lines add up', async ({ page }) => {
+    await page.goto('/receipt/');
+    await expect(page.getByRole('status').filter({ hasText: 'Pricing source ready' })).toBeVisible();
+    const receipt = page.locator('.receipt-object');
+    await expect(receipt).toHaveCount(1);
+    await expect(receipt).toContainText('EXAMPLE');
+    const money = async (selector: string) =>
+      (await receipt.locator(selector).allTextContents()).map((text) => Number(text.replace('$', '')));
+    const [, input, output] = await money('dd:not(.receipt-object__work)');
+    const [total] = await money('.receipt-object__total strong');
+    expect(input).toBeGreaterThan(0);
+    // Each line is rounded on its own, so the last digit may differ by one.
+    expect(Math.abs(input! + output! - total!)).toBeLessThan(0.0015);
+    // The share card further down is the same chat at the same price.
+    await expect(page.getByLabel('Shareable PromptSpend receipt preview')).toContainText(`$${total}`);
+  });
+
+  test('has its headline in the page itself, and nothing moves when the live page takes over', async ({
+    page,
+    request,
+  }) => {
+    const html = await (await request.get('/receipt/')).text();
+    expect(html).toContain('See what an AI chat cost you.');
+    expect(html).toContain('receipt-object__total');
+
+    await page.addInitScript(() => {
+      const shifts: number[] = [];
+      (window as unknown as { shifts: number[] }).shifts = shifts;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) shifts.push((entry as unknown as { value: number }).value);
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    await page.goto('/receipt/');
+    await expect(page.getByRole('status').filter({ hasText: 'Pricing source ready' })).toBeVisible();
+    await expect(page.locator('.home-shell')).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    const moved = await page.evaluate(() =>
+      (window as unknown as { shifts: number[] }).shifts.reduce((sum, value) => sum + value, 0),
+    );
+    expect(moved).toBeLessThan(0.1);
   });
 
   test('copies exactly the visible Receipt object', async ({ page, context, browserName }) => {
@@ -77,7 +119,7 @@ test.describe('PromptSpend Receipt', () => {
 
   test('imports the assistant share block and keeps estimates explicit', async ({ page }) => {
     await page.goto('/receipt/');
-    await page.getByLabel('Assistant receipt JSON').fill(
+    await page.getByLabel("The assistant's receipt block").fill(
       JSON.stringify({
         conversation: '47 visible turns',
         estimatedTokens: '120,000–136,000 estimated',
@@ -101,7 +143,7 @@ test.describe('PromptSpend Receipt', () => {
     await page.goto('/receipt/');
     const preview = page.getByLabel('Shareable PromptSpend receipt preview');
     await expect(preview).toContainText('EXAMPLE RECEIPT');
-    await page.getByLabel('Assistant receipt JSON').fill(
+    await page.getByLabel("The assistant's receipt block").fill(
       JSON.stringify({
         conversation: '47 visible turns',
         estimatedTokens: '120,000–136,000 estimated',
@@ -119,10 +161,13 @@ test.describe('PromptSpend Receipt', () => {
 
   test('reports invalid share data without replacing the safe preview', async ({ page }) => {
     await page.goto('/receipt/');
-    await page.getByLabel('Assistant receipt JSON').fill('{"conversation":"one"}');
+    await page.getByLabel("The assistant's receipt block").fill('{"conversation":"one"}');
     await page.getByRole('button', { name: 'Import assistant result' }).click();
     await expect(page.getByRole('alert')).toContainText('missing receipt fields');
-    await expect(page.getByLabel('Shareable PromptSpend receipt preview')).toContainText('Not established');
+    // Still the marked example: nothing from the refused block reached the card.
+    const preview = page.getByLabel('Shareable PromptSpend receipt preview');
+    await expect(preview).toContainText('EXAMPLE RECEIPT');
+    await expect(preview).toContainText('A six-turn support chat');
   });
 
   test('exports a real PNG receipt without uploading its fields', async ({ page }) => {

@@ -26,6 +26,7 @@ export const PAGES = [
   '/compare/claude-sonnet-5-5-vs-gpt-6-1-sol/',
   '/providers/anthropic/',
   '/about/',
+  '/receipt/',
 ] as const;
 
 export const BUDGET = {

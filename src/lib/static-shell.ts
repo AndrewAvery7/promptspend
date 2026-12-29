@@ -62,7 +62,7 @@ export function staticShellPainted(doc: Document = document, timeoutMs = 3000): 
     ? new Promise<void>((resolve) => {
         const observer = new PerformanceObserver((list) => {
           for (const entry of list.getEntries() as Array<PerformanceEntry & { element?: Element | null }>) {
-            if (entry.element?.closest('.home-shell .hero')) {
+            if (entry.element?.closest('.home-shell .hero, .home-shell .receipt-hero')) {
               observer.disconnect();
               resolve();
               return;
