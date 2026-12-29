@@ -14,6 +14,7 @@ import {
 import { AppState } from 'react-native';
 
 import { Catalog, SUGGESTED_CACHE_SHARE, type Scenario as SharedScenario } from '@promptspend/core';
+import { hasExactTokenizer } from '@promptspend/core/tokenize/exact';
 
 import {
   loadMobileCatalog,
@@ -26,7 +27,14 @@ import { defaultComparisonSelection } from '@/lib/comparison';
 import { priceCheckLine } from '@/lib/priceCheck';
 import { addScenario, mergeSavedData, type SavedData, type SavedDataMerge } from '@/lib/savedData';
 import { PRICE_RECHECK_MS } from '@/lib/useOnReturn';
-import { createDefaultPromptInputs, type PromptFieldKey, type PromptInputState } from '@/lib/promptInput';
+import { useExactTokens } from '@/lib/exactTokens';
+import {
+  createDefaultPromptInputs,
+  withExactTokens,
+  workloadForModel,
+  type PromptFieldKey,
+  type PromptInputState,
+} from '@/lib/promptInput';
 import { type PersistedLaunchState } from '@/state/launchPersistence';
 import { DurableLaunchStore } from '@/state/durableLaunchStore';
 import { assertNumericDraftsValid, discardNumericDrafts } from '@/lib/numericDrafts';
@@ -259,7 +267,19 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
     [catalog, requestedComparison, requestedId, selectionOrigin],
   );
   const [workload, setWorkload] = useState(DEFAULT_WORKLOAD);
-  const [promptInputs, setPromptInputs] = useState(createDefaultPromptInputs);
+  const [typedInputs, setPromptInputs] = useState(createDefaultPromptInputs);
+  const pastedTexts = useMemo(
+    () => Object.values(typedInputs).map((field) => (field.mode === 'text' ? field.text : '')),
+    [typedInputs],
+  );
+  const openAiCounts = useExactTokens(
+    pastedTexts,
+    [selectedId, ...comparisonIds].some((id) => {
+      const model = catalog?.get(id);
+      return model !== undefined && hasExactTokenizer(model.tokenizer);
+    }),
+  );
+  const promptInputs = useMemo(() => withExactTokens(typedInputs, openAiCounts), [openAiCounts, typedInputs]);
   const [cacheEnabled, setCacheEnabled] = useState(false);
   const [cacheSharePercent, setCacheSharePercent] = useState(SUGGESTED_CACHE_SHARE * 100);
   const [reasoningMultiplier, setReasoningMultiplier] = useState(1);
@@ -544,6 +564,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
     };
   }, [publishPersistedState, restoreActiveDraft, store]);
 
+  const selected = catalog?.get(selectedId);
   const activeDraft = useMemo<ActiveDraft>(
     () => ({
       batchEnabled,
@@ -556,7 +577,8 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
       reasoningMultiplier,
       // The request, not the stand-in: a model that comes back is used again.
       selectedId: requestedId,
-      workload: { ...workload },
+      // Pasted text is not kept, so its token counts have to be.
+      workload: selected ? { ...workload, ...workloadForModel(selected, promptInputs, workload) } : workload,
     }),
     [
       batchEnabled,
@@ -566,6 +588,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
       promptInputs,
       reasoningMultiplier,
       requestedId,
+      selected,
       workload,
     ],
   );
