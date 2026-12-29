@@ -63,7 +63,10 @@ const BUDGETS = {
   // only by that page) and the home page's links to the free-API comparison and
   // the calculators and its newest models (about 1 KB) took the sum to a measured
   // 118.7; a whole kilobyte of headroom, as before.
-  initialJs: 120,
+  // 122 from 2026-12-29: the number box beside every slider (reading typed amounts,
+  // its limits and its messages, about 1 KB, the calculator's own load) took the
+  // sum to a measured 120.6; about a kilobyte of headroom, as before.
+  initialJs: 122,
   initialCss: 40,
   tokenizer: 2048,
 };
