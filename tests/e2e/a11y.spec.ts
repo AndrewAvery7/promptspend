@@ -89,6 +89,12 @@ function report(violations: Awaited<ReturnType<AxeBuilder['analyze']>>['violatio
 }
 
 async function audit(page: import('@playwright/test').Page): Promise<void> {
+  // Colors fade when the theme changes; one read half way is in neither theme.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity),
+  );
   const { violations } = await new AxeBuilder({ page }).withTags(STANDARD).analyze();
   expect(violations.length, `\n${report(violations)}\n`).toBe(0);
 }
