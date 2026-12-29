@@ -21,8 +21,9 @@
 
 import { validateCatalog, type Model, type PricingCatalog } from '../../src/lib/pricing/types';
 import { effectivePricing } from '../../src/lib/engine/cost';
+import { csvDocument } from '../../src/lib/engine/csv';
 import type { Env } from './env';
-import { isPriceHistory, type PriceHistory } from '../../src/lib/pricing/history';
+import { isPriceHistory, type HistoryRow, type PriceHistory } from '../../src/lib/pricing/history';
 import { isSyncStatus, type SyncStatus } from '../../packages/core/src/pricing/health';
 
 /** How long a cached copy is retained, as opposed to how long it stays fresh. */
@@ -284,6 +285,12 @@ export interface PriceRow {
    *  own page; a feed's name when it is only the day the feed listed it.
    *  Added 2026-12-29. */
   source: string;
+  /** True when the price is waiting for a human check. Do not present it as settled. */
+  needsReview: boolean;
+  /** The day the published rate last moved, or null when no change is on record. */
+  lastChanged: string | null;
+  /** True when a long request is billed at higher rates; `/v1/models` has them. */
+  hasLongContextRates: boolean;
 }
 
 export function priceRows(catalog: PricingCatalog, asOf: Date = new Date()): PriceRow[] {
@@ -314,13 +321,16 @@ export function priceRows(catalog: PricingCatalog, asOf: Date = new Date()): Pri
       access: model.access ?? null,
       limitsEstimated: model.limitsEstimated === true,
       source: model.provenance.source,
+      needsReview: model.provenance.needsReview === true,
+      lastChanged: model.provenance.lastChanged ?? null,
+      hasLongContextRates: model.pricing.longContext !== undefined,
     };
   });
 }
 
 // Appended rather than inserted: a reader taking the first eleven columns
 // positionally keeps working, and gains the promotional ones only if it looks.
-const CSV_COLUMNS: (keyof PriceRow)[] = [
+export const CSV_COLUMNS: (keyof PriceRow)[] = [
   'id',
   'provider',
   'displayName',
@@ -344,21 +354,20 @@ const CSV_COLUMNS: (keyof PriceRow)[] = [
   'access',
   'limitsEstimated',
   'source',
+  'needsReview',
+  'lastChanged',
+  'hasLongContextRates',
 ];
 
-/** RFC 4180: quote anything containing a comma, quote or newline; double the quotes. */
-function csvCell(value: unknown): string {
-  if (value === null || value === undefined) return '';
-  const text = String(value);
-  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-}
-
+/**
+ * RFC 4180, through the site's own encoder. It also stops a spreadsheet from
+ * running a cell as a formula: display names come partly from outside feeds.
+ */
 export function priceCsv(catalog: PricingCatalog): string {
-  const lines = [CSV_COLUMNS.join(',')];
-  for (const row of priceRows(catalog)) {
-    lines.push(CSV_COLUMNS.map((column) => csvCell(row[column])).join(','));
-  }
-  return `${lines.join('\r\n')}\r\n`;
+  return csvDocument([
+    CSV_COLUMNS,
+    ...priceRows(catalog).map((row) => CSV_COLUMNS.map((column) => row[column])),
+  ]);
 }
 
 export interface ModelFilter {
@@ -427,4 +436,45 @@ export async function readHistory(env: Env, ctx?: ExecutionContext): Promise<Pri
     }
     throw cause;
   }
+}
+
+/** What happened to a rate. `correction` is PromptSpend's misreading put right, not a vendor repricing. */
+export const CHANGE_KINDS = ['listed', 'delisted', 'price', 'correction', 'coverage'] as const;
+
+/** One recorded change to one rate, in this API's field style. */
+export interface ChangeRow {
+  date: string;
+  model: string;
+  displayName: string | null;
+  provider: string | null;
+  change: string;
+  field: string;
+  /** A number, or a date for `intro.until`. Null means the rate was not on record: not zero, not free. */
+  from: number | string | null;
+  to: number | string | null;
+  unit: string | null;
+  source: string | null;
+  sourceUrl: string | null;
+}
+
+function historyValue(field: string, raw: string | undefined): number | string | null {
+  if (raw === undefined || raw === '') return null;
+  const value = Number(raw);
+  return field === 'intro.until' || !Number.isFinite(value) ? raw : value;
+}
+
+export function changeRow(row: HistoryRow): ChangeRow {
+  return {
+    date: row.date,
+    model: row.model_id,
+    displayName: row.model_name || null,
+    provider: row.provider_id || null,
+    change: row.change,
+    field: row.field,
+    from: historyValue(row.field, row.old_value),
+    to: historyValue(row.field, row.new_value),
+    unit: row.unit || null,
+    source: row.source || null,
+    sourceUrl: row.source_url || null,
+  };
 }

@@ -9,6 +9,7 @@
  * not the point, a badge that never fails to render is.
  */
 
+import { formatListPrice } from '../../packages/core/src/engine/format';
 import type { PriceRow } from './catalog';
 
 export interface BadgeContent {
@@ -21,17 +22,12 @@ export interface BadgeContent {
  *  else's README is how a badge gets removed rather than fixed. */
 const UNKNOWN: BadgeContent = { label: 'promptspend', message: 'model not found', color: 'lightgrey' };
 
-function formatRate(n: number): string {
-  // As published. Two decimals showed a $0.035 rate as $0.04 in other people's READMEs.
-  return String(Number(n.toFixed(6)));
-}
-
 /** The badge for one model, or the fallback when the id is not in the catalog. */
 export function badgeContent(row: PriceRow | undefined): BadgeContent {
   if (!row) return UNKNOWN;
   return {
     label: row.id,
-    message: `$${formatRate(row.input)}/$${formatRate(row.output)} per 1M · ${row.source === 'vendor' ? '' : 'community feed '}${row.lastVerified}`,
+    message: `${formatListPrice(row.input)}/${formatListPrice(row.output)} per 1M · ${row.source === 'vendor' ? '' : 'community feed '}${row.lastVerified}`,
     color: row.status === 'deprecated' ? 'red' : row.status === 'legacy' ? 'orange' : 'brightgreen',
   };
 }
