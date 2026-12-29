@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { LazyView } from './LazyView';
 
 afterEach(() => vi.restoreAllMocks());
@@ -18,7 +18,8 @@ it('says the view is loading, then shows it, and only then reports it shown', as
   expect(onShown).not.toHaveBeenCalled();
   arrive({ default: () => <p>The view</p> });
   expect(await screen.findByText('The view')).toBeInTheDocument();
-  expect(onShown).toHaveBeenCalledTimes(1);
+  // The effect runs just after the text is on the page, not in the same tick.
+  await waitFor(() => expect(onShown).toHaveBeenCalledTimes(1));
 });
 
 it('offers a reload when the view’s code cannot be fetched', async () => {

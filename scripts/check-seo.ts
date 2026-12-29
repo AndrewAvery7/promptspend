@@ -15,7 +15,10 @@ import { readFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { PricingCatalog } from '../src/lib/pricing/types';
 import { INDEXNOW_KEY_FILE } from './lib/indexnow';
+import { readLedger } from './lib/page-ledger';
+import { buildSitePages } from './lib/site-pages';
 import { pageTypeProblems, UNTYPED_FILES } from './lib/page-types';
 import { imagePageProblems } from './lib/image-seo';
 import { videoPageProblems } from './lib/video-seo';
@@ -501,10 +504,15 @@ async function main(): Promise<void> {
   // template change ever drops their analysis, the build says so rather than
   // quietly shipping them back at ~220 words. Provider pages likewise keep
   // their sub-headed sections (3.7).
-  const featuredFile = resolve(ROOT, 'data/featured-comparisons.json');
-  if (existsSync(featuredFile)) {
-    const { slugs } = JSON.parse(await readFile(featuredFile, 'utf8')) as { slugs: string[] };
-    for (const slug of slugs) {
+  const catalogFile = resolve(ROOT, 'public/data/pricing.json');
+  const site = await buildSitePages(
+    JSON.parse(await readFile(catalogFile, 'utf8')) as PricingCatalog,
+    await readLedger(),
+  );
+  if (site.set.featured.size < 10)
+    problems.push(`only ${site.set.featured.size} comparisons are featured; the rule should find 10 or more`);
+  {
+    for (const slug of site.set.featured) {
       const file = resolve(DIST, 'compare', slug, 'index.html');
       if (!existsSync(file)) {
         problems.push(`featured comparison /compare/${slug}/ was not built`);
@@ -582,10 +590,7 @@ async function main(): Promise<void> {
     const listed = new Set(locs.map((loc) => new URL(loc).pathname));
     // Comparisons deliberately kept out of the sitemap (still built, linked and
     // indexable). They must be absent from it, and none may be featured.
-    const heldFile = resolve(ROOT, 'data/sitemap-held-comparisons.json');
-    const held = new Set<string>(
-      existsSync(heldFile) ? (JSON.parse(await readFile(heldFile, 'utf8')) as { paths: string[] }).paths : [],
-    );
+    const { held } = site;
     for (const path of pages) {
       // The sitemap carries absolute URLs, whose pathname already includes the
       // base path; compare the two on the same footing.
@@ -598,13 +603,9 @@ async function main(): Promise<void> {
       if (!pages.includes(path))
         problems.push(`${path} is held out of the sitemap but is not an indexable page`);
     }
-    const featuredList = resolve(ROOT, 'data/featured-comparisons.json');
-    if (existsSync(featuredList)) {
-      const { slugs } = JSON.parse(await readFile(featuredList, 'utf8')) as { slugs: string[] };
-      for (const slug of slugs) {
-        if (held.has(`/compare/${slug}/`))
-          problems.push(`featured comparison /compare/${slug}/ is held out of the sitemap`);
-      }
+    for (const slug of site.set.featured) {
+      if (held.has(`/compare/${slug}/`))
+        problems.push(`featured comparison /compare/${slug}/ is held out of the sitemap`);
     }
     // The reverse: a sitemap is a list of pages to index, so naming one that
     // says noindex is a contradiction Search Console reports as an error. The
