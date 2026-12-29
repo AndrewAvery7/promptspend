@@ -2468,3 +2468,18 @@ value that moves in the same run as its source URL is a correction.
 - **Coverage** `dashscope-qwen4-max` — cacheWrite now tracked: — → 1.875
 - **Coverage** `dashscope-qwen4-max` — cacheWrite1h now tracked: — → 3
 - **Coverage** `gpt-5.6-terra` — cacheStoragePerMillionTokenHour no longer published: 4.5 → —
+
+## 2026-12-29
+
+- **Coverage** `mistral-ministral-3-14b-2512` — cachedInput no longer published: 0.02 → —
+- **Coverage** `mistral-ministral-3-14b-2512` — batchCachedInputDiscount no longer published: 1 → —
+- **Coverage** `mistral-ministral-3-3b-2512` — cachedInput no longer published: 0.01 → —
+- **Coverage** `mistral-ministral-3-3b-2512` — batchCachedInputDiscount no longer published: 1 → —
+- **Coverage** `mistral-ministral-3-8b-2512` — cachedInput no longer published: 0.015 → —
+- **Coverage** `mistral-ministral-3-8b-2512` — batchCachedInputDiscount no longer published: 1 → —
+- **Coverage** `mistral-mistral-small-2603` — cachedInput no longer published: 0.015 → —
+- **Coverage** `mistral-mistral-small-2603` — batchCachedInputDiscount no longer published: 1 → —
+- **Review** `mistral-ministral-3-14b-2512` — provenance.verifiedUrl: https://docs.mistral.ai/models/ministral-3-14b-25-12 → https://docs.mistral.ai/inference/pricing
+- **Review** `mistral-ministral-3-3b-2512` — provenance.verifiedUrl: https://docs.mistral.ai/models/ministral-3-3b-25-12 → https://docs.mistral.ai/inference/pricing
+- **Review** `mistral-ministral-3-8b-2512` — provenance.verifiedUrl: https://docs.mistral.ai/models/ministral-3-8b-25-12 → https://docs.mistral.ai/inference/pricing
+- **Review** `mistral-mistral-small-2603` — provenance.verifiedUrl: https://docs.mistral.ai/models/model-cards/mistral-small-4-0-26-03 → https://docs.mistral.ai/inference/pricing

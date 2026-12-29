@@ -299,7 +299,12 @@ export function mergeCatalog(input: MergeInput): MergeResult {
     const reportedInput = override?.pricing?.input ?? feed?.inputPerMillion;
     const reportedOutput = override?.pricing?.output ?? feed?.outputPerMillion;
     if (typeof reportedInput !== 'number' || typeof reportedOutput !== 'number') continue;
-    const reportedCached = override?.pricing?.cachedInput ?? feed?.cachedInputPerMillion;
+    // Where the vendor's own table shows no cached-input price, a figure that
+    // only the feed carries is not published: the vendor page wins.
+    const unpublishedCached = override?.pricing?.noCachedInputPrice === true;
+    const reportedCached = unpublishedCached
+      ? undefined
+      : (override?.pricing?.cachedInput ?? feed?.cachedInputPerMillion);
     const source: Model['provenance']['source'] = override?.vendorVerified
       ? 'vendor'
       : feed
@@ -338,9 +343,11 @@ export function mergeCatalog(input: MergeInput): MergeResult {
       move > (override?.vendorVerified ? 0 : CHANGE_REVIEW_THRESHOLD);
     const input_ = held ? before.pricing.input : reported.input;
     const output = held ? before.pricing.output : reported.output;
-    const cachedInput = held
-      ? (override?.pricing?.cachedInput ?? before.pricing.cachedInput)
-      : reported.cachedInput;
+    const cachedInput = unpublishedCached
+      ? undefined
+      : held
+        ? (override?.pricing?.cachedInput ?? before.pricing.cachedInput)
+        : reported.cachedInput;
     const pendingChange = held
       ? {
           ...reported,
@@ -529,6 +536,7 @@ export function mergeCatalog(input: MergeInput): MergeResult {
         ? { batchCachedInputDiscount: override.pricing.batchCachedInputDiscount }
         : {}),
       ...(override?.pricing?.noBatchDiscount === true ? { noBatchDiscount: true } : {}),
+      ...(unpublishedCached ? { noCachedInputPrice: true } : {}),
       // A promotion is published through its last day and not after. The engine
       // already stops applying it on the morning after (`effectivePricing`), so
       // the price a visitor is billed is right either way; what an expired block

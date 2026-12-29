@@ -2,7 +2,7 @@ import { useMemo, useState, useEffect, useRef } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '@/components/AppText';
-import { type Model, type Scale } from '@promptspend/core';
+import { LIMITS, type Model, type Scale } from '@promptspend/core';
 
 import { NumericField } from '@/components/NumericField';
 import { assertNumericDraftsValid } from '@/lib/numericDrafts';
@@ -166,7 +166,7 @@ export function SensitivityLab({
         key={`traffic-${resetVersion}`}
         accessibilityHint="Preview a different daily conversation volume without changing the active scenario"
         label="Preview conversations per day"
-        max={100000000}
+        max={LIMITS.conversationsPerDay[1]}
         onChange={(value) => setDraft((current) => ({ ...current, conversationsPerDay: value }))}
         suffix="per day"
         value={draft.conversationsPerDay}
@@ -185,7 +185,7 @@ export function SensitivityLab({
           key={`output-${resetVersion}`}
           accessibilityHint="Preview a different model response length without changing the active scenario"
           label="Preview response length"
-          max={200000}
+          max={LIMITS.outputTokens[1]}
           onChange={(value) => setDraft((current) => ({ ...current, outputTokens: value }))}
           suffix="tokens"
           value={draft.outputTokens}
@@ -195,8 +195,8 @@ export function SensitivityLab({
         key={`turns-${resetVersion}`}
         accessibilityHint="Preview a different number of conversation turns without changing the active scenario"
         label="Preview turns"
-        max={200}
-        min={1}
+        max={LIMITS.turns[1]}
+        min={LIMITS.turns[0]}
         onChange={(value) => setDraft((current) => ({ ...current, turns: value }))}
         suffix="turns"
         value={draft.turns}
