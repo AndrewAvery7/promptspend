@@ -41,6 +41,12 @@ ul{padding-left:1.15rem}
 .up{color:#17663a;font-weight:600;white-space:nowrap}
 .down{color:#b3261e;font-weight:600;white-space:nowrap}
 @media (prefers-color-scheme:dark){.up{color:#6fd39a}.down{color:#ff9a92}}
+@media (max-width:640px){
+thead{position:absolute;clip-path:inset(50%)}
+tbody tr{display:block;padding:.6rem 0;border-bottom:1px solid var(--border)}
+tbody tr:last-child{border-bottom:0}
+tbody td{display:block;border:0;padding:.1rem 0}
+}
 .tabs{display:flex;flex-wrap:wrap;gap:0 .25rem}
 .tabs input{position:absolute;opacity:0}
 .tabs label{padding:.35rem .8rem;border:1px solid transparent;border-radius:8px;cursor:pointer;color:var(--muted)}
