@@ -1,5 +1,5 @@
 name: PromptSpend price check
-description: Fail the build when an LLM a project calls changes price or is retired, from the PromptSpend catalog.
+description: Fail the build when an LLM a project calls changes price or is retired, and comment what a pull request does to the AI bill.
 author: PromptSpend
 branding:
   icon: dollar-sign
@@ -26,6 +26,26 @@ inputs:
     description: Rewrite the lockfile with today's rates and pass. Use it to accept a price change.
     required: false
     default: 'false'
+  workloads:
+    description: >-
+      A committed list of what the project runs (name, model, tokens, volume). When it exists, the
+      check reports its monthly cost and, on a pull request, the change.
+    required: false
+    default: promptspend.workloads.json
+  budget:
+    description: Fail when the workloads cost more than this many US dollars a month. Empty for no limit.
+    required: false
+    default: ''
+  comment:
+    description: >-
+      Post the cost change as one comment on the pull request, rewritten on each push. Needs
+      "pull-requests: write".
+    required: false
+    default: 'true'
+  github-token:
+    description: Reads the base branch's workloads and writes the comment. Sent to GitHub only.
+    required: false
+    default: ${{ github.token }}
   api:
     description: The PromptSpend API origin.
     required: false
@@ -40,6 +60,10 @@ outputs:
     description: Comma-separated ids their vendor has retired.
   lockfile-written:
     description: '"true" when the lockfile was created or rewritten this run.'
+  monthly-cost:
+    description: What the workloads cost a month, in US dollars.
+  monthly-change:
+    description: What the pull request adds (or, negative, saves) a month, in US dollars. Empty when not compared.
 
 runs:
   using: node24
