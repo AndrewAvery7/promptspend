@@ -540,6 +540,9 @@ test('no separator is left at the end of a line of facts, and a source fits on o
   page,
 }) => {
   await page.goto('/');
+  // The live page, not the drawing it replaces: measured mid-swap, everything is 0.
+  await expect(page.locator('.home-shell')).toHaveCount(0);
+  await expect(page.locator('.hero__facts')).toBeVisible();
   // Each dot sits before its fact, so the first on every line must be out of sight.
   const stray = await page.locator('.hero__facts').evaluate((box) => {
     const left = box.getBoundingClientRect().left;
