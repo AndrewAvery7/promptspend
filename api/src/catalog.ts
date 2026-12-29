@@ -438,7 +438,7 @@ export async function readHistory(env: Env, ctx?: ExecutionContext): Promise<Pri
   }
 }
 
-/** What happened to a rate. `correction` is PromptSpend's misreading put right, not a vendor repricing. */
+/** What happened to a rate. `correction` is PromptSpend's own mistake or its fix, not a vendor repricing. */
 export const CHANGE_KINDS = ['listed', 'delisted', 'price', 'correction', 'coverage'] as const;
 
 /** One recorded change to one rate, in this API's field style. */

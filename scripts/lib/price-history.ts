@@ -14,7 +14,9 @@
  * two records cannot disagree about what counts as a change.
  */
 import type { Model, PricingCatalog } from '../../src/lib/pricing/types';
+import { effectivePricing } from '../../packages/core/src/engine/cost';
 import { diffCatalogs, PRICING_FIELDS as RATE_FIELDS } from './diff';
+import { HISTORY_RULINGS, type HistoryRuling } from './price-history-rulings';
 
 /** One committed version of the catalog. */
 export interface CatalogVersion {
@@ -33,7 +35,9 @@ export interface CatalogVersion {
  * `correction` — a rate took a different value in the same commit its source
  *                changed. That is us reading a better page, not the vendor
  *                repricing — the same rule `mergeCatalog` uses to decide not
- *                to stamp `lastChanged`.
+ *                to stamp `lastChanged`. Also a promotion re-recorded while
+ *                the price in force stood still, and the changes a person
+ *                ruled ours in `price-history-rulings.ts`.
  * `coverage`   — a rate we were not recording appeared, or one we were
  *                recording stopped being recorded, on a model that stayed.
  *                Nobody's bill moved; our coverage did.
@@ -87,8 +91,28 @@ function sourceMoved(before: Model, after: Model): boolean {
   );
 }
 
+/**
+ * Whether a rate moved only on paper: a promotion was added or dropped in the
+ * same commit, and what the vendor charged at that moment stayed the same.
+ *
+ * It is what happened to Claude Sonnet 5 in August 2026. Its promotional price
+ * was written over its list price, then taken out again, and the record called
+ * both the vendor's price changes. A vendor can also make a promotion permanent
+ * early, which looks the same from here; a ruling says so when one does.
+ */
+function onlyRestated(before: Model, after: Model, field: string, when: Date): boolean {
+  if ((before.pricing.intro === undefined) === (after.pricing.intro === undefined)) return false;
+  return (
+    at(effectivePricing(before.pricing, when), field) === at(effectivePricing(after.pricing, when), field)
+  );
+}
+
 /** Rows for one step from `previous` to `next`. */
-export function rowsForStep(previous: PricingCatalog | undefined, next: CatalogVersion): HistoryRow[] {
+export function rowsForStep(
+  previous: PricingCatalog | undefined,
+  next: CatalogVersion,
+  rulings: readonly HistoryRuling[] = HISTORY_RULINGS,
+): HistoryRow[] {
   const { catalog, commit } = next;
   // UTC, so a hand commit made late in the evening in Texas lands on the same
   // day the daily sync (which runs on UTC) would have recorded it.
@@ -138,9 +162,20 @@ export function rowsForStep(previous: PricingCatalog | undefined, next: CatalogV
   for (const change of diff.changed) {
     const before = prior.get(change.id)!;
     const after = current.get(change.id)!;
+    const ruling = rulings.find((r) => r.commit === commit && r.modelId === change.id);
+    const ours =
+      sourceMoved(before, after) || onlyRestated(before, after, change.field, new Date(next.committedAt));
     const kind: HistoryChange =
-      change.kind === 'coverage' ? 'coverage' : sourceMoved(before, after) ? 'correction' : 'price';
+      change.kind === 'coverage' ? 'coverage' : (ruling?.change ?? (ours ? 'correction' : 'price'));
     rows.push(row(after, kind, change.field, change.from, change.to));
+  }
+
+  // A ruling that settles nothing is a typing slip, and would leave the wrong
+  // label standing without a word.
+  for (const ruling of rulings) {
+    if (ruling.commit !== commit) continue;
+    if (!rows.some((r) => r.model_id === ruling.modelId && r.change === ruling.change))
+      throw new Error(`price-history-rulings.ts: ${commit} moved no price of "${ruling.modelId}"`);
   }
 
   for (const { id } of diff.removed) {

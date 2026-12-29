@@ -274,7 +274,7 @@ export function getPrice(catalog: Catalog, generatedAt: string, model_name: stri
  * Read from the published history, never interpolated. A day before the model
  * was tracked is answered "not tracked", not with the first rate we saw, and a
  * later correction is reported with the figure — a rate published before
- * PromptSpend fixed a misreading is what we said, not necessarily what the
+ * PromptSpend fixed a mistake is what we said, not necessarily what the
  * vendor charged.
  */
 export function getPriceOn(catalog: Catalog, history: PriceHistory, model_name: string, as_of: string) {
@@ -310,7 +310,7 @@ export function getPriceOn(catalog: Catalog, history: PriceHistory, model_name: 
       return { ...base, error: `This model had left the PromptSpend catalog on ${r.delistedOn}.` };
   }
   const p = r.pricing;
-  const corrected = r.later.filter((c) => c.change === 'correction');
+  const corrected = r.later.filter((c) => c.change === 'correction' && r.misread.includes(c.field));
   return {
     ...base,
     display_name: r.modelName,
@@ -334,7 +334,7 @@ export function getPriceOn(catalog: Catalog, history: PriceHistory, model_name: 
       date: c.date,
       kind:
         c.change === 'correction'
-          ? 'correction (PromptSpend misread the page; the vendor did not reprice)'
+          ? "correction (PromptSpend's own record was wrong; the vendor did not reprice)"
           : c.change,
       field: c.field,
       from: c.from === '' ? null : c.from,
@@ -344,7 +344,7 @@ export function getPriceOn(catalog: Catalog, history: PriceHistory, model_name: 
       ? {
           warning:
             `PromptSpend later corrected ${corrected.map((c) => c.field).join(', ')} for this model ` +
-            `(${corrected.map((c) => c.date).join(', ')}). The figure published on ${as_of} was a misreading, ` +
+            `(${corrected.map((c) => c.date).join(', ')}). The figure published on ${as_of} was wrong, ` +
             'so say so rather than present it as what the vendor charged.',
         }
       : {}),
