@@ -240,13 +240,10 @@ two links at an open-source launch — renders with a missing picture. That one
 needs a manual re-upload in repository settings; there is no API for it, and it
 is the remaining blocker on this item.
 
-**A cost-diff GitHub Action.** A check that comments on a pull request when it
-changes what an LLM call will cost — the extension's per-line reading, applied
-to a diff. Deliberately waiting rather than rejected: it is the same scanning
-and pricing work `vscode/` already does, and building the reusable half twice
-would be the waste. Revisit once the extension's scanner has had real use and
-its rough edges are known rather than guessed at. A reminder is set for
-2026-08-25.
+**A cost-diff GitHub Action: built, December 2026.** `github-action/` now
+comments what a pull request does to the monthly bill. It reads a committed list
+of workloads instead of scanning the diff for calls: a scanner can see a model
+name but not how often it runs, and the volume is most of the answer.
 
 **The 27 rows still sourced from LiteLLM.** A verification pass on 2026-08-03
 took vendor-sourced coverage from 16 of 70 to 43, and `verifiedUrl` from 17 to
