@@ -1,0 +1,100 @@
+name: Publish the MCP package to npm
+
+# `@promptspend/mcp` on npm, published from here instead of from a computer.
+#
+# There is no npm key. npm trusts this one workflow file in this one repository
+# ("trusted publishing"), GitHub proves the run is that workflow, and npm records
+# which commit the package was built from. Set up once by the package's owner, on
+# https://www.npmjs.com/package/@promptspend/mcp/access :
+#
+#   Trusted Publisher: GitHub Actions
+#   Organization or user: AndrewAvery7    Repository: promptspend
+#   Workflow filename: publish-npm.yml    Environment name: npm
+#   Then "Publishing access": require two-factor authentication and disallow tokens
+#
+# Until that exists the last step is refused and nothing is published.
+#
+# Started by hand only. Raise `version` in mcp/package.json and server.json and
+# merge that first. Afterwards run "Publish to the MCP Registry", which refuses
+# to list a version npm does not have.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version to publish, exactly as in mcp/package.json
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+jobs:
+  # Installs, tests and packs. It cannot publish: it has no identity to show npm.
+  pack:
+    if: github.repository == 'AndrewAvery7/promptspend' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mcp/package-lock.json
+
+      - name: Check the version is the one asked for
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          for file in package.json ../server.json; do
+            found=$(jq -r .version "$file")
+            [ "$found" = "$VERSION" ] || { echo "::error::$file says $found, not $VERSION"; exit 1; }
+          done
+
+      - name: Install reviewed dependencies only
+        run: |
+          npm ci --ignore-scripts
+          npm rebuild esbuild
+
+      - name: Verify and pack
+        run: |
+          npm run verify
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/*.tgz
+          retention-days: 5
+          if-no-files-found: error
+
+  # Publishes that file and runs nothing from it.
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      id-token: write # how npm recognizes this workflow
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: npm-package
+          path: package
+
+      # Trusted publishing needs npm 11.5.1 or newer, which comes with Node 24.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Publish
+        run: npm publish ./package/*.tgz --access public --ignore-scripts

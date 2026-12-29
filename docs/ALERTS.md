@@ -22,9 +22,8 @@ binding is a claim about what this Worker can reach, and that claim should be
 true.
 
 Live at `https://api.promptspend.dev`, attached as a custom domain in
-`worker/wrangler.jsonc` — see [DOMAINS.md](DOMAINS.md). The
-`promptspend-alerts.crestwood.workers.dev` address still resolves and is not
-used by anything.
+`worker/wrangler.jsonc` — see [DOMAINS.md](DOMAINS.md). The Worker's own
+`workers.dev` address is switched off (it answered 404 on December 29, 2026).
 
 ### Endpoints
 

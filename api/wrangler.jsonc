@@ -31,9 +31,20 @@
     // The live mcptry status badge for the MCP server, relayed at
     // /status/mcptry.svg so the site footer never makes visitors contact mcptry.
     "MCPTRY_BADGE_URL": "https://mcptry.com/badge/io.github.AndrewAvery7/promptspend",
+    // The two services /status asks after, beside the catalog itself.
+    "ALERTS_HEALTH_URL": "https://api.promptspend.dev/health",
+    "UPDATES_URL": "https://updates.promptspend.dev/",
   },
 
-  // No D1, no KV, no secrets, no bindings of any kind. This Worker reads one
-  // public file and serves it back in different shapes. Anything it cannot
-  // reach is something it cannot leak.
+  // Requests a minute per address: src/limits.ts explains the numbers, and a
+  // test keeps the two in step. Counters live in Cloudflare for a minute; the
+  // namespace ids only have to be unique in this account.
+  "ratelimits": [
+    { "name": "API_LIMITER", "namespace_id": "520101", "simple": { "limit": 120, "period": 60 } },
+    { "name": "MCP_LIMITER", "namespace_id": "520102", "simple": { "limit": 600, "period": 60 } },
+  ],
+
+  // No D1, no KV, no secrets. This Worker reads public files and serves them
+  // back in different shapes. Anything it cannot reach is something it cannot
+  // leak.
 }
