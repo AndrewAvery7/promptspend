@@ -15,7 +15,7 @@
  * Each firing of the sync watch does two independent things:
  *
  *   1. **Start the sync if today's has not run.** "Has run" means a run of
- *      sync-pricing.yml created today (UTC) that succeeded or is still going.
+ *      sync-pricing.yml created since 07:00 UTC that succeeded, or one still going.
  *      A failed run does not count, so a later firing retries it: at most one
  *      dispatch per firing, four firings a day.
  *   2. **Raise an alert when the published catalog is getting old.** It reads
@@ -71,13 +71,18 @@ export function utcDay(at: Date): string {
  *
  * A run still in flight counts, so two firings never start two syncs. A run
  * that failed or was cancelled does not, so the next firing retries it.
+ *
+ * A success counts only from 07:00 UTC, the rule sync-pricing.yml's own gate
+ * uses. A run just after midnight would otherwise mark the whole day done, and
+ * that day's changes would wait until the next one.
  */
 export function todaysSyncHandled(runs: WorkflowRun[], now: Date): boolean {
   const today = utcDay(now);
-  return runs.some(
-    (run) =>
-      utcDay(new Date(run.created_at)) === today &&
-      (run.status !== 'completed' || run.conclusion === 'success'),
+  const morning = Date.parse(`${today}T07:00:00Z`);
+  return runs.some((run) =>
+    run.status === 'completed'
+      ? run.conclusion === 'success' && Date.parse(run.created_at) >= morning
+      : utcDay(new Date(run.created_at)) === today,
   );
 }
 

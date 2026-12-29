@@ -33,6 +33,16 @@ describe('todaysSyncHandled', () => {
     expect(todaysSyncHandled([run('2026-11-27T07:17:05Z', 'completed', 'success')], now)).toBe(true);
   });
 
+  /** One run just after midnight once marked the whole day done. */
+  it('does not count a success from just after midnight, before the morning it stands for', () => {
+    const early = [run('2026-11-27T00:21:40Z', 'completed', 'success')];
+    expect(todaysSyncHandled(early, new Date('2026-11-27T07:17:00Z'))).toBe(false);
+    expect(todaysSyncHandled([run('2026-11-27T06:59:59Z', 'completed', 'success')], now)).toBe(false);
+    expect(todaysSyncHandled([run('2026-11-27T07:00:00Z', 'completed', 'success')], now)).toBe(true);
+    // One that is somehow still going is waited for; the next firing judges it again.
+    expect(todaysSyncHandled([run('2026-11-27T06:58:00Z', 'in_progress', null)], now)).toBe(true);
+  });
+
   it('counts a run still in flight, so two firings never start two syncs', () => {
     expect(todaysSyncHandled([run('2026-11-27T07:17:05Z', 'in_progress', null)], now)).toBe(true);
     expect(todaysSyncHandled([run('2026-11-27T07:17:05Z', 'queued', null)], now)).toBe(true);

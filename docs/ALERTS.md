@@ -367,7 +367,7 @@ year.
 cd worker && npm test
 ```
 
-263 tests run inside workerd against a real D1, so the query layer
+264 tests run inside workerd against a real D1, so the query layer
 is exercised against genuine SQLite and the migrations are proved to apply. The
 full subscribe → confirm → change preferences → unsubscribe lifecycle is
 covered, as are signature rejection, replay rejection, CORS, and the SSRF
