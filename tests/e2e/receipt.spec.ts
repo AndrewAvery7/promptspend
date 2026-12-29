@@ -185,8 +185,7 @@ test.describe('PromptSpend Receipt', () => {
     // artwork); anything else would be a leak.
     const badge =
       /^(https:\/\/launchnest\.io\/(badge\/promptspend\.svg\?variant=featured(&theme=light)?|brand\/badges\/featured-(light|dark)\.svg)|https:\/\/wellknown\.network\/agents\/promptspend-mcp\/badge\.svg|https:\/\/promptspend\.dev\/status\/mcptry\.svg)$/;
-    expect(requests.filter((url) => !url.startsWith('http://127.0.0.1:4173') && !badge.test(url))).toEqual(
-      [],
-    );
+    const own = new URL(page.url()).origin;
+    expect(requests.filter((url) => !url.startsWith(own) && !badge.test(url))).toEqual([]);
   });
 });
