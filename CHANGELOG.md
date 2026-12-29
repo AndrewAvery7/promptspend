@@ -7,7 +7,16 @@ on their own schedule and are not releases.
 
 ## Unreleased
 
+### Added
+
+- **The GitHub Action says what a pull request does to the AI bill.** Commit a list of workloads and each pull request
+  that changes it gets one comment, "AI cost change: +$420/month (+38%)", with before and after per workload, and can
+  fail above a budget (`github-action/cost.mjs`).
+
 ### Fixed
+
+- **A crafted lockfile can no longer add a false result to the GitHub Action.** Names that could not be model ids are
+  ignored.
 
 - **Prices when the live list fails.** If today's list cannot be loaded within eight seconds, the calculator shows the
   copy saved with the site, says what day it is from, and offers to try again. A late status file no longer holds up
