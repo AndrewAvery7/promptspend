@@ -407,20 +407,21 @@ export function fitDescription(candidates: readonly string[], limit = 160): stri
 
 /**
  * The share of a job's input that is read from cache in its "with caching"
- * bill: the most a conversation can reuse of its own history. In whole percent,
- * because that is what the calculator's cache-hit box takes, so anyone can type
- * it there and get the same bill. 0 for a job with nothing to reuse.
+ * bill: the most a conversation can reuse of its own history, to the whole
+ * percent the page prints. The bill itself is worked out turn by turn. 0 for a
+ * job with nothing to reuse.
  */
 export function cachedShare(profile: WorkloadProfile): number {
   return Math.round(ownCacheCeiling(profile.workload) * 100) / 100;
 }
 
 /**
- * The bill with that share of the input read from the vendor's cache, by the
- * calculator's own sum (`priceModel`). That sum charges one cache write per
- * conversation, for the cached share of the first request, where the vendor
- * publishes a rate. `cachingBasis` in price-cards.ts says so on the page; keep
- * the two in step.
+ * The bill when each turn reads the conversation so far from the vendor's
+ * cache: the calculator's own sum (`priceModel`) with its first caching
+ * question answered yes. New text on every turn is billed at the write price in
+ * place of the input price, where the vendor publishes one, and a request too
+ * short for the vendor to cache is billed in full. `cachingBasis` in
+ * price-cards.ts says so on the page; keep the two in step.
  */
 function withCaching(
   model: Model,
@@ -428,10 +429,9 @@ function withCaching(
   asOf: Date,
   list: number,
 ): WorkedExample['cached'] {
-  const share = cachedShare(profile);
-  if (share === 0) return 'one-shot';
+  if (cachedShare(profile) === 0) return 'one-shot';
   if (effectivePricing(model.pricing, asOf).cachedInput === undefined) return 'no-rate';
-  const { scaled } = priceModel(model, profile.workload, profile.scale, { asOf, cachedInputShare: share });
+  const { scaled } = priceModel(model, profile.workload, profile.scale, { asOf, cacheReuse: 'history' });
   return discounted(scaled.perMonth, list);
 }
 
