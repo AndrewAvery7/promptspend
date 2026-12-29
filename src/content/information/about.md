@@ -18,7 +18,7 @@ Every price names its source, the page that was read, and the date it was last c
 
 ## How it is checked
 
-A scheduled job re-reads the sources every morning. If a source goes missing, or the catalog would suddenly shrink, the job publishes nothing and fails loudly rather than shipping a partial list. A separate daily check re-reads each vendor's pricing page. When two sources disagree, the price is marked as disputed on the site rather than quietly resolved.
+A scheduled job re-reads the sources every morning. If a source goes missing, or the catalog would suddenly shrink, the job publishes nothing and fails loudly rather than shipping a partial list. A separate daily check re-reads each vendor's pricing page. When two sources disagree, the price is marked as disputed on the site rather than quietly resolved. The [accuracy scoreboard](/accuracy/) shows how many prices were found, vendor by vendor.
 
 ## What the comparisons assume
 
@@ -26,11 +26,15 @@ Monthly bills on the model and comparison pages use the same three ordinary work
 
 ## Independence
 
-No vendor pays to be listed, to rank higher or to be left out. The order of every table comes from the prices themselves, and the same rules decide it for every vendor. Links to vendors are ordinary links: none carries a referral or affiliate code, so PromptSpend earns nothing when you follow one.
+No vendor pays to be listed, to rank higher or to be left out. The same published rules decide the order of a table for every vendor. Links to vendors are ordinary links: none carries a referral or affiliate code, so PromptSpend earns nothing when you follow one.
 
-There are no sponsors today. If that changes, a sponsor will be labeled as one in words, will sit outside the prices, and will never change an order, a price or a "cheapest" label. A company whose prices are listed here may not sponsor at first. The full rules are [public](https://github.com/AndrewAvery7/promptspend/blob/main/docs/SPONSORS.md).
+There are no sponsors today, and the site and apps show no ads. If that changes, a sponsor will be labeled as one in words, will sit outside the prices, and will never change an order, a price or a "cheapest" label. A company whose prices are listed here may not sponsor at first. The full rules are [public](https://github.com/AndrewAvery7/promptspend/blob/main/docs/SPONSORS.md).
 
-PromptSpend is a product of Crestwood Holdings Management LLC.
+One thing may surprise you on a site that shows no ads: the website loads advertising tags from Meta and LinkedIn, and session recording from Microsoft. They help us advertise PromptSpend and see how it is used. They have no effect on any price. The [privacy policy](/privacy/) lists what each one receives.
+
+## Who runs PromptSpend
+
+PromptSpend is a product of Crestwood Holdings Management LLC. It is free to use, and today it brings in no money. See the [terms](/terms/), the [privacy policy](/privacy/) and how [accessible](/accessibility/) it is.
 
 ## Corrections
 
