@@ -107,6 +107,33 @@ describe('App', () => {
     });
   });
 
+  it('takes exact amounts, well past where the sliders stop', async () => {
+    const user = userEvent.setup();
+    await renderApp();
+    const enter = async (label: string, text: string) => {
+      const box = screen.getByLabelText<HTMLInputElement>(label);
+      await user.clear(box);
+      await user.type(box, text);
+    };
+    await enter('Conversations per day, exact number', '200,000');
+    await enter('Turns per conversation, exact number', '45');
+    await enter('System prompt, exact tokens', '1275');
+    await enter('Monthly active users', '5000');
+
+    await waitFor(() => {
+      expect(window.location.search).toMatch(/cpd=200000/);
+      expect(window.location.search).toMatch(/[?&]t=45/);
+      expect(window.location.search).toMatch(/sys=1275/);
+      expect(window.location.search).toMatch(/mau=5000/);
+    });
+    // The sliders say the real amount even where their track has run out.
+    expect(screen.getByLabelText('Conversations per day')).toHaveAttribute(
+      'aria-valuetext',
+      '200,000 conversations a day',
+    );
+    expect(screen.getByLabelText('System prompt')).toHaveAttribute('aria-valuetext', '1,275 tokens');
+  });
+
   it('switches a field to pasted text and counts it', async () => {
     const user = userEvent.setup();
     await renderApp();
@@ -170,7 +197,7 @@ describe('App', () => {
     window.history.replaceState(null, '', '/?m=claude-sonnet-5&t=12&sys=1500');
     await renderApp();
     expect(screen.getAllByRole('article')).toHaveLength(1);
-    expect(screen.getByText('12')).toBeInTheDocument();
+    expect(screen.getByLabelText<HTMLInputElement>('Turns per conversation, exact number').value).toBe('12');
   });
 
   it('adds and removes models from the comparison', async () => {
