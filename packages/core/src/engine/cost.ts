@@ -308,7 +308,7 @@ export function conversationCost(
       // than useful. If the provider does not publish a cached rate, the honest
       // number is the full one.
       assumptions.push(
-        `${model.displayName} publishes no cached-input rate — cached tokens are billed at the full input rate.`,
+        `${model.displayName} publishes no cached-input rate, so cached tokens are counted at the full input rate.`,
       );
     }
     if (pricing.cacheStoragePerMillionTokenHour !== undefined) {

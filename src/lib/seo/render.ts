@@ -889,6 +889,13 @@ function rateRows(model: Model, pricing: Pricing): string {
         'cachedInput',
       ),
     );
+  } else if (pricing.noCachedInputPrice === true) {
+    rows.push(`            <tr>
+              <th scope="row">Cached input</th>
+              <td class="num"><span class="muted">not published</span></td>
+              <td class="num"><span class="muted">not published</span></td>
+              <td class="muted">The vendor&rsquo;s price table shows no cached-input price for this model. Estimates count cached tokens at the full input rate.</td>
+            </tr>`);
   }
   if (pricing.cacheWrite !== undefined) {
     rows.push(
@@ -1599,18 +1606,23 @@ function providerDetail(page: ProviderPage, ctx: RenderContext): string {
       : `Output prices across ${name}'s ${current.length} current models run from ${money(cheapest.effective.output)} per 1M tokens (${cheapest.model.displayName}${untilPromoEnds(cheapest.model.pricing, cheapest.effective)}) to ${money(dearest.effective.output)} (${dearest.model.displayName}${untilPromoEnds(dearest.model.pricing, dearest.effective)})${cheapest.effective.output > 0 ? `, a ${(dearest.effective.output / cheapest.effective.output).toFixed(0)}x spread` : ''}. Picking the smallest model that does the job is usually the biggest saving available.`;
 
   const cached = current.filter((entry) => entry.effective.cachedInput !== undefined);
+  const unpublished = current
+    .filter((entry) => entry.model.pricing.noCachedInputPrice === true)
+    .map((entry) => entry.model.displayName);
   const discounts =
     current.length === 1
       ? `${
           cached.length > 0
             ? `${cheapest.model.displayName} has a cached-input rate, ${Math.round((1 - cheapest.effective.cachedInput! / cheapest.effective.input) * 100)}% off its fresh input rate`
-            : `We have no cached-input rate on file for ${cheapest.model.displayName}`
+            : cheapest.model.pricing.noCachedInputPrice === true
+              ? `${name} does not publish a cached-input price for ${cheapest.model.displayName}`
+              : `We have no cached-input rate on file for ${cheapest.model.displayName}`
         }. ${batchSentence(cheapest.model)}`
       : `${cached.length} of ${current.length} current models have a cached-input rate on file${
           cached.length > 0
             ? `, from ${Math.round((1 - cached[0]!.effective.cachedInput! / cached[0]!.effective.input) * 100)}% off the fresh input rate on ${cached[0]!.model.displayName}`
             : ''
-        }. ${batchCoverage(current.map((entry) => entry.model))}`;
+        }. ${unpublished.length > 0 ? `${name} does not publish a cached-input price for ${sentenceList(unpublished)}. ` : ''}${batchCoverage(current.map((entry) => entry.model))}`;
 
   let moves = '';
   if (ctx.history) {

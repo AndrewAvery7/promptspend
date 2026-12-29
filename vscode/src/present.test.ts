@@ -276,3 +276,11 @@ describe('specialized models in the hover', () => {
     expect(markdown).not.toContain('Specialized');
   });
 });
+
+describe('a cached-input price the vendor does not publish', () => {
+  it('is said to be unpublished, not left out or priced', () => {
+    const model = catalog.models.find((m) => m.id === 'mistral-ministral-3-3b-2512')!;
+    const hover = hoverMarkdown({ written: model.id, model, start: 0, end: 0 }, catalog);
+    expect(hover).toContain('| Cached input | not published by the vendor |');
+  });
+});

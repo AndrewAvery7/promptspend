@@ -72,6 +72,11 @@ export interface Pricing {
    *  discount. A missing `batchDiscount` on its own means "not on file", and
    *  must never be published as "none"; see `./batch.ts`. */
   noBatchDiscount?: boolean;
+  /** True only when the vendor's own price table shows this model with no
+   *  cached-input price. It means the price is not published: not that cached
+   *  input is free, and not that the model cannot cache. A missing
+   *  `cachedInput` on its own means "not on file". */
+  noCachedInputPrice?: boolean;
   /** Promotional pricing that expires — engine honors it up to `until`.
    *  Cache rates move with the promotion where the vendor publishes them. */
   intro?: {
@@ -462,6 +467,20 @@ function validatePricing(label: string, pricing: unknown): string[] {
       errors.push(`${label}: noBatchDiscount must be a boolean`);
     } else if (p.noBatchDiscount && p.batchDiscount !== undefined) {
       errors.push(`${label}: noBatchDiscount contradicts batchDiscount`);
+    }
+  }
+  if (p.noCachedInputPrice !== undefined) {
+    if (typeof p.noCachedInputPrice !== 'boolean') {
+      errors.push(`${label}: noCachedInputPrice must be a boolean`);
+    } else if (p.noCachedInputPrice) {
+      if (p.cachedInput !== undefined || p.intro?.cachedInput !== undefined) {
+        errors.push(`${label}: noCachedInputPrice contradicts cachedInput`);
+      }
+      // With no cached rate the engine counts cached tokens at the input rate,
+      // so a separate multiplier would charge them full price in a batch.
+      if (p.batchCachedInputDiscount !== undefined) {
+        errors.push(`${label}: noCachedInputPrice contradicts batchCachedInputDiscount`);
+      }
     }
   }
   if (p.scheduled !== undefined) {
