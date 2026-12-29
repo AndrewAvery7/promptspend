@@ -32,6 +32,11 @@ export interface Env {
   VAPID_PRIVATE_KEY?: string;
   /** Signs the confirm / unsubscribe / preferences links. */
   TOKEN_SECRET?: string;
+  /**
+   * The TOKEN_SECRET before the current one. Set it when changing that secret,
+   * so links already sent keep working; remove it a year later.
+   */
+  TOKEN_SECRET_PREVIOUS?: string;
   /** Shared with the GitHub Actions pipeline; authenticates POST /v1/notify. */
   NOTIFY_SECRET?: string;
   /** Cloudflare API token with Email Sending: Edit. */
@@ -111,4 +116,10 @@ export function requireSecret(env: Env, name: 'TOKEN_SECRET' | 'NOTIFY_SECRET'):
     throw new Error(`${name} is not configured (needs at least 16 characters)`);
   }
   return value;
+}
+
+/** Every secret a link may be signed with: the current one, then the one before it. */
+export function tokenSecrets(env: Env): string[] {
+  const previous = env.TOKEN_SECRET_PREVIOUS;
+  return [requireSecret(env, 'TOKEN_SECRET'), ...(previous && previous.length >= 16 ? [previous] : [])];
 }

@@ -96,6 +96,7 @@ describe('shouldLoadAdPixels', () => {
   });
 
   it('never loads where the address or referrer carries an alert key', () => {
+    expect(shouldLoadAdPixels({ ...allowed, href: 'https://promptspend.com/#alerts=SECRET' })).toBe(false);
     expect(shouldLoadAdPixels({ ...allowed, href: 'https://promptspend.com/privacy/?alerts=SECRET' })).toBe(
       false,
     );

@@ -37,6 +37,7 @@ import {
 } from './config';
 import { DISABLE_FLAG, keyEventForClick, queueOn, sendKeyEvent, type GtagWindow } from './events';
 import { pageTypeOf, type PageType } from './page-type';
+import { hashCarriesPrivateKey } from './private-key';
 
 export type { GtagWindow } from './events';
 
@@ -69,6 +70,7 @@ export function cleanAddress(address: string | null | undefined): string {
   url.username = '';
   url.password = '';
   for (const name of PRIVATE_ADDRESS_PARAMS) url.searchParams.delete(name);
+  if (hashCarriesPrivateKey(url.hash)) url.hash = '';
   return url.href;
 }
 

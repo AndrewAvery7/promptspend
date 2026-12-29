@@ -18,9 +18,11 @@ export type TokenPurpose =
   'confirm' | 'unsubscribe' | 'preferences' | 'mobile-preferences' | 'launch-confirm' | 'launch-unsubscribe';
 
 /**
- * Confirmation has to happen soon or not at all. Unsubscribe and preference
- * links live in mail the reader may come back to months later, so they last a
- * year — an expired unsubscribe link is a compliance problem, not a nicety.
+ * Confirmation has to happen soon or not at all. Unsubscribe links live in mail
+ * the reader may come back to months later, so they last a year: an expired one
+ * is a compliance problem, not a nicety. A preferences link opens somebody's
+ * settings for whoever holds it, a forwarded email included, so it lasts a month;
+ * every alert carries a fresh one.
  *
  * The launch pair is separate from the price-alert pair rather than reusing it,
  * which is the whole point of `purpose`: a confirm link for the app-launch list
@@ -30,7 +32,7 @@ export type TokenPurpose =
 const LIFETIMES: Record<TokenPurpose, number> = {
   confirm: 48 * 60 * 60,
   unsubscribe: 365 * 24 * 60 * 60,
-  preferences: 365 * 24 * 60 * 60,
+  preferences: 30 * 24 * 60 * 60,
   'mobile-preferences': 30 * 60,
   'launch-confirm': 48 * 60 * 60,
   'launch-unsubscribe': 365 * 24 * 60 * 60,
@@ -43,7 +45,12 @@ interface TokenClaims {
   s: string;
   /** expiry, seconds since epoch */
   e: number;
+  /** issued at, seconds since epoch. Absent from links sent before 2027. */
+  i?: number;
 }
+
+/** How long links without an issue time were made to last. */
+const OLD_LINK_LIFETIME = 365 * 24 * 60 * 60;
 
 async function sign(secret: string, message: string): Promise<Uint8Array> {
   const key = await crypto.subtle.importKey('raw', utf8(secret), { name: 'HMAC', hash: 'SHA-256' }, false, [
@@ -58,17 +65,14 @@ export async function issueToken(
   subjectId: string,
   now: number = Date.now(),
 ): Promise<string> {
-  const claims: TokenClaims = {
-    p: purpose,
-    s: subjectId,
-    e: Math.floor(now / 1000) + LIFETIMES[purpose],
-  };
+  const issued = Math.floor(now / 1000);
+  const claims: TokenClaims = { p: purpose, s: subjectId, e: issued + LIFETIMES[purpose], i: issued };
   const body = `1.${bytesToB64url(utf8(JSON.stringify(claims)))}`;
   return `${body}.${bytesToB64url(await sign(secret, body))}`;
 }
 
 export type TokenResult =
-  | { ok: true; subjectId: string }
+  | { ok: true; subjectId: string; issuedAt: number }
   | { ok: false; reason: 'malformed' | 'bad-signature' | 'expired' | 'wrong-purpose' };
 
 /**
@@ -77,9 +81,12 @@ export type TokenResult =
  * The signature is checked before the claims are trusted for anything, and the
  * comparison is constant-time. Failure reasons are returned for logging but are
  * deliberately collapsed to a single generic message at the HTTP boundary.
+ *
+ * More than one secret is accepted so the signing secret can be changed without
+ * breaking the unsubscribe links already in people's inboxes.
  */
 export async function verifyToken(
-  secret: string,
+  secrets: string | readonly string[],
   purpose: TokenPurpose,
   token: string,
   now: number = Date.now(),
@@ -95,8 +102,11 @@ export async function verifyToken(
     return { ok: false, reason: 'malformed' };
   }
 
-  const expected = await sign(secret, body);
-  if (!timingSafeEqual(provided, expected)) return { ok: false, reason: 'bad-signature' };
+  let signed = false;
+  for (const secret of typeof secrets === 'string' ? [secrets] : secrets) {
+    if (timingSafeEqual(provided, await sign(secret, body))) signed = true;
+  }
+  if (!signed) return { ok: false, reason: 'bad-signature' };
 
   let claims: TokenClaims;
   try {
@@ -109,5 +119,5 @@ export async function verifyToken(
   if (claims.p !== purpose) return { ok: false, reason: 'wrong-purpose' };
   if (typeof claims.e !== 'number' || claims.e * 1000 < now) return { ok: false, reason: 'expired' };
 
-  return { ok: true, subjectId: claims.s };
+  return { ok: true, subjectId: claims.s, issuedAt: claims.i ?? claims.e - OLD_LINK_LIFETIME };
 }

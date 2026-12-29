@@ -29,6 +29,21 @@ async function subscriberId(email: string): Promise<string> {
   return row.id;
 }
 
+/** Press the button on the page a confirmation link opens. */
+async function confirm(id: string): Promise<Response> {
+  return SELF.fetch(`${API}/v1/email/confirm`, {
+    method: 'POST',
+    body: new URLSearchParams({ t: await tokenFor('confirm', id) }),
+  });
+}
+
+const statusOf = async (id: string) =>
+  (
+    await env.DB.prepare('SELECT status FROM email_subscribers WHERE id = ?')
+      .bind(id)
+      .first<{ status: string }>()
+  )?.status;
+
 async function tokenFor(purpose: string, id: string): Promise<string> {
   const { issueToken } = await import('./lib/tokens');
   return issueToken(env.TOKEN_SECRET!, purpose as 'confirm', id);
@@ -141,7 +156,13 @@ describe('mobile launch notify (closed)', () => {
     await seed('reader@example.com');
 
     const token = await tokenFor('launch-confirm', await launchId('reader@example.com'));
-    const confirmed = await SELF.fetch(`${API}/v1/launch/confirm?t=${encodeURIComponent(token)}`);
+    const opened = await SELF.fetch(`${API}/v1/launch/confirm?t=${encodeURIComponent(token)}`);
+    expect(opened.status).toBe(200);
+    expect((await launchRow('reader@example.com'))?.status).toBe('pending');
+    const confirmed = await SELF.fetch(`${API}/v1/launch/confirm`, {
+      method: 'POST',
+      body: new URLSearchParams({ t: token }),
+    });
     expect(confirmed.status).toBe(200);
     expect((await launchRow('reader@example.com'))?.status).toBe('active');
 
@@ -214,11 +235,9 @@ describe('email lifecycle', () => {
       )?.status,
     ).toBe('pending');
 
-    const confirm = await SELF.fetch(
-      `${API}/v1/email/confirm?t=${encodeURIComponent(await tokenFor('confirm', id))}`,
-    );
-    expect(confirm.status).toBe(200);
-    expect(await confirm.text()).toContain("You're on the list");
+    const confirmed = await confirm(id);
+    expect(confirmed.status).toBe(200);
+    expect(await confirmed.text()).toContain("You're on the list");
 
     const preferencesToken = await tokenFor('preferences', id);
     const read = await SELF.fetch(`${API}/v1/preferences?t=${encodeURIComponent(preferencesToken)}`);
@@ -259,6 +278,25 @@ describe('email lifecycle', () => {
           .first<{ status: string }>()
       )?.status,
     ).not.toBe('unsubscribed');
+  });
+
+  /**
+   * Company mail systems open every link to check it. Opening this one used to
+   * subscribe the address and hand over the link to its settings.
+   */
+  it('asks before confirming on a GET, and shows nothing that belongs to the owner', async () => {
+    await post('/v1/email/subscribe', { email: 'reader@example.com', cadence: 'weekly', scope: 'all' });
+    const id = await subscriberId('reader@example.com');
+    const opened = await SELF.fetch(
+      `${API}/v1/email/confirm?t=${encodeURIComponent(await tokenFor('confirm', id))}`,
+    );
+    const html = await opened.text();
+    expect(html).toContain('Confirm price alerts for your address?');
+    expect(html).not.toContain('alerts=');
+    expect(html).not.toContain('reader@example.com');
+    expect(await statusOf(id)).toBe('pending');
+    expect(await (await confirm(id)).text()).toContain('#alerts=');
+    expect(await statusOf(id)).toBe('active');
   });
 
   /** RFC 8058: the mail client POSTs with the token in the query string. */
@@ -302,7 +340,7 @@ describe('email lifecycle', () => {
       models: ['claude-sonnet-5'],
     });
     const id = await subscriberId('reader@example.com');
-    await SELF.fetch(`${API}/v1/email/confirm?t=${encodeURIComponent(await tokenFor('confirm', id))}`);
+    await confirm(id);
 
     const response = await post('/v1/email/subscribe', {
       email: 'reader@example.com',
@@ -332,6 +370,107 @@ describe('email lifecycle', () => {
     expect(response.status).toBe(401);
   });
 
+  const queued = async () =>
+    (
+      await env.DB.prepare('SELECT channel FROM deliveries ORDER BY rowid').all<{ channel: string }>()
+    ).results.map(({ channel }) => channel);
+
+  it('sends somebody who is on the list already a link, since the site has nowhere to type a code', async () => {
+    await subscribe('reader@example.com', 'all', []);
+    await post('/v1/email/subscribe', {
+      email: 'reader@example.com',
+      cadence: 'weekly',
+      scope: 'all',
+      client: 'web',
+    });
+    expect(await queued()).toEqual(['manage']);
+    expect(await env.DB.prepare('SELECT id FROM email_manage_codes').first()).toBeNull();
+  });
+
+  /** Changing network used to reset the only limit there was. */
+  it('sends one address at most three emails a day, whoever asks', async () => {
+    const ask = (n: number) =>
+      post(
+        '/v1/email/subscribe',
+        { email: n % 2 ? 'Victim@example.com' : 'victim@example.com', cadence: 'weekly', scope: 'all' },
+        { 'CF-Connecting-IP': `203.0.113.${n}` },
+      );
+    for (let n = 1; n <= 3; n += 1) expect((await ask(n)).status).toBe(200);
+    expect((await ask(4)).status).toBe(429);
+    expect(await queued()).toEqual(['confirm', 'confirm', 'confirm']);
+    const buckets = (await env.DB.prepare('SELECT bucket FROM rate_limits').all<{ bucket: string }>())
+      .results;
+    expect(JSON.stringify(buckets)).not.toContain('victim');
+  });
+
+  it('pauses sign-ups for the day when far too many arrive', async () => {
+    const window = Math.floor(Date.now() / 86_400_000) * 86_400;
+    await env.DB.prepare(
+      `INSERT INTO rate_limits (bucket, count, window_start) VALUES ('signup-total', 300, ?)`,
+    )
+      .bind(window)
+      .run();
+    const response = await post('/v1/email/subscribe', {
+      email: 'a@example.com',
+      cadence: 'weekly',
+      scope: 'all',
+    });
+    expect(response.status).toBe(503);
+    expect(await queued()).toEqual([]);
+  });
+
+  it('answers a sign-up the same way while the mail service is down, and sends it later', async () => {
+    const ctx = createExecutionContext();
+    const response = await worker.fetch!(
+      new Request(`${API}/v1/email/subscribe`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'reader@example.com', cadence: 'weekly', scope: 'all' }),
+      }) as never,
+      { ...env, EMAIL_TRANSPORT: 'cloudflare', EMAIL_API_TOKEN: undefined } as Env,
+      ctx,
+    );
+    await waitOnExecutionContext(ctx);
+    // emailEnabled is false here, a fault known in advance and the same for everybody.
+    expect(response.status).toBe(503);
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 500 }));
+    const later = createExecutionContext();
+    const accepted = await worker.fetch!(
+      new Request(`${API}/v1/email/subscribe`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'reader@example.com', cadence: 'weekly', scope: 'all' }),
+      }) as never,
+      { ...env, EMAIL_TRANSPORT: 'cloudflare', EMAIL_API_TOKEN: 'test-only' } as Env,
+      later,
+    );
+    await waitOnExecutionContext(later);
+    vi.restoreAllMocks();
+    expect(accepted.status).toBe(200);
+    expect(await env.DB.prepare('SELECT outcome FROM deliveries').first()).toEqual({ outcome: 'waiting:1' });
+  });
+
+  it('refuses a link issued before the owner cancelled their links, and accepts a newer one', async () => {
+    const { id } = await subscribe('reader@example.com', 'all', []);
+    const open = async (token: string) =>
+      (await SELF.fetch(`${API}/v1/preferences?t=${encodeURIComponent(token)}`)).status;
+    const { issueToken } = await import('./lib/tokens');
+    const old = await issueToken(env.TOKEN_SECRET!, 'preferences', id, Date.now() - 86_400_000);
+    expect(await open(old)).toBe(200);
+
+    const columns = (await env.DB.prepare(`PRAGMA table_info(email_subscribers)`).all<{ name: string }>())
+      .results;
+    if (!columns.some(({ name }) => name === 'links_valid_from')) {
+      await env.DB.exec('ALTER TABLE email_subscribers ADD COLUMN links_valid_from TEXT');
+    }
+    await env.DB.prepare('UPDATE email_subscribers SET links_valid_from = ? WHERE id = ?')
+      .bind(new Date(Date.now() - 3_600_000).toISOString(), id)
+      .run();
+    expect(await open(old)).toBe(401);
+    expect(await open(await tokenFor('preferences', id))).toBe(200);
+  });
+
   it.each([
     ['a missing address', { cadence: 'weekly', scope: 'all' }],
     ['a malformed address', { email: 'not-an-address', cadence: 'weekly', scope: 'all' }],
@@ -349,7 +488,7 @@ describe('native email preference access', () => {
   async function activeSubscriber(email = 'reader@example.com') {
     await post('/v1/email/subscribe', { email, cadence: 'weekly', scope: 'all' });
     const id = await subscriberId(email);
-    await SELF.fetch(`${API}/v1/email/confirm?t=${encodeURIComponent(await tokenFor('confirm', id))}`);
+    await confirm(id);
     return id;
   }
 
@@ -417,19 +556,106 @@ describe('native email preference access', () => {
       await env.DB.prepare('SELECT id FROM email_manage_codes WHERE subscriber_id = ?').bind(id).first(),
     ).toBeNull();
   });
+
+  /** Sent together, every guess used to see "no attempts yet". */
+  it('counts guesses sent at the same moment one by one', async () => {
+    const id = await activeSubscriber();
+    const { hashManageCode } = await import('./lib/manage-code');
+    const { spendManageCodeGuess, storeEmailManageCode } = await import('./db/queries');
+    await storeEmailManageCode(env.DB, id, await hashManageCode(env.TOKEN_SECRET!, id, '123456'));
+    const spent = await Promise.all(Array.from({ length: 12 }, () => spendManageCodeGuess(env.DB, id)));
+    expect(spent.filter(Boolean)).toHaveLength(5);
+  });
 });
 
 describe('push subscribe', () => {
-  const KEYS = { p256dh: 'B'.repeat(87), auth: 'C'.repeat(22) };
+  // The RFC 8291 example receiver: a real point on the curve.
+  const KEYS = {
+    p256dh: 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4',
+    auth: 'BTBZMqHH6r4Tts7J_aSIgg',
+  };
+  const ENDPOINT = 'https://fcm.googleapis.com/fcm/send/abc123';
+  const NEXT = 'https://fcm.googleapis.com/fcm/send/def456';
+  let pushService: ReturnType<typeof vi.spyOn>;
 
-  it('accepts a subscription from a real push service', async () => {
-    const response = await post('/v1/push/subscribe', {
-      endpoint: 'https://fcm.googleapis.com/fcm/send/abc123',
+  beforeEach(() => {
+    pushService = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async () => new Response(null, { status: 201 }));
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const direct = async (path: string, body: unknown) =>
+    worker.fetch!(
+      new Request(`${API}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }) as never,
+      env as Env,
+      createExecutionContext(),
+    );
+  const signUp = (changes: Record<string, unknown> = {}) =>
+    direct('/v1/push/subscribe', {
+      endpoint: ENDPOINT,
       keys: KEYS,
       scope: 'followed',
       models: ['gpt-5.6-sol'],
+      ...changes,
     });
-    expect(response.status).toBe(200);
+  const devices = async () =>
+    (await env.DB.prepare('SELECT endpoint, scope FROM push_subscriptions').all()).results;
+  const status = async (endpoint: string) => (await direct('/v1/push/status', { endpoint })).json();
+
+  it('adds a device once it has taken a message, and asks only the first time', async () => {
+    expect((await signUp()).status).toBe(200);
+    expect(await devices()).toEqual([{ endpoint: ENDPOINT, scope: 'followed' }]);
+    expect((await signUp({ scope: 'all', models: [] })).status).toBe(200);
+    expect(await devices()).toEqual([{ endpoint: ENDPOINT, scope: 'all' }]);
+    expect(pushService).toHaveBeenCalledOnce();
+  });
+
+  /** A list full of invented devices slows everybody else's alerts. */
+  it.each([
+    [410, 400],
+    [403, 502],
+    [500, 502],
+  ])('does not add a device whose push service answers %i', async (answer, expected) => {
+    pushService.mockImplementation(async () => new Response(null, { status: answer }));
+    expect((await signUp()).status).toBe(expected);
+    expect(await devices()).toEqual([]);
+  });
+
+  it('refuses a key of the right length that is not a key', async () => {
+    expect((await signUp({ keys: { ...KEYS, p256dh: 'B'.repeat(87) } })).status).toBe(400);
+    expect(pushService).not.toHaveBeenCalled();
+  });
+
+  /** It used to come back as "everything", or not at all. */
+  it('moves what a device follows when its browser changes the address', async () => {
+    await signUp();
+    const renewed = await direct('/v1/push/renew', { oldEndpoint: ENDPOINT, endpoint: NEXT, keys: KEYS });
+    expect(renewed.status).toBe(200);
+    expect(await status(NEXT)).toEqual({ subscribed: true, scope: 'followed', models: ['gpt-5.6-sol'] });
+    expect(await status(ENDPOINT)).toEqual({ subscribed: false });
+  });
+
+  it('does not invent choices for an address it never knew', async () => {
+    const renewed = await direct('/v1/push/renew', { oldEndpoint: ENDPOINT, endpoint: NEXT, keys: KEYS });
+    expect(renewed.status).toBe(404);
+    expect(await devices()).toEqual([]);
+  });
+
+  it('says a device is not subscribed once it is no longer being sent to', async () => {
+    await signUp();
+    await env.DB.prepare('UPDATE push_subscriptions SET failure_count = 5').run();
+    expect(await status(ENDPOINT)).toEqual({ subscribed: false });
+  });
+
+  it('takes no new device on a service Google has switched off, but lets one leave', async () => {
+    const endpoint = 'https://android.googleapis.com/gcm/send/abc';
+    expect((await signUp({ endpoint })).status).toBe(400);
+    expect((await direct('/v1/push/unsubscribe', { endpoint })).status).toBe(204);
   });
 
   /**
@@ -443,17 +669,12 @@ describe('push subscribe', () => {
     'https://192.168.1.1/admin',
     'https://localhost:8080/',
   ])('refuses %s as a push endpoint', async (endpoint) => {
-    const response = await post('/v1/push/subscribe', { endpoint, keys: KEYS, scope: 'all' });
-    expect(response.status).toBe(400);
+    expect((await signUp({ endpoint })).status).toBe(400);
+    expect(pushService).not.toHaveBeenCalled();
   });
 
   it('refuses subscription keys of the wrong size', async () => {
-    const response = await post('/v1/push/subscribe', {
-      endpoint: 'https://fcm.googleapis.com/fcm/send/abc123',
-      keys: { p256dh: 'too-short', auth: 'C'.repeat(22) },
-      scope: 'all',
-    });
-    expect(response.status).toBe(400);
+    expect((await signUp({ keys: { ...KEYS, p256dh: 'too-short' } })).status).toBe(400);
   });
 });
 

@@ -129,7 +129,7 @@ export default function App({ hasStaticShell = false }: { hasStaticShell?: boole
 function Workspace({ catalog }: { catalog: Catalog }) {
   const appearance = useAppearance();
   const estimator = useEstimator(catalog);
-  // An emailed preferences link lands on `/?alerts=<token>`, and the panel that
+  // An emailed preferences link lands on `/#alerts=<token>`, and the panel that
   // reads it lives in Data & Alerts. Landing on Estimate meant the link
   // appeared to do nothing at all.
   // Other pages of the site (the Receipt page's header, for one) link to a view

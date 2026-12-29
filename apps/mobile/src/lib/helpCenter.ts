@@ -712,7 +712,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     category: 'privacy',
     question: 'What information is stored for email alerts?',
     answer: [
-      'The alert service stores the email address, selected model IDs, cadence, scope, and consent date needed to operate the subscription.',
+      'The alert service stores the email address, selected model IDs, cadence, scope, and sign-up date needed to operate the subscription, plus a scrambled code from the connection to stop abuse.',
       'It does not need your name or prompt text. You can verify the address, change preferences, or stop alerts and delete the address from Data & Alerts.',
     ],
     keywords: ['email data', 'stored', 'alert privacy', 'consent', 'delete address'],
