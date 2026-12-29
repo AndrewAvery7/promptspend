@@ -51,6 +51,9 @@ const IMAGE_FILE_READERS = new Set([
   // The video section's no-mixing test checks that no id is in both media files.
   'src/lib/video/no-mixing.test.ts',
   'scripts/lib/media-check.test.ts',
+  // The alarm on the daily checks opens that step's report
+  // (vendor-check-images.json), never the catalog: it reads no price.
+  'scripts/watch-checks.ts',
   // The image section's own pages: they build, check and describe /images/.
   'scripts/build-pages.ts',
   'scripts/check-pages.ts',

@@ -57,6 +57,8 @@ export interface MediaPageReport {
   ok: boolean;
   note: string;
   modelIds: string[];
+  /** The day (YYYY-MM-DD) the page stopped giving this check anything; see check-health.ts. */
+  failingSince?: string;
 }
 
 export interface MediaCheckReport {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blindReading,
+  carryForward,
   isFreshShutdownReport,
   matchShutdowns,
   parseDate,
@@ -96,6 +98,81 @@ const OPENAI_MD_2026_12 = `
 | **Dec 1, 2026** | \`gpt-image-1-mini\`        | \`gpt-image-2\`      | Jun 1, 2026  |
 `;
 
+// Google's page since about 2026-12-17: the same .md address, now with plain
+// HTML tables, a <th> first row in the body and every cell on its own lines.
+const GOOGLE_MD_HTML_TABLES = `
+### Deprecated models {#gemini-3-deprecated-models}
+
+<table>
+<thead>
+<tr>
+<th>
+
+Model
+
+</th>
+<th>
+
+Release date
+
+</th>
+<th>
+
+Shutdown date
+
+</th>
+<th>
+
+Recommended replacement
+
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>
+
+\`gemini-3.8-flash\`
+
+</th>
+<th>
+
+September 2, 2026
+
+</th>
+<th>
+
+No shutdown date announced
+
+</th>
+<th></th>
+</tr>
+<tr>
+<td>
+
+\`gemini-3.1-flash-lite\`
+
+</td>
+<td>
+
+May 7, 2026
+
+</td>
+<td>
+
+May 7, 2027
+
+</td>
+<td>
+
+\`gemini-3.5-flash-lite\`
+
+</td>
+</tr>
+</tbody>
+</table>
+`;
+
 describe('the shut-down check', () => {
   it('reads only exact dates, in either spelling', () => {
     expect(parseDate('October 23, 2026')).toBe('2026-10-23');
@@ -142,6 +219,75 @@ describe('the shut-down check', () => {
     expect(readNotices(GOOGLE, GOOGLE_MD)).toEqual([
       { name: 'gemini-3.1-flash-lite-preview', date: '2026-05-25', stateAllows: true },
     ]);
+  });
+
+  it('reads HTML tables inside a page asked for as markdown, as Google has sent since 2026-12-17', () => {
+    expect(readNotices(GOOGLE, GOOGLE_MD_HTML_TABLES)).toEqual([
+      { name: 'gemini-3.1-flash-lite', date: '2027-05-07', stateAllows: true },
+    ]);
+    // Both kinds on one page: each row once, whichever reader found it.
+    expect(readNotices(GOOGLE, GOOGLE_MD + GOOGLE_MD_HTML_TABLES).map((n) => n.name)).toEqual([
+      'gemini-3.1-flash-lite-preview',
+      'gemini-3.1-flash-lite',
+    ]);
+  });
+
+  it('calls a reading blind when it is empty or far shorter than the page has ever been', () => {
+    const row = { name: 'x', date: '2027-01-01', stateAllows: true };
+    expect(blindReading(GOOGLE, [])).toContain('no dated rows found');
+    expect(blindReading(GOOGLE, [row, row, row])).toContain('only 3 dated row(s)');
+    expect(blindReading(GOOGLE, Array(GOOGLE.minNotices).fill(row))).toBeUndefined();
+    for (const source of SOURCES) expect(source.minNotices).toBeGreaterThan(0);
+  });
+
+  it('keeps the dates an unread page last gave, and flags one that passes while it is unread', () => {
+    const item = (id: string, date: string, source: (typeof SOURCES)[number]) => ({
+      id,
+      providerId: source.providerId,
+      vendorName: id,
+      date,
+      shutDown: false,
+      source: source.label,
+      url: source.url,
+    });
+    const previous = {
+      schemaVersion: SHUTDOWN_CHECK_SCHEMA_VERSION,
+      checkedAt: '2026-12-14T07:20:00Z',
+      sources: [],
+      items: [
+        item('gemini-later', '2027-05-07', GOOGLE),
+        item('gemini-passed', '2026-12-20', GOOGLE),
+        item('gemini-archived', '2026-12-20', GOOGLE),
+        item('claude-passed', '2026-12-20', ANTHROPIC),
+        item('gpt-read-today', '2026-12-20', OPENAI),
+      ],
+    };
+    const kept = carryForward({
+      previous,
+      unread: [GOOGLE, ANTHROPIC],
+      read: [],
+      models: ['gemini-later', 'gemini-passed', 'claude-passed', 'gpt-read-today'].map((id) => ({ id })),
+      today: '2026-12-29',
+    });
+    // Anthropic's page also states whether a model is still active, which cannot
+    // be seen while it is unread, so its passed date is not called a shutdown.
+    expect(kept.map((i) => `${i.id} ${i.shutDown} ${i.lastReadOn}`)).toEqual([
+      'gemini-later false 2026-12-14',
+      'gemini-passed true 2026-12-14',
+      'claude-passed false 2026-12-14',
+    ]);
+    // The day it was last read does not creep forward while the page stays unread.
+    const next = carryForward({
+      previous: { ...previous, checkedAt: '2026-12-29T07:20:00Z', items: kept },
+      unread: [GOOGLE],
+      read: [],
+      models: [{ id: 'gemini-later' }],
+      today: '2026-12-30',
+    });
+    expect(next[0]!.lastReadOn).toBe('2026-12-14');
+    expect(carryForward({ previous: undefined, unread: [GOOGLE], read: [], models: [], today: 'x' })).toEqual(
+      [],
+    );
   });
 
   it('reads OpenAI\'s bold dates under its "Affected model" header', () => {
