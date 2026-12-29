@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AboveKeyboard } from '@/components/AboveKeyboard';
 import { AppText as Text, TYPE_ROLES } from '@/components/AppText';
 import { ImageEstimator, ImageModelDetail, ImageModelList } from '@/components/ImagesSection';
 import { NumericDraftScopeProvider } from '@/components/NumericDraftScope';
@@ -91,71 +92,73 @@ export default function ImagesScreen() {
         title={model ? `${model.displayName} image prices — PromptSpend` : 'AI image prices — PromptSpend'}
       />
       <SafeAreaView edges={['top', 'right', 'left']} role="main" style={styles.safeArea}>
-        <ScrollView
-          contentContainerStyle={styles.content}
-          contentInsetAdjustmentBehavior="automatic"
-          keyboardDismissMode="on-drag"
-          keyboardShouldPersistTaps="handled"
-          ref={scrollRef}
-          refreshControl={
-            <RefreshControl
-              accessibilityLabel="Refresh image prices"
-              colors={[theme.accent]}
-              onRefresh={() => void refresh()}
-              refreshing={refreshing}
-              tintColor={theme.accent}
-            />
-          }
-          testID="images-scroll-view"
-        >
-          <View style={styles.brandIdentity}>
-            <View accessibilityElementsHidden style={styles.brandMark}>
-              <View style={styles.brandMarkInner} />
+        <AboveKeyboard>
+          <ScrollView
+            contentContainerStyle={styles.content}
+            contentInsetAdjustmentBehavior="automatic"
+            keyboardDismissMode="on-drag"
+            keyboardShouldPersistTaps="handled"
+            ref={scrollRef}
+            refreshControl={
+              <RefreshControl
+                accessibilityLabel="Refresh image prices"
+                colors={[theme.accent]}
+                onRefresh={() => void refresh()}
+                refreshing={refreshing}
+                tintColor={theme.accent}
+              />
+            }
+            testID="images-scroll-view"
+          >
+            <View style={styles.brandIdentity}>
+              <View accessibilityElementsHidden style={styles.brandMark}>
+                <View style={styles.brandMarkInner} />
+              </View>
+              <Text style={styles.brandName}>PromptSpend</Text>
             </View>
-            <Text style={styles.brandName}>PromptSpend</Text>
-          </View>
-          <SectionSwitcher current="images" />
+            <SectionSwitcher current="images" />
 
-          {!model && (
-            <View style={styles.hero}>
-              <Text style={styles.eyebrow}>IMAGES</Text>
-              <Text accessibilityRole="header" style={styles.title}>
-                What one AI image costs.
-              </Text>
-              <Text style={styles.summary}>
-                Image-generation prices read from each vendor&rsquo;s own pricing page. Where a vendor bills
-                image tokens, PromptSpend shows the per-image figure and how it was worked out.
-              </Text>
-            </View>
-          )}
-
-          {result?.warning ? <LiveText style={styles.warning}>{result.warning}</LiveText> : null}
-
-          {!catalog ? (
-            <LiveView style={styles.gateCard}>
-              <Text accessibilityRole="header" style={styles.gateTitle}>
-                {error ? 'Image prices paused' : 'Loading image prices…'}
-              </Text>
-              {error ? <Text style={styles.gateText}>{error} Pull down to try again.</Text> : null}
-            </LiveView>
-          ) : model ? (
-            <ImageModelDetail
-              catalog={catalog}
-              model={model}
-              onBack={() => router.navigate(APP_ROUTES.images)}
-            />
-          ) : (
-            <>
-              {modelId ? (
-                <Text style={styles.warning}>
-                  That image model is not listed. Showing every model instead.
+            {!model && (
+              <View style={styles.hero}>
+                <Text style={styles.eyebrow}>IMAGES</Text>
+                <Text accessibilityRole="header" style={styles.title}>
+                  What one AI image costs.
                 </Text>
-              ) : null}
-              <ImageModelList catalog={catalog} onOpenModel={(id) => router.navigate(imageModelHref(id))} />
-              <ImageEstimator catalog={catalog} />
-            </>
-          )}
-        </ScrollView>
+                <Text style={styles.summary}>
+                  Image-generation prices read from each vendor&rsquo;s own pricing page. Where a vendor bills
+                  image tokens, PromptSpend shows the per-image figure and how it was worked out.
+                </Text>
+              </View>
+            )}
+
+            {result?.warning ? <LiveText style={styles.warning}>{result.warning}</LiveText> : null}
+
+            {!catalog ? (
+              <LiveView style={styles.gateCard}>
+                <Text accessibilityRole="header" style={styles.gateTitle}>
+                  {error ? 'Image prices paused' : 'Loading image prices…'}
+                </Text>
+                {error ? <Text style={styles.gateText}>{error} Pull down to try again.</Text> : null}
+              </LiveView>
+            ) : model ? (
+              <ImageModelDetail
+                catalog={catalog}
+                model={model}
+                onBack={() => router.navigate(APP_ROUTES.images)}
+              />
+            ) : (
+              <>
+                {modelId ? (
+                  <Text style={styles.warning}>
+                    That image model is not listed. Showing every model instead.
+                  </Text>
+                ) : null}
+                <ImageModelList catalog={catalog} onOpenModel={(id) => router.navigate(imageModelHref(id))} />
+                <ImageEstimator catalog={catalog} />
+              </>
+            )}
+          </ScrollView>
+        </AboveKeyboard>
       </SafeAreaView>
     </NumericDraftScopeProvider>
   );

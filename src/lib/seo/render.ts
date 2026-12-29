@@ -107,7 +107,10 @@ import {
   GOOGLE_PLAY_URL,
   NAV_LABELS,
   OPEN_VSX_URL,
+  ACCESSIBILITY_PATH,
+  ACCURACY_PATH,
   PRIVACY_PATH,
+  TERMS_PATH,
   SUPPORT_PATH,
   VSCODE_MARKETPLACE_URL,
 } from '../links';
@@ -703,10 +706,12 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
             <h2 id="footer-col-about">About</h2>
             <ul>
               <li><a href="${escapeHtml(href(ctx, '/about/'))}">How we check prices</a></li>
+              <li><a href="${escapeHtml(href(ctx, ACCURACY_PATH))}">How accurate they are</a></li>
               <li><a href="${escapeHtml(href(ctx, WRITING_INDEX_PATH))}">${escapeHtml(NAV_LABELS.articles)}</a></li>
               <li><a href="${escapeHtml(href(ctx, FAQ_PATH))}">Questions (FAQ)</a></li>
               <li><a href="${escapeHtml(href(ctx, SUPPORT_PATH))}">Support</a></li>
               <li><a href="${escapeHtml(href(ctx, PRIVACY_PATH))}">Privacy</a></li>
+              <li><a href="${escapeHtml(href(ctx, ACCESSIBILITY_PATH))}">Accessibility</a></li>
               <li><!--email_off--><a href="mailto:info@promptspend.com">info@promptspend.com</a><!--/email_off--></li>
             </ul>
           </nav>
@@ -813,7 +818,7 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
           </a>
         </div>
         <div class="footer__legal">
-          <span>&copy; 2026 Crestwood Holdings Management LLC &middot; ${/* Terms: link /terms/ here once that page exists. */ ''}<a href="${escapeHtml(href(ctx, PRIVACY_PATH))}">Privacy</a> &middot; open source under the MIT license &middot; no accounts, no ads</span>${footerStats(ctx)}
+          <span>&copy; 2026 Crestwood Holdings Management LLC &middot; <a href="${escapeHtml(href(ctx, TERMS_PATH))}">Terms</a> &middot; <a href="${escapeHtml(href(ctx, PRIVACY_PATH))}">Privacy</a> &middot; open source under the MIT license &middot; no accounts, no ads</span>${footerStats(ctx)}
         </div>
       </div>
     </footer>`;
@@ -3256,6 +3261,14 @@ export function renderDataPage(input: DataPageInput, ctx: RenderContext): string
           with a link and the date it was read on every fact.
         </p>
 
+        <h2>Proof and tests</h2>
+        <p>
+          ${file('/data/price-evidence.json', 'price-evidence.json')} records the page and the day each price was last seen
+          on a vendor's own page; ${file('/accuracy/', 'the accuracy scoreboard')} counts it.
+          ${file('/data/cost-math-tests.json', 'cost-math-tests.json')} holds worked bills with exact answers, for testing
+          code that turns tokens into dollars; ${file('/cost-math/', 'what it covers')}.
+        </p>
+
         <h2>Price changes as a feed</h2>
         <p>
           New models, price changes and corrections, one entry a day, in ${file('/feed.xml', 'the Atom feed')}.
@@ -3450,7 +3463,7 @@ export function renderAppPage(ctx: RenderContext): string {
           </ul>
 
           <h2>Private by design</h2>
-          <p>Text you paste is processed on your phone and is not uploaded or saved by PromptSpend. There is no account and no ads. The app counts which screens are opened, how long it is used and a few actions through Google Analytics, with the advertising identifier (on iPhone only if you allow tracking), never your text, and you can switch that off in the app. The random installation code the update check carries is not read, logged or stored. The details are in the <a href="${escapeHtml(href(ctx, '/privacy/'))}">privacy policy</a>.</p>
+          <p>Text you paste is processed on your phone and is not uploaded or saved by PromptSpend. There is no account and no ads. The app counts which screens are opened, how long it is used and a few actions through Google Analytics, and tells Meta when it is installed or opened and when a price-alert sign-up is sent. Both receive the advertising identifier (on iPhone only if you allow tracking) and neither receives your text. One switch in the app turns all of that off. The random installation code the update check carries is not read, logged or stored. The details are in the <a href="${escapeHtml(href(ctx, '/privacy/'))}">privacy policy</a>.</p>
 
           <h2>Rather use the browser?</h2>
           <p>Nothing to install: <a href="${escapeHtml(href(ctx, '/'))}">the PromptSpend calculator</a> runs the same estimates in any browser.</p>

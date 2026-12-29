@@ -29,7 +29,7 @@ import { assertCatalog } from '@/lib/pricing/types';
 import { Catalog } from '@/lib/pricing/catalog';
 import { compareModels, type Workload } from '@/lib/engine/cost';
 import { DEFAULT_SCENARIO } from '@/lib/url/scenario';
-import { defaultSelection, scenarioScale } from '@/state/useEstimator';
+import { defaultSelection, scenarioScale } from '@/lib/select/default-models';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CATALOG = resolve(ROOT, 'public/data/pricing.json');

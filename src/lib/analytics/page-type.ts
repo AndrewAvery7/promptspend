@@ -85,9 +85,16 @@ const SINGLE_PAGES: Readonly<Record<string, PageType>> = {
   // The questions page explains the same method as About, so it reports as
   // About: a new page type would be a new value sent to Google Analytics.
   faq: 'about',
+  // The terms say who runs the site and on what terms; the accessibility page
+  // says what works and how to report a barrier. Same reason as the questions page.
+  terms: 'about',
+  // How accurate the prices are, and how to test cost code against them.
+  accuracy: 'about',
+  'cost-math': 'about',
   corrections: 'corrections',
   privacy: 'privacy',
   support: 'support',
+  accessibility: 'support',
   topics: 'topics',
   mcp: 'feature',
   api: 'feature',

@@ -248,6 +248,8 @@ describe('App', () => {
     await renderApp();
 
     const list = screen.getByRole('group', { name: 'Available models' });
+    // Behind one button, so the list is the first thing under the search box.
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
     const filter = screen.getByRole('group', { name: 'Show models from these countries' });
     expect(within(list).getByText('Claude Sonnet 5')).toBeInTheDocument();
     expect(within(filter).getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
@@ -259,6 +261,8 @@ describe('App', () => {
     expect(within(filter).getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'false');
     // Hidden, not unpicked: both cost cards are still there.
     expect(screen.getAllByRole('article')).toHaveLength(2);
+    // The button says a filter is on, for when the filters are folded away again.
+    expect(screen.getByRole('button', { name: 'Filters 1 on' })).toBeInTheDocument();
 
     await user.click(within(filter).getByRole('button', { name: 'All' }));
     expect(within(list).getByText('Claude Sonnet 5')).toBeInTheDocument();
@@ -274,7 +278,7 @@ describe('App', () => {
   it('runs the guided tour in a card that stays on screen', async () => {
     const user = userEvent.setup();
     await renderApp();
-    await user.click(screen.getByRole('button', { name: /Take the tour/ }));
+    await user.click(within(document.querySelector('header')!).getByRole('button', { name: 'Guided tour' }));
 
     const tour = await screen.findByRole('status');
     expect(within(tour).getByText('STEP 1 / 6')).toBeInTheDocument();
@@ -326,7 +330,7 @@ describe('App', () => {
     expect(within(footer).getByRole('link', { name: 'Free Tiers' })).toHaveAttribute('href', '/free-tiers/');
 
     await user.click(screen.getByRole('button', { name: 'Compare' }));
-    const compare = await screen.findByRole('region', { name: /Price is a/ });
+    const compare = await screen.findByRole('region', { name: /most expensive model costs/ });
     expect(within(compare).getByRole('link', { name: /which providers have a free tier/ })).toHaveAttribute(
       'href',
       '/free-tiers/',
@@ -391,7 +395,7 @@ describe('App', () => {
 describe('honesty of the default estimate', () => {
   it('starts with caching off, so the headline carries no unrequested discount', async () => {
     await renderApp();
-    const cache = screen.getByLabelText(/Assume prompt caching/) as HTMLInputElement;
+    const cache = screen.getByLabelText(/Use prompt caching/) as HTMLInputElement;
     expect(cache.checked).toBe(false);
     expect(window.location.search).toMatch(/cache=0\.00/);
     // ...and it is on the panel, not hidden inside "Advanced".
@@ -401,7 +405,7 @@ describe('honesty of the default estimate', () => {
   it('draws a bill whose parts add up to its total once cache writes are charged', async () => {
     const user = userEvent.setup();
     await renderApp();
-    await user.click(screen.getByLabelText(/Assume prompt caching/));
+    await user.click(screen.getByLabelText(/Use prompt caching/));
     const card = (await screen.findAllByRole('article')).find((el) =>
       within(el).queryByText('Claude Sonnet 5'),
     )!;
@@ -410,11 +414,15 @@ describe('honesty of the default estimate', () => {
     const spans = [...card.querySelectorAll('.cost-card__legend span')].map((el) => el.textContent ?? '');
     const part = (label: string) => money(spans.find((text) => text.startsWith(label))!);
     const total = money(card.querySelector('.cost-card__total')!.textContent!);
-    expect(legend).toMatch(/WRITE/);
+    expect(legend).toMatch(/Cache writes/);
     // Each figure is rounded to the dollar, so allow a dollar per part.
-    expect(Math.abs(part('IN') + part('WRITE') + part('OUT') - total)).toBeLessThanOrEqual(2);
-    // The saving is a comparison, not a fourth charge, and says so.
-    expect(legend).toMatch(/vs no cache/);
+    expect(Math.abs(part('Input') + part('Cache writes') + part('Output') - total)).toBeLessThanOrEqual(2);
+    // The saving is a comparison, not a fourth charge: it is outside the bill's
+    // own legend, in words that say what it is.
+    expect(legend).not.toMatch(/Caching/);
+    expect(card.querySelector('.cost-card__cache')).toHaveTextContent(
+      /^Caching saves you \$[\d.,]+ a month$/,
+    );
   });
 
   it('lists the cache assumptions only once caching is switched on', async () => {
@@ -422,7 +430,7 @@ describe('honesty of the default estimate', () => {
     await renderApp();
     expect(screen.queryByText(/assumed to hit the cache/)).not.toBeInTheDocument();
 
-    await user.click(screen.getByLabelText(/Assume prompt caching/));
+    await user.click(screen.getByLabelText(/Use prompt caching/));
     expect(await screen.findByText(/60% of input tokens assumed to hit the cache/)).toBeInTheDocument();
     // DeepSeek in the fixture publishes no cached rate; the estimate says so
     // rather than inventing a discount for it.
@@ -511,7 +519,7 @@ describe('what a link or a download carries', () => {
     window.history.replaceState(null, '', '/?m=claude-sonnet-5&t=7&cpd=1234');
     await renderApp();
     fireEvent.click(screen.getByRole('button', { name: /csv/i }));
-    expect(click).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
     const text = await new Promise<string>((resolve) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result));
@@ -595,17 +603,21 @@ describe('home page order', () => {
   const before = (a: Element, b: Element) =>
     Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
-  it('keeps the evidence card and the aside at the top, ahead of the tool', async () => {
+  // They were above the calculator until December 2026, which put it more than a
+  // screen down. The owner approved moving them under it, with their gist in the
+  // hero's facts line.
+  it('puts a worked answer first, then the calculator, then the evidence and the aside', async () => {
     await renderApp();
     const models = document.getElementById('panel-models')!;
     const evidence = screen.getByText('Where each price was read');
     const aside = screen.getByRole('heading', { name: 'The same numbers, where you work' });
     const headline = screen.getByRole('heading', { level: 1 });
 
-    for (const upper of [evidence, aside]) {
-      expect(before(headline, upper)).toBe(true);
-      expect(before(upper, models)).toBe(true);
-    }
+    const example = screen.getByRole('region', { name: /^Same chatbot, two .*different bills$/ });
+
+    expect(before(headline, example)).toBe(true);
+    expect(before(example, models)).toBe(true);
+    for (const lower of [evidence, aside]) expect(before(models, lower)).toBe(true);
   });
 
   it('keeps every block that was on the page', async () => {
@@ -613,16 +625,15 @@ describe('home page order', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: /^AI token cost calculator Know your AI API bill/ }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/pick up to four models/)).toBeInTheDocument();
+    expect(screen.getByText(/Pick up to four models/)).toBeInTheDocument();
     expect(screen.getByText(/Which AI models should you try first\?/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'See which LLMs have a free tier' })).toBeInTheDocument();
     expect(screen.getByText('Where each price was read')).toBeInTheDocument();
     expect(screen.getByText(/models tracked/)).toBeInTheDocument();
-    expect(screen.getByText(/First time here\?/)).toBeInTheDocument();
     const aside = document.querySelector('.hero__aside') as HTMLElement;
     for (const item of [
       /iPhone & Android apps/,
-      /AI Cost Receipt/,
+      /PromptSpend It/,
       /MCP server/,
       /VS.Code extension/,
       /Open VSX/,
@@ -630,10 +641,11 @@ describe('home page order', () => {
     ]) {
       expect(within(aside).getByText(item)).toBeInTheDocument();
     }
-    // Filled blue to match "Estimate my cost" (owner review, 2026-11-11).
-    const receipt = within(aside).getByRole('link', { name: "Price an AI chat you've already had" });
+    // Beside "Estimate my cost" now, and outlined, so one button is the main one.
+    const receipt = screen.getByRole('link', { name: "Price an AI chat you've already had" });
     expect(receipt).toHaveAttribute('href', expect.stringMatching(/receipt/));
-    expect(receipt).toHaveClass('button--primary');
+    expect(receipt.closest('.hero__cta')).not.toBeNull();
+    expect(receipt).not.toHaveClass('button--primary');
     expect(within(aside).getByRole('button', { name: /How to install each/ })).toBeInTheDocument();
   });
 
@@ -643,8 +655,7 @@ describe('home page order', () => {
     const copy = document.querySelector('.hero__copy') as HTMLElement;
     const cta = within(copy).getByRole('link', { name: 'Estimate my cost' });
     expect(cta).toHaveClass('button--primary');
-    // The copy column's only filled button, so it reads as the main action
-    // there (the aside's Receipt button is filled too, by design).
+    // The copy column's only filled button, so it reads as the main action.
     expect(copy.querySelectorAll('.button--primary')).toHaveLength(1);
     // A real anchor, so it still works if the script never runs.
     expect(cta).toHaveAttribute('href', '#panel-models');
@@ -655,15 +666,16 @@ describe('home page order', () => {
     expect(window.location.hash).toBe('');
   });
 
-  it("offers an example as the welcome banner's fastest way in, landing focus on step 1", async () => {
+  // The "First time here?" banner repeated these two offers, below everything it
+  // introduced. Both are at the top now: an example in step 1, the tour in the header.
+  it('gives a newcomer an example to start from and the tour, with no banner between them', async () => {
     const user = userEvent.setup();
     await renderApp();
-    const banner = screen.getByText(/First time here\?/).closest('.welcome') as HTMLElement;
-    await user.click(within(banner).getByRole('button', { name: 'Use an example' }));
-    expect(screen.getByRole('heading', { level: 2, name: /1 · Models/ })).toHaveFocus();
-    expect(screen.getByRole('group', { name: /Start from an example/ })).toBeInTheDocument();
-    // Using an example is not a reason to withdraw the tour.
-    expect(within(banner).getByRole('button', { name: 'Take the tour' })).toBeInTheDocument();
+    expect(screen.queryByText(/First time here\?/)).not.toBeInTheDocument();
+    const step1 = document.getElementById('panel-models')!;
+    expect(within(step1).getByRole('group', { name: /Start from an example/ })).toBeInTheDocument();
+    await user.click(within(document.querySelector('header')!).getByRole('button', { name: 'Guided tour' }));
+    expect(document.querySelector('.tour-card')).not.toBeNull();
   });
 
   it('takes the results straight to price alerts for the compared models', async () => {
@@ -723,7 +735,9 @@ describe('keyboard and screen-reader access', () => {
     await user.click(screen.getByRole('button', { name: 'Compare' }));
 
     const table = await screen.findByRole('table');
-    const box = within(table).getByRole('checkbox', { name: /Add DeepSeek V3.2/ }) as HTMLInputElement;
+    const box = within(table).getByRole('checkbox', {
+      name: /DeepSeek V3.2 in your estimate/,
+    }) as HTMLInputElement;
     expect(box.checked).toBe(true);
     await user.click(box);
     await waitFor(() => expect(box.checked).toBe(false));

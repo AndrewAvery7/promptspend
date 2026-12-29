@@ -1,0 +1,3930 @@
+{
+  "schemaVersion": 1,
+  "name": "PromptSpend cost math tests",
+  "updated": "2026-12-29",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "credit": "Prices: PromptSpend (promptspend.com)",
+  "about": "https://promptspend.com/cost-math/",
+  "note": "Prices were read from each vendor's page on the readOn date and are frozen here, so the answers never change. This is a test of arithmetic, not a price list. For current prices use https://promptspend.com/data/.",
+  "priceCards": {
+    "claude-opus-5-6": {
+      "vendor": "anthropic",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "standard": {
+        "input": 4,
+        "output": 20,
+        "cachedInput": 0.2,
+        "cacheWrite": 5,
+        "cacheWriteLong": 8
+      },
+      "batch": {
+        "input": 2,
+        "output": 10,
+        "cachedInput": 0.1,
+        "cacheWrite": 2.5,
+        "cacheWriteLong": 4
+      },
+      "regionalMultiplier": 1.1
+    },
+    "claude-sonnet-4-6": {
+      "vendor": "anthropic",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "standard": {
+        "input": 3,
+        "output": 15,
+        "cachedInput": 0.3,
+        "cacheWrite": 3.75,
+        "cacheWriteLong": 6
+      },
+      "batch": {
+        "input": 1.5,
+        "output": 7.5,
+        "cachedInput": 0.15,
+        "cacheWrite": 1.875,
+        "cacheWriteLong": 3
+      },
+      "regionalMultiplier": 1.1
+    },
+    "claude-fable-5-2": {
+      "vendor": "anthropic",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "standard": {
+        "input": 8,
+        "output": 40,
+        "cachedInput": 0.2,
+        "cacheWrite": 10,
+        "cacheWriteLong": 16
+      },
+      "batch": {
+        "input": 4,
+        "output": 20,
+        "cachedInput": 0.1,
+        "cacheWrite": 5,
+        "cacheWriteLong": 8
+      },
+      "regionalMultiplier": 1.1
+    },
+    "claude-haiku-5-5": {
+      "vendor": "anthropic",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "standard": {
+        "input": 0.1,
+        "output": 0.5,
+        "cachedInput": 0.01,
+        "cacheWrite": 0.125,
+        "cacheWriteLong": 0.2
+      },
+      "longPrompt": {
+        "thresholdTokens": 100000,
+        "appliesAtThreshold": false,
+        "input": 0.5,
+        "output": 2.5,
+        "cachedInput": 0.05,
+        "cacheWrite": 0.625,
+        "cacheWriteLong": 1
+      },
+      "batch": {
+        "input": 0.05,
+        "output": 0.25,
+        "cachedInput": 0.005,
+        "cacheWrite": 0.0625,
+        "cacheWriteLong": 0.1
+      },
+      "batchLongPrompt": {
+        "input": 0.25,
+        "output": 1.25,
+        "cachedInput": 0.025,
+        "cacheWrite": 0.3125,
+        "cacheWriteLong": 0.5
+      },
+      "regionalMultiplier": 1.1
+    },
+    "gpt-6.2-sol": {
+      "vendor": "openai",
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-29",
+      "standard": {
+        "input": 2,
+        "output": 10,
+        "cachedInput": 0.1,
+        "cacheWrite": 2.5,
+        "cacheWriteLong": 5
+      },
+      "longPrompt": {
+        "thresholdTokens": 272000,
+        "appliesAtThreshold": false,
+        "input": 4,
+        "output": 15,
+        "cachedInput": 0.2,
+        "cacheWrite": 5,
+        "cacheWriteLong": 10
+      },
+      "batch": {
+        "input": 1,
+        "output": 5,
+        "cachedInput": 0.05,
+        "cacheWrite": 1.25,
+        "cacheWriteLong": 2.5
+      },
+      "batchLongPrompt": {
+        "input": 2,
+        "output": 7.5,
+        "cachedInput": 0.1,
+        "cacheWrite": 2.5,
+        "cacheWriteLong": 5
+      },
+      "regionalMultiplier": 1.1
+    },
+    "gpt-6-luna": {
+      "vendor": "openai",
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-29",
+      "standard": {
+        "input": 0.1,
+        "output": 0.5,
+        "cachedInput": 0.01,
+        "cacheWrite": 0.125,
+        "cacheWriteLong": 0.25
+      },
+      "longPrompt": {
+        "thresholdTokens": 272000,
+        "appliesAtThreshold": false,
+        "input": 0.2,
+        "output": 0.75,
+        "cachedInput": 0.02,
+        "cacheWrite": 0.25,
+        "cacheWriteLong": 0.5
+      },
+      "batch": {
+        "input": 0.05,
+        "output": 0.25,
+        "cachedInput": 0.005,
+        "cacheWrite": 0.0625,
+        "cacheWriteLong": 0.125
+      },
+      "batchLongPrompt": {
+        "input": 0.1,
+        "output": 0.375,
+        "cachedInput": 0.01,
+        "cacheWrite": 0.125,
+        "cacheWriteLong": 0.25
+      }
+    },
+    "gpt-5.5": {
+      "vendor": "openai",
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-29",
+      "standard": {
+        "input": 5,
+        "output": 30,
+        "cachedInput": 0.5
+      },
+      "longPrompt": {
+        "thresholdTokens": 272000,
+        "appliesAtThreshold": false,
+        "input": 10,
+        "output": 45,
+        "cachedInput": 1
+      },
+      "batch": {
+        "input": 2.5,
+        "output": 15,
+        "cachedInput": 0.25
+      },
+      "batchLongPrompt": {
+        "input": 5,
+        "output": 22.5,
+        "cachedInput": 0.5
+      }
+    },
+    "gemini-3.1-pro-preview": {
+      "vendor": "google",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "readOn": "2026-12-29",
+      "standard": {
+        "input": 2,
+        "output": 12,
+        "cachedInput": 0.2
+      },
+      "longPrompt": {
+        "thresholdTokens": 200000,
+        "appliesAtThreshold": false,
+        "input": 4,
+        "output": 18,
+        "cachedInput": 0.4
+      },
+      "batch": {
+        "input": 1,
+        "output": 6,
+        "cachedInput": 0.2
+      },
+      "batchLongPrompt": {
+        "input": 2,
+        "output": 9,
+        "cachedInput": 0.4
+      }
+    },
+    "gemini-4-hydrogen": {
+      "vendor": "google",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "readOn": "2026-12-29",
+      "standard": {
+        "input": 1.5,
+        "output": 7.5,
+        "cachedInput": 0.075
+      },
+      "batch": {
+        "input": 0.75,
+        "output": 3.75,
+        "cachedInput": 0.0375
+      }
+    },
+    "grok-4.7": {
+      "vendor": "xai",
+      "source": "https://docs.x.ai/developers/pricing",
+      "readOn": "2026-12-29",
+      "standard": {
+        "input": 2,
+        "output": 6,
+        "cachedInput": 0.5
+      },
+      "longPrompt": {
+        "thresholdTokens": 200000,
+        "appliesAtThreshold": true,
+        "input": 4,
+        "output": 12,
+        "cachedInput": 1
+      },
+      "batch": {
+        "input": 1.6,
+        "output": 4.8,
+        "cachedInput": 0.4
+      },
+      "batchLongPrompt": {
+        "input": 3.2,
+        "output": 9.6,
+        "cachedInput": 0.8
+      }
+    },
+    "deepseek-v4-pro": {
+      "vendor": "deepseek",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing",
+      "readOn": "2026-12-29",
+      "standard": {
+        "input": 0.66,
+        "output": 1.98,
+        "cachedInput": 0.022
+      },
+      "peak": {
+        "input": 1.32,
+        "output": 3.96,
+        "cachedInput": 0.044
+      }
+    },
+    "deepseek-flash": {
+      "vendor": "deepseek",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing",
+      "readOn": "2026-12-29",
+      "standard": {
+        "input": 0.15,
+        "output": 0.6,
+        "cachedInput": 0.003
+      },
+      "peak": {
+        "input": 0.3,
+        "output": 1.2,
+        "cachedInput": 0.006
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "plain-anthropic-opus",
+      "group": "plain",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "rule": "Anthropic's own worked example, without its session-runtime line.",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "vendorWorked": true,
+      "requests": [
+        {
+          "input_tokens": 50000,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 15000
+        }
+      ],
+      "expected": {
+        "usd": "0.5",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 50000,
+            "usdPerMillion": "4",
+            "usd": "0.2"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 15000,
+            "usdPerMillion": "20",
+            "usd": "0.3"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.26",
+          "means": "Output was charged at the input rate."
+        }
+      ]
+    },
+    {
+      "id": "plain-openai-sol",
+      "group": "plain",
+      "vendor": "openai",
+      "model": "gpt-6.2-sol",
+      "rule": "Input and output are billed separately, each at its own rate per million tokens.",
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 12000,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 800,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.032",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 12000,
+            "usdPerMillion": "2",
+            "usd": "0.024"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 800,
+            "usdPerMillion": "10",
+            "usd": "0.008"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plain-openai-luna-small",
+      "group": "plain",
+      "vendor": "openai",
+      "model": "gpt-6-luna",
+      "rule": "Input and output are billed separately, each at its own rate per million tokens. Tiny amounts matter at scale: do not round each request to a cent.",
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 420,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 35,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.0000595",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 420,
+            "usdPerMillion": "0.1",
+            "usd": "0.000042"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 35,
+            "usdPerMillion": "0.5",
+            "usd": "0.0000175"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0",
+          "means": "The request was rounded to whole cents before adding it up."
+        }
+      ]
+    },
+    {
+      "id": "plain-google-hydrogen",
+      "group": "plain",
+      "vendor": "google",
+      "model": "gemini-4-hydrogen",
+      "rule": "Input and output are billed separately, each at its own rate per million tokens.",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "promptTokenCount": 8000,
+          "cachedContentTokenCount": 0,
+          "candidatesTokenCount": 1200,
+          "thoughtsTokenCount": 0,
+          "totalTokenCount": 9200
+        }
+      ],
+      "expected": {
+        "usd": "0.021",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 8000,
+            "usdPerMillion": "1.5",
+            "usd": "0.012"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 1200,
+            "usdPerMillion": "7.5",
+            "usd": "0.009"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plain-xai-grok",
+      "group": "plain",
+      "vendor": "xai",
+      "model": "grok-4.7",
+      "rule": "Input and output are billed separately, each at its own rate per million tokens.",
+      "source": "https://docs.x.ai/developers/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 15000,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 2500
+        }
+      ],
+      "expected": {
+        "usd": "0.045",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 15000,
+            "usdPerMillion": "2",
+            "usd": "0.03"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 2500,
+            "usdPerMillion": "6",
+            "usd": "0.015"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plain-deepseek-offpeak",
+      "group": "plain",
+      "vendor": "deepseek",
+      "model": "deepseek-flash",
+      "rule": "Input and output are billed separately, each at its own rate per million tokens.",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "prompt_tokens": 20000,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 20000,
+          "completion_tokens": 3000,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.0048",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 20000,
+            "usdPerMillion": "0.15",
+            "usd": "0.003"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 3000,
+            "usdPerMillion": "0.6",
+            "usd": "0.0018"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plain-zero-output",
+      "group": "plain",
+      "vendor": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "rule": "A request that returns nothing still pays for its input.",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 3000,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 0
+        }
+      ],
+      "expected": {
+        "usd": "0.009",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 3000,
+            "usdPerMillion": "3",
+            "usd": "0.009"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cache-read-anthropic-worked",
+      "group": "cached input",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "rule": "Anthropic's own worked example with 40,000 of 50,000 input tokens read from the cache, without its session-runtime line.",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "vendorWorked": true,
+      "requests": [
+        {
+          "input_tokens": 10000,
+          "cache_read_input_tokens": 40000,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 15000
+        }
+      ],
+      "expected": {
+        "usd": "0.348",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 10000,
+            "usdPerMillion": "4",
+            "usd": "0.04"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 40000,
+            "usdPerMillion": "0.2",
+            "usd": "0.008"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 15000,
+            "usdPerMillion": "20",
+            "usd": "0.3"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.5",
+          "means": "Cached tokens were charged at the full input rate."
+        },
+        {
+          "usd": "0.34",
+          "means": "Cached tokens were treated as free."
+        }
+      ]
+    },
+    {
+      "id": "cache-read-anthropic-sonnet",
+      "group": "cached input",
+      "vendor": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "rule": "Anthropic reports cache reads beside input_tokens, not inside it. Add them; never subtract them.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 200,
+          "cache_read_input_tokens": 48000,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 900
+        }
+      ],
+      "expected": {
+        "usd": "0.0285",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 200,
+            "usdPerMillion": "3",
+            "usd": "0.0006"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 48000,
+            "usdPerMillion": "0.3",
+            "usd": "0.0144"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 900,
+            "usdPerMillion": "15",
+            "usd": "0.0135"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.0279",
+          "means": "Fresh input was lost: cached tokens were subtracted from an input count that never included them."
+        }
+      ]
+    },
+    {
+      "id": "cache-read-anthropic-fable-rate",
+      "group": "cached input",
+      "vendor": "anthropic",
+      "model": "claude-fable-5-2",
+      "rule": "The cache discount depends on the model. A read on this one costs 0.025 times the input rate, not 0.1 times.",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 1000,
+          "cache_read_input_tokens": 100000,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 2000
+        }
+      ],
+      "expected": {
+        "usd": "0.108",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 1000,
+            "usdPerMillion": "8",
+            "usd": "0.008"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 100000,
+            "usdPerMillion": "0.2",
+            "usd": "0.02"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 2000,
+            "usdPerMillion": "40",
+            "usd": "0.08"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.168",
+          "means": "Cached input was priced at one tenth of the input rate, which is right for older Claude models only."
+        }
+      ]
+    },
+    {
+      "id": "cache-read-openai-sol",
+      "group": "cached input",
+      "vendor": "openai",
+      "model": "gpt-6.2-sol",
+      "rule": "OpenAI counts cached tokens inside input_tokens. Subtract them before charging the full rate.",
+      "source": "https://developers.openai.com/api/docs/guides/prompt-caching",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 20000,
+          "input_tokens_details": {
+            "cached_tokens": 16000,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 1000,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.0196",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 4000,
+            "usdPerMillion": "2",
+            "usd": "0.008"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 16000,
+            "usdPerMillion": "0.1",
+            "usd": "0.0016"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 1000,
+            "usdPerMillion": "10",
+            "usd": "0.01"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.0516",
+          "means": "Cached tokens were charged twice: once inside the input and once as cached."
+        },
+        {
+          "usd": "0.05",
+          "means": "The cache discount was ignored."
+        }
+      ]
+    },
+    {
+      "id": "cache-read-openai-55",
+      "group": "cached input",
+      "vendor": "openai",
+      "model": "gpt-5.5",
+      "rule": "OpenAI counts cached tokens inside input_tokens. Subtract them before charging the full rate.",
+      "source": "https://developers.openai.com/api/docs/guides/prompt-caching",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 9000,
+          "input_tokens_details": {
+            "cached_tokens": 8192,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 400,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.020136",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 808,
+            "usdPerMillion": "5",
+            "usd": "0.00404"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 8192,
+            "usdPerMillion": "0.5",
+            "usd": "0.004096"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 400,
+            "usdPerMillion": "30",
+            "usd": "0.012"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.061096",
+          "means": "Cached tokens were charged twice."
+        }
+      ]
+    },
+    {
+      "id": "cache-read-google-hydrogen",
+      "group": "cached input",
+      "vendor": "google",
+      "model": "gemini-4-hydrogen",
+      "rule": "Google counts cached tokens inside promptTokenCount and bills them at the caching rate, not at zero.",
+      "source": "https://ai.google.dev/api/generate-content",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "promptTokenCount": 60000,
+          "cachedContentTokenCount": 50000,
+          "candidatesTokenCount": 1500,
+          "thoughtsTokenCount": 0,
+          "totalTokenCount": 61500
+        }
+      ],
+      "expected": {
+        "usd": "0.03",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 10000,
+            "usdPerMillion": "1.5",
+            "usd": "0.015"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 50000,
+            "usdPerMillion": "0.075",
+            "usd": "0.00375"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 1500,
+            "usdPerMillion": "7.5",
+            "usd": "0.01125"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.02625",
+          "means": "Cached tokens were priced at zero."
+        },
+        {
+          "usd": "0.105",
+          "means": "Cached tokens were charged twice."
+        }
+      ]
+    },
+    {
+      "id": "cache-read-google-pro",
+      "group": "cached input",
+      "vendor": "google",
+      "model": "gemini-3.1-pro-preview",
+      "rule": "Google counts cached tokens inside promptTokenCount and bills them at the caching rate, not at zero.",
+      "source": "https://ai.google.dev/api/generate-content",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "promptTokenCount": 120000,
+          "cachedContentTokenCount": 100000,
+          "candidatesTokenCount": 3000,
+          "thoughtsTokenCount": 0,
+          "totalTokenCount": 123000
+        }
+      ],
+      "expected": {
+        "usd": "0.096",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 20000,
+            "usdPerMillion": "2",
+            "usd": "0.04"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 100000,
+            "usdPerMillion": "0.2",
+            "usd": "0.02"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 3000,
+            "usdPerMillion": "12",
+            "usd": "0.036"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.076",
+          "means": "Cached tokens were priced at zero."
+        }
+      ]
+    },
+    {
+      "id": "cache-read-xai-grok",
+      "group": "cached input",
+      "vendor": "xai",
+      "model": "grok-4.7",
+      "rule": "xAI counts cached tokens inside input_tokens and bills them at a lower rate.",
+      "source": "https://docs.x.ai/developers/advanced-api-usage/prompt-caching/usage-and-pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 30000,
+          "input_tokens_details": {
+            "cached_tokens": 24000
+          },
+          "output_tokens": 1000
+        }
+      ],
+      "expected": {
+        "usd": "0.03",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 6000,
+            "usdPerMillion": "2",
+            "usd": "0.012"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 24000,
+            "usdPerMillion": "0.5",
+            "usd": "0.012"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 1000,
+            "usdPerMillion": "6",
+            "usd": "0.006"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.078",
+          "means": "Cached tokens were charged twice."
+        }
+      ]
+    },
+    {
+      "id": "cache-read-deepseek-pro",
+      "group": "cached input",
+      "vendor": "deepseek",
+      "model": "deepseek-v4-pro",
+      "rule": "DeepSeek reports cache hits and misses separately. Together they make up prompt_tokens.",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "prompt_tokens": 100000,
+          "prompt_cache_hit_tokens": 90000,
+          "prompt_cache_miss_tokens": 10000,
+          "completion_tokens": 2000,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.01254",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 10000,
+            "usdPerMillion": "0.66",
+            "usd": "0.0066"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 90000,
+            "usdPerMillion": "0.022",
+            "usd": "0.00198"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 2000,
+            "usdPerMillion": "1.98",
+            "usd": "0.00396"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.06996",
+          "means": "The cache discount was ignored."
+        }
+      ]
+    },
+    {
+      "id": "cache-read-deepseek-all",
+      "group": "cached input",
+      "vendor": "deepseek",
+      "model": "deepseek-flash",
+      "rule": "DeepSeek reports cache hits and misses separately. A prompt can be almost all hits.",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "prompt_tokens": 128000,
+          "prompt_cache_hit_tokens": 127872,
+          "prompt_cache_miss_tokens": 128,
+          "completion_tokens": 500,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.000702816",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 128,
+            "usdPerMillion": "0.15",
+            "usd": "0.0000192"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 127872,
+            "usdPerMillion": "0.003",
+            "usd": "0.000383616"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 500,
+            "usdPerMillion": "0.6",
+            "usd": "0.0003"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cache-write-anthropic-5m",
+      "group": "cache writes",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "rule": "Writing to the 5-minute cache costs 1.25 times the input rate. It replaces the input charge for those tokens; it is not added to it.",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 500,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 20000,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 20000,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 1000
+        }
+      ],
+      "expected": {
+        "usd": "0.122",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 500,
+            "usdPerMillion": "4",
+            "usd": "0.002"
+          },
+          {
+            "request": 1,
+            "item": "Cache write",
+            "tokens": 20000,
+            "usdPerMillion": "5",
+            "usd": "0.1"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 1000,
+            "usdPerMillion": "20",
+            "usd": "0.02"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.102",
+          "means": "Cache writes were charged at the plain input rate."
+        },
+        {
+          "usd": "0.202",
+          "means": "Cache writes were charged on top of the input rate."
+        }
+      ]
+    },
+    {
+      "id": "cache-write-anthropic-1h",
+      "group": "cache writes",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "rule": "Writing to the 1-hour cache costs 2 times the input rate.",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 500,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 20000,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 20000
+          },
+          "output_tokens": 1000
+        }
+      ],
+      "expected": {
+        "usd": "0.182",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 500,
+            "usdPerMillion": "4",
+            "usd": "0.002"
+          },
+          {
+            "request": 1,
+            "item": "Long cache write",
+            "tokens": 20000,
+            "usdPerMillion": "8",
+            "usd": "0.16"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 1000,
+            "usdPerMillion": "20",
+            "usd": "0.02"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.122",
+          "means": "The 5-minute write rate was used for a 1-hour write."
+        }
+      ]
+    },
+    {
+      "id": "cache-write-anthropic-mixed",
+      "group": "cache writes",
+      "vendor": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "rule": "One request can write to both caches. Each part has its own rate.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 1000,
+          "cache_read_input_tokens": 30000,
+          "cache_creation_input_tokens": 15000,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 5000,
+            "ephemeral_1h_input_tokens": 10000
+          },
+          "output_tokens": 2000
+        }
+      ],
+      "expected": {
+        "usd": "0.12075",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 1000,
+            "usdPerMillion": "3",
+            "usd": "0.003"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 30000,
+            "usdPerMillion": "0.3",
+            "usd": "0.009"
+          },
+          {
+            "request": 1,
+            "item": "Cache write",
+            "tokens": 5000,
+            "usdPerMillion": "3.75",
+            "usd": "0.01875"
+          },
+          {
+            "request": 1,
+            "item": "Long cache write",
+            "tokens": 10000,
+            "usdPerMillion": "6",
+            "usd": "0.06"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 2000,
+            "usdPerMillion": "15",
+            "usd": "0.03"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.09825",
+          "means": "All cache writes were priced as 5-minute writes."
+        }
+      ]
+    },
+    {
+      "id": "cache-write-anthropic-fable",
+      "group": "cache writes",
+      "vendor": "anthropic",
+      "model": "claude-fable-5-2",
+      "rule": "Writing to the 5-minute cache costs 1.25 times the input rate.",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 64000,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 64000,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 300
+        }
+      ],
+      "expected": {
+        "usd": "0.652",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Cache write",
+            "tokens": 64000,
+            "usdPerMillion": "10",
+            "usd": "0.64"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 300,
+            "usdPerMillion": "40",
+            "usd": "0.012"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cache-write-openai-30m",
+      "group": "cache writes",
+      "vendor": "openai",
+      "model": "gpt-6.2-sol",
+      "rule": "For GPT-5.6 and later, cache writes cost 1.25 times the input rate. They are counted inside input_tokens and are not an extra fee.",
+      "source": "https://developers.openai.com/api/docs/guides/prompt-caching",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 12000,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 10000,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 10000,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 500,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.034",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 2000,
+            "usdPerMillion": "2",
+            "usd": "0.004"
+          },
+          {
+            "request": 1,
+            "item": "Cache write",
+            "tokens": 10000,
+            "usdPerMillion": "2.5",
+            "usd": "0.025"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 500,
+            "usdPerMillion": "10",
+            "usd": "0.005"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.029",
+          "means": "Cache writes were charged at the plain input rate."
+        },
+        {
+          "usd": "0.054",
+          "means": "Cache writes were charged on top of the input rate."
+        }
+      ]
+    },
+    {
+      "id": "cache-write-openai-12h",
+      "group": "cache writes",
+      "vendor": "openai",
+      "model": "gpt-6.2-sol",
+      "rule": "A 12-hour cache write costs 2.5 times the input rate.",
+      "source": "https://developers.openai.com/api/docs/guides/prompt-caching",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 12000,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 10000,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 10000
+            }
+          },
+          "output_tokens": 500,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.059",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 2000,
+            "usdPerMillion": "2",
+            "usd": "0.004"
+          },
+          {
+            "request": 1,
+            "item": "Long cache write",
+            "tokens": 10000,
+            "usdPerMillion": "5",
+            "usd": "0.05"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 500,
+            "usdPerMillion": "10",
+            "usd": "0.005"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.034",
+          "means": "The 30-minute write rate was used for a 12-hour write."
+        }
+      ]
+    },
+    {
+      "id": "cache-write-openai-mixed",
+      "group": "cache writes",
+      "vendor": "openai",
+      "model": "gpt-6-luna",
+      "rule": "Reads, 30-minute writes, 12-hour writes and fresh input are four separate parts of input_tokens. These token counts are the ones in OpenAI's own example.",
+      "source": "https://developers.openai.com/api/docs/guides/prompt-caching",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 12000,
+          "input_tokens_details": {
+            "cached_tokens": 4000,
+            "cache_write_tokens": 7000,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 3000,
+              "ttl_12h_tokens": 4000
+            }
+          },
+          "output_tokens": 0,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.001515",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 1000,
+            "usdPerMillion": "0.1",
+            "usd": "0.0001"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 4000,
+            "usdPerMillion": "0.01",
+            "usd": "0.00004"
+          },
+          {
+            "request": 1,
+            "item": "Cache write",
+            "tokens": 3000,
+            "usdPerMillion": "0.125",
+            "usd": "0.000375"
+          },
+          {
+            "request": 1,
+            "item": "Long cache write",
+            "tokens": 4000,
+            "usdPerMillion": "0.25",
+            "usd": "0.001"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.0012",
+          "means": "Every input token was charged at the plain input rate."
+        }
+      ]
+    },
+    {
+      "id": "cache-write-openai-55-free",
+      "group": "cache writes",
+      "vendor": "openai",
+      "model": "gpt-5.5",
+      "rule": "Models before GPT-5.6 have no cache-write charge. The first request simply pays the input rate.",
+      "source": "https://developers.openai.com/api/docs/guides/prompt-caching",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 9000,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 400,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.057",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 9000,
+            "usdPerMillion": "5",
+            "usd": "0.045"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 400,
+            "usdPerMillion": "30",
+            "usd": "0.012"
+          }
+        ]
+      }
+    },
+    {
+      "id": "long-openai-at-limit",
+      "group": "long prompts",
+      "vendor": "openai",
+      "model": "gpt-6.2-sol",
+      "rule": "Exactly 272,000 input tokens is still a short prompt at OpenAI: the higher rates start above it.",
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 272000,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 1000,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.554",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 272000,
+            "usdPerMillion": "2",
+            "usd": "0.544"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 1000,
+            "usdPerMillion": "10",
+            "usd": "0.01"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "1.103",
+          "means": "The higher rates were applied at the limit instead of above it."
+        }
+      ]
+    },
+    {
+      "id": "long-openai-one-over",
+      "group": "long prompts",
+      "vendor": "openai",
+      "model": "gpt-6.2-sol",
+      "rule": "Above 272,000 input tokens, the higher rates apply to every token in the request, output included. Cached tokens count toward the limit.",
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 272001,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 1000,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "1.103004",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 272001,
+            "usdPerMillion": "4",
+            "usd": "1.088004"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 1000,
+            "usdPerMillion": "15",
+            "usd": "0.015"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.554004",
+          "means": "Only the tokens past the limit were charged at the higher rate."
+        },
+        {
+          "usd": "1.098004",
+          "means": "Output was left at the short-prompt rate."
+        }
+      ]
+    },
+    {
+      "id": "long-openai-cached-counts",
+      "group": "long prompts",
+      "vendor": "openai",
+      "model": "gpt-6.2-sol",
+      "rule": "Above 272,000 input tokens, the higher rates apply to every token in the request, output included. Cached tokens count toward the limit.",
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 300000,
+          "input_tokens_details": {
+            "cached_tokens": 250000,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 2000,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.28",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 50000,
+            "usdPerMillion": "4",
+            "usd": "0.2"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 250000,
+            "usdPerMillion": "0.2",
+            "usd": "0.05"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 2000,
+            "usdPerMillion": "15",
+            "usd": "0.03"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.145",
+          "means": "Only the 50,000 fresh tokens were compared with the limit."
+        }
+      ]
+    },
+    {
+      "id": "long-openai-55",
+      "group": "long prompts",
+      "vendor": "openai",
+      "model": "gpt-5.5",
+      "rule": "Above 272,000 input tokens, the higher rates apply to every token in the request, output included. Cached tokens count toward the limit.",
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 400000,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 5000,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "4.225",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 400000,
+            "usdPerMillion": "10",
+            "usd": "4"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 5000,
+            "usdPerMillion": "45",
+            "usd": "0.225"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "2.15",
+          "means": "The long-prompt rates were ignored."
+        }
+      ]
+    },
+    {
+      "id": "long-google-at-limit",
+      "group": "long prompts",
+      "vendor": "google",
+      "model": "gemini-3.1-pro-preview",
+      "rule": "Exactly 200,000 tokens is still a short prompt at Google: its table says \"prompts <= 200k\".",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "promptTokenCount": 200000,
+          "cachedContentTokenCount": 0,
+          "candidatesTokenCount": 1000,
+          "thoughtsTokenCount": 0,
+          "totalTokenCount": 201000
+        }
+      ],
+      "expected": {
+        "usd": "0.412",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 200000,
+            "usdPerMillion": "2",
+            "usd": "0.4"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 1000,
+            "usdPerMillion": "12",
+            "usd": "0.012"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.818",
+          "means": "The higher rates were applied at the limit instead of above it."
+        }
+      ]
+    },
+    {
+      "id": "long-google-over",
+      "group": "long prompts",
+      "vendor": "google",
+      "model": "gemini-3.1-pro-preview",
+      "rule": "Prompts above 200,000 tokens pay the higher rates on input, output and cached input.",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "promptTokenCount": 250000,
+          "cachedContentTokenCount": 0,
+          "candidatesTokenCount": 4000,
+          "thoughtsTokenCount": 0,
+          "totalTokenCount": 254000
+        }
+      ],
+      "expected": {
+        "usd": "1.072",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 250000,
+            "usdPerMillion": "4",
+            "usd": "1"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 4000,
+            "usdPerMillion": "18",
+            "usd": "0.072"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.648",
+          "means": "Only the tokens past the limit were charged at the higher rate."
+        }
+      ]
+    },
+    {
+      "id": "long-google-cached",
+      "group": "long prompts",
+      "vendor": "google",
+      "model": "gemini-3.1-pro-preview",
+      "rule": "Prompts above 200,000 tokens pay the higher rates on input, output and cached input.",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "promptTokenCount": 250000,
+          "cachedContentTokenCount": 200000,
+          "candidatesTokenCount": 4000,
+          "thoughtsTokenCount": 0,
+          "totalTokenCount": 254000
+        }
+      ],
+      "expected": {
+        "usd": "0.352",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 50000,
+            "usdPerMillion": "4",
+            "usd": "0.2"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 200000,
+            "usdPerMillion": "0.4",
+            "usd": "0.08"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 4000,
+            "usdPerMillion": "18",
+            "usd": "0.072"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.312",
+          "means": "Cached input stayed at the short-prompt rate."
+        }
+      ]
+    },
+    {
+      "id": "long-xai-below",
+      "group": "long prompts",
+      "vendor": "xai",
+      "model": "grok-4.7",
+      "rule": "xAI's higher rates start when the prompt reaches 200,000 tokens. One token less is a short prompt.",
+      "source": "https://docs.x.ai/developers/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 199999,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 1000
+        }
+      ],
+      "expected": {
+        "usd": "0.405998",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 199999,
+            "usdPerMillion": "2",
+            "usd": "0.399998"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 1000,
+            "usdPerMillion": "6",
+            "usd": "0.006"
+          }
+        ]
+      }
+    },
+    {
+      "id": "long-xai-at-limit",
+      "group": "long prompts",
+      "vendor": "xai",
+      "model": "grok-4.7",
+      "rule": "xAI's higher rates start when the prompt reaches 200,000 tokens, so exactly 200,000 is already a long prompt.",
+      "source": "https://docs.x.ai/developers/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 200000,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 1000
+        }
+      ],
+      "expected": {
+        "usd": "0.812",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 200000,
+            "usdPerMillion": "4",
+            "usd": "0.8"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 1000,
+            "usdPerMillion": "12",
+            "usd": "0.012"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.406",
+          "means": "The limit was read as \"above 200,000\", which is how Google and OpenAI word theirs."
+        }
+      ]
+    },
+    {
+      "id": "long-xai-cached",
+      "group": "long prompts",
+      "vendor": "xai",
+      "model": "grok-4.7",
+      "rule": "Long-prompt rates apply to all tokens in the request, cached ones included.",
+      "source": "https://docs.x.ai/developers/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 220000,
+          "input_tokens_details": {
+            "cached_tokens": 180000
+          },
+          "output_tokens": 3000
+        }
+      ],
+      "expected": {
+        "usd": "0.376",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 40000,
+            "usdPerMillion": "4",
+            "usd": "0.16"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 180000,
+            "usdPerMillion": "1",
+            "usd": "0.18"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 3000,
+            "usdPerMillion": "12",
+            "usd": "0.036"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.188",
+          "means": "Only the fresh tokens were compared with the limit."
+        }
+      ]
+    },
+    {
+      "id": "long-anthropic-haiku-at-limit",
+      "group": "long prompts",
+      "vendor": "anthropic",
+      "model": "claude-haiku-5-5",
+      "rule": "Exactly 100,000 tokens is still a short prompt.",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 100000,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 1000
+        }
+      ],
+      "expected": {
+        "usd": "0.0105",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 100000,
+            "usdPerMillion": "0.1",
+            "usd": "0.01"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 1000,
+            "usdPerMillion": "0.5",
+            "usd": "0.0005"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.0525",
+          "means": "The higher rates were applied at the limit instead of above it."
+        }
+      ]
+    },
+    {
+      "id": "long-anthropic-haiku-over",
+      "group": "long prompts",
+      "vendor": "anthropic",
+      "model": "claude-haiku-5-5",
+      "rule": "Above 100,000 prompt tokens, this model's higher rates apply to the whole request. Cache reads and writes count toward the limit.",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 100001,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 1000
+        }
+      ],
+      "expected": {
+        "usd": "0.0525005",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 100001,
+            "usdPerMillion": "0.5",
+            "usd": "0.0500005"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 1000,
+            "usdPerMillion": "2.5",
+            "usd": "0.0025"
+          }
+        ]
+      }
+    },
+    {
+      "id": "long-anthropic-haiku-cached",
+      "group": "long prompts",
+      "vendor": "anthropic",
+      "model": "claude-haiku-5-5",
+      "rule": "Above 100,000 prompt tokens, this model's higher rates apply to the whole request. Cache reads and writes count toward the limit.",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 5000,
+          "cache_read_input_tokens": 120000,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 1000
+        }
+      ],
+      "expected": {
+        "usd": "0.011",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 5000,
+            "usdPerMillion": "0.5",
+            "usd": "0.0025"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 120000,
+            "usdPerMillion": "0.05",
+            "usd": "0.006"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 1000,
+            "usdPerMillion": "2.5",
+            "usd": "0.0025"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.0022",
+          "means": "input_tokens alone was compared with the limit. It leaves out the cached tokens."
+        }
+      ]
+    },
+    {
+      "id": "long-anthropic-haiku-write",
+      "group": "long prompts",
+      "vendor": "anthropic",
+      "model": "claude-haiku-5-5",
+      "rule": "Above 100,000 prompt tokens, this model's higher rates apply to the whole request. Cache reads and writes count toward the limit.",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 2000,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 110000,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 110000,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 500
+        }
+      ],
+      "expected": {
+        "usd": "0.071",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 2000,
+            "usdPerMillion": "0.5",
+            "usd": "0.001"
+          },
+          {
+            "request": 1,
+            "item": "Cache write",
+            "tokens": 110000,
+            "usdPerMillion": "0.625",
+            "usd": "0.06875"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 500,
+            "usdPerMillion": "2.5",
+            "usd": "0.00125"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.0142",
+          "means": "Cache writes were left out of the prompt length."
+        }
+      ]
+    },
+    {
+      "id": "long-anthropic-opus-flat",
+      "group": "long prompts",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "rule": "This model has no long-prompt price. A 900,000-token request pays the same rate per token as a small one.",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 900000,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 2000
+        }
+      ],
+      "expected": {
+        "usd": "3.64",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 900000,
+            "usdPerMillion": "4",
+            "usd": "3.6"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 2000,
+            "usdPerMillion": "20",
+            "usd": "0.04"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "7.26",
+          "means": "A long-prompt price was assumed where the vendor has none."
+        }
+      ]
+    },
+    {
+      "id": "batch-anthropic-opus",
+      "group": "batch",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "rule": "Anthropic's Batch API takes 50% off input and output.",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "tier": "batch",
+      "requests": [
+        {
+          "input_tokens": 200000,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 50000
+        }
+      ],
+      "expected": {
+        "usd": "0.9",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 200000,
+            "usdPerMillion": "2",
+            "usd": "0.4"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 50000,
+            "usdPerMillion": "10",
+            "usd": "0.5"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "1.4",
+          "means": "Only the input was discounted."
+        }
+      ]
+    },
+    {
+      "id": "batch-anthropic-cached",
+      "group": "batch",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "rule": "At Anthropic, the batch discount and the cache rates multiply together.",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "tier": "batch",
+      "requests": [
+        {
+          "input_tokens": 10000,
+          "cache_read_input_tokens": 90000,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 5000
+        }
+      ],
+      "expected": {
+        "usd": "0.079",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 10000,
+            "usdPerMillion": "2",
+            "usd": "0.02"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 90000,
+            "usdPerMillion": "0.1",
+            "usd": "0.009"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 5000,
+            "usdPerMillion": "10",
+            "usd": "0.05"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.088",
+          "means": "The cache-read rate was not halved."
+        }
+      ]
+    },
+    {
+      "id": "batch-anthropic-write",
+      "group": "batch",
+      "vendor": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "rule": "At Anthropic, the batch discount also applies to cache writes.",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "tier": "batch",
+      "requests": [
+        {
+          "input_tokens": 1000,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 40000,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 40000
+          },
+          "output_tokens": 1000
+        }
+      ],
+      "expected": {
+        "usd": "0.129",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 1000,
+            "usdPerMillion": "1.5",
+            "usd": "0.0015"
+          },
+          {
+            "request": 1,
+            "item": "Long cache write",
+            "tokens": 40000,
+            "usdPerMillion": "3",
+            "usd": "0.12"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 1000,
+            "usdPerMillion": "7.5",
+            "usd": "0.0075"
+          }
+        ]
+      }
+    },
+    {
+      "id": "batch-openai-sol",
+      "group": "batch",
+      "vendor": "openai",
+      "model": "gpt-6.2-sol",
+      "rule": "OpenAI prints a separate batch price for every kind of token, cached input and cache writes included.",
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-29",
+      "tier": "batch",
+      "requests": [
+        {
+          "input_tokens": 50000,
+          "input_tokens_details": {
+            "cached_tokens": 20000,
+            "cache_write_tokens": 10000,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 10000,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 4000,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.0535",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 20000,
+            "usdPerMillion": "1",
+            "usd": "0.02"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 20000,
+            "usdPerMillion": "0.05",
+            "usd": "0.001"
+          },
+          {
+            "request": 1,
+            "item": "Cache write",
+            "tokens": 10000,
+            "usdPerMillion": "1.25",
+            "usd": "0.0125"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 4000,
+            "usdPerMillion": "5",
+            "usd": "0.02"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.0545",
+          "means": "Cached input was left at the standard rate."
+        }
+      ]
+    },
+    {
+      "id": "batch-openai-long",
+      "group": "batch",
+      "vendor": "openai",
+      "model": "gpt-6.2-sol",
+      "rule": "Long-prompt rates also apply in batch, at OpenAI's batch long-prompt prices.",
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-29",
+      "tier": "batch",
+      "requests": [
+        {
+          "input_tokens": 300000,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 4000,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.63",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 300000,
+            "usdPerMillion": "2",
+            "usd": "0.6"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 4000,
+            "usdPerMillion": "7.5",
+            "usd": "0.03"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.32",
+          "means": "The long-prompt rates were ignored in batch."
+        }
+      ]
+    },
+    {
+      "id": "batch-google-pro-cached",
+      "group": "batch",
+      "vendor": "google",
+      "model": "gemini-3.1-pro-preview",
+      "rule": "On this model, Google's batch table halves input and output but says cached input is \"Same as Standard\".",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "readOn": "2026-12-29",
+      "tier": "batch",
+      "requests": [
+        {
+          "promptTokenCount": 100000,
+          "cachedContentTokenCount": 80000,
+          "candidatesTokenCount": 4000,
+          "thoughtsTokenCount": 0,
+          "totalTokenCount": 104000
+        }
+      ],
+      "expected": {
+        "usd": "0.06",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 20000,
+            "usdPerMillion": "1",
+            "usd": "0.02"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 80000,
+            "usdPerMillion": "0.2",
+            "usd": "0.016"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 4000,
+            "usdPerMillion": "6",
+            "usd": "0.024"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.052",
+          "means": "Cached input was halved too."
+        }
+      ]
+    },
+    {
+      "id": "batch-google-hydrogen-cached",
+      "group": "batch",
+      "vendor": "google",
+      "model": "gemini-4-hydrogen",
+      "rule": "On this model, Google's batch table halves cached input as well.",
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "readOn": "2026-12-29",
+      "tier": "batch",
+      "requests": [
+        {
+          "promptTokenCount": 100000,
+          "cachedContentTokenCount": 80000,
+          "candidatesTokenCount": 4000,
+          "thoughtsTokenCount": 0,
+          "totalTokenCount": 104000
+        }
+      ],
+      "expected": {
+        "usd": "0.033",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 20000,
+            "usdPerMillion": "0.75",
+            "usd": "0.015"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 80000,
+            "usdPerMillion": "0.0375",
+            "usd": "0.003"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 4000,
+            "usdPerMillion": "3.75",
+            "usd": "0.015"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.036",
+          "means": "Cached input was left at the standard rate, which is right for Gemini 3.1 Pro but not here."
+        }
+      ]
+    },
+    {
+      "id": "batch-xai-grok",
+      "group": "batch",
+      "vendor": "xai",
+      "model": "grok-4.7",
+      "rule": "xAI's batch discount on this model is 20%, not 50%, and covers every kind of token.",
+      "source": "https://docs.x.ai/developers/pricing",
+      "readOn": "2026-12-29",
+      "tier": "batch",
+      "requests": [
+        {
+          "input_tokens": 100000,
+          "input_tokens_details": {
+            "cached_tokens": 40000
+          },
+          "output_tokens": 10000
+        }
+      ],
+      "expected": {
+        "usd": "0.16",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 60000,
+            "usdPerMillion": "1.6",
+            "usd": "0.096"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 40000,
+            "usdPerMillion": "0.4",
+            "usd": "0.016"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 10000,
+            "usdPerMillion": "4.8",
+            "usd": "0.048"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.1",
+          "means": "A 50% discount was assumed."
+        }
+      ]
+    },
+    {
+      "id": "reasoning-openai-inside",
+      "group": "reasoning tokens",
+      "vendor": "openai",
+      "model": "gpt-6.2-sol",
+      "rule": "OpenAI counts reasoning tokens inside output_tokens. These token counts are the ones in OpenAI's own example.",
+      "source": "https://developers.openai.com/api/docs/guides/reasoning",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 75,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 1186,
+          "output_tokens_details": {
+            "reasoning_tokens": 1024
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.01201",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 75,
+            "usdPerMillion": "2",
+            "usd": "0.00015"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 1186,
+            "usdPerMillion": "10",
+            "usd": "0.01186"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.02225",
+          "means": "Reasoning tokens were charged twice."
+        },
+        {
+          "usd": "0.00177",
+          "means": "Reasoning tokens were left out."
+        }
+      ]
+    },
+    {
+      "id": "reasoning-openai-large",
+      "group": "reasoning tokens",
+      "vendor": "openai",
+      "model": "gpt-5.5",
+      "rule": "OpenAI counts reasoning tokens inside output_tokens.",
+      "source": "https://developers.openai.com/api/docs/guides/reasoning",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 4000,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 20000,
+          "output_tokens_details": {
+            "reasoning_tokens": 18500
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.62",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 4000,
+            "usdPerMillion": "5",
+            "usd": "0.02"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 20000,
+            "usdPerMillion": "30",
+            "usd": "0.6"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.065",
+          "means": "Only the visible answer was charged."
+        }
+      ]
+    },
+    {
+      "id": "reasoning-google-outside",
+      "group": "reasoning tokens",
+      "vendor": "google",
+      "model": "gemini-4-hydrogen",
+      "rule": "Google reports thinking tokens beside candidatesTokenCount, not inside it. Both are billed at the output rate.",
+      "source": "https://ai.google.dev/api/generate-content",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "promptTokenCount": 2000,
+          "cachedContentTokenCount": 0,
+          "candidatesTokenCount": 500,
+          "thoughtsTokenCount": 6000,
+          "totalTokenCount": 8500
+        }
+      ],
+      "expected": {
+        "usd": "0.05175",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 2000,
+            "usdPerMillion": "1.5",
+            "usd": "0.003"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 6500,
+            "usdPerMillion": "7.5",
+            "usd": "0.04875"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.00675",
+          "means": "Thinking tokens were left out."
+        }
+      ]
+    },
+    {
+      "id": "reasoning-google-pro-long",
+      "group": "reasoning tokens",
+      "vendor": "google",
+      "model": "gemini-3.1-pro-preview",
+      "rule": "Thinking tokens are billed at the output rate, and a long prompt raises that rate too.",
+      "source": "https://ai.google.dev/api/generate-content",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "promptTokenCount": 210000,
+          "cachedContentTokenCount": 0,
+          "candidatesTokenCount": 800,
+          "thoughtsTokenCount": 9000,
+          "totalTokenCount": 219800
+        }
+      ],
+      "expected": {
+        "usd": "1.0164",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 210000,
+            "usdPerMillion": "4",
+            "usd": "0.84"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 9800,
+            "usdPerMillion": "18",
+            "usd": "0.1764"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.8544",
+          "means": "Thinking tokens were left out."
+        },
+        {
+          "usd": "0.9576",
+          "means": "Output was left at the short-prompt rate."
+        }
+      ]
+    },
+    {
+      "id": "reasoning-anthropic-inside",
+      "group": "reasoning tokens",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "rule": "Anthropic counts thinking inside output_tokens. There is nothing to add.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/extended-thinking",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 1500,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 9000,
+          "output_tokens_details": {
+            "thinking_tokens": 7600
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.186",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 1500,
+            "usdPerMillion": "4",
+            "usd": "0.006"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 9000,
+            "usdPerMillion": "20",
+            "usd": "0.18"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.338",
+          "means": "Thinking tokens were charged twice."
+        }
+      ]
+    },
+    {
+      "id": "reasoning-deepseek-inside",
+      "group": "reasoning tokens",
+      "vendor": "deepseek",
+      "model": "deepseek-v4-pro",
+      "rule": "DeepSeek counts reasoning tokens inside completion_tokens.",
+      "source": "https://api-docs.deepseek.com/api/create-chat-completion",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "prompt_tokens": 3000,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 3000,
+          "completion_tokens": 7000,
+          "completion_tokens_details": {
+            "reasoning_tokens": 6200
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.01584",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 3000,
+            "usdPerMillion": "0.66",
+            "usd": "0.00198"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 7000,
+            "usdPerMillion": "1.98",
+            "usd": "0.01386"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.028116",
+          "means": "Reasoning tokens were charged twice."
+        }
+      ]
+    },
+    {
+      "id": "peak-deepseek-pro",
+      "group": "time and region",
+      "vendor": "deepseek",
+      "model": "deepseek-v4-pro",
+      "rule": "DeepSeek's peak rates are twice its off-peak rates. Peak hours are 01:00 to 04:00 and 06:00 to 10:00 UTC, Monday to Friday, except Chinese public holidays.",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing",
+      "readOn": "2026-12-29",
+      "tier": "peak",
+      "requests": [
+        {
+          "prompt_tokens": 100000,
+          "prompt_cache_hit_tokens": 50000,
+          "prompt_cache_miss_tokens": 50000,
+          "completion_tokens": 4000,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.08404",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 50000,
+            "usdPerMillion": "1.32",
+            "usd": "0.066"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 50000,
+            "usdPerMillion": "0.044",
+            "usd": "0.0022"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 4000,
+            "usdPerMillion": "3.96",
+            "usd": "0.01584"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.04202",
+          "means": "The off-peak rates were used."
+        }
+      ]
+    },
+    {
+      "id": "peak-deepseek-flash",
+      "group": "time and region",
+      "vendor": "deepseek",
+      "model": "deepseek-flash",
+      "rule": "DeepSeek's peak rates are twice its off-peak rates, for cache hits too.",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing",
+      "readOn": "2026-12-29",
+      "tier": "peak",
+      "requests": [
+        {
+          "prompt_tokens": 210000,
+          "prompt_cache_hit_tokens": 200000,
+          "prompt_cache_miss_tokens": 10000,
+          "completion_tokens": 2000,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.0066",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 10000,
+            "usdPerMillion": "0.3",
+            "usd": "0.003"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 200000,
+            "usdPerMillion": "0.006",
+            "usd": "0.0012"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 2000,
+            "usdPerMillion": "1.2",
+            "usd": "0.0024"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.006",
+          "means": "Cache hits were left at the off-peak rate."
+        }
+      ]
+    },
+    {
+      "id": "region-anthropic-us",
+      "group": "time and region",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "rule": "Asking Anthropic to run the request in the US only multiplies every token rate by 1.1.",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "region": "us",
+      "requests": [
+        {
+          "input_tokens": 10000,
+          "cache_read_input_tokens": 50000,
+          "cache_creation_input_tokens": 5000,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 5000,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 2000
+        }
+      ],
+      "expected": {
+        "usd": "0.1265",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 10000,
+            "usdPerMillion": "4.4",
+            "usd": "0.044"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 50000,
+            "usdPerMillion": "0.22",
+            "usd": "0.011"
+          },
+          {
+            "request": 1,
+            "item": "Cache write",
+            "tokens": 5000,
+            "usdPerMillion": "5.5",
+            "usd": "0.0275"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 2000,
+            "usdPerMillion": "22",
+            "usd": "0.044"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.123",
+          "means": "Cache reads and writes were left out of the 1.1 multiplier."
+        }
+      ]
+    },
+    {
+      "id": "region-openai",
+      "group": "time and region",
+      "vendor": "openai",
+      "model": "gpt-6.2-sol",
+      "rule": "OpenAI's regional processing adds 10% on models released on or after March 5, 2026.",
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "region": "eu",
+      "requests": [
+        {
+          "input_tokens": 10000,
+          "input_tokens_details": {
+            "cached_tokens": 6000,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 2000,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.03146",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 4000,
+            "usdPerMillion": "2.2",
+            "usd": "0.0088"
+          },
+          {
+            "request": 1,
+            "item": "Cached input",
+            "tokens": 6000,
+            "usdPerMillion": "0.11",
+            "usd": "0.00066"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 2000,
+            "usdPerMillion": "11",
+            "usd": "0.022"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.0286",
+          "means": "The regional charge was left out."
+        }
+      ]
+    },
+    {
+      "id": "conversation-openai-growing",
+      "group": "whole conversations",
+      "vendor": "openai",
+      "model": "gpt-6.2-sol",
+      "rule": "Each turn sends the whole conversation again. Add up the requests; do not multiply the last one or the first one.",
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 1500,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 400,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "input_tokens": 2100,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 400,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "input_tokens": 2700,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 400,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "input_tokens": 3300,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 400,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.0352",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 1500,
+            "usdPerMillion": "2",
+            "usd": "0.003"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 400,
+            "usdPerMillion": "10",
+            "usd": "0.004"
+          },
+          {
+            "request": 2,
+            "item": "Fresh input",
+            "tokens": 2100,
+            "usdPerMillion": "2",
+            "usd": "0.0042"
+          },
+          {
+            "request": 2,
+            "item": "Output",
+            "tokens": 400,
+            "usdPerMillion": "10",
+            "usd": "0.004"
+          },
+          {
+            "request": 3,
+            "item": "Fresh input",
+            "tokens": 2700,
+            "usdPerMillion": "2",
+            "usd": "0.0054"
+          },
+          {
+            "request": 3,
+            "item": "Output",
+            "tokens": 400,
+            "usdPerMillion": "10",
+            "usd": "0.004"
+          },
+          {
+            "request": 4,
+            "item": "Fresh input",
+            "tokens": 3300,
+            "usdPerMillion": "2",
+            "usd": "0.0066"
+          },
+          {
+            "request": 4,
+            "item": "Output",
+            "tokens": 400,
+            "usdPerMillion": "10",
+            "usd": "0.004"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.028",
+          "means": "The first request was multiplied by the number of turns."
+        }
+      ]
+    },
+    {
+      "id": "conversation-anthropic-cached",
+      "group": "whole conversations",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "rule": "The first request writes the cache and later ones read it. Each write covers only the new part.",
+      "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 50,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 10000,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 10000,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 600
+        },
+        {
+          "input_tokens": 50,
+          "cache_read_input_tokens": 10000,
+          "cache_creation_input_tokens": 650,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 650,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 600
+        },
+        {
+          "input_tokens": 50,
+          "cache_read_input_tokens": 10650,
+          "cache_creation_input_tokens": 650,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 650,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 600
+        }
+      ],
+      "expected": {
+        "usd": "0.09723",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 50,
+            "usdPerMillion": "4",
+            "usd": "0.0002"
+          },
+          {
+            "request": 1,
+            "item": "Cache write",
+            "tokens": 10000,
+            "usdPerMillion": "5",
+            "usd": "0.05"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 600,
+            "usdPerMillion": "20",
+            "usd": "0.012"
+          },
+          {
+            "request": 2,
+            "item": "Fresh input",
+            "tokens": 50,
+            "usdPerMillion": "4",
+            "usd": "0.0002"
+          },
+          {
+            "request": 2,
+            "item": "Cached input",
+            "tokens": 10000,
+            "usdPerMillion": "0.2",
+            "usd": "0.002"
+          },
+          {
+            "request": 2,
+            "item": "Cache write",
+            "tokens": 650,
+            "usdPerMillion": "5",
+            "usd": "0.00325"
+          },
+          {
+            "request": 2,
+            "item": "Output",
+            "tokens": 600,
+            "usdPerMillion": "20",
+            "usd": "0.012"
+          },
+          {
+            "request": 3,
+            "item": "Fresh input",
+            "tokens": 50,
+            "usdPerMillion": "4",
+            "usd": "0.0002"
+          },
+          {
+            "request": 3,
+            "item": "Cached input",
+            "tokens": 10650,
+            "usdPerMillion": "0.2",
+            "usd": "0.00213"
+          },
+          {
+            "request": 3,
+            "item": "Cache write",
+            "tokens": 650,
+            "usdPerMillion": "5",
+            "usd": "0.00325"
+          },
+          {
+            "request": 3,
+            "item": "Output",
+            "tokens": 600,
+            "usdPerMillion": "20",
+            "usd": "0.012"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.04073",
+          "means": "The cache writes were left out."
+        }
+      ]
+    },
+    {
+      "id": "conversation-openai-crosses-limit",
+      "group": "whole conversations",
+      "vendor": "openai",
+      "model": "gpt-6.2-sol",
+      "rule": "The long-prompt limit is tested on each request, never on the total. Here only the last request is long.",
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 180000,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 2000,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "input_tokens": 250000,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 2000,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "input_tokens": 320000,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 0,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 2000,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "2.21",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 180000,
+            "usdPerMillion": "2",
+            "usd": "0.36"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 2000,
+            "usdPerMillion": "10",
+            "usd": "0.02"
+          },
+          {
+            "request": 2,
+            "item": "Fresh input",
+            "tokens": 250000,
+            "usdPerMillion": "2",
+            "usd": "0.5"
+          },
+          {
+            "request": 2,
+            "item": "Output",
+            "tokens": 2000,
+            "usdPerMillion": "10",
+            "usd": "0.02"
+          },
+          {
+            "request": 3,
+            "item": "Fresh input",
+            "tokens": 320000,
+            "usdPerMillion": "4",
+            "usd": "1.28"
+          },
+          {
+            "request": 3,
+            "item": "Output",
+            "tokens": 2000,
+            "usdPerMillion": "15",
+            "usd": "0.03"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "3.09",
+          "means": "The conversation total was compared with the limit."
+        },
+        {
+          "usd": "1.56",
+          "means": "The long-prompt rates were ignored."
+        }
+      ]
+    },
+    {
+      "id": "conversation-xai-below-limit",
+      "group": "whole conversations",
+      "vendor": "xai",
+      "model": "grok-4.7",
+      "rule": "The long-prompt limit is tested on each request, never on the total. Here no request is long.",
+      "source": "https://docs.x.ai/developers/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "input_tokens": 90000,
+          "input_tokens_details": {
+            "cached_tokens": 0
+          },
+          "output_tokens": 1000
+        },
+        {
+          "input_tokens": 95000,
+          "input_tokens_details": {
+            "cached_tokens": 90000
+          },
+          "output_tokens": 1000
+        },
+        {
+          "input_tokens": 100000,
+          "input_tokens_details": {
+            "cached_tokens": 95000
+          },
+          "output_tokens": 1000
+        }
+      ],
+      "expected": {
+        "usd": "0.3105",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 90000,
+            "usdPerMillion": "2",
+            "usd": "0.18"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 1000,
+            "usdPerMillion": "6",
+            "usd": "0.006"
+          },
+          {
+            "request": 2,
+            "item": "Fresh input",
+            "tokens": 5000,
+            "usdPerMillion": "2",
+            "usd": "0.01"
+          },
+          {
+            "request": 2,
+            "item": "Cached input",
+            "tokens": 90000,
+            "usdPerMillion": "0.5",
+            "usd": "0.045"
+          },
+          {
+            "request": 2,
+            "item": "Output",
+            "tokens": 1000,
+            "usdPerMillion": "6",
+            "usd": "0.006"
+          },
+          {
+            "request": 3,
+            "item": "Fresh input",
+            "tokens": 5000,
+            "usdPerMillion": "2",
+            "usd": "0.01"
+          },
+          {
+            "request": 3,
+            "item": "Cached input",
+            "tokens": 95000,
+            "usdPerMillion": "0.5",
+            "usd": "0.0475"
+          },
+          {
+            "request": 3,
+            "item": "Output",
+            "tokens": 1000,
+            "usdPerMillion": "6",
+            "usd": "0.006"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.621",
+          "means": "The conversation total was compared with the limit."
+        }
+      ]
+    },
+    {
+      "id": "conversation-google-thinking",
+      "group": "whole conversations",
+      "vendor": "google",
+      "model": "gemini-4-hydrogen",
+      "rule": "Thinking is billed on every turn, even when it is not sent back.",
+      "source": "https://ai.google.dev/api/generate-content",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "promptTokenCount": 3000,
+          "cachedContentTokenCount": 0,
+          "candidatesTokenCount": 300,
+          "thoughtsTokenCount": 2000,
+          "totalTokenCount": 5300
+        },
+        {
+          "promptTokenCount": 3400,
+          "cachedContentTokenCount": 0,
+          "candidatesTokenCount": 300,
+          "thoughtsTokenCount": 1500,
+          "totalTokenCount": 5200
+        }
+      ],
+      "expected": {
+        "usd": "0.04035",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 3000,
+            "usdPerMillion": "1.5",
+            "usd": "0.0045"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 2300,
+            "usdPerMillion": "7.5",
+            "usd": "0.01725"
+          },
+          {
+            "request": 2,
+            "item": "Fresh input",
+            "tokens": 3400,
+            "usdPerMillion": "1.5",
+            "usd": "0.0051"
+          },
+          {
+            "request": 2,
+            "item": "Output",
+            "tokens": 1800,
+            "usdPerMillion": "7.5",
+            "usd": "0.0135"
+          }
+        ]
+      },
+      "wrongAnswers": [
+        {
+          "usd": "0.0141",
+          "means": "Thinking tokens were left out."
+        }
+      ]
+    },
+    {
+      "id": "conversation-deepseek-cached",
+      "group": "whole conversations",
+      "vendor": "deepseek",
+      "model": "deepseek-v4-pro",
+      "rule": "Later turns hit the cache for everything already sent.",
+      "source": "https://api-docs.deepseek.com/quick_start/pricing",
+      "readOn": "2026-12-29",
+      "tier": "standard",
+      "requests": [
+        {
+          "prompt_tokens": 8000,
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 8000,
+          "completion_tokens": 500,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 8600,
+          "prompt_cache_hit_tokens": 8000,
+          "prompt_cache_miss_tokens": 600,
+          "completion_tokens": 500,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        {
+          "prompt_tokens": 9200,
+          "prompt_cache_hit_tokens": 8600,
+          "prompt_cache_miss_tokens": 600,
+          "completion_tokens": 500,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        }
+      ],
+      "expected": {
+        "usd": "0.0094072",
+        "lines": [
+          {
+            "request": 1,
+            "item": "Fresh input",
+            "tokens": 8000,
+            "usdPerMillion": "0.66",
+            "usd": "0.00528"
+          },
+          {
+            "request": 1,
+            "item": "Output",
+            "tokens": 500,
+            "usdPerMillion": "1.98",
+            "usd": "0.00099"
+          },
+          {
+            "request": 2,
+            "item": "Fresh input",
+            "tokens": 600,
+            "usdPerMillion": "0.66",
+            "usd": "0.000396"
+          },
+          {
+            "request": 2,
+            "item": "Cached input",
+            "tokens": 8000,
+            "usdPerMillion": "0.022",
+            "usd": "0.000176"
+          },
+          {
+            "request": 2,
+            "item": "Output",
+            "tokens": 500,
+            "usdPerMillion": "1.98",
+            "usd": "0.00099"
+          },
+          {
+            "request": 3,
+            "item": "Fresh input",
+            "tokens": 600,
+            "usdPerMillion": "0.66",
+            "usd": "0.000396"
+          },
+          {
+            "request": 3,
+            "item": "Cached input",
+            "tokens": 8600,
+            "usdPerMillion": "0.022",
+            "usd": "0.0001892"
+          },
+          {
+            "request": 3,
+            "item": "Output",
+            "tokens": 500,
+            "usdPerMillion": "1.98",
+            "usd": "0.00099"
+          }
+        ]
+      }
+    }
+  ]
+}

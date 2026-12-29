@@ -40,18 +40,7 @@ export function formatCount(value: number): string {
   return Math.round(value).toLocaleString('en-US');
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/**
- * `2026-12-31` as `Dec 31, 2026`. Read from the text rather than through
- * `Date`, so it cannot slip a day for a reader west of UTC; anything that is
- * not a calendar date is returned as it came.
- */
-export function formatDay(iso: string): string {
-  const [year, month, day] = iso.split('-').map(Number);
-  const name = MONTHS[(month ?? 0) - 1];
-  return year && name && day ? `${name} ${day}, ${year}` : iso;
-}
+export { formatDay, formatShortDay } from './day';
 
 /** Fractions in, percent out. `0.98` -> `98%`. */
 export function formatPercent(fraction: number, digits = 0): string {
@@ -66,6 +55,12 @@ export function formatPercent(fraction: number, digits = 0): string {
  */
 export function formatRate(dollarsPerMillion: number): string {
   return `$${Number(dollarsPerMillion.toFixed(6))}`;
+}
+
+/** The same figure with at least two decimals, for a column of rates that has to line up. */
+export function formatRateColumn(dollarsPerMillion: number): string {
+  const [whole, decimals = ''] = formatRate(dollarsPerMillion).split('.');
+  return `${whole}.${decimals.padEnd(2, '0')}`;
 }
 
 /**
