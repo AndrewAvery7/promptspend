@@ -48,6 +48,8 @@ import {
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 
+export { ScreenErrorBoundary as ErrorBoundary } from '@/components/ErrorScreen';
+
 export default function HomeScreen() {
   const router = useRouter();
   const { theme } = useMobileTheme();

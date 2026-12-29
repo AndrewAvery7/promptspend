@@ -14,6 +14,7 @@ import {
   screenForPath,
   setUsageStatsEnabled,
   trackEvent,
+  trackOnce,
   trackScreen,
   USAGE_STATS_STORAGE_KEY,
   type UsageEvent,
@@ -231,4 +232,21 @@ describe('collection', () => {
     await Promise.all([initUsageStats(), initUsageStats()]);
     expect(mocked.setAnalyticsCollectionEnabled).toHaveBeenCalledTimes(1);
   });
+});
+
+test('counts a changed estimate once each time the app opens, however much is typed', async () => {
+  await initUsageStats();
+  jest.clearAllMocks();
+  for (let index = 0; index < 5; index += 1) trackOnce({ name: 'estimate_changed' });
+  await settle();
+  expect(mocked.logEvent).toHaveBeenCalledTimes(1);
+});
+
+test('refuses an input mode or savings idea that is not on the list', () => {
+  expect(eventPayload({ name: 'input_mode', mode: 'text' })).toEqual({
+    name: 'input_mode',
+    params: { mode: 'text' },
+  });
+  expect(eventPayload({ name: 'input_mode', mode: 'my private prompt' } as unknown as UsageEvent)).toBeNull();
+  expect(eventPayload({ name: 'savings_applied', idea: 'gpt-5' } as unknown as UsageEvent)).toBeNull();
 });

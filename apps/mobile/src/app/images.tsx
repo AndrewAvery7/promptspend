@@ -18,6 +18,8 @@ import type { MobileTheme } from '@/theme/tokens';
 import { PRICE_RECHECK_MS, useOnReturn } from '@/lib/useOnReturn';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 
+export { ScreenErrorBoundary as ErrorBoundary } from '@/components/ErrorScreen';
+
 /**
  * The Images section: image-generation prices, kept apart from every text
  * screen. It loads its own catalog (`data/imageCatalog.ts`); `?model=<id>`
