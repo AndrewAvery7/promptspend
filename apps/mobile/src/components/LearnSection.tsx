@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, TextInput, View, type ScrollViewInstance } from 
 import * as WebBrowser from 'expo-web-browser';
 
 import { AppText as Text } from '@/components/AppText';
-import { formatCount, LEARN_MODULES, type Catalog, type Model } from '@promptspend/core';
+import { LEARN_MODULES, type Catalog, type Model } from '@promptspend/core';
 
 import { HelpCenter } from '@/components/HelpCenter';
 import { TourTarget } from '@/components/GuidedTour';
@@ -18,6 +18,8 @@ import {
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import { trackEvent } from '@/lib/usageStats';
+import { LiveView } from '@/components/Live';
+import { formatCount } from '@/lib/format';
 
 const SAMPLE =
   'Compare the cost of running this prompt on several AI models at one million requests per month.';
@@ -120,13 +122,13 @@ export function LearnSection({
               accessibilityLiveRegion={text.length >= MAX_PASTE_CHARS ? 'polite' : 'none'}
               style={styles.privateText}
             >
-              {text.length.toLocaleString()} / {MAX_PASTE_CHARS.toLocaleString()} characters
+              {formatCount(text.length)} / {formatCount(MAX_PASTE_CHARS)} characters
               {text.length >= MAX_PASTE_CHARS ? ' · Limit reached. Shorten the sample to add more text.' : ''}
             </Text>
             <Text style={styles.privateText}>
               Private: this text is not saved, logged, shared, or uploaded.
             </Text>
-            <View accessibilityLiveRegion="polite" style={styles.tokenGrid}>
+            <LiveView quiet style={styles.tokenGrid}>
               {samples.map((model) => (
                 <View key={model.id} style={styles.tokenCell}>
                   <Text style={styles.tokenCount}>
@@ -139,11 +141,11 @@ export function LearnSection({
                   </Text>
                 </View>
               ))}
-            </View>
+            </LiveView>
           </View>
         </View>
       ) : (
-        <View accessibilityLiveRegion="polite" style={styles.lab}>
+        <LiveView style={styles.lab}>
           <Text accessibilityRole="header" style={styles.cardTitle}>
             Token Lab is temporarily paused
           </Text>
@@ -151,7 +153,7 @@ export function LearnSection({
             Help and lessons remain available offline. Reconnect and refresh the validated pricing catalog to
             compare tokenizer estimates.
           </Text>
-        </View>
+        </LiveView>
       )}
 
       {LEARN_MODULES.map((module) => {
@@ -246,7 +248,7 @@ function createStyles(theme: MobileTheme) {
     number: { color: theme.accent, fontSize: 13, fontWeight: '900', letterSpacing: 1 },
     cardTitle: { color: theme.text, fontSize: 19, fontWeight: '800', lineHeight: 25 },
     body: { color: theme.mutedText, fontSize: 14, lineHeight: 21 },
-    meta: { color: theme.accent, fontSize: 11, fontWeight: '700' },
+    meta: { color: theme.accent, fontSize: 12, fontWeight: '700' },
     lessonBody: { borderTopColor: theme.border, borderTopWidth: 1, gap: 12, paddingTop: 12 },
     input: {
       backgroundColor: theme.surface,
@@ -259,7 +261,7 @@ function createStyles(theme: MobileTheme) {
       minHeight: 120,
       padding: 12,
     },
-    privateText: { color: theme.text, fontSize: 11, fontWeight: '700', lineHeight: 16 },
+    privateText: { color: theme.text, fontSize: 12, fontWeight: '700', lineHeight: 16 },
     tokenGrid: { gap: 8 },
     tokenCell: {
       backgroundColor: theme.surface,
@@ -271,7 +273,7 @@ function createStyles(theme: MobileTheme) {
     },
     tokenCount: { color: theme.text, fontSize: 22, fontVariant: ['tabular-nums'], fontWeight: '900' },
     tokenModel: { color: theme.text, fontSize: 13, fontWeight: '700' },
-    tokenMethod: { color: theme.mutedText, fontSize: 10 },
+    tokenMethod: { color: theme.mutedText, fontSize: 12 },
     pressed: { opacity: 0.68 },
   });
 }

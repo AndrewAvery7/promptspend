@@ -33,6 +33,7 @@ import {
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import { trackEvent } from '@/lib/usageStats';
+import { LiveText } from '@/components/Live';
 
 interface RegisteredTarget {
   reveal?: () => void;
@@ -292,9 +293,9 @@ function GuidedTourOverlay({
               <Text style={styles.tourStep}>
                 STEP {stepIndex + 1} OF {GUIDED_TOUR_STEPS.length} · {step.section.toUpperCase()}
               </Text>
-              <Text accessibilityLiveRegion="polite" accessibilityRole="header" style={styles.tourTitle}>
+              <LiveText accessibilityRole="header" style={styles.tourTitle}>
                 {step.title}
-              </Text>
+              </LiveText>
             </View>
             <Pressable
               accessibilityLabel="Exit guided tour"
@@ -307,9 +308,9 @@ function GuidedTourOverlay({
           </View>
           <Text style={styles.tourBody}>{step.body}</Text>
           {targetUnavailable && (
-            <Text accessibilityLiveRegion="polite" style={styles.unavailableNote}>
+            <LiveText style={styles.unavailableNote}>
               This part of the app is still loading. You can continue the guide and return to it later.
-            </Text>
+            </LiveText>
           )}
           <View
             accessibilityLabel={`Step ${stepIndex + 1} of ${GUIDED_TOUR_STEPS.length}`}
@@ -388,7 +389,7 @@ function createStyles(theme: MobileTheme) {
     },
     tourHeader: { alignItems: 'flex-start', flexDirection: 'row', gap: 12 },
     tourHeaderCopy: { flex: 1 },
-    tourStep: { color: theme.accent, fontSize: 11, fontWeight: '900', letterSpacing: 1 },
+    tourStep: { color: theme.accent, fontSize: 12, fontWeight: '900', letterSpacing: 1 },
     tourTitle: { color: theme.text, fontSize: 22, fontWeight: '800', lineHeight: 28, marginTop: 6 },
     tourBody: { color: theme.mutedText, fontSize: 15, lineHeight: 22, marginTop: 12 },
     unavailableNote: { color: theme.warning, fontSize: 13, lineHeight: 19, marginTop: 10 },

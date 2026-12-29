@@ -69,10 +69,7 @@ describe('NumericField', () => {
 
     expect(onChange).not.toHaveBeenCalled();
     expect(input.props.value).toBe('9');
-    expect(
-      screen.getByText('Reasoning multiplier must be between 1 and 5. Edit the value to continue.').props
-        .accessibilityLiveRegion,
-    ).toBe('polite');
+    expect(screen.getByText('Enter a number between 1 and 5.').props.accessibilityLiveRegion).toBe('polite');
   });
 
   test('retains an empty draft with actionable feedback instead of silently reverting', async () => {

@@ -12,18 +12,15 @@ import {
 
 import { AppText as Text } from '@/components/AppText';
 import { CountryBadge } from '@/components/CountryBadge';
-import {
-  buildComparisonShareText,
-  formatMoney,
-  formatPercent,
-  type Catalog,
-  type ComparisonRow,
-} from '@promptspend/core';
+import { buildComparisonShareText, type Catalog, type ComparisonRow } from '@promptspend/core';
 
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import { assertNumericDraftsValid } from '@/lib/numericDrafts';
 import { trackEvent } from '@/lib/usageStats';
+import { LiveView } from '@/components/Live';
+import { formatMoney, formatPercent, formatCount } from '@/lib/format';
+import { STACK_FROM_FONT_SCALE } from '@/theme/tokens';
 
 interface ComparisonResultProps {
   catalog: Catalog;
@@ -39,6 +36,7 @@ export function ComparisonResult({ catalog, rows, validateAction, wrapTourTarget
   const shareButtonRef = useRef<HostInstance>(null);
   const [isSharing, setIsSharing] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
+  const stacked = fontScale >= STACK_FROM_FONT_SCALE;
   const useGrid = width >= 760 && fontScale <= 1.2;
   const cheapest = rows[0];
   const priciest = rows[rows.length - 1];
@@ -89,8 +87,14 @@ export function ComparisonResult({ catalog, rows, validateAction, wrapTourTarget
   const summary = (
     <View>
       <Text style={styles.eyebrow}>LOWEST ESTIMATED COST</Text>
-      <Text style={styles.monthlyCost}>{formatMoney(cheapest.scaled.perMonth)}</Text>
-      <Text style={styles.monthlyLabel}>per month · {cheapest.model.displayName}</Text>
+      <View
+        accessible
+        accessibilityLabel={`${formatMoney(cheapest.scaled.perMonth)} per month, ${cheapest.model.displayName}`}
+        accessibilityRole="summary"
+      >
+        <Text style={styles.monthlyCost}>{formatMoney(cheapest.scaled.perMonth)}</Text>
+        <Text style={styles.monthlyLabel}>per month · {cheapest.model.displayName}</Text>
+      </View>
 
       {rows.length > 1 && priciest && (
         <View style={styles.savingsCallout}>
@@ -105,16 +109,12 @@ export function ComparisonResult({ catalog, rows, validateAction, wrapTourTarget
   );
 
   return (
-    <View
-      accessibilityLabel={`${rows.length} model cost comparison. ${cheapest.model.displayName} has the lowest estimated monthly cost at ${formatMoney(cheapest.scaled.perMonth)}.`}
-      style={styles.resultCard}
-    >
+    <View style={styles.resultCard}>
       {wrapTourTarget ? wrapTourTarget(summary) : summary}
 
       <View style={[styles.rows, useGrid && styles.rowsGrid]}>
         {rows.map((row, index) => (
           <View
-            accessibilityLabel={`${index + 1}. ${row.model.displayName}, ${formatMoney(row.scaled.perMonth)} per month${row.isCheapest ? ', lowest estimated cost' : `, ${formatMoney(row.deltaPerMonth)} more per month than the lowest`}.`}
             key={row.model.id}
             style={[
               styles.modelCard,
@@ -122,36 +122,66 @@ export function ComparisonResult({ catalog, rows, validateAction, wrapTourTarget
               row.isCheapest && styles.modelCardCheapest,
             ]}
           >
-            <View style={styles.modelHeader}>
+            <View style={[styles.modelHeader, stacked && styles.modelHeaderStacked]}>
               <View style={styles.rankBadge}>
                 <Text style={styles.rankText}>{index + 1}</Text>
               </View>
               <View style={styles.modelCopy}>
-                <Text style={styles.modelName}>{row.model.displayName}</Text>
+                <Text accessibilityRole="header" style={styles.modelName}>
+                  {row.model.displayName}
+                </Text>
                 <Text style={styles.provider}>{catalog.providerName(row.model)}</Text>
               </View>
               <View style={[styles.statusBadge, row.isCheapest && styles.statusBadgeCheapest]}>
-                <Text style={[styles.statusText, row.isCheapest && styles.statusTextCheapest]}>
+                <Text
+                  accessibilityLabel={
+                    row.isCheapest
+                      ? 'Lowest estimated cost'
+                      : `${formatMoney(row.deltaPerMonth)} more per month than the lowest`
+                  }
+                  style={[styles.statusText, row.isCheapest && styles.statusTextCheapest]}
+                >
                   {row.isCheapest ? 'LOWEST' : `+${formatMoney(row.deltaPerMonth)}/MO`}
                 </Text>
               </View>
             </View>
 
-            <Text style={styles.rowMonthly}>{formatMoney(row.scaled.perMonth)}/mo</Text>
+            <Text
+              accessibilityLabel={`${formatMoney(row.scaled.perMonth)} per month`}
+              style={styles.rowMonthly}
+            >
+              {formatMoney(row.scaled.perMonth)}/mo
+            </Text>
             <View style={styles.rowMetrics}>
               <SmallMetric
+                stacked={stacked}
                 label="Per conversation"
                 value={formatMoney(row.breakdown.total)}
                 styles={styles}
               />
-              <SmallMetric label="Per year" value={formatMoney(row.scaled.perYear)} styles={styles} />
-              <SmallMetric label="Per user" value={formatMoney(row.scaled.costPerUser)} styles={styles} />
+              <SmallMetric
+                stacked={stacked}
+                label="Per year"
+                value={formatMoney(row.scaled.perYear)}
+                styles={styles}
+              />
+              <SmallMetric
+                stacked={stacked}
+                label="Per user"
+                value={formatMoney(row.scaled.costPerUser)}
+                styles={styles}
+              />
               {row.scaled.margin !== null && (
-                <SmallMetric label="AI margin" value={formatPercent(row.scaled.margin, 1)} styles={styles} />
+                <SmallMetric
+                  stacked={stacked}
+                  label="AI margin"
+                  value={formatPercent(row.scaled.margin, 1)}
+                  styles={styles}
+                />
               )}
             </View>
             {[...row.breakdown.warnings, ...row.breakdown.notIncluded].map((warning, warningIndex) => (
-              <View
+              <LiveView
                 accessibilityRole="alert"
                 key={`${row.model.id}-${warningIndex}`}
                 style={styles.warningCard}
@@ -160,7 +190,7 @@ export function ComparisonResult({ catalog, rows, validateAction, wrapTourTarget
                   {row.breakdown.notIncluded.includes(warning) ? 'Not included' : 'Scenario warning'}
                 </Text>
                 <Text style={styles.warningText}>{warning}</Text>
-              </View>
+              </LiveView>
             ))}
 
             {showDetails && (
@@ -176,18 +206,18 @@ export function ComparisonResult({ catalog, rows, validateAction, wrapTourTarget
                 <DetailRow label="Output" value={formatMoney(row.breakdown.outputCost)} styles={styles} />
                 <DetailRow
                   label="Input tokens"
-                  value={Math.round(row.breakdown.inputTokens).toLocaleString('en-US')}
+                  value={formatCount(row.breakdown.inputTokens)}
                   styles={styles}
                 />
                 <DetailRow
                   label="Generated output tokens"
-                  value={Math.round(row.breakdown.outputTokens).toLocaleString('en-US')}
+                  value={formatCount(row.breakdown.outputTokens)}
                   styles={styles}
                 />
                 {row.breakdown.billedOutputTokens !== row.breakdown.outputTokens && (
                   <DetailRow
                     label="Billed output tokens"
-                    value={Math.round(row.breakdown.billedOutputTokens).toLocaleString('en-US')}
+                    value={formatCount(row.breakdown.billedOutputTokens)}
                     styles={styles}
                   />
                 )}
@@ -205,7 +235,11 @@ export function ComparisonResult({ catalog, rows, validateAction, wrapTourTarget
 
       <Pressable
         accessibilityHint="Opens the system share menu with every model in this comparison"
-        accessibilityLabel="Share this PromptSpend model comparison"
+        accessibilityLabel={
+          isSharing
+            ? undefined
+            : `Share comparison of ${rows.length} ${rows.length === 1 ? 'model' : 'models'}`
+        }
         accessibilityRole="button"
         accessibilityState={{ busy: isSharing, disabled: isSharing }}
         disabled={isSharing}
@@ -243,15 +277,21 @@ function formatMultiple(value: number | null): string {
 
 function SmallMetric({
   label,
+  stacked,
   styles,
   value,
 }: {
   label: string;
+  stacked: boolean;
   styles: ReturnType<typeof createStyles>;
   value: string;
 }) {
   return (
-    <View style={styles.smallMetric}>
+    <View
+      accessible
+      accessibilityLabel={`${label}, ${value}`}
+      style={[styles.smallMetric, stacked && styles.smallMetricStacked]}
+    >
       <Text style={styles.smallMetricValue}>{value}</Text>
       <Text style={styles.smallMetricLabel}>{label}</Text>
     </View>
@@ -268,7 +308,7 @@ function DetailRow({
   value: string;
 }) {
   return (
-    <View style={styles.detailRow}>
+    <View accessible accessibilityLabel={`${label}, ${value}`} style={styles.detailRow}>
       <Text style={styles.detailLabel}>{label}</Text>
       <Text style={styles.detailValue}>{value}</Text>
     </View>
@@ -293,7 +333,7 @@ function createStyles(theme: MobileTheme) {
       gap: 8,
       padding: 20,
     },
-    eyebrow: { color: theme.accent, fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
+    eyebrow: { color: theme.accent, fontSize: 12, fontWeight: '800', letterSpacing: 1.2 },
     monthlyCost: {
       color: theme.text,
       fontSize: 42,
@@ -327,6 +367,7 @@ function createStyles(theme: MobileTheme) {
     },
     modelCardGrid: { flexBasis: '48%', flexGrow: 1 },
     modelCardCheapest: { borderColor: theme.savings, borderWidth: 2 },
+    modelHeaderStacked: { flexWrap: 'wrap' },
     modelHeader: { alignItems: 'center', flexDirection: 'row', gap: 10 },
     rankBadge: {
       alignItems: 'center',
@@ -339,7 +380,7 @@ function createStyles(theme: MobileTheme) {
     rankText: { color: theme.accent, fontSize: 12, fontWeight: '800' },
     modelCopy: { flex: 1, gap: 2 },
     modelName: { color: theme.text, fontSize: 15, fontWeight: '800', lineHeight: 20 },
-    provider: { color: theme.mutedText, fontSize: 11, lineHeight: 15 },
+    provider: { color: theme.mutedText, fontSize: 12, lineHeight: 16 },
     statusBadge: {
       backgroundColor: theme.accentSoft,
       borderRadius: 6,
@@ -347,7 +388,7 @@ function createStyles(theme: MobileTheme) {
       paddingVertical: 5,
     },
     statusBadgeCheapest: { backgroundColor: theme.savings },
-    statusText: { color: theme.accent, fontSize: 9, fontWeight: '800' },
+    statusText: { color: theme.accent, fontSize: 12, fontWeight: '800' },
     statusTextCheapest: { color: theme.onAccent },
     rowMonthly: {
       color: theme.text,
@@ -358,9 +399,10 @@ function createStyles(theme: MobileTheme) {
       lineHeight: 32,
     },
     rowMetrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+    smallMetricStacked: { flexBasis: '100%' },
     smallMetric: { flexBasis: '42%', flexGrow: 1, gap: 3 },
     smallMetricValue: { color: theme.text, fontSize: 14, fontVariant: ['tabular-nums'], fontWeight: '700' },
-    smallMetricLabel: { color: theme.mutedText, fontSize: 10, lineHeight: 14 },
+    smallMetricLabel: { color: theme.mutedText, fontSize: 12, lineHeight: 16 },
     warningCard: {
       backgroundColor: theme.background,
       borderColor: theme.warning,
@@ -369,8 +411,8 @@ function createStyles(theme: MobileTheme) {
       gap: 3,
       padding: 10,
     },
-    warningTitle: { color: theme.warning, fontSize: 11, fontWeight: '800' },
-    warningText: { color: theme.text, fontSize: 11, lineHeight: 16 },
+    warningTitle: { color: theme.warning, fontSize: 12, fontWeight: '800' },
+    warningText: { color: theme.text, fontSize: 12, lineHeight: 16 },
     shareButton: {
       alignItems: 'center',
       backgroundColor: theme.accentSoft,
@@ -403,7 +445,7 @@ function createStyles(theme: MobileTheme) {
     detailRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 30 },
     detailLabel: { color: theme.mutedText, fontSize: 12 },
     detailValue: { color: theme.text, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '700' },
-    assumptionText: { color: theme.mutedText, fontSize: 11, lineHeight: 16 },
+    assumptionText: { color: theme.mutedText, fontSize: 12, lineHeight: 16 },
     pressed: { opacity: 0.65 },
     disabled: { opacity: 0.5 },
   });

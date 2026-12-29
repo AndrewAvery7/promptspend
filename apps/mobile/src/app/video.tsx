@@ -17,6 +17,7 @@ import { APP_ROUTES, videoModelHref } from '@/lib/routes';
 import type { MobileTheme } from '@/theme/tokens';
 import { PRICE_RECHECK_MS, useOnReturn } from '@/lib/useOnReturn';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { LiveText, LiveView } from '@/components/Live';
 
 export { ScreenErrorBoundary as ErrorBoundary } from '@/components/ErrorScreen';
 
@@ -128,19 +129,15 @@ export default function VideoScreen() {
             </View>
           )}
 
-          {result?.warning ? (
-            <Text accessibilityLiveRegion="polite" style={styles.warning}>
-              {result.warning}
-            </Text>
-          ) : null}
+          {result?.warning ? <LiveText style={styles.warning}>{result.warning}</LiveText> : null}
 
           {!catalog ? (
-            <View accessibilityLiveRegion="polite" style={styles.gateCard}>
+            <LiveView style={styles.gateCard}>
               <Text accessibilityRole="header" style={styles.gateTitle}>
                 {error ? 'Video prices paused' : 'Loading video prices…'}
               </Text>
               {error ? <Text style={styles.gateText}>{error} Pull down to try again.</Text> : null}
-            </View>
+            </LiveView>
           ) : model ? (
             <VideoModelDetail
               catalog={catalog}

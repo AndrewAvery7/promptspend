@@ -9,6 +9,7 @@ import { MAX_SAVED_DATA_BYTES, mergeSummary, readSavedDataFile, savedDataFile } 
 import { useLaunchState } from '@/state/useLaunchState';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { LiveText } from '@/components/Live';
 
 /** Export and import of what this device keeps, since nothing is kept anywhere else. */
 export function SavedDataTransfer() {
@@ -82,11 +83,7 @@ export function SavedDataTransfer() {
           styles={styles}
         />
       </View>
-      {notice && (
-        <Text accessibilityLiveRegion="polite" style={styles.body}>
-          {notice}
-        </Text>
-      )}
+      {notice && <LiveText style={styles.body}>{notice}</LiveText>}
     </View>
   );
 }

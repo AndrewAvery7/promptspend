@@ -1,3 +1,5 @@
+import { decimalSeparator, formatNumber } from './format';
+
 export interface NumericDraftOptions {
   label: string;
   min: number;
@@ -35,17 +37,36 @@ export function roundDecimalToStep(text: string, step: number): number {
   return Number(`${intervals * intervalCoefficient * sign}e-${scale}`);
 }
 
+function rangeMessage(min: number, max: number): string {
+  return `Enter a number between ${formatNumber(min)} and ${formatNumber(max)}.`;
+}
+
+/** Away from its field, a message has to say which field it is about. */
+export function labeledMessage(label: string, message: string): string {
+  return message.startsWith('Enter ') ? `${label}: ${message}` : message;
+}
+
 export function parseNumericDraft(text: string, options: NumericDraftOptions): NumericDraftResult {
   const { label, min, max, step } = options;
   if (!Number.isFinite(step) || step <= 0 || !Number.isFinite(min) || !Number.isFinite(max) || min > max) {
     return { kind: 'invalid', message: `${label} is unavailable because its input limits are invalid.` };
   }
   if (text.length > MAX_NUMERIC_DRAFT_CHARACTERS) {
-    return { kind: 'invalid', message: `${label} is too long. Enter a number between ${min} and ${max}.` };
+    return { kind: 'invalid', message: rangeMessage(min, max) };
   }
   const trimmed = text.trim();
   let normalized = trimmed;
-  if (step < 1) {
+  if (
+    decimalSeparator() === ',' &&
+    /^-?\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(trimmed) &&
+    (step >= 1 || trimmed.includes(','))
+  ) {
+    // "1.000" means one thousand on this phone. A field with decimals still
+    // reads a lone point as a decimal point, because the app writes one there.
+    normalized = trimmed.replaceAll('.', '').replace(',', '.');
+  } else if (decimalSeparator() === ',' && /^-?\d+,\d+$/.test(trimmed)) {
+    normalized = trimmed.replace(',', '.');
+  } else if (step < 1) {
     const groupedDecimal = /^-?\d{1,3}(?:,\d{3})+\.\d+$/.test(trimmed);
     const ambiguousSingleComma = /^-?\d{1,3},\d{3}$/.test(trimmed);
     if (groupedDecimal) {
@@ -66,7 +87,8 @@ export function parseNumericDraft(text: string, options: NumericDraftOptions): N
     normalized === '-' ||
     normalized === '.' ||
     normalized === '-.' ||
-    /^-?\d+\.$/.test(normalized)
+    /^-?\d+\.$/.test(normalized) ||
+    (step < 1 && /^-?\d*,$/.test(normalized))
   ) {
     return { kind: 'incomplete', message: `Finish entering ${label.toLowerCase()} before continuing.` };
   }
@@ -77,14 +99,17 @@ export function parseNumericDraft(text: string, options: NumericDraftOptions): N
   if (!Number.isFinite(parsed) || parsed < min || parsed > max) {
     return {
       kind: 'invalid',
-      message: `${label} must be between ${min} and ${max}. Edit the value to continue.`,
+      message: rangeMessage(min, max),
     };
   }
   const value = Math.min(max, Math.max(min, roundDecimalToStep(normalized, step)));
   return {
     kind: 'valid',
     value,
-    message: value === parsed ? null : `${label} uses ${value}, rounded to the nearest ${step}.`,
+    message:
+      value === parsed
+        ? null
+        : `${label} uses ${formatNumber(value)}, rounded to the nearest ${formatNumber(step)}.`,
   };
 }
 

@@ -1,6 +1,5 @@
 import {
   SUGGESTED_CACHE_SHARE,
-  formatMoney,
   priceModel,
   type ComparisonRow,
   type EngineOptions,
@@ -9,6 +8,7 @@ import {
   type ScaledCost,
   type Workload,
 } from '@promptspend/core';
+import { formatMoney, formatCount } from './format';
 
 export type SavingsLeverKind = 'batch' | 'cache' | 'model' | 'output' | 'turns';
 
@@ -85,7 +85,7 @@ export function buildSavingsPlaybook({
     const after = priceScenario(model, { ...workload, outputTokens: proposed }, scale, options);
     addLever(
       {
-        basis: `Previews a 20% reduction from ${Math.round(workload.outputTokens).toLocaleString()} to ${proposed.toLocaleString()} output tokens per turn.`,
+        basis: `Previews a 20% reduction from ${formatCount(workload.outputTokens)} to ${formatCount(proposed)} output tokens per turn.`,
         caution:
           'Use a representative response sample; aggressive length limits can reduce usefulness or omit required detail.',
         id: 'output-20',

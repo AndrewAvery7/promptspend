@@ -14,6 +14,7 @@ import type { MobileTheme } from '@/theme/tokens';
 import { modelRateDisplay } from '@/lib/pricingDisplay';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import { getUsageStatsEnabled, type LinkName, setUsageStatsEnabled, trackEvent } from '@/lib/usageStats';
+import { LiveView } from '@/components/Live';
 
 const REPO_URL = 'https://github.com/AndrewAvery7/promptspend';
 const FEED_URL = `${REPO_URL}/commits/main/public/data/pricing.json.atom`;
@@ -41,13 +42,11 @@ export function DataSection({
   asOf,
   catalog,
   onOpenHelp,
-  preferencesToken,
   tourScrollRef,
 }: {
   asOf: Date;
   catalog?: Catalog | null;
   onOpenHelp: () => void;
-  preferencesToken?: string;
   tourScrollRef?: RefObject<ScrollViewInstance | null>;
 }) {
   const { theme } = useMobileTheme();
@@ -95,11 +94,7 @@ export function DataSection({
       </View>
 
       {catalog ? (
-        <EmailAlertCenter
-          catalog={catalog}
-          preferencesToken={preferencesToken}
-          tourScrollRef={tourScrollRef}
-        />
+        <EmailAlertCenter catalog={catalog} tourScrollRef={tourScrollRef} />
       ) : (
         <Card styles={styles} title="Pricing data and alert setup are temporarily unavailable">
           <Text style={styles.body}>
@@ -110,9 +105,9 @@ export function DataSection({
       )}
 
       {notice && (
-        <View accessibilityLiveRegion="polite" style={styles.notice}>
+        <LiveView style={styles.notice}>
           <Text style={styles.noticeText}>{notice}</Text>
-        </View>
+        </LiveView>
       )}
 
       {catalog && (
@@ -160,12 +155,12 @@ export function DataSection({
             </View>
           )}
           {health?.outcome === 'degraded' && (
-            <View accessibilityRole="alert" style={styles.warning}>
+            <LiveView accessibilityRole="alert" style={styles.warning}>
               <Text style={styles.warningText}>
                 The last run was degraded and published nothing.{' '}
                 {health.problems.join('; ') || 'A source was unavailable.'}
               </Text>
-            </View>
+            </LiveView>
           )}
           <Action
             label="Open the public sync manifest"
@@ -351,7 +346,7 @@ function Card({ children, styles, title }: { children: React.ReactNode; styles: 
 
 function Metric({ label, styles, value }: { label: string; styles: Styles; value: string }) {
   return (
-    <View style={styles.metric}>
+    <View accessible accessibilityLabel={`${label}, ${value}`} style={styles.metric}>
       <Text style={styles.metricLabel}>{label}</Text>
       <Text style={styles.metricValue}>{value}</Text>
     </View>
@@ -437,7 +432,7 @@ function createStyles(theme: MobileTheme) {
     switchCopy: { flex: 1, gap: 4 },
     switchTitle: { color: theme.text, fontSize: 15, fontWeight: '700' },
     metric: { backgroundColor: theme.surfaceRaised, borderRadius: 10, gap: 3, padding: 12 },
-    metricLabel: { color: theme.mutedText, fontSize: 11, fontWeight: '700' },
+    metricLabel: { color: theme.mutedText, fontSize: 12, fontWeight: '700' },
     metricValue: { color: theme.text, fontSize: 15, fontVariant: ['tabular-nums'], fontWeight: '800' },
     vendorCheck: { backgroundColor: theme.accentSoft, borderRadius: 10, gap: 4, padding: 12 },
     vendorCheckValue: { color: theme.text, fontSize: 13, fontWeight: '800', lineHeight: 19 },
@@ -486,7 +481,7 @@ function createStyles(theme: MobileTheme) {
     },
     flaggedTitle: { color: theme.warning, fontSize: 14, fontWeight: '800' },
     rateText: { color: theme.text, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '700' },
-    promoText: { color: theme.accent, fontSize: 11, fontWeight: '900' },
+    promoText: { color: theme.accent, fontSize: 12, fontWeight: '900' },
     notice: { backgroundColor: theme.accentSoft, borderRadius: 10, padding: 12 },
     noticeText: { color: theme.accent, fontSize: 13, fontWeight: '800' },
     pressed: { opacity: 0.68 },
