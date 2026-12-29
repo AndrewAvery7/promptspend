@@ -1,6 +1,7 @@
 import { lazy, useCallback, useState, type ReactNode } from 'react';
 import type { Catalog } from '@/lib/pricing/catalog';
-import { PRICING_SCOPE, PRIVACY_URL } from '@/config';
+import { PRICING_SCOPE, PRICING_SCOPE_WITH_TOOLS, PRIVACY_URL } from '@/config';
+import { isAgentRun } from '@/lib/engine/cost';
 import { formatCount, formatTokens } from '@/lib/engine/format';
 import { reusesHistory, reusesPrompt } from '@/lib/pricing/caching';
 import { LIMITS, shareUrl, type Scenario } from '@/lib/url/scenario';
@@ -15,6 +16,7 @@ import { SyncChip } from './SyncChip';
 import { useAsOf } from './PromoRate';
 import { SavingsCallout } from './SavingsCallout';
 import { LazyView } from './LazyView';
+import { SliderField } from './SliderField';
 import { StarterPicker, activeStarter } from './StarterPicker';
 import { MobileCostBar } from './MobileCostBar';
 
@@ -68,6 +70,16 @@ const FIELD_COPY: Record<
   },
 };
 
+/** The same three boxes, as an agent run calls them. */
+const AGENT_COPY: Record<FieldKey, { label: string; note?: string }> = {
+  system: {
+    label: 'Instructions + tools',
+    note: 'Your system prompt and the tool definitions, sent at every step.',
+  },
+  user: { label: 'Task' },
+  output: { label: 'Output per step' },
+};
+
 export function EstimateView({
   catalog,
   estimator,
@@ -85,6 +97,7 @@ export function EstimateView({
     fields[key].mode === 'paste' ? (primaryTokens?.[key] ?? 0) : scenario[FIELD_COPY[key].scenarioKey];
   const conversationsPerMonth = scenario.conversationsPerDay * scenario.daysPerMonth;
   const cacheOn = scenario.cachedInputShare > 0 || scenario.cacheReuse !== 'none';
+  const agent = isAgentRun(scenario);
   const asOf = useAsOf();
   const { toggleModel } = estimator;
   const toggle = useCallback(
@@ -94,6 +107,83 @@ export function EstimateView({
     },
     [toggleModel, onToast],
   );
+
+  const sizeField = (key: FieldKey) => {
+    const copy = { ...FIELD_COPY[key], ...(agent ? AGENT_COPY[key] : {}) };
+    const state = fields[key];
+    const pasted = state.mode === 'paste';
+    const tokens = tokensOf(key);
+    const estimated = pasted && primaryTokens?.method !== 'exact';
+    return (
+      <div className="field" key={key}>
+        <div className="field__label">
+          <label htmlFor={`field-${key}`}>{copy.label}</label>
+          <span className="field__controls">
+            {pasted ? (
+              <span className={`field__value mono${estimated ? ' field__value--estimate' : ''}`}>
+                {estimated ? '≈ ' : ''}
+                {formatTokens(tokens)}
+                {estimated ? ' · est' : ' · raw text'}
+              </span>
+            ) : (
+              <NumberBox
+                id={`field-${key}-exact`}
+                label={`${copy.label}, exact tokens`}
+                value={tokens}
+                min={LIMITS[copy.scenarioKey][0]}
+                max={LIMITS[copy.scenarioKey][1]}
+                step={copy.step}
+                whole
+                unit="tokens"
+                onChange={(value) => estimator.updateNumber(copy.scenarioKey, value)}
+              />
+            )}
+            <span className="mode-switch" role="group" aria-label={`${copy.label} input mode`}>
+              <button
+                type="button"
+                aria-pressed={state.mode === 'slider'}
+                onClick={() => estimator.setFieldMode(key, 'slider')}
+              >
+                Slider
+              </button>
+              <button
+                type="button"
+                aria-pressed={pasted}
+                onClick={() => estimator.setFieldMode(key, 'paste')}
+              >
+                Paste text
+              </button>
+            </span>
+          </span>
+        </div>
+        {!pasted ? (
+          <input
+            id={`field-${key}`}
+            type="range"
+            min={0}
+            max={copy.max}
+            step={copy.step}
+            value={scenario[copy.scenarioKey]}
+            aria-valuetext={`${formatCount(scenario[copy.scenarioKey])} tokens`}
+            onChange={(event) => estimator.updateNumber(copy.scenarioKey, Number(event.target.value))}
+          />
+        ) : (
+          <textarea
+            id={`field-${key}`}
+            data-clarity-mask="true"
+            value={state.text}
+            maxLength={MAX_PASTE_CHARS}
+            placeholder={copy.placeholder}
+            onChange={(event) => {
+              const result = estimator.setFieldText(key, event.target.value);
+              if (!result.ok && result.reason) onToast(result.reason);
+            }}
+          />
+        )}
+        {copy.note && <p className="field__note">{copy.note}</p>}
+      </div>
+    );
+  };
 
   return (
     <section aria-labelledby="estimate-heading">
@@ -150,11 +240,19 @@ export function EstimateView({
             id="panel-workload"
             titleId="workload-title"
             number={2}
-            title="One conversation"
-            help="Describe a single typical conversation. Scale, comparison and margin all multiply out from this."
-            summary={`${scenario.turns} ${scenario.turns === 1 ? 'turn' : 'turns'} of ${formatCount(
-              tokensOf('system') + tokensOf('user'),
-            )} tokens in, ${formatCount(tokensOf('output'))} out${cacheOn ? ', with caching' : ''}`}
+            title={agent ? 'One agent run' : 'One conversation'}
+            help={
+              agent
+                ? 'One run is one task, from start to finish. The agent calls the model at every step until it is done.'
+                : 'Describe a single typical conversation. Scale, comparison and margin all multiply out from this.'
+            }
+            summary={
+              agent
+                ? `${scenario.turns} steps, ${formatCount(tokensOf('system') + tokensOf('user'))} tokens to start, ${formatCount(scenario.followUpTokens ?? 0)} more a step${cacheOn ? ', with caching' : ''}`
+                : `${scenario.turns} ${scenario.turns === 1 ? 'turn' : 'turns'} of ${formatCount(
+                    tokensOf('system') + tokensOf('user'),
+                  )} tokens in, ${formatCount(tokensOf('output'))} out${cacheOn ? ', with caching' : ''}`
+            }
           >
             <p className="note">
               <svg
@@ -179,111 +277,64 @@ export function EstimateView({
               </span>
             </p>
 
-            {(Object.keys(FIELD_COPY) as FieldKey[]).map((key) => {
-              const copy = FIELD_COPY[key];
-              const state = fields[key];
-              const pasted = state.mode === 'paste';
-              const tokens = tokensOf(key);
-              const estimated = pasted && primaryTokens?.method !== 'exact';
-              return (
-                <div className="field" key={key}>
-                  <div className="field__label">
-                    <label htmlFor={`field-${key}`}>{copy.label}</label>
-                    <span className="field__controls">
-                      {pasted ? (
-                        <span className={`field__value mono${estimated ? ' field__value--estimate' : ''}`}>
-                          {estimated ? '≈ ' : ''}
-                          {formatTokens(tokens)}
-                          {estimated ? ' · est' : ' · raw text'}
-                        </span>
-                      ) : (
-                        <NumberBox
-                          id={`field-${key}-exact`}
-                          label={`${copy.label}, exact tokens`}
-                          value={tokens}
-                          min={LIMITS[copy.scenarioKey][0]}
-                          max={LIMITS[copy.scenarioKey][1]}
-                          step={copy.step}
-                          whole
-                          unit="tokens"
-                          onChange={(value) => estimator.updateNumber(copy.scenarioKey, value)}
-                        />
-                      )}
-                      <span className="mode-switch" role="group" aria-label={`${copy.label} input mode`}>
-                        <button
-                          type="button"
-                          aria-pressed={state.mode === 'slider'}
-                          onClick={() => estimator.setFieldMode(key, 'slider')}
-                        >
-                          Slider
-                        </button>
-                        <button
-                          type="button"
-                          aria-pressed={pasted}
-                          onClick={() => estimator.setFieldMode(key, 'paste')}
-                        >
-                          Paste text
-                        </button>
-                      </span>
-                    </span>
-                  </div>
-                  {!pasted ? (
-                    <input
-                      id={`field-${key}`}
-                      type="range"
-                      min={0}
-                      max={copy.max}
-                      step={copy.step}
-                      value={scenario[copy.scenarioKey]}
-                      aria-valuetext={`${formatCount(scenario[copy.scenarioKey])} tokens`}
-                      onChange={(event) =>
-                        estimator.updateNumber(copy.scenarioKey, Number(event.target.value))
-                      }
-                    />
-                  ) : (
-                    <textarea
-                      id={`field-${key}`}
-                      data-clarity-mask="true"
-                      value={state.text}
-                      maxLength={MAX_PASTE_CHARS}
-                      placeholder={copy.placeholder}
-                      onChange={(event) => {
-                        const result = estimator.setFieldText(key, event.target.value);
-                        if (!result.ok && result.reason) onToast(result.reason);
-                      }}
-                    />
-                  )}
-                  {copy.note && <p className="field__note">{copy.note}</p>}
-                </div>
-              );
-            })}
-
-            <div className="field">
-              <div className="field__label">
-                <label htmlFor="field-turns">Turns per conversation</label>
-                <NumberBox
-                  id="field-turns-exact"
-                  label="Turns per conversation, exact number"
-                  value={scenario.turns}
-                  min={LIMITS.turns[0]}
-                  max={LIMITS.turns[1]}
-                  whole
-                  unit="turns"
-                  onChange={(value) => estimator.updateNumber('turns', value)}
-                />
-              </div>
-              <input
-                id="field-turns"
-                type="range"
-                min={1}
-                max={30}
-                step={1}
-                value={scenario.turns}
-                aria-valuetext={`${scenario.turns} ${scenario.turns === 1 ? 'turn' : 'turns'}`}
-                onChange={(event) => estimator.updateNumber('turns', Number(event.target.value))}
-              />
-              <p className="field__note">Every turn re-sends the history — cost compounds.</p>
+            <div className="run-switch" role="group" aria-label="What to price">
+              {[false, true].map((run) => (
+                <button
+                  key={String(run)}
+                  type="button"
+                  aria-pressed={agent === run}
+                  onClick={() => estimator.setAgentRun(run)}
+                >
+                  {run ? 'Agent run' : 'Chat'}
+                </button>
+              ))}
             </div>
+
+            {sizeField('system')}
+            {sizeField('user')}
+            {agent ? (
+              <>
+                <SliderField
+                  id="field-turns"
+                  label="Steps per run"
+                  field="turns"
+                  estimator={estimator}
+                  range={[1, 50]}
+                  unit="steps"
+                  say={(amount) => `${amount} steps`}
+                  note="One step is one model call. Every step re-sends all the steps before it."
+                />
+                <SliderField
+                  id="field-tool-result"
+                  label="Tool result per step"
+                  field="followUpTokens"
+                  estimator={estimator}
+                  range={[0, 16000]}
+                  step={100}
+                  unit="tokens"
+                  say={(amount) => `${amount} tokens`}
+                  note="Search results, file contents, API replies."
+                />
+                {sizeField('output')}
+                <LazyView onShown={noop}>
+                  <AgentSettings estimator={estimator} />
+                </LazyView>
+              </>
+            ) : (
+              <>
+                {sizeField('output')}
+                <SliderField
+                  id="field-turns"
+                  label="Turns per conversation"
+                  field="turns"
+                  estimator={estimator}
+                  range={[1, 30]}
+                  unit="turns"
+                  say={(amount) => `${amount} ${amount === '1' ? 'turn' : 'turns'}`}
+                  note="Every turn re-sends the history — cost compounds."
+                />
+              </>
+            )}
 
             <CachingQuestions scenario={scenario} rows={rows} onAnswer={estimator.answerCaching} />
             <Assumptions estimator={estimator} />
@@ -296,36 +347,18 @@ export function EstimateView({
             number={3}
             title="Traffic and revenue"
             help="A cost that looks free per request can be a five-figure line item per month."
-            summary={`${formatCount(scenario.conversationsPerDay)} conversations a day`}
+            summary={`${formatCount(scenario.conversationsPerDay)} ${agent ? 'runs' : 'conversations'} a day`}
           >
-            <div className="field">
-              <div className="field__label">
-                <label htmlFor="field-conv">Conversations per day</label>
-                <NumberBox
-                  id="field-conv-exact"
-                  label="Conversations per day, exact number"
-                  value={scenario.conversationsPerDay}
-                  min={LIMITS.conversationsPerDay[0]}
-                  max={LIMITS.conversationsPerDay[1]}
-                  step={10}
-                  whole
-                  unit="a day"
-                  onChange={(value) => estimator.updateNumber('conversationsPerDay', value)}
-                />
-              </div>
-              <input
-                id="field-conv"
-                type="range"
-                min={10}
-                max={50000}
-                step={10}
-                value={scenario.conversationsPerDay}
-                aria-valuetext={`${formatCount(scenario.conversationsPerDay)} conversations a day`}
-                onChange={(event) =>
-                  estimator.updateNumber('conversationsPerDay', Number(event.target.value))
-                }
-              />
-            </div>
+            <SliderField
+              id="field-conv"
+              label={agent ? 'Runs per day' : 'Conversations per day'}
+              field="conversationsPerDay"
+              estimator={estimator}
+              range={agent ? [1, 5000] : [10, 50000]}
+              step={agent ? 1 : 10}
+              unit="a day"
+              say={(amount) => `${amount} ${agent ? 'runs' : 'conversations'} a day`}
+            />
             <div className="grid-2">
               <div className="field">
                 <div className="field__label">
@@ -396,10 +429,17 @@ export function EstimateView({
               catalog={catalog}
               cacheEnabled={cacheOn}
               conversationsPerMonth={conversationsPerMonth}
+              successRate={agent ? scenario.successRate : undefined}
               asOf={asOf}
             />
-            {rows.length > 1 && <SavingsCallout rows={rows} />}
+            {rows.length > 1 && <SavingsCallout rows={rows} agent={agent} />}
           </section>
+
+          {agent && rows.length > 0 && (
+            <LazyView onShown={noop}>
+              <RunBuildUp estimator={estimator} />
+            </LazyView>
+          )}
 
           <section className="panel" aria-labelledby="insights-title">
             <div className="panel__head">
@@ -412,7 +452,10 @@ export function EstimateView({
             </div>
             <WarningList rows={rows} />
             <InsightList insights={insights} />
-            <AssumptionList rows={rows} scope={PRICING_SCOPE} />
+            <AssumptionList
+              rows={rows}
+              scope={scenario.paidToolCalls > 0 ? PRICING_SCOPE_WITH_TOOLS : PRICING_SCOPE}
+            />
           </section>
 
           {/* The comparison is the moment someone knows which models they care
@@ -503,6 +546,7 @@ function CachingQuestions({
   onAnswer: Estimator['answerCaching'];
 }) {
   const oneTurn = scenario.turns === 1;
+  const agent = isAgentRun(scenario);
   const typed = scenario.cachedInputShare > 0;
   const reads = rows.map(({ breakdown }) =>
     Math.round((breakdown.cachedTokens / Math.max(1, breakdown.inputTokens)) * 100),
@@ -519,11 +563,13 @@ function CachingQuestions({
           onChange={(event) => onAnswer('history', event.target.checked)}
         />
         <div>
-          <label htmlFor="cache-history">Reuse the conversation so far?</label>
+          <label htmlFor="cache-history">
+            {agent ? 'Reuse the run so far?' : 'Reuse the conversation so far?'}
+          </label>
           <p className="field__note">
             {oneTurn
-              ? 'One turn has no conversation to reuse yet.'
-              : 'Each turn reads the earlier ones at the lower cached price.'}
+              ? `One ${agent ? 'step' : 'turn'} has nothing to reuse yet.`
+              : `Each ${agent ? 'step' : 'turn'} reads the earlier ones at the lower cached price.`}
           </p>
         </div>
       </div>
@@ -535,9 +581,14 @@ function CachingQuestions({
           onChange={(event) => onAnswer('prompt', event.target.checked)}
         />
         <div>
-          <label htmlFor="cache-prompt">Is the system prompt shared across conversations?</label>
+          <label htmlFor="cache-prompt">
+            {agent
+              ? 'Are the instructions and tools shared across runs?'
+              : 'Is the system prompt shared across conversations?'}
+          </label>
           <p className="field__note">
-            Then it is already cached when a new one starts, if one starts every few minutes.
+            {agent ? 'Then they are' : 'Then it is'} already cached when a new one starts, if one starts every
+            few minutes.
           </p>
         </div>
       </div>
@@ -577,6 +628,7 @@ function Assumptions({ estimator }: { estimator: Estimator }) {
       : scenario.backgroundHours > 0
         ? `answers within ${scenario.backgroundHours} hours`
         : 'answers right away',
+    ...(scenario.paidToolCalls > 0 ? [`${scenario.paidToolCalls} paid tool calls`] : []),
     ...(scenario.offPeakShare > 0 ? [`${percent(scenario.offPeakShare)} off-peak`] : []),
     ...(scenario.longCache ? ['long cache'] : []),
     ...(scenario.reasoningMultiplier > 1 ? [`${scenario.reasoningMultiplier}× output for thinking`] : []),
@@ -601,6 +653,8 @@ function Assumptions({ estimator }: { estimator: Estimator }) {
 }
 
 const MoreSettings = lazy(() => import('./MoreSettings'));
+const AgentSettings = lazy(() => import('./AgentSettings'));
+const RunBuildUp = lazy(() => import('./RunBuildUp'));
 const noop = () => undefined;
 
 function shareLink(scenario: Scenario, onToast: (message: string) => void) {

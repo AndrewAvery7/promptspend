@@ -450,3 +450,6 @@ export const ANDROID_ROBOT_CREDIT =
  */
 export const PRICING_SCOPE =
   'Standard-tier, global-endpoint list prices in USD. Regional/data-residency premiums, fast and priority tiers, server-side tool fees and negotiated discounts are not included.';
+
+/** The same, for an estimate that prices some tool calls. */
+export const PRICING_SCOPE_WITH_TOOLS = PRICING_SCOPE.replace('server-side tool fees', 'other tool fees');

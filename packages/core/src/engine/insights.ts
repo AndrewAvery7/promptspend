@@ -1,4 +1,4 @@
-import type { ComparisonRow, Workload } from './cost';
+import { isAgentRun, type ComparisonRow, type Workload } from './cost';
 import { formatMoney, formatPercent } from './format';
 
 export interface Insight {
@@ -55,7 +55,7 @@ export function buildInsights(
     insights.push({
       id: 'history-share',
       learnId: 'history-compounds',
-      text: `Re-sent history is **${write.percent(historyShare)}** of input tokens at ${workload.turns} turns — long conversations compound.`,
+      text: `Re-sent history is **${write.percent(historyShare)}** of input tokens at ${workload.turns} ${isAgentRun(workload) ? 'steps — long runs' : 'turns — long conversations'} compound.`,
     });
   }
 

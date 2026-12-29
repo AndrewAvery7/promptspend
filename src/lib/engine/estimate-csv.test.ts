@@ -38,6 +38,12 @@ function recalculate(notes: Map<string, string>, row: Record<string, string>): n
   const long = rate('long_context_from_tokens', Infinity);
   const [multiplier, cachedMultiplier] = [n('rate_multiplier'), n('cached_input_multiplier')];
   const [system, user, output] = [n('system_tokens'), n('user_tokens_per_turn'), n('output_tokens_per_turn')];
+  // An agent run brings a tool result to each later step, a chat another message.
+  const later = Number(notes.get('new input at each later step') ?? user);
+  const tools =
+    (Number(notes.get('paid tool calls per conversation')) *
+      Number(notes.get('US dollars per 1,000 paid tool calls'))) /
+    1000;
   const minimum = n('cache_minimum_tokens');
   const reuse = notes.get('cache reuse')!;
   const history = reuse.includes('conversation so far') && turns > 1;
@@ -46,7 +52,7 @@ function recalculate(notes: Map<string, string>, row: Record<string, string>): n
   let total = 0;
   let saved = 0;
   for (let turn = 0; turn < turns; turn += 1) {
-    const request = system + user + turn * (user + output);
+    const request = system + user + turn * (later + output);
     const tier = request >= long ? 'long_context_' : '';
     const input = n(`${tier}input_per_1m`);
     const cachedRate = rate(`${tier}cached_input_per_1m`, NaN);
@@ -69,7 +75,7 @@ function recalculate(notes: Map<string, string>, row: Record<string, string>): n
     total += Math.round(output * reasoning) * n(`${tier}output_per_1m`) * multiplier;
   }
   const retries = Number.parseFloat(notes.get('requests sent again')!) / 100;
-  return (total * (1 + retries)) / 1e6;
+  return (total * (1 + retries)) / 1e6 + tools;
 }
 
 const scenarios: Record<string, Partial<Scenario>> = {
@@ -90,6 +96,18 @@ const scenarios: Record<string, Partial<Scenario>> = {
   },
   'a long cache, and work that can wait': { cacheReuse: 'history', longCache: true, backgroundHours: 8 },
   'off-peak work with a shared prompt': { systemTokens: 6000, cacheReuse: 'prompt', offPeakShare: 0.79 },
+  'an agent run with web searches': {
+    systemTokens: 6000,
+    userTokens: 500,
+    outputTokens: 400,
+    turns: 12,
+    followUpTokens: 1500,
+    cacheReuse: 'both',
+    retryRate: 0.1,
+    successRate: 0.8,
+    paidToolCalls: 3,
+    toolCallPrice: 14,
+  },
   'cached batch work': { cacheReuse: 'history', useBatchApi: true },
 };
 
@@ -118,6 +136,7 @@ describe('estimateCsv', () => {
         userTokens: scenario.userTokens,
         outputTokens: scenario.outputTokens,
         turns: scenario.turns,
+        followUpTokens: scenario.followUpTokens,
       },
       scenario,
       { ...scenario, asOf: NOW },

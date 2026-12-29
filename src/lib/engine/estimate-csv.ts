@@ -11,9 +11,9 @@ import { withScheduled } from '@/lib/pricing/options';
 import { isVendorChecked } from '@/lib/pricing/provenance';
 import type { Model } from '@/lib/pricing/types';
 import { cacheMinimumTokens, reusesHistory, reusesPrompt } from '@/lib/pricing/caching';
-import { PRICING_SCOPE } from '@/config';
+import { PRICING_SCOPE, PRICING_SCOPE_WITH_TOOLS } from '@/config';
 import { encodeScenario, type Scenario } from '@/lib/url/scenario';
-import { effectivePricing, type ComparisonRow } from './cost';
+import { costPerSuccess, effectivePricing, isAgentRun, type ComparisonRow } from './cost';
 import { csvDocument } from './csv';
 
 export interface EstimateCsvInput {
@@ -28,6 +28,7 @@ export interface EstimateCsvInput {
 }
 
 export function estimateCsv({ rows, catalog, scenario, tokensFor, pageUrl, now }: EstimateCsvInput): string {
+  const agent = isAgentRun(scenario);
   const assumptions = [...new Set(rows.flatMap((row) => row.breakdown.assumptions))];
   const warnings = [...new Set(rows.flatMap((row) => row.breakdown.warnings))];
   const notIncluded = [...new Set(rows.flatMap((row) => row.breakdown.notIncluded))];
@@ -38,8 +39,17 @@ export function estimateCsv({ rows, catalog, scenario, tokensFor, pageUrl, now }
     ['open this estimate', `${pageUrl}?${encodeScenario(scenario)}`],
     ['prices last changed', catalog.pricesLastChanged() ?? 'none recorded'],
     ['sources last checked', catalog.sourcesLastChecked() ?? 'unknown'],
-    ['scope', PRICING_SCOPE],
+    ['scope', scenario.paidToolCalls > 0 ? PRICING_SCOPE_WITH_TOOLS : PRICING_SCOPE],
+    ['priced as', agent ? 'an agent run: a turn is a step, a conversation is a run' : 'a conversation'],
     ['turns per conversation', scenario.turns],
+    ...(agent
+      ? [
+          ['new input at each later step', scenario.followUpTokens],
+          ['runs that succeed', `${Math.round(scenario.successRate * 100)}%`],
+        ]
+      : []),
+    ['paid tool calls per conversation', scenario.paidToolCalls],
+    ['US dollars per 1,000 paid tool calls', scenario.toolCallPrice],
     ['conversations per day', scenario.conversationsPerDay],
     ['days per month', scenario.daysPerMonth],
     ['monthly active users', scenario.monthlyActiveUsers],
@@ -128,6 +138,11 @@ export function estimateCsv({ rows, catalog, scenario, tokensFor, pageUrl, now }
     ['peak_request_tokens', ({ breakdown }) => Math.round(breakdown.peakRequestTokens)],
     ['long_context_turns', ({ breakdown }) => breakdown.longContextTurns],
     ['cost_per_conversation', ({ scaled }) => scaled.perConversation.toFixed(6)],
+    [
+      'cost_per_successful_task',
+      ({ scaled }) =>
+        agent ? costPerSuccess(scaled.perConversation, scenario.successRate)?.toFixed(6) : undefined,
+    ],
     ['cost_per_month', ({ scaled }) => scaled.perMonth.toFixed(2)],
     ['cost_per_month_after_promotion', ({ yearAhead }) => yearAhead.promo?.perMonthAfter.toFixed(2)],
     ['cost_per_year', ({ scaled }) => scaled.perYear.toFixed(2)],

@@ -133,6 +133,8 @@ const PLAIN = {
   offPeakShare: 0,
   retryRate: 0,
   daysPerMonth: 30,
+  followUpTokens: undefined,
+  paidToolCalls: 0,
 } as const satisfies Partial<Scenario>;
 
 /**

@@ -15,7 +15,14 @@ export interface Workload {
   outputTokens: number;
   /** Turns in a single conversation; turn N re-sends turns 1..N-1 as input. */
   turns: number;
+  /** New input at each turn after the first, where that is not another user
+   *  message. Set, it makes this an agent run: the user message is the task,
+   *  a turn is a step, and this is what a tool sends back at each one. */
+  followUpTokens?: number;
 }
+
+/** An agent run rather than a conversation. */
+export const isAgentRun = (w: Workload): boolean => w.followUpTokens !== undefined;
 
 export interface EngineOptions {
   /** Fraction of every request (0–1) read from the prompt cache: a hit rate
@@ -36,6 +43,10 @@ export interface EngineOptions {
   offPeakShare: number;
   /** Fraction of requests (0–1) that fail and are sent, and billed, again. */
   retryRate: number;
+  /** Tool calls in one conversation or run that a vendor bills by the call. */
+  paidToolCalls: number;
+  /** What those calls cost, in US dollars per 1,000. */
+  toolCallPrice: number;
   /** Date used to decide whether promotional pricing is still in effect. */
   asOf: Date;
 }
@@ -58,6 +69,8 @@ export const DEFAULT_OPTIONS: Omit<EngineOptions, 'asOf'> = {
   backgroundHours: 0,
   offPeakShare: 0,
   retryRate: 0,
+  paidToolCalls: 0,
+  toolCallPrice: 10,
 };
 
 /** The cache share applied when the visitor switches caching on. */
@@ -85,6 +98,9 @@ export interface SessionTokens {
  *   input  = T·(system + user) + (user + output)·T·(T−1)/2
  *   output = T·output
  *
+ * In an agent run the user message is sent once and each later turn brings a
+ * tool result instead, so `user` in the second term is that result.
+ *
  * The second term is why long conversations get expensive faster than people
  * expect: it grows with the square of the turn count.
  */
@@ -94,15 +110,19 @@ export function sessionTokens(w: Workload): SessionTokens {
   const user = Math.max(0, w.userTokens);
   const output = Math.max(0, w.outputTokens);
 
-  const historyPairs = (turns * (turns - 1)) / 2;
-  const historyTokens = historyPairs * (user + output);
+  const added = followUp(w) + output;
+
+  const inputTokens = turns * (system + user) + ((turns * (turns - 1)) / 2) * added;
   return {
-    inputTokens: turns * (system + user) + historyTokens,
+    inputTokens,
     outputTokens: turns * output,
-    historyTokens,
-    peakRequestTokens: system + user + (turns - 1) * (user + output),
+    // All of it except the instructions and what each turn sends for the first time.
+    historyTokens: inputTokens - turns * system - user - (turns - 1) * followUp(w),
+    peakRequestTokens: system + user + (turns - 1) * added,
   };
 }
+
+const followUp = (w: Workload): number => Math.max(0, w.followUpTokens ?? w.userTokens);
 
 /**
  * The most of a conversation's input that can come from its own cache.
@@ -226,6 +246,10 @@ export interface CostBreakdown extends SessionTokens {
   /** Net saving from caching: uncached input minus (cached input + writes). */
   cacheSavings: number;
   outputCost: number;
+  /** Tools the vendor bills by the call, web search for one. */
+  toolCost: number;
+  /** What each turn costs on its own, in order, before those tools. */
+  turnCosts: number[];
   total: number;
   /** What the published rates were multiplied by: batch, a background or an
    *  off-peak price. `cacheWrite` is null where writing is not charged for. */
@@ -329,6 +353,10 @@ export function conversationCost(
   const system = Math.max(0, workload.systemTokens);
   const user = Math.max(0, workload.userTokens);
   const output = Math.max(0, workload.outputTokens);
+  const added = followUp(workload) + output;
+  const agent = isAgentRun(workload);
+  const [unit, turnWord] = agent ? ['run', 'step'] : ['conversation', 'turn'];
+  const turnPico: number[] = [];
 
   let inputPico = 0;
   let inputUncachedPico = 0;
@@ -353,7 +381,8 @@ export function conversationCost(
   // over partway through. Aggregating first would price every turn wrong.
   let lastCached = 0;
   for (let turn = 1; turn <= turns; turn += 1) {
-    const requestInput = system + user + (turn - 1) * (user + output);
+    const requestInput = system + user + (turn - 1) * added;
+    const before = inputPico + cacheWritePico + outputPico;
     const useLong = long !== null && usesLongContextTier(pricing, requestInput);
     if (useLong) longContextTurns += 1;
     const rates = useLong ? long : standard;
@@ -394,6 +423,7 @@ export function conversationCost(
     const billedOutput = Math.round(output * reasoningMultiplier);
     billedOutputTokens += billedOutput;
     outputPico += charge(billedOutput, rates.output);
+    turnPico.push(inputPico + cacheWritePico + outputPico - before);
   }
 
   // OpenAI (from GPT-5.6) and Google (from January 12, 2027) save every request
@@ -436,11 +466,11 @@ export function conversationCost(
       assumptions.push(`${Math.round(cachedShare * 100)}% of input tokens assumed to hit the cache.`);
     } else {
       if (history) {
-        assumptions.push('Each turn reads the conversation so far from the cache.');
+        assumptions.push(`Each ${turnWord} reads the ${unit} so far from the cache.`);
       }
       if (reusesPrompt(opts.cacheReuse)) {
         assumptions.push(
-          'The system prompt is always in the cache already. Saving it again after a quiet spell is not counted.',
+          `The ${agent ? 'instructions and tool list are' : 'system prompt is'} always in the cache already. Saving ${agent ? 'them' : 'it'} again after a quiet spell is not counted.`,
         );
       }
     }
@@ -463,7 +493,7 @@ export function conversationCost(
   }
   if (longContextTurns > 0 && pricing.longContext) {
     assumptions.push(
-      `${longContextTurns} of ${turns} turns ${pricing.longContext.thresholdInclusive ? 'reach' : 'exceed'} ${formatTokens(pricing.longContext.thresholdTokens)} input tokens and are billed at this model’s long-context rates.`,
+      `${longContextTurns} of ${turns} ${turnWord}s ${pricing.longContext.thresholdInclusive ? 'reach' : 'exceed'} ${formatTokens(pricing.longContext.thresholdTokens)} input tokens and are billed at this model’s long-context rates.`,
     );
   } else if (long === null && tokens.peakRequestTokens > 272_000) {
     assumptions.push(
@@ -480,12 +510,12 @@ export function conversationCost(
 
   if (tokens.peakRequestTokens + generated > model.contextWindow) {
     warnings.push(
-      `The largest turn needs ${formatTokens(tokens.peakRequestTokens + generated)} tokens${withReasoning}, past ${model.displayName}’s ${formatTokens(model.contextWindow)} context window — this conversation could not actually run.`,
+      `The largest ${turnWord} needs ${formatTokens(tokens.peakRequestTokens + generated)} tokens${withReasoning}, past ${model.displayName}’s ${formatTokens(model.contextWindow)} context window — this ${agent ? 'run could not finish' : 'conversation could not actually run'}.`,
     );
   }
   if (model.maxInput !== undefined && tokens.peakRequestTokens > model.maxInput) {
     warnings.push(
-      `The largest turn needs ${formatTokens(tokens.peakRequestTokens)} input tokens, past ${model.displayName}’s ${formatTokens(model.maxInput)} input ceiling.`,
+      `The largest ${turnWord} needs ${formatTokens(tokens.peakRequestTokens)} input tokens, past ${model.displayName}’s ${formatTokens(model.maxInput)} input ceiling.`,
     );
   }
   if (model.maxOutput !== undefined && generated > model.maxOutput) {
@@ -496,12 +526,21 @@ export function conversationCost(
 
   const retryRate = clamp01(opts.retryRate);
   if (retryRate > 0) {
-    assumptions.push(`${Math.round(retryRate * 100)}% of requests fail and are paid for twice.`);
+    assumptions.push(
+      `${Math.round(retryRate * 100)}% of ${agent ? 'steps' : 'requests'} fail and are paid for twice.`,
+    );
     const again = (pico: number) => Math.round(pico * (1 + retryRate));
     inputUncachedPico = again(inputUncachedPico);
     inputPico = again(inputPico);
     cacheWritePico = again(cacheWritePico);
     outputPico = again(outputPico);
+  }
+  // A tool that is paid by the call has its own price, which no token discount
+  // touches. A step sent again is assumed to reuse the answer it already has.
+  const toolCalls = Math.max(0, opts.paidToolCalls);
+  const toolPico = Math.round(toolCalls * Math.max(0, opts.toolCallPrice) * 1e9);
+  if (toolPico > 0) {
+    assumptions.push(`${toolCalls} paid tool calls a ${unit} at $${opts.toolCallPrice} per 1,000.`);
   }
   const inputCostUncached = picoToDollars(inputUncachedPico);
   const inputCost = picoToDollars(inputPico);
@@ -517,7 +556,9 @@ export function conversationCost(
     cacheSavings: picoToDollars(inputUncachedPico - inputPico - cacheWritePico),
     outputCost,
     billedOutputTokens,
-    total: picoToDollars(inputPico + cacheWritePico + outputPico),
+    toolCost: picoToDollars(toolPico),
+    turnCosts: turnPico.map((pico) => picoToDollars(Math.round(pico * (1 + retryRate)))),
+    total: picoToDollars(inputPico + cacheWritePico + outputPico + toolPico),
     multipliers: {
       rates: batch.rates,
       cachedInput: batch.cachedInput,
@@ -552,6 +593,14 @@ export interface ScaledCost {
   margin: number | null;
   /** Conversations/day at which AI cost consumes all revenue. Null if never. */
   breakEvenConversationsPerDay: number | null;
+}
+
+/**
+ * What one finished task costs when only some runs finish it. The failed runs
+ * are paid for too, so they land on the ones that worked. Null when none do.
+ */
+export function costPerSuccess(perRun: number, successRate: number): number | null {
+  return successRate > 0 ? perRun / Math.min(1, successRate) : null;
 }
 
 export function costAtScale(perConversation: number, scale: Scale): ScaledCost {
