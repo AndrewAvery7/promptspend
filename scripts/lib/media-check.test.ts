@@ -184,7 +184,11 @@ describe('media check', () => {
     // And the morning workflow runs that script.
     const workflow = readFileSync(resolve(__dirname, '../../.github/workflows/sync-pricing.yml'), 'utf8');
     expect(workflow).toMatch(/run: npm run verify:vendors\b/);
-    expect(workflow).toContain('steps.vendors.outputs.images_new_review');
+    // A row it flags is then listed for a person, from the published file itself.
+    expect(workflow).toContain('run: npx tsx scripts/review-inbox.ts');
+    expect(readFileSync(resolve(__dirname, '../review-inbox.ts'), 'utf8')).toContain(
+      'public/data/images.json',
+    );
   });
 
   it('the morning workflow commits the image catalog and its report', () => {

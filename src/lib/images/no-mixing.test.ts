@@ -54,6 +54,10 @@ const IMAGE_FILE_READERS = new Set([
   // The alarm on the daily checks opens that step's report
   // (vendor-check-images.json), never the catalog: it reads no price.
   'scripts/watch-checks.ts',
+  // Lists the rows each catalog flags for a person, section by section, in one
+  // GitHub issue. It reads flags and notes, and writes no catalog.
+  'scripts/review-inbox.ts',
+  'scripts/lib/review-inbox.ts',
   // The image section's own pages: they build, check and describe /images/.
   'scripts/build-pages.ts',
   'scripts/check-pages.ts',

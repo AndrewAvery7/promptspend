@@ -16,7 +16,7 @@ const runGh: RunGh = (args, input) =>
  * Listed rather than searched, because GitHub's search lags behind by minutes
  * and two runs close together would each open one.
  */
-function findOpen(title: string, gh: RunGh): OpenIssue | undefined {
+export function findOpen(title: string, gh: RunGh = runGh): OpenIssue | undefined {
   const issues = JSON.parse(
     gh(['issue', 'list', '--state', 'open', '--limit', '200', '--json', 'number,title,body,author']),
   ) as (OpenIssue & { author?: { is_bot?: boolean } })[];
