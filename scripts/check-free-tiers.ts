@@ -97,8 +97,12 @@ async function renderedRead(url: string): Promise<string | undefined> {
         authorization: `Bearer ${process.env.FIRECRAWL_API_KEY}`,
       },
       // The whole page, not "main content": terms often sit in tables, FAQs
-      // and footnotes that a main-content filter throws away.
-      body: JSON.stringify({ url, formats: ['markdown'], onlyMainContent: false, waitFor: 3000 }),
+      // and footnotes that a main-content filter throws away. Read live
+      // (`maxAge: 0`): by default Firecrawl may answer from a copy up to two
+      // days old, and "still there this morning" cannot rest on one. From 27
+      // Dec such a read reported Xiaomi's top-up clause gone while the live
+      // page still printed it.
+      body: JSON.stringify({ url, formats: ['markdown'], onlyMainContent: false, waitFor: 3000, maxAge: 0 }),
     });
     if (response.status === 401 || response.status === 403) {
       const detail = (await response.text().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 200);

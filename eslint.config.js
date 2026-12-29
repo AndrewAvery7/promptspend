@@ -80,8 +80,9 @@ export default tseslint.config(
   {
     // The GitHub Action is plain ESM run by the Actions runner's Node, with no
     // build step, and its console output is the workflow-command protocol.
-    // tools/*.mjs (the Explore artifact build) is plain Node ESM the same way.
-    files: ['github-action/**/*.mjs', 'tools/**/*.mjs'],
+    // tools/*.mjs (the Explore artifact build) and the scripts the
+    // workflows run without an install are plain Node ESM the same way.
+    files: ['github-action/**/*.mjs', 'tools/**/*.mjs', 'scripts/**/*.mjs', '.github/scripts/**/*.mjs'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',

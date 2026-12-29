@@ -30,6 +30,7 @@ import { CountryFilter, countryName, emptyReason } from '@/components/CountryFil
 import { modelRateDisplay } from '@/lib/pricingDisplay';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { PriceHistoryBlock } from '@/components/PriceHistoryBlock';
 import { LiveText } from '@/components/Live';
 import { formatContext } from '@/lib/format';
 
@@ -401,6 +402,7 @@ export function CatalogExplorer({
                 {detail.provenance.reviewNote && (
                   <Text style={styles.warning}>{detail.provenance.reviewNote}</Text>
                 )}
+                <PriceHistoryBlock modelId={detail.id} />
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ selected: favoriteIds.includes(detail.id) }}

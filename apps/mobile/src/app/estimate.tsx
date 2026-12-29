@@ -27,7 +27,7 @@ import { AppText as Text, FONT_FAMILIES } from '@/components/AppText';
 import { AppFooter } from '@/components/AppFooter';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { priceModel, rankRows, SUGGESTED_CACHE_SHARE, type Model } from '@promptspend/core';
+import { LIMITS, priceModel, rankRows, SUGGESTED_CACHE_SHARE, type Model } from '@promptspend/core';
 
 import { ComparisonModelPicker } from '@/components/ComparisonModelPicker';
 import { ComparisonResult } from '@/components/ComparisonResult';
@@ -138,6 +138,8 @@ function Workspace({
   const { startTour } = useGuidedTour();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const {
+    alertRequest,
+    requestAlertsFor,
     batchEnabled,
     assertCurrentPricing,
     pricingDay,
@@ -240,6 +242,9 @@ function Workspace({
       : null,
     isFocused,
   );
+  useEffect(() => {
+    if (section === 'data' && alertRequest) scrollRef.current?.scrollTo?.({ y: 0, animated: false });
+  }, [alertRequest, section]);
   const comparisonModels = useMemo(
     () =>
       catalog
@@ -563,6 +568,10 @@ function Workspace({
             {section === 'compare' && catalog && (
               <ComparisonResult
                 catalog={catalog}
+                onAlerts={() => {
+                  requestAlertsFor(comparisonRows.map(({ model }) => model.id));
+                  navigateToSection('data');
+                }}
                 rows={comparisonRows}
                 validateAction={() => {
                   assertCurrentPricing();
@@ -590,6 +599,7 @@ function Workspace({
 
             {section === 'data' && (
               <DataSection
+                alertRequest={alertRequest}
                 asOf={pricingAsOf}
                 catalog={catalog}
                 onOpenHelp={() => router.navigate(helpHref('data-overview'))}
@@ -685,7 +695,7 @@ function Workspace({
                     helper="Sent with every request. Stable prefixes may be eligible for caching."
                     input={promptInputs.system}
                     label="System prompt"
-                    max={200000}
+                    max={LIMITS.systemTokens[1]}
                     modelName={tokenReferenceModel?.displayName ?? 'the selected model'}
                     numericValue={workload.systemTokens}
                     onModeChange={(inputMode) => updatePromptMode('system', inputMode)}
@@ -702,7 +712,7 @@ function Workspace({
                     accessibilityHint="Typical number of tokens in each new user message"
                     input={promptInputs.user}
                     label="User message"
-                    max={200000}
+                    max={LIMITS.userTokens[1]}
                     modelName={tokenReferenceModel?.displayName ?? 'the selected model'}
                     numericValue={workload.userTokens}
                     onModeChange={(inputMode) => updatePromptMode('user', inputMode)}
@@ -720,7 +730,7 @@ function Workspace({
                     helper="Paste a representative earlier response if you have one; otherwise enter an expected token count."
                     input={promptInputs.output}
                     label="Model response"
-                    max={200000}
+                    max={LIMITS.outputTokens[1]}
                     modelName={tokenReferenceModel?.displayName ?? 'the selected model'}
                     numericValue={workload.outputTokens}
                     onModeChange={(inputMode) => updatePromptMode('output', inputMode)}
@@ -736,8 +746,8 @@ function Workspace({
                   <NumericField
                     accessibilityHint="Number of back-and-forth turns in one conversation"
                     label="Turns per conversation"
-                    max={200}
-                    min={1}
+                    max={LIMITS.turns[1]}
+                    min={LIMITS.turns[0]}
                     onChange={(value) => updateWorkload('turns', value)}
                     suffix="turns"
                     value={workload.turns}
@@ -817,8 +827,8 @@ function Workspace({
                       <NumericField
                         accessibilityHint="Multiplier for hidden reasoning tokens billed at the output rate"
                         label="Reasoning token multiplier"
-                        max={5}
-                        min={1}
+                        max={LIMITS.reasoningMultiplier[1]}
+                        min={LIMITS.reasoningMultiplier[0]}
                         onChange={setReasoningMultiplier}
                         step={0.1}
                         suffix="times"
@@ -849,7 +859,7 @@ function Workspace({
                   <NumericField
                     accessibilityHint="Expected number of complete AI conversations per day"
                     label="Conversations per day"
-                    max={100000000}
+                    max={LIMITS.conversationsPerDay[1]}
                     onChange={(value) => updateWorkload('conversationsPerDay', value)}
                     suffix="per day"
                     value={workload.conversationsPerDay}
@@ -857,8 +867,8 @@ function Workspace({
                   <NumericField
                     accessibilityHint="Number of users active in a typical month"
                     label="Monthly active users"
-                    max={1000000000}
-                    min={1}
+                    max={LIMITS.monthlyActiveUsers[1]}
+                    min={LIMITS.monthlyActiveUsers[0]}
                     onChange={(value) => updateWorkload('monthlyActiveUsers', value)}
                     suffix="users"
                     value={workload.monthlyActiveUsers}
@@ -866,7 +876,7 @@ function Workspace({
                   <NumericField
                     accessibilityHint="Average monthly revenue earned from each active user"
                     label="Revenue per user per month"
-                    max={1000000}
+                    max={LIMITS.revenuePerUserPerMonth[1]}
                     onChange={(value) => updateWorkload('revenuePerUserPerMonth', value)}
                     step={0.01}
                     suffix="USD"
@@ -874,11 +884,17 @@ function Workspace({
                   />
                 </View>
 
-                <ScenarioInsights onLearn={() => navigateToSection('learn')} rows={exportRows} />
+                <ScenarioInsights
+                  onLearn={() => navigateToSection('learn')}
+                  revenuePerUser={workload.revenuePerUserPerMonth}
+                  rows={exportRows}
+                  workload={workload}
+                />
 
                 {section === 'estimate' && (
                   <>
                     <SavingsPlaybook
+                      asOf={pricingAsOf}
                       batchEnabled={batchEnabled}
                       cacheEnabled={cacheEnabled}
                       cacheSharePercent={cacheSharePercent}

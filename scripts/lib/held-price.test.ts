@@ -284,3 +284,55 @@ describe('the words shown for a held change', () => {
     expect(pendingChangeOf(PUBLISHED)).toBeUndefined();
   });
 });
+
+describe('a cached-input price only the feed carries', () => {
+  const table: Override = {
+    id: ID,
+    vendorVerified: true,
+    lastVerified: '2026-12-29',
+    verifiedUrl: 'https://example.com/pricing',
+    pricing: { input: 0.5, output: 1.5, noCachedInputPrice: true },
+  } as Override;
+
+  it('is dropped when the vendor table shows none, without announcing a price change', () => {
+    const { row, catalog } = morning({ feed: { [KEY]: entry(0.5, 1.5, 0.05) }, overrides: [table] });
+    expect(row.pricing).toEqual({ input: 0.5, output: 1.5, noCachedInputPrice: true });
+    expect(validateCatalog(catalog)).toEqual([]);
+    expect(diffCatalogs(catalogOf([PUBLISHED]), catalog).priceMoves).toEqual([]);
+    expect(row.provenance.lastChanged).toBeUndefined();
+  });
+
+  it('is asked about again the day the vendor starts printing one', () => {
+    const pricing = { input: 0.5, output: 1.5, noCachedInputPrice: true };
+    const read = (cachedInput?: number) =>
+      compareRate(
+        { override: { id: ID }, url: 'https://example.com/pricing', pricing },
+        {
+          id: ID,
+          found: true,
+          input: 0.5,
+          output: 1.5,
+          ...(cachedInput === undefined ? {} : { cachedInput }),
+        },
+        new Date('2026-12-29T05:00:00.000Z'),
+      );
+    expect(read().status).toBe('confirmed');
+    expect(read(0.05)).toMatchObject({
+      status: 'mismatch',
+      detail: 'page now lists cached input $0.05; recorded as not published',
+    });
+  });
+
+  it('cannot be marked unpublished and priced at once', () => {
+    const problems = (pricing: Partial<Model['pricing']>) =>
+      validateCatalog(
+        catalogOf([
+          { ...PUBLISHED, pricing: { input: 0.5, output: 1.5, noCachedInputPrice: true, ...pricing } },
+        ]),
+      ).join();
+    expect(problems({ cachedInput: 0.05 })).toContain('noCachedInputPrice contradicts cachedInput');
+    expect(problems({ batchDiscount: 0.5, batchCachedInputDiscount: 1 })).toContain(
+      'noCachedInputPrice contradicts batchCachedInputDiscount',
+    );
+  });
+});

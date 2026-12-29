@@ -39,7 +39,7 @@ considered live until the website deployment containing them is verified.
 - The initial working branch was `mobile/phase-0-foundation`.
 - The initial safety branch was `safety/pre-mobile-sync-20260810`.
 - A named safety stash preserves the two pre-existing local worktree files. It must not be popped as part of mobile development because those files are already restored in the worktree.
-- Mobile commits must stage only explicitly reviewed mobile paths. The pre-existing `docs/DEFERRED.md` modification and `referrers-2026-08-10.json` file are outside mobile scope.
+- Mobile commits must stage only explicitly reviewed mobile paths.
 
 ## Version 1 product decisions
 

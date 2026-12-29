@@ -31,18 +31,31 @@ name: Expo drift check
 # `bot/expo-patches`, rebuilt from main each week, for the next store release to
 # merge along with its version bump (docs/MOBILE_RELEASE_RUNBOOK.md). Main then
 # stays exactly as native as the store build, and this run stays green.
+#
+# Two protections since 2026-12-29. A release less than seven days old is left
+# for the next week, because a hijacked package is usually pulled within days.
+# And the job that installs and runs other people's code can only read this
+# repository: it hands over a patch of two files, and a second job that installs
+# nothing commits it.
 on:
   schedule:
     # Monday 14:00 UTC — 09:00 America/Chicago, give or take daylight saving.
     - cron: '0 14 * * 1'
   workflow_dispatch:
+    inputs:
+      min_age_days:
+        description: Leave releases younger than this many days alone (0 only for an urgent fix you have read)
+        required: true
+        default: '7'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   doctor:
     runs-on: ubuntu-latest
+    outputs:
+      destination: ${{ steps.hand-over.outputs.destination }}
     timeout-minutes: 20
     defaults:
       run:
@@ -64,15 +77,28 @@ jobs:
       - name: expo-doctor
         id: doctor
         continue-on-error: true
-        run: npx expo-doctor
+        # From the lockfile, like every other tool here.
+        run: npx --no-install expo-doctor
 
       # Only reached when the doctor found drift. `expo install --fix` writes
       # package.json and the lockfile; the gates below run on a fresh install
       # from that lockfile, not on whatever `expo install` left in node_modules.
       - name: Take the patch releases Expo names
+        id: take
         if: steps.doctor.outcome == 'failure'
+        env:
+          MIN_AGE_DAYS: ${{ inputs.min_age_days || '7' }}
         run: |
-          npx expo install --fix
+          set -o pipefail
+          # npm then picks nothing published after this moment.
+          export NPM_CONFIG_BEFORE=$(date -u -d "$MIN_AGE_DAYS days ago" +%Y-%m-%dT%H:%M:%SZ)
+          if ! npx --no-install expo install --fix 2>&1 | tee "$RUNNER_TEMP/install.log"; then
+            grep -q 'with a date before' "$RUNNER_TEMP/install.log" || exit 1
+            git checkout -- package.json package-lock.json
+            echo "waiting=true" >> "$GITHUB_OUTPUT"
+            echo "Expo names a release less than $MIN_AGE_DAYS days old. It is left for the next run." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           if git diff --quiet -- package.json package-lock.json; then
             echo "expo-doctor failed but expo install --fix changed nothing — not a drift problem." >&2
             exit 1
@@ -80,7 +106,7 @@ jobs:
           git diff --stat -- package.json package-lock.json
 
       - name: Prove the patched app still checks out
-        if: steps.doctor.outcome == 'failure'
+        if: steps.doctor.outcome == 'failure' && steps.take.outputs.waiting != 'true'
         id: gates
         continue-on-error: true
         run: |
@@ -92,17 +118,64 @@ jobs:
           npm test -- --ci || npm test -- --ci
           npm run typecheck
           npm run lint
-          npx expo-doctor
+          npx --no-install expo-doctor
 
-      - name: Keep the patches, or hold them for the next store build
+      - name: Hand the patches over, for main or for the next store build
+        id: hand-over
         if: steps.doctor.outcome == 'failure' && steps.gates.outcome == 'success'
         run: |
+          git diff --binary -- package.json package-lock.json > "$RUNNER_TEMP/changes.patch"
+          if node scripts/native-fit.mjs; then
+            echo "destination=main" >> "$GITHUB_OUTPUT"
+          else
+            echo "destination=held" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: steps.hand-over.outputs.destination != ''
+        with:
+          name: expo-patches
+          path: ${{ runner.temp }}/changes.patch
+          retention-days: 5
+
+      # The one case that asks for a person: Expo's own patch releases broke
+      # the tests, the types, the lint or the doctor. The tree is put back so
+      # the failure is visible without leaving a broken lockfile behind.
+      - name: Put the tree back and fail
+        if: steps.doctor.outcome == 'failure' && steps.take.outputs.waiting != 'true' && steps.gates.outcome != 'success'
+        run: |
+          git checkout -- package.json package-lock.json
+          echo "The patch releases did not pass the gates; see the step above. Nothing was committed." >&2
+          exit 1
+
+  # The only job here that may write to the repository. It runs no package code.
+  keep:
+    needs: doctor
+    if: needs.doctor.outputs.destination != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: expo-patches
+          path: ${{ runner.temp }}/patch
+
+      - name: Keep the patches, or hold them for the next store build
+        env:
+          DESTINATION: ${{ needs.doctor.outputs.destination }}
+        run: |
+          # Whatever the patch holds, only these two files can change.
+          git apply --index --include=apps/mobile/package.json --include=apps/mobile/package-lock.json \
+            "$RUNNER_TEMP/patch/changes.patch"
           git config user.name "promptspend-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add package.json package-lock.json
           git commit -m "chore(mobile): clear expo-doctor patch drift"
-          if node scripts/native-fit.mjs; then
-            bash "$GITHUB_WORKSPACE/.github/scripts/push-with-retry.sh"
+          if [ "$DESTINATION" = "main" ]; then
+            bash .github/scripts/push-with-retry.sh
           else
             # This bot owns the branch: it is always main plus one commit.
             git push --force origin HEAD:refs/heads/bot/expo-patches
@@ -111,13 +184,3 @@ jobs:
               echo "They change native code under a version the stores already have, so main keeps the native packages of that build. The tested patches are on \`bot/expo-patches\`."
             } >> "$GITHUB_STEP_SUMMARY"
           fi
-
-      # The one case that asks for a person: Expo's own patch releases broke
-      # the tests, the types, the lint or the doctor. The tree is put back so
-      # the failure is visible without leaving a broken lockfile behind.
-      - name: Put the tree back and fail
-        if: steps.doctor.outcome == 'failure' && steps.gates.outcome != 'success'
-        run: |
-          git checkout -- package.json package-lock.json
-          echo "The patch releases did not pass the gates; see the step above. Nothing was committed." >&2
-          exit 1

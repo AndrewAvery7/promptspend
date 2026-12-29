@@ -39,11 +39,13 @@ const LINK_NAMES_BY_URL: Record<string, LinkName> = {
 };
 
 export function DataSection({
+  alertRequest = null,
   asOf,
   catalog,
   onOpenHelp,
   tourScrollRef,
 }: {
+  alertRequest?: { modelIds: string[] } | null;
   asOf: Date;
   catalog?: Catalog | null;
   onOpenHelp: () => void;
@@ -94,7 +96,7 @@ export function DataSection({
       </View>
 
       {catalog ? (
-        <EmailAlertCenter catalog={catalog} tourScrollRef={tourScrollRef} />
+        <EmailAlertCenter catalog={catalog} request={alertRequest} tourScrollRef={tourScrollRef} />
       ) : (
         <Card styles={styles} title="Pricing data and alert setup are temporarily unavailable">
           <Text style={styles.body}>
