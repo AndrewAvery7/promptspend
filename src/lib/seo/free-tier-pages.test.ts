@@ -172,7 +172,7 @@ describe('renderFreeTierPage', () => {
 
   it('links every fact to its source with the date it was read', () => {
     expect(html).toContain('href="https://acme.example/a-free" rel="nofollow noopener">acme.example</a>');
-    expect(html).toContain('read <time datetime="2026-10-01">1 Oct 2026</time>');
+    expect(html).toContain('read <time datetime="2026-10-01">Oct 1, 2026</time>');
   });
 
   it('flags both sides of a contradiction', () => {
@@ -201,7 +201,7 @@ describe('renderFreeTierPage', () => {
     };
     const flagged = renderFreeTierPage(build(report).pages[0]!, CTX);
     expect(flagged).toContain('this wording was no longer there');
-    expect(flagged).toContain('<time datetime="2026-10-04">4 Oct 2026</time>');
+    expect(flagged).toContain('<time datetime="2026-10-04">Oct 4, 2026</time>');
     expect(html).not.toContain('this wording was no longer there');
   });
 

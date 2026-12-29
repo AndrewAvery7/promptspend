@@ -73,6 +73,9 @@ const IMAGE_FILE_READERS = new Set([
   // These check that released apps can read each published file. They look
   // at one catalog at a time and never use a price.
   'scripts/lib/released-apps.test.ts',
+  // Builds each section's pages from its own catalog and checks how they write
+  // prices and dates. It never compares one section's price with another's.
+  'src/lib/seo/written-style.test.ts',
   'packages/core/src/pricing/tolerant.test.ts',
 ]);
 
