@@ -499,7 +499,7 @@ just a confident guess.
   them. It reports ranges and exclusions, and refuses to invent a dollar amount when current pricing is
   unavailable.
 - **Exact counting downloads a ~3 MB tokenizer chunk**, and only when you paste text for an OpenAI-family
-  model. The home page loads about 90 KB of script gzipped, and CI fails if it passes 91.
+  model. The home page loads about 91 KB of script gzipped, and CI fails if it passes 91.
 
 ## Privacy, precisely
 
