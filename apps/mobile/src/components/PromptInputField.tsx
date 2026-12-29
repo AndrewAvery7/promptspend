@@ -25,6 +25,8 @@ interface PromptInputFieldProps {
   onTextChange: (text: string) => void;
   placeholder: string;
   tokenEstimate: number;
+  /** The number is a count with the model's own tokenizer, not an estimate. */
+  tokensExact: boolean;
 }
 
 export function PromptInputField({
@@ -40,9 +42,11 @@ export function PromptInputField({
   onTextChange,
   placeholder,
   tokenEstimate,
+  tokensExact,
 }: PromptInputFieldProps) {
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const tokens = Math.round(tokenEstimate).toLocaleString('en-US');
 
   return (
     <View style={styles.container}>
@@ -79,15 +83,21 @@ export function PromptInputField({
           <View style={styles.labelRow}>
             <Text style={styles.label}>{label}</Text>
             <Text
-              accessibilityLabel={`Approximately ${Math.round(tokenEstimate).toLocaleString('en-US')} tokens for ${modelName}`}
+              accessibilityLabel={
+                tokensExact
+                  ? `${tokens} tokens, exact, for ${modelName}`
+                  : `Approximately ${tokens} tokens, estimated, for ${modelName}`
+              }
               accessibilityLiveRegion="polite"
               style={styles.tokenCount}
             >
-              ≈ {Math.round(tokenEstimate).toLocaleString('en-US')} tokens
+              {tokensExact ? `${tokens} tokens · exact` : `≈ ${tokens} tokens · estimated`}
             </Text>
           </View>
           <Text style={styles.estimateNote}>
-            Estimated for {modelName}; each compared model uses its own profile.
+            {tokensExact
+              ? `Counted with ${modelName}'s own tokenizer. A real request also bills message framing, tool definitions and any images.`
+              : `Estimated for ${modelName}; each compared model uses its own profile.`}
           </Text>
           <TextInput
             accessibilityHint={`${accessibilityHint}. Token count updates while you type.`}

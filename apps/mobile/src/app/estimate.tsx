@@ -56,6 +56,7 @@ import { toggleComparisonSelection } from '@/lib/comparison';
 import type { HelpDestination } from '@/lib/helpCenter';
 import {
   compareModelsForInputs,
+  isExactCount,
   promptFieldTokens,
   workloadForModel,
   type PromptFieldKey,
@@ -647,6 +648,9 @@ export function EstimatorWorkspace({
                     onTextChange={(text) => updatePromptText('system', text)}
                     placeholder="Paste your actual system prompt — the token estimate updates live…"
                     tokenEstimate={displayedPromptTokens.system}
+                    tokensExact={
+                      tokenReferenceModel !== null && isExactCount(promptInputs.system, tokenReferenceModel)
+                    }
                   />
 
                   <PromptInputField
@@ -661,6 +665,9 @@ export function EstimatorWorkspace({
                     onTextChange={(text) => updatePromptText('user', text)}
                     placeholder="Paste a typical user message…"
                     tokenEstimate={displayedPromptTokens.user}
+                    tokensExact={
+                      tokenReferenceModel !== null && isExactCount(promptInputs.user, tokenReferenceModel)
+                    }
                   />
 
                   <PromptInputField
@@ -676,6 +683,9 @@ export function EstimatorWorkspace({
                     onTextChange={(text) => updatePromptText('output', text)}
                     placeholder="Paste a sample response, if you have one…"
                     tokenEstimate={displayedPromptTokens.output}
+                    tokensExact={
+                      tokenReferenceModel !== null && isExactCount(promptInputs.output, tokenReferenceModel)
+                    }
                   />
 
                   <NumericField
@@ -859,6 +869,9 @@ export function EstimatorWorkspace({
                   outputTokens={displayedPromptTokens.output}
                   pastedFields={(Object.keys(promptInputs) as PromptFieldKey[]).filter(
                     (field) => promptInputs[field].mode === 'text',
+                  )}
+                  pastedTextCounted={Object.values(promptInputs).every(
+                    (field) => field.mode !== 'text' || field.openAiTokens !== undefined,
                   )}
                   pricingAsOf={pricingAsOf}
                   reasoningMultiplier={reasoningMultiplier}
