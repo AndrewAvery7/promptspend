@@ -30,19 +30,32 @@ name: Mobile dependency triage
 #
 # Nothing deploys from this workflow and nothing gates on it; verify.yml only
 # warns on ordinary pushes and enforces the policy when RELEASE_CHECK=1.
+#
+# Since 2026-12-29 an automatic fix must have been published for seven days, as
+# in expo-drift.yml. For an urgent one, read the release first, then run this by
+# hand with a smaller number. The job that installs and tests can only read the
+# repository; a second job, which installs nothing, commits and opens the issue.
 on:
   schedule:
     # Monday 14:30 UTC, half an hour after the Expo drift check.
     - cron: '30 14 * * 1'
   workflow_dispatch:
+    inputs:
+      min_age_days:
+        description: Leave releases younger than this many days alone (0 only for an urgent fix you have read)
+        required: true
+        default: '7'
 
 permissions:
-  contents: write
-  issues: write
+  contents: read
 
 jobs:
   triage:
     runs-on: ubuntu-latest
+    outputs:
+      verdict: ${{ steps.triage.outputs.verdict }}
+      summary: ${{ steps.triage.outputs.summary }}
+      outcome: ${{ steps.triage.outcome }}
     defaults:
       run:
         working-directory: apps/mobile
@@ -64,39 +77,72 @@ jobs:
       - name: Re-derive the triage, applying any safe fix
         id: triage
         continue-on-error: true
+        env:
+          MIN_RELEASE_AGE_DAYS: ${{ inputs.min_age_days || '7' }}
         run: node scripts/audit-triage.mjs --auto
 
       # The root verify job runs prettier over this file; a record written in
       # the script's own spacing would fail the next pull request's format
-      # check. Same prettier major as the root package, same root config.
+      # check. Prettier comes from this package's lockfile, at the root's version.
       - name: Format the record the way the repository does
-        working-directory: .
-        run: npx --yes prettier@3 --write apps/mobile/SECURITY.md
+        run: npx --no-install prettier --write SECURITY.md
+
+      - name: Hand the record over
+        run: git diff --binary -- SECURITY.md package.json package-lock.json > "$RUNNER_TEMP/changes.patch"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: mobile-triage
+          path: ${{ runner.temp }}/changes.patch
+          retention-days: 5
+
+  # The only job here that may write. It runs no package code.
+  record:
+    needs: triage
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    env:
+      SUMMARY: ${{ needs.triage.outputs.summary }}
+      VERDICT: ${{ needs.triage.outputs.verdict }}
+      OUTCOME: ${{ needs.triage.outputs.outcome }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: mobile-triage
+          path: ${{ runner.temp }}/patch
 
       - name: Commit the record (and a kept fix)
         run: |
+          if [ ! -s "$RUNNER_TEMP/patch/changes.patch" ]; then
+            echo "Nothing to record."
+            exit 0
+          fi
+          # Whatever the patch holds, only these three files can change.
+          git apply --index --include=apps/mobile/SECURITY.md --include=apps/mobile/package.json \
+            --include=apps/mobile/package-lock.json "$RUNNER_TEMP/patch/changes.patch"
           git config user.name "promptspend-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add SECURITY.md package.json package-lock.json
-          if git diff --staged --quiet; then
-            echo "Nothing to record."
-          elif git diff --staged --quiet -- package-lock.json; then
-            git commit -m "chore(mobile): dependency triage re-derived (${{ steps.triage.outputs.summary }})"
-            bash "$GITHUB_WORKSPACE/.github/scripts/push-with-retry.sh"
+          if git diff --staged --quiet -- apps/mobile/package-lock.json; then
+            git commit -m "chore(mobile): dependency triage re-derived ($SUMMARY)"
           else
-            git commit -m "fix(mobile): npm audit fix, kept after tests, typecheck and release check (${{ steps.triage.outputs.summary }})"
-            bash "$GITHUB_WORKSPACE/.github/scripts/push-with-retry.sh"
+            git commit -m "fix(mobile): npm audit fix, kept after tests, typecheck and release check ($SUMMARY)"
           fi
+          bash .github/scripts/push-with-retry.sh
 
       # The one case that asks for a person. One open issue at a time: a
       # repeat run comments on it rather than opening another.
       - name: Escalate a high or critical advisory
-        if: steps.triage.outputs.verdict == 'escalate'
+        if: env.VERDICT == 'escalate'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          TITLE="Mobile audit: high or critical advisory (${{ steps.triage.outputs.summary }})"
-          BODY="The weekly dependency triage found a high or critical advisory. The generated section of apps/mobile/SECURITY.md has the table. Assess reachability in the exposure notes; check:release blocks a release while it stands. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          TITLE="Mobile audit: high or critical advisory ($SUMMARY)"
+          BODY="The weekly dependency triage found a high or critical advisory. The generated section of apps/mobile/SECURITY.md has the table. Assess reachability in the exposure notes; check:release blocks a release while it stands. Run: $RUN_URL"
           EXISTING=$(gh issue list --state open --search "Mobile audit: high or critical advisory in:title" --json number --jq '.[0].number')
           if [ -n "$EXISTING" ]; then
             gh issue comment "$EXISTING" --body "$BODY"
@@ -106,15 +152,15 @@ jobs:
           exit 1
 
       - name: Close the escalation once nothing unreviewed remains
-        if: steps.triage.outputs.verdict == 'accepted'
+        if: env.VERDICT == 'accepted'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           EXISTING=$(gh issue list --state open --search "Mobile audit: high or critical advisory in:title" --json number --jq '.[0].number')
           if [ -n "$EXISTING" ]; then
-            gh issue close "$EXISTING" --comment "The weekly triage found no unreviewed high or critical advisory (${{ steps.triage.outputs.summary }}). Anything still listed is covered by apps/mobile/audit-accepted.json; the verdict in apps/mobile/SECURITY.md names it. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            gh issue close "$EXISTING" --comment "The weekly triage found no unreviewed high or critical advisory ($SUMMARY). Anything still listed is covered by apps/mobile/audit-accepted.json; the verdict in apps/mobile/SECURITY.md names it. Run: $RUN_URL"
           fi
 
       - name: Fail if the triage itself failed for another reason
-        if: steps.triage.outcome == 'failure' && steps.triage.outputs.verdict != 'escalate'
+        if: env.OUTCOME == 'failure' && env.VERDICT != 'escalate'
         run: exit 1

@@ -23,8 +23,7 @@ git merge-base --is-ancestor origin/main HEAD
 ```
 
 The release branch must contain current `origin/main`. Preserve unrelated user
-files, especially `docs/DEFERRED.md` and `referrers-2026-08-10.json`; they are
-excluded from EAS archives and must never be staged as part of mobile work.
+files; they must never be staged as part of mobile work.
 
 Use the public repository identity before committing:
 

@@ -1,7 +1,7 @@
-name: Deploy the API and alerts Workers
+name: Deploy the API, alerts and app-update Workers
 
-# The pricing API (promptspend.dev) and the alerts Worker (api.promptspend.dev)
-# are Cloudflare Workers. The Pages deploy publishes the website and touches
+# The pricing API (promptspend.dev), the alerts Worker (api.promptspend.dev) and
+# the app-update server (updates.promptspend.dev) are Cloudflare Workers. The Pages deploy publishes the website and touches
 # neither, so a merge that changed their code left the live services on the old
 # version until somebody ran `npm run deploy` by hand. On 2026-10-06 the
 # corrected privacy wording reached the website through Pages while the API's
@@ -16,16 +16,25 @@ name: Deploy the API and alerts Workers
 #
 # Without them it does NOT fail: it prints a warning naming the manual command
 # and exits green, so a missing secret degrades to the old behavior rather than
-# turning every merge red. Database migrations are never run from here: if a
-# push touches `worker/migrations/`, the alerts job fails on purpose and says to
-# run `npm run release`, because new code that expects a table the database does
-# not have yet is worse than old code.
+# turning every merge red. The key is given only to the steps that check for it,
+# read the database's migration list or deploy, never to the install, build or
+# test steps, which run other people's code.
+#
+# Database migrations are never run from here. Before every alerts deploy, by
+# hand or by push, the live database is asked which migrations it has; if any in
+# `worker/migrations/` is missing, or the question cannot be answered, the job
+# stops on purpose and says to run `npm run release`, because new code that
+# expects a table the database does not have yet is worse than old code. Until
+# 2026-12-29 only the push that added a migration was stopped, so the next push,
+# or a manual run, would have deployed over the gap.
 on:
   push:
     branches: [main]
     paths:
       - 'api/**'
       - 'worker/**'
+      - 'updates/**'
+      - '.github/scripts/pending-migrations.mjs'
       - '.github/workflows/deploy-services.yml'
   workflow_dispatch:
 
@@ -40,14 +49,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Which services this push actually changed. A manual run deploys both.
+  # Which services this push actually changed. A manual run deploys all three.
   changes:
     if: github.repository == 'AndrewAvery7/promptspend'
     runs-on: ubuntu-latest
     outputs:
       api: ${{ steps.which.outputs.api }}
       worker: ${{ steps.which.outputs.worker }}
-      migrations: ${{ steps.which.outputs.migrations }}
+      updates: ${{ steps.which.outputs.updates }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -63,23 +72,23 @@ jobs:
           set -euo pipefail
           if [ "$EVENT" = "workflow_dispatch" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             # A manual run, or a push whose previous commit is not available:
-            # deploy both, and treat migrations as unchanged (a manual run is
-            # somebody who already decided).
+            # deploy everything. The alerts job still asks the database first.
             echo "api=true" >> "$GITHUB_OUTPUT"
             echo "worker=true" >> "$GITHUB_OUTPUT"
-            echo "migrations=false" >> "$GITHUB_OUTPUT"
+            echo "updates=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           changed=$(git diff --name-only "$BEFORE" "$AFTER")
           has() { printf '%s\n' "$changed" | grep -q "$1" && echo true || echo false; }
           echo "api=$(has '^api/')" >> "$GITHUB_OUTPUT"
           echo "worker=$(has '^worker/')" >> "$GITHUB_OUTPUT"
-          echo "migrations=$(has '^worker/migrations/')" >> "$GITHUB_OUTPUT"
-          # A change to this workflow itself redeploys both, so editing it is
-          # how it gets exercised.
-          if printf '%s\n' "$changed" | grep -q '^\.github/workflows/deploy-services\.yml$'; then
+          echo "updates=$(has '^updates/')" >> "$GITHUB_OUTPUT"
+          # A change to this workflow itself redeploys all of them, so editing
+          # it is how it gets exercised.
+          if printf '%s\n' "$changed" | grep -q '^\.github/\(workflows/deploy-services\.yml\|scripts/pending-migrations\.mjs\)$'; then
             echo "api=true" >> "$GITHUB_OUTPUT"
             echo "worker=true" >> "$GITHUB_OUTPUT"
+            echo "updates=true" >> "$GITHUB_OUTPUT"
           fi
 
   api:
@@ -89,14 +98,14 @@ jobs:
     defaults:
       run:
         working-directory: api
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - name: Check for Cloudflare credentials
         id: creds
         # Before checkout, so the job's `working-directory` does not exist yet.
         working-directory: ${{ github.workspace }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::warning title=The pricing API was not deployed::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set as repository secrets, so this run did nothing. Deploy by hand: cd api && npm run deploy. See docs/AUTOMATION.md."
@@ -127,6 +136,9 @@ jobs:
 
       - name: Deploy the pricing API
         if: steps.creds.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npm run deploy
 
       - name: Confirm the live API answers
@@ -190,14 +202,14 @@ jobs:
     defaults:
       run:
         working-directory: worker
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - name: Check for Cloudflare credentials
         id: creds
         # Before checkout, so the job's `working-directory` does not exist yet.
         working-directory: ${{ github.workspace }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::warning title=The alerts Worker was not deployed::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set as repository secrets, so this run did nothing. Deploy by hand: cd worker && npm run deploy (npm run release if a migration changed). See docs/AUTOMATION.md."
@@ -205,14 +217,6 @@ jobs:
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
-
-      # Never deploy code that may expect a schema the database does not have.
-      - name: Stop if a migration changed
-        if: steps.creds.outputs.ready == 'true' && needs.changes.outputs.migrations == 'true'
-        working-directory: ${{ github.workspace }}
-        run: |
-          echo "::error title=Apply the migration first::This push changed worker/migrations/. The alerts Worker was not deployed automatically, because the new code may expect tables the live database does not have yet. Run: cd worker && npm run release (it migrates the database, then deploys)."
-          exit 1
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         if: steps.creds.outputs.ready == 'true'
@@ -234,8 +238,20 @@ jobs:
         if: steps.creds.outputs.ready == 'true'
         run: npm run verify
 
+      # Never deploy code that may expect a schema the database does not have.
+      # Reads one table (needs D1 Read on the key); changes nothing.
+      - name: Stop if the database is missing a migration
+        if: steps.creds.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node ../.github/scripts/pending-migrations.mjs promptspend-alerts migrations
+
       - name: Deploy the alerts Worker
         if: steps.creds.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npm run deploy
 
       - name: Confirm the live Worker answers
@@ -269,3 +285,63 @@ jobs:
       - name: Fail if public API parity failed
         if: steps.api-parity.outcome == 'failure'
         run: exit 1
+
+  # The app-update server. It serves updates the maintainer signed elsewhere and
+  # holds no key, so deploying it changes nothing a phone runs.
+  updates:
+    needs: changes
+    if: needs.changes.outputs.updates == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: updates
+    steps:
+      - name: Check for Cloudflare credentials
+        id: creds
+        # Before checkout, so the job's `working-directory` does not exist yet.
+        working-directory: ${{ github.workspace }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning title=The app-update server was not deployed::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set as repository secrets, so this run did nothing. Deploy by hand: cd updates && npm run deploy. See docs/AUTOMATION.md."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: steps.creds.outputs.ready == 'true'
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        if: steps.creds.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: updates/package-lock.json
+
+      - name: Install reviewed dependencies only
+        if: steps.creds.outputs.ready == 'true'
+        run: |
+          npm ci --ignore-scripts
+          npm rebuild esbuild workerd
+
+      - name: Verify before publishing
+        if: steps.creds.outputs.ready == 'true'
+        run: npm run verify
+
+      - name: Deploy the app-update server
+        if: steps.creds.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npm run deploy
+
+      # Asks what a phone asks, for every build the stores have, and checks the
+      # signature and every file. It uses only what ships with Node.
+      - name: Confirm the live updates still verify
+        if: steps.creds.outputs.ready == 'true'
+        run: |
+          sleep 10
+          node ../apps/mobile/scripts/check-live-updates.mjs
