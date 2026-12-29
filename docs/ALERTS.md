@@ -46,7 +46,19 @@ used by anything.
 | `POST`       | `/v1/launch/subscribe`     | Closed: 410 Gone with the store links (see below)       |
 | `GET`/`POST` | `/v1/launch/confirm`       | GET asks, POST activates                                |
 | `GET`/`POST` | `/v1/launch/unsubscribe`   | GET asks, POST acts                                     |
+| `POST`       | `/v1/app-error`            | Count an error in the phone app's code (see below)      |
 | `POST`       | `/v1/notify`               | HMAC-signed, called by CI when prices move              |
+
+### Errors from the phone apps
+
+`/v1/app-error` is not about alerts. It lives here because this Worker already
+has a counter table, an hourly limit and a timer that runs four times a day. The apps report an
+error in their own JavaScript as seven fields, each checked against a closed
+list or a strict shape (`src/app-errors.ts`): never a message, a name or
+anything typed. Reports are counted in `rate_limits`, so there is no migration.
+The timer moves the counts into one GitHub issue, "App errors on phones", and
+deletes them. Without `GITHUB_DISPATCH_TOKEN` they wait in the table, at most
+100 different ones.
 
 ### The mobile-launch list (closed)
 
@@ -356,7 +368,7 @@ year.
 cd worker && npm test
 ```
 
-251 tests run inside workerd against a real D1, so the query layer
+263 tests run inside workerd against a real D1, so the query layer
 is exercised against genuine SQLite and the migrations are proved to apply. The
 full subscribe → confirm → change preferences → unsubscribe lifecycle is
 covered, as are signature rejection, replay rejection, CORS, and the SSRF

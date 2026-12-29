@@ -10,9 +10,14 @@ import { LaunchStateProvider, useLaunchState } from '@/state/useLaunchState';
 import { GuidedTourProvider } from '@/components/GuidedTour';
 import { AppText, FONT_FAMILIES } from '@/components/AppText';
 import { UpdateReadyBar } from '@/components/UpdateReadyBar';
+import { noteScreen, reportCrashes } from '@/lib/errorReports';
 import { getTabBarNavigatorStyle } from '@/lib/tabBarLayout';
 import { MobileThemeProvider, useMobileTheme } from '@/theme/useMobileTheme';
 import { askToTrack, initUsageStats, refreshAdConsent, trackEvent, trackScreen } from '@/lib/usageStats';
+
+export { AppErrorBoundary as ErrorBoundary } from '@/components/ErrorScreen';
+
+reportCrashes();
 
 // Expo Router reads this before the tab navigator mounts. Keeping Home as the
 // anchor puts it beneath any deep-linked tab, so back navigation lands there.
@@ -69,6 +74,7 @@ function UsageStatsTracker() {
       .catch(() => void initUsageStats());
   }, []);
   useEffect(() => {
+    noteScreen(pathname);
     trackScreen(pathname);
   }, [pathname]);
   return null;
