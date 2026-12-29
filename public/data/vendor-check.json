@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-28T15:46:09.926Z",
+  "checkedAt": "2026-12-29T07:18:12.045Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -204,7 +204,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-max",
       "ok": true,
-      "note": "35684 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "35873 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.8-max"
       ]
@@ -266,7 +266,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
       "ok": true,
-      "note": "16711 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "17085 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.8-flash"
       ]
@@ -387,7 +387,7 @@
     {
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
       "ok": true,
-      "note": "68787 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "68799 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "tencent-hy4",
         "tencent-hy4.1-flash",
@@ -422,7 +422,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-plus",
       "ok": true,
-      "note": "38319 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "38685 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen3.7-plus"
       ]
