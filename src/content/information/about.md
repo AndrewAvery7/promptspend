@@ -18,7 +18,7 @@ Every price names its source, the page that was read, and the date it was last c
 
 ## How it is checked
 
-A scheduled job re-reads the sources every morning. If a source goes missing, or the catalog would suddenly shrink, the job publishes nothing and fails loudly rather than shipping a partial list. A separate daily check re-reads each vendor's pricing page. When two sources disagree, the price is marked as disputed on the site rather than quietly resolved.
+A scheduled job re-reads the sources every morning. If a source goes missing, or the catalog would suddenly shrink, the job publishes nothing and fails loudly rather than shipping a partial list. A separate daily check re-reads each vendor's pricing page. When two sources disagree, the price is marked as disputed on the site rather than quietly resolved. The [accuracy scoreboard](/accuracy/) shows how many prices were found, vendor by vendor.
 
 ## What the comparisons assume
 

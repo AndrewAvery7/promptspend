@@ -88,6 +88,9 @@ const SINGLE_PAGES: Readonly<Record<string, PageType>> = {
   // The terms say who runs the site and on what terms; the accessibility page
   // says what works and how to report a barrier. Same reason as the questions page.
   terms: 'about',
+  // How accurate the prices are, and how to test cost code against them.
+  accuracy: 'about',
+  'cost-math': 'about',
   corrections: 'corrections',
   privacy: 'privacy',
   support: 'support',

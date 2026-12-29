@@ -32,6 +32,8 @@ describe('pageTypeForPath', () => {
     ['/app/', 'app'],
     ['/about/', 'about'],
     ['/terms/', 'about'],
+    ['/accuracy/', 'about'],
+    ['/cost-math/', 'about'],
     ['/accessibility/', 'support'],
     ['/corrections/', 'corrections'],
     ['/privacy/', 'privacy'],

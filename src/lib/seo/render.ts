@@ -3217,6 +3217,14 @@ export function renderDataPage(input: DataPageInput, ctx: RenderContext): string
           with a link and the date it was read on every fact.
         </p>
 
+        <h2>Proof and tests</h2>
+        <p>
+          ${file('/data/price-evidence.json', 'price-evidence.json')} records the page and the day each price was last seen
+          on a vendor's own page; ${file('/accuracy/', 'the accuracy scoreboard')} counts it.
+          ${file('/data/cost-math-tests.json', 'cost-math-tests.json')} holds worked bills with exact answers, for testing
+          code that turns tokens into dollars; ${file('/cost-math/', 'what it covers')}.
+        </p>
+
         <h2>Price changes as a feed</h2>
         <p>
           New models, price changes and corrections, one entry a day, in ${file('/feed.xml', 'the Atom feed')}.

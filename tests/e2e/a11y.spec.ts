@@ -55,6 +55,8 @@ const GENERATED = [
   { path: '/topics/', name: 'the topics page' },
   { path: '/privacy/', name: 'the privacy page' },
   { path: '/terms/', name: 'the terms page' },
+  { path: '/accuracy/', name: 'the accuracy page' },
+  { path: '/cost-math/', name: 'the cost math page' },
   { path: '/accessibility/', name: 'the accessibility page' },
   // `vite preview` answers an unknown address with the calculator, so the
   // not-found page is asked for by its file name.
