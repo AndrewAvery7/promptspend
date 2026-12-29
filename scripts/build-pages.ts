@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 
 import type { PricingCatalog } from '@/lib/pricing/types';
 import { assertCatalog } from '@/lib/pricing/types';
-import { buildPages, COMPARISON_GROWTH_FROZEN } from '@/lib/seo/pages';
+import { blendedPricing } from '@/lib/seo/pages';
 import { Catalog } from '@/lib/pricing/catalog';
 import { isSyncStatus, type SyncStatus } from '@/lib/pricing/health';
 import { createElement } from 'react';
@@ -79,6 +79,8 @@ import {
 } from '@/lib/seo/render';
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from './lib/indexnow';
 import { readLedger } from './lib/page-ledger';
+import { buildSitePages } from './lib/site-pages';
+import { articleWarnings, fillPriceTables, type PricedModel } from '@/lib/seo/article-prices';
 import { writeShareImages } from './lib/share-card-image';
 import { caption, renderWeeklyImage, weeklyAdditions } from './lib/weekly-additions';
 import { comparisonShareCard, modelShareCard, providerShareCard } from '@/lib/seo/share-cards';
@@ -86,6 +88,7 @@ import { renderFeed } from '../src/lib/seo/feed';
 import { buildHistory, toCsv } from './lib/price-history';
 import { loadCatalogVersions } from './price-history-git';
 import type { PriceHistory } from '../src/lib/pricing/history';
+import { siteDate } from './lib/site-date';
 import { EARLY_CLICKS_SCRIPT } from '@/lib/early-clicks';
 import { assertImageCatalog } from '@/lib/images/types';
 import { assertVideoCatalog } from '@/lib/video/types';
@@ -126,8 +129,6 @@ const SYNC_STATUS = resolve(ROOT, 'public/data/sync-status.json');
  */
 const APP_DATA_VERSION = 'v2';
 const APP_DATA_FILES = [CATALOG, SYNC_STATUS, IMAGE_CATALOG, VIDEO_CATALOG];
-const FEATURED = resolve(ROOT, 'data/featured-comparisons.json');
-const SITEMAP_HELD = resolve(ROOT, 'data/sitemap-held-comparisons.json');
 const BENCHMARKS = resolve(ROOT, 'data/benchmarks.json');
 /** Drawn share images by content key; ignored by git, kept between builds (and by CI's cache). */
 const SHARE_IMAGE_CACHE = resolve(ROOT, '.cache/share-images');
@@ -252,7 +253,7 @@ function fileFor(path: string): string {
  * A directory scan rather than an imported list, so the next article is a new
  * file, not a second place in the build that has to remember it exists.
  */
-async function loadWritingPages(): Promise<WritingPage[]> {
+async function loadWritingPages(models: readonly PricedModel[], today: string): Promise<WritingPage[]> {
   if (!existsSync(WRITING_DIR)) return [];
   const files = (await readdir(WRITING_DIR)).filter((name) => name.endsWith('.md'));
   return Promise.all(
@@ -261,6 +262,17 @@ async function loadWritingPages(): Promise<WritingPage[]> {
       const { meta, body } = parseFrontmatter(raw);
       for (const field of ['slug', 'title', 'description', 'published', 'category']) {
         if (!meta[field]) throw new Error(`${file}: frontmatter is missing "${field}"`);
+      }
+      // A monthly report describes a month that is over, and is right to name
+      // what has since been retired.
+      if (meta.category !== 'report') {
+        const text = `${meta.title} ${meta.description}\n${body}`;
+        for (const warning of articleWarnings(
+          text,
+          models.map((row) => row.model),
+          today,
+        ))
+          console.log(`::warning file=src/content/writing/${file}::${file} ${warning}`);
       }
       return {
         path: `/writing/${meta.slug}/`,
@@ -272,7 +284,7 @@ async function loadWritingPages(): Promise<WritingPage[]> {
           const onDisk = resolve(ROOT, 'public', sitePath.replace(/^\//, ''));
           return existsSync(onDisk) ? imageSize(readFileSync(onDisk)) : null;
         }),
-        bodyHtml: renderMarkdown(body, basePath),
+        bodyHtml: renderMarkdown(fillPriceTables(body, models, file, today), basePath),
       };
     }),
   );
@@ -319,18 +331,15 @@ async function main(): Promise<void> {
   assertCatalog(raw);
   const catalog: PricingCatalog = raw;
 
-  // The catalog's own timestamp, not the wall clock. Two builds of the same
+  // A date recorded in the commit, not the wall clock. Two builds of the same
   // commit then produce byte-identical pages, which is what makes "did this
   // deploy change anything?" answerable.
-  const asOf = new Date(catalog.generatedAt);
+  const asOf = siteDate(catalog);
   // The ledger is what keeps a published comparison published and gives every
   // page the date its content last changed rather than today's. See
   // src/lib/seo/ledger.ts.
   const ledger = await readLedger();
-  const featured = new Set<string>(
-    (JSON.parse(await readFile(FEATURED, 'utf8')) as { slugs: string[] }).slugs,
-  );
-  const set = buildPages(catalog, { asOf, ledger, featured, maxComparisons: COMPARISON_GROWTH_FROZEN });
+  const { set, held: sitemapHeld, preferred } = await buildSitePages(catalog, ledger);
 
   // Free-tier pages: hand-verified facts plus this morning's re-check of their
   // sources. The facts must cover exactly the catalog's providers; the report
@@ -406,26 +415,20 @@ async function main(): Promise<void> {
     rows,
   };
 
-  const unknownFeatured = [...featured].filter((slug) => !set.comparisons.some((page) => page.slug === slug));
-  if (unknownFeatured.length > 0)
-    throw new Error(`featured comparisons not built: ${unknownFeatured.join(', ')}`);
+  // Not an error: a chosen pair stops qualifying the morning a model retires,
+  // and that must not stop the day's prices from publishing.
+  const dropped = preferred.filter((slug) => !set.featured.has(slug));
+  console.log(
+    `  featured comparisons: ${set.featured.size}` +
+      (dropped.length > 0 ? `; no longer eligible: ${dropped.join(', ')}` : ''),
+  );
   // Comparisons kept out of the sitemap but still built, linked and indexable.
   // A held path that is not a built comparison is a typo that would silently
-  // hold nothing; a featured one would hide the pages the sitemap is for.
-  const sitemapHeld = new Set<string>(
-    (JSON.parse(await readFile(SITEMAP_HELD, 'utf8')) as { paths: string[] }).paths,
-  );
+  // hold nothing. The featured rule never picks a held page.
   const comparisonPaths = new Set(set.comparisons.map((page) => page.path));
   const unknownHeld = [...sitemapHeld].filter((path) => !comparisonPaths.has(path));
   if (unknownHeld.length > 0)
     throw new Error(`sitemap-held comparisons not built: ${unknownHeld.join(', ')}`);
-  const featuredHeld = set.comparisons.filter(
-    (page) => featured.has(page.slug) && sitemapHeld.has(page.path),
-  );
-  if (featuredHeld.length > 0)
-    throw new Error(
-      `featured comparisons held out of the sitemap: ${featuredHeld.map((page) => page.path).join(', ')}`,
-    );
   const benchmarkRows = (JSON.parse(await readFile(BENCHMARKS, 'utf8')) as { entries: BenchmarkEntry[] })
     .entries;
   const benchmarks = new Map(benchmarkRows.map((row) => [row.modelId, row]));
@@ -475,11 +478,18 @@ async function main(): Promise<void> {
     )}\n`,
   );
 
-  const writingPages = await loadWritingPages();
+  const pathById = new Map(set.models.map((page) => [page.id, page.path]));
+  const priced = catalog.models.map((model) => ({
+    model,
+    provider: liveCatalog.providerName(model),
+    path: pathById.get(model.id),
+    blended: blendedPricing(model.pricing),
+  }));
+  const writingPages = await loadWritingPages(priced, asOf.toISOString().slice(0, 10));
   const ctx: RenderContext = {
     articles: writingPages,
     shareImages: share.images,
-    featured,
+    featured: set.featured,
     benchmarks,
     siteUrl,
     basePath,
@@ -497,7 +507,7 @@ async function main(): Promise<void> {
     providerPages: new Set(set.providers.map((page) => page.id)),
     chrome,
     // The tape above the header, drawn from the same component the calculator
-    // runs and dated by the catalog, so a rebuild of one commit is identical.
+    // runs and dated by the commit, so a rebuild of one commit is identical.
     ticker: renderToStaticMarkup(createElement(Ticker, { catalog: liveCatalog, asOf })),
     freshness: {
       models: liveCatalog.primaryModels.length,

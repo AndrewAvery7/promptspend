@@ -3,6 +3,7 @@ slug: what-llm-cost-calculators-get-wrong
 title: What LLM Cost Calculators Get Wrong
 description: Nine specific ways LLM cost calculators get the number wrong, one story about getting it wrong on our own product, and how to catch either.
 published: 2026-08-12
+updated: 2026-12-29
 category: pricing
 ---
 
@@ -98,7 +99,7 @@ rate per model has no way to tell you when that happens.
 
 What you see as "the answer" and what you're billed for are not the same
 text. Reasoning models like OpenAI's o3 (billed at $2 input / $8 output per
-million tokens, OpenAI, verified 2026-08-03) generate hidden thinking tokens
+million tokens, OpenAI, verified 2026-08-03; since retired) generate hidden thinking tokens
 before the visible response, and those tokens are billed as output whether
 or not you ever see them. A calculator that counts only the words on screen
 is pricing a request that doesn't exist — the invoice includes tokens the
@@ -131,10 +132,10 @@ can be argued with. A number without them can only be believed or not.
 
 ## 9. Impossible scenarios are named
 
-GPT-5 has a 272,000-token context window and a 128,000-token output ceiling
-(OpenAI, verified 2026-08-03). Paste a 300,000-token document in and the
-request can't be sent at all — it's 28,000 tokens over the line before
-generation even starts. A calculator that just multiplies token count by
+GPT-5, since retired, had a 272,000-token context window and a 128,000-token
+output ceiling (OpenAI, verified 2026-08-03). Paste a 300,000-token document in
+and the request couldn't be sent at all — it was 28,000 tokens over the line
+before generation even started. A calculator that just multiplies token count by
 rate will return a confident dollar figure for a request the API would
 reject outright, because multiplication doesn't know the difference between
 an expensive request and an impossible one. The honest answer to "what would
