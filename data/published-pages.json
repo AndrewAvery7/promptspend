@@ -3552,8 +3552,8 @@
     },
     "/video/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-24",
-      "fingerprint": "10ac38ec0cdf85"
+      "lastmod": "2026-12-29",
+      "fingerprint": "1d3108a7de25d3"
     },
     "/video/alibaba-happyhorse-1-0-t2v/": {
       "published": "2026-12-19",
@@ -3765,8 +3765,8 @@
     },
     "/video/compare/alibaba-happywan-vs-google-veo-3-1-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "1da10173223b3c",
+      "lastmod": "2026-12-29",
+      "fingerprint": "1b2ca8e0959a09",
       "left": "alibaba-happywan",
       "right": "google-veo-3-1-fast"
     },
@@ -3800,8 +3800,8 @@
     },
     "/video/compare/alibaba-wan2-5-t2v-preview-vs-google-veo-3-1-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "04268e37fbb7d8",
+      "lastmod": "2026-12-29",
+      "fingerprint": "1440c03f372863",
       "left": "alibaba-wan2-5-t2v-preview",
       "right": "google-veo-3-1-fast"
     },
@@ -3814,8 +3814,8 @@
     },
     "/video/compare/alibaba-wan2-6-t2v-vs-google-veo-3-1-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "1905fd59f00d26",
+      "lastmod": "2026-12-29",
+      "fingerprint": "06c58d5e538ede",
       "left": "alibaba-wan2-6-t2v",
       "right": "google-veo-3-1-fast"
     },
@@ -3828,8 +3828,8 @@
     },
     "/video/compare/alibaba-wan2-7-t2v-vs-google-veo-3-1-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "19fa9700994e59",
+      "lastmod": "2026-12-29",
+      "fingerprint": "111b5dd0ccd1db",
       "left": "alibaba-wan2-7-t2v",
       "right": "google-veo-3-1-fast"
     },
@@ -3856,8 +3856,8 @@
     },
     "/video/compare/alibaba-wan3-0-video-vs-google-veo-3-1-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "1135f5e03b0ff4",
+      "lastmod": "2026-12-29",
+      "fingerprint": "1554a2ca9c4a82",
       "left": "alibaba-wan3-0-video",
       "right": "google-veo-3-1-fast"
     },
@@ -3884,8 +3884,8 @@
     },
     "/video/compare/bytedance-seedance-1-0-pro-vs-google-veo-3-1-lite/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "06b51004b72877",
+      "lastmod": "2026-12-29",
+      "fingerprint": "040536ea7b38af",
       "left": "bytedance-seedance-1-0-pro",
       "right": "google-veo-3-1-lite"
     },
@@ -3926,15 +3926,15 @@
     },
     "/video/compare/bytedance-seedance-2-5-vs-google-veo-3-1/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "05984422a7698d",
+      "lastmod": "2026-12-29",
+      "fingerprint": "077c7fc82c2d6b",
       "left": "bytedance-seedance-2-5",
       "right": "google-veo-3-1"
     },
     "/video/compare/bytedance-seedance-2-6-vs-google-veo-3-1/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "1bedddc31fc9eb",
+      "lastmod": "2026-12-29",
+      "fingerprint": "0403bd6edd2807",
       "left": "bytedance-seedance-2-6",
       "right": "google-veo-3-1"
     },
@@ -3954,8 +3954,8 @@
     },
     "/video/compare/google-veo-3-1-lite-vs-runway-gen-4-turbo/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "014029a4ec6096",
+      "lastmod": "2026-12-29",
+      "fingerprint": "0bdba177e3ad7f",
       "left": "google-veo-3-1-lite",
       "right": "runway-gen-4-turbo"
     },
@@ -3966,33 +3966,33 @@
     },
     "/video/google-veo-2/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "1629b6d6d98c91"
+      "lastmod": "2026-12-29",
+      "fingerprint": "175a22dd142ac7"
     },
     "/video/google-veo-3-1-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "04f24d3593cc32"
+      "lastmod": "2026-12-29",
+      "fingerprint": "0b7dd2e99c1678"
     },
     "/video/google-veo-3-1-lite/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "0f3e7243ca9d43"
+      "lastmod": "2026-12-29",
+      "fingerprint": "03625b484ea5fb"
     },
     "/video/google-veo-3-1/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "0eaab9c57cca42"
+      "lastmod": "2026-12-29",
+      "fingerprint": "08961459fa87c8"
     },
     "/video/google-veo-3-fast/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "18078f453b0acf"
+      "lastmod": "2026-12-29",
+      "fingerprint": "10244113fbe264"
     },
     "/video/google-veo-3/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "0ae291047b5088"
+      "lastmod": "2026-12-29",
+      "fingerprint": "15bd31adbbbda0"
     },
     "/video/meta-muse-video-2/": {
       "published": "2026-12-19",

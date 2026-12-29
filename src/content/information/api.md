@@ -33,7 +33,7 @@ It works from a browser too: every endpoint is open to requests from any site (C
 
 ## One row
 
-As returned on 2 December 2026:
+As returned on December 2, 2026:
 
 ```json
 {

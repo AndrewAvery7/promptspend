@@ -27,6 +27,7 @@ import {
 } from '../video/estimate';
 import type { VideoCatalog, VideoModel, VideoPrice, VideoProvider, VideoResolution } from '../video/types';
 import type { Faq } from './faq';
+import { inBrackets } from './figures';
 import { fingerprint, recordedPairs, resolveLastmod, type LedgerPage, type PageLedger } from './ledger';
 import { fitDescription } from './pages';
 import {
@@ -198,7 +199,7 @@ export function buildVideoPages(catalog: VideoCatalog, options: BuildVideoPagesO
       path,
       print,
       lastmod: dated(path, print, lastmodOf(model)),
-      title: clip(`${model.displayName} cost per second (${provider.name})`, 70),
+      title: clip(`${model.displayName} cost per second (${inBrackets(provider.name)})`, 70),
       description: fitDescription([
         `${model.displayName} costs from ${formatVideoPrice(from.usdPerSecond)} per second of video${span}, read from the ${provider.name} pricing page. Every resolution, an estimator and comparisons.`,
         `${model.displayName} costs from ${formatVideoPrice(from.usdPerSecond)} per second of video${span} on the ${provider.name} pricing page. Every resolution, an estimator and comparisons.`,
@@ -229,8 +230,8 @@ export function buildVideoPages(catalog: VideoCatalog, options: BuildVideoPagesO
       lastmod: dated(path, print, newest([a.lastmod, b.lastmod])),
       title: clip(`${a.model.displayName} vs ${b.model.displayName}: cost per second`, 70),
       description: fitDescription([
-        `${a.model.displayName} (${a.provider.name}) and ${b.model.displayName} (${b.provider.name}) side by side: price per second of video at every resolution, and what a month of clips costs.`,
-        `${a.model.displayName} (${a.provider.name}) vs ${b.model.displayName} (${b.provider.name}): price per second of video at every resolution, and what a month of clips costs.`,
+        `${a.model.displayName} (${inBrackets(a.provider.name)}) and ${b.model.displayName} (${inBrackets(b.provider.name)}) side by side: price per second of video at every resolution, and what a month of clips costs.`,
+        `${a.model.displayName} (${inBrackets(a.provider.name)}) vs ${b.model.displayName} (${inBrackets(b.provider.name)}): price per second of video at every resolution, and what a month of clips costs.`,
         `${a.model.displayName} vs ${b.model.displayName}: price per second of video at every resolution, and what a month of clips costs.`,
       ]),
     });
@@ -500,7 +501,7 @@ export function videoEstimator(
               <span>Model ${i + 1}</span>
               <select class="ve-model" data-slot="${i}">
                 <option value=""${id === '' ? ' selected' : ''}>None</option>
-${choices.map((m) => `                <option value="${escapeHtml(m.id)}"${m.id === id ? ' selected' : ''}>${escapeHtml(m.displayName)} (${escapeHtml(providerOf(catalog, m).name)})</option>`).join('\n')}
+${choices.map((m) => `                <option value="${escapeHtml(m.id)}"${m.id === id ? ' selected' : ''}>${escapeHtml(m.displayName)} (${escapeHtml(inBrackets(providerOf(catalog, m).name))})</option>`).join('\n')}
               </select>
             </label>`,
     )
@@ -942,7 +943,7 @@ ${rows}
   });
 }
 
-function verdict(pair: VideoComparisonPage): string {
+export function videoVerdict(pair: VideoComparisonPage): string {
   const a = headlinePrice(pair.a.model);
   const b = headlinePrice(pair.b.model);
   const like = a.resolution === b.resolution && a.audio === b.audio;
@@ -962,7 +963,7 @@ function compareFaq(pair: VideoComparisonPage): Faq[] {
   return [
     {
       question: `Which is cheaper, ${pair.a.model.displayName} or ${pair.b.model.displayName}?`,
-      answer: verdict(pair),
+      answer: videoVerdict(pair),
     },
     {
       question: 'Is the cheaper model the better choice?',
@@ -1006,7 +1007,7 @@ export function renderVideoComparisonPage(pair: VideoComparisonPage, ctx: Render
   const body = `      ${breadcrumbHtml(ctx, crumbs)}
       <main id="main">
         <h1>${escapeHtml(pair.a.model.displayName)} vs ${escapeHtml(pair.b.model.displayName)}</h1>
-        <p class="lede">${escapeHtml(verdict(pair))}</p>
+        <p class="lede">${escapeHtml(videoVerdict(pair))}</p>
         <div class="card tablewrap" tabindex="0">
           <table>
             <caption class="unit cap">USD per second of video at each vendor&rsquo;s standard rate</caption>

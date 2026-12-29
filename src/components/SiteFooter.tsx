@@ -1,4 +1,5 @@
 import {
+  ABOUT_PAGE_URL,
   AIPOWERED_BADGE_DARK,
   AIPOWERED_BADGE_LIGHT,
   AIPOWERED_URL,
@@ -79,6 +80,7 @@ import {
 } from '@/config';
 import { LINKEDIN_URL, NAV_LABELS } from '@/lib/links';
 import { StoreBadges, StoreQrCodes } from '@/components/StoreBadges';
+import { formatDay } from '@/lib/engine/format';
 import type { Catalog } from '@/lib/pricing/catalog';
 import type { Theme } from '@/state/useAppearance';
 
@@ -102,6 +104,8 @@ import type { Theme } from '@/state/useAppearance';
  */
 export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme: Theme }) {
   const external = { target: '_blank', rel: 'noreferrer noopener' } as const;
+  const checked = catalog?.sourcesLastChecked();
+  const changed = catalog?.pricesLastChanged();
   return (
     <footer className="footer">
       <div className="footer__inner">
@@ -209,6 +213,9 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
             <h2 id="footer-col-about">About</h2>
             <ul>
               <li>
+                <a href={ABOUT_PAGE_URL}>How we check prices</a>
+              </li>
+              <li>
                 <a href={WRITING_INDEX_URL}>{NAV_LABELS.articles}</a>
               </li>
               <li>
@@ -240,6 +247,8 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               alt="Listed on Sell With boost"
               width={104}
               height={40}
+              loading="lazy"
+              decoding="async"
             />
           </a>
           <a href={PEERLIST_URL} target="_blank" rel="noopener noreferrer">
@@ -248,6 +257,8 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               alt="PromptSpend on Peerlist"
               width={136}
               height={40}
+              loading="lazy"
+              decoding="async"
             />
           </a>
           <a href={LAUNCHNEST_URL} target="_blank" rel="noopener noreferrer">
@@ -267,6 +278,8 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               alt="PromptSpend on Fazier"
               width={94}
               height={40}
+              loading="lazy"
+              decoding="async"
             />
           </a>
           <a href={PRODUCTHUNT_URL} target="_blank" rel="noopener noreferrer">
@@ -275,13 +288,29 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               alt="PromptSpend on Product Hunt"
               width={151}
               height={40}
+              loading="lazy"
+              decoding="async"
             />
           </a>
           <a href={PEERPUSH_URL} target="_blank" rel="noopener noreferrer">
-            <img src={PEERPUSH_BADGE} alt="PromptSpend on PeerPush" width={151} height={40} />
+            <img
+              src={PEERPUSH_BADGE}
+              alt="PromptSpend on PeerPush"
+              width={151}
+              height={40}
+              loading="lazy"
+              decoding="async"
+            />
           </a>
           <a href={MAKERORA_URL} target="_blank" rel="noopener noreferrer">
-            <img src={MAKERORA_BADGE} alt="Listed on Makerora" width={150} height={40} />
+            <img
+              src={MAKERORA_BADGE}
+              alt="Listed on Makerora"
+              width={150}
+              height={40}
+              loading="lazy"
+              decoding="async"
+            />
           </a>
           <a href={AIPOWERED_URL} target="_blank" rel="noopener noreferrer">
             <img
@@ -289,6 +318,8 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               alt="PromptSpend on AI-Powered"
               width={185}
               height={40}
+              loading="lazy"
+              decoding="async"
             />
           </a>
           <a href={SIFTFOX_URL} target="_blank" rel="noopener noreferrer">
@@ -297,6 +328,8 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               alt="Live on SiftFox"
               width={120}
               height={40}
+              loading="lazy"
+              decoding="async"
             />
           </a>
           <a href={SMOLLAUNCH_URL} target="_blank" rel="noopener noreferrer">
@@ -305,6 +338,8 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               alt="PromptSpend — Featured on Smol Launch"
               width={167}
               height={40}
+              loading="lazy"
+              decoding="async"
             />
           </a>
           <a href={LAUNCHDIR_URL} target="_blank" rel="noopener noreferrer">
@@ -313,6 +348,8 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               alt="PromptSpend — Featured on LaunchDir"
               width={185}
               height={40}
+              loading="lazy"
+              decoding="async"
             />
           </a>
           <a href={INDIEHUNT_URL} target="_blank" rel="noopener noreferrer">
@@ -321,10 +358,19 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               alt="Featured on IndieHunt"
               width={138}
               height={40}
+              loading="lazy"
+              decoding="async"
             />
           </a>
           <a href={OPENHUNTS_URL} target="_blank" rel="noopener noreferrer">
-            <img src={OPENHUNTS_BADGE} alt="OpenHunts Club Member" width={185} height={40} />
+            <img
+              src={OPENHUNTS_BADGE}
+              alt="OpenHunts Club Member"
+              width={185}
+              height={40}
+              loading="lazy"
+              decoding="async"
+            />
           </a>
           <a href={TURBO0_URL} target="_blank" rel="noopener noreferrer">
             <img
@@ -332,6 +378,8 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               alt="Listed on Turbo0"
               width={120}
               height={40}
+              loading="lazy"
+              decoding="async"
             />
           </a>
           <a href={SERVERDEX_URL} target="_blank" rel="noopener noreferrer">
@@ -340,6 +388,8 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               alt="PromptSpend — listed on Serverdex"
               width={123}
               height={40}
+              loading="lazy"
+              decoding="async"
             />
           </a>
           <a href={BUILDLIST_URL} target="_blank" rel="noopener noreferrer">
@@ -348,6 +398,8 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               alt="Featured on Buildlist"
               width={80}
               height={40}
+              loading="lazy"
+              decoding="async"
             />
           </a>
           <span className="footer__badge-break" aria-hidden="true" />
@@ -358,6 +410,8 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               alt="PromptSpend listed on mcpservers.org"
               width={228}
               height={28}
+              loading="lazy"
+              decoding="async"
             />
           </a>
           <a href={MCPMARKET_URL} target="_blank" rel="noopener noreferrer">
@@ -367,6 +421,8 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               alt="PromptSpend graded A on MCP Market"
               width={182}
               height={28}
+              loading="lazy"
+              decoding="async"
             />
           </a>
           <a href={WELLKNOWN_URL} target="_blank" rel="noopener noreferrer">
@@ -395,12 +451,17 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
           </a>
         </div>
         <div className="footer__legal">
-          <span>PromptSpend · open source under the MIT license · no accounts, no ads</span>
+          <span>
+            © 2026 Crestwood Holdings Management LLC · {/* Terms: link /terms/ here once that page exists */}
+            <a href={PRIVACY_URL}>Privacy</a> · open source under the MIT license · no accounts, no ads
+          </span>
           {catalog && (
             <span className="footer__stats">
-              {catalog.primaryModels.length} models · prices last changed{' '}
-              {catalog.pricesLastChanged() ?? 'no change recorded since tracking began'}
-              {catalog.sourcesLastChecked() ? ` · sources checked ${catalog.sourcesLastChecked()}` : ''}
+              {catalog.primaryModels.length} models
+              {checked ? ` · prices checked ${formatDay(checked)}` : ''}
+              {changed
+                ? ` · last changed ${formatDay(changed)}`
+                : ' · no change recorded since tracking began'}
             </span>
           )}
         </div>

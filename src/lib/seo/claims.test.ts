@@ -15,6 +15,7 @@ import { batchOffer } from '../pricing/batch';
 import { assertCatalog, type Model, type PricingCatalog } from '../pricing/types';
 import { Catalog } from '../pricing/catalog';
 import { comparisonFaq, modelFaq, providerFaq } from './faq';
+import { ratePhrase } from './figures';
 import { workloadVerdict } from './featured';
 import { renderLlmsFullTxt } from './llms';
 import { buildPages, type PageSet } from './pages';
@@ -267,7 +268,7 @@ describe('which model a provider page calls cheapest and dearest', () => {
     for (const { page, answer } of answers) {
       const rates = page.models
         .filter((entry) => Catalog.isSelectable(entry.model))
-        .map(({ effective }) => `$${Number(effective.input.toFixed(4))}`);
+        .map(({ effective }) => ratePhrase(effective.input));
       const quoted = [...answer.matchAll(/at (\$\d+(?:\.\d+)?)/g)].map((match) => match[1]!);
       expect(quoted.length, page.path).toBeGreaterThan(0);
       for (const figure of quoted) expect(rates, page.path).toContain(figure);
