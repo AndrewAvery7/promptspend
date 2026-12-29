@@ -4,13 +4,14 @@ import { PRICING_SCOPE } from '@/config';
 import { csvDocument } from '@/lib/engine/csv';
 import { formatCount, formatTokens } from '@/lib/engine/format';
 import { SUGGESTED_CACHE_SHARE } from '@/lib/engine/cost';
-import { MAX_MODELS } from '@/lib/url/scenario';
+import { LIMITS, MAX_MODELS } from '@/lib/url/scenario';
 import { MAX_PASTE_CHARS, type FieldKey, type useEstimator } from '@/state/useEstimator';
 import { EstimateHero } from './EstimateHero';
 import { AssumptionList, CostCards, InsightList, WarningList } from './CostCards';
 import { HelpTip, ReviewBadge } from './Disclosure';
 import { CountryFilter, emptyReason } from './CountryFilter';
 import { CountryTag } from './Flag';
+import { NumberBox } from './NumberBox';
 import { SyncChip } from './SyncChip';
 import { Rate, useAsOf } from './PromoRate';
 import { rateOn } from '@/lib/pricing/promo';
@@ -299,11 +300,25 @@ export function EstimateView({
                     <div className="field__label">
                       <label htmlFor={`field-${key}`}>{copy.label}</label>
                       <span className="field__controls">
-                        <span className={`field__value mono${estimated ? ' field__value--estimate' : ''}`}>
-                          {estimated ? '≈ ' : ''}
-                          {formatTokens(tokens)}
-                          {pasted ? (estimated ? ' · est' : ' · raw text') : ''}
-                        </span>
+                        {pasted ? (
+                          <span className={`field__value mono${estimated ? ' field__value--estimate' : ''}`}>
+                            {estimated ? '≈ ' : ''}
+                            {formatTokens(tokens)}
+                            {estimated ? ' · est' : ' · raw text'}
+                          </span>
+                        ) : (
+                          <NumberBox
+                            id={`field-${key}-exact`}
+                            label={`${copy.label}, exact tokens`}
+                            value={tokens}
+                            min={LIMITS[copy.scenarioKey][0]}
+                            max={LIMITS[copy.scenarioKey][1]}
+                            step={copy.step}
+                            whole
+                            unit="tokens"
+                            onChange={(value) => estimator.updateNumber(copy.scenarioKey, value)}
+                          />
+                        )}
                         <span className="mode-switch" role="group" aria-label={`${copy.label} input mode`}>
                           <button
                             type="button"
@@ -330,6 +345,7 @@ export function EstimateView({
                         max={copy.max}
                         step={copy.step}
                         value={scenario[copy.scenarioKey]}
+                        aria-valuetext={`${formatCount(scenario[copy.scenarioKey])} tokens`}
                         onChange={(event) =>
                           estimator.updateNumber(copy.scenarioKey, Number(event.target.value))
                         }
@@ -355,7 +371,16 @@ export function EstimateView({
               <div className="field">
                 <div className="field__label">
                   <label htmlFor="field-turns">Turns per conversation</label>
-                  <span className="field__value mono">{scenario.turns}</span>
+                  <NumberBox
+                    id="field-turns-exact"
+                    label="Turns per conversation, exact number"
+                    value={scenario.turns}
+                    min={LIMITS.turns[0]}
+                    max={LIMITS.turns[1]}
+                    whole
+                    unit="turns"
+                    onChange={(value) => estimator.updateNumber('turns', value)}
+                  />
                 </div>
                 <input
                   id="field-turns"
@@ -364,6 +389,7 @@ export function EstimateView({
                   max={30}
                   step={1}
                   value={scenario.turns}
+                  aria-valuetext={`${scenario.turns} ${scenario.turns === 1 ? 'turn' : 'turns'}`}
                   onChange={(event) => estimator.updateNumber('turns', Number(event.target.value))}
                 />
                 <p className="field__note">Every turn re-sends the history — cost compounds.</p>
@@ -399,9 +425,19 @@ export function EstimateView({
                     <div className="field" style={{ marginTop: 10 }}>
                       <div className="field__label">
                         <label htmlFor="field-cache-share">Cache-hit share</label>
-                        <span className="field__value mono">
-                          {Math.round(scenario.cachedInputShare * 100)}%
-                        </span>
+                        {/* From 1%, because 0 is the tick box above: at none there is no
+                            field here to type in. */}
+                        <NumberBox
+                          id="field-cache-share-exact"
+                          label="Cache-hit share, exact percent"
+                          value={Math.round(scenario.cachedInputShare * 100)}
+                          min={1}
+                          max={100}
+                          step={5}
+                          whole
+                          unit="%"
+                          onChange={(value) => estimator.updateNumber('cachedInputShare', value / 100)}
+                        />
                       </div>
                       <input
                         id="field-cache-share"
@@ -410,6 +446,7 @@ export function EstimateView({
                         max={1}
                         step={0.05}
                         value={scenario.cachedInputShare}
+                        aria-valuetext={`${Math.round(scenario.cachedInputShare * 100)} percent`}
                         onChange={(event) =>
                           estimator.updateNumber('cachedInputShare', Number(event.target.value))
                         }
@@ -436,7 +473,16 @@ export function EstimateView({
                 <div className="field" style={{ marginTop: 12 }}>
                   <div className="field__label">
                     <label htmlFor="field-reasoning">Reasoning-token multiplier</label>
-                    <span className="field__value mono">{scenario.reasoningMultiplier.toFixed(1)}×</span>
+                    <NumberBox
+                      id="field-reasoning-exact"
+                      label="Reasoning-token multiplier, exact number"
+                      value={scenario.reasoningMultiplier}
+                      min={LIMITS.reasoningMultiplier[0]}
+                      max={LIMITS.reasoningMultiplier[1]}
+                      step={0.5}
+                      unit="×"
+                      onChange={(value) => estimator.update('reasoningMultiplier', value)}
+                    />
                   </div>
                   <input
                     id="field-reasoning"
@@ -445,6 +491,7 @@ export function EstimateView({
                     max={5}
                     step={0.5}
                     value={scenario.reasoningMultiplier}
+                    aria-valuetext={`${scenario.reasoningMultiplier} times`}
                     onChange={(event) => estimator.update('reasoningMultiplier', Number(event.target.value))}
                   />
                   <p className="field__note">
@@ -469,7 +516,17 @@ export function EstimateView({
               <div className="field">
                 <div className="field__label">
                   <label htmlFor="field-conv">Conversations per day</label>
-                  <span className="field__value mono">{formatCount(scenario.conversationsPerDay)}</span>
+                  <NumberBox
+                    id="field-conv-exact"
+                    label="Conversations per day, exact number"
+                    value={scenario.conversationsPerDay}
+                    min={LIMITS.conversationsPerDay[0]}
+                    max={LIMITS.conversationsPerDay[1]}
+                    step={10}
+                    whole
+                    unit="a day"
+                    onChange={(value) => estimator.updateNumber('conversationsPerDay', value)}
+                  />
                 </div>
                 <input
                   id="field-conv"
@@ -478,6 +535,7 @@ export function EstimateView({
                   max={50000}
                   step={10}
                   value={scenario.conversationsPerDay}
+                  aria-valuetext={`${formatCount(scenario.conversationsPerDay)} conversations a day`}
                   onChange={(event) =>
                     estimator.updateNumber('conversationsPerDay', Number(event.target.value))
                   }
@@ -488,31 +546,28 @@ export function EstimateView({
                   <div className="field__label">
                     <label htmlFor="field-users">Monthly active users</label>
                   </div>
-                  <input
+                  <NumberBox
                     id="field-users"
-                    className="number-input"
-                    type="number"
-                    min={1}
+                    wide
                     value={scenario.monthlyActiveUsers}
-                    onChange={(event) =>
-                      estimator.updateNumber('monthlyActiveUsers', Number(event.target.value))
-                    }
+                    min={LIMITS.monthlyActiveUsers[0]}
+                    max={LIMITS.monthlyActiveUsers[1]}
+                    whole
+                    onChange={(value) => estimator.updateNumber('monthlyActiveUsers', value)}
                   />
                 </div>
                 <div className="field">
                   <div className="field__label">
                     <label htmlFor="field-revenue">Revenue / user / mo ($)</label>
                   </div>
-                  <input
+                  <NumberBox
                     id="field-revenue"
-                    className="number-input"
-                    type="number"
-                    min={0}
-                    step={0.5}
+                    wide
                     value={scenario.revenuePerUserPerMonth}
-                    onChange={(event) =>
-                      estimator.updateNumber('revenuePerUserPerMonth', Number(event.target.value))
-                    }
+                    min={LIMITS.revenuePerUserPerMonth[0]}
+                    max={LIMITS.revenuePerUserPerMonth[1]}
+                    step={0.5}
+                    onChange={(value) => estimator.updateNumber('revenuePerUserPerMonth', value)}
                   />
                 </div>
               </div>

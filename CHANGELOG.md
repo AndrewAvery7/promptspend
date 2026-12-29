@@ -20,7 +20,12 @@ on their own schedule and are not releases.
   Published batch discounts were added for Gemini, Grok, Mistral, Amazon Nova, Kimi and older GPT models.
 - **Grok 4.7 prompts of 200,000 tokens or more are billed at xAI's long-prompt rates** ($4 in, $12 out). They were
   estimated at the short-prompt rates, half of what xAI charges.
-
+- **Typing 5000 in the calculator gives 5000.** Clearing "Monthly active users" used to refill the box with 1, so
+  5000 became 15000 and cost per user and margin were wrong with nothing to say so. The box can now be empty while
+  you type, and says what it used if an amount is missing, unreadable or past its limit (`src/components/NumberBox.tsx`).
+- **Every slider has a box to type an exact amount in**, up to the limits shared links already had: 200,000 tokens,
+  200 turns and 100 million conversations a day. The sliders stop at 50,000 conversations and 30 turns. Sliders also
+  say their real amounts to screen readers ("60 percent", not "0.6").
 - **Things visitors clicked for nothing now do something** (Clarity recordings, week of 2026-12-20). The logo links
   home on every page, and opens the Estimate view in place inside the calculator. Model names in the Compare table
   open the model's price page. The free-tier verdict is plain words with a dot, no longer a pill that looks like a

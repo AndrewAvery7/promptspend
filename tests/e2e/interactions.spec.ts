@@ -366,3 +366,31 @@ test('the shortlist stays on screen, and updates, while the chart is in use', as
   await expect(page.locator('.shortlist li')).toHaveCount(before - 1);
   await expect(side).toBeInViewport();
 });
+
+test('an amount can be typed: cleared, retyped, and past the end of its slider', async ({ page }) => {
+  await page.goto('/');
+  const users = page.getByLabel('Monthly active users');
+  await users.click();
+  await page.keyboard.press('End');
+  for (let i = 0; i < 8; i += 1) await page.keyboard.press('Backspace');
+  await expect(users).toHaveValue('');
+  await page.keyboard.type('5000');
+  await expect(users).toHaveValue('5000');
+  await expect(page).toHaveURL(/mau=5000/);
+
+  const perDay = page.getByLabel('Conversations per day, exact number');
+  await perDay.fill('200000');
+  await expect(page).toHaveURL(/cpd=200000/);
+
+  // The longest amount and the longest message both have to fit the column.
+  await perDay.fill('999999999');
+  await expect(page.getByText('The most this takes is 100,000,000.')).toBeVisible();
+  await perDay.blur();
+  await expect(perDay).toHaveValue('100,000,000');
+  const box = await perDay.evaluate((el) => ({ content: el.scrollWidth, width: el.clientWidth }));
+  expect(box.content, 'the whole number is visible in its box').toBeLessThanOrEqual(box.width);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow, 'nothing pushes the page sideways').toBeLessThanOrEqual(1);
+});
