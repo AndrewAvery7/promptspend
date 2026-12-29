@@ -53,6 +53,11 @@ export function formatDay(iso: string): string {
   return year && name && day ? `${name} ${day}, ${year}` : iso;
 }
 
+/** "Dec 28", where the year is plain from its surroundings. */
+export function formatShortDay(iso: string): string {
+  return formatDay(iso).replace(/, \d{4}$/, '');
+}
+
 /** Fractions in, percent out. `0.98` -> `98%`. */
 export function formatPercent(fraction: number, digits = 0): string {
   if (!Number.isFinite(fraction)) return '—';
@@ -66,6 +71,12 @@ export function formatPercent(fraction: number, digits = 0): string {
  */
 export function formatRate(dollarsPerMillion: number): string {
   return `$${Number(dollarsPerMillion.toFixed(6))}`;
+}
+
+/** The same figure with at least two decimals, for a column of rates that has to line up. */
+export function formatRateColumn(dollarsPerMillion: number): string {
+  const [whole, decimals = ''] = formatRate(dollarsPerMillion).split('.');
+  return `${whole}.${decimals.padEnd(2, '0')}`;
 }
 
 export function formatContext(tokens: number): string {

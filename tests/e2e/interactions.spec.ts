@@ -1,4 +1,5 @@
 import { expect, test } from './lib/test';
+import { isPhoneHeader, menuSheet, openSteps, openView } from './lib/nav';
 
 /**
  * The handful of interactions whose failure mode is layout rather than logic.
@@ -11,7 +12,7 @@ import { expect, test } from './lib/test';
 
 test('the CHECK popover opens fully on screen, at any width', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  await openView(page, 'Compare');
   await expect(page.locator('table.catalog')).toBeVisible();
 
   const badge = page.getByRole('button', { name: 'Why this price is flagged' }).first();
@@ -127,7 +128,7 @@ test('the install command copy button writes to the clipboard', async ({ page, c
   // Data & Alerts rather than the landing hero: the hero aside used to carry the
   // MCP install command and now advertises all four surfaces without a command,
   // because every install route lives together on that panel instead.
-  await page.getByRole('button', { name: 'Data & Alerts', exact: true }).click();
+  await openView(page, 'Data & Alerts');
   await page.locator('.build-grid').waitFor();
   await page.locator('.build-grid .copy-button').first().click();
 
@@ -152,7 +153,7 @@ test('the install command copy button writes to the clipboard', async ({ page, c
  */
 test('the value map never prints one model label through another', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  await openView(page, 'Compare');
   // Wait for the labels themselves, not just the frame around them. An earlier
   // version of this test asserted the svg was visible and then measured before
   // the catalog had loaded: it found zero labels, zero pairs, and passed while
@@ -236,15 +237,18 @@ test('a click on Compare before the prices arrive still opens Compare', async ({
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => 'psEarlyClick' in window);
-  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  // On a phone the way to Compare is the Menu button, so that is the early tap.
+  const phone = isPhoneHeader(page);
+  await page.getByRole('button', { name: phone ? 'Menu' : 'Compare', exact: true }).click();
   await expect(page.locator('table.catalog'), 'nothing is live yet').toHaveCount(0);
   release();
+  if (phone) await menuSheet(page).getByRole('button', { name: 'Compare', exact: true }).click();
   await expect(page.locator('table.catalog')).toBeVisible();
 });
 
 test('a dot shows its details on hover and on keyboard focus', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  await openView(page, 'Compare');
   const dot = page.locator('.value-map svg g[tabindex="0"]').first();
   await expect(dot).toBeAttached();
   const tip = page.locator('.chart-tooltip');
@@ -286,7 +290,7 @@ test('a dot shows its details on hover and on keyboard focus', async ({ page }) 
 test('the Compare shortlist and the Estimate cards report the same monthly cost', async ({ page }) => {
   await page.goto('/');
 
-  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  await openView(page, 'Compare');
   const items = page.locator('.shortlist li');
   await expect(items.first()).toBeVisible();
   const shortlist = await items.evaluateAll((nodes) =>
@@ -298,7 +302,7 @@ test('the Compare shortlist and the Estimate cards report the same monthly cost'
   );
   expect(shortlist.length, 'the default selection should populate the shortlist').toBeGreaterThan(1);
 
-  await page.getByRole('button', { name: 'Estimate', exact: true }).click();
+  await openView(page, 'Estimate');
   await expect(page.locator('.cost-card__total').first()).toBeVisible();
   const cards = await page.locator('.card-grid > *').evaluateAll((nodes) =>
     nodes.map((n) => ({
@@ -333,7 +337,7 @@ test('the shortlist stays on screen, and updates, while the chart is in use', as
   // opposite of the design at three of the four viewports.
   test.skip((viewport?.width ?? 0) < 1080, 'single column below 1080px, by design');
   await page.goto('/');
-  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  await openView(page, 'Compare');
 
   const side = page.locator('.compare-layout__side');
   const map = page.locator('.value-map');
@@ -369,6 +373,7 @@ test('the shortlist stays on screen, and updates, while the chart is in use', as
 
 test('an amount can be typed: cleared, retyped, and past the end of its slider', async ({ page }) => {
   await page.goto('/');
+  await openSteps(page);
   const users = page.getByLabel('Monthly active users');
   await users.click();
   await page.keyboard.press('End');
@@ -399,6 +404,7 @@ test('a pasted text that used to freeze the page is counted exactly while the pa
   page,
 }) => {
   await page.goto('/?m=gpt-5.4');
+  await openSteps(page);
   const field = page.getByRole('group', { name: 'System prompt input mode' });
   await field.getByRole('button', { name: /paste/i }).click();
   // The longest pause between two ticks of the page's own clock while it counts.
@@ -430,7 +436,7 @@ test('the prices are asked for once, before the app starts', async ({ page }) =>
     }
   });
   await page.goto('/');
-  await expect(page.getByLabel('Monthly active users')).toBeVisible();
+  await expect(page.locator('.cost-card').first()).toBeVisible();
   expect(asked.filter((name) => name === 'pricing')).toHaveLength(1);
   expect(asked.filter((name) => name === 'sync-status')).toHaveLength(1);
   expect(asked, 'a view nobody opened is not downloaded').not.toContain('CompareView');

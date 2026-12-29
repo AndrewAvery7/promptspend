@@ -27,16 +27,18 @@ import { jumpTo } from './jumpTo';
  */
 interface MobileCostBarProps {
   rows: readonly ComparisonRow[];
+  /** True until the visitor changes something: the bill is then our example's, not theirs. */
+  isExample: boolean;
   /** The element whose visibility hides the bar (the results column). */
   resultsId: string;
-  /** Where "See all costs" sends focus: a focusable heading inside it. */
+  /** Where "See all" sends focus: a focusable heading inside it. */
   targetId: string;
 }
 
 /** Added to <body> while the bar shows, so CSS can pad the page bottom. */
 const BODY_CLASS = 'has-mobile-cost-bar';
 
-export function MobileCostBar({ rows, resultsId, targetId }: MobileCostBarProps) {
+export function MobileCostBar({ rows, isExample, resultsId, targetId }: MobileCostBarProps) {
   const [resultsOnScreen, setResultsOnScreen] = useState(false);
 
   useEffect(() => {
@@ -72,24 +74,22 @@ export function MobileCostBar({ rows, resultsId, targetId }: MobileCostBarProps)
   return (
     <div className="mobile-cost-bar" role="region" aria-label="Cheapest selected model, monthly cost">
       <p className="mobile-cost-bar__text">
-        {/* The name is the part that can be long ("Gemini 3.1 Flash-Lite
-            Preview…"), so it is the part that gives way: it truncates with an
-            ellipsis and the price beside it never does. Long unbreakable text
-            widening the page on a phone is a bug this site has shipped before. */}
         <span className="mobile-cost-bar__label">
-          {cheapest.isCheapestOverYear === false ? 'Cheapest today' : 'Cheapest'}
-        </span>
-        <span className="mobile-cost-bar__name" title={cheapest.model.displayName}>
-          {cheapest.model.displayName}
-        </span>
-        <span className="mobile-cost-bar__price mono">{formatMoney(cheapest.scaled.perMonth)}/mo</span>
+          {isExample ? 'Example' : 'Your estimate'}
+          {rows.length > 1 &&
+            (cheapest.isCheapestOverYear === false ? ' · cheapest today' : ` · cheapest of ${rows.length}`)}
+        </span>{' '}
+        {/* In full, on a second line when it must: which model it is matters as
+            much as the figure. */}
+        <span className="mobile-cost-bar__name">{cheapest.model.displayName}</span>
       </p>
+      <p className="mobile-cost-bar__price mono">{formatMoney(cheapest.scaled.perMonth)}/mo</p>
       <button
         type="button"
         className="button button--primary mobile-cost-bar__button"
         onClick={() => jumpTo(targetId)}
       >
-        See all costs
+        See all <span className="visually-hidden">costs</span>
       </button>
     </div>
   );

@@ -1,8 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
 import { checkedPhrase, isVendorChecked } from '@/lib/pricing/provenance';
 import { Catalog } from '@/lib/pricing/catalog';
 import type { Model } from '@/lib/pricing/types';
-import { formatContext, formatCount, formatDay, formatMoney, formatRate } from '@/lib/engine/format';
+import {
+  formatContext,
+  formatCount,
+  formatDay,
+  formatMoney,
+  formatRate,
+  formatShortDay,
+} from '@/lib/engine/format';
 import type { ComparisonRow, PricedRow } from '@/lib/engine/cost';
 import { HelpTip, ReviewBadge } from './Disclosure';
 import { CountryFilter } from './CountryFilter';
@@ -15,6 +22,7 @@ import { rateOn } from '@/lib/pricing/promo';
 import { pendingLabel } from '@/lib/pricing/pending';
 import { FREE_TIERS_URL } from '@/config';
 import { modelSlug } from '@/lib/seo/slug';
+import { useNarrow } from './useNarrow';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -53,119 +61,143 @@ export function CompareView({
   const asOf = useAsOf();
   const spread = catalog.rateSpread(asOf);
   const priciest = rows.length > 1 ? rows[rows.length - 1] : undefined;
+  const narrow = useNarrow();
+
+  /* The chart and the shortlist share a row, and the shortlist is sticky.
+     They were stacked: the panel sat in the hero and the chart below it,
+     so by the time you were clicking dots the numbers you were changing
+     had scrolled off the top of the window. Selecting a model and not
+     seeing what it costs is the whole failure this panel was added to
+     fix, reintroduced by where it was put. */
+  const chart = (
+    <div className="compare-layout" key="chart">
+      <div className="compare-layout__main">
+        <ValueMap
+          catalog={catalog}
+          selectedIds={selectedIds}
+          onToggle={onToggle}
+          countries={countries}
+          asOf={asOf}
+        />
+      </div>
+      <aside className="hero__aside compare-layout__side" aria-labelledby="shortlist-title">
+        <p className="hero__aside-eyebrow">Your shortlist</p>
+        <h2 className="hero__aside-title" id="shortlist-title">
+          {rows.length > 0 ? 'What your picks cost' : 'Nothing picked yet'}
+        </h2>
+        {rows.length === 0 ? (
+          <p>
+            Choose a dot on the chart, or a row in the table, and its monthly bill appears here — priced at
+            the workload already set on Estimate.
+          </p>
+        ) : (
+          <>
+            <ol className="shortlist">
+              {rows.map((row) => (
+                <li key={row.model.id}>
+                  <span className="shortlist__name">
+                    {row.model.displayName}
+                    {row.isCheapest && (
+                      <b className="shortlist__tag">
+                        {row.isCheapestOverYear ? 'CHEAPEST' : 'CHEAPEST TODAY'}
+                      </b>
+                    )}
+                    {row.yearAhead.promo && (
+                      <small className="shortlist__promo">
+                        until {formatDay(row.yearAhead.promo.until)}, then{' '}
+                        {formatMoney(row.yearAhead.promo.perMonthAfter)}/mo
+                      </small>
+                    )}
+                  </span>
+                  <span className="shortlist__cost mono">{formatMoney(row.scaled.perMonth)}/mo</span>
+                </li>
+              ))}
+            </ol>
+            {priciest && priciest.multipleOfCheapest !== null && priciest.multipleOfCheapest > 1 && (
+              <p className="hero__aside-note">
+                <b>{priciest.model.displayName}</b> costs {Math.round(priciest.multipleOfCheapest)}× the
+                cheapest here — {formatMoney(priciest.deltaPerMonth)} more a month.
+              </p>
+            )}
+            <p className="hero__aside-note">
+              At {formatCount(conversationsPerDay)} conversations a day ·{' '}
+              <button type="button" className="linklike" onClick={onOpenEstimate}>
+                Change the workload
+              </button>
+            </p>
+          </>
+        )}
+      </aside>
+    </div>
+  );
+
+  /* On a phone the table is the answer and the chart is the illustration, so
+     the table comes first: in the document, not only on screen, so Tab and a
+     screen reader meet them in the order they are seen. Keyed, so turning the
+     phone moves them without losing a search or a sort. */
+  const table = (
+    <CatalogTable
+      key="table"
+      catalog={catalog}
+      selectedIds={selectedIds}
+      onToggle={onToggle}
+      countries={countries}
+      onCountries={setCountries}
+      asOf={asOf}
+      costFor={costFor}
+      conversationsPerDay={conversationsPerDay}
+    />
+  );
 
   return (
     <section aria-labelledby="compare-heading">
       <p className="eyebrow">Compare</p>
       <h1 className="headline" id="compare-heading">
-        Price is a <em>{spread ? `${Math.round(spread.multiple)}×` : 'big'}</em> decision.
+        {spread ? (
+          <>
+            The most expensive model costs <em>{formatCount(Math.round(spread.multiple))}&nbsp;times</em> the
+            cheapest.
+          </>
+        ) : (
+          <>Compare what every model costs.</>
+        )}
       </h1>
+      <p className="subhead">
+        Compare {catalog.primaryModels.length} models by price and by what your workload would cost. Tick any
+        model to add it to your estimate.
+      </p>
       {/* The multiple used to divide the priciest *output* rate by the cheapest
           *input* rate, which produced a far larger and entirely meaningless
           number — nobody ever chooses between input and output. Both sides are
           now the same measure, and both are printed, so the arithmetic can be
           checked against the table below. */}
       {spread && (
-        <p className="subhead">
-          On a blended rate — input weighted 75%, output 25% — <b>{spread.priciest.displayName}</b> costs{' '}
-          {formatRate(spread.priciestRate)}/M against <b>{spread.cheapest.displayName}</b> at{' '}
-          {formatRate(spread.cheapestRate)}/M. The same measure on both sides, so the multiple means
-          something.
-        </p>
+        <details className="compare-how">
+          <summary>How we calculate this</summary>
+          <p>
+            On a blended rate — input weighted 75%, output 25% — <b>{spread.priciest.displayName}</b> costs{' '}
+            {formatRate(spread.priciestRate)}/M against <b>{spread.cheapest.displayName}</b> at{' '}
+            {formatRate(spread.cheapestRate)}/M. The same measure on both sides, so the multiple means
+            something.
+          </p>
+        </details>
       )}
-      <p className="subhead">
-        Every model we track, mapped by what it costs. Choose a dot or a table row to add it to your estimate,
-        and sort the table on any column.
-      </p>
       <p className="subhead">
         Want to try before you pay? <a href={FREE_TIERS_URL}>See which providers have a free tier</a>, in
         their own words.
       </p>
       {/* Above the chart, not beside the table: it governs both, and a control
           that sits under the thing it filters reads as belonging to the table
-          alone. */}
-      <CountryFilter
-        countries={catalog.countries()}
-        selected={countries}
-        onChange={setCountries}
-        label="Show models from these countries"
-      />
-      {/* The chart and the shortlist share a row, and the shortlist is sticky.
-          They were stacked: the panel sat in the hero and the chart below it,
-          so by the time you were clicking dots the numbers you were changing
-          had scrolled off the top of the window. Selecting a model and not
-          seeing what it costs is the whole failure this panel was added to
-          fix, reintroduced by where it was put. */}
-      <div className="compare-layout">
-        <div className="compare-layout__main">
-          <ValueMap
-            catalog={catalog}
-            selectedIds={selectedIds}
-            onToggle={onToggle}
-            countries={countries}
-            asOf={asOf}
-          />
-        </div>
-        <aside className="hero__aside compare-layout__side" aria-labelledby="shortlist-title">
-          <p className="hero__aside-eyebrow">Your shortlist</p>
-          <h2 className="hero__aside-title" id="shortlist-title">
-            {rows.length > 0 ? 'What your picks cost' : 'Nothing picked yet'}
-          </h2>
-          {rows.length === 0 ? (
-            <p>
-              Choose a dot on the chart, or a row in the table, and its monthly bill appears here — priced at
-              the workload already set on Estimate.
-            </p>
-          ) : (
-            <>
-              <ol className="shortlist">
-                {rows.map((row) => (
-                  <li key={row.model.id}>
-                    <span className="shortlist__name">
-                      {row.model.displayName}
-                      {row.isCheapest && (
-                        <b className="shortlist__tag">
-                          {row.isCheapestOverYear ? 'CHEAPEST' : 'CHEAPEST TODAY'}
-                        </b>
-                      )}
-                      {row.yearAhead.promo && (
-                        <small className="shortlist__promo">
-                          until {formatDay(row.yearAhead.promo.until)}, then{' '}
-                          {formatMoney(row.yearAhead.promo.perMonthAfter)}/mo
-                        </small>
-                      )}
-                    </span>
-                    <span className="shortlist__cost mono">{formatMoney(row.scaled.perMonth)}/mo</span>
-                  </li>
-                ))}
-              </ol>
-              {priciest && priciest.multipleOfCheapest !== null && priciest.multipleOfCheapest > 1 && (
-                <p className="hero__aside-note">
-                  <b>{priciest.model.displayName}</b> costs {Math.round(priciest.multipleOfCheapest)}× the
-                  cheapest here — {formatMoney(priciest.deltaPerMonth)} more a month.
-                </p>
-              )}
-              <p className="hero__aside-note">
-                At {formatCount(conversationsPerDay)} conversations a day ·{' '}
-                <button type="button" className="linklike" onClick={onOpenEstimate}>
-                  Change the workload
-                </button>
-              </p>
-            </>
-          )}
-        </aside>
-      </div>
-
-      <CatalogTable
-        catalog={catalog}
-        selectedIds={selectedIds}
-        onToggle={onToggle}
-        countries={countries}
-        onCountries={setCountries}
-        asOf={asOf}
-        costFor={costFor}
-        conversationsPerDay={conversationsPerDay}
-      />
+          alone. Not on a phone, where the table comes first and has its own. */}
+      {!narrow && (
+        <CountryFilter
+          countries={catalog.countries()}
+          selected={countries}
+          onChange={setCountries}
+          label="Show models from these countries"
+        />
+      )}
+      {narrow ? [table, chart] : [chart, table]}
     </section>
   );
 }
@@ -342,7 +374,7 @@ function ValueMap({ catalog, selectedIds, onToggle, countries, asOf }: CompareVi
     if (countries.length === 0) return null;
     return (
       <div className="value-map" id="panel-valuemap">
-        <h2 className="panel__title">Value map — blended $/1M tokens (log) vs capability</h2>
+        <h2 className="value-map__title">Price against capability</h2>
         <p className="state-message">
           No model from {countries.map(countryName).join(' or ')} carries a capability estimate, so there is
           nothing to plot. They are all in the table below.
@@ -359,8 +391,8 @@ function ValueMap({ catalog, selectedIds, onToggle, countries, asOf }: CompareVi
 
   return (
     <div className="value-map" id="panel-valuemap">
-      <h2 className="panel__title">
-        Value map — blended $/1M tokens (log) vs capability
+      <h2 className="value-map__title">
+        Price against capability
         <HelpTip label="Capability axis">
           The capability axis is an illustrative ordering, not a benchmark. It exists to spread the models
           apart so the price axis is readable — never to tell you which model is better at your task. Models
@@ -428,21 +460,19 @@ function ValueMap({ catalog, selectedIds, onToggle, countries, asOf }: CompareVi
             y={HEIGHT - 6}
             textAnchor="middle"
             fontSize="13"
-            fontFamily="var(--font-mono)"
             fill="var(--muted)"
           >
-            BLENDED PRICE $/1M TOKENS (LOG SCALE)
+            Cheaper ← price per 1M tokens → more expensive
           </text>
           <text
             x={16}
             y={(PAD.top + HEIGHT - PAD.bottom) / 2}
             textAnchor="middle"
             fontSize="13"
-            fontFamily="var(--font-mono)"
             fill="var(--muted)"
             transform={`rotate(-90 16 ${(PAD.top + HEIGHT - PAD.bottom) / 2})`}
           >
-            CAPABILITY (ILLUSTRATIVE)
+            Capability (our estimate)
           </text>
 
           {/* Dots in the estimate are drawn last, so they sit on top. Each dot's
@@ -512,28 +542,44 @@ function ValueMap({ catalog, selectedIds, onToggle, countries, asOf }: CompareVi
                     strokeWidth="2"
                   />
                 </g>
-                {labeled.get(model.id) && (
-                  <text
-                    x={labeled.get(model.id)!.x}
-                    y={labeled.get(model.id)!.y}
-                    textAnchor={labeled.get(model.id)!.anchor}
-                    fontSize="13"
-                    fontWeight="600"
-                    fill="var(--ink)"
-                    pointerEvents="none"
-                  >
-                    {model.displayName}
-                  </text>
-                )}
               </g>
+            );
+          })}
+          {/* After every dot, with an outline in the panel's color, so no dot
+              crosses a letter. */}
+          {drawn.map(({ model }) => {
+            const spot = labeled.get(model.id);
+            return (
+              spot && (
+                <text
+                  key={model.id}
+                  x={spot.x}
+                  y={spot.y}
+                  textAnchor={spot.anchor}
+                  fontSize="13"
+                  fontWeight="600"
+                  fill="var(--ink)"
+                  stroke="var(--surface)"
+                  strokeWidth="3"
+                  strokeLinejoin="round"
+                  paintOrder="stroke"
+                  pointerEvents="none"
+                >
+                  {model.displayName}
+                </text>
+              )
             );
           })}
         </svg>
       </div>
       <p className="value-map__caption">
-        <b>Hover or tab to any dot</b> for its name, price and provider — only the extremes are labeled, to
-        keep the chart readable. Filled dots are in your estimate; choose any dot to add or remove it. Blended
-        price weights input 75% / output 25%.{' '}
+        <b>
+          <span className="for-mouse">Hover or tab to any dot</span>
+          <span className="for-touch">Tap any dot</span>
+        </b>{' '}
+        for its name, price and provider — only the extremes are labeled, to keep the chart readable. Filled
+        dots are in your estimate; choose any dot to add or remove it. Blended price weights input 75% /
+        output 25%, on a logarithmic scale.{' '}
         {points.unscored > 0 && (
           <>
             <b>{points.unscored}</b> of {points.scoped} models have no capability estimate and so are not
@@ -554,6 +600,36 @@ function ValueMap({ catalog, selectedIds, onToggle, countries, asOf }: CompareVi
 }
 
 type SortKey = 'name' | 'provider' | 'input' | 'output' | 'context' | 'cost';
+
+/** Drawn with the view itself; the rest follow a moment later, so opening Compare answers at once. */
+const FIRST_ROWS = 40;
+/** What a phone shows before "Show all". */
+const PHONE_ROWS = 25;
+
+/** The phone's Sort menu. Each opens in the direction somebody choosing it means. */
+const SORTS: { key: SortKey; label: string; asc: boolean }[] = [
+  { key: 'input', label: 'Input price', asc: true },
+  { key: 'output', label: 'Output price', asc: true },
+  { key: 'cost', label: 'Your cost', asc: true },
+  { key: 'context', label: 'Context', asc: false },
+  { key: 'name', label: 'Name', asc: true },
+];
+
+function sortPhrase({ key, asc }: { key: SortKey; asc: boolean }): string {
+  const price = asc ? 'cheapest' : 'most expensive';
+  switch (key) {
+    case 'input':
+      return `${price} input first`;
+    case 'output':
+      return `${price} output first`;
+    case 'cost':
+      return `${asc ? 'lowest' : 'highest'} cost first`;
+    case 'context':
+      return `${asc ? 'smallest' : 'largest'} context first`;
+    default:
+      return asc ? 'A to Z' : 'Z to A';
+  }
+}
 
 /** Minimum context choices. Round figures a buyer actually has in mind. */
 const CONTEXT_FLOORS = [
@@ -591,6 +667,10 @@ function CatalogTable({
   /* Specialized models are listed, labeled, unless the reader hides them; a
      search still finds them, as it does in the Estimate picker. */
   const [showSpecialized, setShowSpecialized] = useState(true);
+  const narrow = useNarrow();
+  const [showAll, setShowAll] = useState(false);
+  const [settled, setSettled] = useState(false);
+  useEffect(() => startTransition(() => setSettled(true)), []);
 
   /* The country filter is the outer of the two, and the "(N hidden)" count
      beside the retired checkbox is counted inside it. Measuring that against
@@ -667,8 +747,12 @@ function CatalogTable({
       ? statusEligible.length
       : statusEligible.filter((m) => !isSpecialized(m)).length;
 
+  const shown = narrow && !showAll ? rows.slice(0, PHONE_ROWS) : settled ? rows : rows.slice(0, FIRST_ROWS);
+
   const header = (key: SortKey, label: string, alignLeft = false) => (
     <th
+      role="columnheader"
+      scope="col"
       className={alignLeft ? 'align-left' : undefined}
       aria-sort={sort.key === key ? (sort.asc ? 'ascending' : 'descending') : 'none'}
     >
@@ -751,10 +835,12 @@ function CatalogTable({
           context floor or a search that quietly shortens the list is the same
           failure as a country filter nobody remembers setting. */}
       <p className="table-filters__status" role="status">
-        {rows.length} of {eligible} models shown
+        <span className="wide-only">
+          {rows.length} of {eligible} models shown
+        </span>
         {filtered && (
           <>
-            {' · '}
+            <span className="wide-only"> · </span>
             <button
               type="button"
               className="linklike"
@@ -767,23 +853,52 @@ function CatalogTable({
             </button>
           </>
         )}
-        {' · '}
+        <span className="wide-only"> · </span>
         <b>Your cost</b> is the bill for the workload on Estimate ({formatCount(conversationsPerDay)}{' '}
         conversations a day). Cheapest per month is not the same as best for the job: a low price does not
         show that a model can do your task.
       </p>
-      <div className="table-wrap">
-        <table className="catalog">
+      {/* Phones only: the column titles, which are what sorts the table
+          elsewhere, have no columns to sit on there. */}
+      <div className="table-bar">
+        <span>
+          <b>
+            {rows.length} {rows.length === 1 ? 'model' : 'models'}
+          </b>{' '}
+          · {sortPhrase(sort)}
+        </span>
+        <label className="table-bar__sort">
+          <span>Sort</span>
+          <select
+            value={sort.key}
+            onChange={(event) => {
+              const next = SORTS.find((option) => option.key === event.target.value);
+              if (next) setSort({ key: next.key, asc: next.asc });
+            }}
+          >
+            {SORTS.map((option) => (
+              <option key={option.key} value={option.key}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div className="table-wrap table-wrap--catalog">
+        {/* The roles are what a table already has. They are spelled out because a
+            phone lays each row out as a grid (app.css), and a browser drops a
+            table's meaning along with its display type. */}
+        <table className="catalog" role="table">
           <caption className="visually-hidden">
             Every tracked model with its published rates, context window and data source. The first column
             adds a model to your estimate.
           </caption>
-          <thead>
-            <tr>
+          <thead role="rowgroup">
+            <tr role="row">
               {/* Not a sort button, so it needs the padding the other headers
                   get from theirs — without it the label sat flush left while the
                   checkboxes below were indented. */}
-              <th className="align-left col-use">
+              <th className="align-left col-use" role="columnheader" scope="col">
                 <span className="visually-hidden">In your estimate</span>
                 <span aria-hidden="true">Use</span>
               </th>
@@ -793,16 +908,22 @@ function CatalogTable({
               {header('output', 'Output $/1M')}
               {header('context', 'Context')}
               {header('cost', 'Your cost /mo')}
-              <th className="align-left">Source</th>
+              <th className="align-left" role="columnheader" scope="col">
+                Source
+              </th>
             </tr>
           </thead>
-          <tbody>
-            {rows.map((model) => {
+          <tbody role="rowgroup">
+            {shown.map((model) => {
               const provider = catalog.provider(model);
+              // A phone row has room for the company, not "(SubQ)" as well.
+              const providerCompany = catalog.providerName(model).replace(/ \(.*\)$/, '');
               const sourceUrl = model.provenance.verifiedUrl ?? provider?.pricingUrl;
+              const vendor = isVendorChecked(model.provenance);
+              const { promo } = rateOn(model, 'input', asOf);
               return (
-                <tr key={model.id}>
-                  <td className="align-left col-use">
+                <tr key={model.id} role="row">
+                  <td className="align-left col-use" role="cell">
                     {/* Selection from the table, not only from the chart: a plot
                         point is a poor control on a phone and unusable with a
                         screen reader alone. A retired row is shown as a record
@@ -817,12 +938,12 @@ function CatalogTable({
                           ? `${model.displayName} is an alias for ${model.aliasOf} — select that instead`
                           : !Catalog.isSelectable(model)
                             ? `${model.displayName} has been retired by its vendor and cannot be added`
-                            : `Add ${model.displayName} to your estimate`
+                            : `${model.displayName} in your estimate`
                       }
                       onChange={() => onToggle(model.id)}
                     />
                   </td>
-                  <td className="align-left">
+                  <th className="align-left col-name" role="rowheader" scope="row">
                     {/* The same rule the page builder uses: an alias or a row its source
                         dropped has no price page, so its name stays plain text. */}
                     {!model.aliasOf && model.provenance.stale !== true ? (
@@ -833,39 +954,61 @@ function CatalogTable({
                       <span className="model-name">{model.displayName}</span>
                     )}{' '}
                     <SpecialtyBadge model={model} />{' '}
-                    {rateOn(model, 'input', asOf).promo && (
-                      <span className="badge badge--intro">INTRO PRICE</span>
-                    )}
+                    {promo && <span className="badge badge--intro wide-only">INTRO PRICE</span>}
                     {model.aliasOf && <span className="pill">alias</span>}
                     {model.status !== 'current' && (
                       <span className="pill">{model.status === 'deprecated' ? 'retired' : model.status}</span>
                     )}
                     {model.provenance.stale && <span className="pill">unlisted</span>}
+                  </th>
+                  <td className="align-left col-provider" role="cell">
+                    {providerCompany}
+                    <span className="wide-only">
+                      {catalog.providerName(model).slice(providerCompany.length)}{' '}
+                      <CountryTag country={provider?.country} />
+                    </span>
+                    <span className="phone-only"> · {formatContext(model.contextWindow)} context</span>
                   </td>
-                  <td className="align-left">
-                    {catalog.providerName(model)} <CountryTag country={provider?.country} />
+                  <td className="mono col-input" role="cell">
+                    <Rate model={model} field="input" asOf={asOf} column />
+                    <span className="phone-only"> in ·&nbsp;</span>
                   </td>
-                  <td className="mono">
-                    <Rate model={model} field="input" asOf={asOf} />
+                  <td className="mono col-output" role="cell">
+                    <Rate model={model} field="output" asOf={asOf} column />
+                    <span className="phone-only"> out</span>
                   </td>
-                  <td className="mono">
-                    <Rate model={model} field="output" asOf={asOf} />
+                  <td className="mono col-context" role="cell">
+                    {formatContext(model.contextWindow)}
                   </td>
-                  <td className="mono">{formatContext(model.contextWindow)}</td>
-                  <td className="mono">{formatMoney(monthly.get(model.id) ?? 0)}</td>
-                  <td className="align-left source-cell">
+                  <td className="mono col-cost" role="cell">
+                    {formatMoney(monthly.get(model.id) ?? 0)}
+                    <small className="phone-only">/mo</small>
+                  </td>
+                  <td className="align-left source-cell" role="cell">
+                    {promo && (
+                      <span className="phone-only">
+                        <span className="badge badge--intro">INTRO PRICE</span> until{' '}
+                        {formatShortDay(promo.until)} ·{' '}
+                      </span>
+                    )}
                     {/* "Every number shows its work" is only true if the work is
                         a link somebody can follow. */}
                     {sourceUrl ? (
                       <a href={sourceUrl} target="_blank" rel="noreferrer noopener">
-                        {isVendorChecked(model.provenance) ? 'vendor ✓' : 'community feed'} ↗
+                        {vendor ? 'Vendor page' : 'Public price feed'}
                       </a>
                     ) : (
-                      <span>{isVendorChecked(model.provenance) ? 'vendor ✓' : 'community feed'}</span>
+                      <span>{vendor ? 'Vendor page' : 'Public price feed'}</span>
+                    )}{' '}
+                    {vendor ? (
+                      <b className="source-cell__tick" aria-hidden="true">
+                        ✓
+                      </b>
+                    ) : (
+                      '·'
                     )}{' '}
                     <span className="source-cell__date" title={checkedPhrase(model.provenance)}>
-                      {isVendorChecked(model.provenance) ? '' : 'seen '}
-                      {model.provenance.lastVerified.slice(5)}
+                      {formatShortDay(model.provenance.lastVerified)}
                     </span>{' '}
                     {model.provenance.needsReview && (
                       <ReviewBadge
@@ -879,8 +1022,8 @@ function CatalogTable({
               );
             })}
             {rows.length === 0 && (
-              <tr>
-                <td className="align-left" colSpan={8}>
+              <tr role="row" className="catalog__empty">
+                <td className="align-left" role="cell" colSpan={8}>
                   {filtered
                     ? 'No model matches that search and minimum context. Clear the filter to see the whole list.'
                     : countries.length > 0
@@ -892,6 +1035,11 @@ function CatalogTable({
           </tbody>
         </table>
       </div>
+      {narrow && !showAll && rows.length > PHONE_ROWS && (
+        <button type="button" className="button show-all" onClick={() => setShowAll(true)}>
+          Show all {rows.length} models
+        </button>
+      )}
     </>
   );
 }

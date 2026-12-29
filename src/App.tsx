@@ -1,4 +1,4 @@
-import { lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Catalog, loadCatalog } from '@/lib/pricing/catalog';
 import { FREE_TIERS_URL, HEALTH_URL, PRICING_URL, REPO_URL } from '@/config';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -24,13 +24,16 @@ import { HomeGuides } from '@/components/HomeGuides';
 import { EstimateView } from '@/components/EstimateView';
 import { jumpTo } from '@/components/jumpTo';
 import { LazyView } from '@/components/LazyView';
-import { GuidedTour, TOUR_STEPS } from '@/components/GuidedTour';
-import { CommandPalette, type Command } from '@/components/CommandPalette';
+import type { Command } from '@/components/CommandPalette';
 
 // Fetched when first opened: most visits never leave the estimator.
 const CompareView = lazy(async () => ({ default: (await import('@/components/CompareView')).CompareView }));
 const LearnView = lazy(async () => ({ default: (await import('@/components/LearnView')).LearnView }));
 const DataView = lazy(async () => ({ default: (await import('@/components/DataView')).DataView }));
+const GuidedTour = lazy(async () => ({ default: (await import('@/components/GuidedTour')).GuidedTour }));
+const CommandPalette = lazy(async () => ({
+  default: (await import('@/components/CommandPalette')).CommandPalette,
+}));
 
 const WELCOME_KEY = 'ps.welcomeDismissed';
 
@@ -291,7 +294,8 @@ function Workspace({ catalog }: { catalog: Catalog }) {
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
-  const commands = useMemo<Command[]>(() => {
+  /** Built when search opens, not on every change to the estimate: it is a row per model. */
+  const buildCommands = (): Command[] => {
     const list: Command[] = VIEWS.map((entry) => ({
       id: `view-${entry.id}`,
       label: `Go to ${entry.label}`,
@@ -365,7 +369,7 @@ function Workspace({ catalog }: { catalog: Catalog }) {
     }
 
     return list;
-  }, [catalog, estimator, appearance, tourStep, startTour, stopTour, showToast]);
+  };
 
   return (
     <>
@@ -449,13 +453,15 @@ function Workspace({ catalog }: { catalog: Catalog }) {
       <SiteFooter catalog={catalog} theme={appearance.theme} />
 
       {tourStep !== null && (
-        <GuidedTour
-          step={Math.min(tourStep, TOUR_STEPS.length - 1)}
-          onStep={(next) => setTourStep(Math.max(0, Math.min(next, TOUR_STEPS.length - 1)))}
-          onFinish={stopTour}
-        />
+        <Suspense fallback={null}>
+          <GuidedTour step={tourStep} onStep={setTourStep} onFinish={stopTour} />
+        </Suspense>
       )}
-      {paletteOpen && <CommandPalette commands={commands} onClose={() => setPaletteOpen(false)} />}
+      {paletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPalette commands={buildCommands()} onClose={() => setPaletteOpen(false)} />
+        </Suspense>
+      )}
       {toast && (
         <div className="toast" role="status">
           {toast}
