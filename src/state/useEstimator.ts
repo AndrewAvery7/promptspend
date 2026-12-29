@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { trackKeyEvent } from '@/lib/analytics/events';
 import type { Catalog } from '@/lib/pricing/catalog';
+import { cacheReuse, reusesHistory, reusesPrompt } from '@/lib/pricing/caching';
 import type { Model, TokenizerSpec } from '@/lib/pricing/types';
 import { priceModel, rankRows, type ComparisonRow, type PricedRow, type Workload } from '@/lib/engine/cost';
 import { buildInsights } from '@/lib/engine/insights';
-import { defaultSelection, isSelectableId, scenarioScale } from '@/lib/select/default-models';
+import { defaultSelection, isSelectableId } from '@/lib/select/default-models';
 import { exampleModels, type ExampleTier } from '@/lib/select/example-models';
 import { characterMix, estimateFromMix, type CharacterMix } from '../../packages/core/src/tokenize/estimate';
 import { countTokens } from '@/lib/tokenize/background';
@@ -12,6 +13,7 @@ import { modelsFromLink } from '@/lib/url/link-models';
 import {
   DEFAULT_SCENARIO,
   FIELD_KEYS,
+  LIMITS,
   MAX_MODELS,
   SCENARIO_PARAM_KEYS,
   clampField,
@@ -258,11 +260,7 @@ export function useEstimator(catalog: Catalog) {
         outputTokens: tokens.output,
         turns: scenario.turns,
       };
-      return priceModel(model, workload, scenarioScale(scenario), {
-        cachedInputShare: scenario.cachedInputShare,
-        reasoningMultiplier: scenario.reasoningMultiplier,
-        useBatchApi: scenario.useBatchApi,
-      });
+      return priceModel(model, workload, scenario, scenario);
     },
     [scenario, tokensForModel],
   );
@@ -290,23 +288,21 @@ export function useEstimator(catalog: Catalog) {
     setScenario((prev) => ({ ...prev, [key]: value }));
   }, []);
 
-  const updateNumber = useCallback(
-    (
-      key:
-        | 'systemTokens'
-        | 'userTokens'
-        | 'outputTokens'
-        | 'turns'
-        | 'conversationsPerDay'
-        | 'monthlyActiveUsers'
-        | 'revenuePerUserPerMonth'
-        | 'cachedInputShare',
-      value: number,
-    ) => {
-      setScenario((prev) => ({ ...prev, [key]: clampField(key, value) }));
-    },
-    [],
-  );
+  const updateNumber = useCallback((key: keyof typeof LIMITS, value: number) => {
+    setScenario((prev) => ({ ...prev, [key]: clampField(key, value) }));
+  }, []);
+
+  /** Answer one of the two caching questions. A typed hit rate gives way to it. */
+  const answerCaching = useCallback((which: 'history' | 'prompt', on: boolean) => {
+    setScenario((prev) => ({
+      ...prev,
+      cachedInputShare: 0,
+      cacheReuse: cacheReuse(
+        which === 'history' ? on : reusesHistory(prev.cacheReuse),
+        which === 'prompt' ? on : reusesPrompt(prev.cacheReuse),
+      ),
+    }));
+  }, []);
 
   const toggleModel = useCallback(
     (id: string): { ok: boolean; reason?: string } => {
@@ -357,9 +353,8 @@ export function useEstimator(catalog: Catalog) {
   /**
    * Load an example workload ("Start from an example") in one step.
    *
-   * One state update rather than five `updateNumber` calls, so the address bar
-   * and the cards move once, together. Every number goes through `clampField`
-   * like any other input — an example is not trusted more than a slider.
+   * One state update rather than several, so the address bar and the cards move
+   * once, together.
    *
    * Every field is put back on its slider (the pasted text is kept, just not
    * used). Otherwise a field left in Paste mode would win: the mirror effect
@@ -368,28 +363,20 @@ export function useEstimator(catalog: Catalog) {
    *
    * Models change only when at least two of the suggestions are still sold:
    * swapping a four-model comparison for a single card is a worse starting
-   * point than keeping what the visitor already had. The caching, batch and
-   * reasoning assumptions are left alone — those describe the visitor's
-   * traffic, not the kind of app it is.
+   * point than keeping what the visitor already had. An example brings its own
+   * caching, retries and working days, and says so beside them; anything it does
+   * not name goes back to the plain setting. The reasoning multiplier stays: it
+   * describes the visitor's models, not the kind of app.
    */
   const applyStarter = useCallback(
-    (starter: {
-      systemTokens: number;
-      userTokens: number;
-      outputTokens: number;
-      turns: number;
-      conversationsPerDay: number;
-      vendors: readonly string[];
-      tier: ExampleTier;
-    }) => {
+    (starter: { set: Partial<Scenario>; vendors: readonly string[]; tier: ExampleTier }) => {
       const suggested = exampleModels(catalog, starter.vendors, starter.tier).slice(0, MAX_MODELS);
       setScenario((prev) => ({
-        ...prev,
-        systemTokens: clampField('systemTokens', starter.systemTokens),
-        userTokens: clampField('userTokens', starter.userTokens),
-        outputTokens: clampField('outputTokens', starter.outputTokens),
-        turns: clampField('turns', starter.turns),
-        conversationsPerDay: clampField('conversationsPerDay', starter.conversationsPerDay),
+        ...DEFAULT_SCENARIO,
+        monthlyActiveUsers: prev.monthlyActiveUsers,
+        revenuePerUserPerMonth: prev.revenuePerUserPerMonth,
+        reasoningMultiplier: prev.reasoningMultiplier,
+        ...starter.set,
         modelIds: suggested.length >= 2 ? suggested : prev.modelIds,
       }));
       setFields((prev) =>
@@ -456,6 +443,7 @@ export function useEstimator(catalog: Catalog) {
     linkRemovals: fromLink.removed,
     update,
     updateNumber,
+    answerCaching,
     toggleModel,
     clearModels,
     applyStarter,

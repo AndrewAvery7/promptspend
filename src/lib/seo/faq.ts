@@ -23,7 +23,6 @@ import { formatContext, formatDay, formatMoney } from '../engine/format';
 import { optionRates } from '../pricing/options';
 import type { Pricing } from '../pricing/types';
 import { isVendorChecked } from '../pricing/provenance';
-import { SUGGESTED_CACHE_SHARE } from '../engine/cost';
 import { Catalog } from '../pricing/catalog';
 import { untilPromoEnds } from '../pricing/promo';
 import type { PriceHistory } from '../pricing/history';
@@ -434,7 +433,6 @@ export function tokenCounterFaq(): Faq[] {
  * `faq.test.ts` pins the figures that would drift.
  */
 export function siteFaq(): Faq[] {
-  const cacheShare = Math.round(SUGGESTED_CACHE_SHARE * 100);
   return [
     {
       question: 'What is PromptSpend?',
@@ -453,17 +451,17 @@ export function siteFaq(): Faq[] {
     },
     {
       question: 'Does the estimate include prompt caching?',
-      answer: `Not unless you switch it on. Caching is off by default, because a cache-hit rate depends on your traffic, not on the model. Switching it on assumes ${cacheShare}% of input tokens hit the cache, which you can then adjust. Cached tokens are billed at the provider's published cached rate, one cache write per conversation is billed at the published write rate, and a model with no published cached rate is billed at the full input rate. Separate cache storage charges are named in the results but not added, because they depend on how long you keep the cache.`,
+      answer: `Not unless you switch it on. Caching is off by default, because it depends on how your app is built, not on the model. Two questions switch it on: whether each turn reuses the conversation so far, and whether conversations share a system prompt. The estimate then works through every turn. What the model has seen before is billed at the provider's published cached rate, and what is new on each turn at its published write rate, in place of the input rate. Requests shorter than the vendor will cache are billed in full, and a model with no published cached rate is billed at the full input rate. Separate cache storage charges are named in the results but not added, because they depend on how long you keep the cache.`,
     },
     {
       question: 'Does it apply batch API discounts?',
       answer:
-        "Only if you ask. Under Advanced assumptions, the batch option applies each provider's published batch discount, typically about 50% off, for work that can wait. Where we have no batch rate on file for a model, or its vendor offers none, full rates are used and the results say which.",
+        "Only if you ask. Open the line that starts with Assuming, under the caching questions and say each answer can wait 24 hours. That applies each provider's published batch discount, typically about 50% off. Where we have no batch rate on file for a model, or its vendor offers none, full rates are used and the results say which.",
     },
     {
       question: 'How are reasoning tokens counted?',
       answer:
-        "Thinking models bill their hidden reasoning as output tokens. The reasoning-token multiplier, under Advanced assumptions, bills output at 1x to 5x the visible answer to model that; it starts at 1x, meaning no hidden reasoning. The same total is checked against the model's context window and output limit, so the results warn you when a response could not actually run.",
+        "Thinking models bill their hidden reasoning as output tokens. The reasoning-token multiplier, one of those same assumptions, bills output at 1x to 5x the visible answer to model that; it starts at 1x, meaning no hidden reasoning. The same total is checked against the model's context window and output limit, so the results warn you when a response could not actually run.",
     },
     {
       question: 'What about long prompts and multi-turn conversations?',

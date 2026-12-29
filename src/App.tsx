@@ -20,7 +20,7 @@ function viewFromHash(): ViewId | null {
   return VIEWS.some((v) => v.id === id) ? (id as ViewId) : null;
 }
 import { Ticker } from '@/components/Ticker';
-import { HomeGuides } from '@/components/HomeGuides';
+import { HomeGuides } from '@/components/BelowTheFold';
 import { EstimateView } from '@/components/EstimateView';
 import { jumpTo } from '@/components/jumpTo';
 import { LazyView } from '@/components/LazyView';

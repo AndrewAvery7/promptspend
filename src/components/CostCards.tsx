@@ -137,7 +137,8 @@ export function CostCards({ rows, catalog, cacheEnabled, conversationsPerMonth, 
               // the bar and says what it is.
               <p className={`cost-card__cache ${breakdown.cacheSavings > 0 ? 'value--save' : 'value--cost'}`}>
                 Caching {breakdown.cacheSavings > 0 ? 'saves you' : 'adds'}{' '}
-                {formatMoney(Math.abs(breakdown.cacheSavings) * conversationsPerMonth)} a month
+                {formatMoney(Math.abs(breakdown.cacheSavings) * conversationsPerMonth)} a month, from{' '}
+                {formatMoney((breakdown.total + breakdown.cacheSavings) * conversationsPerMonth)} without it
               </p>
             )}
 

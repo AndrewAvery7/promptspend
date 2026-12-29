@@ -10,7 +10,7 @@ import type { Catalog } from '@/lib/pricing/catalog';
 import { withScheduled } from '@/lib/pricing/options';
 import { isVendorChecked } from '@/lib/pricing/provenance';
 import type { Model } from '@/lib/pricing/types';
-import { batchMultipliers, batchOffer } from '../../../packages/core/src/pricing/batch';
+import { cacheMinimumTokens, reusesHistory, reusesPrompt } from '@/lib/pricing/caching';
 import { PRICING_SCOPE } from '@/config';
 import { encodeScenario, type Scenario } from '@/lib/url/scenario';
 import { effectivePricing, type ComparisonRow } from './cost';
@@ -41,16 +41,22 @@ export function estimateCsv({ rows, catalog, scenario, tokensFor, pageUrl, now }
     ['scope', PRICING_SCOPE],
     ['turns per conversation', scenario.turns],
     ['conversations per day', scenario.conversationsPerDay],
-    ['days per month', 30],
+    ['days per month', scenario.daysPerMonth],
     ['monthly active users', scenario.monthlyActiveUsers],
     ['revenue per user per month', scenario.revenuePerUserPerMonth],
     ['cache-hit share assumed', `${Math.round(scenario.cachedInputShare * 100)}%`],
+    ['cache reuse', reuseInWords(scenario)],
+    ['requests sent again', `${Math.round(scenario.retryRate * 100)}%`],
     ['reasoning-token multiplier', scenario.reasoningMultiplier],
     ['batch API', scenario.useBatchApi ? 'yes' : 'no'],
-    ['rates', 'US dollars per 1M tokens, before any batch multiplier'],
+    ['rates', 'US dollars per 1M tokens, before rate_multiplier and cached_input_multiplier'],
+    [
+      'rate_multiplier',
+      'applies to input, output and cache writes: batch, background and off-peak prices, where the vendor sells them',
+    ],
     [
       'cost per year',
-      'the next 12 months of 30 days: the promotional price through promotion_ends, the standard price after it, and an announced change from announced_change_from',
+      'the next 12 months: the promotional price through promotion_ends, the standard price after it, and an announced change from announced_change_from',
     ],
     ...assumptions.map((text) => ['assumption', text]),
     ...warnings.map((text) => ['warning', text]),
@@ -68,10 +74,12 @@ export function estimateCsv({ rows, catalog, scenario, tokensFor, pageUrl, now }
     return effectivePricing(pricing, now) !== pricing;
   };
 
-  const batch = ({ pricing }: Model) =>
-    scenario.useBatchApi && batchOffer(pricing).state === 'offered'
-      ? batchMultipliers(pricing)
-      : { rates: 1, cachedInput: 1 };
+  /** The write price as billed: for the longer life when that was asked for,
+   *  and blank where the vendor charges nothing extra to write. */
+  const writeRate = ({ breakdown: { multipliers } }: ComparisonRow, listedRate: number | undefined) =>
+    listedRate === undefined || multipliers.cacheWrite === null
+      ? undefined
+      : Number(((listedRate * multipliers.cacheWrite) / multipliers.rates).toPrecision(12));
 
   const columns: [string, (row: ComparisonRow) => unknown][] = [
     ['model', ({ model }) => model.displayName],
@@ -95,13 +103,14 @@ export function estimateCsv({ rows, catalog, scenario, tokensFor, pageUrl, now }
     ['input_per_1m', ({ model }) => inForce(model).input],
     ['output_per_1m', ({ model }) => inForce(model).output],
     ['cached_input_per_1m', ({ model }) => inForce(model).cachedInput],
-    ['cache_write_per_1m', ({ model }) => inForce(model).cacheWrite],
+    ['cache_write_per_1m', (row) => writeRate(row, inForce(row.model).cacheWrite)],
+    ['cache_minimum_tokens', ({ model }) => cacheMinimumTokens(model)],
     ['cache_storage_per_1m_token_hour', ({ model }) => inForce(model).cacheStoragePerMillionTokenHour],
     ['standard_input_per_1m', ({ model }) => listed(model).input],
     ['standard_output_per_1m', ({ model }) => listed(model).output],
     ['promotion_ends', ({ model }) => (promotionRuns(model) ? model.pricing.intro?.until : undefined)],
-    ['batch_multiplier', ({ model }) => batch(model).rates],
-    ['batch_cached_input_multiplier', ({ model }) => batch(model).cachedInput],
+    ['rate_multiplier', ({ breakdown }) => breakdown.multipliers.rates],
+    ['cached_input_multiplier', ({ breakdown }) => breakdown.multipliers.cachedInput],
     // The smallest request billed at the long-context rates.
     [
       'long_context_from_tokens',
@@ -112,7 +121,7 @@ export function estimateCsv({ rows, catalog, scenario, tokensFor, pageUrl, now }
     ['long_context_input_per_1m', ({ model }) => model.pricing.longContext?.input],
     ['long_context_output_per_1m', ({ model }) => model.pricing.longContext?.output],
     ['long_context_cached_input_per_1m', ({ model }) => model.pricing.longContext?.cachedInput],
-    ['long_context_cache_write_per_1m', ({ model }) => model.pricing.longContext?.cacheWrite],
+    ['long_context_cache_write_per_1m', (row) => writeRate(row, row.model.pricing.longContext?.cacheWrite)],
     ['input_tokens_per_conversation', ({ breakdown }) => Math.round(breakdown.inputTokens)],
     ['output_tokens_per_conversation', ({ breakdown }) => Math.round(breakdown.outputTokens)],
     ['billed_output_tokens_per_conversation', ({ breakdown }) => breakdown.billedOutputTokens],
@@ -138,4 +147,12 @@ export function estimateCsv({ rows, catalog, scenario, tokensFor, pageUrl, now }
     columns.map(([name]) => name),
     ...rows.map((row) => columns.map(([, read]) => read(row))),
   ]);
+}
+
+function reuseInWords({ cacheReuse }: Scenario): string {
+  const parts = [
+    ...(reusesHistory(cacheReuse) ? ['the conversation so far'] : []),
+    ...(reusesPrompt(cacheReuse) ? ['a system prompt shared across conversations'] : []),
+  ];
+  return parts.join(' and ') || 'none';
 }

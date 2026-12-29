@@ -392,20 +392,25 @@ describe('App', () => {
   });
 });
 
+const REUSE = 'Reuse the conversation so far?';
+const SHARED = 'Is the system prompt shared across conversations?';
+
 describe('honesty of the default estimate', () => {
   it('starts with caching off, so the headline carries no unrequested discount', async () => {
     await renderApp();
-    const cache = screen.getByLabelText(/Use prompt caching/) as HTMLInputElement;
-    expect(cache.checked).toBe(false);
     expect(window.location.search).toMatch(/cache=0\.00/);
-    // ...and it is on the panel, not hidden inside "Advanced".
-    expect(cache.closest('details')).toBeNull();
+    for (const question of [REUSE, SHARED]) {
+      const answer = screen.getByLabelText(question) as HTMLInputElement;
+      expect(answer.checked).toBe(false);
+      // ...and it is on the panel, not hidden inside a closed section.
+      expect(answer.closest('details')).toBeNull();
+    }
   });
 
   it('draws a bill whose parts add up to its total once cache writes are charged', async () => {
     const user = userEvent.setup();
     await renderApp();
-    await user.click(screen.getByLabelText(/Use prompt caching/));
+    await user.click(screen.getByLabelText(REUSE));
     const card = (await screen.findAllByRole('article')).find((el) =>
       within(el).queryByText('Claude Sonnet 5'),
     )!;
@@ -421,17 +426,18 @@ describe('honesty of the default estimate', () => {
     // own legend, in words that say what it is.
     expect(legend).not.toMatch(/Caching/);
     expect(card.querySelector('.cost-card__cache')).toHaveTextContent(
-      /^Caching saves you \$[\d.,]+ a month$/,
+      /^Caching saves you \$[\d.,]+ a month, from \$[\d.,]+ without it$/,
     );
   });
 
   it('lists the cache assumptions only once caching is switched on', async () => {
     const user = userEvent.setup();
     await renderApp();
-    expect(screen.queryByText(/assumed to hit the cache/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/reads the conversation so far from the cache/)).not.toBeInTheDocument();
 
-    await user.click(screen.getByLabelText(/Use prompt caching/));
-    expect(await screen.findByText(/60% of input tokens assumed to hit the cache/)).toBeInTheDocument();
+    await user.click(screen.getByLabelText(REUSE));
+    expect(await screen.findByText(/reads the conversation so far from the cache/)).toBeInTheDocument();
+    expect(window.location.search).toMatch(/cache=0\.71&reuse=history/);
     // DeepSeek in the fixture publishes no cached rate; the estimate says so
     // rather than inventing a discount for it.
     expect(screen.getByText(/publishes no cached-input rate/)).toBeInTheDocument();
@@ -532,16 +538,47 @@ describe('what a link or a download carries', () => {
   });
 });
 
-describe('the caching share', () => {
-  it('says how much of the chat can be reused, and warns past it', async () => {
+describe('the caching questions', () => {
+  const sonnetTotal = async () =>
+    (await screen.findByRole('article')).querySelector('.cost-card__total')!.textContent;
+
+  it('keeps the bill of an old link until a question is answered', async () => {
     window.history.replaceState(null, '', '/?m=claude-sonnet-5&sys=800&usr=400&out=900&t=6&cache=0.5');
     await renderApp();
+    const before = await sonnetTotal();
+    expect(screen.getByText(/This link assumes 50% of input comes from the cache/)).toBeInTheDocument();
+    expect(window.location.search).toMatch(/cache=0\.50/);
+
     // 6 turns of 800 + 400, plus 15 re-sent exchanges of 1,300: 26,700 tokens in,
-    // of which the last request's 7,700 were each sent fresh once. 71% is left.
-    const line = screen.getByText(/This 6-turn chat can reuse at most about 71%/);
-    expect(line).not.toHaveTextContent('too low');
-    fireEvent.change(screen.getByLabelText('Cache-hit share'), { target: { value: '0.9' } });
-    await waitFor(() => expect(line).toHaveTextContent(/these costs are too low/));
+    // of which the last request's 7,700 were each new once. 71% is read back.
+    fireEvent.click(screen.getByLabelText(REUSE));
+    expect(await screen.findByText(/^71% of input comes from the cache\.$/)).toBeInTheDocument();
+    expect(screen.queryByText(/This link assumes/)).not.toBeInTheDocument();
+    expect(await sonnetTotal()).not.toBe(before);
+
+    fireEvent.click(screen.getByLabelText(SHARED));
+    // The prompt is under this model's smallest cache entry, so it adds nothing.
+    expect(window.location.search).toMatch(/reuse=both/);
+  });
+
+  it('warns that a shared prompt needs steady traffic', async () => {
+    window.history.replaceState(null, '', '/?m=claude-sonnet-5&sys=4000&cpd=20&reuse=prompt');
+    await renderApp();
+    expect(await screen.findByText(/shared prompt often expires in between/)).toBeInTheDocument();
+  });
+});
+
+describe('the assumptions line', () => {
+  it('names what the bill assumes and opens the settings behind it', async () => {
+    window.history.replaceState(null, '', '/?m=claude-sonnet-5&days=22&retry=0.05');
+    await renderApp();
+    const line = screen.getByText(/Assuming 5% retries · 22 days a month · answers right away/);
+    fireEvent.click(line);
+    const days = await screen.findByLabelText('Days used in a month', undefined, { timeout: 5000 });
+    expect(days).toHaveValue('22');
+    fireEvent.change(screen.getByLabelText(/How soon do you need/), { target: { value: '24' } });
+    expect(await screen.findByText(/22 days a month · batch prices/)).toBeInTheDocument();
+    expect(window.location.search).toMatch(/batch=1/);
   });
 });
 

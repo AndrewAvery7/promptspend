@@ -40,14 +40,14 @@ describe('STARTERS', () => {
   // its track and the label would disagree with the slider.
   it('keeps every value inside the range its slider can show', () => {
     for (const starter of STARTERS) {
-      expect(starter.systemTokens).toBeGreaterThan(0);
-      expect(starter.systemTokens).toBeLessThanOrEqual(16000);
-      expect(starter.userTokens).toBeLessThanOrEqual(16000);
-      expect(starter.outputTokens).toBeLessThanOrEqual(32000);
-      expect(starter.turns).toBeGreaterThanOrEqual(1);
-      expect(starter.turns).toBeLessThanOrEqual(30);
-      expect(starter.conversationsPerDay).toBeGreaterThanOrEqual(10);
-      expect(starter.conversationsPerDay).toBeLessThanOrEqual(50000);
+      expect(starter.set.systemTokens).toBeGreaterThan(0);
+      expect(starter.set.systemTokens).toBeLessThanOrEqual(16000);
+      expect(starter.set.userTokens).toBeLessThanOrEqual(16000);
+      expect(starter.set.outputTokens).toBeLessThanOrEqual(32000);
+      expect(starter.set.turns).toBeGreaterThanOrEqual(1);
+      expect(starter.set.turns).toBeLessThanOrEqual(30);
+      expect(starter.set.conversationsPerDay).toBeGreaterThanOrEqual(10);
+      expect(starter.set.conversationsPerDay).toBeLessThanOrEqual(50000);
       expect(starter.vendors.length).toBeLessThanOrEqual(MAX_MODELS);
     }
   });
@@ -99,11 +99,7 @@ describe('StarterPicker', () => {
     const onPick = vi.fn();
     const scenario = {
       ...DEFAULT_SCENARIO,
-      systemTokens: support.systemTokens,
-      userTokens: support.userTokens,
-      outputTokens: support.outputTokens,
-      turns: support.turns,
-      conversationsPerDay: support.conversationsPerDay,
+      ...support.set,
     };
     render(<StarterPicker scenario={scenario} onPick={onPick} />);
 
@@ -121,13 +117,14 @@ describe('StarterPicker', () => {
   it('lets go of the chip once any value it set is changed', () => {
     const scenario = {
       ...DEFAULT_SCENARIO,
-      systemTokens: support.systemTokens,
-      userTokens: support.userTokens,
-      outputTokens: support.outputTokens,
-      turns: support.turns + 1,
-      conversationsPerDay: support.conversationsPerDay,
+      ...support.set,
+      turns: support.set.turns + 1,
     };
     expect(activeStarter(scenario)).toBeUndefined();
+    // Its caching, retries and days are part of the example too.
+    expect(activeStarter({ ...DEFAULT_SCENARIO, ...support.set })).toBe(support);
+    expect(activeStarter({ ...DEFAULT_SCENARIO, ...support.set, retryRate: 0.5 })).toBeUndefined();
+    expect(activeStarter({ ...DEFAULT_SCENARIO, ...support.set, useBatchApi: true })).toBeUndefined();
   });
 });
 
@@ -164,15 +161,16 @@ describe('useEstimator.applyStarter', () => {
     act(() => result.current.applyStarter(support));
 
     const { scenario } = result.current;
-    expect(scenario.systemTokens).toBe(support.systemTokens);
-    expect(scenario.userTokens).toBe(support.userTokens);
-    expect(scenario.outputTokens).toBe(support.outputTokens);
-    expect(scenario.turns).toBe(support.turns);
-    expect(scenario.conversationsPerDay).toBe(support.conversationsPerDay);
+    expect(scenario.systemTokens).toBe(support.set.systemTokens);
+    expect(scenario.userTokens).toBe(support.set.userTokens);
+    expect(scenario.outputTokens).toBe(support.set.outputTokens);
+    expect(scenario.turns).toBe(support.set.turns);
+    expect(scenario.conversationsPerDay).toBe(support.set.conversationsPerDay);
+    expect(scenario).toMatchObject({ cacheReuse: 'both', retryRate: 0.02, daysPerMonth: 30 });
     // The fourth vendor has nothing in this catalog; the second's is shut down.
     expect(scenario.modelIds).toEqual(['first', 'third']);
-    expect(window.location.search).toMatch(`sys=${support.systemTokens}`);
-    expect(window.location.search).toMatch(`cpd=${support.conversationsPerDay}`);
+    expect(window.location.search).toMatch(`sys=${support.set.systemTokens}`);
+    expect(window.location.search).toMatch(`cpd=${support.set.conversationsPerDay}`);
   });
 
   it('keeps the current models when fewer than two suggestions are available', () => {
@@ -187,7 +185,25 @@ describe('useEstimator.applyStarter', () => {
     act(() => result.current.applyStarter(support));
 
     expect(result.current.scenario.modelIds).toEqual(before);
-    expect(result.current.scenario.turns).toBe(support.turns);
+    expect(result.current.scenario.turns).toBe(support.set.turns);
+  });
+
+  it('puts back what the last example assumed, and keeps what only the visitor can know', () => {
+    const catalog = catalogWith([model('other-a'), model('other-b')]);
+    const { result } = renderHook(() => useEstimator(catalog));
+    act(() => {
+      result.current.updateNumber('revenuePerUserPerMonth', 40);
+      result.current.updateNumber('reasoningMultiplier', 2);
+      result.current.applyStarter(support);
+    });
+    act(() => result.current.applyStarter(STARTERS.find((s) => s.id === 'summarize')!));
+
+    expect(result.current.scenario).toMatchObject({
+      cacheReuse: 'none',
+      daysPerMonth: 22,
+      revenuePerUserPerMonth: 40,
+      reasoningMultiplier: 2,
+    });
   });
 
   // A field left in Paste mode would have its pasted count mirrored straight
@@ -205,6 +221,6 @@ describe('useEstimator.applyStarter', () => {
     expect(result.current.fields.system.mode).toBe('slider');
     // The text is kept, so switching back to Paste does not lose it.
     expect(result.current.fields.system.text).toBe('You are a helpful assistant.');
-    expect(result.current.scenario.systemTokens).toBe(support.systemTokens);
+    expect(result.current.scenario.systemTokens).toBe(support.set.systemTokens);
   });
 });

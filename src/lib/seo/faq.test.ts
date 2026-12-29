@@ -3,7 +3,7 @@ import type { HistoryRow, PriceHistory } from '@/lib/pricing/history';
 import type { Model, PricingCatalog } from '@/lib/pricing/types';
 import { SCHEMA_VERSION } from '@/lib/pricing/types';
 import type { FreeTierRecord } from '@/lib/free-tiers/types';
-import { DEFAULT_OPTIONS, SUGGESTED_CACHE_SHARE } from '@/lib/engine/cost';
+import { DEFAULT_OPTIONS } from '@/lib/engine/cost';
 import { comparisonFaq, freeTierFaq, modelFaq, providerFaq, siteFaq } from './faq';
 import type { FreeTierPage } from './free-tier-pages';
 import { buildPages } from './pages';
@@ -356,11 +356,12 @@ describe('siteFaq (the /faq/ page)', () => {
   const faqs = siteFaq();
   const answer = (pattern: RegExp) => faqs.find((faq) => pattern.test(faq.question))?.answer ?? '';
 
-  it("states the engine's real caching default and suggested share", () => {
-    // If either default moves, these answers are wrong until rewritten.
+  it("states the engine's real caching default and the two questions that change it", () => {
+    // If the default moves, this answer is wrong until rewritten.
     expect(DEFAULT_OPTIONS.cachedInputShare).toBe(0);
     expect(answer(/prompt caching/)).toMatch(/off by default/);
-    expect(answer(/prompt caching/)).toContain(`${Math.round(SUGGESTED_CACHE_SHARE * 100)}%`);
+    expect(DEFAULT_OPTIONS.cacheReuse).toBe('none');
+    expect(answer(/prompt caching/)).toContain('Two questions');
   });
 
   it('states that batch discounts and reasoning tokens start switched off', () => {

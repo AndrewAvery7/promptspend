@@ -36,22 +36,40 @@ function recalculate(notes: Map<string, string>, row: Record<string, string>): n
   const reasoning = Number(notes.get('reasoning-token multiplier'));
   const turns = Number(notes.get('turns per conversation'));
   const long = rate('long_context_from_tokens', Infinity);
-  const [batch, cachedBatch] = [n('batch_multiplier'), n('batch_cached_input_multiplier')];
+  const [multiplier, cachedMultiplier] = [n('rate_multiplier'), n('cached_input_multiplier')];
   const [system, user, output] = [n('system_tokens'), n('user_tokens_per_turn'), n('output_tokens_per_turn')];
+  const minimum = n('cache_minimum_tokens');
+  const reuse = notes.get('cache reuse')!;
+  const history = reuse.includes('conversation so far') && turns > 1;
+  const sharedPrompt = reuse.includes('system prompt') && system >= minimum;
 
   let total = 0;
+  let saved = 0;
   for (let turn = 0; turn < turns; turn += 1) {
     const request = system + user + turn * (user + output);
     const tier = request >= long ? 'long_context_' : '';
     const input = n(`${tier}input_per_1m`);
-    const cached = Math.round(request * share);
-    total += (request - cached) * input * batch;
     const cachedRate = rate(`${tier}cached_input_per_1m`, NaN);
-    total += cached * (Number.isNaN(cachedRate) ? input * batch : cachedRate * cachedBatch);
-    total += Math.round(output * reasoning) * n(`${tier}output_per_1m`) * batch;
-    if (turn === 0) total += Math.round(request * share) * rate(`${tier}cache_write_per_1m`, 0) * batch;
+    let [read, written] = [0, 0];
+    if (row.cached_input_per_1m !== '') {
+      if (share > 0) {
+        read = Math.round(request * share);
+        written = request - read;
+      } else {
+        read = Math.max(sharedPrompt ? system : 0, saved);
+        if (history && request >= minimum) {
+          written = request - read;
+          saved = request;
+        }
+      }
+    }
+    total += (request - read - written) * input * multiplier;
+    total += read * (Number.isNaN(cachedRate) ? input * multiplier : cachedRate * cachedMultiplier);
+    total += written * rate(`${tier}cache_write_per_1m`, input) * multiplier;
+    total += Math.round(output * reasoning) * n(`${tier}output_per_1m`) * multiplier;
   }
-  return total / 1e6;
+  const retries = Number.parseFloat(notes.get('requests sent again')!) / 100;
+  return (total * (1 + retries)) / 1e6;
 }
 
 const scenarios: Record<string, Partial<Scenario>> = {
@@ -64,6 +82,15 @@ const scenarios: Record<string, Partial<Scenario>> = {
     turns: 9,
     cachedInputShare: 0.35,
   },
+  'both caching questions, on working days': {
+    systemTokens: 3000,
+    cacheReuse: 'both',
+    retryRate: 0.05,
+    daysPerMonth: 22,
+  },
+  'a long cache, and work that can wait': { cacheReuse: 'history', longCache: true, backgroundHours: 8 },
+  'off-peak work with a shared prompt': { systemTokens: 6000, cacheReuse: 'prompt', offPeakShare: 0.79 },
+  'cached batch work': { cacheReuse: 'history', useBatchApi: true },
 };
 
 describe('estimateCsv', () => {
@@ -93,12 +120,7 @@ describe('estimateCsv', () => {
         turns: scenario.turns,
       },
       scenario,
-      {
-        cachedInputShare: scenario.cachedInputShare,
-        reasoningMultiplier: scenario.reasoningMultiplier,
-        useBatchApi: scenario.useBatchApi,
-        asOf: NOW,
-      },
+      { ...scenario, asOf: NOW },
     );
     const csv = estimateCsv({
       rows,
@@ -122,7 +144,8 @@ describe('estimateCsv', () => {
     for (const row of rows) {
       const perConversation = recalculate(notes, row);
       expect(perConversation, row.model_id).toBeCloseTo(Number(row.cost_per_conversation), 5);
-      const perMonth = perConversation * Number(notes.get('conversations per day')) * 30;
+      const days = Number(notes.get('days per month'));
+      const perMonth = perConversation * Number(notes.get('conversations per day')) * days;
       expect(perMonth, row.model_id).toBeCloseTo(Number(row.cost_per_month), 1);
       // Each day a price moves starts a new stretch, billed at that day's rate.
       const today = Date.parse(notes.get('exported')!.slice(0, 10));
