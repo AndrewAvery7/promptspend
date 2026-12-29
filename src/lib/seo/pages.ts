@@ -48,6 +48,8 @@ export interface WorkedExample {
   promo: YearAhead['promo'];
   inputTokens: number;
   outputTokens: number;
+  /** Output's share of the bill in dollars, 0 to 1. */
+  outputShare: number;
   /** Reasons this scenario could not actually run — a request past the
    *  context window, a response past the output ceiling. Never suppressed:
    *  a cost for an impossible workload is a wrong answer stated confidently. */
@@ -144,6 +146,8 @@ export interface ComparisonRowData {
   cheaper: 'left' | 'right' | 'tie';
   /** How many times the dearer bill is the cheaper one. */
   multiple: number;
+  /** Output's share of each bill in dollars, 0 to 1. */
+  outputShare: { left: number; right: number };
 }
 
 export interface ComparisonPage {
@@ -385,7 +389,8 @@ function workedExample(model: Model, profile: WorkloadProfile, asOf: Date): Work
     promo: yearAhead.promo,
     inputTokens: breakdown.inputTokens,
     outputTokens: breakdown.outputTokens,
-    warnings: breakdown.warnings,
+    outputShare: breakdown.total > 0 ? breakdown.outputCost / breakdown.total : 0,
+    warnings: [...breakdown.warnings, ...breakdown.notIncluded],
   };
 }
 
@@ -442,7 +447,7 @@ function formatCompactMoney(dollars: number): string {
 /**
  * Which models are worth a side-by-side page.
  *
- * The combinatorial answer is 221 × 220 ÷ 2 = 24,310 pages, nearly all of which
+ * The combinatorial answer is 222 × 221 ÷ 2 = 24,531 pages, nearly all of which
  * compare things nobody would choose between — a $0.14 flash model against a
  * $75 frontier model is not a decision, it is a category difference. Mass pages
  * like that are the textbook definition of thin content and they cost more
@@ -689,8 +694,10 @@ function sharedTraits(left: Model, right: Model): string[] {
 
 function pairRows(left: Model, right: Model, asOf: Date): ComparisonRowData[] {
   return WORKLOAD_PROFILES.map((profile) => {
-    const l = workedExample(left, profile, asOf).perMonth;
-    const r = workedExample(right, profile, asOf).perMonth;
+    const leftExample = workedExample(left, profile, asOf);
+    const rightExample = workedExample(right, profile, asOf);
+    const l = leftExample.perMonth;
+    const r = rightExample.perMonth;
     const difference = Math.abs(l - r);
     const cheaper = l === r ? 'tie' : l < r ? 'left' : 'right';
     const low = Math.min(l, r);
@@ -702,6 +709,7 @@ function pairRows(left: Model, right: Model, asOf: Date): ComparisonRowData[] {
       difference,
       cheaper,
       multiple: low > 0 ? high / low : 1,
+      outputShare: { left: leftExample.outputShare, right: rightExample.outputShare },
     };
   });
 }

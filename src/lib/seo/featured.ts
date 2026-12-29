@@ -66,6 +66,30 @@ function rounded(value: number): string {
   return value >= 100 ? Math.round(value).toLocaleString('en-US') : value.toFixed(value >= 10 ? 0 : 1);
 }
 
+/** One side of the bill has to pass this share before it "decides most" of it. */
+const DECIDES = 0.6;
+
+/**
+ * Which rate the bill turns on, from the dollars rather than the tokens. A
+ * workload can read five times what it writes and still pay mostly for the
+ * writing, because output costs several times more per token.
+ */
+export function decidingRate(share: { left: number; right: number }, left: Model, right: Model): string {
+  const shares = [share.left, share.right];
+  const percent = (value: number) => `${Math.round(value * 100)}%`;
+  const both = (l: number, r: number) =>
+    percent(l) === percent(r)
+      ? `${percent(l)} of both bills`
+      : `${percent(l)} of the ${left.displayName} bill and ${percent(r)} of the ${right.displayName} bill`;
+  if (shares.every((value) => value > DECIDES)) {
+    return `the output rate decides most of this bill: ${both(share.left, share.right)}`;
+  }
+  if (shares.every((value) => 1 - value > DECIDES)) {
+    return `the input rate decides most of this bill: ${both(1 - share.left, 1 - share.right)}`;
+  }
+  return `output is ${both(share.left, share.right)}, so both rates matter`;
+}
+
 /** One paragraph per workload: who wins, by how much, and which rate decides it. */
 export function workloadVerdict(row: ComparisonRowData, left: Model, right: Model): string {
   const tokens = workloadTokens(row.profile);
@@ -73,10 +97,7 @@ export function workloadVerdict(row: ComparisonRowData, left: Model, right: Mode
   const shape = `Each conversation reads about ${tokens.input.toLocaleString('en-US')} input tokens and writes ${tokens.output.toLocaleString('en-US')}, so roughly ${rounded(outputPer1k)} output tokens per 1,000 input`;
   if (row.cheaper === 'tie') return `${row.profile.label}: ${shape}. The two bills come out the same.`;
   const [winner, loser] = row.cheaper === 'left' ? [left, right] : [right, left];
-  const inputHeavy = outputPer1k < 250;
-  const decider = inputHeavy
-    ? 'the input rate decides most of this bill'
-    : 'the output rate carries real weight in this bill';
+  const decider = decidingRate(row.outputShare, left, right);
   return `${row.profile.label}: ${winner.displayName} wins, saving ${formatMoney(row.difference)} a month over ${loser.displayName} (${row.multiple.toFixed(1)}x). ${shape}; ${decider}.`;
 }
 

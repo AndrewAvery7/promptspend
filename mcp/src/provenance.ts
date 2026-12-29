@@ -75,7 +75,7 @@ function confidenceLine(model: Model): string {
   if (p.source === 'vendor') {
     return `Confirmed against the provider's own pricing page on ${p.lastVerified}.`;
   }
-  return `From an automated feed, last confirmed ${p.lastVerified}. Not hand-checked against the vendor page.`;
+  return `Seen in an automated feed on ${p.lastVerified}. Not checked against the vendor's own page.`;
 }
 
 export function provenanceOf(model: Model): ProvenanceBlock {

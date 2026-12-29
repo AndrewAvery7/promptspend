@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { checkedPhrase, isVendorChecked } from '@/lib/pricing/provenance';
 import { Catalog } from '@/lib/pricing/catalog';
 import type { Model } from '@/lib/pricing/types';
 import { formatContext, formatCount, formatDay, formatMoney, formatRate } from '@/lib/engine/format';
@@ -50,7 +51,7 @@ export function CompareView({
      dot you could not find in the rows underneath it. */
   const [countries, setCountries] = useState<string[]>([]);
   const asOf = useAsOf();
-  const spread = catalog.rateSpread();
+  const spread = catalog.rateSpread(asOf);
   const priciest = rows.length > 1 ? rows[rows.length - 1] : undefined;
 
   return (
@@ -225,10 +226,10 @@ function ValueMap({ catalog, selectedIds, onToggle, countries, asOf }: CompareVi
     const inScope = catalog.selectableModels.filter(
       (m) => catalog.inCountries(m, countries) && !isSpecialized(m),
     );
-    const models = inScope.filter((m) => Catalog.blendedRate(m) > 0 && m.capabilityIndex !== undefined);
+    const models = inScope.filter((m) => Catalog.blendedRate(m, asOf) > 0 && m.capabilityIndex !== undefined);
     if (models.length === 0) return null;
 
-    const rates = models.map((m) => Catalog.blendedRate(m));
+    const rates = models.map((m) => Catalog.blendedRate(m, asOf));
     const min = Math.min(...rates) * 0.8;
     const max = Math.max(...rates) * 1.25;
     const capabilities = models.map((m) => m.capabilityIndex ?? 0);
@@ -245,7 +246,7 @@ function ValueMap({ catalog, selectedIds, onToggle, countries, asOf }: CompareVi
     return {
       models: models.map((model) => ({
         model,
-        cx: x(Catalog.blendedRate(model)),
+        cx: x(Catalog.blendedRate(model, asOf)),
         cy: y(model.capabilityIndex ?? 0),
       })),
       xTicks: [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50]
@@ -255,7 +256,7 @@ function ValueMap({ catalog, selectedIds, onToggle, countries, asOf }: CompareVi
       unscored: inScope.length - models.length,
       scoped: inScope.length,
     };
-  }, [catalog, countries]);
+  }, [catalog, countries, asOf]);
 
   /**
    * Where each label goes, or whether it goes at all.
@@ -282,7 +283,7 @@ function ValueMap({ catalog, selectedIds, onToggle, countries, asOf }: CompareVi
     if (!points) return placements;
 
     const byPrice = [...points.models].sort(
-      (a, b) => Catalog.blendedRate(a.model) - Catalog.blendedRate(b.model),
+      (a, b) => Catalog.blendedRate(a.model, asOf) - Catalog.blendedRate(b.model, asOf),
     );
     const byCapability = [...points.models].sort(
       (a, b) => (b.model.capabilityIndex ?? 0) - (a.model.capabilityIndex ?? 0),
@@ -331,7 +332,7 @@ function ValueMap({ catalog, selectedIds, onToggle, countries, asOf }: CompareVi
       }
     }
     return placements;
-  }, [points, selectedIds]);
+  }, [points, selectedIds, asOf]);
 
   // Rendering nothing is right when the catalog simply carries no capability
   // estimates. It is wrong when the reader's own filter is what emptied the
@@ -857,12 +858,15 @@ function CatalogTable({
                         a link somebody can follow. */}
                     {sourceUrl ? (
                       <a href={sourceUrl} target="_blank" rel="noreferrer noopener">
-                        {model.provenance.source === 'vendor' ? 'vendor ✓' : model.provenance.source} ↗
+                        {isVendorChecked(model.provenance) ? 'vendor ✓' : 'community feed'} ↗
                       </a>
                     ) : (
-                      <span>{model.provenance.source}</span>
+                      <span>{isVendorChecked(model.provenance) ? 'vendor ✓' : 'community feed'}</span>
                     )}{' '}
-                    <span className="source-cell__date">{model.provenance.lastVerified.slice(5)}</span>{' '}
+                    <span className="source-cell__date" title={checkedPhrase(model.provenance)}>
+                      {isVendorChecked(model.provenance) ? '' : 'seen '}
+                      {model.provenance.lastVerified.slice(5)}
+                    </span>{' '}
                     {model.provenance.needsReview && (
                       <ReviewBadge
                         note={model.provenance.reviewNote}

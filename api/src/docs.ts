@@ -201,8 +201,10 @@ ${rows}
           require revalidation, and <code>/v1/health</code> returns 503 until freshness recovers.
         </p>
         <p>
-          Per model, <code>provenance.lastVerified</code> is when the price was last confirmed against its
-          source and <code>provenance.lastChanged</code> is when the published rate last actually moved.
+          Per model, <code>provenance.source</code> says what <code>provenance.lastVerified</code> means. With
+          <code>vendor</code>, it is the day the price was last read on the vendor's own page. With any other
+          source it is only the day that community feed last listed the model: seen, not verified.
+          <code>provenance.lastChanged</code> is when the published rate last actually moved.
           <code>provenance.needsReview</code> means two independent sources disagreed and a human has not
           adjudicated yet — treat those rows with suspicion, which is why they are flagged rather than
           hidden.

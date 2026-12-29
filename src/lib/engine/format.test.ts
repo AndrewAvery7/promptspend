@@ -4,6 +4,7 @@ import {
   formatCount,
   formatMoney,
   formatPercent,
+  formatRate,
   formatTokens,
   renderEmphasis,
 } from './format';
@@ -18,6 +19,16 @@ describe('formatMoney', () => {
     expect(formatMoney(0)).toBe('$0');
   });
 
+  it('puts the comma in a figure that rounds up to a thousand', () => {
+    expect(formatMoney(999.6)).toBe('$1,000');
+    expect(formatMoney(999.4)).toBe('$999');
+  });
+
+  it('writes a tiny amount out instead of in scientific notation', () => {
+    expect(formatMoney(0.0000007)).toBe('$0.00000070');
+    expect(formatMoney(0.0052)).toBe('$0.0052');
+  });
+
   it('keeps the sign on negative amounts', () => {
     expect(formatMoney(-12.5)).toBe('-$12.50');
   });
@@ -25,6 +36,19 @@ describe('formatMoney', () => {
   it('degrades to a dash rather than printing NaN', () => {
     expect(formatMoney(Number.NaN)).toBe('—');
     expect(formatMoney(Number.POSITIVE_INFINITY)).toBe('—');
+  });
+});
+
+describe('formatRate', () => {
+  it('keeps the precision a vendor published', () => {
+    expect(formatRate(0.0036)).toBe('$0.0036');
+    expect(formatRate(0.0028)).toBe('$0.0028');
+    expect(formatRate(0.00875)).toBe('$0.00875');
+    expect(formatRate(15)).toBe('$15');
+  });
+
+  it('drops the noise a computed rate carries', () => {
+    expect(formatRate(0.1 + 0.2)).toBe('$0.3');
   });
 });
 
