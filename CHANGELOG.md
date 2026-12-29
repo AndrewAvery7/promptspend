@@ -9,6 +9,17 @@ on their own schedule and are not releases.
 
 ### Fixed
 
+- **A price that only came off a community feed says "seen", not "verified".** The date on those rows means the feed
+  still listed them. Fixed on the site, in the spreadsheet export, the API, the MCP server, the VS Code extension and the
+  app, and the API's flat price list gains a `source` column.
+- **DeepSeek pages say their price is the peak one**, and print the off-peak price and its UTC hours.
+- **Other published rates are listed on model pages**: OpenAI's 12-hour cache writes and its discounts for background
+  requests. Estimates do not use them.
+- **Announced price changes count from their day.** Google charges for writing the cache on Gemini 4 from January 12,
+  2027; those pages say so and 12-month figures include it.
+- **Prices added and removed, each read on the vendor's page:** MiniMax M4 Highspeed, Qwen 4 cache writes, and no more
+  cache-storage price on GPT-5.6 Terra, which OpenAI does not charge.
+- **README price badges print the rate as published**; $0.035 used to show as $0.04.
 - **Provider pages name only models still on sale as cheapest and dearest.** Several answers named a retired model, or one
   of two models sharing the top price.
 - **Comparisons say which rate decides a bill from the dollars, not the tokens.** Most "the input rate decides" sentences

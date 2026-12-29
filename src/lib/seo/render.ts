@@ -985,7 +985,9 @@ function otherWaysToPay(model: Model, pricing: Pricing): string {
       `        <p class="note">From ${escapeHtml(formatDay(change.from))} ${escapeHtml(model.displayName)} bills ${escapeHtml(sentenceList(moves))}. Figures for the next 12 months include it.</p>`,
     );
   }
-  if (options.length > 0) {
+  // Off-peak is already in the sentence above; a table would only repeat it.
+  const listed = pricing.ratesApply === undefined ? options : options.filter((o) => o.applies !== 'all');
+  if (listed.length > 0) {
     const value = (amount: number | undefined) =>
       amount === undefined ? '&mdash;' : escapeHtml(rate(amount));
     parts.push(`        <h3>Other published rates</h3>
@@ -994,7 +996,7 @@ function otherWaysToPay(model: Model, pricing: Pricing): string {
             <caption class="unit cap">USD per 1M tokens, not used in estimates</caption>
             <thead><tr><th>Option</th><th class="num">Input</th><th class="num">Output</th><th class="num">Cached input</th><th class="num">Cache write</th><th>When it applies</th></tr></thead>
             <tbody>
-${options
+${listed
   .map((option) => {
     const rates = optionRates(pricing, option);
     return `              <tr><th scope="row">${escapeHtml(option.label)}</th><td class="num">${value(rates.input)}</td><td class="num">${value(rates.output)}</td><td class="num">${value(rates.cachedInput)}</td><td class="num">${value(rates.cacheWrite)}</td><td class="muted">${escapeHtml(option.when)}</td></tr>`;

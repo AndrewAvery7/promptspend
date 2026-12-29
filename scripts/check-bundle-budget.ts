@@ -71,7 +71,10 @@ const BUDGETS = {
   // The other is the number box beside every slider (reading typed amounts,
   // its limits and its messages, about 1 KB, the calculator's own load). About a
   // kilobyte of headroom, as before.
-  initialJs: 123,
+  // 125 later the same day: the alert sign-up's choices, the rule that picks the
+  // example models from the catalog, and announced price changes and time-of-day
+  // rates in the engine took the sum to a measured 123.5.
+  initialJs: 125,
   initialCss: 40,
   tokenizer: 2048,
 };
