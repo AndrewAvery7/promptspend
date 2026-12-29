@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { expect, test, type Page, type Request } from './lib/test';
-import { openPicker, openView } from './lib/nav';
+import { openPicker, openSteps, openView } from './lib/nav';
 import { GOOGLE_ANALYTICS_ENABLED } from '../../src/lib/analytics/config';
 import { PAGE_TYPES } from '../../src/lib/analytics/page-type';
 
@@ -223,6 +223,8 @@ test.describe('analytics test pack, on promptspend.com', () => {
     // The calculator: model search, then every field switched to "Paste text".
     await page.goto(`${LIVE}/`);
     await expect.poll(async () => (await queued(page)).length).toBeGreaterThan(0);
+    await openPicker(page);
+    await openSteps(page);
     await page.getByLabel('Search models').waitFor();
     const pasteButtons = page.getByRole('button', { name: 'Paste text' });
     for (let i = 0; i < (await pasteButtons.count()); i += 1) {

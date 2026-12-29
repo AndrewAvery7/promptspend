@@ -654,7 +654,7 @@ a.tour-toggle:hover {
   .header__inner {
     flex-wrap: nowrap;
     min-height: 56px;
-    padding: 6px 14px;
+    padding: 8px 14px 4px;
     gap: 8px;
   }
   .header .nav:not(.nav--section),

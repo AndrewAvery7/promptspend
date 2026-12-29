@@ -26,6 +26,21 @@ function coverPage(header: HTMLElement | null): () => void {
 }
 
 /**
+ * Keeps Tab going round the header while the menu covers the rest of the page.
+ * With everything else inert, the stop after the last item would be the
+ * browser's own controls, which reads as the menu having lost the focus.
+ */
+function wrapTab(event: KeyboardEvent, header: HTMLElement | null) {
+  const stops = [...(header?.querySelectorAll<HTMLElement>('a[href], button:not(:disabled)') ?? [])].filter(
+    (element) => element.getClientRects().length > 0,
+  );
+  const leaving = event.shiftKey ? stops[0] : stops[stops.length - 1];
+  if (!leaving || document.activeElement !== leaving) return;
+  event.preventDefault();
+  (event.shiftKey ? stops[stops.length - 1] : stops[0])?.focus();
+}
+
+/**
  * Whether the phone menu is open, and what has to happen around it.
  *
  * It is a disclosure rather than a dialog: focus stays on the button that opened
@@ -58,6 +73,7 @@ export function useHeaderMenu(headerRef: RefObject<HTMLElement>, toggleRef: RefO
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') close();
+      if (event.key === 'Tab') wrapTab(event, headerRef.current);
     };
     document.addEventListener('keydown', onKey);
     // Turned sideways or widened past the breakpoint, the header shows its own links again.
