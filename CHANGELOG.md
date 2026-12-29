@@ -9,6 +9,21 @@ on their own schedule and are not releases.
 
 ### Fixed
 
+- **Prices when the live list fails.** If today's list cannot be loaded within eight seconds, the calculator shows the
+  copy saved with the site, says what day it is from, and offers to try again. A late status file no longer holds up
+  the page, and one damaged row no longer hides every other price.
+- **A lighter start.** The price list is asked for as soon as the page opens, and Compare, Learn and Data are fetched
+  when first opened, so the home page loads 89 KB of script instead of 104. The size check now has a limit for each
+  kind of page; before, it added up every script on the site.
+- **The CSV download can be checked by hand.** It names the whole workload and links back to it, and every row has
+  the rates that priced it: the rate in force, the list rate and the date a promotion ends, the batch multiplier and
+  any long-context rates. Before, it left out most of what was needed to get the same totals
+  (`src/lib/engine/estimate-csv.ts`).
+- **A shared link says which models it could not show.** A model retired or renamed since the link was made used to
+  disappear without a word. A renamed one now opens as its new self; the others are named above the calculator.
+- **The caching slider says how much of a chat can really be reused.** The default six-turn chat can reuse about 71%
+  from its own history; past that the page warns that costs are too low unless many conversations share a cached
+  system prompt.
 - **Pasting a large table, a DNA sequence or long Chinese text no longer freezes the page.** Counting took time
   that grew with the square of the longest unbroken run, up to a minute. The count now runs in the background with
   our own merge loop (`src/lib/tokenize/bpe.ts`), gives the same numbers as the published tokenizer, and falls back
