@@ -296,3 +296,48 @@ describe('which rate a comparison says decides the bill', () => {
     expect(checked).toBeGreaterThan(20);
   });
 });
+
+describe('how strongly a page says a price was checked', () => {
+  it('says "seen", never "checked" or "verified", for a price that only came off a feed', () => {
+    const feedOnly = today.models.filter((page) => page.model.provenance.source !== 'vendor');
+    expect(feedOnly.length).toBeGreaterThan(0);
+    for (const page of feedOnly) {
+      const html = text(renderModelPage(page, ctx));
+      expect(html, page.path).not.toMatch(/(?:last checked|last verified|verified on|last confirmed)/i);
+      expect(html, page.path).toMatch(/seen in/i);
+      expect(html, page.path).toContain('not checked on the vendor’s own page');
+    }
+  });
+});
+
+describe('a vendor that bills by the hour', () => {
+  it('labels every quoted price as peak and prints the off-peak one with its hours', () => {
+    const pages = today.models.filter((page) => page.effective.ratesApply !== undefined);
+    expect(pages.map((page) => page.model.id).sort()).toEqual([
+      'deepseek-deepseek-v4-flash',
+      'deepseek-deepseek-v4-pro',
+    ]);
+    for (const page of pages) {
+      const html = text(renderModelPage(page, ctx));
+      expect(html).toMatch(/rates above are peak-hour rates \(.*UTC/);
+      expect(html).toContain(`Off-peak: $${Number((page.effective.input / 2).toFixed(6))} in`);
+      expect(modelFaq(page, { sourceLabel: 'x' })[0]!.answer).toMatch(/peak-hour rates .*Off-peak it costs/);
+    }
+  });
+});
+
+describe('a price change the vendor has announced', () => {
+  it('is dated on the page of every model it touches', () => {
+    const pages = today.models.filter(
+      (page) =>
+        page.model.pricing.scheduled && page.model.pricing.scheduled.from > catalog.generatedAt.slice(0, 10),
+    );
+    for (const page of pages) {
+      const { from, cacheWrite } = page.model.pricing.scheduled!;
+      const html = text(renderModelPage(page, ctx));
+      expect(html, page.path).toContain(`From ${formatDay(from)}`);
+      if (cacheWrite !== undefined)
+        expect(html, page.path).toContain(`cache writes at $${cacheWrite} per 1M`);
+    }
+  });
+});

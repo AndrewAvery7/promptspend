@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isVendorChecked } from '@/lib/pricing/provenance';
 import type { Catalog } from '@/lib/pricing/catalog';
 import { PRICING_SCOPE } from '@/config';
 import { csvDocument } from '@/lib/engine/csv';
@@ -715,6 +716,8 @@ function downloadCsv(
     'cost_per_year',
     'cost_per_user',
     'margin',
+    // Appended, so a sheet reading columns by position is undisturbed.
+    'price_check',
   ];
 
   const body = rows.map((row) => {
@@ -743,6 +746,7 @@ function downloadCsv(
       scaled.perYear.toFixed(2),
       scaled.costPerUser.toFixed(4),
       scaled.margin === null ? '' : scaled.margin.toFixed(4),
+      isVendorChecked(model.provenance) ? 'verified on vendor page' : 'seen in community feed',
     ];
   });
 

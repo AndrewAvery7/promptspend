@@ -78,6 +78,38 @@ export function openApiDocument(origin: string): unknown {
             type: 'number',
             description: 'Separate cache-residency charge; not included in token-only estimates.',
           },
+          scheduled: {
+            type: 'object',
+            description:
+              'A price change the vendor has announced: the rates that change, and the first day they apply.',
+            required: ['from'],
+            properties: {
+              from: { type: 'string', format: 'date' },
+              input: { type: 'number' },
+              output: { type: 'number' },
+              cachedInput: { type: 'number' },
+              cacheWrite: { type: 'number' },
+            },
+          },
+          ratesApply: {
+            type: 'string',
+            description: 'When the rates here apply, for a vendor that bills by time of day.',
+          },
+          rateOptions: {
+            type: 'array',
+            description:
+              'Other published ways to buy the same tokens, each a multiple of the standard rates. Estimates do not use them.',
+            items: {
+              type: 'object',
+              required: ['label', 'when', 'multiplier', 'applies'],
+              properties: {
+                label: { type: 'string', example: 'Off-peak' },
+                when: { type: 'string' },
+                multiplier: { type: 'number', example: 0.5 },
+                applies: { type: 'string', enum: ['all', 'cacheWrite'] },
+              },
+            },
+          },
           batchDiscount: {
             type: 'number',
             description:
@@ -138,7 +170,12 @@ export function openApiDocument(origin: string): unknown {
         required: ['source', 'lastVerified'],
         properties: {
           source: { type: 'string', enum: ['vendor', 'litellm', 'openrouter'] },
-          lastVerified: { type: 'string', format: 'date' },
+          lastVerified: {
+            type: 'string',
+            format: 'date',
+            description:
+              "With source 'vendor', the day the price was last read on the vendor's own page. With any other source, only the day that feed last listed it.",
+          },
           lastChanged: { type: 'string', format: 'date' },
           verifiedUrl: { type: 'string', format: 'uri' },
           needsReview: { type: 'boolean' },
@@ -215,6 +252,7 @@ export function openApiDocument(origin: string): unknown {
       'basedOn',
       'access',
       'limitsEstimated',
+      'source',
     ],
     properties: {
       id: { type: 'string' },

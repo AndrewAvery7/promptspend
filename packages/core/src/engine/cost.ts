@@ -1,4 +1,5 @@
 import type { Model, Pricing } from '../pricing/types';
+import { withScheduled } from '../pricing/options';
 import { batchMultipliers, batchOffer, type BatchMultipliers } from '../pricing/batch';
 import { formatDay } from './format';
 import { costPico, isExactCost, picoToDollars } from './money';
@@ -201,9 +202,19 @@ export function conversationCost(
   const warnings: string[] = [];
   const notIncluded: string[] = [];
 
-  const pricing = effectivePricing(model.pricing, opts.asOf);
-  if (pricing !== model.pricing) {
+  const listed = withScheduled(model.pricing, opts.asOf);
+  const pricing = effectivePricing(listed, opts.asOf);
+  if (pricing !== listed) {
     assumptions.push(promoAssumption(model));
+  }
+  if (pricing.ratesApply !== undefined) {
+    const cheaper = (pricing.rateOptions ?? []).find((option) => option.applies === 'all');
+    assumptions.push(
+      `Priced at ${model.displayName}’s ${lowerFirst(pricing.ratesApply)}.` +
+        (cheaper
+          ? ` ${cheaper.label} costs ${Math.round((1 - cheaper.multiplier) * 100)}% less and is not assumed.`
+          : ''),
+    );
   }
 
   let batch: BatchMultipliers = { rates: 1, cachedInput: 1 };
@@ -286,6 +297,12 @@ export function conversationCost(
     } else if (prefix > 0) {
       assumptions.push(
         'Cache writes are not modelled for this model — no published write rate, so the real bill is a little higher.',
+      );
+    }
+    const change = pricing.scheduled;
+    if (change?.cacheWrite !== undefined && prefix > 0) {
+      assumptions.push(
+        `From ${formatDay(change.from)} ${model.displayName} charges $${change.cacheWrite}/1M to write the cache. The figure for the next 12 months includes it.`,
       );
     }
   }
@@ -451,19 +468,39 @@ export function yearAhead(
   const at = (date: Date) =>
     costAtScale(conversationCost(model, workload, { ...options, asOf: date }).total, scale);
   const today = at(asOf);
-  const intro = model.pricing.intro;
-  if (!intro || effectivePricing(model.pricing, asOf) === model.pricing) {
-    return { total: today.perYear, promo: null };
-  }
-  const lastDay = Date.parse(`${intro.until}T00:00:00Z`);
   const startOfToday = Math.floor(asOf.getTime() / DAY_MS) * DAY_MS;
-  const daysLeft = Math.round((lastDay - startOfToday) / DAY_MS) + 1;
-  const after = at(new Date(lastDay + DAY_MS));
   const yearDays = (scale.daysPerMonth ?? 30) * MONTHS_AHEAD;
-  const promoDays = Math.min(daysLeft, yearDays);
+  const { intro, scheduled } = model.pricing;
+  const promoted = intro !== undefined && effectivePricing(model.pricing, asOf) !== model.pricing;
+  const promoEnds = promoted ? Date.parse(`${intro.until}T00:00:00Z`) + DAY_MS : null;
+  const changes = scheduled ? Date.parse(`${scheduled.from}T00:00:00Z`) : null;
+
+  // Every day a rate moves splits the year; each stretch is billed at the rate
+  // in force on its first day.
+  const moves = [promoEnds, changes]
+    .filter((day): day is number => day !== null && day > startOfToday)
+    .sort((a, b) => a - b);
+  if (moves.length === 0) return { total: today.perYear, promo: null };
+  let total = 0;
+  let begins = 0;
+  let perDay = today.perDay;
+  for (const day of moves) {
+    const ends = Math.min(Math.round((day - startOfToday) / DAY_MS), yearDays);
+    total += perDay * (ends - begins);
+    begins = ends;
+    perDay = at(new Date(day)).perDay;
+  }
+  total += perDay * (yearDays - begins);
   return {
-    total: today.perDay * promoDays + after.perDay * (yearDays - promoDays),
-    promo: { until: intro.until, daysLeft, perMonthAfter: after.perMonth },
+    total,
+    promo:
+      promoted && promoEnds !== null
+        ? {
+            until: intro.until,
+            daysLeft: Math.round((promoEnds - startOfToday) / DAY_MS),
+            perMonthAfter: at(new Date(promoEnds)).perMonth,
+          }
+        : null,
   };
 }
 
@@ -565,4 +602,8 @@ function formatTokens(count: number): string {
   if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(count >= 10_000_000 ? 0 : 1)}M`;
   if (count >= 1_000) return `${Math.round(count / 1_000)}K`;
   return String(Math.round(count));
+}
+
+function lowerFirst(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
 }

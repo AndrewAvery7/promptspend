@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a>
-  <img src="https://img.shields.io/badge/models-221-2456E6.svg" alt="221 models tracked">
+  <img src="https://img.shields.io/badge/models-222-2456E6.svg" alt="222 models tracked">
   <img src="https://img.shields.io/badge/providers-24-2456E6.svg" alt="24 providers">
   <img src="https://img.shields.io/badge/tests-3132-blue.svg" alt="3132 tests">
   <img src="https://img.shields.io/badge/initial%20payload-122%20KB%20gzip-blue.svg" alt="122 KB gzip initial payload">

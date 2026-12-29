@@ -19,6 +19,7 @@
  *   disagreement that drifted 38% -> 39% read as brand new.
  */
 import type { Model, PricingCatalog } from '../../src/lib/pricing/types';
+import { withScheduled } from '../../packages/core/src/pricing/options';
 import { SCHEMA_VERSION } from '../../src/lib/pricing/types';
 import { modelSlug } from '../../src/lib/seo/slug';
 import { effectivePricing } from '../../packages/core/src/engine/cost';
@@ -442,7 +443,7 @@ export function mergeCatalog(input: MergeInput): MergeResult {
         cjkCharsPerToken: 1.5,
       };
 
-    const pricing: Model['pricing'] = {
+    const standing: Model['pricing'] = {
       input: input_,
       output,
       ...(cachedInput !== undefined ? { cachedInput } : {}),
@@ -471,7 +472,12 @@ export function mergeCatalog(input: MergeInput): MergeResult {
         ? { intro: override.pricing.intro }
         : {}),
       ...(override?.pricing?.longContext ? { longContext: override.pricing.longContext } : {}),
+      ...(override?.pricing?.scheduled ? { scheduled: override.pricing.scheduled } : {}),
+      ...(override?.pricing?.ratesApply ? { ratesApply: override.pricing.ratesApply } : {}),
+      ...(override?.pricing?.rateOptions ? { rateOptions: override.pricing.rateOptions } : {}),
     };
+    // An announced change becomes the price on its day, with nobody editing data.
+    const pricing = withScheduled(standing, new Date(`${isoDate}T00:00:00Z`));
 
     // "Last changed" is what the freshness badge should actually show: the day
     // the numbers moved, not the day a job happened to run. So it is carried

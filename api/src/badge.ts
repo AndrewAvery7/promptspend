@@ -22,7 +22,8 @@ export interface BadgeContent {
 const UNKNOWN: BadgeContent = { label: 'promptspend', message: 'model not found', color: 'lightgrey' };
 
 function formatRate(n: number): string {
-  return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0$/, '').replace(/\.$/, '');
+  // As published. Two decimals showed a $0.035 rate as $0.04 in other people's READMEs.
+  return String(Number(n.toFixed(6)));
 }
 
 /** The badge for one model, or the fallback when the id is not in the catalog. */
@@ -30,7 +31,7 @@ export function badgeContent(row: PriceRow | undefined): BadgeContent {
   if (!row) return UNKNOWN;
   return {
     label: row.id,
-    message: `$${formatRate(row.input)}/$${formatRate(row.output)} per 1M · ${row.lastVerified}`,
+    message: `$${formatRate(row.input)}/$${formatRate(row.output)} per 1M · ${row.source === 'vendor' ? '' : 'community feed '}${row.lastVerified}`,
     color: row.status === 'deprecated' ? 'red' : row.status === 'legacy' ? 'orange' : 'brightgreen',
   };
 }

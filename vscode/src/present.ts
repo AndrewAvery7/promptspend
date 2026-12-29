@@ -11,6 +11,7 @@
  * is the most quietly damaging thing this extension could produce.
  */
 import type { Catalog } from '@/lib/pricing/catalog';
+import { checkedPhrase, isVendorChecked } from '@/lib/pricing/provenance';
 import type { Model } from '@/lib/pricing/types';
 import {
   formatDay,
@@ -75,7 +76,7 @@ export function inlineText(
   const pricing = effectivePricing(match.model.pricing, asOf);
 
   const parts = [`${formatRate(pricing.input)} / ${formatRate(pricing.output)} per M`];
-  if (detail === 'full') parts.push(`confirmed ${provenance.lastVerified}`);
+  if (detail === 'full') parts.push(checkedPhrase(provenance));
 
   // The ceiling is shown only when the request can actually happen.
   //
@@ -268,7 +269,9 @@ function provenanceLine(model: Model): string {
   const { source, lastVerified, verifiedUrl, lastChanged } = model.provenance;
   const where = verifiedUrl ? `[${SOURCE_TEXT[source]}](${verifiedUrl})` : SOURCE_TEXT[source];
   const changed = lastChanged ? ` Rates last moved ${lastChanged}.` : '';
-  return `${where}, confirmed ${lastVerified}.${changed}`;
+  return isVendorChecked(model.provenance)
+    ? `${where}, confirmed ${lastVerified}.${changed}`
+    : `${where}, seen ${lastVerified}. Not checked on the provider's own page.${changed}`;
 }
 
 /**

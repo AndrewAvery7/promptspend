@@ -1,4 +1,5 @@
 import type { ComparisonRow, CostBreakdown, ScaledCost } from './cost';
+import { isVendorChecked } from '../pricing/provenance';
 import { formatCount, formatMoney, formatPercent } from './format';
 import type { Model } from '../pricing/types';
 
@@ -49,7 +50,9 @@ export function buildEstimateShareText({ breakdown, model, scaled }: EstimateSha
 
   lines.push(
     '',
-    `• Pricing last verified: ${model.provenance.lastVerified}`,
+    isVendorChecked(model.provenance)
+      ? `• Pricing last verified: ${model.provenance.lastVerified}`
+      : `• Pricing seen in a community feed: ${model.provenance.lastVerified}, not checked on the vendor's page`,
     '• Estimate note: Published API prices and the selected workload are used; actual bills can vary.',
     `• Create your own estimate: ${PROMPTSPEND_URL}`,
   );

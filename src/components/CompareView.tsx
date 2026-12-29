@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { checkedPhrase, isVendorChecked } from '@/lib/pricing/provenance';
 import { Catalog } from '@/lib/pricing/catalog';
 import type { Model } from '@/lib/pricing/types';
 import { formatContext, formatCount, formatDay, formatMoney, formatRate } from '@/lib/engine/format';
@@ -856,12 +857,15 @@ function CatalogTable({
                         a link somebody can follow. */}
                     {sourceUrl ? (
                       <a href={sourceUrl} target="_blank" rel="noreferrer noopener">
-                        {model.provenance.source === 'vendor' ? 'vendor ✓' : model.provenance.source} ↗
+                        {isVendorChecked(model.provenance) ? 'vendor ✓' : 'community feed'} ↗
                       </a>
                     ) : (
-                      <span>{model.provenance.source}</span>
+                      <span>{isVendorChecked(model.provenance) ? 'vendor ✓' : 'community feed'}</span>
                     )}{' '}
-                    <span className="source-cell__date">{model.provenance.lastVerified.slice(5)}</span>{' '}
+                    <span className="source-cell__date" title={checkedPhrase(model.provenance)}>
+                      {isVendorChecked(model.provenance) ? '' : 'seen '}
+                      {model.provenance.lastVerified.slice(5)}
+                    </span>{' '}
                     {model.provenance.needsReview && (
                       <ReviewBadge note={model.provenance.reviewNote} verifiedUrl={sourceUrl} />
                     )}

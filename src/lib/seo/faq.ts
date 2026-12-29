@@ -20,6 +20,9 @@
  * record, no free-tier question.
  */
 import { formatContext, formatDay, formatMoney } from '../engine/format';
+import { optionRates } from '../pricing/options';
+import type { Pricing } from '../pricing/types';
+import { isVendorChecked } from '../pricing/provenance';
 import { SUGGESTED_CACHE_SHARE } from '../engine/cost';
 import { Catalog } from '../pricing/catalog';
 import { untilPromoEnds } from '../pricing/promo';
@@ -57,6 +60,18 @@ export interface ModelFaqInput {
   history?: PriceHistory;
 }
 
+/** A vendor that bills by the hour: which hours the quoted price is for, and the other one. */
+function timeOfDay(pricing: Pricing): string {
+  if (pricing.ratesApply === undefined) return '';
+  const others = (pricing.rateOptions ?? [])
+    .filter((option) => option.applies === 'all')
+    .map((option) => {
+      const rates = optionRates(pricing, option);
+      return ` ${option.label} it costs ${usd(rates.input!)} in and ${usd(rates.output!)} out.`;
+    });
+  return ` Those are ${pricing.ratesApply.charAt(0).toLowerCase()}${pricing.ratesApply.slice(1)}.${others.join('')}`;
+}
+
 export function modelFaq(page: ModelPage, input: ModelFaqInput): Faq[] {
   const { model, effective } = page;
   const name = model.displayName;
@@ -67,7 +82,7 @@ export function modelFaq(page: ModelPage, input: ModelFaqInput): Faq[] {
     : '';
   faqs.push({
     question: `How much does ${name} cost?`,
-    answer: `${name} costs ${usd(effective.input)} per 1M input tokens and ${usd(effective.output)} per 1M output tokens at the standard tier, as last checked against ${input.sourceLabel} on ${model.provenance.lastVerified}.${promo}`,
+    answer: `${name} costs ${usd(effective.input)} per 1M input tokens and ${usd(effective.output)} per 1M output tokens at the standard tier, ${isVendorChecked(model.provenance) ? 'as last checked against' : 'as seen in'} ${input.sourceLabel} on ${model.provenance.lastVerified}.${promo}${timeOfDay(effective)}`,
   });
 
   if (page.examples.length > 0) {
@@ -153,7 +168,7 @@ export function modelFaq(page: ModelPage, input: ModelFaqInput): Faq[] {
 
   faqs.push({
     question: `Where do the prices for ${name} come from?`,
-    answer: `They come from ${input.sourceLabel} and were last checked on ${model.provenance.lastVerified}. Regional and data-residency premiums, priority tiers, server-side tool fees and negotiated discounts are not included.`,
+    answer: `They come from ${input.sourceLabel} and were last ${isVendorChecked(model.provenance) ? 'checked' : 'seen there'} on ${model.provenance.lastVerified}${isVendorChecked(model.provenance) ? '' : '; we have not checked them on the vendor’s own page'}. Regional and data-residency premiums, priority tiers, server-side tool fees and negotiated discounts are not included.`,
   });
 
   return faqs;
