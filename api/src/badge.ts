@@ -27,7 +27,7 @@ export function badgeContent(row: PriceRow | undefined): BadgeContent {
   if (!row) return UNKNOWN;
   return {
     label: row.id,
-    message: `${formatListPrice(row.input)}/${formatListPrice(row.output)} per 1M · ${row.lastVerified}`,
+    message: `${formatListPrice(row.input)}/${formatListPrice(row.output)} per 1M · ${row.source === 'vendor' ? '' : 'community feed '}${row.lastVerified}`,
     color: row.status === 'deprecated' ? 'red' : row.status === 'legacy' ? 'orange' : 'brightgreen',
   };
 }

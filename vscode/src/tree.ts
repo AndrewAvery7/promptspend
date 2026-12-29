@@ -9,6 +9,7 @@
  * is what `languageIdForPath` exists for.
  */
 import * as vscode from 'vscode';
+import { checkedPhrase, sourceName } from '@/lib/pricing/provenance';
 import { PricingService } from './service';
 import { SCAN_GLOB, languageIdForPath, shouldAnnotate, type Settings } from './config';
 import { commentSyntaxFor } from './comments';
@@ -143,7 +144,7 @@ export class WorkspaceCostProvider implements vscode.TreeDataProvider<Node> {
         `${references.length} reference${references.length === 1 ? '' : 's'} in ` +
         `${fileCount} file${fileCount === 1 ? '' : 's'}`;
       item.tooltip = new vscode.MarkdownString(
-        `\`${model.id}\`\n\nConfirmed ${model.provenance.lastVerified}` +
+        `\`${model.id}\`\n\n${sourceName(model.provenance)}, ${checkedPhrase(model.provenance)}` +
           specialtyLines(model)
             .map((line) => `\n\n${line}`)
             .join('') +

@@ -18,6 +18,8 @@ import type { MobileTheme } from '@/theme/tokens';
 import { PRICE_RECHECK_MS, useOnReturn } from '@/lib/useOnReturn';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 
+export { ScreenErrorBoundary as ErrorBoundary } from '@/components/ErrorScreen';
+
 /**
  * The Video section: video-generation prices per second, kept apart from
  * every text and image screen. It loads its own catalog

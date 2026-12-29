@@ -23,11 +23,21 @@ export function buildInsights(rows: ComparisonRow[], workload: Workload, revenue
 
   if (breakdown.total > 0) {
     const outputShare = breakdown.outputCost / breakdown.total;
-    insights.push({
-      id: 'output-share',
-      learnId: 'output-costs-more',
-      text: `Output is **${formatPercent(outputShare)}** of the bill on ${cheapest.model.displayName} — response length is your biggest lever.`,
-    });
+    // Whichever side costs more is the lever. Saying "response length" whatever
+    // the split pointed a retrieval workload, mostly input, at the wrong dial.
+    insights.push(
+      outputShare >= 0.5
+        ? {
+            id: 'output-share',
+            learnId: 'output-costs-more',
+            text: `Output is **${formatPercent(outputShare)}** of the bill on ${cheapest.model.displayName} — response length is your biggest lever.`,
+          }
+        : {
+            id: 'input-share',
+            learnId: workload.turns > 1 ? 'history-compounds' : 'output-costs-more',
+            text: `Input is **${formatPercent(1 - outputShare)}** of the bill on ${cheapest.model.displayName} — how much you send is your biggest lever.`,
+          },
+    );
   }
 
   if (workload.turns > 1 && breakdown.inputTokens > 0) {

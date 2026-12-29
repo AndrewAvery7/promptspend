@@ -43,6 +43,8 @@
  */
 
 import { createElement } from 'react';
+import { optionRates } from '../pricing/options';
+import { isVendorChecked } from '../pricing/provenance';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Header } from '../../components/Header';
 import { DATA_LICENSE } from '../license';
@@ -953,6 +955,62 @@ function rateRows(model: Model, pricing: Pricing): string {
   }
 }
 
+/**
+ * The vendor's other published prices for the same tokens, and what is about to
+ * change. Estimates use the standard rates above, so this says what they leave out.
+ */
+function otherWaysToPay(model: Model, pricing: Pricing): string {
+  const options = pricing.rateOptions ?? [];
+  const change = pricing.scheduled;
+  const parts: string[] = [];
+  if (pricing.ratesApply !== undefined) {
+    parts.push(
+      `        <p class="note"><strong>The rates above are ${escapeHtml(pricing.ratesApply.charAt(0).toLowerCase() + pricing.ratesApply.slice(1))}.</strong>${options
+        .filter((option) => option.applies === 'all')
+        .map((option) => {
+          const rates = optionRates(pricing, option);
+          return ` ${escapeHtml(option.label)}: ${escapeHtml(rate(rates.input!))} in / ${escapeHtml(rate(rates.output!))} out per 1M tokens. ${escapeHtml(option.when)}`;
+        })
+        .join('')} Estimates on this site use the rates above.</p>`,
+    );
+  }
+  if (change !== undefined) {
+    const moves = (
+      [
+        ['input', change.input],
+        ['output', change.output],
+        ['cached input', change.cachedInput],
+        ['cache writes', change.cacheWrite],
+      ] as const
+    ).flatMap(([name, value]) => (value === undefined ? [] : [`${name} at ${rate(value)} per 1M tokens`]));
+    parts.push(
+      `        <p class="note">From ${escapeHtml(formatDay(change.from))} ${escapeHtml(model.displayName)} bills ${escapeHtml(sentenceList(moves))}. Figures for the next 12 months include it.</p>`,
+    );
+  }
+  // Off-peak is already in the sentence above; a table would only repeat it.
+  const listed = pricing.ratesApply === undefined ? options : options.filter((o) => o.applies !== 'all');
+  if (listed.length > 0) {
+    const value = (amount: number | undefined) =>
+      amount === undefined ? '&mdash;' : escapeHtml(rate(amount));
+    parts.push(`        <h3>Other published rates</h3>
+        <div class="card tablewrap" tabindex="0">
+          <table>
+            <caption class="unit cap">USD per 1M tokens, not used in estimates</caption>
+            <thead><tr><th>Option</th><th class="num">Input</th><th class="num">Output</th><th class="num">Cached input</th><th class="num">Cache write</th><th>When it applies</th></tr></thead>
+            <tbody>
+${listed
+  .map((option) => {
+    const rates = optionRates(pricing, option);
+    return `              <tr><th scope="row">${escapeHtml(option.label)}</th><td class="num">${value(rates.input)}</td><td class="num">${value(rates.output)}</td><td class="num">${value(rates.cachedInput)}</td><td class="num">${value(rates.cacheWrite)}</td><td class="muted">${escapeHtml(option.when)}</td></tr>`;
+  })
+  .join('\n')}
+            </tbody>
+          </table>
+        </div>`);
+  }
+  return parts.join('\n');
+}
+
 // ------------------------------------------------------------------- Q&A
 
 /** The visible questions and answers. The same strings go into the markup. */
@@ -1328,7 +1386,7 @@ ${
           `Estimate ${model.displayName} for your workload`,
           ` <a href="#source">Source and check date</a>`,
         )}
-        <p class="muted small">Rates last checked against ${escapeHtml(sourceLabel(model))} on <strong>${escapeHtml(model.provenance.lastVerified)}</strong>.</p>
+        <p class="muted small">${isVendorChecked(model.provenance) ? 'Rates last checked against' : 'Rates seen in'} ${escapeHtml(sourceLabel(model))} on <strong>${escapeHtml(model.provenance.lastVerified)}</strong>${isVendorChecked(model.provenance) ? '' : ', and not checked on the vendor&rsquo;s own page'}.</p>
 
         <h2>What ${escapeHtml(model.displayName)} costs</h2>
         <div class="card tablewrap" tabindex="0">
@@ -1340,7 +1398,7 @@ ${rateRows(model, effective)}
             </tbody>
           </table>
         </div>
-
+${otherWaysToPay(model, effective)}
         <h2>What that means in practice</h2>
         <p class="muted">The same three workloads are costed on every model page, so these numbers are directly comparable across the catalog. No prompt caching and no batch discount is assumed — the figures are what you pay before you optimize anything.</p>
         <div class="grid">
@@ -1374,7 +1432,7 @@ ${specRows.map(([label, value]) => `            <tr><th scope="row">${escapeHtml
         <h2 id="source">Where these numbers come from</h2>
         <div class="card">
           <p>
-            Last checked against its source on <strong>${escapeHtml(model.provenance.lastVerified)}</strong>${
+            ${isVendorChecked(model.provenance) ? 'Last checked against its source on' : 'Last seen in a feed, not checked on the vendor&rsquo;s own page, on'} <strong>${escapeHtml(model.provenance.lastVerified)}</strong>${
               page.lastChanged
                 ? `, and the published rates last actually moved on <strong>${escapeHtml(page.lastChanged)}</strong>`
                 : ''

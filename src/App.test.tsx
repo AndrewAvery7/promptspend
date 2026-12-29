@@ -109,7 +109,8 @@ describe('App', () => {
 
   it('explains the numbers as they change', async () => {
     await renderApp();
-    expect(screen.getByText(/Output is/)).toBeInTheDocument();
+    // Whichever side costs more is the one named.
+    expect(screen.getByText(/^(Output|Input) is/)).toBeInTheDocument();
     expect(screen.getByText(/Re-sent history is/)).toBeInTheDocument();
   });
 

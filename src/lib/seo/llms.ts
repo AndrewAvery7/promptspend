@@ -17,6 +17,8 @@
 
 import { DATA_LICENSE } from '@/lib/license';
 import { untilPromoEnds } from '../pricing/promo';
+import { optionRates } from '../pricing/options';
+import { checkedPhrase } from '../pricing/provenance';
 import { blendedPricing, type PageSet } from './pages';
 import { pendingChangeOf } from '../pricing/pending';
 import { VERDICT_LABEL, type FreeTierPageSet } from './free-tier-pages';
@@ -300,6 +302,15 @@ export function renderLlmsFullTxt(set: PageSet, input: LlmsTxtInput): string {
           `Intro rate until ${model.pricing.intro.until}; standard ${rateText(model.pricing.input)} in / ${rateText(model.pricing.output)} out`,
         );
       }
+      if (effective.ratesApply !== undefined) {
+        notes.push(effective.ratesApply);
+        for (const option of effective.rateOptions ?? []) {
+          const rates = optionRates(effective, option);
+          if (rates.input !== undefined && rates.output !== undefined) {
+            notes.push(`${option.label} ${rateText(rates.input)} in / ${rateText(rates.output)} out`);
+          }
+        }
+      }
       if (page.specialty) {
         notes.push(`Specialized model (${page.specialty.label}): ${page.specialty.access}`);
       }
@@ -309,7 +320,7 @@ export function renderLlmsFullTxt(set: PageSet, input: LlmsTxtInput): string {
         else notes.push(`FLAGGED FOR REVIEW: ${model.provenance.reviewNote ?? 'awaiting a human check'}`);
       }
       const cached = effective.cachedInput === undefined ? 'n/a' : rateText(effective.cachedInput);
-      return `| [${cell(markdownLabel(model.displayName))}](${siteUrl}${page.path}) | ${cell(page.providerName)} | ${rateText(effective.input)} | ${rateText(effective.output)} | ${cached} | ${SOURCE_TYPE[model.provenance.source]} | ${model.provenance.lastVerified} | ${cell(notes.join('; '))} |`;
+      return `| [${cell(markdownLabel(model.displayName))}](${siteUrl}${page.path}) | ${cell(page.providerName)} | ${rateText(effective.input)} | ${rateText(effective.output)} | ${cached} | ${SOURCE_TYPE[model.provenance.source]} | ${checkedPhrase(model.provenance)} | ${cell(notes.join('; '))} |`;
     });
 
   return `# PromptSpend: full model price catalog
@@ -321,6 +332,9 @@ Catalog behind this build: ${generatedAt}.
 
 ${caveatBlock()}
 
+"verified" means the price was read on the vendor's own page that day; "seen" means
+only that a feed listed it.
+
 Rows with "FLAGGED FOR REVIEW" in Notes are awaiting a human check (sources
 disagree, the price is stale, or the model is new): do not present those as settled. "n/a" means no cached-input
 rate is recorded. Where an intro rate is in force the table shows it, with its end
@@ -330,7 +344,7 @@ date and the standard rate in Notes.
 
 Ordered by blended rate. Each model name links to its page with the full rate card and source.
 
-| Model | Provider | Input $/1M | Output $/1M | Cached input $/1M | Source type | Last confirmed | Notes |
+| Model | Provider | Input $/1M | Output $/1M | Cached input $/1M | Source type | Checked | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 ${rows.join('\n')}
 

@@ -7,6 +7,8 @@
  * to that by recalculating every row from the file alone.
  */
 import type { Catalog } from '@/lib/pricing/catalog';
+import { withScheduled } from '@/lib/pricing/options';
+import { isVendorChecked } from '@/lib/pricing/provenance';
 import type { Model } from '@/lib/pricing/types';
 import { batchMultipliers, batchOffer } from '../../../packages/core/src/pricing/batch';
 import { PRICING_SCOPE } from '@/config';
@@ -28,6 +30,7 @@ export interface EstimateCsvInput {
 export function estimateCsv({ rows, catalog, scenario, tokensFor, pageUrl, now }: EstimateCsvInput): string {
   const assumptions = [...new Set(rows.flatMap((row) => row.breakdown.assumptions))];
   const warnings = [...new Set(rows.flatMap((row) => row.breakdown.warnings))];
+  const notIncluded = [...new Set(rows.flatMap((row) => row.breakdown.notIncluded))];
 
   const preamble: unknown[][] = [
     ['PromptSpend estimate'],
@@ -47,12 +50,23 @@ export function estimateCsv({ rows, catalog, scenario, tokensFor, pageUrl, now }
     ['rates', 'US dollars per 1M tokens, before any batch multiplier'],
     [
       'cost per year',
-      'the next 12 months of 30 days: the promotional price through promotion_ends, the standard price after it',
+      'the next 12 months of 30 days: the promotional price through promotion_ends, the standard price after it, and an announced change from announced_change_from',
     ],
     ...assumptions.map((text) => ['assumption', text]),
     ...warnings.map((text) => ['warning', text]),
+    ...notIncluded.map((text) => ['not included', text]),
     [],
   ];
+
+  // The rates the engine billed at: an announced change from its day, then the
+  // promotion while one runs.
+  const listed = ({ pricing }: Model) => withScheduled(pricing, now);
+  const inForce = (model: Model) => effectivePricing(listed(model), now);
+
+  const promotionRuns = (model: Model) => {
+    const pricing = listed(model);
+    return effectivePricing(pricing, now) !== pricing;
+  };
 
   const batch = ({ pricing }: Model) =>
     scenario.useBatchApi && batchOffer(pricing).state === 'offered'
@@ -78,21 +92,14 @@ export function estimateCsv({ rows, catalog, scenario, tokensFor, pageUrl, now }
     ['output_tokens_per_turn', ({ model }) => tokensFor(model).output],
     ['token_counts', ({ model }) => tokensFor(model).method],
     // The rates the cost was worked out with: the promotion's while one runs.
-    ['input_per_1m', ({ model }) => effectivePricing(model.pricing, now).input],
-    ['output_per_1m', ({ model }) => effectivePricing(model.pricing, now).output],
-    ['cached_input_per_1m', ({ model }) => effectivePricing(model.pricing, now).cachedInput],
-    ['cache_write_per_1m', ({ model }) => effectivePricing(model.pricing, now).cacheWrite],
-    [
-      'cache_storage_per_1m_token_hour',
-      ({ model }) => effectivePricing(model.pricing, now).cacheStoragePerMillionTokenHour,
-    ],
-    ['standard_input_per_1m', ({ model }) => model.pricing.input],
-    ['standard_output_per_1m', ({ model }) => model.pricing.output],
-    [
-      'promotion_ends',
-      ({ model }) =>
-        effectivePricing(model.pricing, now) === model.pricing ? undefined : model.pricing.intro?.until,
-    ],
+    ['input_per_1m', ({ model }) => inForce(model).input],
+    ['output_per_1m', ({ model }) => inForce(model).output],
+    ['cached_input_per_1m', ({ model }) => inForce(model).cachedInput],
+    ['cache_write_per_1m', ({ model }) => inForce(model).cacheWrite],
+    ['cache_storage_per_1m_token_hour', ({ model }) => inForce(model).cacheStoragePerMillionTokenHour],
+    ['standard_input_per_1m', ({ model }) => listed(model).input],
+    ['standard_output_per_1m', ({ model }) => listed(model).output],
+    ['promotion_ends', ({ model }) => (promotionRuns(model) ? model.pricing.intro?.until : undefined)],
     ['batch_multiplier', ({ model }) => batch(model).rates],
     ['batch_cached_input_multiplier', ({ model }) => batch(model).cachedInput],
     // The smallest request billed at the long-context rates.
@@ -117,6 +124,13 @@ export function estimateCsv({ rows, catalog, scenario, tokensFor, pageUrl, now }
     ['cost_per_year', ({ scaled }) => scaled.perYear.toFixed(2)],
     ['cost_per_user', ({ scaled }) => scaled.costPerUser.toFixed(4)],
     ['margin', ({ scaled }) => scaled.margin?.toFixed(4)],
+    ['announced_change_from', ({ yearAhead }) => yearAhead.change?.from],
+    ['cost_per_month_after_announced_change', ({ yearAhead }) => yearAhead.change?.perMonthAfter.toFixed(2)],
+    [
+      'price_check',
+      ({ model }) =>
+        isVendorChecked(model.provenance) ? 'verified on vendor page' : 'seen in community feed',
+    ],
   ];
 
   return csvDocument([

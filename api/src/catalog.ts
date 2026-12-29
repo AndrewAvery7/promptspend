@@ -281,7 +281,9 @@ export interface PriceRow {
   access: string | null;
   /** True when the token limits are an estimate (see the catalog's limitsNote). */
   limitsEstimated: boolean;
-  /** Where the price was read: 'vendor', 'litellm' or 'openrouter'. Added 2026-12-29. */
+  /** 'vendor' when `lastVerified` is the day the price was read on the vendor's
+   *  own page; a feed's name when it is only the day the feed listed it.
+   *  Added 2026-12-29. */
   source: string;
   /** True when the price is waiting for a human check. Do not present it as settled. */
   needsReview: boolean;

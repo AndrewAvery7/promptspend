@@ -1,7 +1,8 @@
 import { SELF, env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PricingCatalog } from '../../src/lib/pricing/types';
-import { CACHE_KEY, HISTORY_CACHE_KEY, SYNC_CACHE_KEY, priceRows } from './catalog';
+import { badgeContent } from './badge';
+import { CACHE_KEY, HISTORY_CACHE_KEY, SYNC_CACHE_KEY, priceRows, type PriceRow } from './catalog';
 import { INDEXNOW_KEY } from './indexnow';
 
 const API = 'https://promptspend.dev';
@@ -533,6 +534,16 @@ describe('catalog endpoints', () => {
 });
 
 describe('price badges', () => {
+  it('prints a rate as published, and says when it only came off a feed', () => {
+    const row = { id: 'm', input: 0.035, output: 0.14, status: 'current', lastVerified: '2026-12-29' };
+    expect(badgeContent({ ...row, source: 'vendor' } as PriceRow).message).toBe(
+      '$0.035/$0.14 per 1M · 2026-12-29',
+    );
+    expect(badgeContent({ ...row, source: 'litellm' } as PriceRow).message).toBe(
+      '$0.035/$0.14 per 1M · community feed 2026-12-29',
+    );
+  });
+
   beforeEach(() => serveCatalog());
 
   it('serves an SVG badge with the price and confirmation date visible in the text', async () => {
