@@ -45,6 +45,9 @@ export const ALERT_TITLE = 'Catalog age warning';
 /** The first firing of the day: start the sync, but never judge the catalog. */
 export const FIRST_FIRING_HOUR_UTC = 7;
 
+/** When yesterday is over in every time zone a vendor may have meant. */
+const NOON_UTC = 12;
+
 export interface WorkflowRun {
   status: string; // queued | in_progress | completed | waiting | requested | pending
   conclusion: string | null;
@@ -83,9 +86,14 @@ export function todaysSyncHandled(runs: WorkflowRun[], now: Date): boolean {
  *
  * Judged by the day's latest run only. A morning success followed by a failed
  * run means the newest price change has reached nobody, so it needs another go.
+ *
+ * From noon only a run started since noon counts. A promotion's end is announced
+ * from 12:00 UTC the next day (`scripts/lib/promotion-end.ts`), so the morning's
+ * run could not have done it.
  */
 export function todaysNotifyHandled(runs: WorkflowRun[], now: Date): boolean {
-  const today = runs.filter((run) => utcDay(new Date(run.created_at)) === utcDay(now));
+  const since = Date.parse(`${utcDay(now)}T${now.getUTCHours() >= NOON_UTC ? NOON_UTC : '00'}:00:00Z`);
+  const today = runs.filter((run) => Date.parse(run.created_at) >= since);
   const latest = today.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0];
   return latest !== undefined && (latest.status !== 'completed' || latest.conclusion === 'success');
 }
@@ -96,7 +104,8 @@ export function todaysNotifyHandled(runs: WorkflowRun[], now: Date): boolean {
  * A promotion that ends by date changes what people pay without a commit, so
  * nothing would otherwise start the notifier that day. The first firing leaves
  * it to the price sync, which starts the notifier itself after publishing;
- * later firings step in when that did not happen, or when the run failed.
+ * later firings step in when that did not happen or the run failed, and the
+ * first one after noon always starts the run that announces endings.
  */
 export async function runNotifyWatch(
   env: Env,

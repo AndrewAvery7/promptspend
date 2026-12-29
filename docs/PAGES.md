@@ -99,6 +99,29 @@ monthly bills and the rate cards, each comparison lists what separates the two
 apart from price — context window, output ceiling, reasoning, vision, caching,
 batch discount — and only the differences that actually exist for that pair.
 
+### Which comparisons get the full analysis
+
+Thirty of them, picked by a rule on every build (`src/lib/seo/featured-pairs.ts`). A pair in
+`data/featured-comparisons.json` keeps its place while both models are current. The remaining places go to
+the strongest pairs of current, scored models from different vendors, recent or high scoring, at most five
+pairs to a model. A pair leaves the morning either model is retired. The rule never publishes a page and
+never picks one held out of the sitemap. Every other comparison of two current models still gets the verdict
+per workload.
+
+### Live prices in an article
+
+An article can ask for a table on a line of its own, filled from the catalog on every build and dated with
+the day those prices were checked:
+
+- `[[cheapest: 10]]`: the lowest blended list prices among current general models.
+- `[[cheapest-by-lab: amazon, openai]]`: each lab's cheapest current model.
+- `[[prices: gpt-6-luna, claude-haiku-5-5]]`: these models, in this order.
+- `[[promotions]]`: every introductory price in force that day, with its last day.
+
+A misspelled id fails the build. The words around a table stay hand-written, so date any claim that can
+change. The build prints a warning when an article names a retired model without saying so, or describes an
+offer whose last day has passed. Monthly price reports are exempt: they describe a month that is over.
+
 ## The page ledger and `lastmod`
 
 `data/published-pages.json` records, for every generated page: the date it was

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '@/components/AppText';
-import { formatMoney, formatPercent, type ComparisonRow, type Model, type Scale } from '@promptspend/core';
+import { type ComparisonRow, type Model, type Scale } from '@promptspend/core';
 
 import type { PromptInputState } from '@/lib/promptInput';
 import { workloadForModel } from '@/lib/promptInput';
@@ -10,6 +10,8 @@ import { buildSavingsPlaybook, type SavingsLever } from '@/lib/savingsPlaybook';
 import type { WorkloadState } from '@/state/useLaunchState';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { LiveText } from '@/components/Live';
+import { formatMoney, formatPercent } from '@/lib/format';
 
 interface SavingsPlaybookProps {
   batchEnabled: boolean;
@@ -111,10 +113,10 @@ export function SavingsPlaybook({
             <Text style={styles.basis}>{lever.basis}</Text>
             <Text style={styles.caution}>{lever.caution}</Text>
             {outputPasteBlocked && (
-              <Text accessibilityRole="alert" style={styles.blockedNote}>
+              <LiveText accessibilityRole="alert" style={styles.blockedNote}>
                 Your response is pasted text. Switch that field to token mode before applying this numeric
                 preview.
-              </Text>
+              </LiveText>
             )}
             <Pressable
               accessibilityHint="Updates the active scenario; you can reset or edit it afterward"
@@ -188,7 +190,7 @@ function createStyles(theme: MobileTheme) {
     },
     countText: { color: theme.accent, fontSize: 14, fontWeight: '900' },
     disabled: { opacity: 0.45 },
-    eyebrow: { color: theme.accent, fontSize: 11, fontWeight: '900', letterSpacing: 1.5 },
+    eyebrow: { color: theme.accent, fontSize: 12, fontWeight: '900', letterSpacing: 1.5 },
     headingCopy: { flex: 1, gap: 4 },
     headingRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 12 },
     impact: { color: theme.savings, fontSize: 13, fontWeight: '800', lineHeight: 18 },

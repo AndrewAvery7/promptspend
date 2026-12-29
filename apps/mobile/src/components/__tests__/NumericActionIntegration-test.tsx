@@ -143,14 +143,14 @@ describe('numeric edits through real pricing and action components', () => {
     await fireEvent.changeText(input, '900');
     const workload = { ...DEFAULT_WORKLOAD, userTokens: 900 };
     const rows = compareModels(mockCatalog.primaryModels, workload, workload);
-    await fireEvent.press(screen.getByLabelText('Share this PromptSpend estimate'));
+    await fireEvent.press(screen.getByLabelText(/^Share estimate/));
     await waitFor(() =>
       expect(Share.share).toHaveBeenCalledWith(
         expect.objectContaining({ message: buildEstimateShareText(rows[0]) }),
         expect.anything(),
       ),
     );
-    await fireEvent.press(screen.getByLabelText('Share this PromptSpend model comparison'));
+    await fireEvent.press(screen.getByLabelText(/^Share comparison/));
     await waitFor(() =>
       expect(Share.share).toHaveBeenCalledWith(
         expect.objectContaining({ message: buildComparisonShareText(rows) }),
@@ -162,8 +162,8 @@ describe('numeric edits through real pricing and action components', () => {
   test('an incomplete input blocks both native share entry points', async () => {
     const { screen, input } = await openWorkspace();
     await fireEvent.changeText(input, '');
-    await fireEvent.press(screen.getByLabelText('Share this PromptSpend estimate'));
-    await fireEvent.press(screen.getByLabelText('Share this PromptSpend model comparison'));
+    await fireEvent.press(screen.getByLabelText(/^Share estimate/));
+    await fireEvent.press(screen.getByLabelText(/^Share comparison/));
     expect(Share.share).not.toHaveBeenCalled();
     expect(Alert.alert).toHaveBeenCalledWith(
       'Sharing is unavailable',

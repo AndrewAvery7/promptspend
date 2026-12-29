@@ -304,9 +304,39 @@ ${siteUrl}`;
   };
 }
 
+/**
+ * How we know, in a sentence or two that are true of every change in the set.
+ *
+ * A promotion that ended by date was not detected: its day passed. Our reading
+ * of the vendor's page is mentioned only when there was one afterwards.
+ */
+function basisFor(set: ChangeSet): string {
+  const detected = `Detected ${formatDay(set.generatedAt)} in the daily price check.`;
+  const ended = set.changes.flatMap(({ promotion }) =>
+    promotion?.event === 'ended' && promotion.until ? [promotion] : [],
+  );
+  if (ended.length === 0) return detected;
+
+  const vendors = new Set(set.changes.map((change) => change.provider)).size;
+  const [whose, page] =
+    vendors === 1 ? ["The vendor's", 'its pricing page'] : ["The vendors'", 'their pricing pages'];
+  if (ended.length < set.changes.length)
+    return `${detected} Endings follow ${whose.replace('The', 'the')} stated end date.`;
+
+  const dates = [...new Set(ended.map((promotion) => formatDay(promotion.until!)))];
+  const stated =
+    dates.length === 1
+      ? `${whose} stated end date was ${dates[0]}.`
+      : `${whose} stated end dates were ${dates.slice(0, -1).join(', ')} and ${dates.at(-1)}.`;
+  const checks = ended.map((promotion) => promotion.checkedOn);
+  if (checks.some((day) => day === undefined)) return stated;
+  const oldest = checks.sort()[0]!;
+  return `${stated} Our check of ${page} on ${formatDay(oldest)} found the standard price.`;
+}
+
 export function renderInstantAlert(set: ChangeSet, links: Links): RenderedEmail {
   const headline = titleFor(set);
-  const detected = `Detected ${formatDay(set.generatedAt)} in the daily price check.`;
+  const detected = basisFor(set);
 
   const body = `<h1 class="ps-ink" style="margin:0 0 6px;font:700 24px/1.25 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${INK};letter-spacing:-0.02em;">${escapeHtml(headline)}</h1>
 <p class="ps-muted" style="margin:0;font-size:13.5px;color:${MUTED};">${escapeHtml(detected)}</p>

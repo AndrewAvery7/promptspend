@@ -20,6 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { SavedScenario } from '@/state/useLaunchState';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { LiveText, LiveView } from '@/components/Live';
 
 interface SavedScenarioSheetProps {
   onClose: () => void;
@@ -141,15 +142,15 @@ export function SavedScenarioSheet({
 
             <View style={styles.content}>
               {busy && (
-                <View accessibilityLiveRegion="polite" style={styles.status}>
+                <LiveView style={styles.status}>
                   <ActivityIndicator color={theme.accent} />
                   <Text style={styles.privacyText}>Saving change…</Text>
-                </View>
+                </LiveView>
               )}
               {error && (
-                <Text accessibilityRole="alert" style={styles.error}>
+                <LiveText accessibilityRole="alert" style={styles.error}>
                   {error}
-                </Text>
+                </LiveText>
               )}
               <View style={styles.privacyCard}>
                 <Ionicons color={theme.savings} name="shield-checkmark-outline" size={22} />

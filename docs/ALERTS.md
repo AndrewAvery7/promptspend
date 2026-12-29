@@ -190,11 +190,15 @@ person was sent before now, set `links_valid_from` on their row in
 `email_subscribers` to the current time (ISO 8601, UTC); links sent afterwards
 work, and so does unsubscribing.
 
-**The sign-up form can send one address three emails a day.** The count is kept
-under a keyed hash of the address, and is the same whether or not it is already
-subscribed. Over 300 sign-up emails in a day, all addresses together, pauses
-sign-ups until midnight UTC and raises the delivery alarm. Limits per connection
-count an IPv6 `/64` as one.
+**The sign-up form can send one address three emails a day, of which one
+connection can cause two.** The count is kept under a keyed hash of the address,
+and is the same whether or not it is already subscribed. One connection never
+gets the whole allowance, and even when it is used up the choices are saved: the
+link already sent confirms them, so a stranger cannot shut anybody out.
+300 sign-up emails in a day, all addresses together, pause sign-ups until
+midnight UTC and raise the delivery alarm; one connection can cause 20 of them.
+The pause is looked at before anything is counted, so nobody loses an attempt to
+it. Limits per connection count an IPv6 `/64` as one.
 
 **A push device is added once it has taken a message.** Anybody can invent an
 address on a real push service. Turning alerts on sends a welcome notification,
@@ -220,11 +224,22 @@ twenty minutes. If it died in the moment between the provider accepting a messag
 and the result being saved, that message is sent twice: repeating an alert is
 better than dropping it.
 
+**An email nobody answered about is repeated once, never more.** A timeout or a
+bare 5xx does not say whether the message was sent, and each further try may be
+another copy. The second try comes 45 minutes later. If that is not answered
+either, the message is recorded as `unknown` and the alarm says so. Until the
+provider has accepted something, a run sends one email at a time and stops at the
+first that gets no answer, so an outage puts one message in doubt, not the list.
+
 **Only the person at fault pays for a failure.** An address is retired after
 three bounces in a row, and a bounce is only what the provider says is one: the
-address in `permanent_bounces`, or code 10205. An expired key, a paused account,
-an outage or a refused message never counts against anybody. A push service's
-refusal counts against one device only if other devices are getting through.
+address in `permanent_bounces`, or code 10205 while other mail in the same run is
+being accepted. Cloudflare gives 10205 for a suppressed reader and for a
+suppressed _sender_ alike, so when nothing gets through it counts against nobody
+and the alerts stay owed. The same test decides whether a message refused three
+times is dropped. An expired key, a paused account or an outage never counts
+against anybody. A push service's refusal counts against one device only if other
+devices are getting through.
 
 **The notifier compares prices in force, not files.** Each run of
 `notify-alerts.yml` works out what a caller paid when the workflow last
@@ -234,16 +249,30 @@ date therefore produces an alert although no file changed. Subscribers are told
 when a promotion starts, is extended or ends; a promotion about to end is not
 announced in advance.
 
+**An end date is a plan, so an ending is announced only once it is one.** Not
+before 12:00 UTC on the day after (vendors do not name a time zone), not while
+the row is flagged for review, and not while the vendor's page, read after the
+end, still shows the promotional price; a page that cannot be read gets one more
+day. Until then subscribers are taken to believe the promotion is still on, so an
+extension found meanwhile reads "extended". The message gives the vendor's stated
+date, and mentions our own check only if that reading showed the standard price.
+An ending still in doubt after 14 days is dropped, with a warning in the run's
+log. The rule and its reasons are in `scripts/lib/promotion-end.ts`.
+
 **A run that fails loses nothing.** The baseline is the last _successful_ run, so
 a failed, cancelled or dropped run is caught up by the next one. The price sync
-starts the workflow after publishing; the Worker's sync watch starts it at 09:17,
-13:17 or 19:17 UTC if the day has no successful run yet or the latest one failed
-(it needs `GITHUB_DISPATCH_TOKEN`), and the workflow's own schedule is the backup.
+starts the workflow after publishing; the Worker's sync watch starts it at 09:17
+UTC if the day has no successful run yet or the latest one failed, at 13:17 always
+(yesterday's endings may be announced from noon), and at 19:17 if there has been
+no successful run since noon. It needs `GITHUB_DISPATCH_TOKEN`; the workflow's own
+schedule, at 12:43, is the backup. News already handed over by a run that then
+failed is recognized by the Worker and not sent twice.
 
 **Nothing is sent before the site agrees.** The job reads the live catalog and
 waits up to 40 minutes for it to show every price in the message. If it never
 does, the run fails and sends nothing. To see what a comparison would say:
-`npx tsx scripts/notify-alerts.ts --dry-run --since <sha> --since-time <iso> --now <iso>`.
+`npx tsx scripts/notify-alerts.ts --dry-run --since <sha> --since-time <iso> --now <iso>`,
+with `--to <sha>` to replay a past morning.
 
 **Notification is triggered by a push to `main`, not by the sync job.** A change
 that trips a sanity rule goes to a pull request first; notifying from the sync
@@ -294,8 +323,9 @@ Two things watch this, and both file a GitHub issue that closes itself:
 - **From inside**, once an hour (`worker/src/alarm.ts`): _Price alerts are not
   being delivered_. It covers a missing or refused email key (checked with
   Cloudflare without sending anything), push keys that do not match, messages
-  waiting for over an hour, messages given up on, and a Monday digest that never
-  started. It needs `GITHUB_DISPATCH_TOKEN` with Issues read/write.
+  waiting for over an hour, messages given up on or never answered about, and a
+  Monday digest that never started. Confirmation and settings mail is left out:
+  anybody can cause it with an invented address, which must not raise an alarm. It needs `GITHUB_DISPATCH_TOKEN` with Issues read/write.
 - **From outside**, four times a day (`.github/workflows/service-health.yml`):
   _A hosted service is unhealthy_. It asks this Worker, the developer API and the
   app-update server, because nothing can report its own death.
@@ -337,7 +367,7 @@ year.
 cd worker && npm test
 ```
 
-236 tests run inside workerd against a real D1, so the query layer
+263 tests run inside workerd against a real D1, so the query layer
 is exercised against genuine SQLite and the migrations are proved to apply. The
 full subscribe → confirm → change preferences → unsubscribe lifecycle is
 covered, as are signature rejection, replay rejection, CORS, and the SSRF

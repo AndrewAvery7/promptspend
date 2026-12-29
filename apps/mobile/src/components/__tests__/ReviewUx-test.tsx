@@ -139,7 +139,7 @@ test('catalog starts bounded, offers remaining rows, and resets after search', a
   );
   expect(view.getByText('Showing 20 of 25 matching models')).toBeTruthy();
   expect(view.queryByText('Model 24')).toBeNull();
-  await fireEvent.press(view.getByLabelText('Show more catalog models'));
+  await fireEvent.press(view.getByRole('button', { name: 'Show next 5 models' }));
   expect(view.getByText('Model 24')).toBeTruthy();
   await fireEvent.changeText(view.getByLabelText('Search the model catalog'), 'Model 24');
   expect(view.getByText('Showing 1 of 1 matching models')).toBeTruthy();

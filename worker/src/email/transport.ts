@@ -24,19 +24,27 @@ export interface OutboundEmail {
 /**
  * Whose fault a failure is, because that decides who pays for it.
  *
- *   recipient  this address cannot receive mail: the only kind that counts
- *              against a subscriber
- *   busy       the provider is unwell or asks us to slow down
+ *   recipient  this address cannot receive mail: counts against a subscriber
+ *   suppressed the provider will not send because of earlier bounces, to this
+ *              address or from ours. It gives both the same code, so only what
+ *              happens to other mail can tell them apart
+ *   busy       the provider says it did not take the message: slow down, or a
+ *              part of it is down
+ *   unanswered nobody can say whether it was sent. Each further try may be
+ *              another copy in somebody's inbox
  *   rejected   the provider refused this one message
  *   service    the provider refuses us: an expired key, a paused account, a
  *              domain that is not set up. Every other message would fail too.
  */
-export type EmailFailure = 'recipient' | 'busy' | 'rejected' | 'service';
+export type EmailFailure = 'recipient' | 'suppressed' | 'busy' | 'unanswered' | 'rejected' | 'service';
 
 export type EmailSendResult = { ok: true; id?: string } | { ok: false; reason: EmailFailure; detail: string };
 
-/** Cloudflare's code for an address it will not send to after earlier bounces. */
-const RECIPIENT_SUPPRESSED = 10205;
+/** Cloudflare's code for "suppressed recipient … or suppressed sender". */
+const SUPPRESSED = 10205;
+
+/** Codes that come with a 5xx and mean the message never reached sending: not implemented, sign-in service down. */
+const NEVER_SENT = [10003, 10100];
 
 /** Long enough for a slow provider, short enough not to use up a whole run. */
 const SEND_TIMEOUT_MS = 15_000;
@@ -86,14 +94,22 @@ class CloudflareTransport implements EmailTransport {
         },
       );
     } catch (cause) {
-      return { ok: false, reason: 'busy', detail: cause instanceof Error ? cause.name : 'network error' };
+      // The connection may have broken after the message got through.
+      return {
+        ok: false,
+        reason: 'unanswered',
+        detail: cause instanceof Error ? cause.name : 'network error',
+      };
     }
 
     const payload = (await response.json().catch(() => null)) as SendResponse | null;
 
     if (response.ok) {
       // A bounce arrives inside a *successful* response.
-      const bounced = payload?.result?.permanent_bounces ?? [];
+      const bounced = [
+        ...(payload?.result?.permanent_bounces ?? []),
+        ...(payload?.result?.suppressed_recipients ?? []),
+      ];
       if (bounced.some((address) => address.toLowerCase() === message.to.toLowerCase())) {
         return { ok: false, reason: 'recipient', detail: 'permanent bounce' };
       }
@@ -110,13 +126,14 @@ class CloudflareTransport implements EmailTransport {
 }
 
 interface SendResponse {
-  result?: { id?: string; permanent_bounces?: string[] };
+  result?: { id?: string; permanent_bounces?: string[]; suppressed_recipients?: string[] };
   errors?: { code?: number }[];
 }
 
 function failureFor(status: number, codes: (number | undefined)[]): EmailFailure {
-  if (codes.includes(RECIPIENT_SUPPRESSED)) return 'recipient';
-  if (status === 429 || status >= 500) return 'busy';
+  if (codes.includes(SUPPRESSED)) return 'suppressed';
+  if (status === 429) return 'busy';
+  if (status >= 500) return codes.some((code) => NEVER_SENT.includes(code!)) ? 'busy' : 'unanswered';
   if (status === 401 || status === 403 || status === 404 || status === 409) return 'service';
   return 'rejected';
 }
