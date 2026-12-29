@@ -7,6 +7,12 @@ on their own schedule and are not releases.
 
 ## Unreleased
 
+### Added
+
+- **The GitHub Action says what a pull request does to the AI bill.** Commit a list of workloads and each pull request
+  that changes it gets one comment, "AI cost change: +$420/month (+38%)", with before and after per workload, and can
+  fail above a budget (`github-action/cost.mjs`).
+
 ### Changed
 
 - **One license for all the data: CC BY 4.0** (2026-12-29). The price catalog and the free-tier facts were MIT while the
@@ -18,6 +24,13 @@ on their own schedule and are not releases.
 
 ### Fixed
 
+- **A crafted lockfile can no longer add a false result to the GitHub Action.** Names that could not be model ids are
+  ignored.
+- **A page opened just before a release keeps working.** The scripts and styles of the last three days' releases stay on
+  the site (`scripts/keep-previous-assets.mjs`).
+- **The page-speed check notices a slowdown.** It judges the middle of three runs instead of the best, against limits
+  near what the pages really measure, covers the Receipt, the token counter and an article, and reports what outside
+  services add.
 - **No cached-input price where the vendor publishes none** (2026-12-29). Mistral's price table shows a dash under
   "Cached input" for Ministral 3 (3B, 8B, 14B) and Mistral Small 4; the site had carried a tenth of the input rate from a
   community feed. Those figures are gone. Pages, the API (`noCachedInputPrice`), the MCP server and the VS Code extension

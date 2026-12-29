@@ -42,8 +42,26 @@ free-tier pages: `/free-tiers/`, comparing every provider, and one
 about free use, with a link and a read date on every fact. They have their own
 rules and a daily check of every quote; see [FREE_TIERS.md](FREE_TIERS.md).
 
-Aliases and rows upstream has stopped listing do not get pages. Two URLs for one
-purchasable model would compete with each other.
+Aliases and rows upstream has stopped listing do not get model pages. Two URLs
+for one purchasable model would compete with each other.
+
+One kind of alias gets a **family page** instead: a vendor's plain name for a
+family (`gpt-5.6`, which is billed as GPT-5.6 Sol). `/models/gpt-5-6/` says what
+the plain name is billed as and lists every general-purpose member with its
+price and a link. It is built only where the catalog holds the alias and at
+least three members have pages (`src/lib/seo/family-pages.ts`), so a pair or a
+single model never gets one. A member that is retired stays in the table, marked,
+so the address is permanent. There is one today, outside the counts above.
+
+## How prices and dates are written
+
+`src/lib/seo/figures.ts` writes both, for every page. A price has at least two
+decimals in a table (`$4.00`, `$0.20`), and keeps a whole number whole in a
+sentence (`$4`); it never has one decimal. A day is written `Dec 28, 2026`,
+wherever the words came from: `layout` rewrites ISO days in the text of the
+page, and leaves attributes, code and quoted text alone.
+`src/lib/seo/written-style.test.ts` reads the published pages and fails on
+either.
 
 A comparison URL that was published once but can no longer be built — one of
 its two models has lost its page — is written as a short signpost instead of

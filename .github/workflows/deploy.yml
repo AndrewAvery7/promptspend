@@ -54,10 +54,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # Only for the script below, which needs no packages. Before the download,
+      # because checkout empties the folder it works in.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: scripts/keep-previous-assets.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: site
           path: dist
+      # A page from before this release may still be open or cached somewhere, and
+      # asks for the scripts it was built with.
+      - name: Keep the last few days' scripts and styles
+        run: node scripts/keep-previous-assets.mjs dist
+        continue-on-error: true
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:

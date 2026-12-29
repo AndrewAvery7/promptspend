@@ -335,7 +335,7 @@ export function DataView({ catalog, theme, onToast, followModels }: DataViewProp
         <section className="panel" aria-labelledby="trust-title">
           <div className="panel__head">
             <h2 className="panel__title" id="trust-title">
-              Trust ladder
+              Which source wins when two disagree
             </h2>
           </div>
           <div className="panel__body">

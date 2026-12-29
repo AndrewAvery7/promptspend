@@ -80,6 +80,7 @@ import type { NewestModel } from './newest-models';
 import { tokenizerAttributes, type TokenCounterInput } from './token-counter-page';
 import { FRAMING_CAVEAT } from '../tokenize';
 import type { ChangeRow, ChangesPageInput } from './changes-page';
+import { rateFigure, ratePhrase, writeDays, writeDaysInHtml } from './figures';
 import { priceChartSvg } from './price-chart';
 import {
   cacheBreakEvenSentence,
@@ -147,6 +148,8 @@ export interface RenderContext {
   hashInline: (content: string) => string;
   /** When the catalog behind these numbers was generated. */
   generatedAt: string;
+  /** The page for a model's family name (`/models/gpt-5-6/`), by model id. */
+  families?: ReadonlyMap<string, { name: string; path: string }>;
   /** Every article, for `latestArticlesHtml`. Optional so a test context need not
    *  invent them; the build always supplies them. */
   articles?: readonly WritingPage[];
@@ -295,11 +298,8 @@ export function absolute(ctx: RenderContext, path: string): string {
 function perThousand(dollarsPerMillion: number): string {
   const value = dollarsPerMillion / 1000;
   if (value === 0) return '$0';
-  return `$${Number(value.toPrecision(3))}`;
-}
-
-function rate(dollarsPerMillion: number): string {
-  return `$${Number(dollarsPerMillion.toFixed(4))}`;
+  const [whole, decimals = ''] = String(Number(value.toPrecision(3))).split('.');
+  return `$${whole}.${decimals.padEnd(2, '0')}`;
 }
 
 /**
@@ -327,7 +327,7 @@ function promoIcon(model: Model, effective: Pricing, field: RateField): string {
 function rateCell(model: Model, effective: Pricing, field: RateField): string {
   const value = effective[field];
   if (value === undefined) return '<span class="muted">not published</span>';
-  return `${escapeHtml(rate(value))}${promoIcon(model, effective, field)}`;
+  return `${escapeHtml(rateFigure(value))}${promoIcon(model, effective, field)}`;
 }
 
 export interface Crumb {
@@ -525,9 +525,9 @@ ${
     : ''
 }${siteHeader(ctx, input.path)}
     <div class="wrap">
-${input.body}
+${writeDaysInHtml(input.body)}
       <p class="credit">
-        Standard-tier, global-endpoint list prices in USD. This build read the catalog generated ${escapeHtml(ctx.generatedAt.slice(0, 10))}.
+        Standard list prices in US dollars, checked ${escapeHtml(formatDay(ctx.generatedAt.slice(0, 10)))}.
       </p>
     </div>
 ${siteFooter(ctx, input)}
@@ -619,12 +619,12 @@ function appBand(ctx: RenderContext): string {
             <p class="footer__apps-sub">The same catalog, sources and dates, built for a phone. Free, no account, no ads.</p>
           </div>
           <div class="store-badges">
-            <a ${store(APP_STORE_URL)}><img src="${asset('/store/app-store-badge.svg')}" alt="Download on the App Store" width="120" height="40" /></a>
-            <a ${store(GOOGLE_PLAY_URL)}><img src="${asset('/store/google-play-badge.png')}" alt="Get it on Google Play" width="134" height="40" /></a>
+            <a ${store(APP_STORE_URL)}><img src="${asset('/store/app-store-badge.svg')}" alt="Download on the App Store" width="120" height="40" loading="lazy" decoding="async" /></a>
+            <a ${store(GOOGLE_PLAY_URL)}><img src="${asset('/store/google-play-badge.png')}" alt="Get it on Google Play" width="134" height="40" loading="lazy" decoding="async" /></a>
           </div>
           <div class="store-qr">
-            <a class="store-qr__code" ${store(APP_STORE_URL)}><img src="${asset('/store/qr-ios.svg')}" alt="QR code: PromptSpend on the App Store" width="92" height="92" /><span>iPhone</span></a>
-            <a class="store-qr__code" ${store(GOOGLE_PLAY_URL)}><img src="${asset('/store/qr-android.svg')}" alt="QR code: PromptSpend on Google Play" width="92" height="92" /><span>Android</span></a>
+            <a class="store-qr__code" ${store(APP_STORE_URL)}><img src="${asset('/store/qr-ios.svg')}" alt="QR code: PromptSpend on the App Store" width="92" height="92" loading="lazy" decoding="async" /><span>iPhone</span></a>
+            <a class="store-qr__code" ${store(GOOGLE_PLAY_URL)}><img src="${asset('/store/qr-android.svg')}" alt="QR code: PromptSpend on Google Play" width="92" height="92" loading="lazy" decoding="async" /><span>Android</span></a>
           </div>
           <p class="footer__apps-credit">${escapeHtml(ANDROID_ROBOT_CREDIT)}</p>
         </section>
@@ -635,10 +635,14 @@ function appBand(ctx: RenderContext): string {
 function footerStats(ctx: RenderContext): string {
   const f = ctx.freshness;
   if (!f) return '';
-  const changed = f.pricesChangedOn ?? 'no change recorded since tracking began';
-  const checked = f.sourcesCheckedOn ? ` &middot; sources checked ${escapeHtml(f.sourcesCheckedOn)}` : '';
+  const checked = f.sourcesCheckedOn
+    ? ` &middot; prices checked ${escapeHtml(formatDay(f.sourcesCheckedOn))}`
+    : '';
+  const changed = f.pricesChangedOn
+    ? `last changed ${formatDay(f.pricesChangedOn)}`
+    : 'no change recorded since tracking began';
   return `
-          <span class="footer__stats">${f.models} models &middot; prices last changed ${escapeHtml(changed)}${checked}</span>`;
+          <span class="footer__stats">${f.models} models${checked} &middot; ${escapeHtml(changed)}</span>`;
 }
 
 /**
@@ -696,6 +700,7 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
           <nav class="footer__col" aria-labelledby="footer-col-about">
             <h2 id="footer-col-about">About</h2>
             <ul>
+              <li><a href="${escapeHtml(href(ctx, '/about/'))}">How we check prices</a></li>
               <li><a href="${escapeHtml(href(ctx, WRITING_INDEX_PATH))}">${escapeHtml(NAV_LABELS.articles)}</a></li>
               <li><a href="${escapeHtml(href(ctx, FAQ_PATH))}">Questions (FAQ)</a></li>
               <li><a href="${escapeHtml(href(ctx, SUPPORT_PATH))}">Support</a></li>
@@ -709,13 +714,13 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
           <a href="https://sellwithboost.com/startups/promptspend" target="_blank" rel="noopener noreferrer">
             <picture>
               <source srcset="${escapeHtml(href(ctx, '/sellwithboost-dark.svg'))}" media="(prefers-color-scheme: dark)" />
-              <img src="${escapeHtml(href(ctx, '/sellwithboost-light.svg'))}" alt="Listed on Sell With boost" width="104" height="40" />
+              <img src="${escapeHtml(href(ctx, '/sellwithboost-light.svg'))}" alt="Listed on Sell With boost" width="104" height="40" loading="lazy" decoding="async" />
             </picture>
           </a>
           <a href="https://peerlist.io/andrewavery7/project/promptspend" target="_blank" rel="noopener noreferrer">
             <picture>
               <source srcset="${escapeHtml(href(ctx, '/peerlist-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
-              <img src="${escapeHtml(href(ctx, '/peerlist-badge-light.svg'))}" alt="PromptSpend on Peerlist" width="136" height="40" />
+              <img src="${escapeHtml(href(ctx, '/peerlist-badge-light.svg'))}" alt="PromptSpend on Peerlist" width="136" height="40" loading="lazy" decoding="async" />
             </picture>
           </a>
           <a href="https://launchnest.io/p/promptspend" target="_blank" rel="noopener noreferrer">
@@ -727,76 +732,76 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
           <a href="https://fazier.com/launches/promptspend" target="_blank" rel="noopener noreferrer">
             <picture>
               <source srcset="${escapeHtml(href(ctx, '/fazier-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
-              <img src="${escapeHtml(href(ctx, '/fazier-badge-light.svg'))}" alt="PromptSpend on Fazier" width="94" height="40" />
+              <img src="${escapeHtml(href(ctx, '/fazier-badge-light.svg'))}" alt="PromptSpend on Fazier" width="94" height="40" loading="lazy" decoding="async" />
             </picture>
           </a>
           <a href="https://www.producthunt.com/products/promptspend/launches/promptspend" target="_blank" rel="noopener noreferrer">
             <picture>
               <source srcset="${escapeHtml(href(ctx, '/producthunt-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
-              <img src="${escapeHtml(href(ctx, '/producthunt-badge-light.svg'))}" alt="PromptSpend on Product Hunt" width="151" height="40" />
+              <img src="${escapeHtml(href(ctx, '/producthunt-badge-light.svg'))}" alt="PromptSpend on Product Hunt" width="151" height="40" loading="lazy" decoding="async" />
             </picture>
           </a>
           <a href="https://peerpush.com/p/promptspend" target="_blank" rel="noopener noreferrer">
-            <img src="${escapeHtml(href(ctx, '/peerpush-badge.svg'))}" alt="PromptSpend on PeerPush" width="151" height="40" />
+            <img src="${escapeHtml(href(ctx, '/peerpush-badge.svg'))}" alt="PromptSpend on PeerPush" width="151" height="40" loading="lazy" decoding="async" />
           </a>
-          <a href="https://themakerora.com/product/promptspend" target="_blank" rel="noopener noreferrer" title="Listed on Makerora"><img src="${escapeHtml(href(ctx, '/makerora-badge.svg'))}" alt="Listed on Makerora" width="150" height="40"></a>
+          <a href="https://themakerora.com/product/promptspend" target="_blank" rel="noopener noreferrer" title="Listed on Makerora"><img src="${escapeHtml(href(ctx, '/makerora-badge.svg'))}" alt="Listed on Makerora" width="150" height="40" loading="lazy" decoding="async"></a>
           <a href="https://ai-powered.com/mcp/promptspend" target="_blank" rel="noopener noreferrer">
             <picture>
               <source srcset="${escapeHtml(href(ctx, '/aipowered-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
-              <img src="${escapeHtml(href(ctx, '/aipowered-badge-light.svg'))}" alt="PromptSpend on AI-Powered" width="185" height="40" />
+              <img src="${escapeHtml(href(ctx, '/aipowered-badge-light.svg'))}" alt="PromptSpend on AI-Powered" width="185" height="40" loading="lazy" decoding="async" />
             </picture>
           </a>
           <a href="https://siftfox.com/tool/promptspend" target="_blank" rel="noopener noreferrer">
             <picture>
               <source srcset="${escapeHtml(href(ctx, '/siftfox-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
-              <img src="${escapeHtml(href(ctx, '/siftfox-badge-light.svg'))}" alt="Live on SiftFox" width="120" height="40" />
+              <img src="${escapeHtml(href(ctx, '/siftfox-badge-light.svg'))}" alt="Live on SiftFox" width="120" height="40" loading="lazy" decoding="async" />
             </picture>
           </a>
           <a href="https://smollaunch.com" target="_blank" rel="noopener noreferrer">
             <picture>
               <source srcset="${escapeHtml(href(ctx, '/smollaunch-featured-dark.svg'))}" media="(prefers-color-scheme: dark)" />
-              <img src="${escapeHtml(href(ctx, '/smollaunch-featured-light.svg'))}" alt="PromptSpend — Featured on Smol Launch" width="167" height="40" />
+              <img src="${escapeHtml(href(ctx, '/smollaunch-featured-light.svg'))}" alt="PromptSpend — Featured on Smol Launch" width="167" height="40" loading="lazy" decoding="async" />
             </picture>
           </a>
           <a href="https://launchdir.com/launches/promptspend/?utm_source=badge&amp;utm_medium=referral" target="_blank" rel="noopener noreferrer">
             <picture>
               <source srcset="${escapeHtml(href(ctx, '/launchdir-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
-              <img src="${escapeHtml(href(ctx, '/launchdir-badge-light.svg'))}" alt="PromptSpend — Featured on LaunchDir" width="185" height="40" />
+              <img src="${escapeHtml(href(ctx, '/launchdir-badge-light.svg'))}" alt="PromptSpend — Featured on LaunchDir" width="185" height="40" loading="lazy" decoding="async" />
             </picture>
           </a>
           <a href="https://indiehunt.io/project/promptspend" target="_blank" rel="noopener noreferrer">
             <picture>
               <source srcset="${escapeHtml(href(ctx, '/indiehunt-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
-              <img src="${escapeHtml(href(ctx, '/indiehunt-badge-light.svg'))}" alt="Featured on IndieHunt" width="138" height="40" />
+              <img src="${escapeHtml(href(ctx, '/indiehunt-badge-light.svg'))}" alt="Featured on IndieHunt" width="138" height="40" loading="lazy" decoding="async" />
             </picture>
           </a>
           <a href="https://openhunts.com" target="_blank" rel="noopener noreferrer">
-            <img src="${escapeHtml(href(ctx, '/openhunts-club.webp'))}" alt="OpenHunts Club Member" width="185" height="40" />
+            <img src="${escapeHtml(href(ctx, '/openhunts-club.webp'))}" alt="OpenHunts Club Member" width="185" height="40" loading="lazy" decoding="async" />
           </a>
           <a href="https://turbo0.com/item/promptspend" target="_blank" rel="noopener noreferrer">
             <picture>
               <source srcset="${escapeHtml(href(ctx, '/turbo0-badge-listed-dark.svg'))}" media="(prefers-color-scheme: dark)" />
-              <img src="${escapeHtml(href(ctx, '/turbo0-badge-listed-light.svg'))}" alt="Listed on Turbo0" width="120" height="40" />
+              <img src="${escapeHtml(href(ctx, '/turbo0-badge-listed-light.svg'))}" alt="Listed on Turbo0" width="120" height="40" loading="lazy" decoding="async" />
             </picture>
           </a>
           <a href="https://serverdex.io/server/io-github-andrewavery7-promptspend" target="_blank" rel="noopener noreferrer">
             <picture>
               <source srcset="${escapeHtml(href(ctx, '/serverdex-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
-              <img src="${escapeHtml(href(ctx, '/serverdex-badge-light.svg'))}" alt="PromptSpend — listed on Serverdex" width="123" height="40" />
+              <img src="${escapeHtml(href(ctx, '/serverdex-badge-light.svg'))}" alt="PromptSpend — listed on Serverdex" width="123" height="40" loading="lazy" decoding="async" />
             </picture>
           </a>
           <a href="https://buildlist.io" target="_blank" rel="noopener noreferrer">
             <picture>
               <source srcset="${escapeHtml(href(ctx, '/buildlist-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
-              <img src="${escapeHtml(href(ctx, '/buildlist-badge-light.svg'))}" alt="Featured on Buildlist" width="80" height="40" />
+              <img src="${escapeHtml(href(ctx, '/buildlist-badge-light.svg'))}" alt="Featured on Buildlist" width="80" height="40" loading="lazy" decoding="async" />
             </picture>
           </a>
           <span class="footer__badge-break" aria-hidden="true"></span>
           <a href="https://mcpservers.org/servers/andrewavery7/promptspend" target="_blank" rel="noopener noreferrer">
-            <img class="footer__badge-strip" src="${escapeHtml(href(ctx, '/mcpservers-badge.svg'))}" alt="PromptSpend listed on mcpservers.org" width="228" height="28" />
+            <img class="footer__badge-strip" src="${escapeHtml(href(ctx, '/mcpservers-badge.svg'))}" alt="PromptSpend listed on mcpservers.org" width="228" height="28" loading="lazy" decoding="async" />
           </a>
           <a href="https://mcp.market/server/andrewavery7-promptspend" target="_blank" rel="noopener noreferrer">
-            <img class="footer__badge-strip" src="${escapeHtml(href(ctx, '/mcpmarket-badge.svg'))}" alt="PromptSpend graded A on MCP Market" width="182" height="28" />
+            <img class="footer__badge-strip" src="${escapeHtml(href(ctx, '/mcpmarket-badge.svg'))}" alt="PromptSpend graded A on MCP Market" width="182" height="28" loading="lazy" decoding="async" />
           </a>
           <a href="https://wellknown.network/agents/promptspend-mcp" target="_blank" rel="noopener noreferrer">
             <img class="footer__badge-strip" src="https://wellknown.network/agents/promptspend-mcp/badge.svg" alt="PromptSpend MCP server status on Wellknown" width="274" height="28" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
@@ -806,7 +811,7 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
           </a>
         </div>
         <div class="footer__legal">
-          <span>PromptSpend &middot; open source under the MIT license &middot; no accounts, no ads</span>${footerStats(ctx)}
+          <span>&copy; 2026 Crestwood Holdings Management LLC &middot; ${/* Terms: link /terms/ here once that page exists. */ ''}<a href="${escapeHtml(href(ctx, PRIVACY_PATH))}">Privacy</a> &middot; open source under the MIT license &middot; no accounts, no ads</span>${footerStats(ctx)}
         </div>
       </div>
     </footer>`;
@@ -956,7 +961,7 @@ function rateRows(model: Model, pricing: Pricing): string {
     const marker = field ? promoIcon(model, pricing, field) : '';
     return `            <tr>
               <th scope="row">${escapeHtml(label)}</th>
-              <td class="num">${escapeHtml(rate(value))}${marker}</td>
+              <td class="num">${escapeHtml(rateFigure(value))}${marker}</td>
               <td class="num">${escapeHtml(perThousand(value))}</td>
               <td class="muted">${note}</td>
             </tr>`;
@@ -977,7 +982,7 @@ function otherWaysToPay(model: Model, pricing: Pricing): string {
         .filter((option) => option.applies === 'all')
         .map((option) => {
           const rates = optionRates(pricing, option);
-          return ` ${escapeHtml(option.label)}: ${escapeHtml(rate(rates.input!))} in / ${escapeHtml(rate(rates.output!))} out per 1M tokens. ${escapeHtml(option.when)}`;
+          return ` ${escapeHtml(option.label)}: ${escapeHtml(ratePhrase(rates.input!))} in / ${escapeHtml(ratePhrase(rates.output!))} out per 1M tokens. ${escapeHtml(option.when)}`;
         })
         .join('')} Estimates on this site use the rates above.</p>`,
     );
@@ -990,7 +995,9 @@ function otherWaysToPay(model: Model, pricing: Pricing): string {
         ['cached input', change.cachedInput],
         ['cache writes', change.cacheWrite],
       ] as const
-    ).flatMap(([name, value]) => (value === undefined ? [] : [`${name} at ${rate(value)} per 1M tokens`]));
+    ).flatMap(([name, value]) =>
+      value === undefined ? [] : [`${name} at ${ratePhrase(value)} per 1M tokens`],
+    );
     parts.push(
       `        <p class="note">From ${escapeHtml(formatDay(change.from))} ${escapeHtml(model.displayName)} bills ${escapeHtml(sentenceList(moves))}. Figures for the next 12 months include it.</p>`,
     );
@@ -999,7 +1006,7 @@ function otherWaysToPay(model: Model, pricing: Pricing): string {
   const listed = pricing.ratesApply === undefined ? options : options.filter((o) => o.applies !== 'all');
   if (listed.length > 0) {
     const value = (amount: number | undefined) =>
-      amount === undefined ? '&mdash;' : escapeHtml(rate(amount));
+      amount === undefined ? '&mdash;' : escapeHtml(rateFigure(amount));
     parts.push(`        <h3>Other published rates</h3>
         <div class="card tablewrap" tabindex="0">
           <table>
@@ -1045,8 +1052,8 @@ export function faqLd(faqs: Faq[]): unknown[] {
       '@type': 'FAQPage',
       mainEntity: faqs.map((faq) => ({
         '@type': 'Question',
-        name: faq.question,
-        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+        name: writeDays(faq.question),
+        acceptedAnswer: { '@type': 'Answer', text: writeDays(faq.answer) },
       })),
     },
   ];
@@ -1059,7 +1066,7 @@ function historyValue(raw: string, unit: string): string {
   if (unit === 'multiplier') return `×${raw}`;
   if (unit === 'tokens') return `${Number(raw).toLocaleString('en-US')} tokens`;
   if (unit === 'date') return raw;
-  return rate(Number(raw));
+  return rateFigure(Number(raw));
 }
 
 function historyRow(change: RateChange): string {
@@ -1161,8 +1168,8 @@ function recentChangesSection(set: PageSet, ctx: RenderContext): string {
               <td class="when">${escapeHtml(move.date)}</td>
               <td><a href="${escapeHtml(href(ctx, entry.path))}">${escapeHtml(entry.model.displayName)}</a></td>
               <th scope="row">${escapeHtml(RATE_LABEL[move.field] ?? move.field)}</th>
-              <td class="num">${escapeHtml(rate(move.from))}</td>
-              <td class="num">${escapeHtml(rate(move.to))}</td>
+              <td class="num">${escapeHtml(rateFigure(move.from))}</td>
+              <td class="num">${escapeHtml(rateFigure(move.to))}</td>
               <td class="num ${change < 0 ? 'save' : 'cost'}">${escapeHtml(`${change < 0 ? '−' : '+'}${formatPercent(Math.abs(change))}`)} <span class="unit">${direction}</span></td>
             </tr>`;
     })
@@ -1285,6 +1292,7 @@ ${page.alternatives
           ? `${escapeHtml(model.displayName)} has no capability score yet, so there is nothing to rank these against: they are simply the cheaper options, best-scored first. Check that a cheaper model can do the job before switching.`
           : `Nothing cheaper is scored as highly as ${escapeHtml(model.displayName)}, so these are simply the cheaper options, best-scored first. Trading down here is a real trade.`;
 
+  const family = ctx.families?.get(page.id);
   const estimate = model.limitsEstimated ? ' (estimate)' : '';
   const specRows: [string, string][] = [
     ...(spec
@@ -1346,6 +1354,14 @@ ${page.alternatives
           ],
         ] as [string, string][])
       : []),
+    ...(family
+      ? ([
+          [
+            'Family',
+            `<a href="${escapeHtml(href(ctx, family.path))}">${escapeHtml(family.name)} pricing, every model</a>`,
+          ],
+        ] as [string, string][])
+      : []),
   ];
 
   const body = `      ${breadcrumbHtml(ctx, crumbs)}
@@ -1367,7 +1383,7 @@ ${
 `
     : ''
 }
-        ${page.promotional ? `<p class="note">These are promotional rates, in force until ${escapeHtml(formatDay(model.pricing.intro?.until ?? ''))}. From the next day the standard rates apply: ${escapeHtml(rate(model.pricing.input))} in / ${escapeHtml(rate(model.pricing.output))} out per 1M tokens.</p>` : ''}
+        ${page.promotional ? `<p class="note">These are promotional rates, in force until ${escapeHtml(formatDay(model.pricing.intro?.until ?? ''))}. From the next day the standard rates apply: ${escapeHtml(ratePhrase(model.pricing.input))} in / ${escapeHtml(ratePhrase(model.pricing.output))} out per 1M tokens.</p>` : ''}
         ${pending ? `<p class="note"><strong>${escapeHtml(pending.label)}.</strong> ${escapeHtml(pending.detail)}</p>` : ''}
         ${model.provenance.needsReview && !pending ? `<p class="note">This row is flagged for review: ${escapeHtml(model.provenance.reviewNote ?? 'sources disagree')}. Check the vendor&rsquo;s own page before relying on it.</p>` : ''}
 
@@ -1568,6 +1584,26 @@ export interface FreeTierLink {
 }
 
 /**
+ * Whose page the rates in a provider's table were read from. A feed's price is
+ * not the vendor's word for it, so those models are counted apart.
+ */
+function ratesReadFrom(page: ProviderPage): string {
+  const name = escapeHtml(page.provider.name);
+  const total = page.models.length;
+  const checked = page.models.filter((entry) => isVendorChecked(entry.model.provenance)).length;
+  const link = page.provider.pricingUrl
+    ? ` (<a href="${escapeHtml(page.provider.pricingUrl)}" rel="nofollow noopener">linked here</a>)`
+    : '';
+  const dates = 'Each model&rsquo;s page says when its price was last found, and where.';
+  if (checked === total)
+    return `The input and output rates above were read from ${name}'s own pricing page${link}, which we re-read every morning. ${dates}`;
+  if (checked === 0)
+    return `The rates above come from a price feed and have not been confirmed on ${name}'s own pricing page${link}. ${dates}`;
+  const rest = total - checked;
+  return `The input and output rates of ${checked} of the ${total} models above were read from ${name}'s own pricing page${link}, which we re-read every morning. The other ${rest === 1 ? 'one comes' : `${rest} come`} from a price feed and ${rest === 1 ? 'has' : 'have'} not been confirmed there. ${dates}`;
+}
+
+/**
  * The sub-headed sections under a provider's rate table: the spread of its
  * prices, which discounts it offers, and its recorded price moves. Worked out
  * from the catalog and the price history, so each provider's text is its own.
@@ -1579,15 +1615,10 @@ function providerDetail(page: ProviderPage, ctx: RenderContext): string {
   const cheapest = byOutput[0]!;
   const dearest = byOutput[byOutput.length - 1]!;
   const name = page.provider.name;
-  const money = (value: number): string =>
-    `$${value
-      .toFixed(value < 1 ? 3 : 2)
-      .replace(/0+$/, '')
-      .replace(/\.$/, '')}`;
   const spread =
     current.length === 1
-      ? `${name} has one current model here, ${cheapest.model.displayName}, at ${money(cheapest.effective.input)} per 1M input tokens and ${money(cheapest.effective.output)} per 1M output tokens${untilPromoEnds(cheapest.model.pricing, cheapest.effective)}.`
-      : `Output prices across ${name}'s ${current.length} current models run from ${money(cheapest.effective.output)} per 1M tokens (${cheapest.model.displayName}${untilPromoEnds(cheapest.model.pricing, cheapest.effective)}) to ${money(dearest.effective.output)} (${dearest.model.displayName}${untilPromoEnds(dearest.model.pricing, dearest.effective)})${cheapest.effective.output > 0 ? `, a ${(dearest.effective.output / cheapest.effective.output).toFixed(0)}x spread` : ''}. Picking the smallest model that does the job is usually the biggest saving available.`;
+      ? `${name} has one current model here, ${cheapest.model.displayName}, at ${ratePhrase(cheapest.effective.input)} per 1M input tokens and ${ratePhrase(cheapest.effective.output)} per 1M output tokens${untilPromoEnds(cheapest.model.pricing, cheapest.effective)}.`
+      : `Output prices across ${name}'s ${current.length} current models run from ${ratePhrase(cheapest.effective.output)} per 1M tokens (${cheapest.model.displayName}${untilPromoEnds(cheapest.model.pricing, cheapest.effective)}) to ${ratePhrase(dearest.effective.output)} (${dearest.model.displayName}${untilPromoEnds(dearest.model.pricing, dearest.effective)})${cheapest.effective.output > 0 ? `, a ${(dearest.effective.output / cheapest.effective.output).toFixed(0)}x spread` : ''}. Picking the smallest model that does the job is usually the biggest saving available.`;
 
   const cached = current.filter((entry) => entry.effective.cachedInput !== undefined);
   const unpublished = current
@@ -1620,13 +1651,13 @@ function providerDetail(page: ProviderPage, ctx: RenderContext): string {
     lines.sort((a, b) => b.date.localeCompare(a.date));
     moves =
       lines.length === 0
-        ? `<p>No vendor price change to a ${escapeHtml(name)} input or output rate is on record since tracking began. Corrections we made to our own readings are listed on the <a href="${escapeHtml(href(ctx, CHANGES_PATH))}">changes page</a>.</p>`
+        ? `<p>No vendor price change to any ${escapeHtml(name)} input or output rate is on record since tracking began. Corrections we made to our own readings are listed on the <a href="${escapeHtml(href(ctx, CHANGES_PATH))}">changes page</a>.</p>`
         : `<ul>
 ${lines
   .slice(0, 8)
   .map(
     (line) =>
-      `          <li>${escapeHtml(`${line.date}: ${line.model} ${line.field} $${line.from} to $${line.to}`)}</li>`,
+      `          <li>${escapeHtml(`${line.date}: ${line.model} ${line.field} ${ratePhrase(Number(line.from))} to ${ratePhrase(Number(line.to))}`)}</li>`,
   )
   .join('\n')}
         </ul>`;
@@ -1647,7 +1678,7 @@ ${
     : ''
 }
         <h2>Where these prices come from</h2>
-        <p>Every rate above is read from ${escapeHtml(name)}'s own pricing page${page.provider.pricingUrl ? ` (<a href="${escapeHtml(page.provider.pricingUrl)}" rel="nofollow noopener">linked here</a>)` : ''} and re-checked every morning. A disputed figure is marked rather than hidden; see <a href="${escapeHtml(href(ctx, '/about/'))}">how PromptSpend checks prices</a>.</p>`;
+        <p>${ratesReadFrom(page)} A disputed figure is marked rather than hidden; see <a href="${escapeHtml(href(ctx, '/about/'))}">how PromptSpend checks prices</a>.</p>`;
 }
 
 /**
@@ -2100,7 +2131,7 @@ function newestModelsSection(newest: readonly NewestModel[], ctx: RenderContext)
       const comparison = model.comparison
         ? ` Compare: <a href="${escapeHtml(href(ctx, model.comparison.path))}">${escapeHtml(model.comparison.label)}</a>.`
         : '';
-      return `          <li><a href="${escapeHtml(href(ctx, model.path))}">${escapeHtml(model.name)} pricing</a>: ${escapeHtml(rate(model.input))} in, ${escapeHtml(rate(model.output))} out per 1M tokens${escapeHtml(model.until ?? '')}, added ${dateTag(model.added)}.${comparison}</li>`;
+      return `          <li><a href="${escapeHtml(href(ctx, model.path))}">${escapeHtml(model.name)} pricing</a>: ${escapeHtml(ratePhrase(model.input))} in, ${escapeHtml(ratePhrase(model.output))} out per 1M tokens${escapeHtml(model.until ?? '')}, added ${dateTag(model.added)}.${comparison}</li>`;
     })
     .join('\n');
   return `        <h2>Newest models</h2>
@@ -2411,6 +2442,9 @@ ${page.bodyHtml}
         </article>
 ${latestArticlesHtml(ctx, page.path)}      </main>`;
 
+  // The same picture `layout` puts in og:image: the cover, else the page's own card.
+  const card = ctx.shareImages?.get(page.path);
+  const picture = page.image ?? (card ? { url: card.url, width: 1200, height: 630 } : SITE_CARD_IMAGE);
   return layout(ctx, {
     pageType: 'article',
     path: page.path,
@@ -2430,9 +2464,9 @@ ${latestArticlesHtml(ctx, page.path)}      </main>`;
         mainEntityOfPage: absolute(ctx, page.path),
         image: {
           '@type': 'ImageObject',
-          url: absolute(ctx, (page.image ?? SITE_CARD_IMAGE).url),
-          width: (page.image ?? SITE_CARD_IMAGE).width,
-          height: (page.image ?? SITE_CARD_IMAGE).height,
+          url: absolute(ctx, picture.url),
+          width: picture.width,
+          height: picture.height,
         },
         datePublished: centralMidnight(page.publishedDate),
         dateModified: centralMidnight(page.updatedDate ?? page.publishedDate),
@@ -2705,7 +2739,7 @@ ${changesTable(ctx, input, day.corrected, `Corrections on ${day.date}. USD per 1
 ${day.added
   .map(
     (m) =>
-      `            <li>${modelLink(m.id, m.name)}${m.input && m.output ? ` &mdash; ${escapeHtml(rate(Number(m.input)))} in, ${escapeHtml(rate(Number(m.output)))} out per 1M tokens` : ''}</li>`,
+      `            <li>${modelLink(m.id, m.name)}${m.input && m.output ? ` &mdash; ${escapeHtml(ratePhrase(Number(m.input)))} in, ${escapeHtml(ratePhrase(Number(m.output)))} out per 1M tokens` : ''}</li>`,
   )
   .join('\n')}
           </ul>
@@ -2873,8 +2907,8 @@ ${options}
         <h2>The same text on every model</h2>
         <p class="muted">
           Each family has its own tokenizer, so one text is a different number of tokens on different
-          models. The cost is for sending this text as input at each model&rsquo;s current rate, per
-          <a href="${escapeHtml(href(ctx, '/models/'))}">its page</a>.
+          models. The cost is for sending this text as input at each model&rsquo;s
+          <a href="${escapeHtml(href(ctx, '/models/'))}">current input price</a>.
         </p>
         <div class="card tablewrap" tabindex="0">
           <table>
@@ -2964,7 +2998,7 @@ export function renderClaudeCalculatorPage(input: ClaudeCalculatorInput, ctx: Re
     value === null ? null : value * defaults.requests;
   const opening = input.selected ? claudeRequestCost(input.selected.pricing, defaults) : null;
   const optionalRate = (value: number | undefined): string =>
-    value === undefined ? '<span class="muted">not listed</span>' : escapeHtml(rate(value));
+    value === undefined ? '<span class="muted">not listed</span>' : escapeHtml(rateFigure(value));
 
   const options = input.models
     .map(
@@ -2988,11 +3022,11 @@ export function renderClaudeCalculatorPage(input: ClaudeCalculatorInput, ctx: Re
     .map(
       (m) => `              <tr>
                 <td><a href="${escapeHtml(href(ctx, m.path))}">${escapeHtml(m.name)}</a></td>
-                <td class="num">${escapeHtml(rate(m.pricing.input))}</td>
+                <td class="num">${escapeHtml(rateFigure(m.pricing.input))}</td>
                 <td class="num">${optionalRate(m.pricing.cacheWrite)}</td>
                 <td class="num">${optionalRate(m.pricing.cacheWrite1h)}</td>
                 <td class="num">${optionalRate(m.pricing.cachedInput)}</td>
-                <td class="num">${escapeHtml(rate(m.pricing.output))}</td>
+                <td class="num">${escapeHtml(rateFigure(m.pricing.output))}</td>
                 <td class="num">${m.pricing.batchDiscount === undefined ? '<span class="muted">not listed</span>' : `&times;${m.pricing.batchDiscount}`}</td>
               </tr>`,
     )
@@ -3001,7 +3035,7 @@ export function renderClaudeCalculatorPage(input: ClaudeCalculatorInput, ctx: Re
     .filter((m) => m.pricing.longContext)
     .map((m) => {
       const tier = m.pricing.longContext!;
-      return `        <p class="small muted">${escapeHtml(m.name)}: when the whole prompt, cached tokens included, is over ${tier.thresholdTokens.toLocaleString('en-US')} tokens, the entire request is billed at ${escapeHtml(rate(tier.input))} input and ${escapeHtml(rate(tier.output))} output per million. The calculator applies this.</p>`;
+      return `        <p class="small muted">${escapeHtml(m.name)}: when the whole prompt, cached tokens included, is over ${tier.thresholdTokens.toLocaleString('en-US')} tokens, the entire request is billed at ${escapeHtml(ratePhrase(tier.input))} input and ${escapeHtml(ratePhrase(tier.output))} output per million. The calculator applies this.</p>`;
     })
     .join('\n');
 
@@ -3186,8 +3220,8 @@ export function renderDataPage(input: DataPageInput, ctx: RenderContext): string
         <pre><code>${escapeHtml(DATA_LICENSE.creditHtml)}</code></pre>
         <p>
           Copies you already have keep the terms they came with: the catalog and free-tier facts were MIT until
-          29 December 2026, and the price history was public domain
-          (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>) until 30 October 2026. The code
+          December 29, 2026, and the price history was public domain
+          (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>) until October 30, 2026. The code
           that builds all of it stays MIT.
         </p>
 
@@ -3203,7 +3237,7 @@ export function renderDataPage(input: DataPageInput, ctx: RenderContext): string
           ${file('/data/price-history.csv', 'price-history.csv')} and ${file('/data/price-history.json', 'price-history.json')}
           list every rate PromptSpend has published: one row for each rate that appeared, moved, was restated or went
           away, from ${escapeHtml(history.firstDate)} onward (${history.rows} rows so far). Every row names the commit that published it.
-          A fixed copy from before 30 October 2026, in the public domain, is archived on Zenodo:
+          A fixed copy from before October 30, 2026, in the public domain, is archived on Zenodo:
           <a href="https://doi.org/${PRICE_HISTORY_DOI}">doi:${PRICE_HISTORY_DOI}</a>.
         </p>
 
@@ -3452,15 +3486,9 @@ export function renderAppPage(ctx: RenderContext): string {
 
 // ---------------------------------------------------------- free-tier pages
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/** `2026-10-05` as "5 Oct 2026" inside a machine-readable `<time>`. Built by
- *  hand rather than with `toLocaleDateString`, so two builds on machines with
- *  different locales still write identical pages. */
+/** `2026-10-05` as "Oct 5, 2026" inside a machine-readable `<time>`. */
 function dateTag(iso: string): string {
-  const [year, month, day] = iso.split('-').map(Number);
-  const label = `${day} ${MONTHS[(month ?? 1) - 1]} ${year}`;
-  return `<time datetime="${escapeHtml(iso)}">${escapeHtml(label)}</time>`;
+  return `<time datetime="${escapeHtml(iso)}">${escapeHtml(formatDay(iso))}</time>`;
 }
 
 /** The host a link goes to, which is what tells a reader whose page it is. */
@@ -3542,7 +3570,7 @@ ${record.unpublished.map((item) => `          <li>${escapeHtml(item)}</li>`).joi
           <a href="${escapeHtml(href(ctx, page.after.path))}">${escapeHtml(page.after.model.displayName)}</a>, at
           ${rateCell(page.after.model, page.after.effective, 'input')} per million input tokens and
           ${rateCell(page.after.model, page.after.effective, 'output')} per million output tokens.
-          <a href="${escapeHtml(href(ctx, page.providerPath))}">Every ${escapeHtml(name)} price</a> is checked against ${escapeHtml(name)}&rsquo;s own pricing page each morning.</p>
+          <a href="${escapeHtml(href(ctx, page.providerPath))}">Every ${escapeHtml(name)} price</a> shows where it was read and when it was last checked.</p>
         ${calculatorLink(ctx, [page.after.model.id], `Estimate what ${page.after.model.displayName} would cost you`)}`
     : '';
 
