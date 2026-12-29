@@ -15,7 +15,7 @@ to publish past it.
 
 ## What the suite covers
 
-**4620 tests in all**: 2417 unit and integration tests in this package, 493 in
+**4628 tests in all**: 2425 unit and integration tests in this package, 493 in
 `apps/mobile/`, 273 in `worker/`, 107 in `api/`, 88 in `mcp/`, 17 in `updates/`, 145 in `vscode/`,
 and 1080 browser tests across four viewports. Those eight figures are the whole suite and they sum to the
 total. Two earlier revisions did not: one claimed 533, which was neither the sum
@@ -223,7 +223,7 @@ anyone adding them up.
 | `scripts/check-pagespeed.test.ts` | 9 | The page-speed budget: the middle of three runs is judged, each limit a page misses is named, a homepage twice as slow fails, and the site's own downloads are limited while outside services' are only reported. |
 | `scripts/keep-previous-assets.test.ts` | 5 | A release keeps the last three days' scripts and styles, never overwrites its own, and goes ahead when the live site cannot be read. |
 | `packages/core/src/tokenize/exact.test.ts` | 13 | The app's own counter gives the published tokenizer's counts on eight known texts and 200 mixed ones, never blocks for long, gives up at its limit, and refuses to be called exact on a phone that counts a known text differently. |
-| `src/lib/mobile/sharedLink.test.ts` | 4 | A shared estimate link: the address both phone apps claim, the same scenario read back by the app and by the website at ordinary and largest amounts, and passed on whole by the page a browser lands on. |
+| `src/lib/mobile/sharedLink.test.ts` | 12 | A shared estimate link: the address both phone apps claim, the same scenario read back by the app and by the website at ordinary and largest amounts, and passed on whole by the page a browser lands on. |
 | `src/lib/mobile/sameResults.test.ts` | 10 | The app and the website give the same bill for the same inputs |
 | `src/lib/mobile/smokeFlows.test.ts` | 13 | Every text the emulator flows look for still exists in the app |
 
