@@ -50,10 +50,22 @@ import {
   type SubscriberKind,
 } from './db/queries';
 import { createTransport, type EmailTransport } from './email/transport';
-import { renderDigest, renderInstantAlert, type Links, type RenderedEmail } from './email/render';
+import {
+  renderConfirmation,
+  renderDigest,
+  renderInstantAlert,
+  renderManageLink,
+  type Links,
+  type RenderedEmail,
+} from './email/render';
 import { buildNotificationPayload, sendPush } from './push/send';
 import { issueToken } from './lib/tokens';
-import { readCatalogStatus, type CatalogStatus } from './catalog-status';
+import {
+  readCatalogStatus,
+  readEndingPromotions,
+  type CatalogStatus,
+  type EndingPromotion,
+} from './catalog-status';
 import { alertsApiUrl, pushEnabled, siteUrl, requireSecret, type Env } from './env';
 
 /** How many messages are read from the queue at a time. */
@@ -90,10 +102,19 @@ interface StoredDigest {
   digest: true;
   eventIds: string[];
   status: CatalogStatus | null;
+  /** Absent from digests stored before this was added. */
+  ending?: EndingPromotion[];
+}
+
+/** An email about the subscription itself, which one person asked for. */
+interface StoredMail {
+  mail: 'confirm' | 'manage';
 }
 
 type Contents =
-  { kind: 'change'; set: ChangeSet } | { kind: 'digest'; digest: StoredDigest; sets: ChangeSet[] };
+  | { kind: 'change'; set: ChangeSet }
+  | { kind: 'digest'; digest: StoredDigest; sets: ChangeSet[] }
+  | { kind: 'mail'; mail: StoredMail['mail'] };
 
 // --------------------------------------------------------------- the queue
 
@@ -169,7 +190,8 @@ async function workThrough(
 async function loadContents(env: Env, eventId: string): Promise<Contents | null> {
   const [row] = await eventsById(env.DB, [eventId]);
   if (!row) return null;
-  const parsed = JSON.parse(row.payload) as ChangeSet | StoredDigest;
+  const parsed = JSON.parse(row.payload) as ChangeSet | StoredDigest | StoredMail;
+  if ('mail' in parsed) return { kind: 'mail', mail: parsed.mail };
   if (!('digest' in parsed)) return { kind: 'change', set: parsed };
   return { kind: 'digest', digest: parsed, sets: parseSets(await eventsById(env.DB, parsed.eventIds)) };
 }
@@ -318,13 +340,18 @@ async function deliverEmail(env: Env, deadline: number): Promise<DeliveryCounts>
 
   await workThrough(env, 'email', deadline, counts, async (claimed, contents) => {
     const subscriber = await findEmailById(env.DB, claimed.row.subscriber_id);
-    if (!subscriber || subscriber.status !== 'active') {
+    // The confirmation is the one email an address gets before it is confirmed.
+    const wanted = contents.kind === 'mail' && contents.mail === 'confirm' ? 'pending' : 'active';
+    if (!subscriber || subscriber.status !== wanted) {
       counts.dropped += 1;
       await settle(env.DB, claimed, 'gone');
       return;
     }
 
-    const message = subscriber.cadence === claimed.row.channel && (await compose(env, subscriber, contents));
+    const message =
+      contents.kind === 'mail'
+        ? await composeMail(env, subscriber, contents.mail)
+        : subscriber.cadence === claimed.row.channel && (await compose(env, subscriber, contents));
     if (!message) {
       counts.skipped += 1;
       await settle(env.DB, claimed, 'not-followed');
@@ -368,7 +395,7 @@ async function deliverEmail(env: Env, deadline: number): Promise<DeliveryCounts>
 }
 
 /** The mail one subscriber gets for one event, or null when none of it is for them. */
-async function compose(env: Env, subscriber: EmailSubscriber, contents: Contents) {
+async function compose(env: Env, subscriber: EmailSubscriber, contents: Exclude<Contents, { kind: 'mail' }>) {
   let render: (links: Links) => RenderedEmail;
   if (contents.kind === 'change') {
     const visible = await narrowed(env, 'email', subscriber, contents.set);
@@ -379,7 +406,10 @@ async function compose(env: Env, subscriber: EmailSubscriber, contents: Contents
     // happened looks exactly like one that has silently broken.
     const visible: ChangeSet[] = [];
     for (const set of contents.sets) visible.push(await narrowed(env, 'email', subscriber, set));
-    render = (links) => renderDigest(visible, links, contents.digest.status);
+    const followed =
+      subscriber.scope === 'all' ? null : new Set(await getFollows(env.DB, 'email', subscriber.id));
+    const ending = (contents.digest.ending ?? []).filter(({ modelId }) => !followed || followed.has(modelId));
+    render = (links) => renderDigest(visible, links, contents.digest.status, ending);
   }
 
   const links = await linksFor(env, subscriber.id);
@@ -402,15 +432,45 @@ async function compose(env: Env, subscriber: EmailSubscriber, contents: Contents
   };
 }
 
+/** An email about the subscription itself. It carries no unsubscribe link: it is not a mailing. */
+async function composeMail(env: Env, subscriber: EmailSubscriber, mail: StoredMail['mail']) {
+  let rendered: RenderedEmail;
+  if (mail === 'confirm') {
+    const token = await issueToken(requireSecret(env, 'TOKEN_SECRET'), 'confirm', subscriber.id);
+    const followed =
+      subscriber.scope === 'all' ? null : (await getFollows(env.DB, 'email', subscriber.id)).length;
+    rendered = renderConfirmation(
+      `${alertsApiUrl(env, 'v1/email/confirm')}?t=${encodeURIComponent(token)}`,
+      siteUrl(env),
+      followed === null
+        ? 'any model in the catalog changes price'
+        : `${followed === 1 ? 'the model' : `any of the ${followed} models`} you follow changes price`,
+    );
+  } else {
+    rendered = renderManageLink(await preferencesLink(env, subscriber.id), siteUrl(env));
+  }
+  const { subject, html, text } = rendered;
+  return { to: subscriber.email, subject, html, text };
+}
+
+/**
+ * The link that opens one subscriber's settings.
+ *
+ * The key goes after a `#`, a part of an address that browsers never send to a
+ * server. The site takes it out of the address bar before anything else runs.
+ */
+export async function preferencesLink(env: Env, subscriberId: string): Promise<string> {
+  const token = await issueToken(requireSecret(env, 'TOKEN_SECRET'), 'preferences', subscriberId);
+  return `${siteUrl(env)}#alerts=${encodeURIComponent(token)}`;
+}
+
 async function linksFor(env: Env, subscriberId: string): Promise<Links> {
   const secret = requireSecret(env, 'TOKEN_SECRET');
   const unsubscribe = await issueToken(secret, 'unsubscribe', subscriberId);
-  const preferences = await issueToken(secret, 'preferences', subscriberId);
-  const site = siteUrl(env);
   return {
     unsubscribeUrl: `${alertsApiUrl(env, 'v1/email/unsubscribe')}?t=${encodeURIComponent(unsubscribe)}`,
-    preferencesUrl: `${site}?alerts=${encodeURIComponent(preferences)}`,
-    siteUrl: site,
+    preferencesUrl: await preferencesLink(env, subscriberId),
+    siteUrl: siteUrl(env),
   };
 }
 
@@ -435,6 +495,7 @@ export const digestIdFor = (now: Date): string => `digest-${now.toISOString().sl
  */
 export async function queueDigest(env: Env, now: Date): Promise<boolean> {
   const eventIds = (await undigestedEvents(env.DB)).map((event) => event.id);
-  const digest: StoredDigest = { digest: true, eventIds, status: await readCatalogStatus(env) };
+  const [status, ending] = await Promise.all([readCatalogStatus(env), readEndingPromotions(env, now)]);
+  const digest: StoredDigest = { digest: true, eventIds, status, ending };
   return recordDigest(env.DB, digestIdFor(now), JSON.stringify(digest), eventIds);
 }

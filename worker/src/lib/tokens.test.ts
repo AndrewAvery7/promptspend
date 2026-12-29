@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { bytesToB64url, utf8 } from './bytes';
 import { issueToken, verifyToken } from './tokens';
 
 const SECRET = 'a-secret-long-enough-to-be-plausible';
@@ -9,6 +10,7 @@ describe('signed link tokens', () => {
     await expect(verifyToken(SECRET, 'unsubscribe', token)).resolves.toEqual({
       ok: true,
       subjectId: 'sub_123',
+      issuedAt: expect.any(Number),
     });
   });
 
@@ -59,6 +61,7 @@ describe('signed link tokens', () => {
     await expect(verifyToken(SECRET, 'confirm', token, justInside)).resolves.toEqual({
       ok: true,
       subjectId: 'sub_123',
+      issuedAt: issuedAt / 1000,
     });
 
     const justOutside = issuedAt + 49 * 60 * 60 * 1000;
@@ -77,6 +80,7 @@ describe('signed link tokens', () => {
     ).resolves.toEqual({
       ok: true,
       subjectId: 'sub_123',
+      issuedAt: issuedAt / 1000,
     });
     await expect(
       verifyToken(SECRET, 'mobile-preferences', token, issuedAt + 31 * 60 * 1000),
@@ -98,6 +102,38 @@ describe('signed link tokens', () => {
     await expect(verifyToken(SECRET, 'unsubscribe', token, elevenMonths)).resolves.toEqual({
       ok: true,
       subjectId: 'sub_123',
+      issuedAt: issuedAt / 1000,
+    });
+  });
+
+  /** It opens somebody's settings, and alerts get forwarded. Every alert carries a fresh one. */
+  it('keeps preferences links for thirty days', async () => {
+    const issuedAt = Date.UTC(2026, 0, 1);
+    const day = 24 * 60 * 60 * 1000;
+    const token = await issueToken(SECRET, 'preferences', 'sub_123', issuedAt);
+    expect((await verifyToken(SECRET, 'preferences', token, issuedAt + 29 * day)).ok).toBe(true);
+    expect((await verifyToken(SECRET, 'preferences', token, issuedAt + 31 * day)).ok).toBe(false);
+  });
+
+  it('accepts the previous secret while one is being replaced, and no other', async () => {
+    const token = await issueToken(SECRET, 'unsubscribe', 'sub_123');
+    const next = 'the-secret-that-took-its-place';
+    expect((await verifyToken([next, SECRET], 'unsubscribe', token)).ok).toBe(true);
+    expect((await verifyToken([next], 'unsubscribe', token)).ok).toBe(false);
+  });
+
+  it('still accepts a link sent before links said when they were issued', async () => {
+    const issuedAt = Date.UTC(2026, 10, 1) / 1000;
+    const claims = { p: 'preferences', s: 'sub_123', e: issuedAt + 365 * 24 * 60 * 60 };
+    const body = `1.${bytesToB64url(utf8(JSON.stringify(claims)))}`;
+    const key = await crypto.subtle.importKey('raw', utf8(SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, [
+      'sign',
+    ]);
+    const token = `${body}.${bytesToB64url(await crypto.subtle.sign('HMAC', key, utf8(body)))}`;
+    await expect(verifyToken(SECRET, 'preferences', token, Date.UTC(2027, 5, 1))).resolves.toEqual({
+      ok: true,
+      subjectId: 'sub_123',
+      issuedAt,
     });
   });
 

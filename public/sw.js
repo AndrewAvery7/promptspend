@@ -73,50 +73,77 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 /*
- * The push service can invalidate a subscription at any time and tells the page
+ * The push service can replace a subscription at any time and tells this worker
  * through this event. Without handling it the subscription silently dies and
  * the user believes they are still subscribed — the single most common way push
  * "stops working for no reason".
+ *
+ * The API is told which address the new one replaces, so that what this person
+ * follows moves with it. Some browsers do not say, so the page leaves the
+ * current address in a cache (rememberEndpoint, src/lib/alerts/push.ts).
  */
+const MEMORY = 'promptspend-push';
+const memoryKey = () => new URL('current-endpoint', self.registration.scope).href;
+
+function apiOrigin() {
+  // The API origin arrives on this worker's own registration URL — a service
+  // worker has no access to the page's build-time config, and a generated
+  // config file would be one more artifact that can go stale.
+  const allowed = ['https://api.promptspend.dev', 'http://localhost:8787', 'http://127.0.0.1:8787'];
+  try {
+    const { origin } = new URL(new URL(self.location.href).searchParams.get('api'));
+    return allowed.includes(origin) ? origin : null;
+  } catch {
+    return null;
+  }
+}
+
+function decodeKey(base64url) {
+  const padded = base64url.replace(/-/g, '+').replace(/_/g, '/');
+  const binary = atob(padded + '='.repeat((4 - (padded.length % 4)) % 4));
+  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
+}
+
+async function subscribeAgain(event, api) {
+  if (event.newSubscription) return event.newSubscription;
+  let applicationServerKey =
+    event.oldSubscription &&
+    event.oldSubscription.options &&
+    event.oldSubscription.options.applicationServerKey;
+  if (!applicationServerKey) {
+    const config = await (await fetch(`${api}/v1/config`)).json();
+    if (!config.vapidPublicKey) return null;
+    applicationServerKey = decodeKey(config.vapidPublicKey);
+  }
+  return self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
+}
+
 self.addEventListener('pushsubscriptionchange', (event) => {
   event.waitUntil(
     (async () => {
-      const applicationServerKey =
-        (event.oldSubscription && event.oldSubscription.options.applicationServerKey) || null;
-      if (!applicationServerKey) return;
-
-      const subscription = await self.registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey,
-      });
-
-      // The endpoint changed, so tell the API about the new one. The API
-      // origin arrives on this worker's own registration URL — a service worker
-      // has no access to the page's build-time config, and a generated config
-      // file would be one more artifact that can go stale.
-      const api = new URL(self.location.href).searchParams.get('api');
+      const api = apiOrigin();
       if (!api) return;
-      let apiOrigin;
-      try {
-        apiOrigin = new URL(api).origin;
-      } catch {
-        return;
-      }
-      const allowedOrigins = new Set([
-        'https://api.promptspend.dev',
-        'http://localhost:8787',
-        'http://127.0.0.1:8787',
-      ]);
-      if (!allowedOrigins.has(apiOrigin)) return;
-      await fetch(`${apiOrigin}/v1/push/subscribe`, {
+      const memory = await caches.open(MEMORY);
+      const remembered = await memory.match(memoryKey());
+      const oldEndpoint =
+        (event.oldSubscription && event.oldSubscription.endpoint) ||
+        (remembered && (await remembered.text()));
+      // Not knowing which subscription this was, there is nothing true to tell
+      // the API. The alerts panel sees the difference and offers to reconnect.
+      if (!oldEndpoint) return;
+
+      const subscription = await subscribeAgain(event, api);
+      if (!subscription) return;
+      const response = await fetch(`${api}/v1/push/renew`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          oldEndpoint,
           endpoint: subscription.endpoint,
           keys: subscription.toJSON().keys,
-          scope: 'all',
         }),
       });
+      if (response.ok) await memory.put(memoryKey(), new Response(subscription.endpoint));
     })(),
   );
 });

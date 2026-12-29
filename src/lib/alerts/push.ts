@@ -73,6 +73,24 @@ export async function currentSubscription(): Promise<PushSubscription | null> {
   return (await registration?.pushManager.getSubscription()) ?? null;
 }
 
+/** Where the page leaves this browser's push address for `public/sw.js`. Both files spell these out. */
+const PUSH_MEMORY = { cache: 'promptspend-push', key: 'current-endpoint' };
+
+/**
+ * Note this browser's push address where the service worker can read it.
+ *
+ * A browser may replace the address at any time, and several do not say which
+ * one they replaced. Without the old one the service cannot tell whose choices
+ * to carry over. It never leaves the browser except to the alerts service.
+ */
+export async function rememberEndpoint(endpoint: string | null): Promise<void> {
+  if (typeof caches === 'undefined') return;
+  const key = new URL(PUSH_MEMORY.key, new URL(import.meta.env.BASE_URL, window.location.href)).href;
+  const cache = await caches.open(PUSH_MEMORY.cache);
+  if (endpoint === null) await cache.delete(key);
+  else await cache.put(key, new Response(endpoint));
+}
+
 export interface SubscribeResult {
   endpoint: string;
   keys: { p256dh: string; auth: string };

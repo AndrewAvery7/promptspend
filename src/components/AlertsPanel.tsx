@@ -5,6 +5,7 @@ import {
   alertsConfigured,
   fetchAlertsConfig,
   fetchPreferences,
+  fetchPushStatus,
   savePreferences,
   sendTestPush,
   subscribeEmail,
@@ -18,7 +19,7 @@ import {
   currentSubscription,
   detectPushSupport,
   permissionState,
-  PushDenied,
+  rememberEndpoint,
   subscribe as createPushSubscription,
   subscriptionToPayload,
   unsubscribeLocally,
@@ -154,7 +155,8 @@ function NotLiveYet() {
 
 // ------------------------------------------------------------------ push
 
-type PushState = 'idle' | 'working' | 'subscribed';
+/** `lost`: this browser believes it is subscribed, and the service has no such subscription. */
+type PushState = 'idle' | 'working' | 'subscribed' | 'lost';
 
 function PushCard({
   config,
@@ -172,14 +174,37 @@ function PushCard({
   // discard and recompute. This is a value that must be computed exactly once.
   const [support] = useState(detectPushSupport);
   const [state, setState] = useState<PushState>('idle');
+  /** Models the calculator handed over are what the visitor asked for a moment ago; keep them. */
+  const pickedForVisitor = useRef(followModels.length > 0);
   const [scope, setScope] = useState<Scope>(() => initialScope(followModels));
   const [models, setModels] = useState<string[]>(() => initialModels(followModels));
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    currentSubscription()
-      .then((subscription) => subscription && setState('subscribed'))
-      .catch(() => undefined);
+    let cancelled = false;
+    const look = async () => {
+      const subscription = await currentSubscription();
+      if (!subscription || cancelled) return;
+      setState('subscribed');
+      await rememberEndpoint(subscription.endpoint).catch(() => undefined);
+      // The browser only knows that it has a subscription. What it follows, and
+      // whether the service still sends to it, only the service knows; showing
+      // a guess here is how saved choices used to get overwritten.
+      const status = await fetchPushStatus(subscription.endpoint);
+      if (cancelled) return;
+      if (!status.subscribed) {
+        setState('lost');
+      } else if (!pickedForVisitor.current) {
+        setScope(status.scope);
+        setModels(status.models);
+      }
+    };
+    look().catch(() => {
+      if (!cancelled) setError('We could not load what this browser follows. Reload before saving a change.');
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const enable = useCallback(async () => {
@@ -187,8 +212,11 @@ function PushCard({
     setState('working');
     try {
       if (!config.vapidPublicKey) throw new AlertsError('The service did not offer a push key.');
+      // Asking a browser that holds a dead subscription only hands it back.
+      if (state === 'lost') await unsubscribeLocally().catch(() => undefined);
       const subscription = await createPushSubscription(config.vapidPublicKey);
       await subscribePush({ ...subscription, scope, models });
+      await rememberEndpoint(subscription.endpoint).catch(() => undefined);
       setState('subscribed');
       onToast('Push alerts are on');
     } catch (cause) {
@@ -196,15 +224,18 @@ function PushCard({
       // one — it needs different words and a different remedy.
       setError(cause instanceof Error ? cause.message : 'Could not turn on push alerts.');
       setState('idle');
-      if (cause instanceof PushDenied) await unsubscribeLocally().catch(() => undefined);
+      // Whatever went wrong, this browser is not on the list. Left in place, its
+      // half of the subscription would show as "on" at the next visit.
+      await unsubscribeLocally().catch(() => undefined);
     }
-  }, [config.vapidPublicKey, scope, models, onToast]);
+  }, [config.vapidPublicKey, scope, models, onToast, state]);
 
   const disable = useCallback(async () => {
     setState('working');
     try {
       const endpoint = await unsubscribeLocally();
       if (endpoint) await unsubscribePush(endpoint);
+      await rememberEndpoint(null).catch(() => undefined);
       setState('idle');
       onToast('Push alerts are off');
     } catch (cause) {
@@ -278,6 +309,11 @@ function PushCard({
           reload.
         </p>
       )}
+      {state === 'lost' && (
+        <p className="alerts-hint" role="status">
+          Alerts to this browser have stopped. Reconnect to get them again.
+        </p>
+      )}
       {error && (
         <p className="alerts-error" role="alert">
           {error}
@@ -304,7 +340,11 @@ function PushCard({
             onClick={enable}
             disabled={state === 'working' || blocked}
           >
-            {state === 'working' ? 'Just a moment…' : 'Turn on push alerts'}
+            {state === 'working'
+              ? 'Just a moment…'
+              : state === 'lost'
+                ? 'Reconnect alerts'
+                : 'Turn on push alerts'}
           </button>
         )}
       </div>
@@ -499,8 +539,8 @@ function EmailCard({
             {busy ? 'Sending…' : 'Send me the confirmation'}
           </button>
           <p className="alerts-hint alerts-hint--beside">
-            We store your address, what you follow, and the date you asked. Nothing else — no name, no IP, no
-            opens, no clicks.
+            We store your address, what you follow, how often, and when you signed up, plus a scrambled code
+            from your connection to stop abuse. No name, no opens, no clicks.
           </p>
         </div>
       </form>

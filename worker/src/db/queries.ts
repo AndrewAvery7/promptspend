@@ -24,6 +24,8 @@ export interface EmailSubscriber {
   unsubscribed_at: string | null;
   last_sent_at: string | null;
   bounce_count: number;
+  /** Settings links issued before this are refused. Absent until migration 0004 has run. */
+  links_valid_from?: string | null;
 }
 
 export interface EmailManageCode {
@@ -236,16 +238,26 @@ export async function latestEmailManageCode(
     .first<EmailManageCode>();
 }
 
-export async function rejectEmailManageCode(db: D1Database, id: string): Promise<void> {
-  await db
+export const MAX_CODE_GUESSES = 5;
+
+/**
+ * Spend one guess, and get the code to compare it with.
+ *
+ * Counting and checking are one statement, so guesses sent at the same moment
+ * are counted one by one. Null means there is no code, or none left to guess.
+ */
+export async function spendManageCodeGuess(
+  db: D1Database,
+  subscriberId: string,
+): Promise<EmailManageCode | null> {
+  return db
     .prepare(
-      `UPDATE email_manage_codes
-          SET attempts = attempts + 1
-        WHERE id = ? AND attempts < 5`,
+      `UPDATE email_manage_codes SET attempts = attempts + 1
+        WHERE subscriber_id = ? AND attempts < ${MAX_CODE_GUESSES} AND expires_at > ?
+        RETURNING *`,
     )
-    .bind(id)
-    .run();
-  await db.prepare('DELETE FROM email_manage_codes WHERE id = ? AND attempts >= 5').bind(id).run();
+    .bind(subscriberId, nowIso())
+    .first<EmailManageCode>();
 }
 
 export async function deleteEmailManageCode(db: D1Database, id: string): Promise<void> {
@@ -315,6 +327,41 @@ export async function pushWorkedSince(db: D1Database, since: string): Promise<bo
     .bind(since)
     .first();
   return row !== null;
+}
+
+export async function findPushByEndpoint(
+  db: D1Database,
+  endpoint: string,
+): Promise<PushSubscriptionRow | null> {
+  return db
+    .prepare('SELECT * FROM push_subscriptions WHERE endpoint = ?')
+    .bind(endpoint)
+    .first<PushSubscriptionRow>();
+}
+
+/**
+ * Move a device to the new address its browser was given, choices and all.
+ *
+ * The row keeps its id, so the models it follows come along untouched. It goes
+ * to the back of the sending order until the new address has taken a message.
+ */
+export async function renewPushSubscription(
+  db: D1Database,
+  oldEndpoint: string,
+  next: { endpoint: string; p256dh: string; auth: string },
+): Promise<boolean> {
+  const current = await findPushByEndpoint(db, oldEndpoint);
+  if (!current) return false;
+  if (next.endpoint !== oldEndpoint) await deletePushSubscription(db, next.endpoint);
+  await db
+    .prepare(
+      `UPDATE push_subscriptions
+          SET endpoint = ?, p256dh = ?, auth = ?, last_seen_at = ?, last_success_at = NULL
+        WHERE id = ?`,
+    )
+    .bind(next.endpoint, next.p256dh, next.auth, nowIso(), current.id)
+    .run();
+  return true;
 }
 
 export async function deletePushSubscription(db: D1Database, endpoint: string): Promise<void> {
@@ -456,6 +503,21 @@ export async function withinRateLimit(
     .bind(bucket)
     .first<{ count: number }>();
   return (row?.count ?? 0) <= limit;
+}
+
+/** Whether a counter has gone past its limit in the current window, without adding to it. */
+export async function overRateLimit(
+  db: D1Database,
+  bucket: string,
+  limit: number,
+  windowSeconds: number,
+): Promise<boolean> {
+  const windowStart = Math.floor(Date.now() / 1000 / windowSeconds) * windowSeconds;
+  const row = await db
+    .prepare('SELECT 1 AS over_limit FROM rate_limits WHERE bucket = ? AND window_start = ? AND count > ?')
+    .bind(bucket, windowStart, limit)
+    .first();
+  return row !== null;
 }
 
 /** Housekeeping for the cron: counters are worthless once their window passes. The longest is a day. */

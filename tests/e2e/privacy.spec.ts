@@ -102,10 +102,18 @@ test('talks only to this site, its developer hub and the LaunchNest and Wellknow
 });
 
 test('a private token in the address is removed from it once the page has read it', async ({ page }) => {
-  // Alert links arrive as /?alerts=<token>. The token must not sit in the
-  // address bar (and so in history, screenshots and analytics) any longer than
-  // it takes the page to read it.
-  await page.goto('/?alerts=TEST-TOKEN-NOT-REAL');
-  await page.waitForLoadState('networkidle');
-  await expect.poll(() => page.url(), { timeout: 10_000 }).not.toContain('TEST-TOKEN-NOT-REAL');
+  // Alert links arrive as /#alerts=<token>, or /?alerts=<token> in older
+  // emails. The token must not sit in the address bar (and so in history,
+  // screenshots and analytics) any longer than it takes the page to read it.
+  // The last one arrives in a tab already on the site, where only the part
+  // after the # changes.
+  for (const link of [
+    '/?alerts=TEST-TOKEN-NOT-REAL',
+    '/#alerts=TEST-TOKEN-NOT-REAL',
+    '/#alerts=TEST-TOKEN-AGAIN',
+  ]) {
+    await page.goto(link);
+    await expect.poll(() => page.url(), { timeout: 10_000 }).not.toContain('TEST-TOKEN');
+    await page.waitForLoadState('networkidle');
+  }
 });

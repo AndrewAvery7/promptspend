@@ -58,6 +58,7 @@ describe('shouldLoadAhrefs', () => {
   });
 
   it('never loads where the address or referrer carries an alert key', () => {
+    expect(shouldLoadAhrefs({ ...allowed, href: 'https://promptspend.com/#alerts=SECRET' })).toBe(false);
     expect(shouldLoadAhrefs({ ...allowed, href: 'https://promptspend.com/privacy/?alerts=SECRET' })).toBe(
       false,
     );
