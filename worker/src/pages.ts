@@ -112,6 +112,38 @@ export function confirmUnsubscribePage(token: string): Response {
   });
 }
 
+/**
+ * The page a confirmation link opens: it asks, and the button acts.
+ *
+ * Company mail systems open links to check them. When opening the link was
+ * enough, such a system could subscribe somebody who never asked, and was shown
+ * the link to their settings as well.
+ */
+export function confirmSubscriptionPage(token: string): Response {
+  return page({
+    title: 'Confirm price alerts',
+    heading: 'Confirm price alerts for your address?',
+    body: `<p>PromptSpend will email you when prices move, as you chose when you signed up.</p>
+      <form method="POST" action="/v1/email/confirm">
+        <input type="hidden" name="t" value="${escapeHtml(token)}">
+        <button type="submit">Confirm my alerts</button>
+      </form>
+      <p class="muted">Did not ask for this? Close this page. Nothing was subscribed, and the address is deleted within a week.</p>`,
+  });
+}
+
+export function confirmLaunchPage(token: string): Response {
+  return page({
+    title: 'Confirm your address',
+    heading: 'Join the app-launch list?',
+    body: `<p>One email when the apps are out, and nothing else.</p>
+      <form method="POST" action="/v1/launch/confirm">
+        <input type="hidden" name="t" value="${escapeHtml(token)}">
+        <button type="submit">Confirm my address</button>
+      </form>`,
+  });
+}
+
 export function launchConfirmedPage(siteUrl: string, unsubscribeUrl: string): Response {
   // The unsubscribe link is on this page, not only in the eventual launch
   // email. Otherwise the one message is also the first opportunity to leave,

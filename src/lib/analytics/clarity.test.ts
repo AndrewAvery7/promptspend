@@ -57,6 +57,7 @@ describe('shouldLoadClarity', () => {
   });
 
   it('never loads where the address or referrer carries an alert key', () => {
+    expect(shouldLoadClarity({ ...allowed, href: 'https://promptspend.com/#alerts=SECRET' })).toBe(false);
     expect(shouldLoadClarity({ ...allowed, href: 'https://promptspend.com/privacy/?alerts=SECRET' })).toBe(
       false,
     );

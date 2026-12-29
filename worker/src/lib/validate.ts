@@ -2,6 +2,7 @@
  * Input validation for anything that arrives from a browser.
  */
 
+import { b64urlToBytes } from './bytes';
 import { badRequest } from './http';
 import { MAX_FOLLOWS, type Cadence, type Scope } from '../db/queries';
 
@@ -57,13 +58,15 @@ export function requireModelIds(value: unknown, scope: Scope): string[] {
  */
 const PUSH_HOSTS = [
   'fcm.googleapis.com', // Chrome, Edge, Android
-  'android.googleapis.com', // legacy GCM
   '.push.services.mozilla.com', // Firefox
   '.notify.windows.com', // Windows / older Edge
   '.push.apple.com', // Safari, iOS
 ];
 
-export function requirePushEndpoint(value: unknown): string {
+/** Switched off by Google years ago. Still accepted from somebody leaving. */
+const RETIRED_PUSH_HOSTS = ['android.googleapis.com'];
+
+export function requirePushEndpoint(value: unknown, { leaving = false } = {}): string {
   if (typeof value !== 'string' || value.length > 1024) {
     throw badRequest('A push endpoint is required.');
   }
@@ -76,14 +79,20 @@ export function requirePushEndpoint(value: unknown): string {
   if (url.protocol !== 'https:') throw badRequest('Push endpoints must be https.');
 
   const host = url.hostname.toLowerCase();
-  const known = PUSH_HOSTS.some((entry) => (entry.startsWith('.') ? host.endsWith(entry) : host === entry));
+  const hosts = leaving ? [...PUSH_HOSTS, ...RETIRED_PUSH_HOSTS] : PUSH_HOSTS;
+  const known = hosts.some((entry) => (entry.startsWith('.') ? host.endsWith(entry) : host === entry));
   if (!known) throw badRequest('That push endpoint is not from a recognized push service.');
 
   return url.toString();
 }
 
-/** Subscription keys are fixed-size base64url: 65 bytes and 16 bytes. */
-export function requireSubscriptionKeys(value: unknown): { p256dh: string; auth: string } {
+/**
+ * Subscription keys are fixed-size base64url: 65 bytes and 16 bytes.
+ *
+ * The right length is not enough. The first is a point on a curve, and 65 bytes
+ * of noise is not one; such a device can never be sent anything.
+ */
+export async function requireSubscriptionKeys(value: unknown): Promise<{ p256dh: string; auth: string }> {
   if (typeof value !== 'object' || value === null) throw badRequest('Subscription keys are required.');
   const keys = value as { p256dh?: unknown; auth?: unknown };
   const b64 = /^[A-Za-z0-9_-]+$/;
@@ -93,6 +102,17 @@ export function requireSubscriptionKeys(value: unknown): { p256dh: string; auth:
   }
   if (typeof keys.auth !== 'string' || !b64.test(keys.auth) || keys.auth.length !== 22) {
     throw badRequest('The subscription auth secret is malformed.');
+  }
+  try {
+    await crypto.subtle.importKey(
+      'raw',
+      b64urlToBytes(keys.p256dh),
+      { name: 'ECDH', namedCurve: 'P-256' },
+      false,
+      [],
+    );
+  } catch {
+    throw badRequest('The subscription public key is malformed.');
   }
   return { p256dh: keys.p256dh, auth: keys.auth };
 }

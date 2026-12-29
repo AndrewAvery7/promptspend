@@ -94,6 +94,10 @@ describe('cleanAddress', () => {
     const cleaned = cleanAddress('https://promptspend.com/?utm_source=email&alerts=PRIVATE-TOKEN-123#data');
     expect(cleaned).toBe('https://promptspend.com/?utm_source=email#data');
     expect(cleaned).not.toContain('PRIVATE');
+    // Links emailed since 2027 carry it after the #.
+    expect(cleanAddress('https://promptspend.com/?utm_source=email#alerts=PRIVATE-TOKEN-123')).toBe(
+      'https://promptspend.com/?utm_source=email',
+    );
     // `t` is a scenario field on this site, so it is kept.
     expect(cleanAddress('https://promptspend.com/?m=a&t=6')).toBe('https://promptspend.com/?m=a&t=6');
   });

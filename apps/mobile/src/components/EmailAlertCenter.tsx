@@ -703,8 +703,8 @@ function PrivacyPromise({ styles }: { styles: Styles }) {
       <View style={styles.flex}>
         <Text style={styles.privacyTitle}>The minimum data needed</Text>
         <Text style={styles.privacyText}>
-          The alert service stores the address, selected models, cadence, and consent date. No name, prompt
-          text, opens, clicks, advertising ID, or behavioral profile.
+          The alert service stores the address, selected models, cadence, and sign-up date, plus a scrambled
+          code from the connection to stop abuse. No name, prompt text, opens, clicks, or advertising ID.
         </Text>
       </View>
     </View>

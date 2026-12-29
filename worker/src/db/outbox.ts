@@ -21,7 +21,7 @@
  * new resource to be created before the code can be deployed.
  */
 
-import { nowIso, type SubscriberKind } from './queries';
+import { newId, nowIso, type SubscriberKind } from './queries';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -166,6 +166,35 @@ export async function recordDigest(
       .bind(id, at, JSON.stringify(eventIds)),
   ]);
   return (inserted.meta.changes ?? 0) > 0;
+}
+
+/**
+ * Queue one email to one person that is not about a price: the confirmation
+ * they asked for, or a link to their settings.
+ *
+ * It goes through the queue so that a mail service having a bad minute delays
+ * it instead of losing it.
+ */
+export async function recordMail(
+  db: D1Database,
+  subscriberId: string,
+  mail: 'confirm' | 'manage',
+): Promise<void> {
+  const id = `mail-${newId()}`;
+  const at = nowIso();
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO events (id, created_at, payload, model_ids, digested_at) VALUES (?, ?, ?, '[]', ?)`,
+      )
+      .bind(id, at, JSON.stringify({ mail }), at),
+    db
+      .prepare(
+        `INSERT INTO deliveries (id, event_id, subscriber_kind, subscriber_id, channel, sent_at, outcome)
+         VALUES (?, ?, 'email', ?, ?, ?, 'waiting:0')`,
+      )
+      .bind(`${id}:email`, id, subscriberId, mail, at),
+  ]);
 }
 
 /**
