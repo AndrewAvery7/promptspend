@@ -15,6 +15,19 @@
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  /* Whatever is scrolled to or tabbed to stops clear of the sticky header.
+   * `--header-height` is measured (Header.tsx), because the header is one, two
+   * or three rows tall; the fallback is its height on a laptop. */
+  scroll-padding-top: calc(var(--header-height, 169px) + 12px);
+}
+/* Not pinned on a phone, where the cost bar is at the other end instead. */
+@media (max-width: 760px) {
+  html {
+    scroll-padding-top: 16px;
+  }
+  html:has(body.has-mobile-cost-bar) {
+    scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 body {
@@ -214,15 +227,13 @@ a.section-card:focus-visible {
   font-size: 0.9rem;
 }
 
-/* Hero: copy left, the editor card in the space the copy's measure leaves over.
- * Single column under 1080px, where that space stops existing. */
+/* Hero: copy left, a worked example with real bills on the right. Single column
+ * under 1080px, where the copy's measure needs the whole width. */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
-  gap: 28px;
-  /* Stretch, not start: the copy column runs the full height of the aside and
-   * its figures sit on the aside's baseline, so neither column ends early. */
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 412px);
+  gap: 36px;
+  align-items: start;
 }
 .hero__copy {
   display: flex;
@@ -237,20 +248,131 @@ a.section-card:focus-visible {
 @media (max-width: 1080px) {
   .hero {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 22px;
   }
 }
-/* Where each price was read — the hero's evidence block (Provenance.tsx).
- *
- * Andrew's direction, 2026-09-05, in two steps: first the column ended well
- * above the aside and the empty band read as a mistake; then six numerals in
- * a grid filled it but said nothing about how they related. This is the third
- * form: one headline count, a bar that splits it into vendor-read and
- * feed-read rows, the review flags said out loud. A card like the aside, so
- * the two columns read as a matched pair. Pushed to the foot of the column so
- * it ends where the aside ends. */
+
+/* The worked example (HomeExample.tsx). */
+.example-card {
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.example-card__label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.example-card__title {
+  margin: 6px 0 16px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.example-card__rows {
+  display: grid;
+  gap: 14px;
+  list-style: none;
+}
+.example-card__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin-bottom: 7px;
+}
+.example-card__name {
+  font-size: 15px;
+  font-weight: 600;
+}
+.example-card__cost {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.example-card__cost small {
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.example-card__track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--border);
+}
+.example-card__track i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+}
+.example-card__track .is-cheapest {
+  background: var(--save);
+}
+.example-card__foot {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.example-card__link {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+@media (pointer: coarse) {
+  .example-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: 44px;
+    margin: 4px 0 -8px;
+  }
+}
+
+/* The supporting blocks under the calculator (HomeBelow.tsx). */
+.home-below {
+  display: grid;
+  gap: 18px;
+  margin-top: 28px;
+}
+.home-below > * {
+  min-width: 0;
+}
+/* The pre-drawn page holds the calculator's place with two empty panels, a
+ * screen tall so nothing under them flashes up first (HomeShell.tsx). */
+.workspace--waiting {
+  min-height: 100vh;
+}
+.workspace--waiting .panel + .panel {
+  margin-top: 0;
+}
+.workspace--waiting .panel {
+  min-height: 420px;
+  color: var(--muted);
+}
+/* Where each price was read (Provenance.tsx): one headline count, a bar that
+ * splits it into vendor-read and feed-read rows, the review flags said out loud
+ * (Andrew, 2026-09-05). Under the calculator since December 2026; the hero says
+ * the same in one line. */
 .prov {
-  margin-top: auto;
   padding: 18px 20px 16px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -395,11 +517,6 @@ a.section-card:focus-visible {
   margin: 10px 0 0;
   font-size: 0.8rem;
 }
-@media (max-width: 1080px) {
-  .prov {
-    margin-top: 22px;
-  }
-}
 @media (max-width: 560px) {
   .prov__big {
     font-size: 2.4rem;
@@ -465,11 +582,6 @@ a.section-card:focus-visible {
   border-radius: 12px;
   background: var(--surface-2);
   padding: 18px 20px;
-  /* A column, so the list can take whatever height the copy column leaves and
-   * spread its items through it, with the button kept at the foot. Andrew,
-   * 2026-11-11: the text should fill the box, not stop halfway down it. */
-  display: flex;
-  flex-direction: column;
 }
 .hero__aside-eyebrow {
   font-family: var(--font-mono);
@@ -499,13 +611,8 @@ a.section-card:focus-visible {
   margin: 14px 0 0;
   padding: 0;
   display: grid;
-  gap: 12px;
-  /* Takes the spare height and shares it between the rows, so a tall copy
-   * column spreads the list out rather than leaving a blank band above the
-   * button. On a phone, where the box is only as tall as its text, this is a
-   * no-op. */
-  flex: 1 0 auto;
-  align-content: space-evenly;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px 28px;
 }
 .hero__aside-list li {
   position: relative;
@@ -550,31 +657,100 @@ a.section-card:focus-visible {
   font-size: 0.78rem;
   white-space: pre;
 }
-.hero__aside-note {
+.hero__aside .hero__aside-note {
+  margin-top: 12px;
   font-size: 0.82rem;
 }
-.hero__receipt-cta {
-  width: 100%;
+/* The hero's two actions: the estimate filled, the chat receipt outlined. 44px
+   tall for a thumb, and as wide as their labels until a phone's column is. */
+.hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0 18px;
+}
+.hero__cta .button {
   min-height: 44px;
+  padding: 10px 22px;
   justify-content: center;
-  margin-top: 18px;
   text-align: center;
   text-decoration: none;
 }
-/* The hero's primary action. Inline-flex so it sizes to its label rather than
-   stretching across the copy column on a desktop — a 700px-wide bar reads as
-   a banner, not a button. Two classes because `.button`, later in this file,
-   sets `display: flex` and would otherwise win. 44px tall for a thumb. */
-.hero__cta {
-  /* Room above and below the button so it doesn't crowd the copy (Andrew, 2026-11-11). */
-  margin: 20px 0 18px;
+.hero__receipt-cta {
+  color: var(--accent);
+}
+.hero__facts {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow: hidden;
+}
+/* Each fact carries the dot before it, and the row is pulled left by a dot's
+ * width: the first on every line falls outside the box and is clipped. */
+.hero__facts-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -1.1em;
+}
+.hero__facts-row > span {
+  white-space: nowrap;
+}
+.hero__facts-row > span::before {
+  content: '·';
+  display: inline-block;
+  width: 1.1em;
+  text-align: center;
+}
+.hero__free-tiers {
+  margin-top: 14px;
+}
+/* On a phone the example follows the first button, before the second one and
+ * the small print, so an answer is in the first screen and a half. `contents`
+ * lets the copy's parts and the card share one column; the reading order in
+ * the document stays the copy, then the card. */
+@media (max-width: 760px) {
+  .section-cards {
+    display: none;
+  }
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .hero__copy,
+  .hero__cta {
+    display: contents;
+  }
+  .hero__estimate-cta {
+    margin: 18px 0;
+  }
+  .example-card {
+    order: 1;
+    padding: 18px 16px;
+  }
+  .example-card__cost {
+    font-size: 18px;
+  }
+  .example-card__track {
+    height: 6px;
+  }
+  .hero__receipt-cta {
+    order: 2;
+    margin: 18px 0 14px;
+  }
+  .hero__facts {
+    order: 3;
+  }
+  .hero__free-tiers {
+    order: 4;
+  }
 }
 
 /* Works with + download totals (AdoptionStrip.tsx): a full-width band under
- * both hero columns. Quiet on purpose: it backs the pitch, it is not the pitch.
+ * the calculator. Quiet on purpose: it backs the pitch, it is not the pitch.
  * Nothing here goes below 12px on a phone (tests/e2e/mobile.spec.ts). */
 .proof {
-  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -661,21 +837,6 @@ a.section-card:focus-visible {
   font-size: 0.75rem;
   line-height: 1.45;
 }
-.hero__cta .hero__estimate-cta {
-  display: inline-flex;
-  min-height: 44px;
-  padding-left: 22px;
-  padding-right: 22px;
-  justify-content: center;
-  text-decoration: none;
-}
-/* Full width on a phone, where the column is a thumb's width anyway. */
-@media (max-width: 760px) {
-  .hero__cta .hero__estimate-cta {
-    display: flex;
-  }
-}
-
 /* Compare's working row: the chart on the left, the shortlist beside it.
  *
  * They used to be stacked, which meant clicking a dot changed a panel that had
@@ -695,9 +856,9 @@ a.section-card:focus-visible {
   margin-top: 26px;
   /* Sticky, because the chart is taller than the panel: without this the
    * shortlist scrolls away again as soon as you reach the lower half of the
-   * plot, which is where the cheap models are. 84px clears the sticky header. */
+   * plot, which is where the cheap models are. */
   position: sticky;
-  top: 84px;
+  top: calc(var(--header-height, 169px) + 16px);
 }
 @media (max-width: 1080px) {
   .compare-layout {
@@ -792,7 +953,8 @@ a.section-card:focus-visible {
 @media (min-width: 1021px) {
   .workspace__results {
     position: sticky;
-    top: 84px;
+    /* It was 84px under a 169px header, which hid the first cards' names. */
+    top: calc(var(--header-height, 169px) + 16px);
   }
 }
 @media (max-width: 1020px) {
@@ -812,14 +974,6 @@ a.section-card:focus-visible {
 }
 .panel__head {
   padding: 15px 18px 0;
-}
-/* Room for the sticky header when something scrolls a panel title into view.
-   Without it `block: 'start'` puts the heading exactly at the viewport top,
-   which is underneath the header — the panel looks like it did not move.
-   `scroll-margin-top` rather than JavaScript offset arithmetic, because the
-   header's height changes at two breakpoints and the browser already knows. */
-.panel__title {
-  scroll-margin-top: 110px;
 }
 /* A heading is only focusable so a link can send focus to it; the ring around a
    whole title reads as a bug rather than a destination. Keyboard users still
@@ -874,15 +1028,6 @@ a.section-card:focus-visible {
 .note b {
   color: var(--info);
 }
-/* Pushed to the far end of the panel head. The chip is a status, not part of
-   the title, and sitting 8px after "YOUR MODELS, SIDE BY SIDE" read as a
-   continuation of it. `margin-left: auto` rather than `justify-content` because
-   the title is the only other child and must stay left. When the head wraps at
-   a narrow width the chip drops to its own line and still sits right, which is
-   the behavior that would otherwise need a media query. */
-.panel__title .sync-chip {
-  margin-left: auto;
-}
 /* The chip carries two clauses and one state. Color is the state — how recently
    the sources were checked — and it is deliberately NOT decorative: green here
    means a live pipeline, so it has to be able to stop being green. The default
@@ -900,6 +1045,7 @@ a.section-card:focus-visible {
   border-radius: 99px;
   padding: 3px 10px;
   letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .sync-chip--info {
   color: var(--info);
@@ -942,6 +1088,197 @@ a.section-card:focus-visible {
 }
 
 /* ---------------------------------------------------------- model picker */
+/* What is being compared (ModelPicker.tsx). */
+.tray {
+  margin: 14px 0 12px;
+}
+.tray__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.selection-count {
+  font-size: 14px;
+  font-weight: 600;
+}
+.selection-count:focus:not(:focus-visible) {
+  outline: none;
+}
+.tray__head .link-button {
+  font-size: 13px;
+}
+.tray__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+.tray__chips li {
+  min-width: 0;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 4px 10px 4px 13px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+}
+.chip:hover {
+  border-color: var(--accent);
+}
+.chip svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.picker__find {
+  display: flex;
+  gap: 10px;
+}
+.picker__find .search-input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+.picker__filters-button {
+  flex: none;
+  color: var(--accent);
+}
+.picker__filters-button svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.picker__hint {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.picker .model-list {
+  margin-top: 10px;
+}
+.button.picker__toggle {
+  display: none;
+}
+@media (max-width: 760px) {
+  .button.picker__toggle {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    color: var(--accent);
+  }
+  .picker__browser {
+    display: none;
+  }
+  .picker--open .picker__browser {
+    display: block;
+    margin-top: 12px;
+  }
+}
+
+/* Steps 2 and 3 (EstimateView.tsx, `Step`): always open beside the results; on
+   a phone, one line each until Edit is pressed. The tour's current step shows
+   itself open, or it would point at controls nobody can see. */
+.step__summary,
+.step__edit {
+  display: none;
+}
+.step__reset {
+  margin-top: 6px;
+}
+@media (max-width: 760px) {
+  .panel--step .panel__head {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    min-height: 72px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .panel--step .panel__title {
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink);
+  }
+  .step__summary {
+    display: block;
+    grid-row: 2;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .step__edit {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  /* The whole row opens the step, not only the word at its end. */
+  .step__edit::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .panel--step .hint-wrap {
+    z-index: 1;
+  }
+  .panel--step:not(.is-open):not(.tour-highlight) .hint-wrap,
+  .panel--step:not(.is-open):not(.tour-highlight) .panel__body {
+    display: none;
+  }
+  .panel--step.is-open .panel__body {
+    padding-top: 4px;
+  }
+}
+
+/* The results' title row, with Share and Export where they can be seen. */
+.results-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.results-head__actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.results-head__actions .button {
+  min-height: 36px;
+  padding: 6px 14px;
+}
+.results-head__actions .button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
 .search-input,
 .number-input {
   width: 100%;
@@ -1021,9 +1358,14 @@ a.section-card:focus-visible {
 .model-row__name {
   font-weight: 600;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* Wrapped, never cut short: "Gemini 3.1 Flash…" is three different models. */
+  overflow-wrap: anywhere;
+}
+/* Four chosen: the rest step back until one is removed. Quieter ink and weight,
+   not opacity, which would take the rates under 4.5:1. */
+.picker--full .model-row:not(.is-checked) .model-row__name {
+  color: var(--muted);
+  font-weight: 500;
 }
 .model-row__rate {
   font-family: var(--font-mono);
@@ -1080,18 +1422,6 @@ a.section-card:focus-visible {
 }
 .badge--specialty[data-specialty='cybersecurity'] {
   --spec: var(--spec-cybersecurity);
-}
-.selection-count {
-  font-size: 0.78rem;
-  color: var(--muted);
-  margin-top: 8px;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-.selection-count b {
-  color: var(--accent);
 }
 /* A text button, for an action that undoes rather than commits. Giving "Clear
    all" the weight of a real button would put it in competition with the
@@ -1267,16 +1597,6 @@ a.section-card:focus-visible {
 .check-row input {
   accent-color: var(--accent);
   margin-top: 3px;
-}
-.tag-assumption {
-  background: var(--warn-soft);
-  color: var(--warn);
-  border-radius: 6px;
-  font-size: 0.64rem;
-  font-weight: 700;
-  font-family: var(--font-mono);
-  padding: 1px 6px;
-  white-space: nowrap;
 }
 
 /* ------------------------------------------------- build-on-it (Data view) */
@@ -1464,24 +1784,28 @@ a.section-card:focus-visible {
   margin: 10px 0 5px;
   gap: 2px;
 }
+/* Output is the accent and input a lighter shade of it: two blues of one weight
+   could not be told apart, and green is kept for savings and the cheapest. */
 .split-bar__in {
-  background: var(--c-in);
-  border-radius: 4px 0 0 4px;
+  background: color-mix(in srgb, var(--accent) 45%, var(--surface));
 }
 .split-bar__write {
   background: var(--c-write);
 }
 .split-bar__out {
-  background: var(--c-out);
-  border-radius: 0 4px 4px 0;
+  background: var(--accent);
 }
 .cost-card__legend {
   display: flex;
-  gap: 12px;
-  font-size: 0.64rem;
-  font-family: var(--font-mono);
+  gap: 4px 12px;
+  font-size: 13px;
   color: var(--muted);
   flex-wrap: wrap;
+}
+.cost-card__cache {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
 }
 .cost-card__legend i {
   display: inline-block;
@@ -1497,13 +1821,13 @@ a.section-card:focus-visible {
   border-top: 1px dashed var(--border);
   margin-top: 10px;
   padding-top: 8px;
-  font-size: 0.72rem;
-  font-family: var(--font-mono);
+  font-size: 13px;
   color: var(--muted);
   flex-wrap: wrap;
 }
 .cost-card__foot b {
   color: var(--ink);
+  font-family: var(--font-mono);
 }
 .value--save {
   color: var(--save);
@@ -1629,6 +1953,39 @@ a.section-card:focus-visible {
   box-shadow: var(--shadow);
   overflow-x: auto;
 }
+/* Each says which width it is for; the other never draws it. */
+.phone-only,
+.table-bar,
+.for-touch {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .for-mouse {
+    display: none;
+  }
+  .for-touch {
+    display: inline;
+  }
+}
+/* Wide enough for every column: the box stops being a scroller, so the column
+   titles can stay in view under the header for all 160-odd rows. */
+@media (min-width: 900px) {
+  .table-wrap--catalog {
+    overflow: visible;
+  }
+  .table-wrap--catalog thead th {
+    position: sticky;
+    top: var(--header-height, 169px);
+    z-index: 2;
+    background: var(--surface);
+  }
+  .table-wrap--catalog thead th:first-child {
+    border-top-left-radius: var(--radius-lg);
+  }
+  .table-wrap--catalog thead th:last-child {
+    border-top-right-radius: var(--radius-lg);
+  }
+}
 table.catalog {
   width: 100%;
   border-collapse: collapse;
@@ -1690,6 +2047,17 @@ table.catalog td {
 table.catalog td.align-left {
   font-family: var(--font-body);
 }
+/* The row's own name: a header to a screen reader, a cell to look at. */
+table.catalog .col-name {
+  padding: 10px 16px;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+  color: var(--ink);
+}
 table.catalog tbody tr:hover {
   background: var(--surface-2);
 }
@@ -1726,6 +2094,237 @@ a.model-name:hover {
 .source-cell {
   font-size: 0.72rem;
   color: var(--muted);
+}
+/* Wide enough for every column, and the name column has room to spare. */
+@media (min-width: 900px) {
+  .source-cell {
+    white-space: nowrap;
+  }
+}
+table.catalog th.col-source {
+  padding: 12px 16px;
+}
+/* What is chosen, above the table it is changed from (CompareView.tsx). */
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 12px 0;
+}
+details.chosen {
+  display: block;
+  margin: 0;
+}
+details.chosen summary {
+  display: list-item;
+  width: fit-content;
+  padding: 11px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+.source-cell__date {
+  white-space: nowrap;
+}
+.source-cell__tick {
+  color: var(--save);
+}
+
+/* Compare on a phone: the same table, each row laid out as a price row. The
+   prices used to be off the right-hand edge with nothing to say so. */
+@media (max-width: 639px) {
+  .wide-only,
+  table.catalog thead,
+  table.catalog .col-context {
+    display: none;
+  }
+  .phone-only {
+    display: inline;
+  }
+  .table-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .table-bar b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .table-bar__sort {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    height: 44px;
+    padding-left: 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: 14px;
+  }
+  .table-bar__sort select {
+    height: 100%;
+    padding-right: 8px;
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+  }
+  .table-wrap--catalog {
+    margin-top: 10px;
+    overflow: hidden;
+  }
+  table.catalog,
+  table.catalog tbody {
+    display: block;
+    min-width: 0;
+  }
+  table.catalog tbody tr {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto auto;
+    padding: 12px 14px 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  table.catalog tbody tr:last-child {
+    border-bottom: 0;
+  }
+  table.catalog tbody td,
+  table.catalog tbody .col-name {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  table.catalog td.col-use {
+    display: flex;
+    grid-row: 1 / span 3;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-width: 0;
+  }
+  table.catalog .col-use input {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+  }
+  table.catalog .col-name {
+    grid-area: 1 / 2;
+    line-height: 24px;
+  }
+  .col-name a.model-name,
+  .col-name .model-name {
+    padding: 0;
+    font-size: 16px;
+    text-decoration: none;
+  }
+  table.catalog .col-provider {
+    grid-area: 2 / 2;
+    padding-right: 8px;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--muted);
+  }
+  table.catalog .col-cost {
+    grid-area: 1 / 3 / auto / span 2;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 24px;
+    letter-spacing: -0.01em;
+  }
+  table.catalog .col-cost small {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  table.catalog .col-input,
+  table.catalog .col-output {
+    font-size: 12px;
+    line-height: 20px;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+  table.catalog .col-input {
+    grid-area: 2 / 3;
+  }
+  table.catalog .col-output {
+    grid-area: 2 / 4;
+  }
+  /* The badge on the line below says it in words. */
+  table.catalog .rate-promo {
+    width: 0;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  table.catalog .rate-promo svg {
+    display: none;
+  }
+  table.catalog .source-cell {
+    grid-area: 3 / 2 / auto / span 3;
+    margin-top: 3px;
+    font-size: 12px;
+    line-height: 20px;
+  }
+  table.catalog .source-cell__date {
+    font-family: inherit;
+  }
+  .source-cell a {
+    color: inherit;
+    text-decoration-color: var(--border);
+    text-underline-offset: 3px;
+  }
+  table.catalog .catalog__empty {
+    display: block;
+    padding: 14px;
+  }
+  .show-all {
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 14px;
+    color: var(--accent);
+    font-size: 15px;
+  }
+}
+/* The value map's own title and the sum behind the headline. */
+.value-map__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+}
+.compare-how {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.compare-how summary {
+  width: fit-content;
+  padding: 4px 0;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .compare-how summary {
+    display: list-item;
+    padding: 11px 0;
+  }
+}
+.compare-how p {
+  max-width: 68ch;
 }
 
 /* --------------------------------------------------------------- learn */
@@ -2206,54 +2805,6 @@ a.model-name:hover {
 /* The store badges and QR codes (`StoreBadges.tsx`) are styled in footer.css,
    which both entry points load: the footer's app band uses them on every page. */
 
-.welcome {
-  margin-top: 22px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  padding: 12px 18px;
-  font-size: 0.92rem;
-  flex-wrap: wrap;
-}
-.welcome b {
-  color: var(--accent);
-}
-.welcome__start {
-  margin-left: auto;
-  background: var(--accent);
-  color: var(--accent-ink);
-  border: none;
-  border-radius: var(--radius-sm);
-  padding: 8px 16px;
-  font-weight: 600;
-  font-size: 0.86rem;
-  white-space: nowrap;
-}
-.welcome__example {
-  margin-left: auto;
-  background: transparent;
-  color: var(--accent);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
-  padding: 7px 15px;
-  font-weight: 600;
-  font-size: 0.86rem;
-  white-space: nowrap;
-}
-.welcome__example + .welcome__start {
-  margin-left: 0;
-}
-.welcome__dismiss {
-  background: none;
-  border: none;
-  color: var(--muted);
-  font-size: 1.1rem;
-  line-height: 1;
-  padding: 4px;
-}
 .tour-card {
   position: fixed;
   bottom: 22px;
@@ -2572,39 +3123,26 @@ a.model-name:hover {
     padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   }
 }
-/* `min-width: 0` all the way down is what lets the name shrink: a flex item
-   will not go narrower than its content otherwise, and the content is a model
-   name that can be longer than the phone is wide. */
 .mobile-cost-bar__text {
   flex: 1 1 auto;
   min-width: 0;
-  margin: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  font-size: 0.82rem;
+  line-height: 1.3;
 }
 .mobile-cost-bar__label {
-  flex: none;
-  font-family: var(--font-mono);
-  font-size: 0.75rem; /* 12px: the phone floor tests/e2e/mobile.spec.ts enforces */
+  display: block;
+  font-size: 12px; /* the phone floor tests/e2e/mobile.spec.ts enforces */
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--muted);
 }
 .mobile-cost-bar__name {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .mobile-cost-bar__price {
   flex: none;
   font-weight: 700;
-  color: var(--ink);
   white-space: nowrap;
 }
 .mobile-cost-bar__button {
@@ -2681,6 +3219,9 @@ a.model-name:hover {
 }
 /* The filter carries its own top margin where it opens a panel. Here it is one
    item in a row that already has spacing of its own. */
+.table-controls[hidden] {
+  display: none;
+}
 .table-controls .country-filter {
   margin: 0;
 }
@@ -2724,6 +3265,7 @@ a.model-name:hover {
 }
 .warning-list--note {
   border-left-color: var(--info);
+  background: var(--info-soft);
 }
 .warning-list--note strong {
   color: var(--ink);
@@ -2886,6 +3428,11 @@ input[type='range'] {
   .check-inline {
     min-height: 44px;
   }
+  /* Compact with a mouse, by class; a class outranks the bare `button` above. */
+  .chip,
+  .results-head__actions .button {
+    min-height: 44px;
+  }
   .check-row label {
     display: flex;
     align-items: center;
@@ -2928,17 +3475,14 @@ input[type='range'] {
  * and every one of them was a label, a status or a price. */
 .badge,
 .pill,
-.tag-assumption,
 .model-group,
 .ticker,
 .ticker__item,
 .eyebrow,
 .panel__title,
 .mode-switch button,
-.cost-card__legend,
 .cost-card__provider,
 .cost-card__sub,
-.cost-card__foot,
 .sync-chip,
 .source-cell,
 .source-cell__date,
@@ -2958,7 +3502,6 @@ input[type='range'] {
 .canvas-chip,
 .country-filter__label,
 .country-toggle,
-.selection-count,
 .trust-list,
 .sync-log,
 code {

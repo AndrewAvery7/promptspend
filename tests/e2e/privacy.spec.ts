@@ -1,4 +1,5 @@
 import { expect, test } from './lib/test';
+import { isPhoneHeader } from './lib/nav';
 
 /**
  * The privacy promises that can be checked in a browser, checked in one.
@@ -70,7 +71,14 @@ for (const path of PAGES) {
 
 test('changing a setting stores only interface choices, and still no cookie', async ({ page, context }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /Switch to (dark|light) mode/ }).click();
+  if (isPhoneHeader(page)) {
+    // On a phone the switch is in the menu.
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await page.getByRole('switch', { name: 'Dark mode' }).click();
+    await page.keyboard.press('Escape');
+  } else {
+    await page.getByRole('button', { name: /Switch to (dark|light) mode/ }).click();
+  }
   const welcome = page.getByRole('button', { name: /close|dismiss|got it/i }).first();
   if (await welcome.isVisible().catch(() => false)) await welcome.click();
 

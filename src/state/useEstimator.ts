@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { trackKeyEvent } from '@/lib/analytics/events';
-import { Catalog } from '@/lib/pricing/catalog';
+import type { Catalog } from '@/lib/pricing/catalog';
 import type { Model, TokenizerSpec } from '@/lib/pricing/types';
 import { priceModel, rankRows, type ComparisonRow, type PricedRow, type Workload } from '@/lib/engine/cost';
 import { buildInsights } from '@/lib/engine/insights';
+import { defaultSelection, isSelectableId, scenarioScale } from '@/lib/select/default-models';
 import { exampleModels, type ExampleTier } from '@/lib/select/example-models';
 import { characterMix, estimateFromMix, type CharacterMix } from '../../packages/core/src/tokenize/estimate';
 import { countTokens } from '@/lib/tokenize/background';
@@ -90,27 +91,6 @@ const measureText = (text: string): MeasuredText => ({ hash: hashText(text), mix
 /** Models that share a tokenizer share a count, whichever box the text is in. */
 const exactKey = (tokenizer: TokenizerSpec, text: MeasuredText): string | null =>
   tokenizer.kind === 'tiktoken' ? `${tokenizer.encoding}|${text.hash}` : null;
-
-/** Pick sensible starting models: a frontier one, a mid-tier one, two budget ones. */
-/** Whether `id` names a model a person may add: in the catalog and still sold. */
-function isSelectableId(catalog: Catalog, id: string): boolean {
-  const model = catalog.get(id);
-  return model !== undefined && Catalog.isSelectable(model);
-}
-
-export function defaultSelection(catalog: Catalog): string[] {
-  // Filtered by `isSelectableId`, not mere presence: a preferred model the
-  // vendor has since retired stays in the catalog as a record, and must not
-  // become the first thing a new visitor is shown pricing.
-  const preferred = ['claude-sonnet-5', 'gpt-5.4', 'deepseek-deepseek-v4-flash', 'moonshot-kimi-k2.6'];
-  const found = preferred.filter((id) => isSelectableId(catalog, id));
-  if (found.length >= 2) return found.slice(0, MAX_MODELS);
-
-  const sorted = [...catalog.selectableModels].sort((a, b) => a.pricing.output - b.pricing.output);
-  const cheap = sorted.slice(0, 2).map((m) => m.id);
-  const dear = sorted.slice(-2).map((m) => m.id);
-  return [...new Set([...dear, ...cheap])].slice(0, MAX_MODELS);
-}
 
 /** At most two and a half address-bar writes a second. */
 const ADDRESS_EVERY_MS = 400;
@@ -368,7 +348,10 @@ export function useEstimator(catalog: Catalog) {
           return prev;
         }
         if (prev.modelIds.length >= MAX_MODELS) {
-          result = { ok: false, reason: `Compare up to ${MAX_MODELS} models at once` };
+          result = {
+            ok: false,
+            reason: `${MAX_MODELS} of ${MAX_MODELS} models chosen. Remove one to add another.`,
+          };
           return prev;
         }
         added = true;
@@ -472,6 +455,12 @@ export function useEstimator(catalog: Catalog) {
     setOversized(false);
   }, [catalog]);
 
+  /** Nothing changed yet: the page is still showing its own example. */
+  const isExample = useMemo(() => {
+    const untouched = { ...DEFAULT_SCENARIO, modelIds: defaultSelection(catalog) };
+    return encodeScenario(scenario) === encodeScenario(untouched);
+  }, [catalog, scenario]);
+
   const hasPastedText = FIELD_KEYS.some((f) => fields[f].mode === 'paste' && fields[f].text.length > 0);
 
   return {
@@ -481,6 +470,7 @@ export function useEstimator(catalog: Catalog) {
     rows,
     insights,
     oversized,
+    isExample,
     /** A shared link brought counts from someone else's prompt, not the text. */
     restoredFromPaste: restoredFromPaste && !hasPastedText,
     /** What the link named that could not be shown, in plain sentences. */
@@ -495,13 +485,5 @@ export function useEstimator(catalog: Catalog) {
     tokensForModel,
     costFor,
     reset,
-  };
-}
-
-export function scenarioScale(scenario: Scenario) {
-  return {
-    conversationsPerDay: scenario.conversationsPerDay,
-    monthlyActiveUsers: scenario.monthlyActiveUsers,
-    revenuePerUserPerMonth: scenario.revenuePerUserPerMonth,
   };
 }

@@ -33,6 +33,7 @@ import {
   requireSubscriptionKeys,
 } from './lib/validate';
 import {
+  MAX_PUSH_FAILURES,
   MAX_CODE_GUESSES,
   activateEmail,
   activateLaunch,
@@ -68,7 +69,14 @@ import { changedModelIds, validateChangeSet, withoutRepeats, type ChangeSet } fr
 import { createTransport } from './email/transport';
 import { renderManageCode } from './email/render';
 import { buildNotificationPayload, sendPush, type PushTarget } from './push/send';
-import { lastDeliveries, pruneDeliveryLog, queueHealth, recordEvent, recordMail } from './db/outbox';
+import {
+  lastDeliveries,
+  pruneDeliveryLog,
+  pushRecord,
+  queueHealth,
+  recordEvent,
+  recordMail,
+} from './db/outbox';
 import { deliverDue, digestIsDue, preferencesLink, queueDigest } from './fanout';
 import { SIGNUP_TOTAL, pushKeysProblem, runDeliveryAlarm } from './alarm';
 import {
@@ -241,7 +249,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 async function handleHealth(request: Request, env: Env): Promise<Response> {
   const keys = await pushKeysProblem(env);
   const checks: Record<string, unknown> = {
-    push: pushEnabled(env),
+    push: 'not configured',
     vapidKeyPair: keys ?? 'ok',
     email: emailEnabled(env),
     emailTransport: env.EMAIL_TRANSPORT,
@@ -258,6 +266,7 @@ async function handleHealth(request: Request, env: Env): Promise<Response> {
     checks.database = 'ok';
     checks.emailQueue = queue.stuck.email ? 'stuck' : 'ok';
     checks.pushQueue = queue.stuck.push ? 'stuck' : 'ok';
+    if (pushEnabled(env)) checks.push = await pushRecord(env.DB);
     checks.lastDelivered = await lastDeliveries(env.DB);
   } catch {
     checks.database = 'unreachable';
@@ -268,6 +277,7 @@ async function handleHealth(request: Request, env: Env): Promise<Response> {
     checks.vapidKeyPair === 'ok' &&
     checks.emailQueue === 'ok' &&
     checks.pushQueue === 'ok' &&
+    checks.push !== 'failing' &&
     Boolean(checks.email && checks.tokenSecret && checks.notifySecret);
   return json({ ok: healthy, checks }, request, env, healthy ? 200 : 503);
 }
@@ -357,9 +367,9 @@ async function handlePushStatus(request: Request, env: Env): Promise<Response> {
   await guard(request, env, 'push-status', 120);
   const body = await readJson<Record<string, unknown>>(request);
   const known = await findPushByEndpoint(env.DB, requirePushEndpoint(body.endpoint, { leaving: true }));
-  // After five failures in a row a device is no longer sent anything, so telling
-  // its owner "subscribed" would be false.
-  if (!known || known.failure_count >= 5) return json({ subscribed: false }, request, env);
+  // Such a device is no longer sent anything, so telling its owner "subscribed"
+  // would be false.
+  if (!known || known.failure_count >= MAX_PUSH_FAILURES) return json({ subscribed: false }, request, env);
   return json(
     { subscribed: true, scope: known.scope, models: await getFollows(env.DB, 'push', known.id) },
     request,
@@ -389,22 +399,37 @@ async function handlePushTest(request: Request, env: Env): Promise<Response> {
   return json({ ok: true }, request, env);
 }
 
+/**
+ * Google answers "no such subscription" for the first seconds of a new one's
+ * life. Signing up through the site in a real Chrome met this nearly every time
+ * and it lasted up to five seconds or so. Taken at its word, it turned away
+ * people who had only just said yes.
+ */
+const TOO_NEW_WAITS_MS = [1000, 1000, 2000, 3000, 4000, 4000];
+
 /** Show the device what an alert looks like. Throws unless its push service took the message. */
 async function sendWelcomePush(env: Env, target: PushTarget): Promise<void> {
-  const outcome = await sendPush(
-    target,
-    buildNotificationPayload({
-      title: 'PromptSpend alerts are on',
-      body: 'This is what a price change will look like.',
-      url: siteUrl(env),
-      tag: 'promptspend-test',
-    }),
-    {
-      publicKey: env.VAPID_PUBLIC_KEY!,
-      privateKey: env.VAPID_PRIVATE_KEY!,
-      subject: env.VAPID_SUBJECT,
-    },
-  );
+  const send = () =>
+    sendPush(
+      target,
+      buildNotificationPayload({
+        title: 'PromptSpend alerts are on',
+        body: 'This is what a price change will look like.',
+        url: siteUrl(env),
+        tag: 'promptspend-test',
+      }),
+      {
+        publicKey: env.VAPID_PUBLIC_KEY!,
+        privateKey: env.VAPID_PRIVATE_KEY!,
+        subject: env.VAPID_SUBJECT,
+      },
+    );
+  let outcome = await send();
+  for (const wait of TOO_NEW_WAITS_MS) {
+    if (outcome.status !== 'gone') break;
+    await new Promise((resume) => setTimeout(resume, wait));
+    outcome = await send();
+  }
 
   if (outcome.status === 'sent') return;
   if (outcome.status === 'gone') {

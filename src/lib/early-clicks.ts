@@ -1,7 +1,8 @@
 /**
  * Clicks made before the page is live.
  *
- * The build draws the header (and the homepage's hero) into the HTML, so its
+ * The build draws the header (and the homepage's hero and the blocks under its
+ * calculator) into the HTML, so its
  * buttons are on screen before the code behind them has arrived. A click in
  * that gap used to vanish: the homepage's lasts until the price list has
  * downloaded, and session recordings showed people clicking for nothing.
@@ -14,7 +15,7 @@
  */
 
 /** The pre-drawn buttons this covers. Links work without scripts. */
-const BUTTONS = '.header button, .hero button, .receipt-hero button';
+const BUTTONS = '.header button, .hero button, .home-below button, .receipt-hero button';
 
 interface EarlyClick {
   /** Position of the last button clicked among `BUTTONS`, or -1. */

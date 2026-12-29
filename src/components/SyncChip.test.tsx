@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { shortDate, syncChipContent, syncChipSentence } from './SyncChip';
+import { formatShortDay } from '@/lib/engine/format';
+import { syncChipContent, syncChipSentence } from './SyncChip';
 import type { Freshness } from '@/lib/pricing/catalog';
 
 const at = (level: Freshness['level'], checkedOn: string | null, ageDays: number | null): Freshness => ({
@@ -8,10 +9,10 @@ const at = (level: Freshness['level'], checkedOn: string | null, ageDays: number
   ageDays,
 });
 
-describe('shortDate', () => {
+describe('formatShortDay', () => {
   it('renders an ISO date without going through Date', () => {
-    expect(shortDate('2026-08-06')).toBe('6 Aug');
-    expect(shortDate('2026-01-31')).toBe('31 Jan');
+    expect(formatShortDay('2026-08-06')).toBe('Aug 6');
+    expect(formatShortDay('2026-01-31')).toBe('Jan 31');
   });
 
   /**
@@ -24,7 +25,7 @@ describe('shortDate', () => {
     const original = Date.prototype.getTimezoneOffset;
     Date.prototype.getTimezoneOffset = () => 480; // UTC-8
     try {
-      expect(shortDate('2026-08-06')).toBe('6 Aug');
+      expect(formatShortDay('2026-08-06')).toBe('Aug 6');
     } finally {
       Date.prototype.getTimezoneOffset = original;
     }
@@ -43,13 +44,13 @@ describe('syncChipContent', () => {
   it('names the date once a check is not from today', () => {
     expect(syncChipContent(at('aging', '2026-08-04', 2), '2026-08-04')).toEqual({
       level: 'aging',
-      checked: 'CHECKED 4 Aug',
-      prices: 'PRICES CHANGED 4 Aug',
+      checked: 'CHECKED Aug 4',
+      prices: 'PRICES CHANGED Aug 4',
     });
   });
 
   it('reframes a stale check as the last clean one', () => {
-    expect(syncChipContent(at('stale', '2026-08-01', 5), null).checked).toBe('LAST CLEAN CHECK 1 Aug');
+    expect(syncChipContent(at('stale', '2026-08-01', 5), null).checked).toBe('LAST CLEAN CHECK Aug 1');
   });
 
   /**

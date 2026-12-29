@@ -38,6 +38,7 @@ export function CostCards({ rows, catalog, cacheEnabled, conversationsPerMonth, 
         return (
           <article
             key={model.id}
+            aria-labelledby={`cost-${model.id}`}
             className={`cost-card${row.isCheapest && rows.length > 1 ? ' cost-card--cheapest' : ''}${
               row.isCheapest && !row.isCheapestOverYear ? ' cost-card--today' : ''
             }`}
@@ -61,7 +62,9 @@ export function CostCards({ rows, catalog, cacheEnabled, conversationsPerMonth, 
               </div>
             )}
             <div className="cost-card__head">
-              <span className="cost-card__name">{model.displayName}</span>
+              <h3 className="cost-card__name" id={`cost-${model.id}`}>
+                {model.displayName}
+              </h3>
             </div>
             {/* The rates the card's total was actually computed at. This line
                 used to print the standard rates and append "intro pricing" —
@@ -107,41 +110,45 @@ export function CostCards({ rows, catalog, cacheEnabled, conversationsPerMonth, 
             </div>
             <div className="cost-card__legend">
               <span>
-                <i style={{ background: 'var(--c-in)' }} />
-                IN {formatMoney(breakdown.inputCost * conversationsPerMonth)}/mo
+                <i className="split-bar__in" />
+                Input {formatMoney(breakdown.inputCost * conversationsPerMonth)}
               </span>
               {breakdown.cacheWriteCost > 0 && (
                 <span>
-                  <i style={{ background: 'var(--c-write)' }} />
-                  WRITE {formatMoney(breakdown.cacheWriteCost * conversationsPerMonth)}/mo
+                  <i className="split-bar__write" />
+                  Cache writes {formatMoney(breakdown.cacheWriteCost * conversationsPerMonth)}
                 </span>
               )}
               <span>
-                <i style={{ background: 'var(--c-out)' }} />
-                OUT {formatMoney(breakdown.outputCost * conversationsPerMonth)}/mo
+                <i className="split-bar__out" />
+                Output {formatMoney(breakdown.outputCost * conversationsPerMonth)}
               </span>
-              {cacheEnabled && breakdown.cacheSavings !== 0 && (
-                <span className={breakdown.cacheSavings > 0 ? 'value--save' : 'value--cost'}>
-                  {/* Net of cache writes. Showing the read saving alone would
-                      report a discount the invoice does not contain. It is a
-                      comparison with an uncached bill, not a line of this one,
-                      so it is labeled as such and left out of the bar. */}
-                  CACHE {breakdown.cacheSavings > 0 ? '−' : '+'}
-                  {formatMoney(Math.abs(breakdown.cacheSavings) * conversationsPerMonth)}/mo vs no cache
+              {breakdown.longContextTurns > 0 && (
+                <span className="value--cost">
+                  Long-context rates on {breakdown.longContextTurns}{' '}
+                  {breakdown.longContextTurns === 1 ? 'turn' : 'turns'}
                 </span>
               )}
-              {breakdown.longContextTurns > 0 && (
-                <span className="value--cost">LONG CONTEXT {breakdown.longContextTurns} turns</span>
-              )}
             </div>
+            {cacheEnabled && breakdown.cacheSavings !== 0 && (
+              // Net of cache writes. Showing the read saving alone would report
+              // a discount the invoice does not contain. It is a comparison with
+              // an uncached bill, not a line of this one, so it is left out of
+              // the bar and says what it is.
+              <p className={`cost-card__cache ${breakdown.cacheSavings > 0 ? 'value--save' : 'value--cost'}`}>
+                Caching {breakdown.cacheSavings > 0 ? 'saves you' : 'adds'}{' '}
+                {formatMoney(Math.abs(breakdown.cacheSavings) * conversationsPerMonth)} a month
+              </p>
+            )}
 
             <div className="cost-card__foot">
               <span>
-                cost/user <b>{formatMoney(scaled.costPerUser)}</b>
+                Per user <b>{formatMoney(scaled.costPerUser)}</b>
               </span>
               <span>
-                margin{' '}
-                <b className={scaled.margin !== null && scaled.margin < 0 ? 'value--cost' : 'value--save'}>
+                Margin{' '}
+                {/* Green is for savings and the cheapest; a margin is only colored when it is a loss. */}
+                <b className={scaled.margin !== null && scaled.margin < 0 ? 'value--cost' : undefined}>
                   {scaled.margin !== null ? formatPercent(scaled.margin) : '—'}
                 </b>
               </span>
