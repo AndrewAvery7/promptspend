@@ -459,11 +459,6 @@ describe('email lifecycle', () => {
     const old = await issueToken(env.TOKEN_SECRET!, 'preferences', id, Date.now() - 86_400_000);
     expect(await open(old)).toBe(200);
 
-    const columns = (await env.DB.prepare(`PRAGMA table_info(email_subscribers)`).all<{ name: string }>())
-      .results;
-    if (!columns.some(({ name }) => name === 'links_valid_from')) {
-      await env.DB.exec('ALTER TABLE email_subscribers ADD COLUMN links_valid_from TEXT');
-    }
     await env.DB.prepare('UPDATE email_subscribers SET links_valid_from = ? WHERE id = ?')
       .bind(new Date(Date.now() - 3_600_000).toISOString(), id)
       .run();
