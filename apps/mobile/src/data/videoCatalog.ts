@@ -2,18 +2,19 @@
  * The video-model catalog, loaded the way `catalog.ts` loads the text one,
  * but from its own file and its own cache.
  *
- * Video prices live in https://promptspend.com/data/video.json, never in
+ * Video prices live in https://promptspend.com/data/v2/video.json, never in
  * pricing.json or the image catalog, and this is the only app file that opens
  * it. The text loader (`catalog.ts`) never reads it, the text and image screens
  * never import this file, and this file never reads the other two catalogs:
  * `src/lib/__tests__/videoNoMixing-test.ts` and the website's
  * `src/lib/video/no-mixing.test.ts` hold both lines.
  */
-import { assertVideoCatalog, type VideoCatalog } from '@promptspend/core';
+import { readVideoCatalog, type VideoCatalog } from '@promptspend/core';
 import { looksLikeVideoCatalog } from '@promptspend/core/video/estimate';
-import { Platform } from 'react-native';
 
-const VIDEO_URL = 'https://promptspend.com/data/video.json';
+import { readPriceFile, skippedNotice, writePriceFile } from './priceFiles';
+
+const VIDEO_URL = 'https://promptspend.com/data/v2/video.json';
 const CACHE_FILE = 'promptspend-video-v1.json';
 export const VIDEO_CATALOG_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export const VIDEO_CATALOG_TIMEOUT_MS = 8_000;
@@ -23,8 +24,14 @@ export interface VideoCacheEnvelope {
   video: unknown;
 }
 
+interface CachedVideoCatalog {
+  envelope: VideoCacheEnvelope;
+  catalog: VideoCatalog;
+  skipped?: string[];
+}
+
 export interface MobileVideoCatalogCache {
-  read(): Promise<{ envelope: VideoCacheEnvelope; catalog: VideoCatalog } | null>;
+  read(): Promise<CachedVideoCatalog | null>;
   write(envelope: VideoCacheEnvelope): Promise<void>;
 }
 
@@ -42,24 +49,22 @@ interface LoadVideoCatalogOptions {
   timeoutMs?: number;
 }
 
-/** The full validator from the shared core, after a cheap shape check. */
-export function validatedVideoCatalog(value: unknown): VideoCatalog {
+/** The shared core's reader, after a cheap shape check. Unreadable models are left out and named. */
+export function validatedVideoCatalog(value: unknown): { catalog: VideoCatalog; skipped: string[] } {
   if (!looksLikeVideoCatalog(value)) throw new Error('Not a video catalog');
-  assertVideoCatalog(value);
-  if (value.models.length === 0) throw new Error('Video catalog has no models');
-  return value;
+  const read = readVideoCatalog(value);
+  if (read.catalog.models.length === 0) throw new Error('Video catalog has no models');
+  return read;
 }
 
-export function parseVideoCacheRecord(
-  value: unknown,
-): { envelope: VideoCacheEnvelope; catalog: VideoCatalog } | null {
+export function parseVideoCacheRecord(value: unknown): CachedVideoCatalog | null {
   if (typeof value !== 'object' || value === null) return null;
   const envelope = value as Partial<VideoCacheEnvelope>;
   if (typeof envelope.cachedAt !== 'string' || Number.isNaN(Date.parse(envelope.cachedAt))) return null;
   try {
     return {
       envelope: { cachedAt: envelope.cachedAt, video: envelope.video },
-      catalog: validatedVideoCatalog(envelope.video),
+      ...validatedVideoCatalog(envelope.video),
     };
   } catch {
     return null;
@@ -72,29 +77,10 @@ export function isVideoCatalogFresh(refreshedAt: Date | null | undefined, now = 
   return Number.isFinite(age) && age >= 0 && age < VIDEO_CATALOG_MAX_AGE_MS;
 }
 
-async function readDeviceCache(): Promise<{ envelope: VideoCacheEnvelope; catalog: VideoCatalog } | null> {
-  if (Platform.OS === 'web') return null;
-  try {
-    const { File, Paths } = await import('expo-file-system');
-    const cacheFile = new File(Paths.cache, CACHE_FILE);
-    if (!cacheFile.exists) return null;
-    return parseVideoCacheRecord(JSON.parse(await cacheFile.text()));
-  } catch {
-    return null;
-  }
-}
-
-async function writeDeviceCache(envelope: VideoCacheEnvelope): Promise<void> {
-  if (Platform.OS === 'web') return;
-  try {
-    const { File, Paths } = await import('expo-file-system');
-    new File(Paths.cache, CACHE_FILE).write(JSON.stringify(envelope));
-  } catch {
-    // A full or read-only device must not stop the Video section working.
-  }
-}
-
-const DEVICE_CACHE: MobileVideoCatalogCache = { read: readDeviceCache, write: writeDeviceCache };
+const DEVICE_CACHE: MobileVideoCatalogCache = {
+  read: async () => parseVideoCacheRecord(await readPriceFile(CACHE_FILE)),
+  write: (envelope) => writePriceFile(CACHE_FILE, envelope),
+};
 
 async function fetchJson(url: string, fetcher: typeof fetch, timeoutMs: number): Promise<unknown> {
   const controller = new AbortController();
@@ -119,8 +105,23 @@ async function fetchJson(url: string, fetcher: typeof fetch, timeoutMs: number):
   }
 }
 
+/** The video prices saved on this device, if still inside the 24-hour ceiling. */
+export async function readSavedVideoCatalog(
+  options: Pick<LoadVideoCatalogOptions, 'cache'> & { now?: Date } = {},
+): Promise<MobileVideoCatalogResult | null> {
+  const cached = await (options.cache ?? DEVICE_CACHE).read().catch(() => null);
+  const refreshedAt = cached && new Date(cached.envelope.cachedAt);
+  if (!cached || !isVideoCatalogFresh(refreshedAt, options.now)) return null;
+  return {
+    catalog: cached.catalog,
+    source: 'cache',
+    refreshedAt: refreshedAt!,
+    warning: skippedNotice(cached.skipped ?? []),
+  };
+}
+
 /**
- * Download and validate the video catalog. A good download is cached for up to
+ * Download and validate the video catalog. A good download is kept for up to
  * 24 hours; if a refresh fails, only a still-current validated copy is used.
  * Older prices fail closed, exactly like the text catalog.
  */
@@ -130,28 +131,31 @@ export async function loadMobileVideoCatalog(
   const configuredNow = options.now;
   const clock = typeof configuredNow === 'function' ? configuredNow : () => configuredNow ?? new Date();
   const cache = options.cache ?? DEVICE_CACHE;
-  const cached = await cache.read().catch(() => null);
   try {
     const video = await fetchJson(
       VIDEO_URL,
       options.fetcher ?? fetch,
       options.timeoutMs ?? VIDEO_CATALOG_TIMEOUT_MS,
     );
-    const catalog = validatedVideoCatalog(video);
+    const { catalog, skipped } = validatedVideoCatalog(video);
     const now = clock();
     await cache.write({ cachedAt: now.toISOString(), video }).catch(() => undefined);
-    return { catalog, source: 'network', refreshedAt: now, warning: null };
+    return { catalog, source: 'network', refreshedAt: now, warning: skippedNotice(skipped) };
   } catch {
-    if (cached && isVideoCatalogFresh(new Date(cached.envelope.cachedAt), clock())) {
-      return {
-        catalog: cached.catalog,
-        source: 'cache',
-        refreshedAt: new Date(cached.envelope.cachedAt),
-        warning: 'Live video prices could not be refreshed. Showing the last validated download.',
-      };
+    const saved = await readSavedVideoCatalog({ cache, now: clock() });
+    if (!saved) {
+      throw new Error(
+        'Video prices are unavailable until PromptSpend can download a current validated catalog.',
+      );
     }
-    throw new Error(
-      'Video prices are unavailable until PromptSpend can download a current validated catalog.',
-    );
+    return {
+      ...saved,
+      warning: [
+        'Live video prices could not be refreshed. Showing the last validated download.',
+        saved.warning,
+      ]
+        .filter(Boolean)
+        .join(' '),
+    };
   }
 }

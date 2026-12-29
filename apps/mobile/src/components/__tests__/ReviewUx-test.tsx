@@ -11,6 +11,9 @@ import { LearnSection } from '@/components/LearnSection';
 import { fetchAlertsConfig, subscribeEmailAlerts } from '@/lib/emailAlerts';
 
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn() }));
+jest.mock('@/state/useLaunchState', () => ({
+  useLaunchState: () => ({ favorites: [], hydrated: true, persistenceBlocked: false, savedScenarios: [] }),
+}));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn() }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));
 jest.mock('react-native-safe-area-context', () => {
