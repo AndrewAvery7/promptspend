@@ -343,7 +343,7 @@ describe('documents that do not need the catalog', () => {
   });
 
   it('declares its content signals rather than leaving a crawler to guess', async () => {
-    // Vendors' own list prices, republished under MIT. Nothing to reserve.
+    // Vendors' own list prices, republished under CC BY 4.0. Nothing to reserve.
     const robots = await (await get('/robots.txt')).text();
     expect(robots).toContain('Content-Signal: search=yes, ai-input=yes, ai-train=yes');
     expect(robots).toContain('/llms.txt');
@@ -437,7 +437,7 @@ describe('catalog endpoints', () => {
   it('quotes a display name containing a comma and a quote, per RFC 4180', async () => {
     const csv = await (await get('/v1/prices.csv')).text();
     expect(csv.split('\r\n')[0]).toBe(
-      'id,provider,displayName,input,output,cachedInput,cacheWrite,contextWindow,maxOutput,status,lastVerified,promotionalUntil,standardInput,standardOutput,cacheStoragePerMillionTokenHour,cacheWrite1h,maxInput,limitsSource,specialty,basedOn,access,limitsEstimated',
+      'id,provider,displayName,input,output,cachedInput,cacheWrite,contextWindow,maxOutput,status,lastVerified,promotionalUntil,standardInput,standardOutput,cacheStoragePerMillionTokenHour,cacheWrite1h,maxInput,limitsSource,specialty,basedOn,access,limitsEstimated,source,needsReview,lastChanged,hasLongContextRates',
     );
     expect(csv).toContain('"Claude, ""the Opus"" 5"');
   });

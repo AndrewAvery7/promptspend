@@ -856,12 +856,16 @@ describe('the open-data page', () => {
     history: { firstDate: '2026-07-01', rows: 240, lastChangeDate: '2026-10-28' },
   };
 
-  it('describes three datasets with their licenses', () => {
+  it('describes three datasets under the one data license', () => {
     const html = renderDataPage(input, recordingContext());
     expect(html.match(/"@type":\s*"Dataset"/g)).toHaveLength(3);
-    expect(html).toContain('MIT');
+    expect(html.match(/"license":\s*"https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/"/g)).toHaveLength(
+      3,
+    );
     expect(html).toContain('CC BY 4.0');
-    expect(html).toContain('creativecommons.org/licenses/by/4.0/');
+    expect(html).toContain('Prices: PromptSpend (promptspend.com)');
+    // The code's own license is still stated.
+    expect(html).toContain('MIT');
     // Copies released before the switch keep their public-domain dedication.
     expect(html).toContain('CC0');
     expect(html).toContain('10.5281/zenodo.23170741');

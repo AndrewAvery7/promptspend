@@ -253,7 +253,7 @@ export function DataView({ catalog, theme, onToast, followModels }: DataViewProp
               <article>
                 <h3>In your own code</h3>
                 <p>
-                  A free, keyless, CORS-open API. No account, no key, no rate limit. JSON, CSV and OpenAPI
+                  A free, keyless, CORS-open API. No account and no key. JSON, CSV and OpenAPI
                   3.1.
                 </p>
                 {/* `tabIndex` because this scrolls: `.build-grid pre` is

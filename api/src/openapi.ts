@@ -1,3 +1,118 @@
+import { DATA_LICENSE } from '../../src/lib/license';
+import { CHANGE_KINDS, type ChangeRow, type PriceRow } from './catalog';
+import { ERROR_CODES, type ErrorCode } from './http';
+import { API_PER_MINUTE, MCP_PER_MINUTE } from './limits';
+
+interface Field {
+  type: string | string[];
+  description: string;
+  format?: string;
+  enum?: readonly string[];
+}
+
+/**
+ * Every column of a `/v1/prices` row, in the order returned. The hub's field
+ * table is built from this too, and `Record<keyof PriceRow>` makes a field
+ * added to the row without a description a compile error.
+ */
+export const PRICE_FIELDS: Record<keyof PriceRow, Field> = {
+  id: { type: 'string', description: 'Stable model id. Use it in /v1/models/{id}.' },
+  provider: { type: 'string', description: 'Provider id, as listed by /v1/providers.' },
+  displayName: { type: 'string', description: 'Name to show a person.' },
+  input: { type: 'number', description: 'Input rate in force today, promotion included.' },
+  output: { type: 'number', description: 'Output rate in force today, promotion included.' },
+  cachedInput: { type: ['number', 'null'], description: 'Rate for input read from the prompt cache.' },
+  cacheWrite: { type: ['number', 'null'], description: 'Rate for writing the prompt cache.' },
+  cacheWrite1h: { type: ['number', 'null'], description: 'Cache write kept for one hour, where sold.' },
+  cacheStoragePerMillionTokenHour: {
+    type: ['number', 'null'],
+    description: 'Separate charge for keeping a cache, per million tokens per hour.',
+  },
+  contextWindow: { type: 'integer', description: 'Total input and output context, in tokens.' },
+  maxInput: { type: ['integer', 'null'], description: 'Separate input ceiling, when known.' },
+  maxOutput: { type: ['integer', 'null'], description: 'Largest reply, in tokens, when known.' },
+  limitsSource: {
+    type: ['string', 'null'],
+    format: 'uri',
+    description: 'Vendor page the token limits came from.',
+  },
+  status: {
+    type: 'string',
+    enum: ['current', 'legacy', 'deprecated'],
+    description: 'current, legacy or deprecated.',
+  },
+  lastVerified: {
+    type: 'string',
+    format: 'date',
+    description: 'Day the price was last confirmed against its source.',
+  },
+  promotionalUntil: {
+    type: ['string', 'null'],
+    format: 'date',
+    description: 'Last day of a promotional rate now in force.',
+  },
+  standardInput: { type: ['number', 'null'], description: 'Input rate after the promotion ends.' },
+  standardOutput: { type: ['number', 'null'], description: 'Output rate after the promotion ends.' },
+  specialty: {
+    type: ['string', 'null'],
+    description:
+      'Specialized-model group (healthcare, legal, life-sciences, cybersecurity), or null for a general-purpose model.',
+  },
+  basedOn: {
+    type: ['string', 'null'],
+    description: 'General model a specialized configuration is based on.',
+  },
+  access: { type: ['string', 'null'], description: 'Who can use a specialized model.' },
+  limitsEstimated: { type: 'boolean', description: 'True when the token limits are an estimate.' },
+  source: {
+    type: 'string',
+    enum: ['vendor', 'litellm', 'openrouter'],
+    description:
+      "Where the price was read: vendor (the vendor's own page), litellm or openrouter (community catalogs).",
+  },
+  needsReview: {
+    type: 'boolean',
+    description: 'True while the price awaits a human check. Do not present it as settled.',
+  },
+  lastChanged: {
+    type: ['string', 'null'],
+    format: 'date',
+    description: 'Day the published rate last moved. Null means no change is on record.',
+  },
+  hasLongContextRates: {
+    type: 'boolean',
+    description: 'True when a long request is billed at higher rates; /v1/models has them.',
+  },
+};
+
+const CHANGE_FIELDS: Record<keyof ChangeRow, Field> = {
+  date: { type: 'string', format: 'date', description: 'UTC day PromptSpend published the change.' },
+  model: { type: 'string', description: 'Model id.' },
+  displayName: { type: ['string', 'null'], description: 'Name at the time.' },
+  provider: { type: ['string', 'null'], description: 'Provider id.' },
+  change: {
+    type: 'string',
+    enum: CHANGE_KINDS,
+    description:
+      'price: the vendor moved a rate. correction: PromptSpend had misread the page. listed and delisted: the model entered or left the catalog. coverage: a rate started or stopped being recorded.',
+  },
+  field: { type: 'string', description: 'Which rate, dotted for nested tiers, e.g. longContext.input.' },
+  from: {
+    type: ['number', 'string', 'null'],
+    description: 'Value before. Null means not on record: not zero, not free.',
+  },
+  to: { type: ['number', 'string', 'null'], description: 'Value after. Null means not on record.' },
+  unit: { type: ['string', 'null'], description: 'Unit of from and to.' },
+  source: { type: ['string', 'null'], description: 'Where the value was read.' },
+  sourceUrl: { type: ['string', 'null'], description: 'Vendor page it was read from, when there is one.' },
+};
+
+const warningsField = {
+  type: 'array',
+  items: { type: 'string' },
+  description: 'Present only when part of the request was ignored, such as an unknown parameter.',
+};
+
 /**
  * The OpenAPI description, generated from the origin the request arrived on.
  *
@@ -131,7 +246,18 @@ export function openApiDocument(origin: string): unknown {
       },
       tokenizer: {
         type: 'object',
+        required: ['kind'],
         description: 'Either an exact tiktoken encoding or a characters-per-token estimate.',
+        properties: {
+          kind: { type: 'string', enum: ['tiktoken', 'approx'] },
+          encoding: { type: 'string', description: 'With kind tiktoken: the encoding to use.' },
+          charsPerToken: { type: 'number', description: 'With kind approx: average characters per token.' },
+          cjkCharsPerToken: {
+            type: 'number',
+            description: 'With kind approx: the same for Chinese, Japanese and Korean text.',
+          },
+          note: { type: 'string', description: 'Where the estimate comes from.' },
+        },
       },
       provenance: {
         type: 'object',
@@ -155,7 +281,31 @@ export function openApiDocument(origin: string): unknown {
     },
   };
 
+  const provider = {
+    type: 'object',
+    required: ['id', 'name', 'country', 'models'],
+    properties: {
+      id: { type: 'string', example: 'anthropic' },
+      name: { type: 'string', example: 'Anthropic' },
+      country: { type: 'string', example: 'US', description: 'ISO 3166 two-letter code.' },
+      pricingUrl: { type: 'string', format: 'uri', description: "The provider's own price page." },
+      models: { type: 'integer', description: 'How many models it has here, aliases included.' },
+    },
+  };
+
+  const sharedHeaders = {
+    ETag: {
+      schema: { type: 'string' },
+      description: 'Changes when the body does. Send it back as If-None-Match to get a 304.',
+    },
+    Link: { schema: { type: 'string' }, description: `The license, ${DATA_LICENSE.name}, as rel="license".` },
+    'X-PromptSpend-Warning': {
+      schema: { type: 'string' },
+      description: 'Present when part of the request was ignored, such as an unknown parameter.',
+    },
+  };
   const freshnessHeaders = {
+    ...sharedHeaders,
     'X-PromptSpend-Generated-At': {
       schema: { type: 'string', format: 'date-time' },
       description: 'When the underlying catalog was generated.',
@@ -163,7 +313,7 @@ export function openApiDocument(origin: string): unknown {
     'X-PromptSpend-Stale': {
       schema: { type: 'string', enum: ['true'] },
       description:
-        'Present when a retained copy is served, the catalog exceeds the 48-hour ceiling, or the sync manifest is degraded.',
+        'Present when a retained copy is served, the catalog exceeds the 48-hour ceiling, or the daily check is degraded.',
     },
   };
 
@@ -186,66 +336,74 @@ export function openApiDocument(origin: string): unknown {
       description: 'Routing aliases are excluded by default so one product is not counted twice.',
     },
   ];
-  const commonErrors = {
-    '405': { description: 'Only GET and HEAD are supported here. (POST is accepted only at /mcp.)' },
-    '503': { description: 'The catalog could not be read or is outside the freshness contract.' },
-  };
-  const priceRow = {
+  const jsonBody = (schema: unknown) => ({ 'application/json': { schema } });
+  const error = {
     type: 'object',
-    required: [
-      'id',
-      'provider',
-      'displayName',
-      'input',
-      'output',
-      'cachedInput',
-      'cacheWrite',
-      'cacheWrite1h',
-      'cacheStoragePerMillionTokenHour',
-      'contextWindow',
-      'maxInput',
-      'maxOutput',
-      'limitsSource',
-      'status',
-      'lastVerified',
-      'promotionalUntil',
-      'standardInput',
-      'standardOutput',
-      'specialty',
-      'basedOn',
-      'access',
-      'limitsEstimated',
-    ],
+    required: ['error', 'code', 'docs'],
     properties: {
-      id: { type: 'string' },
-      provider: { type: 'string' },
-      displayName: { type: 'string' },
-      input: { type: 'number' },
-      output: { type: 'number' },
-      cachedInput: { type: ['number', 'null'] },
-      cacheWrite: { type: ['number', 'null'] },
-      cacheWrite1h: { type: ['number', 'null'] },
-      cacheStoragePerMillionTokenHour: { type: ['number', 'null'] },
-      contextWindow: { type: 'integer', description: 'Total input and output context.' },
-      maxInput: { type: ['integer', 'null'], description: 'Separate input ceiling, when known.' },
-      maxOutput: { type: ['integer', 'null'] },
-      limitsSource: { type: ['string', 'null'], format: 'uri' },
-      status: { type: 'string' },
-      lastVerified: { type: 'string', format: 'date' },
-      promotionalUntil: { type: ['string', 'null'], format: 'date' },
-      standardInput: { type: ['number', 'null'] },
-      standardOutput: { type: ['number', 'null'] },
-      specialty: {
-        type: ['string', 'null'],
-        description:
-          "Specialized-model group ('healthcare', 'legal', 'life-sciences', 'cybersecurity'), or null for a general-purpose model.",
+      error: { type: 'string', description: 'What went wrong, for a person. The wording may change.' },
+      code: {
+        type: 'string',
+        enum: Object.keys(ERROR_CODES),
+        description: 'What went wrong, for a program. Fixed.',
       },
-      basedOn: {
-        type: ['string', 'null'],
-        description: 'General model a specialized configuration is based on.',
-      },
-      access: { type: ['string', 'null'], description: 'Who can use a specialized model.' },
-      limitsEstimated: { type: 'boolean', description: 'True when the token limits are an estimate.' },
+      docs: { type: 'string', format: 'uri' },
+    },
+  };
+  /** The error responses an endpoint can really give, one entry per status. */
+  const errors = (...codes: ErrorCode[]) => {
+    const all: ErrorCode[] = [...codes, 'method_not_allowed', 'rate_limited', 'internal_error'];
+    const responses: Record<string, unknown> = {};
+    for (const code of all) {
+      const { status, meaning } = ERROR_CODES[code];
+      responses[status] = {
+        description: `${code}: ${meaning}`,
+        ...(status === 429
+          ? { headers: { 'Retry-After': { schema: { type: 'integer' }, description: 'Seconds to wait.' } } }
+          : {}),
+        content: jsonBody(error),
+      };
+    }
+    return responses;
+  };
+  const notModified = {
+    '304': { description: 'Your copy is current: If-None-Match matched. No body.' },
+  };
+  const list = (key: string, item: unknown, extra: Record<string, unknown> = {}) => ({
+    type: 'object',
+    required: [...Object.keys(extra), 'count', key],
+    properties: {
+      ...extra,
+      count: { type: 'integer' },
+      [key]: { type: 'array', items: item },
+      warnings: warningsField,
+    },
+  });
+  const generatedAt = { type: 'string', format: 'date-time', description: 'When the catalog was built.' };
+  const priceRow = { type: 'object', required: Object.keys(PRICE_FIELDS), properties: PRICE_FIELDS };
+  const change = { type: 'object', required: Object.keys(CHANGE_FIELDS), properties: CHANGE_FIELDS };
+  const historySpan = {
+    through: { type: 'string', format: 'date', description: 'Last day the published history covers.' },
+    historyBegins: { type: 'string', format: 'date', description: 'First day on record.' },
+  };
+  const idParam = (description: string) => [
+    { name: 'id', in: 'path', required: true, schema: { type: 'string' }, description },
+  ];
+  const health = {
+    type: 'object',
+    required: ['ok', 'generatedAt', 'fetchedAt', 'stale', 'catalogAgeHours', 'models', 'providers'],
+    properties: {
+      ok: { type: 'boolean' },
+      generatedAt,
+      fetchedAt: { type: 'string', format: 'date-time' },
+      stale: { type: 'boolean' },
+      catalogAgeHours: { type: 'number' },
+      syncOutcome: { type: 'string', description: 'Result of the last daily check, or unknown.' },
+      syncSucceededAt: { type: ['string', 'null'], format: 'date-time' },
+      reason: { type: ['string', 'null'] },
+      models: { type: 'integer' },
+      providers: { type: 'integer' },
+      needsReview: { type: 'integer', description: 'How many prices await a human check.' },
     },
   };
 
@@ -253,7 +411,7 @@ export function openApiDocument(origin: string): unknown {
     openapi: '3.1.0',
     info: {
       title: 'PromptSpend Pricing API',
-      version: '1.0.0',
+      version: '1.1.0',
       summary: 'Current published API prices for large language models.',
       description: [
         'A read-only, unauthenticated, CORS-open view of the pricing catalog behind promptspend.com.',
@@ -263,9 +421,13 @@ export function openApiDocument(origin: string): unknown {
         'standard-tier, global-endpoint list prices in USD per 1,000,000 tokens. Regional premiums,',
         'priority tiers, server-side tool fees and negotiated discounts are not included.',
         '',
-        'No key, no account, no rate limit. Attribution is appreciated, not required.',
+        `No key and no account. Fair use is ${API_PER_MINUTE} requests a minute per address (${MCP_PER_MINUTE} at /mcp);`,
+        'past that the answer is 429 with Retry-After.',
+        '',
+        `The data is ${DATA_LICENSE.name}: use it for anything, including commercially, and credit PromptSpend`,
+        `where you show it, for example "${DATA_LICENSE.credit}". The code is MIT.`,
       ].join('\n'),
-      license: { name: 'MIT', url: 'https://github.com/AndrewAvery7/promptspend/blob/main/LICENSE' },
+      license: { name: DATA_LICENSE.name, url: DATA_LICENSE.url },
       contact: { name: 'PromptSpend', url: 'https://github.com/AndrewAvery7/promptspend' },
     },
     servers: [{ url: origin }],
@@ -279,21 +441,10 @@ export function openApiDocument(origin: string): unknown {
             '200': {
               description: 'The catalog.',
               headers: freshnessHeaders,
-              content: {
-                'application/json': {
-                  schema: {
-                    type: 'object',
-                    properties: {
-                      generatedAt: { type: 'string', format: 'date-time' },
-                      count: { type: 'integer' },
-                      models: { type: 'array', items: model },
-                    },
-                  },
-                },
-              },
+              content: jsonBody(list('models', model, { generatedAt })),
             },
-            '400': { description: 'A filter value is invalid.' },
-            ...commonErrors,
+            ...notModified,
+            ...errors('invalid_parameter', 'catalog_unavailable'),
           },
         },
       },
@@ -301,16 +452,60 @@ export function openApiDocument(origin: string): unknown {
         get: {
           summary: 'One model',
           operationId: 'getModel',
-          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          parameters: idParam('A model id from /v1/models.'),
+          responses: {
+            '200': { description: 'The model.', headers: freshnessHeaders, content: jsonBody(model) },
+            ...notModified,
+            ...errors('invalid_model_id', 'model_not_found', 'catalog_unavailable'),
+          },
+        },
+      },
+      '/v1/models/{id}/history': {
+        get: {
+          summary: 'Every recorded price change for one model, oldest first',
+          operationId: 'getModelHistory',
+          parameters: idParam('A model id, including one that has since been retired.'),
           responses: {
             '200': {
-              description: 'The model.',
-              headers: freshnessHeaders,
-              content: { 'application/json': { schema: model } },
+              description:
+                'What PromptSpend published for this model and when. The first rows are the day it was first tracked, which is not a launch date.',
+              headers: sharedHeaders,
+              content: jsonBody(list('changes', change, { model: { type: 'string' }, ...historySpan })),
             },
-            '404': { description: 'No model with that id.' },
-            '400': { description: 'The model id is not valid URL encoding.' },
-            ...commonErrors,
+            ...notModified,
+            ...errors('invalid_model_id', 'model_not_found', 'history_unavailable'),
+          },
+        },
+      },
+      '/v1/changes': {
+        get: {
+          summary: 'What changed since a day, newest first',
+          operationId: 'listChanges',
+          parameters: [
+            {
+              name: 'since',
+              in: 'query',
+              schema: { type: 'string', format: 'date' },
+              description: 'First UTC day to include, YYYY-MM-DD. Default: the last 30 days.',
+            },
+            {
+              name: 'change',
+              in: 'query',
+              schema: { type: 'string', enum: CHANGE_KINDS },
+              description: 'Only this kind of change. Use `price` for vendor repricing alone.',
+            },
+            listParams[0],
+          ],
+          responses: {
+            '200': {
+              description: 'One row for each rate that appeared, moved, was corrected or went away.',
+              headers: sharedHeaders,
+              content: jsonBody(
+                list('changes', change, { since: { type: 'string', format: 'date' }, ...historySpan }),
+              ),
+            },
+            ...notModified,
+            ...errors('invalid_parameter', 'history_unavailable'),
           },
         },
       },
@@ -322,26 +517,16 @@ export function openApiDocument(origin: string): unknown {
             '200': {
               description: 'The providers.',
               headers: freshnessHeaders,
-              content: {
-                'application/json': {
-                  schema: {
-                    type: 'object',
-                    properties: {
-                      generatedAt: { type: 'string', format: 'date-time' },
-                      count: { type: 'integer' },
-                      providers: { type: 'array', items: { type: 'object' } },
-                    },
-                  },
-                },
-              },
+              content: jsonBody(list('providers', provider, { generatedAt })),
             },
-            ...commonErrors,
+            ...notModified,
+            ...errors('catalog_unavailable'),
           },
         },
       },
       '/v1/prices': {
         get: {
-          summary: 'Flat price rows — the numbers and nothing else',
+          summary: 'Flat price rows: the numbers and where they came from',
           operationId: 'listPrices',
           parameters: listParams,
           responses: {
@@ -352,22 +537,10 @@ export function openApiDocument(origin: string): unknown {
                 '`standardInput` and `standardOutput` say when it lapses and what follows. Those ' +
                 'three are null otherwise. Use /v1/models for the full pricing object.',
               headers: freshnessHeaders,
-              content: {
-                'application/json': {
-                  schema: {
-                    type: 'object',
-                    properties: {
-                      generatedAt: { type: 'string', format: 'date-time' },
-                      unit: { type: 'string' },
-                      count: { type: 'integer' },
-                      prices: { type: 'array', items: priceRow },
-                    },
-                  },
-                },
-              },
+              content: jsonBody(list('prices', priceRow, { generatedAt, unit: { type: 'string' } })),
             },
-            '400': { description: 'A filter value is invalid.' },
-            ...commonErrors,
+            ...notModified,
+            ...errors('invalid_parameter', 'catalog_unavailable'),
           },
         },
       },
@@ -379,12 +552,14 @@ export function openApiDocument(origin: string): unknown {
           responses: {
             '200': {
               description:
-                'CSV, RFC 4180. Same columns as /v1/prices, in the order listed there; the three ' +
-                'promotional columns are appended last so a positional reader is unaffected.',
+                'CSV, RFC 4180, with a header row. The same fields as /v1/prices. New columns are only ever ' +
+                'added at the end, so read by name or by position. A text cell that a spreadsheet would run ' +
+                'as a formula starts with an apostrophe.',
+              headers: freshnessHeaders,
               content: { 'text/csv': { schema: { type: 'string' } } },
             },
-            '400': { description: 'A filter value is invalid.' },
-            ...commonErrors,
+            ...notModified,
+            ...errors('invalid_parameter', 'catalog_unavailable'),
           },
         },
       },
@@ -393,8 +568,49 @@ export function openApiDocument(origin: string): unknown {
           summary: 'Whether this API can see a valid, current catalog',
           operationId: 'health',
           responses: {
-            '200': { description: 'Healthy.' },
-            ...commonErrors,
+            '200': { description: 'Prices are fresh.', headers: freshnessHeaders, content: jsonBody(health) },
+            ...notModified,
+            ...errors(),
+            '503': {
+              description:
+                'Either prices are out of date (the health body, with ok false) or the catalog could not be read at all (the error body, catalog_unavailable). The other endpoints keep answering 200 with X-PromptSpend-Stale while prices are out of date.',
+              content: jsonBody({ anyOf: [health, error] }),
+            },
+          },
+        },
+      },
+      '/badge/{id}.svg': {
+        get: {
+          summary: "One model's price and confirmation date, as an image",
+          operationId: 'badgeSvg',
+          parameters: idParam('A model id. An unknown one draws a gray "model not found" badge.'),
+          responses: {
+            '200': {
+              description: 'Always 200, so an embedded image never breaks.',
+              content: { 'image/svg+xml': { schema: { type: 'string' } } },
+            },
+          },
+        },
+      },
+      '/badge/{id}.json': {
+        get: {
+          summary: 'The same badge for img.shields.io/endpoint',
+          operationId: 'badgeJson',
+          parameters: idParam('A model id.'),
+          responses: {
+            '200': {
+              description: 'The shields.io endpoint format.',
+              content: jsonBody({
+                type: 'object',
+                required: ['schemaVersion', 'label', 'message', 'color'],
+                properties: {
+                  schemaVersion: { type: 'integer' },
+                  label: { type: 'string' },
+                  message: { type: 'string' },
+                  color: { type: 'string' },
+                },
+              }),
+            },
           },
         },
       },

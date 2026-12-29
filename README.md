@@ -206,8 +206,8 @@ missing one by a day.
 
 ## Use the data yourself
 
-There is a free, keyless, CORS-open API at **[promptspend.dev](https://promptspend.dev)** — no account, no
-key, no rate limit:
+There is a free, keyless, CORS-open API at **[promptspend.dev](https://promptspend.dev)** — no account and
+no key:
 
 ```bash
 curl https://promptspend.dev/v1/prices          # flat rows: the numbers only
@@ -599,5 +599,7 @@ can have, and are explicitly in scope for a report.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). The self-hosted typefaces (Space Grotesk, IBM Plex Sans, JetBrains Mono)
+The code is MIT — see [LICENSE](LICENSE). The data (the price catalog, the price history, the free-tier facts and the
+pricing API's answers) is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) since 2026-12-29: use it for anything,
+and credit PromptSpend where you show it, for example "Prices: PromptSpend (promptspend.com)". The self-hosted typefaces (Space Grotesk, IBM Plex Sans, JetBrains Mono)
 are SIL Open Font License 1.1.

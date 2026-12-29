@@ -59,6 +59,21 @@ export function formatRate(dollarsPerMillion: number): string {
   return `$${Number(dollarsPerMillion.toFixed(3))}`;
 }
 
+/**
+ * A catalog price exactly as recorded, for places that quote a list price
+ * rather than work one out: `$1.25`, `$0.50`, `$0.035`, `$10`.
+ *
+ * `toFixed(2)` turned a $0.035 rate into $0.04 on the embeddable badge, 14%
+ * off, in other people's READMEs. A whole number stays whole; anything else
+ * gets at least two decimals and as many more as it needs.
+ */
+export function formatListPrice(dollarsPerMillion: number): string {
+  // Twelve places is far finer than any price and drops binary noise (0.1 + 0.2).
+  const exact = dollarsPerMillion.toFixed(12).replace(/0+$/, '');
+  const decimals = exact.length - exact.indexOf('.') - 1;
+  return `$${decimals === 0 ? exact.slice(0, -1) : dollarsPerMillion.toFixed(Math.max(2, decimals))}`;
+}
+
 export function formatContext(tokens: number): string {
   if (tokens >= 1_000_000) {
     const millions = tokens / 1_000_000;

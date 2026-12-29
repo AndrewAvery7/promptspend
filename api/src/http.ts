@@ -9,21 +9,58 @@
  * weakness of the design, it *is* the design — a browser-side cost calculator
  * somebody else builds should be able to use it.
  */
+import { DATA_LICENSE } from '../../src/lib/license';
 import { HUB_CONNECT_ORIGINS, HUB_IMG_ORIGINS, HUB_SCRIPT_ORIGINS } from './tracking';
 
+/**
+ * Every error this API can answer with, by its fixed code.
+ *
+ * The sentence in `error` may be reworded; the code may not. A program should
+ * branch on the code. The hub's errors table and the OpenAPI description are
+ * both built from this list, so neither can miss one.
+ */
+export const ERROR_CODES = {
+  invalid_parameter: { status: 400, meaning: 'A filter or date has a value that cannot mean anything.' },
+  invalid_model_id: { status: 400, meaning: 'The model id is not valid URL encoding.' },
+  unknown_endpoint: { status: 404, meaning: 'There is nothing at that address.' },
+  model_not_found: { status: 404, meaning: 'No model has that id. List them at /v1/models.' },
+  method_not_allowed: { status: 405, meaning: 'Everything except /mcp is read-only: use GET.' },
+  rate_limited: { status: 429, meaning: 'Too many requests from one address. Wait for Retry-After seconds.' },
+  internal_error: { status: 500, meaning: 'Something went wrong on our side.' },
+  catalog_unavailable: { status: 503, meaning: 'The price catalog could not be read. Try again shortly.' },
+  history_unavailable: { status: 503, meaning: 'The price history could not be read. Try again shortly.' },
+} as const satisfies Record<string, { status: number; meaning: string }>;
+
+export type ErrorCode = keyof typeof ERROR_CODES;
+
 export class ApiError extends Error {
+  readonly status: number;
   constructor(
-    readonly status: number,
+    readonly code: ErrorCode,
     message: string,
     /** For the log only. Never sent. */
     readonly detail?: string,
   ) {
     super(message);
+    this.status = ERROR_CODES[code].status;
   }
 }
 
-export const notFound = (what: string) => new ApiError(404, `${what} not found.`);
-export const badRequest = (message: string) => new ApiError(400, message);
+/** Fixed, not the request's own origin: an error is read long after, and often from a log. */
+export const ERROR_DOCS = 'https://promptspend.dev/#errors';
+
+/** `error` stays first and stays a sentence: clients written before the codes existed read it. */
+export function errorResponse(
+  code: ErrorCode,
+  message: string,
+  extraHeaders: Record<string, string> = {},
+): Response {
+  const response = json({ error: message, code, docs: ERROR_DOCS }, { status: ERROR_CODES[code].status });
+  // Never kept: a cached 404 or 429 would outlive its cause.
+  response.headers.set('Cache-Control', 'no-store');
+  for (const [name, value] of Object.entries(extraHeaders)) response.headers.set(name, value);
+  return response;
+}
 
 export function corsHeaders(): Record<string, string> {
   return {
@@ -33,7 +70,8 @@ export function corsHeaders(): Record<string, string> {
     'Access-Control-Max-Age': '86400',
     // Callers reading freshness from headers rather than the body need these
     // to survive a cross-origin fetch.
-    'Access-Control-Expose-Headers': 'ETag, X-PromptSpend-Generated-At, X-PromptSpend-Stale',
+    'Access-Control-Expose-Headers':
+      'ETag, Link, Retry-After, X-PromptSpend-Generated-At, X-PromptSpend-Stale, X-PromptSpend-Warning',
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'no-referrer',
   };
@@ -44,16 +82,37 @@ export interface Freshness {
   stale: boolean;
 }
 
+/** Says on every data answer what it may be used for. */
+export const LICENSE_LINK = `<${DATA_LICENSE.url}>; rel="license"`;
+
 /**
- * A weak ETag over the catalog's own timestamp.
+ * Gives a data answer an ETag made from its own bytes, and turns it into a 304
+ * when the caller already has them.
  *
- * Weak, not strong: two responses with the same catalog are semantically
- * identical but not necessarily byte-identical (key order in a filtered
- * projection, say). Claiming strong equivalence you have not verified is how
- * caches start serving the wrong body.
+ * It used to be made from the address and the catalog's timestamp. A promotion
+ * ends at midnight UTC without the catalog changing, so a caller asking
+ * politely was told "nothing changed" on the morning the price went up. The
+ * same happened after a deploy that changed the response. The body is the only
+ * thing that knows.
+ *
+ * Weak, because a proxy may compress the bytes on the way.
  */
-export function etagFor(path: string, generatedAt: string): string {
-  return `W/"${generatedAt}-${path}"`;
+export async function withEtag(request: Request, response: Response): Promise<Response> {
+  if (response.status !== 200) return response;
+  const body = await response.arrayBuffer();
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', body));
+  const tag = [...digest.subarray(0, 16)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  const headers = new Headers(response.headers);
+  headers.set('ETag', `W/"${tag}"`);
+
+  const asked = request.headers.get('If-None-Match');
+  // A list is allowed, and so is the strong form of the same tag.
+  const known = asked?.split(',').some((value) => value.trim().replace(/^W\//, '') === `"${tag}"`);
+  if (known) {
+    headers.delete('Content-Type');
+    return new Response(null, { status: 304, headers });
+  }
+  return new Response(body, { status: 200, headers });
 }
 
 interface JsonOptions {
@@ -61,11 +120,17 @@ interface JsonOptions {
   freshness?: Freshness;
   /** Seconds a shared cache may serve this without revalidating. */
   maxAge?: number;
-  etag?: string;
+  /** Said in a header as well as the body, so a CSV or a HEAD request carries it too. */
+  warnings?: string[];
+}
+
+/** Header values are Latin-1; a warning can quote whatever the caller typed. */
+function headerSafe(value: string): string {
+  return value.replace(/[^\x20-\x7e]/g, '?').slice(0, 500);
 }
 
 export function json(body: unknown, options: JsonOptions = {}): Response {
-  const { status = 200, freshness, maxAge = 300, etag } = options;
+  const { status = 200, freshness, maxAge = 300, warnings } = options;
   const headers: Record<string, string> = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': freshness?.stale
@@ -73,7 +138,7 @@ export function json(body: unknown, options: JsonOptions = {}): Response {
       : `public, max-age=${maxAge}, stale-while-revalidate=3600`,
     ...corsHeaders(),
   };
-  if (etag) headers.ETag = etag;
+  if (warnings?.length) headers['X-PromptSpend-Warning'] = headerSafe(warnings.join(' '));
   if (freshness) {
     headers['X-PromptSpend-Generated-At'] = freshness.generatedAt;
     // Only present when it is true. A header that says `false` on every
@@ -84,7 +149,7 @@ export function json(body: unknown, options: JsonOptions = {}): Response {
 }
 
 export function text(body: string, contentType: string, options: JsonOptions = {}): Response {
-  const { status = 200, freshness, maxAge = 300, etag } = options;
+  const { status = 200, freshness, maxAge = 300, warnings } = options;
   const headers: Record<string, string> = {
     'Content-Type': contentType,
     'Cache-Control': freshness?.stale
@@ -92,7 +157,7 @@ export function text(body: string, contentType: string, options: JsonOptions = {
       : `public, max-age=${maxAge}, stale-while-revalidate=3600`,
     ...corsHeaders(),
   };
-  if (etag) headers.ETag = etag;
+  if (warnings?.length) headers['X-PromptSpend-Warning'] = headerSafe(warnings.join(' '));
   if (freshness) {
     headers['X-PromptSpend-Generated-At'] = freshness.generatedAt;
     if (freshness.stale) headers['X-PromptSpend-Stale'] = 'true';
@@ -107,7 +172,11 @@ export function text(body: string, contentType: string, options: JsonOptions = {
  * project cannot — so the policy goes in a header rather than a meta tag, and
  * picks up `frame-ancestors`, which meta tags are not permitted to set.
  */
-export function html(body: string, maxAge = 3600): Response {
+export function html(body: string, { maxAge = 3600, tags = true } = {}): Response {
+  // A page without the visit tags (the status page) gets a policy without them.
+  const hosts = tags
+    ? { img: HUB_IMG_ORIGINS, script: ["'self'", ...HUB_SCRIPT_ORIGINS], connect: HUB_CONNECT_ORIGINS }
+    : { img: [], script: ["'none'"], connect: [] };
   return new Response(body, {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
@@ -118,9 +187,9 @@ export function html(body: string, maxAge = 3600): Response {
       'Content-Security-Policy': [
         "default-src 'none'",
         "style-src 'self'",
-        `img-src ${["'self'", 'data:', ...HUB_IMG_ORIGINS].join(' ')}`,
-        `script-src ${["'self'", ...HUB_SCRIPT_ORIGINS].join(' ')}`,
-        `connect-src ${["'self'", ...HUB_CONNECT_ORIGINS].join(' ')}`,
+        `img-src ${["'self'", 'data:', ...hosts.img].join(' ')}`,
+        `script-src ${hosts.script.join(' ')}`,
+        `connect-src ${["'self'", ...hosts.connect].join(' ')}`,
         "base-uri 'self'",
         "form-action 'none'",
         "frame-ancestors 'none'",
@@ -129,20 +198,5 @@ export function html(body: string, maxAge = 3600): Response {
       'X-Content-Type-Options': 'nosniff',
       ...corsHeaders(),
     },
-  });
-}
-
-/** 304 when the caller already has this exact version. */
-export function notModified(etag: string, freshness: Freshness): Response {
-  const headers: Record<string, string> = {
-    ETag: etag,
-    'Cache-Control': freshness.stale ? 'public, max-age=0, must-revalidate' : 'public, max-age=300',
-    'X-PromptSpend-Generated-At': freshness.generatedAt,
-    ...corsHeaders(),
-  };
-  if (freshness.stale) headers['X-PromptSpend-Stale'] = 'true';
-  return new Response(null, {
-    status: 304,
-    headers,
   });
 }

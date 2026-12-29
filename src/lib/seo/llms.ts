@@ -15,6 +15,7 @@
  * is worse than no number at all.
  */
 
+import { DATA_LICENSE } from '@/lib/license';
 import { untilPromoEnds } from '../pricing/promo';
 import { blendedPricing, type PageSet } from './pages';
 import { VERDICT_LABEL, type FreeTierPageSet } from './free-tier-pages';
@@ -120,7 +121,7 @@ ${writing
 - [Claude token cost calculator](${siteUrl}/claude-token-cost-calculator/): the cost of a Claude API request from its input, output, cache write and cache read tokens, standard or batch, on every Claude model
 - [Changes and new models](${siteUrl}/changes/): every model added and every recorded price change, newest first, vendor repricing labeled apart from corrections. New models only: ${siteUrl}/changes/#new-models
 - [Price changes as an Atom feed](${siteUrl}/feed.xml): new models, price changes and corrections, one entry a day
-- [Open data](${siteUrl}/data/): the catalog (MIT), the price history (CC BY 4.0: credit PromptSpend) and the free-tier facts, with licenses and an archived DOI
+- [Open data](${siteUrl}/data/): the catalog, the price history and the free-tier facts, all ${DATA_LICENSE.name} (credit PromptSpend), with an archived DOI
 `
       : '';
   const freeTierSection = freeTiers
@@ -243,10 +244,11 @@ ${freeTierSection}${imagesSection(siteUrl, images)}${videoSection(siteUrl, video
 
 ## License
 
-MIT. Use the data in anything, including commercially. Attribution is
-appreciated and not required; a link to ${siteUrl} helps.
+The data is ${DATA_LICENSE.name} (${DATA_LICENSE.url}).
+Use it in anything, including commercially, and credit PromptSpend where you
+show or republish it, for example: "${DATA_LICENSE.credit}".
 
-Source: https://github.com/AndrewAvery7/promptspend
+The code is MIT: https://github.com/AndrewAvery7/promptspend
 `;
 }
 
@@ -336,7 +338,8 @@ ${rows.join('\n')}
 
 ## License
 
-MIT. Source: https://github.com/AndrewAvery7/promptspend
+Data: ${DATA_LICENSE.name} (${DATA_LICENSE.url}), credit "${DATA_LICENSE.credit}".
+Code: MIT, https://github.com/AndrewAvery7/promptspend
 `;
 }
 
