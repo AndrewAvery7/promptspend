@@ -627,6 +627,38 @@ describe('pricing an agent run', () => {
   });
 });
 
+describe('the budget brief', () => {
+  // jsdom has the element but not the two methods that open and close it.
+  beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+      this.dispatchEvent(new Event('close'));
+    };
+  });
+
+  it('gives a range, an alert level and a link to the estimate, and closes', async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, '', '/?m=claude-sonnet-5&sys=800&usr=400&out=900&t=6&cpd=1000');
+    await renderApp();
+    const open = await screen.findByRole('button', { name: 'Budget brief' });
+    await user.click(open);
+    // Worked by hand in src/lib/engine/range.test.ts at $2 and $10 a million;
+    // the fixture's $3 and $15 are half as much again.
+    const brief = await screen.findByRole('dialog', { name: 'AI budget brief: Claude Sonnet 5' });
+    expect(brief).toHaveTextContent('Likely $4,833 a month. Plan for anything from $3,922 to $12,110.');
+    expect(brief).toHaveTextContent('Set a spending alert at $6,500 a month.');
+    expect(within(brief).getByRole('link', { name: 'Open this estimate' })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/estimate\/\?.*m=claude-sonnet-5/),
+    );
+    await user.click(within(brief).getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+});
+
 describe('Compare answers a buying question', () => {
   const rowNames = (table: HTMLElement) =>
     within(table)

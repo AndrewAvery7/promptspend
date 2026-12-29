@@ -90,6 +90,7 @@ export function EstimateView({
   onFollowAlerts,
 }: EstimateViewProps) {
   const { scenario, fields, rows } = estimator;
+  const [brief, setBrief] = useState(false);
   const primaryModel = catalog.get(scenario.modelIds[0] ?? '');
   const primaryTokens = primaryModel ? estimator.tokensForModel(primaryModel) : null;
   /** A size as it is priced: counted from pasted text, or set by the slider. */
@@ -417,6 +418,14 @@ export function EstimateView({
                 >
                   Export <span className="visually-hidden">as CSV</span>
                 </button>
+                <button
+                  type="button"
+                  className="button"
+                  disabled={rows.length === 0}
+                  onClick={() => setBrief(true)}
+                >
+                  Budget brief
+                </button>
               </div>
               {/* Two facts, one pill: is anybody still checking, and have the
                   prices moved. What it must never do is name a date to fill
@@ -432,6 +441,11 @@ export function EstimateView({
               successRate={agent ? scenario.successRate : undefined}
               asOf={asOf}
             />
+            {brief && (
+              <LazyView onShown={noop}>
+                <BudgetBrief estimator={estimator} catalog={catalog} onClose={() => setBrief(false)} />
+              </LazyView>
+            )}
             {rows.length > 1 && <SavingsCallout rows={rows} agent={agent} />}
           </section>
 
@@ -640,6 +654,7 @@ function Assumptions({ estimator }: { estimator: Estimator }) {
 const MoreSettings = lazy(() => import('./MoreSettings'));
 const AgentSettings = lazy(() => import('./AgentSettings'));
 const RunBuildUp = lazy(() => import('./RunBuildUp'));
+const BudgetBrief = lazy(() => import('./BudgetBrief'));
 const noop = () => undefined;
 
 function shareLink(scenario: Scenario, onToast: (message: string) => void) {
