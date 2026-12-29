@@ -6,6 +6,7 @@ import { Alert, Platform, Pressable, Share, StyleSheet, View } from 'react-nativ
 
 import { AppText as Text } from '@/components/AppText';
 import { effectivePricing, encodeScenario, type Catalog, type ComparisonRow } from '@promptspend/core';
+import { hasExactTokenizer } from '@promptspend/core/tokenize/exact';
 
 import type { PromptFieldKey } from '@/lib/promptInput';
 import type { MobileTheme } from '@/theme/tokens';
@@ -27,6 +28,8 @@ interface ScenarioActionsProps {
   modelIds: readonly string[];
   outputTokens: number;
   pastedFields: readonly PromptFieldKey[];
+  /** Every pasted text has an exact count for OpenAI models. */
+  pastedTextCounted?: boolean;
   pricingAsOf: Date;
   reasoningMultiplier: number;
   revenuePerUserPerMonth: number;
@@ -236,6 +239,7 @@ export function buildScenarioUrl(props: ScenarioActionsProps): string {
 }
 
 export function csvForRows(props: ScenarioActionsProps): string {
+  const counted = props.pastedFields.length > 0 && props.pastedTextCounted;
   const assumptions = [...new Set(props.rows.flatMap((row) => row.breakdown.assumptions))];
   const warnings = [...new Set(props.rows.flatMap((row) => row.breakdown.warnings))];
   const rows: unknown[][] = [
@@ -287,7 +291,9 @@ export function csvForRows(props: ScenarioActionsProps): string {
         model.provenance.lastVerified,
         model.provenance.verifiedUrl ?? props.catalog.provider(model)?.pricingUrl ?? '',
         model.provenance.needsReview ? 'yes' : 'no',
-        model.tokenizer.kind === 'tiktoken' ? `estimated:${model.tokenizer.encoding}` : 'estimated:ratio',
+        model.tokenizer.kind === 'tiktoken'
+          ? `${counted && hasExactTokenizer(model.tokenizer) ? 'exact' : 'estimated'}:${model.tokenizer.encoding}`
+          : 'estimated:ratio',
         pricing.input,
         pricing.output,
         pricing.cachedInput ?? '',

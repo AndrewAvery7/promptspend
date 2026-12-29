@@ -8,6 +8,7 @@ import {
   type Scale,
   type Workload,
 } from '@promptspend/core';
+import { hasExactTokenizer } from '@promptspend/core/tokenize/exact';
 
 export const MAX_PASTE_CHARS = 200_000;
 
@@ -17,6 +18,8 @@ export type PromptInputMode = 'tokens' | 'text';
 export interface PromptInputFieldState {
   mode: PromptInputMode;
   text: string;
+  /** The text's count with OpenAI's own token list, once it is ready. */
+  openAiTokens?: number;
 }
 
 export type PromptInputState = Record<PromptFieldKey, PromptInputFieldState>;
@@ -41,7 +44,25 @@ export function promptFieldTokens(
   fallbackTokens: number,
   model: Model,
 ): number {
-  return state.mode === 'text' ? estimateTokens(state.text, model.tokenizer) : fallbackTokens;
+  if (state.mode !== 'text') return fallbackTokens;
+  return isExactCount(state, model) ? state.openAiTokens! : estimateTokens(state.text, model.tokenizer);
+}
+
+/** Whether `promptFieldTokens` counts this field's text rather than estimating it. */
+export function isExactCount(state: PromptInputFieldState, model: Model): boolean {
+  return state.mode === 'text' && state.openAiTokens !== undefined && hasExactTokenizer(model.tokenizer);
+}
+
+/** The typed state together with whatever exact counts are ready for it. */
+export function withExactTokens(
+  inputs: PromptInputState,
+  counts: ReadonlyMap<string, number | null>,
+): PromptInputState {
+  const field = ({ mode, text }: PromptInputFieldState): PromptInputFieldState => {
+    const openAiTokens = mode === 'text' ? counts.get(text) : undefined;
+    return typeof openAiTokens === 'number' ? { mode, text, openAiTokens } : { mode, text };
+  };
+  return { system: field(inputs.system), user: field(inputs.user), output: field(inputs.output) };
 }
 
 /** Resolve one model's workload without exposing the underlying text. */

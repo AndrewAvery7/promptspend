@@ -115,10 +115,11 @@ The website and native apps now share the exact lesson content through
 6. Caching and batching.
 7. How PromptSpend avoids stale pricing.
 
-The interactive token lab is implemented. Native initially uses
-the same clearly labeled calibrated estimates used by pasted prompt entry.
-Exact tokenizer claims remain blocked until the shared golden fixtures pass on
-Hermes on physical iOS and Android hardware.
+The interactive token lab is implemented. Like pasted prompt entry, it counts
+text for OpenAI models with the tokenizer the website uses and shows a clearly
+labeled estimate for the rest. An exact number appears only after the phone has
+counted the shared golden fixtures correctly; until then, or when a long text
+takes more than two seconds, the estimate stays.
 
 ## Data & Alerts
 

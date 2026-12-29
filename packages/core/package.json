@@ -15,6 +15,8 @@
     "./pricing/tolerant": "./src/pricing/tolerant.ts",
     "./pricing/types": "./src/pricing/types.ts",
     "./tokenize/estimate": "./src/tokenize/estimate.ts",
+    "./tokenize/exact": "./src/tokenize/exact.ts",
+    "./tokenize/golden": "./src/tokenize/golden.ts",
     "./url/scenario": "./src/url/scenario.ts",
     "./pricing/specialty": "./src/pricing/specialty.ts",
     "./images/types": "./src/images/types.ts",
