@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Model, PricingCatalog } from '@/lib/pricing/types';
 import { SCHEMA_VERSION } from '@/lib/pricing/types';
-import { formatMoney } from '../engine/format';
+import { formatDay, formatMoney } from '../engine/format';
 import { buildPages } from './pages';
 import { comparisonShareCard, modelShareCard, providerShareCard } from './share-cards';
 
@@ -68,7 +68,7 @@ describe('a model page’s share card', () => {
   });
 
   it('dates itself by the page’s content, never by the build', () => {
-    expect(card.footer).toContain(`Updated ${page.lastmod}`);
+    expect(card.footer).toContain(`Updated ${formatDay(page.lastmod)}`);
   });
 });
 

@@ -255,6 +255,25 @@ describe('the footer', () => {
     }
   });
 
+  it('loads every footer picture only when it is scrolled to, keeping each link and picture in the page', () => {
+    const { container } = render(createElement(SiteFooter, { catalog: tinyCatalog(), theme: 'light' }));
+    for (const footer of [container, generated().querySelector('footer')!]) {
+      const pictures = [...footer.querySelectorAll('img')];
+      expect(pictures.length).toBeGreaterThanOrEqual(24);
+      expect(pictures.filter((img) => img.getAttribute('loading') !== 'lazy')).toEqual([]);
+      // The directories that check their link read the page as it was sent.
+      expect(footer.querySelectorAll('.footer__badge a[href] img')).toHaveLength(20);
+    }
+  });
+
+  it('names the company and links how prices are checked, the same in both', () => {
+    const { container } = render(createElement(SiteFooter, { catalog: tinyCatalog(), theme: 'light' }));
+    for (const footer of [container, generated().querySelector('footer')!]) {
+      expect(words(footer, '.footer__legal')[0]).toContain('Crestwood Holdings Management LLC');
+      expect(textLinks(footer)).toContainEqual(['How we check prices', '/about/']);
+    }
+  });
+
   it('offers both apps, with both QR codes and the robot credit, at the top of every footer', () => {
     const { container } = render(<SiteFooter catalog={null} theme="light" />);
     for (const footer of [container, generated().querySelector('footer')!]) {

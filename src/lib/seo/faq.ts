@@ -29,6 +29,7 @@ import { untilPromoEnds } from '../pricing/promo';
 import type { PriceHistory } from '../pricing/history';
 import type { FreeTierRecord, FreeTierVerdict } from '../free-tiers/types';
 import type { ComparisonPage, ModelPage, ProviderPage } from './pages';
+import { ratePhrase } from './figures';
 import type { FreeTierPage } from './free-tier-pages';
 import { claudeRequestCost, type ClaudeUsage } from '../claude-cost';
 import type { ClaudeCalculatorInput } from './claude-calculator-page';
@@ -39,10 +40,6 @@ export interface Faq {
   question: string;
   /** Plain text. The page escapes it for display; the markup carries it as is. */
   answer: string;
-}
-
-function usd(dollarsPerMillion: number): string {
-  return `$${Number(dollarsPerMillion.toFixed(4))}`;
 }
 
 function list(items: string[]): string {
@@ -67,7 +64,7 @@ function timeOfDay(pricing: Pricing): string {
     .filter((option) => option.applies === 'all')
     .map((option) => {
       const rates = optionRates(pricing, option);
-      return ` ${option.label} it costs ${usd(rates.input!)} in and ${usd(rates.output!)} out.`;
+      return ` ${option.label} it costs ${ratePhrase(rates.input!)} in and ${ratePhrase(rates.output!)} out.`;
     });
   return ` Those are ${pricing.ratesApply.charAt(0).toLowerCase()}${pricing.ratesApply.slice(1)}.${others.join('')}`;
 }
@@ -78,11 +75,11 @@ export function modelFaq(page: ModelPage, input: ModelFaqInput): Faq[] {
   const faqs: Faq[] = [];
 
   const promo = page.promotional
-    ? ` These are promotional rates, in force until ${model.pricing.intro ? formatDay(model.pricing.intro.until) : 'the promotion ends'}; from the next day the standard rates of ${usd(model.pricing.input)} in and ${usd(model.pricing.output)} out apply.`
+    ? ` These are promotional rates, in force until ${model.pricing.intro ? formatDay(model.pricing.intro.until) : 'the promotion ends'}; from the next day the standard rates of ${ratePhrase(model.pricing.input)} in and ${ratePhrase(model.pricing.output)} out apply.`
     : '';
   faqs.push({
     question: `How much does ${name} cost?`,
-    answer: `${name} costs ${usd(effective.input)} per 1M input tokens and ${usd(effective.output)} per 1M output tokens at the standard tier, ${isVendorChecked(model.provenance) ? 'as last checked against' : 'as seen in'} ${input.sourceLabel} on ${model.provenance.lastVerified}.${promo}${timeOfDay(effective)}`,
+    answer: `${name} costs ${ratePhrase(effective.input)} per 1M input tokens and ${ratePhrase(effective.output)} per 1M output tokens at the standard tier, ${isVendorChecked(model.provenance) ? 'as last checked against' : 'as seen in'} ${input.sourceLabel} on ${model.provenance.lastVerified}.${promo}${timeOfDay(effective)}`,
   });
 
   if (page.examples.length > 0) {
@@ -120,7 +117,7 @@ export function modelFaq(page: ModelPage, input: ModelFaqInput): Faq[] {
       .slice(0, 3)
       .map(
         (alt) =>
-          `${alt.model.displayName} (${usd(alt.effective.input)} in, ${usd(alt.effective.output)} out${untilPromoEnds(alt.model.pricing, alt.effective)})`,
+          `${alt.model.displayName} (${ratePhrase(alt.effective.input)} in, ${ratePhrase(alt.effective.output)} out${untilPromoEnds(alt.model.pricing, alt.effective)})`,
       );
     faqs.push({
       question: `Is there a cheaper alternative to ${name}?`,
@@ -200,7 +197,7 @@ export function providerFaq(
     const dearestNames =
       names.length <= 3 ? list(names) : `${names.slice(0, 2).join(', ')} and ${names.length - 2} others`;
     const retired = page.models.length - sold.length;
-    const priced = `${usd(cheapest.effective.input)} per 1M input tokens and ${usd(cheapest.effective.output)} per 1M output tokens${untilPromoEnds(cheapest.model.pricing, cheapest.effective)}`;
+    const priced = `${ratePhrase(cheapest.effective.input)} per 1M input tokens and ${ratePhrase(cheapest.effective.output)} per 1M output tokens${untilPromoEnds(cheapest.model.pricing, cheapest.effective)}`;
     const kind = general.length < sold.length ? ' general-purpose' : '';
     let answer: string;
     if (sold.length === 1) {
@@ -210,7 +207,7 @@ export function providerFaq(
       answer =
         dearest.length === models.length
           ? `${count} ${models.length === 2 ? 'Both' : `All ${models.length}`}${kind} models charge the same, at ${priced}.`
-          : `${count} The cheapest${kind ? `${kind} model` : ''} on a blended rate is ${cheapest.model.displayName}, at ${priced}; the most expensive ${dearest.length === 1 ? 'is' : 'are'} ${dearestNames}, at ${usd(top.effective.input)} in and ${usd(top.effective.output)} out${untilPromoEnds(top.model.pricing, top.effective)}.`;
+          : `${count} The cheapest${kind ? `${kind} model` : ''} on a blended rate is ${cheapest.model.displayName}, at ${priced}; the most expensive ${dearest.length === 1 ? 'is' : 'are'} ${dearestNames}, at ${ratePhrase(top.effective.input)} in and ${ratePhrase(top.effective.output)} out${untilPromoEnds(top.model.pricing, top.effective)}.`;
     }
     faqs.push({ question: `How much do ${name} API models cost?`, answer });
   }
@@ -272,6 +269,18 @@ const TRAINING_ANSWER: Record<FreeTierRecord['training'], (name: string) => stri
   unclear: (name) => `${name}'s own pages are not clear on this, so PromptSpend does not guess.`,
 };
 
+/**
+ * An answer and its note, as one sentence or two. Some notes are written as
+ * sentences and some carry on from the answer ("except to prevent abuse"); the
+ * second kind printed as "…its models. except to prevent abuse", unfinished.
+ */
+function withNote(answer: string, note: string | undefined): string {
+  if (!note) return answer;
+  const ended = /[.!?]$/.test(note) ? note : `${note}.`;
+  if (!/^[a-z]/.test(note)) return `${answer} ${ended}`;
+  return `${answer.replace(/\.$/, '')}${/^(?:except|not|unless|but)\b/.test(note) ? ',' : ';'} ${ended}`;
+}
+
 export function freeTierFaq(page: FreeTierPage): Faq[] {
   const name = page.provider.name;
   const record = page.record;
@@ -283,13 +292,13 @@ export function freeTierFaq(page: FreeTierPage): Faq[] {
     },
     {
       question: `Does ${name} train its models on free-tier usage?`,
-      answer: `${TRAINING_ANSWER[record.training](name)}${record.trainingNote ? ` ${record.trainingNote}` : ''}`,
+      answer: withNote(TRAINING_ANSWER[record.training](name), record.trainingNote),
     },
   ];
   if (page.after) {
     faqs.push({
       question: `What does ${name} cost after the free tier?`,
-      answer: `${name}'s lowest-priced model on sale today is ${page.after.model.displayName}, at ${usd(page.after.effective.input)} per million input tokens and ${usd(page.after.effective.output)} per million output tokens${untilPromoEnds(page.after.model.pricing, page.after.effective)}.`,
+      answer: `${name}'s lowest-priced model on sale today is ${page.after.model.displayName}, at ${ratePhrase(page.after.effective.input)} per million input tokens and ${ratePhrase(page.after.effective.output)} per million output tokens${untilPromoEnds(page.after.model.pricing, page.after.effective)}.`,
     });
   }
   return faqs;
@@ -303,7 +312,7 @@ export function claudeCalculatorFaq(input: ClaudeCalculatorInput): Faq[] {
   const faqs: Faq[] = [
     {
       question: 'How much does a Claude token cost?',
-      answer: `It depends on the model and the kind of token. ${model.name} costs ${usd(pricing.input)} per million input tokens and ${usd(pricing.output)} per million output tokens. The price table on this page has every Claude model's rates.`,
+      answer: `It depends on the model and the kind of token. ${model.name} costs ${ratePhrase(pricing.input)} per million input tokens and ${ratePhrase(pricing.output)} per million output tokens. The price table on this page has every Claude model's rates.`,
     },
   ];
   const prompt = 10_000;

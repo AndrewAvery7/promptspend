@@ -6,7 +6,7 @@ published: 2026-09-01
 category: report
 ---
 
-**Correction, 1 October 2026:** this report's tally stopped at 27 August and
+**Correction, October 1, 2026:** this report's tally stopped at 27 August and
 missed the month's last four days, including price changes to three retired
 xAI models on 2026-08-30 that overturn two of the "largest move" claims below.
 The corrected figures are in the
