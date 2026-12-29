@@ -1,11 +1,14 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Platform, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 
 import { AppText as Text } from '@/components/AppText';
+import { NumberKeyboardBar } from '@/components/NumberKeyboardBar';
 import { useNumericDraftScopeActive } from '@/components/NumericDraftScope';
-import { parseNumericDraft, registerNumericDraft } from '@/lib/numericDrafts';
+import { moveToField, registerField } from '@/lib/fieldOrder';
+import { labeledMessage, parseNumericDraft, registerNumericDraft } from '@/lib/numericDrafts';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { LiveText } from '@/components/Live';
 
 interface NumericFieldProps {
   accessibilityHint: string;
@@ -34,11 +37,13 @@ export function NumericField({
   const [editing, setEditing] = useState(false);
   const [validationMessage, setValidationMessage] = useState<string | null>(null);
   const active = useNumericDraftScopeActive();
+  const current = useRef({ label, max, min, step, value, active });
   const inputRef = useRef<TextInputInstance>(null);
+  const barId = `number-bar-${useId()}`;
+  const place = useRef({ input: () => inputRef.current, isActive: () => current.current.active });
   const draftRef = useRef(String(value));
   const hasDraft = useRef(false);
   const lastEmittedValue = useRef<number | null>(null);
-  const current = useRef({ label, max, min, step, value, active });
 
   useLayoutEffect(() => {
     if (value !== current.current.value) {
@@ -62,7 +67,7 @@ export function NumericField({
         validate: () => {
           if (!hasDraft.current) return null;
           const result = parseNumericDraft(draftRef.current, current.current);
-          if (result.kind !== 'valid') return result.message;
+          if (result.kind !== 'valid') return labeledMessage(current.current.label, result.message);
           if (result.value !== current.current.value) return 'Updating estimate; tap again in a moment.';
           draftRef.current = String(result.value);
           setDraft(draftRef.current);
@@ -83,6 +88,8 @@ export function NumericField({
       }),
     [],
   );
+
+  useEffect(() => registerField(place.current), []);
 
   useEffect(() => {
     if (editing) return;
@@ -137,6 +144,7 @@ export function NumericField({
           ref={inputRef}
           accessibilityHint={accessibilityHint}
           accessibilityLabel={label}
+          inputAccessoryViewID={Platform.OS === 'ios' ? barId : undefined}
           inputMode={step < 1 ? 'decimal' : 'numeric'}
           keyboardType={step < 1 ? 'decimal-pad' : 'number-pad'}
           onBlur={finishEditing}
@@ -152,11 +160,8 @@ export function NumericField({
         />
         <Text style={styles.suffix}>{suffix}</Text>
       </View>
-      {validationMessage ? (
-        <Text accessibilityLiveRegion="polite" style={styles.validationMessage}>
-          {validationMessage}
-        </Text>
-      ) : null}
+      <NumberKeyboardBar id={barId} onMove={(direction) => void moveToField(place.current, direction)} />
+      {validationMessage ? <LiveText style={styles.validationMessage}>{validationMessage}</LiveText> : null}
     </View>
   );
 }

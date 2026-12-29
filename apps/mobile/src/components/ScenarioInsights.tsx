@@ -2,10 +2,11 @@ import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '@/components/AppText';
-import { formatMoney, formatPercent, type ComparisonRow } from '@promptspend/core';
+import { type ComparisonRow } from '@promptspend/core';
 
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { formatMoney, formatPercent } from '@/lib/format';
 
 export function ScenarioInsights({ onLearn, rows }: { onLearn: () => void; rows: readonly ComparisonRow[] }) {
   const { theme } = useMobileTheme();

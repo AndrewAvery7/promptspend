@@ -23,7 +23,11 @@ jest.mock('expo-router', () => ({
 
 jest.mock('@/state/useLaunchState', () => {
   const actual = jest.requireActual('@/state/useLaunchState');
-  return { ...actual, useLaunchState: () => mockLaunchState() };
+  return {
+    ...actual,
+    PauseLaunchState: ({ children }: { children: unknown }) => children,
+    useLaunchState: () => mockLaunchState(),
+  };
 });
 
 jest.mock('@/theme/useMobileTheme', () => {

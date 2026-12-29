@@ -42,12 +42,16 @@ import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import type { VideoCatalog, VideoModel, VideoResolution } from '@promptspend/core';
 import {
+  formatVideoPrice as usVideoPrice,
   estimateVideo,
-  formatVideoPrice,
   resolutionsOf,
   type EstimatorResolution,
   type EstimatorSound,
 } from '@promptspend/core/video/estimate';
+import { LiveText, LiveView } from '@/components/Live';
+import { regional } from '@/lib/format';
+
+const formatVideoPrice = (usd: number): string => regional(usVideoPrice(usd));
 
 function useStyles() {
   const { theme } = useMobileTheme();
@@ -290,7 +294,7 @@ export function VideoModelDetail({
         </Text>
         <Pressable
           accessibilityHint="Opens the vendor's pricing page in a browser"
-          accessibilityLabel="Open the vendor's pricing page"
+          accessibilityLabel={`Source: ${sourceHost(model.provenance.verifiedUrl)}, the vendor's pricing page`}
           accessibilityRole="link"
           onPress={() => void openSource()}
           testID="video-source-link"
@@ -304,9 +308,9 @@ export function VideoModelDetail({
           </Text>
         ) : null}
         {linkError ? (
-          <Text accessibilityLiveRegion="polite" style={styles.error}>
+          <LiveText style={styles.error}>
             This link could not open. Check your connection and try again.
-          </Text>
+          </LiveText>
         ) : null}
       </View>
     </View>
@@ -442,7 +446,15 @@ export function VideoEstimator({ catalog }: { catalog: VideoCatalog }) {
         })}
       </View>
 
-      <View accessibilityLiveRegion="polite" style={styles.results} testID="video-estimate-results">
+      <LiveView
+        announce={rows
+          .filter((row) => row.offered)
+          .map((row) => `${row.model.displayName}, ${formatVideoPrice(row.perMonth)} per month`)
+          .join('. ')}
+        quiet
+        style={styles.results}
+        testID="video-estimate-results"
+      >
         {rows.length === 0 ? <Text style={styles.muted}>Choose up to four models to compare.</Text> : null}
         {rows.map((row) => (
           <View key={row.model.id} style={styles.resultRow} testID={`estimate-row-${row.model.id}`}>
@@ -463,7 +475,7 @@ export function VideoEstimator({ catalog }: { catalog: VideoCatalog }) {
             ))}
           </View>
         ))}
-      </View>
+      </LiveView>
       <Text style={styles.muted}>
         A resolution or sound setting a vendor lists no price for is shown as such, never guessed. Input video
         is footage you send in to edit or extend.
@@ -511,7 +523,7 @@ function createStyles(theme: MobileTheme) {
       fontWeight: '800',
       lineHeight: 22,
     },
-    priceUnit: { color: theme.mutedText, fontSize: 11, lineHeight: 14, textAlign: 'right' },
+    priceUnit: { color: theme.mutedText, fontSize: 12, lineHeight: 16, textAlign: 'right' },
     priceFrom: { color: theme.mutedText, fontSize: 12, fontVariant: ['tabular-nums'], lineHeight: 16 },
     priceRow: { borderTopColor: theme.border, borderTopWidth: 1, gap: 4, paddingVertical: 10 },
     priceRowHead: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'space-between' },

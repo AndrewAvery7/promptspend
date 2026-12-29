@@ -96,7 +96,7 @@ Do not run `npm audit fix --force`.
 - Do not feed untrusted or user-supplied images into the local Metro/build asset pipeline.
 - Use only reviewed repository assets during development and CI.
 - Re-run the full npm audit at each Expo patch update and before every beta/release build.
-- Keep link handling to the parameters read today (`alerts`, `help` and the shared-scenario parameters on `estimate`); any new deep-link parameter re-opens this triage.
+- Keep link handling to the parameters read today (`help` on `learn`, `model` on `images` and `video`, and the shared-scenario parameters on `estimate`); any new deep-link parameter re-opens this triage.
 - Reassess immediately if the app later adds image import, document upload, or any server-side bundling of user content.
 - Block release for any critical advisory or any advisory shown to be reachable in shipped runtime behavior.
 - Keep app analytics to `src/lib/usageStats.ts`, with its fixed lists of screens and events, and, on iPhone, grant ad consent and read the IDFA only after Apple's tracking prompt is answered Allow (owner decision 2026-11-29 turned the advertising identifier on); `scripts/lib/privacy-config.test.ts` at the repository root enforces both. Any new analytics event or parameter, or any other analytics or advertising library, re-opens the privacy policy and both store privacy forms.
