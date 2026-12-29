@@ -41,6 +41,6 @@ function createStyles(theme: MobileTheme) {
       paddingVertical: 4,
     },
     flag: { fontSize: 15, lineHeight: 18 },
-    text: { color: theme.mutedText, fontSize: 10, fontWeight: '700', lineHeight: 14 },
+    text: { color: theme.mutedText, fontSize: 12, fontWeight: '700', lineHeight: 16 },
   });
 }

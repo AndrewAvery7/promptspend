@@ -904,6 +904,18 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
   return <LaunchStateContext.Provider value={value}>{children}</LaunchStateContext.Provider>;
 }
 
+/**
+ * Freezes what the screen below it sees while `paused`. All tabs stay mounted,
+ * and without this a digit typed in Estimate also recalculates Compare, Data
+ * and Learn.
+ */
+export function PauseLaunchState({ children, paused }: PropsWithChildren<{ paused: boolean }>) {
+  const live = useLaunchState();
+  const [kept, setKept] = useState(live);
+  if (!paused && kept !== live) setKept(live);
+  return <LaunchStateContext.Provider value={paused ? kept : live}>{children}</LaunchStateContext.Provider>;
+}
+
 export function useLaunchState(): LaunchStateValue {
   const value = useContext(LaunchStateContext);
   if (!value) throw new Error('useLaunchState must be used within LaunchStateProvider.');

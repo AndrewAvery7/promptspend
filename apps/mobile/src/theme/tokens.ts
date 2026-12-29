@@ -104,3 +104,6 @@ export function createMobileTheme(
 
 export const lightTheme = createMobileTheme(false);
 export const darkTheme = createMobileTheme(true);
+
+/** Text about 1.6 times normal size: figures that sit side by side go under each other. */
+export const STACK_FROM_FONT_SCALE = 1.6;
