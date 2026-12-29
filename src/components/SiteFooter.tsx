@@ -29,7 +29,10 @@ import {
   MCPSERVERS_BADGE,
   MCPSERVERS_URL,
   MODELS_INDEX_URL,
+  ACCESSIBILITY_URL,
+  ACCURACY_URL,
   PRIVACY_URL,
+  TERMS_URL,
   OPEN_VSX_URL,
   PEERPUSH_BADGE,
   PEERPUSH_URL,
@@ -216,6 +219,9 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
                 <a href={ABOUT_PAGE_URL}>How we check prices</a>
               </li>
               <li>
+                <a href={ACCURACY_URL}>How accurate they are</a>
+              </li>
+              <li>
                 <a href={WRITING_INDEX_URL}>{NAV_LABELS.articles}</a>
               </li>
               <li>
@@ -226,6 +232,9 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               </li>
               <li>
                 <a href={PRIVACY_URL}>Privacy</a>
+              </li>
+              <li>
+                <a href={ACCESSIBILITY_URL}>Accessibility</a>
               </li>
               <li>
                 <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
@@ -452,7 +461,7 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
         </div>
         <div className="footer__legal">
           <span>
-            © 2026 Crestwood Holdings Management LLC · {/* Terms: link /terms/ here once that page exists */}
+            © 2026 Crestwood Holdings Management LLC · <a href={TERMS_URL}>Terms</a> ·{' '}
             <a href={PRIVACY_URL}>Privacy</a> · open source under the MIT license · no accounts, no ads
           </span>
           {catalog && (
