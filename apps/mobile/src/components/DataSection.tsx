@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, Switch, View, type ScrollViewInstance } from 're
 import { AppText as Text } from '@/components/AppText';
 import { EmailAlertCenter } from '@/components/EmailAlertCenter';
 import { ContextualHelpLink } from '@/components/HelpCenter';
+import { SavedDataTransfer } from '@/components/SavedDataTransfer';
 import { type Catalog } from '@promptspend/core';
 
 import type { MobileTheme } from '@/theme/tokens';
@@ -247,6 +248,7 @@ export function DataSection({
             value={usageStats ?? false}
           />
         </View>
+        <SavedDataTransfer />
         <Action label="Read the privacy policy" onPress={() => void open(PRIVACY_URL)} styles={styles} />
         <Action
           label="Open support and troubleshooting"

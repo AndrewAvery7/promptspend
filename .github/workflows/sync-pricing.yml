@@ -63,6 +63,7 @@ jobs:
   # runs: someone asked for it.
   gate:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       actions: read
     outputs:
@@ -81,7 +82,10 @@ jobs:
             exit 0
           fi
           today=$(date -u +%Y-%m-%d)
-          done_today=$(gh run list --workflow sync-pricing.yml --created ">=$today" --status success \
+          # Only a run from the morning slot on counts. A manual run just after
+          # midnight UTC used to mark the whole day done, and that day's changes
+          # waited until the next one.
+          done_today=$(gh run list --workflow sync-pricing.yml --created ">=${today}T07:00:00Z" --status success \
             --limit 5 --json databaseId --jq 'length')
           if [ "$done_today" -gt 0 ]; then
             echo "Today's sync already succeeded; this late scheduled run stands down."
@@ -96,6 +100,9 @@ jobs:
     needs: gate
     if: needs.gate.outputs.skip != 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      degraded: ${{ steps.sync.outputs.degraded }}
     # Read by push-with-retry.sh in the three commit steps: when a merge changed
     # the same data while this run was reading, start over once on top of it.
     env:
@@ -290,150 +297,6 @@ jobs:
           bash .github/scripts/push-with-retry.sh
           echo "pushed=true" >> "$GITHUB_OUTPUT"
 
-      # After the push, not instead of it. The data is already live by the time
-      # this runs; this is the note saying a row in it disagrees with itself.
-      #
-      # One rolling issue, commented rather than replaced each morning — the
-      # discipline the freshness monitor next door already uses, for the same
-      # reason: a bot that files a duplicate daily is a bot people mute. It
-      # does not close itself either, because unlike a stale catalog a flag
-      # does not clear on its own; somebody resolves it.
-      - name: Note a new review flag, without holding the data back
-        if: >-
-          steps.sync.outputs.degraded != 'true' &&
-          steps.sync.outputs.needs_review == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          SUMMARY: ${{ steps.sync.outputs.summary }}
-          NEW_REVIEW: ${{ steps.sync.outputs.new_review }}
-          MODEL_COUNT: ${{ steps.sync.outputs.model_count }}
-          FLAGGED_COUNT: ${{ steps.sync.outputs.flagged_count }}
-        run: |
-          set -euo pipefail
-          title='Pricing rows flagged for review'
-
-          body=$(cat <<EOF
-          Today's sync published a change that tripped a sanity rule. **The data is already live** — this is a note to check it, not a gate in front of it.
-
-          **Newly flagged:** $NEW_REVIEW
-          **Summary:** $SUMMARY
-          **Models tracked:** $MODEL_COUNT
-          **Currently flagged:** $FLAGGED_COUNT
-
-          A model is flagged when the two independent sources disagree by more than 20%, when a published price moved by more than 50% in a single day, when it stopped appearing upstream, or when the vendor's own pricing page — re-read every morning for every hand-verified row — disagrees with what the override records. Every flagged row is marked disputed in the UI and on its generated page, so a visitor sees the doubt rather than inheriting it silently.
-
-          Check the flagged rows against the vendor's own pricing page. If the vendor's number is authoritative, add it to \`data/pricing-overrides.json\` with its \`verifiedUrl\` — not by editing \`pricing.json\`, which the next sync overwrites. A \`vendor-page-mismatch\` flag already quotes both figures; decide which is right and correct the override (or its \`intro\` block) accordingly.
-
-          Long-standing flags do not comment here every morning; only a reason that was not already recorded does.
-          EOF
-          )
-
-          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
-          if [ -n "$existing" ]; then
-            gh issue comment "$existing" --body "$body"
-            echo "  commented on issue #$existing"
-          else
-            gh issue create --title "$title" --body "$body" --label pricing --label needs-review >/dev/null
-            echo "  opened a new review issue"
-          fi
-
-      # The image section's half of the note above. There is no automated feed
-      # for image prices, so the vendor's own page, read every morning by the
-      # step `vendors`, is the only daily source: when that page names a model
-      # but no longer prints its recorded price, or a row has gone 30 days
-      # without being confirmed, the row is marked for review on its page and
-      # listed here, in the same rolling issue as text rows. Only newly raised
-      # flags are listed, so a standing flag does not comment every morning.
-      - name: Note image rows flagged for review
-        if: steps.vendors.outputs.images_new_review != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          NEW_REVIEW: ${{ steps.vendors.outputs.images_new_review }}
-          FLAGGED_COUNT: ${{ steps.vendors.outputs.images_flagged_count }}
-        run: |
-          set -euo pipefail
-          title='Pricing rows flagged for review'
-          body=$(cat <<EOF
-          **Image prices.** This morning's re-read of the vendors' own pricing pages flagged these image rows:
-
-          $NEW_REVIEW
-
-          **Image rows currently flagged:** $FLAGGED_COUNT
-
-          Each is shown as "flagged for review" on its /images/ page. Open the vendor page, and if the price changed, correct the row in \`public/data/images.json\` (price, \`lastChanged\`, \`lastVerified\`), clear \`needsReview\` and \`reviewNote\`, and update \`catalogHash\` (\`npx tsx scripts/validate-catalog.ts\` prints it). If the page only moved its layout, fix the row's \`verifiedUrl\` or the checker instead. A flag this check raised clears itself the morning the page agrees again.
-          EOF
-          )
-          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
-          if [ -n "$existing" ]; then
-            gh issue comment "$existing" --body "$body"
-            echo "  commented on issue #$existing"
-          else
-            gh issue create --title "$title" --body "$body" --label pricing --label needs-review >/dev/null
-            echo "  opened a new review issue"
-          fi
-
-      # The video section's half, the same way: a newly raised flag on a video
-      # row (the vendor page disagrees, or 30 days unconfirmed) is listed in
-      # the same rolling issue. Ended introductory offers need no note: the
-      # check removes them itself and the commit records it.
-      - name: Note video rows flagged for review
-        if: steps.vendors.outputs.video_new_review != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          NEW_REVIEW: ${{ steps.vendors.outputs.video_new_review }}
-          FLAGGED_COUNT: ${{ steps.vendors.outputs.video_flagged_count }}
-        run: |
-          set -euo pipefail
-          title='Pricing rows flagged for review'
-          body=$(cat <<EOF
-          **Video prices.** This morning's re-read of the vendors' own pricing pages flagged these video rows:
-
-          $NEW_REVIEW
-
-          **Video rows currently flagged:** $FLAGGED_COUNT
-
-          Each is shown as "flagged for review" on its /video/ page. Open the vendor page, and if the price changed, correct the row in \`public/data/video.json\` (price, \`lastChanged\`, \`lastVerified\`), clear \`needsReview\` and \`reviewNote\`, and update \`catalogHash\` (\`npx tsx scripts/validate-catalog.ts\` prints it). If the page only moved its layout, fix the row's \`verifiedUrl\` or the checker instead. A flag this check raised clears itself the morning the page agrees again.
-          EOF
-          )
-          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
-          if [ -n "$existing" ]; then
-            gh issue comment "$existing" --body "$body"
-            echo "  commented on issue #$existing"
-          else
-            gh issue create --title "$title" --body "$body" --label pricing --label needs-review >/dev/null
-            echo "  opened a new review issue"
-          fi
-
-      # Only on the morning a quote disappears, not every morning it stays gone:
-      # the page already says "under review", and a bot that repeats itself is
-      # a bot people mute. Same rolling-issue discipline as the step above.
-      - name: Note free-tier wording that changed
-        if: steps.free-tiers.outputs.newly_missing != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          NEWLY_MISSING: ${{ steps.free-tiers.outputs.newly_missing }}
-        run: |
-          set -euo pipefail
-          title='Free-tier wording changed at the source'
-          body=$(cat <<EOF
-          This morning's free-tier check could no longer find these quotes on the vendor pages they came from:
-
-          $NEWLY_MISSING
-
-          Each is now shown as **under review** on its free-tier page. Re-read the source: if the vendor reworded the same terms, update the quote in \`data/free-tiers.json\` and move its \`readOn\`; if the terms changed, update the statement, the provider's \`answer\` and \`updated\` too. The fact ids are listed in the step summary of the sync run with their URLs.
-          EOF
-          )
-          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
-          if [ -n "$existing" ]; then
-            gh issue comment "$existing" --body "$body"
-          else
-            gh issue create --title "$title" --body "$body" --label needs-review >/dev/null
-          fi
-
       # A push made with GITHUB_TOKEN deliberately does not start another
       # workflow run, so a commit from the steps above lands on main and the
       # deploy that `on: push` would normally fire never happens. The catalog is
@@ -478,12 +341,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run watch-checks.yml --ref main
 
-      # A bot commit dispatches Pages asynchronously. Wait for both public
-      # surfaces even on a no-op sync; failures flow to the existing /fail ping.
-      - name: Verify public API catalog parity
+      # Two rolling issues hold what is waiting for a person: flagged text, image
+      # and video rows in one, free-tier quotes that vanished in the other. Each is
+      # rewritten to the current list every morning, closed when nothing is left,
+      # and speaks up again about a row that has waited more than two days.
+      #
+      # After the push and after the deploy is started, so a failure here holds no
+      # price back. It does fail the run: a list that quietly stopped updating
+      # would read as "nothing is waiting".
+      - name: Update the list of rows waiting for review
         if: steps.sync.outputs.degraded != 'true'
-        id: api-parity
-        run: python3 scripts/check-public-api-parity.py public/data/pricing.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: npx tsx scripts/review-inbox.ts
 
       # Last, so the manifest above is committed first: a degraded run should
       # still be loud.
@@ -493,6 +364,34 @@ jobs:
           echo "::error::Pricing sync was degraded — see public/data/sync-status.json for the reasons."
           exit 1
 
+  # A bot commit starts the deploy, which takes several minutes. Waiting for it
+  # is its own job so the publishing job above ends when publishing does: the
+  # wait used to hold its write access open and share its time limit, and a slow
+  # deploy read as a failed sync. It checks out the commit that is on main now,
+  # which is the one the deploy is building.
+  live:
+    needs: sync
+    if: needs.sync.outputs.degraded != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Verify public API catalog parity
+        run: python3 scripts/check-public-api-parity.py public/data/pricing.json
+
+  report:
+    needs: [gate, sync, live]
+    if: always() && !cancelled() && needs.gate.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
       # After the failing step on purpose, with always(), so the ping reflects
       # the run's real verdict.
       #
@@ -505,10 +404,10 @@ jobs:
       # A cancelled run says nothing: it was superseded, and the run that
       # replaced it reports for both. If none does, the missing ping alerts.
       - name: Report to Healthchecks
-        if: always() && !cancelled()
         env:
           HC_PING_KEY: ${{ secrets.HC_PING_KEY }}
-          JOB_STATUS: ${{ job.status }}
+          # The live-site job is skipped, not failed, when the sync was degraded.
+          JOB_STATUS: ${{ needs.sync.result == 'success' && needs.live.result == 'success' && 'success' || 'failure' }}
         run: |
           if [ -z "${HC_PING_KEY:-}" ]; then
             echo "HC_PING_KEY not configured - skipping ping."

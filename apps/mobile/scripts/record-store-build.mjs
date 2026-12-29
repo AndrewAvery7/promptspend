@@ -16,7 +16,7 @@
  *   --from <file>           save a record printed earlier with --print
  */
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { nativeFingerprint } from './lib/native-fingerprint.mjs';
@@ -87,6 +87,22 @@ if (flag('print')) {
       recordedOn: build.recordedOn,
     });
     writeFileSync(HISTORY, `${JSON.stringify(history, null, 2)}\n`);
+  }
+  // The rules this build reads price files with, kept so that no later price
+  // file is published that it would refuse (scripts/validate-catalog.ts).
+  for (const file of ['pricing/types.ts', 'images/types.ts', 'video/types.ts', 'media/shared.ts']) {
+    const { status, stdout } = spawnSync('git', ['show', `${build.commit}:packages/core/src/${file}`], {
+      cwd: APP,
+      encoding: 'utf8',
+    });
+    if (status !== 0) {
+      console.error(`✗ could not read ${file} at ${build.commit}; run this again after git fetch`);
+      process.exitCode = 1;
+      continue;
+    }
+    const target = resolve(APP, 'store/validators', version, file);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, stdout);
   }
   console.log(
     `✓ ${platform} ${version} (${build.buildNumber}) recorded from ${build.commit.slice(0, 7)}, fingerprint ${build.fingerprint.slice(0, 12)}`,

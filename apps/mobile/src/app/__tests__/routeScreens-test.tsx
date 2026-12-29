@@ -1,5 +1,6 @@
-import { cleanup, fireEvent, render } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, render } from '@testing-library/react-native';
 import { Catalog, DEFAULT_SHARE_RECEIPT, type PricingCatalog } from '@promptspend/core';
+import { Alert } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import CompareScreen from '../compare';
@@ -334,5 +335,75 @@ describe('top-level route screens', () => {
     expect(view.getByText('Preserved estimate')).toBeTruthy();
     expect(view.getByText(/Date unavailable · 100\/day/)).toBeTruthy();
     expect(view.queryByText('No saved scenarios yet')).toBeNull();
+  });
+
+  test('Home names each saved model and marks the ones no longer sold', async () => {
+    const state = launchState();
+    const saved = (id: string, selectedId: string) => ({
+      id,
+      name: `Saved ${id}`,
+      savedAt: '2026-12-28T12:00:00.000Z',
+      selectedId,
+      comparisonIds: [selectedId],
+      batchEnabled: false,
+      cacheEnabled: false,
+      cacheSharePercent: 0,
+      pastedFields: [],
+      reasoningMultiplier: 1,
+      workload: state.workload,
+    });
+    mockLaunchState.mockReturnValue({
+      ...state,
+      savedScenarios: [saved('kept', 'claude-sonnet-5'), saved('gone', 'gpt-that-was')],
+    });
+    const view = await renderHome();
+    const name = state.catalogResult.catalog.get('claude-sonnet-5')!.displayName;
+    expect(view.getByText(new RegExp(`^${name} · .* · 100/day$`))).toBeTruthy();
+    expect(view.getByText(/^gpt-that-was · /)).toBeTruthy();
+    expect(view.getAllByText('Model retired')).toHaveLength(1);
+  });
+
+  test('a full list asks before a save removes the oldest scenario', async () => {
+    const state = launchState();
+    const saveScenario = jest.fn(async () => null);
+    const savedScenarios = Array.from({ length: 50 }, (_, index) => ({
+      id: `s${index}`,
+      name: `Scenario ${index}`,
+      savedAt: '2026-12-28T12:00:00.000Z',
+      selectedId: 'claude-sonnet-5',
+      comparisonIds: [],
+      batchEnabled: false,
+      cacheEnabled: false,
+      cacheSharePercent: 0,
+      pastedFields: [],
+      reasoningMultiplier: 1,
+      workload: state.workload,
+    }));
+    mockLaunchState.mockReturnValue({ ...state, saveScenario, savedScenarios });
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    const press = async (label: string) => {
+      const buttons = alert.mock.calls.at(-1)![2]!;
+      await act(async () => buttons.find((button) => button.text === label)!.onPress!());
+    };
+    const view = await renderHome();
+
+    await fireEvent.press(view.getByText('Save'));
+    expect(alert.mock.calls[0]![0]).toBe('You have 50 saved scenarios');
+    expect(alert.mock.calls[0]![1]).toBe('Saving this one will remove “Scenario 49”.');
+    await press('Cancel');
+    expect(saveScenario).not.toHaveBeenCalled();
+
+    expect(view.queryByText('Scenario 49')).toBeNull();
+    await fireEvent.press(view.getByText('Save'));
+    await press('Choose what to remove');
+    expect(saveScenario).not.toHaveBeenCalled();
+    expect(view.getByText('Scenario 49')).toBeTruthy();
+
+    await fireEvent.press(view.getByText('Save'));
+    await press('Replace oldest');
+    expect(saveScenario).toHaveBeenCalledWith(expect.any(String), expect.any(Object), {
+      replaceOldest: true,
+    });
+    alert.mockRestore();
   });
 });

@@ -1,14 +1,12 @@
-import {
-  Catalog,
-  assertCatalog,
-  isSyncStatus,
-  type PricingCatalog,
-  type SyncStatus,
-} from '@promptspend/core';
-import { Platform } from 'react-native';
+import { Catalog, isSyncStatus, readPricingCatalog, type SyncStatus } from '@promptspend/core';
 
-const PRICING_URL = 'https://promptspend.com/data/pricing.json';
-const HEALTH_URL = 'https://promptspend.com/data/sync-status.json';
+import { readPriceFile, skippedNotice, writePriceFile } from './priceFiles';
+
+// The numbered address: a later format gets its own number, so an app that
+// cannot read it is never handed it. See scripts/build-pages.ts.
+const PRICING_URL = 'https://promptspend.com/data/v2/pricing.json';
+const HEALTH_URL = 'https://promptspend.com/data/v2/sync-status.json';
+const CACHE_FILE = 'promptspend-pricing-v2.json';
 export const MOBILE_CATALOG_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export const MOBILE_CATALOG_TIMEOUT_MS = 8_000;
 
@@ -20,8 +18,14 @@ export interface CacheEnvelope {
   pricing: unknown;
 }
 
+export interface CachedCatalog {
+  envelope: CacheEnvelope;
+  catalog: Catalog;
+  skipped?: string[];
+}
+
 export interface MobileCatalogCache {
-  read(): Promise<{ envelope: CacheEnvelope; catalog: Catalog } | null>;
+  read(): Promise<CachedCatalog | null>;
   write(envelope: CacheEnvelope): Promise<void>;
 }
 
@@ -46,27 +50,20 @@ export function isMobileCatalogFresh(refreshedAt: Date | null | undefined, now =
   return Number.isFinite(age) && age >= 0 && age < MOBILE_CATALOG_MAX_AGE_MS;
 }
 
-function validatedCatalog(pricing: unknown, health: unknown): Catalog {
-  assertCatalog(pricing);
-  const catalog = new Catalog(pricing, isSyncStatus(health) ? health : null);
-  if (catalog.primaryModels.length === 0) throw new Error('Catalog has no primary models');
-  // Schema validation checks that targets exist, but cannot by itself ensure
-  // aliases ultimately lead to a primary model rather than form a cycle.
-  for (const model of catalog.models) {
-    const visited = new Set<string>();
-    let current = model;
-    while (current.aliasOf !== undefined) {
-      if (visited.has(current.id)) throw new Error('Catalog contains cyclic model aliases');
-      visited.add(current.id);
-      const target = catalog.get(current.aliasOf);
-      if (!target) throw new Error('Catalog contains an unresolved model alias');
-      current = target;
-    }
-  }
-  return catalog;
+interface ReadCatalog {
+  catalog: Catalog;
+  /** Models this version of the app cannot read, left out. */
+  skipped: string[];
 }
 
-export function parseCacheRecord(value: unknown): { envelope: CacheEnvelope; catalog: Catalog } | null {
+function validatedCatalog(pricing: unknown, health: unknown): ReadCatalog {
+  const { catalog: file, skipped } = readPricingCatalog(pricing);
+  const catalog = new Catalog(file, isSyncStatus(health) ? health : null);
+  if (catalog.primaryModels.length === 0) throw new Error('Catalog has no primary models');
+  return { catalog, skipped };
+}
+
+export function parseCacheRecord(value: unknown): CachedCatalog | null {
   if (typeof value !== 'object' || value === null) return null;
   const envelope = value as Partial<CacheEnvelope>;
   if (typeof envelope.cachedAt !== 'string' || Number.isNaN(Date.parse(envelope.cachedAt))) return null;
@@ -78,41 +75,16 @@ export function parseCacheRecord(value: unknown): { envelope: CacheEnvelope; cat
   try {
     return {
       envelope: completeEnvelope,
-      catalog: validatedCatalog(completeEnvelope.pricing, completeEnvelope.health),
+      ...validatedCatalog(completeEnvelope.pricing, completeEnvelope.health),
     };
   } catch {
     return null;
   }
 }
 
-async function readDeviceCache(): Promise<{ envelope: CacheEnvelope; catalog: Catalog } | null> {
-  if (Platform.OS === 'web') return null;
-
-  try {
-    const { File, Paths } = await import('expo-file-system');
-    const cacheFile = new File(Paths.cache, 'promptspend-pricing-v2.json');
-    if (!cacheFile.exists) return null;
-    const parsed: unknown = JSON.parse(await cacheFile.text());
-    return parseCacheRecord(parsed);
-  } catch {
-    return null;
-  }
-}
-
-async function writeDeviceCache(envelope: CacheEnvelope): Promise<void> {
-  if (Platform.OS === 'web') return;
-  try {
-    const { File, Paths } = await import('expo-file-system');
-    const cacheFile = new File(Paths.cache, 'promptspend-pricing-v2.json');
-    cacheFile.write(JSON.stringify(envelope));
-  } catch {
-    // A read-only or full device must not prevent the estimator from working.
-  }
-}
-
 const DEVICE_CACHE: MobileCatalogCache = {
-  read: readDeviceCache,
-  write: writeDeviceCache,
+  read: async () => parseCacheRecord(await readPriceFile(CACHE_FILE)),
+  write: (envelope) => writePriceFile(CACHE_FILE, envelope),
 };
 
 async function fetchJson(url: string, fetcher: typeof fetch, timeoutMs: number): Promise<unknown> {
@@ -142,6 +114,25 @@ async function fetchJson(url: string, fetcher: typeof fetch, timeoutMs: number):
 }
 
 /**
+ * The prices saved on this device, if they are still inside the 24-hour
+ * ceiling. Shown at once on opening, while a new download is on its way.
+ */
+export async function readSavedCatalog(
+  options: Pick<LoadCatalogOptions, 'cache'> & { now?: Date } = {},
+): Promise<MobileCatalogResult | null> {
+  // An unreadable copy is the same as no copy.
+  const cached = await (options.cache ?? DEVICE_CACHE).read().catch(() => null);
+  const refreshedAt = cached && new Date(cached.envelope.cachedAt);
+  if (!cached || !isMobileCatalogFresh(refreshedAt, options.now)) return null;
+  return {
+    catalog: cached.catalog,
+    source: 'cache',
+    refreshedAt: refreshedAt!,
+    warning: skippedNotice(cached.skipped ?? []),
+  };
+}
+
+/**
  * Load a validated catalog without making startup depend on the network.
  *
  * A successful download is reused for up to 24 hours. If refresh fails, only a
@@ -151,8 +142,6 @@ export async function loadMobileCatalog(options: LoadCatalogOptions = {}): Promi
   const configuredNow = options.now;
   const clock = typeof configuredNow === 'function' ? configuredNow : () => configuredNow ?? new Date();
   const cache = options.cache ?? DEVICE_CACHE;
-  // An inaccessible cache must not prevent a successful live download.
-  const cached = await cache.read().catch(() => null);
 
   try {
     const fetcher = options.fetcher ?? fetch;
@@ -161,32 +150,31 @@ export async function loadMobileCatalog(options: LoadCatalogOptions = {}): Promi
       fetchJson(PRICING_URL, fetcher, timeoutMs),
       fetchJson(HEALTH_URL, fetcher, timeoutMs).catch(() => null),
     ]);
-    const catalog = validatedCatalog(pricing, health);
+    const { catalog, skipped } = validatedCatalog(pricing, health);
     const now = clock();
-    const cachedAtIso = now.toISOString();
     // Cache writes are best effort: usable, freshly validated network data
     // must not be replaced with old data just because the disk is full.
-    await cache
-      .write({ cachedAt: cachedAtIso, health, pricing: pricing as PricingCatalog })
-      .catch(() => undefined);
+    await cache.write({ cachedAt: now.toISOString(), health, pricing }).catch(() => undefined);
     const freshness = catalog.freshness(now);
-    const warning =
+    const freshnessWarning =
       freshness.level === 'unknown'
         ? 'Current prices loaded, but source-check freshness evidence is unavailable.'
         : freshness.level === 'stale'
           ? 'The pricing sync reports stale or degraded source-check evidence. Review the date before relying on this estimate.'
           : null;
+    const warning = [skippedNotice(skipped), freshnessWarning].filter(Boolean).join(' ') || null;
     return { catalog, source: 'network', refreshedAt: now, warning };
   } catch {
-    if (cached && isMobileCatalogFresh(new Date(cached.envelope.cachedAt), clock())) {
-      return {
-        catalog: cached.catalog,
-        source: 'cache',
-        refreshedAt: new Date(cached.envelope.cachedAt),
-        warning: 'Live prices could not be refreshed. Showing the last validated download.',
-      };
+    const saved = await readSavedCatalog({ cache, now: clock() });
+    if (!saved) {
+      throw new Error('Pricing is unavailable until PromptSpend can download a current validated catalog.');
     }
-    throw new Error('Pricing is unavailable until PromptSpend can download a current validated catalog.');
+    return {
+      ...saved,
+      warning: ['Live prices could not be refreshed. Showing the last validated download.', saved.warning]
+        .filter(Boolean)
+        .join(' '),
+    };
   }
 }
 

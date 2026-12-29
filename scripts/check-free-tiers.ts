@@ -213,12 +213,6 @@ async function main(): Promise<void> {
       `::warning title=Free-tier wording changed::${fact.id} — quote no longer found at ${fact.url}`,
     );
   }
-  // Facts that went missing this morning, for the workflow to raise once.
-  const newlyMissing = missing.filter((fact) => sorted.facts[fact.id]?.changedOn === today);
-  if (process.env.GITHUB_OUTPUT && !dryRun && !only) {
-    const list = newlyMissing.map((fact) => `- \`${fact.id}\` at ${fact.url}`).join(' ');
-    await appendFile(process.env.GITHUB_OUTPUT, `newly_missing=${list}\n`);
-  }
   if (process.env.GITHUB_STEP_SUMMARY) {
     await appendFile(process.env.GITHUB_STEP_SUMMARY, `### Free-tier check\n\n${lines.join('\n')}\n`);
   }
