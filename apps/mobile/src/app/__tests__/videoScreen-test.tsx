@@ -24,7 +24,10 @@ jest.mock('expo-router', () => ({
   useRouter: () => ({ navigate: mockNavigate }),
 }));
 
-jest.mock('@/data/videoCatalog', () => ({ loadMobileVideoCatalog: () => mockLoad() }));
+jest.mock('@/data/videoCatalog', () => ({
+  loadMobileVideoCatalog: () => mockLoad(),
+  readSavedVideoCatalog: async () => null,
+}));
 
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(() => Promise.resolve()) }));
 

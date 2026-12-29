@@ -49,7 +49,7 @@ describe('mobile image catalog', () => {
     expect(result.catalog.models).toHaveLength(4);
     expect(fetcher).toHaveBeenCalledTimes(1);
     const url = String(fetcher.mock.calls[0]![0]);
-    expect(url).toBe('https://promptspend.com/data/images.json');
+    expect(url).toBe('https://promptspend.com/data/v2/images.json');
     expect(url).not.toContain('pricing');
     expect(cache.write).toHaveBeenCalledWith({ cachedAt: NOW.toISOString(), images: IMAGES });
   });
