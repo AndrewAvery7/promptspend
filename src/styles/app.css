@@ -1587,6 +1587,17 @@ a.section-card:focus-visible {
   color: var(--muted);
   cursor: pointer;
 }
+.more-settings {
+  margin-top: 14px;
+}
+.more-settings select {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 0.86rem;
+}
 .check-row {
   display: flex;
   gap: 10px;

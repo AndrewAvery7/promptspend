@@ -15,15 +15,12 @@ export default function MoreSettings({ estimator }: { estimator: ReturnType<type
   const wait = scenario.useBatchApi ? '24' : String(scenario.backgroundHours);
 
   return (
-    <>
-      <div className="grid-2">
-        <div className="field">
-          <div className="field__label">
-            <label htmlFor="field-retries">Requests sent again</label>
-          </div>
+    <div className="more-settings">
+      <div className="field">
+        <div className="field__label">
+          <label htmlFor="field-retries">Requests sent again</label>
           <NumberBox
             id="field-retries"
-            wide
             value={Math.round(scenario.retryRate * 100)}
             min={0}
             max={100}
@@ -32,22 +29,22 @@ export default function MoreSettings({ estimator }: { estimator: ReturnType<type
             onChange={(value) => updateNumber('retryRate', value / 100)}
           />
         </div>
-        <div className="field">
-          <div className="field__label">
-            <label htmlFor="field-days">Days used in a month</label>
-          </div>
+        <p className="field__note">A failed request is billed, and so is the one that replaces it.</p>
+      </div>
+      <div className="field">
+        <div className="field__label">
+          <label htmlFor="field-days">Days used in a month</label>
           <NumberBox
             id="field-days"
-            wide
             value={scenario.daysPerMonth}
             min={LIMITS.daysPerMonth[0]}
             max={LIMITS.daysPerMonth[1]}
             whole
+            unit="days"
             onChange={(value) => updateNumber('daysPerMonth', value)}
           />
         </div>
       </div>
-      <p className="field__note">A failed request is billed, and so is the one that replaces it.</p>
 
       <div className="field">
         <div className="field__label">
@@ -55,7 +52,6 @@ export default function MoreSettings({ estimator }: { estimator: ReturnType<type
         </div>
         <select
           id="field-wait"
-          className="select"
           value={wait}
           onChange={(event) => {
             const hours = Number(event.target.value);
@@ -108,7 +104,7 @@ export default function MoreSettings({ estimator }: { estimator: ReturnType<type
       )}
 
       {caching && (
-        <div className="check-row">
+        <div className="check-row field">
           <input
             id="cache-long"
             type="checkbox"
@@ -156,6 +152,6 @@ export default function MoreSettings({ estimator }: { estimator: ReturnType<type
       <p className="field__note">
         Long-prompt prices need no setting: they apply to any request over the limit.
       </p>
-    </>
+    </div>
   );
 }

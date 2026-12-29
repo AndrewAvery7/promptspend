@@ -154,7 +154,7 @@ export function EstimateView({
             help="Describe a single typical conversation. Scale, comparison and margin all multiply out from this."
             summary={`${scenario.turns} ${scenario.turns === 1 ? 'turn' : 'turns'} of ${formatCount(
               tokensOf('system') + tokensOf('user'),
-            )} tokens in, ${formatCount(tokensOf('output'))} out`}
+            )} tokens in, ${formatCount(tokensOf('output'))} out${cacheOn ? ', with caching' : ''}`}
           >
             <p className="note">
               <svg
