@@ -10,7 +10,7 @@ name: Mobile dependency triage
 # So the audit runs here, weekly, on its own, and with nobody watching
 # (Andrew, 2026-09-06: "as hands-off as possible"). scripts/audit-triage.mjs
 # --auto tries the non-forced `npm audit fix` and keeps it only if the mobile
-# tests, typecheck and expo-doctor still pass; re-runs the audit; rewrites the
+# tests, typecheck and release check still pass; re-runs the audit; rewrites the
 # generated section of SECURITY.md; stamps the fingerprint and date; commits.
 #
 #   no high/critical advisory → accepted under the standing policy. Green,
@@ -84,7 +84,7 @@ jobs:
             git commit -m "chore(mobile): dependency triage re-derived (${{ steps.triage.outputs.summary }})"
             bash "$GITHUB_WORKSPACE/.github/scripts/push-with-retry.sh"
           else
-            git commit -m "fix(mobile): npm audit fix, kept after tests, typecheck and expo-doctor (${{ steps.triage.outputs.summary }})"
+            git commit -m "fix(mobile): npm audit fix, kept after tests, typecheck and release check (${{ steps.triage.outputs.summary }})"
             bash "$GITHUB_WORKSPACE/.github/scripts/push-with-retry.sh"
           fi
 

@@ -22,6 +22,15 @@ name: Expo drift check
 # a person has to look. Nothing deploys from this workflow and nothing gates
 # on it. mobile-audit.yml runs half an hour later and re-derives the
 # dependency triage against whatever this committed.
+#
+# Since 2026-12-29 the patches are held while the app version in app.json is
+# one the stores already have. Expo's patch releases change native code, and an
+# over-the-air update published from main must fit the build on people's phones;
+# on 2026-12-28 this job moved expo-updates and six other native packages on
+# main two days after 0.2.6 was built. Held patches go to the branch
+# `bot/expo-patches`, rebuilt from main each week, for the next store release to
+# merge along with its version bump (docs/MOBILE_RELEASE_RUNBOOK.md). Main then
+# stays exactly as native as the store build, and this run stays green.
 on:
   schedule:
     # Monday 14:00 UTC — 09:00 America/Chicago, give or take daylight saving.
@@ -84,14 +93,23 @@ jobs:
           npm run lint
           npx expo-doctor
 
-      - name: Keep the patches
+      - name: Keep the patches, or hold them for the next store build
         if: steps.doctor.outcome == 'failure' && steps.gates.outcome == 'success'
         run: |
           git config user.name "promptspend-bot"
           git config user.email "bot@users.noreply.github.com"
           git add package.json package-lock.json
           git commit -m "chore(mobile): clear expo-doctor patch drift"
-          bash "$GITHUB_WORKSPACE/.github/scripts/push-with-retry.sh"
+          if node scripts/native-fit.mjs; then
+            bash "$GITHUB_WORKSPACE/.github/scripts/push-with-retry.sh"
+          else
+            # This bot owns the branch: it is always main plus one commit.
+            git push --force origin HEAD:refs/heads/bot/expo-patches
+            {
+              echo "### Expo patches held for the next store build"
+              echo "They change native code under a version the stores already have, so main keeps the native packages of that build. The tested patches are on \`bot/expo-patches\`."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       # The one case that asks for a person: Expo's own patch releases broke
       # the tests, the types, the lint or the doctor. The tree is put back so
