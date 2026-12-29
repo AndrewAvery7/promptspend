@@ -1,0 +1,8 @@
+# After a key press, Android gives something on the first screen the focus and
+# scrolls to it. The app must still open at the top of Home.
+appId: com.promptspend.app
+name: Open with a keyboard
+---
+- runFlow: steps/start-fresh.yaml
+- pressKey: Tab
+- runFlow: steps/start-fresh.yaml
