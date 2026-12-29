@@ -50,6 +50,16 @@ describe('buildPages', () => {
     expect(new Set(set.all.map((page) => page.path)).size).toBe(set.all.length);
   });
 
+  it('says what the three list pages are about in their headings', () => {
+    const set = buildPages(catalog([model('gpt-5'), model('claude', { providerId: 'anthropic' })]), {
+      asOf: ASOF,
+    });
+    const heading = (path: string) => set.all.find((page) => page.path === path)!.heading;
+    expect(heading('/models/')).toBe('LLM API pricing: every model, by price');
+    expect(heading('/providers/')).toBe('LLM API pricing by provider');
+    expect(heading('/compare/')).toBe('Compare LLM API prices');
+  });
+
   it("lists a model's featured comparisons first among its comparison links", () => {
     const raw = () =>
       catalog([

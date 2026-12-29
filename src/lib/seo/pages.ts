@@ -1195,7 +1195,7 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
         `Input and output prices for ${models.length} language models from ${providers.length} providers, in one sortable table, re-checked against the vendors every morning.`,
         `Input and output prices for ${models.length} models from ${providers.length} providers, re-checked every morning.`,
       ]),
-      heading: 'Every model, by price',
+      heading: 'LLM API pricing: every model, by price',
     },
   );
 
@@ -1208,7 +1208,7 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
         `Every provider in the catalog, with how many models each publishes and what the cheapest of them costs. ${providers.length} providers, re-checked every morning.`,
         `Every provider in the catalog, with model counts and the cheapest rate each publishes.`,
       ]),
-      heading: 'Every provider',
+      heading: 'LLM API pricing by provider',
     },
   );
 
@@ -1224,7 +1224,7 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
         `${comparisons.length} side-by-side price comparisons between models from different providers, each costed on the same three real workloads.`,
         `Side-by-side LLM price comparisons, each costed on the same three real workloads.`,
       ]),
-      heading: 'Head to head',
+      heading: 'Compare LLM API prices',
     },
   );
 
