@@ -46,6 +46,7 @@ import { buildVideoPages, videoLedgerPages } from '@/lib/seo/video-pages';
 import { buildPages, isoDate, ledgerPages, COMPARISON_GROWTH_FROZEN } from '@/lib/seo/pages';
 import { ledgerDrift, updateLedger } from '@/lib/seo/ledger';
 import { LEDGER_FILE, readLedger, writeLedger } from './lib/page-ledger';
+import { siteDate } from './lib/site-date';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CATALOG = resolve(ROOT, 'public/data/pricing.json');
@@ -89,7 +90,7 @@ function expectAll(label: string, haystack: string, pattern: RegExp, expected: n
 const raw: unknown = JSON.parse(await readFile(CATALOG, 'utf8'));
 assertCatalog(raw);
 const catalog: PricingCatalog = raw;
-const asOf = new Date(catalog.generatedAt);
+const asOf = siteDate(catalog);
 const FIX_LEDGER = process.argv.includes('--fix');
 // The image section's pages share the ledger: they are recorded, re-dated and
 // kept published by the same rules as the text pages (src/lib/seo/image-pages.ts).
@@ -105,8 +106,8 @@ let ledger = await readLedger();
 /* ── The page ledger ──
    `data/published-pages.json` remembers every page ever published, the date its
    content last changed, and every comparison pair — see src/lib/seo/ledger.ts.
-   `--fix` records this catalog's pages in it (dated by the catalog, not the
-   clock, so the same catalog always writes the same file). Without `--fix` a
+   `--fix` records this catalog's pages in it (dated by the commit, not the
+   clock, so the same commit always writes the same file). Without `--fix` a
    page the ledger has not recorded is a failure: it would publish dated today
    on every build until somebody noticed, which is the bug the ledger exists to
    end. Fixed first and then counted, because recording a comparison is what

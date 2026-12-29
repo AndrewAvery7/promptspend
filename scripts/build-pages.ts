@@ -88,6 +88,7 @@ import { renderFeed } from '../src/lib/seo/feed';
 import { buildHistory, toCsv } from './lib/price-history';
 import { loadCatalogVersions } from './price-history-git';
 import type { PriceHistory } from '../src/lib/pricing/history';
+import { siteDate } from './lib/site-date';
 import { EARLY_CLICKS_SCRIPT } from '@/lib/early-clicks';
 import { assertImageCatalog } from '@/lib/images/types';
 import { assertVideoCatalog } from '@/lib/video/types';
@@ -330,10 +331,10 @@ async function main(): Promise<void> {
   assertCatalog(raw);
   const catalog: PricingCatalog = raw;
 
-  // The catalog's own timestamp, not the wall clock. Two builds of the same
+  // A date recorded in the commit, not the wall clock. Two builds of the same
   // commit then produce byte-identical pages, which is what makes "did this
   // deploy change anything?" answerable.
-  const asOf = new Date(catalog.generatedAt);
+  const asOf = siteDate(catalog);
   // The ledger is what keeps a published comparison published and gives every
   // page the date its content last changed rather than today's. See
   // src/lib/seo/ledger.ts.
@@ -484,7 +485,7 @@ async function main(): Promise<void> {
     path: pathById.get(model.id),
     blended: blendedPricing(model.pricing),
   }));
-  const writingPages = await loadWritingPages(priced, catalog.generatedAt.slice(0, 10));
+  const writingPages = await loadWritingPages(priced, asOf.toISOString().slice(0, 10));
   const ctx: RenderContext = {
     articles: writingPages,
     shareImages: share.images,
@@ -506,7 +507,7 @@ async function main(): Promise<void> {
     providerPages: new Set(set.providers.map((page) => page.id)),
     chrome,
     // The tape above the header, drawn from the same component the calculator
-    // runs and dated by the catalog, so a rebuild of one commit is identical.
+    // runs and dated by the commit, so a rebuild of one commit is identical.
     ticker: renderToStaticMarkup(createElement(Ticker, { catalog: liveCatalog, asOf })),
     freshness: {
       models: liveCatalog.primaryModels.length,

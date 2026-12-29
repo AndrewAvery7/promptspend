@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import type { PricingCatalog } from '../../src/lib/pricing/types';
 import type { PageLedger } from '../../src/lib/seo/ledger';
 import { COMPARISON_GROWTH_FROZEN, buildPages, type PageSet } from '../../src/lib/seo/pages';
+import { siteDate } from './site-date';
 
 const DATA = resolve(dirname(fileURLToPath(import.meta.url)), '../../data');
 
@@ -28,7 +29,7 @@ export async function buildSitePages(catalog: PricingCatalog, ledger: PageLedger
   const preferred = await listIn('featured-comparisons.json', 'slugs');
   const held = new Set(await listIn('sitemap-held-comparisons.json', 'paths'));
   const set = buildPages(catalog, {
-    asOf: new Date(catalog.generatedAt),
+    asOf: siteDate(catalog),
     ledger,
     featuring: { preferred, held },
     maxComparisons: COMPARISON_GROWTH_FROZEN,
