@@ -12,6 +12,103 @@ on their own schedule and are not releases.
 - **The GitHub Action says what a pull request does to the AI bill.** Commit a list of workloads and each pull request
   that changes it gets one comment, "AI cost change: +$420/month (+38%)", with before and after per workload, and can
   fail above a budget (`github-action/cost.mjs`).
+
+### Changed
+
+- **One license for all the data: CC BY 4.0** (2026-12-29). The price catalog and the free-tier facts were MIT while the
+  price history and the API's answers were CC BY, and pages disagreed about which was which. Use any of it for anything,
+  including commercially, and credit PromptSpend, for example "Prices: PromptSpend (promptspend.com)". Copies you already
+  have keep the terms they came with. The code stays MIT.
+- **The pricing API has a published fair-use limit**: 120 requests a minute from one address, 600 a minute at `/mcp`,
+  then a 429 that says when to retry. Badges are not limited.
+
+### Fixed
+
+- **A crafted lockfile can no longer add a false result to the GitHub Action.** Names that could not be model ids are
+  ignored.
+- **"Nothing changed" is now only said when nothing changed.** The API's ETag was made from the catalog's timestamp, so
+  on the morning a promotion ended a caller holding yesterday's answer was told it was current.
+- **API answers say when part of a request was ignored**, such as `?limit=5` or a misspelled provider.
+- **A price that only came off a community feed says "seen", not "verified".** The date on those rows means the feed
+  still listed them. Fixed on the site, in the spreadsheet export, the API, the MCP server, the VS Code extension and the
+  app, and the API's flat price list gains a `source` column.
+- **DeepSeek pages say their price is the peak one**, and print the off-peak price and its UTC hours.
+- **Other published rates are listed on model pages**: OpenAI's 12-hour cache writes and its discounts for background
+  requests. Estimates do not use them.
+- **Announced price changes count from their day.** Google charges for writing the cache on Gemini 4 from January 12,
+  2027; those pages say so and 12-month figures include it.
+- **Prices added and removed, each read on the vendor's page:** MiniMax M4 Highspeed, Qwen 4 cache writes, and no more
+  cache-storage price on GPT-5.6 Terra, which OpenAI does not charge.
+- **README price badges print the rate as published**; $0.035 used to show as $0.04.
+- **Provider pages name only models still on sale as cheapest and dearest.** Several answers named a retired model, or one
+  of two models sharing the top price.
+- **Comparisons say which rate decides a bill from the dollars, not the tokens.** Most "the input rate decides" sentences
+  were wrong, because output costs several times more per token. Each now gives output's share of both bills.
+- **"This scenario would not run as described" no longer heads a plain cost note.** Cache storage the estimate leaves out
+  is listed under "Not included in this estimate".
+- **The headline price spread, the price map and "cheapest input today" use the prices in force**, promotions included,
+  which are the ones the table beside them shows.
+- **Rates print at the precision the vendor published** ($0.0036, not $0.004), and the calculator names input as the
+  biggest lever when input is most of the bill.
+- **"Start from an example" picks its models from the live catalog**: each vendor's most capable model in the example's
+  price tier. The old lists suggested a retired model and several their vendors had replaced.
+- **Prices when the live list fails.** If today's list cannot be loaded within eight seconds, the calculator shows the
+  copy saved with the site, says what day it is from, and offers to try again. A late status file no longer holds up
+  the page, and one damaged row no longer hides every other price.
+- **A lighter start.** The price list is asked for as soon as the page opens, and Compare, Learn and Data are fetched
+  when first opened, so the home page loads 89 KB of script instead of 104. The size check now has a limit for each
+  kind of page; before, it added up every script on the site.
+- **The CSV download can be checked by hand.** It names the whole workload and links back to it, and every row has
+  the rates that priced it: the rate in force, the list rate and the date a promotion ends, the batch multiplier and
+  any long-context rates. Before, it left out most of what was needed to get the same totals
+  (`src/lib/engine/estimate-csv.ts`).
+- **A shared link says which models it could not show.** A model retired or renamed since the link was made used to
+  disappear without a word. A renamed one now opens as its new self; the others are named above the calculator.
+- **The caching slider says how much of a chat can really be reused.** The default six-turn chat can reuse about 71%
+  from its own history; past that the page warns that costs are too low unless many conversations share a cached
+  system prompt.
+- **Pasting a large table, a DNA sequence or long Chinese text no longer freezes the page.** Counting took time
+  that grew with the square of the longest unbroken run, up to a minute. The count now runs in the background with
+  our own merge loop (`src/lib/tokenize/bpe.ts`), gives the same numbers as the published tokenizer, and falls back
+  to the labeled estimate if it takes longer than two seconds. Text containing `<|endoftext|>` is counted, not refused.
+- **A tokenizer that failed to download is tried again** on the next count, instead of leaving estimates until reload.
+- **Newer Claude models get their own token estimate.** Anthropic says Claude 4.7 and later produce about 30% more
+  tokens for the same text; the estimate used one ratio for every Claude model and ran low for the newer ones. The
+  new ratio (2.8 characters per token, from 3.6) comes from Anthropic's statement, not from our own measurement.
+- **Less to download.** Each OpenAI vocabulary is its own file, so a paste fetches only the one it needs, and the
+  Learn page's sample no longer fetches one at all until you edit it.
+- **A yearly figure is now the next 12 months, not this month times twelve.** A promotional price is counted only until
+  it ends and the standard price after it, everywhere a year is shown: the calculator, the generated pages, the MCP
+  server, the VS Code extension and the app. A model that is cheapest only because of a promotion is marked "cheapest
+  today", with the model that costs less over the year named beside it.
+- **Every promotional price carries its end date and the price after it.** The regular price takes over by itself: at
+  midnight UTC in the calculator, and with that morning's price update on the generated pages. A retired model whose
+  promotion had ended would have stopped that update from publishing on January 1; it no longer can.
+- **"No batch discount" is said only when the vendor says so.** A missing rate now reads "we have no batch rate on file".
+  Published batch discounts were added for Gemini, Grok, Mistral, Amazon Nova, Kimi and older GPT models.
+- **Grok 4.7 prompts of 200,000 tokens or more are billed at xAI's long-prompt rates** ($4 in, $12 out). They were
+  estimated at the short-prompt rates, half of what xAI charges.
+- **Typing 5000 in the calculator gives 5000.** Clearing "Monthly active users" used to refill the box with 1, so
+  5000 became 15000 and cost per user and margin were wrong with nothing to say so. The box can now be empty while
+  you type, and says what it used if an amount is missing, unreadable or past its limit (`src/components/NumberBox.tsx`).
+- **Every slider has a box to type an exact amount in**, up to the limits shared links already had: 200,000 tokens,
+  200 turns and 100 million conversations a day. The sliders stop at 50,000 conversations and 30 turns. Sliders also
+  say their real amounts to screen readers ("60 percent", not "0.6").
+- **Things visitors clicked for nothing now do something** (Clarity recordings, week of 2026-12-20). The logo links
+  home on every page, and opens the Estimate view in place inside the calculator. Model names in the Compare table
+  open the model's price page. The free-tier verdict is plain words with a dot, no longer a pill that looks like a
+  button.
+- **A click made while a page is still loading is no longer lost.** The header is on screen before the code behind it
+  has arrived, longest on the home page, which waits for the price list. The last button clicked in that gap is now
+  carried out as soon as the page is live (`src/lib/early-clicks.ts`).
+- **Links in the calculator are readable in dark mode chosen by hand.** Links with no style of their own, such as
+  Compare's sources, took the browser's blue, which follows the computer's setting and not the site's switch.
+- **The header no longer covers a third of a phone's screen.** On phones it scrolls away with the page, its controls
+  fit on the logo's row, and search is an icon instead of "Ctrl K".
+- **Free-tier pages offer a next step beside the answer:** the free LLM API comparison and the provider's prices.
+
+### Added
+
 - **Price changes in the API:** `/v1/changes?since=2026-12-01` and `/v1/models/{id}/history`. Flat price rows also carry
   `source`, `needsReview`, `lastChanged` and `hasLongContextRates`, and every error has a fixed `code`.
 - **[promptspend.dev/status](https://promptspend.dev/status)** says whether each service is working right now, and the
@@ -69,6 +166,139 @@ on their own schedule and are not releases.
   them (`scripts/sync-adoption.ts`); a registry that cannot be read keeps its last figure and date. The new `/faq/`
   page answers how the estimate treats caching, batch discounts, reasoning tokens, long prompts and pasted text,
   with FAQPage markup, and is linked from both footers.
+
+### Changed
+
+- **Meta descriptions stay within 160 characters, and a model page's no longer carries the check date.** Ahrefs
+  (2026-12-28) reported 21 that ran to 165, nearly all video pages; they are now reworded to fit rather than cut
+  off, and `check:seo` enforces 160. The check date moved about 185 model descriptions every morning while the
+  page's `dateModified` rightly stayed put. The date is still on the page, beside its source.
+- **App 0.2.6 goes to the App Store and Google Play** (owner decision 2026-12-26) so new installs never contain
+  Microsoft Clarity or its message; phones on 0.2.5 already had both removed over the air the same day. The native
+  Clarity package is gone from the build. Google Analytics and the Facebook SDK are unchanged.
+- **The iOS and Android apps no longer use Microsoft Clarity** (owner decision 2026-12-26). The one-time "PromptSpend
+  records how its screens are used" message is gone and nothing is recorded. Google Analytics and the Facebook SDK are
+  unchanged, and so is Clarity on the website. It ships as an over-the-air update to 0.2.5; the Clarity package leaves
+  the app itself with the next store build.
+- **App 0.2.5 goes to the App Store and Google Play** (owner decision 2026-12-20) carrying the Images and Video
+  sections. Phones on 0.2.4 cannot receive them over the air, because the expo-doctor drift update of 2026-12-18
+  (`3f948f2`) changed native packages (react-native 0.88.2, react-native-screens 4.31, expo 58.1.4, expo-router
+  58.1) after the 0.2.4 store builds. Store release notes rewritten for the two new sections.
+- **VS Code extension 0.1.12** (Marketplace and Open VSX, 2026-12-19) recognizes model names from the labs listed
+  since 0.1.11 (ByteDance, Sakana AI, StepFun, Subquadratic, Tencent, Upstage and Writer) and never offers one of
+  OpenAI's Specialized models as a cheaper swap for a general-purpose model, or the other way round.
+- **Models are listed from the vendor's own pricing page, not only from the price feed** (owner decision 2026-12-03).
+  A model the feed does not carry is added the day its vendor page can be read, and the daily vendor-page check
+  confirms or flags its price every morning. 21 models arrive this way, with six new companies: Subquadratic
+  (SubQ Savant), Sakana AI, StepFun, Tencent (Hy), Writer and Upstage. Faster versions sold under their own model
+  name (Kimi K3.1 Pro Highspeed, MiMo V2.6 Pro Ultraspeed) are now listed as models of their own. A launch price
+  with no published end date is recorded beside the list price so the daily check can confirm both.
+- **The iOS and Android apps tell people about screen recordings before they start** (app 0.2.4, owner decision
+  2026-12-12). Microsoft Clarity and the Facebook SDK stay. On first launch after onboarding, before Apple's
+  tracking prompt, a one-time notice says the app records how its screens are used with Clarity, with every word,
+  number and image hidden, and offers "Turn off", which switches all usage statistics off. Clarity does not start
+  until the notice is answered (App Review Guideline 2.5.14); turning statistics on in Data & Alerts counts as
+  seeing it. The release also carries the Japan and South Korea country names and the dependency updates merged
+  since 0.2.3.
+- **The iOS and Android apps name Grok Build, the new name of the Cursor code editor** (app 0.2.3, 2026-12-02).
+  The release also carries the Expo SDK 58 patch updates merged since 0.2.2.
+- **The iOS and Android apps add Microsoft Clarity and the Facebook SDK** (app 0.2.2, owner decision 2026-11-29).
+  Clarity records how screens are used with every piece of text and image hidden (Strict masking), paused on
+  price-alert management. The Facebook SDK reports installs and app opens, and a price-alert sign-up as an ad
+  conversion with no details, with the advertising ID; on iPhone it sends Meta nothing until Allow on Apple's
+  tracking prompt. Both follow the "Share usage statistics" switch.
+- **A sent price-alert sign-up counts as an ad conversion** (owner decision 2026-11-29): Meta `Lead` and the
+  LinkedIn conversion "PromptSpend price alert sign-up", event names only, never the email address.
+- **The website loads the Meta Pixel and the LinkedIn Insight Tag** (owner decision 2026-11-29), page views from our code (LinkedIn's tag adds button and link clicks),
+  so PromptSpend can show ads on Facebook, Instagram and LinkedIn to past visitors. Never pasted text or an alert
+  key. The privacy policy lists what they send and the cookies they set.
+- **The iOS and Android apps send the advertising identifier** (app 0.2.1, owner decision 2026-11-29). Usage
+  statistics now carry the IDFA or Android advertising ID with Google's ad signals on. On iPhone the app asks
+  Apple's "Allow tracking?" question once and uses the identifier only after Allow. The in-app switch still
+  turns statistics off. The privacy page, store listing, website app page and store forms say so.
+- **The website records sessions with Microsoft Clarity, and its analytics have no off switch** (owner
+  decision 2026-11-29). Every promptspend.com page now loads Microsoft Clarity for session recordings and
+  heatmaps, with every text input masked and each box that can hold pasted text marked so Clarity never
+  records it. The privacy page's on/off control and the footer's _Your privacy choices_ link are gone, an
+  earlier _Turn off_ is ignored, and Global Privacy Control no longer stops Google Analytics or Ahrefs Web
+  Analytics. Pages carrying an alert link's private key still skip Ahrefs and Clarity. The privacy policy,
+  support page, README and security policy say so.
+- **The footer shows a Buildlist badge** (2026-12-28), after Serverdex's, on every page. Buildlist
+  publishes its free listing once it finds this badge on the site; the badge is a saved copy served from
+  this site, so visitors never contact Buildlist.
+- **The footer shows PromptSpend's SiftFox badge** (2026-12-19), after AI-Powered's, on every page.
+  SiftFox turns its listing's link to promptspend.com dofollow for free once it finds this badge on the
+  site; the badge is a saved copy served from this site, so visitors never contact SiftFox.
+- **The footer shows PromptSpend's Makerora badge** (2026-12-06), after PeerPush's, on every page.
+  Makerora approves its free listing once it finds this badge on the site; the badge is a saved copy served
+  from this site, so visitors never contact Makerora and the privacy promises are unchanged.
+- **The footer shows PromptSpend's MCP Market grade** (2026-11-28), after mcpservers.org's badge, on
+  every page. MCP Market scans MCP servers for safety and graded PromptSpend A (93/100); the badge is a
+  saved copy served from this site, so visitors never contact MCP Market and the privacy promises are
+  unchanged.
+- **The footer shows PromptSpend's PeerPush badge again** (2026-11-27), after Product Hunt's and before
+  mcpservers.org's, on every page. PeerPush lists PromptSpend as trending; the badge is a saved copy served
+  from this site, so visitors never contact PeerPush and the privacy promises are unchanged.
+- **The PeerPush badge is readable now** (2026-11-27). PeerPush's own picture shrank to faint, tiny
+  type in the footer, so it is redrawn at the Product Hunt card's size with their fire logo and larger,
+  darker wording ("PeerPush Award · Trending Now").
+- **The footer's Sell With Boost and Fazier badges now link to PromptSpend's own pages there** (2026-11-07),
+  not to those sites' home pages.
+- **The footer shows the MCP server's live status on mcptry, without visitors contacting mcptry.** The
+  developer hub (promptspend.dev) fetches the badge and re-serves it at `/status/mcptry.svg`, reusing it for five
+  minutes; it shows a grey "unavailable" badge if mcptry is down or sends anything but a small plain SVG. The
+  privacy page and security policy say so, and `img-src` admits promptspend.dev (our own), not mcptry.com.
+- **The footer shows the MCP server's live status on Wellknown** (owner-approved 2026-11-02). The badge
+  loads from wellknown.network with no referrer, the second image (after LaunchNest's) that is not
+  self-hosted; the privacy page says so. Uneed and PeerPush badges are gone, and the row fits on one
+  line from a 1080px-wide window up.
+- **The price data now asks for credit** (2026-10-30). The price history files and the pricing API's answers are
+  released under CC BY 4.0: anyone may use them, including commercially, as long as they credit PromptSpend.
+  Copies released before today, including the archived Zenodo version and the Hugging Face copy, stay public
+  domain (CC0). The catalog and the code stay MIT.
+- **Every page has its own share image** (2026-10-30). Model, comparison and provider pages each show their own
+  1200x630 card with that page's prices or monthly bills when the link is shared, instead of one card for the
+  whole site. Model, comparison and provider pages now call themselves a website, not an article.
+- **Faster first paint.** The site preloads two fonts instead of five; the code font falls back to a matched
+  local face, so nothing shifts.
+- **Accessibility sweep.** The dark theme's ticker colors now meet contrast rules, and article code blocks can
+  be scrolled from the keyboard. An automatic check covers one page of every type in both themes.
+- **Google Analytics is told what kind of page was viewed** (`page_type`, a fixed label such as "comparison").
+  The privacy page lists it. A new browser test types a unique string into every text box and proves it never
+  leaves the device.
+
+- **Google signals now reach Google from every country** (2026-10-30). The page security policy listed only six
+  Google addresses, so a visitor whose Google is a country version (google.de, google.co.uk...) had their
+  signals report blocked, and the regional measurement hosts, user-provided data and ad-click hosts were
+  missing too. The policy now admits the hosts Google's CSP guide lists, with `www.google.<country>` named for
+  all 186 of Google's country domains and never `*.google.com`.
+- **Europe, the UK and Switzerland are counted in full** (owner decision 2026-10-30, the same day). The regional
+  consent default added in #347 is removed: Google Analytics now loads, sets its cookies and runs its advertising
+  features the same way in every region, without asking first. The privacy page says so. The footer's _Your
+  privacy choices_ link, the off switch and Global Privacy Control still work everywhere.
+- **No more Google Analytics pop-up** (owner decision 2026-10-30). The notice at the foot of every page is
+  gone. Every footer now has a _Your privacy choices_ link to the on/off control on the privacy page; that
+  control and Global Privacy Control are how a visitor turns Google Analytics off. Earlier _Turn off_ answers
+  still hold. (A regional consent default for Europe, added that morning, was removed the same day; see
+  above.)
+- **Google Analytics counts three key events.** A click on an App Store or Google Play button (and which
+  store), a click on Copy beside the MCP, API or VS Code command (and which), and a model added to the
+  comparison (and which model). Each carries only a fixed label or a catalog model id, and nothing is sent
+  unless Google Analytics is already running on the page. The privacy page lists them.
+- **Google Analytics now runs with every feature on** (owner decision 2026-10-29). Google receives the full
+  page address, scenario and campaign tags included, so it can tell which post or email sent a visitor;
+  Google's automatic tracking (address changes, site search, form starts, scrolls, outbound clicks) is on;
+  Google signals and ad personalization are on, so visits can feed Google's demographic reports and
+  advertising; visit data is kept 14 months. Only the private key in a price-alert link is removed before
+  anything is sent, and pasted text still never leaves the device. The privacy page says so.
+- **Google Analytics is back on promptspend.com** (superseded by the entries above), reporting to a new property owned by Crestwood Holdings
+  (Measurement ID `G-P27XJ53BH9`; its cookie is now `_ga_P27XJ53BH9`). It works exactly as it did before the
+  pause: a notice with a _Turn off_ button, nothing after `?` or `#` sent, nothing typed or pasted sent, off
+  under Global Privacy Control. The new account keeps visit data for two months, shares nothing with other
+  Google products, and has Google signals and ad personalization off. The privacy page says so again.
+
+### Added
+
 - **A one-command website audit** (`tools/site-audit/`): a polite, read-only check of any live site that writes
   a scorecard. Also a quarterly price-report tally (`scripts/quarterly-report-tally.ts`) for the January "State
   of LLM Pricing" edition.
@@ -199,139 +429,6 @@ on their own schedule and are not releases.
 
 ### Changed
 
-- **One license for all the data: CC BY 4.0** (2026-12-29). The price catalog and the free-tier facts were MIT while the
-  price history and the API's answers were CC BY, and pages disagreed about which was which. Use any of it for anything,
-  including commercially, and credit PromptSpend, for example "Prices: PromptSpend (promptspend.com)". Copies you already
-  have keep the terms they came with. The code stays MIT.
-- **The pricing API has a published fair-use limit**: 120 requests a minute from one address, 600 a minute at `/mcp`,
-  then a 429 that says when to retry. Badges are not limited.
-- **Meta descriptions stay within 160 characters, and a model page's no longer carries the check date.** Ahrefs
-  (2026-12-28) reported 21 that ran to 165, nearly all video pages; they are now reworded to fit rather than cut
-  off, and `check:seo` enforces 160. The check date moved about 185 model descriptions every morning while the
-  page's `dateModified` rightly stayed put. The date is still on the page, beside its source.
-- **App 0.2.6 goes to the App Store and Google Play** (owner decision 2026-12-26) so new installs never contain
-  Microsoft Clarity or its message; phones on 0.2.5 already had both removed over the air the same day. The native
-  Clarity package is gone from the build. Google Analytics and the Facebook SDK are unchanged.
-- **The iOS and Android apps no longer use Microsoft Clarity** (owner decision 2026-12-26). The one-time "PromptSpend
-  records how its screens are used" message is gone and nothing is recorded. Google Analytics and the Facebook SDK are
-  unchanged, and so is Clarity on the website. It ships as an over-the-air update to 0.2.5; the Clarity package leaves
-  the app itself with the next store build.
-- **App 0.2.5 goes to the App Store and Google Play** (owner decision 2026-12-20) carrying the Images and Video
-  sections. Phones on 0.2.4 cannot receive them over the air, because the expo-doctor drift update of 2026-12-18
-  (`3f948f2`) changed native packages (react-native 0.88.2, react-native-screens 4.31, expo 58.1.4, expo-router
-  58.1) after the 0.2.4 store builds. Store release notes rewritten for the two new sections.
-- **VS Code extension 0.1.12** (Marketplace and Open VSX, 2026-12-19) recognizes model names from the labs listed
-  since 0.1.11 (ByteDance, Sakana AI, StepFun, Subquadratic, Tencent, Upstage and Writer) and never offers one of
-  OpenAI's Specialized models as a cheaper swap for a general-purpose model, or the other way round.
-- **Models are listed from the vendor's own pricing page, not only from the price feed** (owner decision 2026-12-03).
-  A model the feed does not carry is added the day its vendor page can be read, and the daily vendor-page check
-  confirms or flags its price every morning. 21 models arrive this way, with six new companies: Subquadratic
-  (SubQ Savant), Sakana AI, StepFun, Tencent (Hy), Writer and Upstage. Faster versions sold under their own model
-  name (Kimi K3.1 Pro Highspeed, MiMo V2.6 Pro Ultraspeed) are now listed as models of their own. A launch price
-  with no published end date is recorded beside the list price so the daily check can confirm both.
-- **The iOS and Android apps tell people about screen recordings before they start** (app 0.2.4, owner decision
-  2026-12-12). Microsoft Clarity and the Facebook SDK stay. On first launch after onboarding, before Apple's
-  tracking prompt, a one-time notice says the app records how its screens are used with Clarity, with every word,
-  number and image hidden, and offers "Turn off", which switches all usage statistics off. Clarity does not start
-  until the notice is answered (App Review Guideline 2.5.14); turning statistics on in Data & Alerts counts as
-  seeing it. The release also carries the Japan and South Korea country names and the dependency updates merged
-  since 0.2.3.
-- **The iOS and Android apps name Grok Build, the new name of the Cursor code editor** (app 0.2.3, 2026-12-02).
-  The release also carries the Expo SDK 58 patch updates merged since 0.2.2.
-- **The iOS and Android apps add Microsoft Clarity and the Facebook SDK** (app 0.2.2, owner decision 2026-11-29).
-  Clarity records how screens are used with every piece of text and image hidden (Strict masking), paused on
-  price-alert management. The Facebook SDK reports installs and app opens, and a price-alert sign-up as an ad
-  conversion with no details, with the advertising ID; on iPhone it sends Meta nothing until Allow on Apple's
-  tracking prompt. Both follow the "Share usage statistics" switch.
-- **A sent price-alert sign-up counts as an ad conversion** (owner decision 2026-11-29): Meta `Lead` and the
-  LinkedIn conversion "PromptSpend price alert sign-up", event names only, never the email address.
-- **The website loads the Meta Pixel and the LinkedIn Insight Tag** (owner decision 2026-11-29), page views from our code (LinkedIn's tag adds button and link clicks),
-  so PromptSpend can show ads on Facebook, Instagram and LinkedIn to past visitors. Never pasted text or an alert
-  key. The privacy policy lists what they send and the cookies they set.
-- **The iOS and Android apps send the advertising identifier** (app 0.2.1, owner decision 2026-11-29). Usage
-  statistics now carry the IDFA or Android advertising ID with Google's ad signals on. On iPhone the app asks
-  Apple's "Allow tracking?" question once and uses the identifier only after Allow. The in-app switch still
-  turns statistics off. The privacy page, store listing, website app page and store forms say so.
-- **The website records sessions with Microsoft Clarity, and its analytics have no off switch** (owner
-  decision 2026-11-29). Every promptspend.com page now loads Microsoft Clarity for session recordings and
-  heatmaps, with every text input masked and each box that can hold pasted text marked so Clarity never
-  records it. The privacy page's on/off control and the footer's _Your privacy choices_ link are gone, an
-  earlier _Turn off_ is ignored, and Global Privacy Control no longer stops Google Analytics or Ahrefs Web
-  Analytics. Pages carrying an alert link's private key still skip Ahrefs and Clarity. The privacy policy,
-  support page, README and security policy say so.
-- **The footer shows a Buildlist badge** (2026-12-28), after Serverdex's, on every page. Buildlist
-  publishes its free listing once it finds this badge on the site; the badge is a saved copy served from
-  this site, so visitors never contact Buildlist.
-- **The footer shows PromptSpend's SiftFox badge** (2026-12-19), after AI-Powered's, on every page.
-  SiftFox turns its listing's link to promptspend.com dofollow for free once it finds this badge on the
-  site; the badge is a saved copy served from this site, so visitors never contact SiftFox.
-- **The footer shows PromptSpend's Makerora badge** (2026-12-06), after PeerPush's, on every page.
-  Makerora approves its free listing once it finds this badge on the site; the badge is a saved copy served
-  from this site, so visitors never contact Makerora and the privacy promises are unchanged.
-- **The footer shows PromptSpend's MCP Market grade** (2026-11-28), after mcpservers.org's badge, on
-  every page. MCP Market scans MCP servers for safety and graded PromptSpend A (93/100); the badge is a
-  saved copy served from this site, so visitors never contact MCP Market and the privacy promises are
-  unchanged.
-- **The footer shows PromptSpend's PeerPush badge again** (2026-11-27), after Product Hunt's and before
-  mcpservers.org's, on every page. PeerPush lists PromptSpend as trending; the badge is a saved copy served
-  from this site, so visitors never contact PeerPush and the privacy promises are unchanged.
-- **The PeerPush badge is readable now** (2026-11-27). PeerPush's own picture shrank to faint, tiny
-  type in the footer, so it is redrawn at the Product Hunt card's size with their fire logo and larger,
-  darker wording ("PeerPush Award · Trending Now").
-- **The footer's Sell With Boost and Fazier badges now link to PromptSpend's own pages there** (2026-11-07),
-  not to those sites' home pages.
-- **The footer shows the MCP server's live status on mcptry, without visitors contacting mcptry.** The
-  developer hub (promptspend.dev) fetches the badge and re-serves it at `/status/mcptry.svg`, reusing it for five
-  minutes; it shows a grey "unavailable" badge if mcptry is down or sends anything but a small plain SVG. The
-  privacy page and security policy say so, and `img-src` admits promptspend.dev (our own), not mcptry.com.
-- **The footer shows the MCP server's live status on Wellknown** (owner-approved 2026-11-02). The badge
-  loads from wellknown.network with no referrer, the second image (after LaunchNest's) that is not
-  self-hosted; the privacy page says so. Uneed and PeerPush badges are gone, and the row fits on one
-  line from a 1080px-wide window up.
-- **The price data now asks for credit** (2026-10-30). The price history files and the pricing API's answers are
-  released under CC BY 4.0: anyone may use them, including commercially, as long as they credit PromptSpend.
-  Copies released before today, including the archived Zenodo version and the Hugging Face copy, stay public
-  domain (CC0). The catalog and the code stay MIT.
-- **Every page has its own share image** (2026-10-30). Model, comparison and provider pages each show their own
-  1200x630 card with that page's prices or monthly bills when the link is shared, instead of one card for the
-  whole site. Model, comparison and provider pages now call themselves a website, not an article.
-- **Faster first paint.** The site preloads two fonts instead of five; the code font falls back to a matched
-  local face, so nothing shifts.
-- **Accessibility sweep.** The dark theme's ticker colors now meet contrast rules, and article code blocks can
-  be scrolled from the keyboard. An automatic check covers one page of every type in both themes.
-- **Google Analytics is told what kind of page was viewed** (`page_type`, a fixed label such as "comparison").
-  The privacy page lists it. A new browser test types a unique string into every text box and proves it never
-  leaves the device.
-
-- **Google signals now reach Google from every country** (2026-10-30). The page security policy listed only six
-  Google addresses, so a visitor whose Google is a country version (google.de, google.co.uk...) had their
-  signals report blocked, and the regional measurement hosts, user-provided data and ad-click hosts were
-  missing too. The policy now admits the hosts Google's CSP guide lists, with `www.google.<country>` named for
-  all 186 of Google's country domains and never `*.google.com`.
-- **Europe, the UK and Switzerland are counted in full** (owner decision 2026-10-30, the same day). The regional
-  consent default added in #347 is removed: Google Analytics now loads, sets its cookies and runs its advertising
-  features the same way in every region, without asking first. The privacy page says so. The footer's _Your
-  privacy choices_ link, the off switch and Global Privacy Control still work everywhere.
-- **No more Google Analytics pop-up** (owner decision 2026-10-30). The notice at the foot of every page is
-  gone. Every footer now has a _Your privacy choices_ link to the on/off control on the privacy page; that
-  control and Global Privacy Control are how a visitor turns Google Analytics off. Earlier _Turn off_ answers
-  still hold. (A regional consent default for Europe, added that morning, was removed the same day; see
-  above.)
-- **Google Analytics counts three key events.** A click on an App Store or Google Play button (and which
-  store), a click on Copy beside the MCP, API or VS Code command (and which), and a model added to the
-  comparison (and which model). Each carries only a fixed label or a catalog model id, and nothing is sent
-  unless Google Analytics is already running on the page. The privacy page lists them.
-- **Google Analytics now runs with every feature on** (owner decision 2026-10-29). Google receives the full
-  page address, scenario and campaign tags included, so it can tell which post or email sent a visitor;
-  Google's automatic tracking (address changes, site search, form starts, scrolls, outbound clicks) is on;
-  Google signals and ad personalization are on, so visits can feed Google's demographic reports and
-  advertising; visit data is kept 14 months. Only the private key in a price-alert link is removed before
-  anything is sent, and pasted text still never leaves the device. The privacy page says so.
-- **Google Analytics is back on promptspend.com** (superseded by the entries above), reporting to a new property owned by Crestwood Holdings
-  (Measurement ID `G-P27XJ53BH9`; its cookie is now `_ga_P27XJ53BH9`). It works exactly as it did before the
-  pause: a notice with a _Turn off_ button, nothing after `?` or `#` sent, nothing typed or pasted sent, off
-  under Global Privacy Control. The new account keeps visit data for two months, shares nothing with other
-  Google products, and has Google signals and ad personalization off. The privacy page says so again.
 - **The mobile app moves to Expo SDK 58 (React Native 0.88), as app version 0.2.0.** SDK 58 is built for
   iOS 27 (it adopts Apple's scene-based app life cycle), and `expo-router` 58 no longer depends on
   `query-string`, which clears the last runtime audit finding (`decode-uri-component`, moderate,
@@ -388,88 +485,6 @@ on their own schedule and are not releases.
 
 ### Fixed
 
-- **A crafted lockfile can no longer add a false result to the GitHub Action.** Names that could not be model ids are
-  ignored.
-- **"Nothing changed" is now only said when nothing changed.** The API's ETag was made from the catalog's timestamp, so
-  on the morning a promotion ended a caller holding yesterday's answer was told it was current.
-- **API answers say when part of a request was ignored**, such as `?limit=5` or a misspelled provider.
-- **A price that only came off a community feed says "seen", not "verified".** The date on those rows means the feed
-  still listed them. Fixed on the site, in the spreadsheet export, the API, the MCP server, the VS Code extension and the
-  app, and the API's flat price list gains a `source` column.
-- **DeepSeek pages say their price is the peak one**, and print the off-peak price and its UTC hours.
-- **Other published rates are listed on model pages**: OpenAI's 12-hour cache writes and its discounts for background
-  requests. Estimates do not use them.
-- **Announced price changes count from their day.** Google charges for writing the cache on Gemini 4 from January 12,
-  2027; those pages say so and 12-month figures include it.
-- **Prices added and removed, each read on the vendor's page:** MiniMax M4 Highspeed, Qwen 4 cache writes, and no more
-  cache-storage price on GPT-5.6 Terra, which OpenAI does not charge.
-- **README price badges print the rate as published**; $0.035 used to show as $0.04.
-- **Provider pages name only models still on sale as cheapest and dearest.** Several answers named a retired model, or one
-  of two models sharing the top price.
-- **Comparisons say which rate decides a bill from the dollars, not the tokens.** Most "the input rate decides" sentences
-  were wrong, because output costs several times more per token. Each now gives output's share of both bills.
-- **"This scenario would not run as described" no longer heads a plain cost note.** Cache storage the estimate leaves out
-  is listed under "Not included in this estimate".
-- **The headline price spread, the price map and "cheapest input today" use the prices in force**, promotions included,
-  which are the ones the table beside them shows.
-- **Rates print at the precision the vendor published** ($0.0036, not $0.004), and the calculator names input as the
-  biggest lever when input is most of the bill.
-- **"Start from an example" picks its models from the live catalog**: each vendor's most capable model in the example's
-  price tier. The old lists suggested a retired model and several their vendors had replaced.
-- **Prices when the live list fails.** If today's list cannot be loaded within eight seconds, the calculator shows the
-  copy saved with the site, says what day it is from, and offers to try again. A late status file no longer holds up
-  the page, and one damaged row no longer hides every other price.
-- **A lighter start.** The price list is asked for as soon as the page opens, and Compare, Learn and Data are fetched
-  when first opened, so the home page loads 89 KB of script instead of 104. The size check now has a limit for each
-  kind of page; before, it added up every script on the site.
-- **The CSV download can be checked by hand.** It names the whole workload and links back to it, and every row has
-  the rates that priced it: the rate in force, the list rate and the date a promotion ends, the batch multiplier and
-  any long-context rates. Before, it left out most of what was needed to get the same totals
-  (`src/lib/engine/estimate-csv.ts`).
-- **A shared link says which models it could not show.** A model retired or renamed since the link was made used to
-  disappear without a word. A renamed one now opens as its new self; the others are named above the calculator.
-- **The caching slider says how much of a chat can really be reused.** The default six-turn chat can reuse about 71%
-  from its own history; past that the page warns that costs are too low unless many conversations share a cached
-  system prompt.
-- **Pasting a large table, a DNA sequence or long Chinese text no longer freezes the page.** Counting took time
-  that grew with the square of the longest unbroken run, up to a minute. The count now runs in the background with
-  our own merge loop (`src/lib/tokenize/bpe.ts`), gives the same numbers as the published tokenizer, and falls back
-  to the labeled estimate if it takes longer than two seconds. Text containing `<|endoftext|>` is counted, not refused.
-- **A tokenizer that failed to download is tried again** on the next count, instead of leaving estimates until reload.
-- **Newer Claude models get their own token estimate.** Anthropic says Claude 4.7 and later produce about 30% more
-  tokens for the same text; the estimate used one ratio for every Claude model and ran low for the newer ones. The
-  new ratio (2.8 characters per token, from 3.6) comes from Anthropic's statement, not from our own measurement.
-- **Less to download.** Each OpenAI vocabulary is its own file, so a paste fetches only the one it needs, and the
-  Learn page's sample no longer fetches one at all until you edit it.
-- **A yearly figure is now the next 12 months, not this month times twelve.** A promotional price is counted only until
-  it ends and the standard price after it, everywhere a year is shown: the calculator, the generated pages, the MCP
-  server, the VS Code extension and the app. A model that is cheapest only because of a promotion is marked "cheapest
-  today", with the model that costs less over the year named beside it.
-- **Every promotional price carries its end date and the price after it.** The regular price takes over by itself: at
-  midnight UTC in the calculator, and with that morning's price update on the generated pages. A retired model whose
-  promotion had ended would have stopped that update from publishing on January 1; it no longer can.
-- **"No batch discount" is said only when the vendor says so.** A missing rate now reads "we have no batch rate on file".
-  Published batch discounts were added for Gemini, Grok, Mistral, Amazon Nova, Kimi and older GPT models.
-- **Grok 4.7 prompts of 200,000 tokens or more are billed at xAI's long-prompt rates** ($4 in, $12 out). They were
-  estimated at the short-prompt rates, half of what xAI charges.
-- **Typing 5000 in the calculator gives 5000.** Clearing "Monthly active users" used to refill the box with 1, so
-  5000 became 15000 and cost per user and margin were wrong with nothing to say so. The box can now be empty while
-  you type, and says what it used if an amount is missing, unreadable or past its limit (`src/components/NumberBox.tsx`).
-- **Every slider has a box to type an exact amount in**, up to the limits shared links already had: 200,000 tokens,
-  200 turns and 100 million conversations a day. The sliders stop at 50,000 conversations and 30 turns. Sliders also
-  say their real amounts to screen readers ("60 percent", not "0.6").
-- **Things visitors clicked for nothing now do something** (Clarity recordings, week of 2026-12-20). The logo links
-  home on every page, and opens the Estimate view in place inside the calculator. Model names in the Compare table
-  open the model's price page. The free-tier verdict is plain words with a dot, no longer a pill that looks like a
-  button.
-- **A click made while a page is still loading is no longer lost.** The header is on screen before the code behind it
-  has arrived, longest on the home page, which waits for the price list. The last button clicked in that gap is now
-  carried out as soon as the page is live (`src/lib/early-clicks.ts`).
-- **Links in the calculator are readable in dark mode chosen by hand.** Links with no style of their own, such as
-  Compare's sources, took the browser's blue, which follows the computer's setting and not the site's switch.
-- **The header no longer covers a third of a phone's screen.** On phones it scrolls away with the page, its controls
-  fit on the logo's row, and search is an icon instead of "Ctrl K".
-- **Free-tier pages offer a next step beside the answer:** the free LLM API comparison and the provider's prices.
 - **The daily vendor-page check reads Kimi's prices again** (2026-12-03). Kimi's docs site offers a plain-text
   copy of its pricing page whose tables are empty frames, filled in only in the browser, so every Kimi model came
   back "not priced on the page" from 2026-11-30. A copy with empty tables is now set aside and the page is rendered
