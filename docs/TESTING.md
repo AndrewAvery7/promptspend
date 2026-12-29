@@ -15,8 +15,8 @@ to publish past it.
 
 ## What the suite covers
 
-**3589 tests in all**: 1900 unit and integration tests in this package, 461 in
-`apps/mobile/`, 264 in `worker/`, 107 in `api/`, 87 in `mcp/`, 14 in `updates/`, 144 in `vscode/`,
+**3712 tests in all**: 2020 unit and integration tests in this package, 461 in
+`apps/mobile/`, 264 in `worker/`, 107 in `api/`, 87 in `mcp/`, 17 in `updates/`, 144 in `vscode/`,
 and 612 browser tests across four viewports. Those eight figures are the whole suite and they sum to the
 total. Two earlier revisions did not: one claimed 533, which was neither the sum
 of its own list nor inclusive of `mcp/` at all; the next claimed 580, which was
@@ -193,7 +193,7 @@ anyone adding them up.
 | `src/components/SavingsCallout.test.tsx` | 4 | The callout and cost card during a promotion: the end date, the price after it, and a 12-month saving that is never twelve promotional months. |
 | `src/lib/claude-cost.test.ts` | 6 | One Claude request priced from its four token counts: cache writes at both durations, batch on all four, the long-context tier counted with cached tokens, and no total when a rate is missing |
 | `scripts/lib/page-types.test.ts` | 6 | The built-site check behind `check:seo`: a page with no type, an unknown type, `other`, or a type its address does not stand for fails it. |
-| `scripts/lib/workflow-safety.test.ts`| 110| The workflows keep other people's code away from the keys: actions pinned, secrets given to single steps, no install scripts, no tool straight from the registry, a week before a new release, and no alerts deploy while the live database lacks a migration.|
+| `scripts/lib/workflow-safety.test.ts`| 115| The workflows keep other people's code away from the keys: actions pinned, secrets given to single steps, no install scripts, no tool straight from the registry, a week before a new release, and no alerts deploy while the live database lacks a migration.|
 | `scripts/mobile-update-guard.test.ts` | 25 | The rules before an app update may be published over the air: it fits the native side of the store build (each changed package named), the commit is on `main` with CI passed on that app code and nothing uncommitted, a gradual rollout keeps the old update for everyone else, and a rollback re-signs the update before. |
 | `packages/core/src/pricing/tolerant.test.ts` | 9 | Reading a price file the way an installed app must: one unreadable model is left out and named, aliases that lead nowhere go with it, and the file is refused when its own shape is wrong or more than a tenth is unreadable. |
 | `scripts/lib/released-apps.test.ts` | 5 | Today's three price files pass the validators released apps were built with, and one value those apps do not know stops the publish. |
