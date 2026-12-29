@@ -33,6 +33,23 @@ describe('the instant alert', () => {
     expect(mail.text).toContain('Detected December 28 in the daily price check.');
   });
 
+  it('does not claim to have detected an ending that only a date announced', () => {
+    const ended = (promotion: object) =>
+      change({ promotion: { event: 'ended', until: '2026-12-31', ...promotion } });
+    const text = (...changes: PriceChange[]) =>
+      renderInstantAlert({ ...set(...changes), generatedAt: '2027-01-01T13:17:00.000Z' }, links).text;
+
+    expect(text(ended({}))).toContain("The vendor's stated end date was December 31.");
+    expect(text(ended({}))).not.toMatch(/detected|daily price check/i);
+    expect(text(ended({ checkedOn: '2027-01-01' }))).toContain(
+      "The vendor's stated end date was December 31. Our check of its pricing page on January 1 found the standard price.",
+    );
+    // Together with something the check did find, each is described as what it is.
+    expect(text(change(), ended({}))).toContain(
+      "Detected January 1 in the daily price check. Endings follow the vendor's stated end date.",
+    );
+  });
+
   it('carries the promotion in the subject, the HTML and the plain text', () => {
     const mail = renderInstantAlert(
       set(

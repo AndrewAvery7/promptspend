@@ -1,21 +1,26 @@
 import { useMemo, useRef, useState } from 'react';
-import { Alert, findNodeHandle, Pressable, Share, StyleSheet, View, type HostInstance } from 'react-native';
+import {
+  Alert,
+  findNodeHandle,
+  Pressable,
+  Share,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type HostInstance,
+} from 'react-native';
 
 import { AppText as Text } from '@/components/AppText';
 import { CountryBadge } from '@/components/CountryBadge';
-import {
-  buildEstimateShareText,
-  formatMoney,
-  formatPercent,
-  type CostBreakdown,
-  type Model,
-  type ScaledCost,
-} from '@promptspend/core';
+import { buildEstimateShareText, type CostBreakdown, type Model, type ScaledCost } from '@promptspend/core';
 
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import { assertNumericDraftsValid } from '@/lib/numericDrafts';
 import { trackEvent } from '@/lib/usageStats';
+import { LiveView } from '@/components/Live';
+import { formatMoney, formatPercent, formatCount } from '@/lib/format';
+import { STACK_FROM_FONT_SCALE } from '@/theme/tokens';
 
 interface EstimateResultProps {
   breakdown: CostBreakdown;
@@ -28,6 +33,7 @@ interface EstimateResultProps {
 export function EstimateResult({ breakdown, country, model, scaled, validateAction }: EstimateResultProps) {
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const stacked = useWindowDimensions().fontScale >= STACK_FROM_FONT_SCALE;
   const shareButtonRef = useRef<HostInstance>(null);
   const [showDetails, setShowDetails] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
@@ -63,36 +69,49 @@ export function EstimateResult({ breakdown, country, model, scaled, validateActi
   };
 
   return (
-    <View
-      accessibilityLabel={`${model.displayName} estimate. ${formatMoney(scaled.perMonth)} per month. ${formatMoney(breakdown.total)} per conversation.`}
-      style={styles.resultCard}
-    >
+    <View style={styles.resultCard}>
       <Text style={styles.eyebrow}>ESTIMATED AI COST</Text>
-      <Text style={styles.monthlyCost}>{formatMoney(scaled.perMonth)}</Text>
-      <Text style={styles.monthlyLabel}>per month · {model.displayName}</Text>
+      <View
+        accessible
+        accessibilityLabel={`${formatMoney(scaled.perMonth)} per month, ${model.displayName}`}
+        accessibilityRole="summary"
+      >
+        <Text style={styles.monthlyCost}>{formatMoney(scaled.perMonth)}</Text>
+        <Text style={styles.monthlyLabel}>per month · {model.displayName}</Text>
+      </View>
 
       <View style={styles.metrics}>
-        <Metric label="Per conversation" value={formatMoney(breakdown.total)} styles={styles} />
-        <Metric label="Per day" value={formatMoney(scaled.perDay)} styles={styles} />
-        <Metric label="Per year" value={formatMoney(scaled.perYear)} styles={styles} />
-        <Metric label="Per user" value={formatMoney(scaled.costPerUser)} styles={styles} />
+        <Metric
+          stacked={stacked}
+          label="Per conversation"
+          value={formatMoney(breakdown.total)}
+          styles={styles}
+        />
+        <Metric stacked={stacked} label="Per day" value={formatMoney(scaled.perDay)} styles={styles} />
+        <Metric stacked={stacked} label="Per year" value={formatMoney(scaled.perYear)} styles={styles} />
+        <Metric stacked={stacked} label="Per user" value={formatMoney(scaled.costPerUser)} styles={styles} />
         {scaled.margin !== null && (
-          <Metric label="AI gross margin" value={formatPercent(scaled.margin, 1)} styles={styles} />
+          <Metric
+            stacked={stacked}
+            label="AI gross margin"
+            value={formatPercent(scaled.margin, 1)}
+            styles={styles}
+          />
         )}
       </View>
 
       {[...breakdown.warnings, ...breakdown.notIncluded].map((warning) => (
-        <View accessibilityRole="alert" key={warning} style={styles.warningCard}>
+        <LiveView accessibilityRole="alert" key={warning} style={styles.warningCard}>
           <Text style={styles.warningTitle}>
             {breakdown.notIncluded.includes(warning) ? 'Not included' : 'Scenario warning'}
           </Text>
           <Text style={styles.warningText}>{warning}</Text>
-        </View>
+        </LiveView>
       ))}
 
       <Pressable
         accessibilityHint="Opens the system share menu with this estimate"
-        accessibilityLabel="Share this PromptSpend estimate"
+        accessibilityLabel={isSharing ? undefined : `Share estimate for ${model.displayName}`}
         accessibilityRole="button"
         accessibilityState={{ busy: isSharing, disabled: isSharing }}
         android_ripple={{ color: theme.accentSoft }}
@@ -141,20 +160,16 @@ export function EstimateResult({ breakdown, country, model, scaled, validateActi
             )}
             styles={styles}
           />
-          <DetailRow
-            label="Input tokens"
-            value={Math.round(breakdown.inputTokens).toLocaleString('en-US')}
-            styles={styles}
-          />
+          <DetailRow label="Input tokens" value={formatCount(breakdown.inputTokens)} styles={styles} />
           <DetailRow
             label="Generated output tokens"
-            value={Math.round(breakdown.outputTokens).toLocaleString('en-US')}
+            value={formatCount(breakdown.outputTokens)}
             styles={styles}
           />
           {breakdown.billedOutputTokens !== breakdown.outputTokens && (
             <DetailRow
               label="Billed output tokens"
-              value={Math.round(breakdown.billedOutputTokens).toLocaleString('en-US')}
+              value={formatCount(breakdown.billedOutputTokens)}
               styles={styles}
             />
           )}
@@ -178,15 +193,21 @@ export function EstimateResult({ breakdown, country, model, scaled, validateActi
 
 function Metric({
   label,
+  stacked,
   styles,
   value,
 }: {
   label: string;
+  stacked: boolean;
   styles: ReturnType<typeof createStyles>;
   value: string;
 }) {
   return (
-    <View style={styles.metric}>
+    <View
+      accessible
+      accessibilityLabel={`${label}, ${value}`}
+      style={[styles.metric, stacked && styles.metricStacked]}
+    >
       <Text style={styles.metricValue}>{value}</Text>
       <Text style={styles.metricLabel}>{label}</Text>
     </View>
@@ -203,7 +224,7 @@ function DetailRow({
   value: string;
 }) {
   return (
-    <View style={styles.detailRow}>
+    <View accessible accessibilityLabel={`${label}, ${value}`} style={styles.detailRow}>
       <Text style={styles.detailLabel}>{label}</Text>
       <Text style={styles.detailValue}>{value}</Text>
     </View>
@@ -222,7 +243,7 @@ function createStyles(theme: MobileTheme) {
     },
     eyebrow: {
       color: theme.accent,
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: '800',
       letterSpacing: 1.2,
       lineHeight: 16,
@@ -257,6 +278,7 @@ function createStyles(theme: MobileTheme) {
       gap: 3,
       minWidth: 0,
     },
+    metricStacked: { flexBasis: '100%' },
     metricValue: {
       color: theme.text,
       fontSize: 15,
@@ -266,8 +288,8 @@ function createStyles(theme: MobileTheme) {
     },
     metricLabel: {
       color: theme.mutedText,
-      fontSize: 11,
-      lineHeight: 15,
+      fontSize: 12,
+      lineHeight: 16,
     },
     warningCard: {
       backgroundColor: theme.surfaceRaised,

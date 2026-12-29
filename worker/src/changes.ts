@@ -28,6 +28,11 @@ export interface PromotionNote {
   until?: string;
   /** What the model costs without the promotion. */
   standard?: Rates;
+  /**
+   * For one that ended: the day after its end on which the vendor's own page was
+   * read and showed the standard price. Absent when only the stated date says so.
+   */
+  checkedOn?: string;
 }
 
 export interface PriceChange {
@@ -46,6 +51,8 @@ export interface ChangeSet {
   eventId: string;
   generatedAt: string;
   changes: PriceChange[];
+  /** The starting point the changes are measured from. The same news from the same start is a repeat. */
+  since?: string;
 }
 
 const KINDS: ChangeKind[] = ['added', 'removed', 'price', 'promotion', 'flagged'];
@@ -65,13 +72,16 @@ function isRates(value: unknown): value is Rates {
   );
 }
 
+const isDayOrAbsent = (value: unknown): boolean =>
+  value === undefined || (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value));
+
 function isPromotionNote(value: unknown): value is PromotionNote {
   if (typeof value !== 'object' || value === null) return false;
   const note = value as Partial<PromotionNote>;
   return (
     PROMOTION_EVENTS.includes(note.event as PromotionEvent) &&
-    (note.until === undefined ||
-      (typeof note.until === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(note.until))) &&
+    isDayOrAbsent(note.until) &&
+    isDayOrAbsent(note.checkedOn) &&
     (note.standard === undefined || isRates(note.standard))
   );
 }
@@ -87,6 +97,9 @@ export function validateChangeSet(value: unknown): string[] {
   }
   if (typeof set.generatedAt !== 'string' || Number.isNaN(Date.parse(set.generatedAt))) {
     errors.push('generatedAt must be an ISO timestamp');
+  }
+  if (set.since !== undefined && (typeof set.since !== 'string' || !/^[\w-]{1,64}$/.test(set.since))) {
+    errors.push('since must be 1–64 characters of [A-Za-z0-9_-]');
   }
   if (!Array.isArray(set.changes)) return [...errors, 'changes must be an array'];
   if (set.changes.length === 0) errors.push('changes must not be empty');
@@ -118,6 +131,30 @@ export function validateChangeSet(value: unknown): string[] {
   });
 
   return errors;
+}
+
+/** What makes two changes the same news. How it was checked is not part of it. */
+const newsKey = ({ modelId, kind, before, after, promotion }: PriceChange): string =>
+  JSON.stringify([
+    modelId,
+    kind,
+    before?.input,
+    before?.output,
+    after?.input,
+    after?.output,
+    promotion?.event,
+    promotion?.until,
+  ]);
+
+/**
+ * The set without what earlier sets from the same starting point already said.
+ *
+ * A run that handed over its news and then failed is not a starting point for
+ * the next one, which therefore finds the same news again, perhaps with more.
+ */
+export function withoutRepeats(set: ChangeSet, earlier: ChangeSet[]): ChangeSet {
+  const told = new Set(earlier.flatMap((one) => one.changes.map(newsKey)));
+  return { ...set, changes: set.changes.filter((change) => !told.has(newsKey(change))) };
 }
 
 export function changedModelIds(set: ChangeSet): string[] {

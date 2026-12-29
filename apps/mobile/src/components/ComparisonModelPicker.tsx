@@ -11,6 +11,8 @@ import { MAX_COMPARISON_MODELS } from '@/lib/comparison';
 import { modelRateDisplay } from '@/lib/pricingDisplay';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { LiveText } from '@/components/Live';
+import { formatCount } from '@/lib/format';
 
 interface ComparisonModelPickerProps {
   asOf: Date;
@@ -61,14 +63,20 @@ export function ComparisonModelPicker({
     );
   };
 
+  const chooseLabel = selectedModels.length === 0 ? 'Choose models' : 'Change comparison models';
+
   return (
     <>
       <View style={styles.field}>
         <View style={styles.labelRow}>
           <Text style={styles.label}>Models to compare</Text>
-          <Text accessibilityLiveRegion="polite" style={styles.count}>
+          <LiveText
+            announce={`${selectedModels.length} of ${MAX_COMPARISON_MODELS} models selected`}
+            quiet
+            style={styles.count}
+          >
             {selectedModels.length} / {MAX_COMPARISON_MODELS}
-          </Text>
+          </LiveText>
         </View>
 
         {selectedModels.length > 0 ? (
@@ -109,14 +117,12 @@ export function ComparisonModelPicker({
 
         <Pressable
           accessibilityHint="Opens the searchable model catalog for multi-selection"
-          accessibilityLabel={`Choose comparison models. ${selectedModels.length} of ${MAX_COMPARISON_MODELS} selected.`}
+          accessibilityLabel={`${chooseLabel}. ${selectedModels.length} of ${MAX_COMPARISON_MODELS} selected.`}
           accessibilityRole="button"
           onPress={() => setOpen(true)}
           style={({ pressed }) => [styles.chooseButton, pressed && styles.pressed]}
         >
-          <Text style={styles.chooseButtonText}>
-            {selectedModels.length === 0 ? 'Choose models' : 'Change comparison models'}
-          </Text>
+          <Text style={styles.chooseButtonText}>{chooseLabel}</Text>
         </Pressable>
         {selectedModels.length > 0 && (
           <View style={styles.secondaryActions}>
@@ -156,9 +162,9 @@ export function ComparisonModelPicker({
               <Text accessibilityRole="header" style={styles.modalTitle}>
                 Compare models
               </Text>
-              <Text accessibilityLiveRegion="polite" style={styles.modalSummary}>
+              <LiveText quiet style={styles.modalSummary}>
                 Select up to four · {selectedModels.length} selected
-              </Text>
+              </LiveText>
             </View>
             <Pressable
               accessibilityRole="button"
@@ -235,7 +241,7 @@ export function ComparisonModelPicker({
                     <Text style={styles.rowName}>{item.displayName}</Text>
                     <Text style={styles.rowMeta}>
                       {catalog.providerName(item)}
-                      {country ? ` · ${country}` : ''} · {item.contextWindow.toLocaleString('en-US')} context
+                      {country ? ` · ${country}` : ''} · {formatCount(item.contextWindow)} context
                     </Text>
                   </View>
                   <View style={styles.rateBlock}>
@@ -290,7 +296,7 @@ function createStyles(theme: MobileTheme) {
     orderBadgeText: { color: theme.accent, fontSize: 12, fontWeight: '800' },
     selectedCopy: { flex: 1, gap: 2 },
     selectedName: { color: theme.text, fontSize: 14, fontWeight: '700', lineHeight: 19 },
-    selectedMeta: { color: theme.mutedText, fontSize: 11, lineHeight: 15 },
+    selectedMeta: { color: theme.mutedText, fontSize: 12, lineHeight: 16 },
     removeLabel: { color: theme.accent, fontSize: 12, fontWeight: '700' },
     emptySelection: {
       backgroundColor: theme.surfaceRaised,
@@ -387,7 +393,7 @@ function createStyles(theme: MobileTheme) {
     rowMeta: { color: theme.mutedText, fontSize: 12, lineHeight: 17 },
     rateBlock: { alignItems: 'flex-end', gap: 3 },
     rate: { color: theme.text, fontSize: 13, fontVariant: ['tabular-nums'], fontWeight: '700' },
-    rateLabel: { color: theme.mutedText, fontSize: 10, textTransform: 'uppercase' },
+    rateLabel: { color: theme.mutedText, fontSize: 12, textTransform: 'uppercase' },
     promo: { color: theme.accent, fontWeight: '900' },
     empty: { color: theme.mutedText, fontSize: 15, lineHeight: 22, paddingVertical: 40, textAlign: 'center' },
   });

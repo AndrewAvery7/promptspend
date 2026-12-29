@@ -33,6 +33,7 @@ import { effectivePricing, priceModel, type YearAhead } from '../engine/cost';
 import { formatContext, formatDay, formatMoney } from '../engine/format';
 import { batchOffer, batchSentence } from '../pricing/batch';
 import { untilPromoEnds } from '../pricing/promo';
+import { featuredPairs, firstSeenFrom, type FeaturedRule } from './featured-pairs';
 import { fingerprint, recordedPairs, resolveLastmod, type LedgerPage, type PageLedger } from './ledger';
 import { assertUniqueSlugs, comparisonSlug, modelSlug, slugify } from './slug';
 import { WORKLOAD_PROFILES, type WorkloadProfile } from './workloads';
@@ -239,6 +240,8 @@ export interface PageSet {
   models: ModelPage[];
   providers: ProviderPage[];
   comparisons: ComparisonPage[];
+  /** Slugs of the comparisons that carry the full analysis. */
+  featured: ReadonlySet<string>;
   /** Every page, including the two index pages, in sitemap order. */
   all: GeneratedPage[];
   modelsIndex: IndexPage;
@@ -271,10 +274,12 @@ export interface BuildOptions {
    * that builds or counts the real site passes it.
    */
   ledger?: PageLedger;
-  /** Slugs of the featured comparisons (`data/featured-comparisons.json`). A
-   *  model page lists these first among its comparison links, since they are
-   *  the ones with full analysis. */
+  /** Slugs of the featured comparisons, given outright. A model page lists
+   *  these first among its comparison links, since they are the ones with full
+   *  analysis. The real site passes `featuring` instead. */
   featured?: ReadonlySet<string>;
+  /** Pick the featured comparisons by rule (src/lib/seo/featured-pairs.ts). */
+  featuring?: Pick<FeaturedRule, 'preferred' | 'held'>;
 }
 
 /**
@@ -940,7 +945,7 @@ function modelFacts(model: Model, effective: Pricing, providerName: string, alia
 }
 
 export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet {
-  const { asOf, maxComparisons = 160, ledger, featured } = options;
+  const { asOf, maxComparisons = 160, ledger, featuring } = options;
   const catalog = new Catalog(raw);
   const today = isoDate(asOf);
 
@@ -996,8 +1001,13 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
   }
   // Featured comparisons first (a stable sort keeps the rest in their order), so
   // the six links on a model page reach the pages with the full analysis.
+  const recorded = firstSeenFrom(ledger, (model) => `${MODELS_ROOT}${slugById.get(model.id)}/`);
+  const featured: ReadonlySet<string> = featuring
+    ? // A model with no page on record is new in this very build.
+      featuredPairs(comparisons, { ...featuring, asOf, firstSeen: (model) => recorded(model) ?? today })
+    : (options.featured ?? new Set());
   const featuredPaths = new Set(
-    comparisons.filter((page) => featured?.has(page.slug)).map((page) => page.path),
+    comparisons.filter((page) => featured.has(page.slug)).map((page) => page.path),
   );
   for (const list of comparisonsByModel.values())
     list.sort((a, b) => Number(featuredPaths.has(b.path)) - Number(featuredPaths.has(a.path)));
@@ -1233,6 +1243,7 @@ export function buildPages(raw: PricingCatalog, options: BuildOptions): PageSet 
     models,
     providers,
     comparisons,
+    featured,
     all,
     modelsIndex,
     providersIndex,

@@ -2,7 +2,7 @@
  * The extra analysis drawn on the featured comparison pages.
  *
  * Most comparisons are a rate table and three monthly bills. The featured set,
- * listed by hand in `data/featured-comparisons.json`, gets what makes a page
+ * picked by the rule in `featured-pairs.ts`, gets what makes a page
  * worth citing: a written verdict per workload that says *why* one side wins,
  * the points where the answer flips, each model's recorded price moves, and a
  * benchmark figure with its source. Every sentence is worked out from the

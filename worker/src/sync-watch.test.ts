@@ -179,6 +179,19 @@ describe('the daily alert check', () => {
     expect(early.calls).toEqual([]);
   });
 
+  /** Promotions that ended yesterday are announced from noon, which the morning run cannot do. */
+  it('starts one after noon, whatever ran in the morning', async () => {
+    const afternoon = new Date('2027-01-01T13:17:00Z');
+    const morning = run('2027-01-01T07:22:36Z', 'completed', 'success');
+    expect(await runNotifyWatch(env, afternoon, fake({ runs: [morning] }).impl)).toMatchObject({
+      dispatched: true,
+    });
+    const again = fake({ runs: [run('2027-01-01T13:17:05Z', 'completed', 'success'), morning] });
+    expect(await runNotifyWatch(env, new Date('2027-01-01T19:17:00Z'), again.impl)).toMatchObject({
+      dispatched: false,
+    });
+  });
+
   it('starts another when the latest run failed, even after an earlier success', () => {
     const success = run('2027-01-01T07:22:36Z', 'completed', 'success');
     expect(todaysNotifyHandled([success, run('2027-01-01T08:40:00Z', 'completed', 'failure')], now)).toBe(

@@ -2,7 +2,7 @@ import { useMemo, useState, useEffect, useRef } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '@/components/AppText';
-import { formatMoney, formatPercent, type Model, type Scale } from '@promptspend/core';
+import { type Model, type Scale } from '@promptspend/core';
 
 import { NumericField } from '@/components/NumericField';
 import { assertNumericDraftsValid } from '@/lib/numericDrafts';
@@ -12,6 +12,8 @@ import { evaluateSensitivity, type SensitivityDraft } from '@/lib/sensitivity';
 import type { WorkloadState } from '@/state/useLaunchState';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { LiveText } from '@/components/Live';
+import { formatMoney, formatPercent, formatCount } from '@/lib/format';
 
 interface SensitivityLabProps {
   batchEnabled: boolean;
@@ -172,9 +174,7 @@ export function SensitivityLab({
       {outputIsPasted ? (
         <View style={styles.fixedField}>
           <Text style={styles.fixedLabel}>Preview response length</Text>
-          <Text style={styles.fixedValue}>
-            {Math.round(draft.outputTokens).toLocaleString()} derived tokens
-          </Text>
+          <Text style={styles.fixedValue}>{formatCount(draft.outputTokens)} derived tokens</Text>
           <Text style={styles.fixedNote}>
             This value stays tied to your private pasted response. Switch to token mode to vary it
             independently.
@@ -228,8 +228,8 @@ export function SensitivityLab({
         />
       </View>
 
-      <Text
-        accessibilityLiveRegion="polite"
+      <LiveText
+        quiet
         style={[
           styles.delta,
           result.monthlyDelta > 0
@@ -242,7 +242,7 @@ export function SensitivityLab({
         {result.monthlyDelta === 0
           ? 'Preview matches the current monthly estimate.'
           : `${result.monthlyDelta > 0 ? '+' : '−'}${formatMoney(Math.abs(result.monthlyDelta))} per month (${result.percentDelta === null ? 'new volume' : formatPercent(Math.abs(result.percentDelta), 1)})`}
-      </Text>
+      </LiveText>
 
       <View style={styles.actionRow}>
         <Pressable
@@ -317,7 +317,7 @@ function createStyles(theme: MobileTheme) {
     deltaCost: { color: theme.warning },
     deltaSavings: { color: theme.savings },
     disabled: { opacity: 0.45 },
-    eyebrow: { color: theme.accent, fontSize: 11, fontWeight: '900', letterSpacing: 1.5 },
+    eyebrow: { color: theme.accent, fontSize: 12, fontWeight: '900', letterSpacing: 1.5 },
     fixedField: {
       backgroundColor: theme.surfaceRaised,
       borderColor: theme.border,

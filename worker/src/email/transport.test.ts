@@ -32,8 +32,14 @@ describe('what a mail provider’s answer means', () => {
     expect(await createTransport(env).send(message)).toMatchObject({ ok: false, reason: 'recipient' });
   });
 
-  it('is the address when the provider has suppressed it after earlier bounces', async () => {
+  /** Cloudflare: "suppressed recipient … or suppressed sender". One answer cannot say which. */
+  it('leaves open whether a suppressed address is theirs or ours', async () => {
     answer(400, { errors: [{ code: 10205 }] });
+    expect(await createTransport(env).send(message)).toMatchObject({ ok: false, reason: 'suppressed' });
+  });
+
+  it('is the address when an accepted request dropped it as suppressed', async () => {
+    answer(200, { result: { suppressed_recipients: ['reader@example.test'] } });
     expect(await createTransport(env).send(message)).toMatchObject({ ok: false, reason: 'recipient' });
   });
 
@@ -42,14 +48,23 @@ describe('what a mail provider’s answer means', () => {
     expect(await createTransport(env).send(message)).toMatchObject({ ok: false, reason: 'service' });
   });
 
-  it.each([429, 500, 503])('is worth another try for HTTP %i', async (status) => {
-    answer(status, 'upstream is unwell');
+  it.each([
+    [429, 10004],
+    [500, 10003],
+    [503, 10100],
+  ])('is worth many tries when HTTP %i with code %i says nothing was sent', async (status, code) => {
+    answer(status, { errors: [{ code }] });
     expect(await createTransport(env).send(message)).toMatchObject({ ok: false, reason: 'busy' });
   });
 
-  it('is worth another try when the provider never answers', async () => {
+  it.each([500, 502, 503, 504])('is no answer at all when HTTP %i does not say', async (status) => {
+    answer(status, 'upstream is unwell');
+    expect(await createTransport(env).send(message)).toMatchObject({ ok: false, reason: 'unanswered' });
+  });
+
+  it('may have been sent when the provider never answers', async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new DOMException('slow', 'TimeoutError'));
-    expect(await createTransport(env).send(message)).toMatchObject({ ok: false, reason: 'busy' });
+    expect(await createTransport(env).send(message)).toMatchObject({ ok: false, reason: 'unanswered' });
   });
 
   it('gives up on a provider that hangs', async () => {

@@ -13,9 +13,10 @@ import { MAX_FOLLOWS, type Cadence, type Scope } from '../db/queries';
  * mail and seeing whether someone clicks it, which is exactly what this system
  * does. A stricter pattern here would reject valid addresses — apostrophes,
  * new TLDs, long local parts — and buy nothing, because double opt-in already
- * catches every typo a regex could and many it could not.
+ * catches every typo a regex could and many it could not. An empty part in the
+ * domain (`a@b..com`) is the exception: no such address can exist.
  */
-const EMAIL = /^[^\s@,;<>"]{1,64}@[^\s@,;<>"]{1,190}\.[A-Za-z]{2,}$/;
+const EMAIL = /^[^\s@,;<>"]{1,64}@(?:[^\s@,;<>".]{1,63}\.)+[A-Za-z]{2,}$/;
 
 export function requireEmail(value: unknown): string {
   if (typeof value !== 'string') throw badRequest('An email address is required.');

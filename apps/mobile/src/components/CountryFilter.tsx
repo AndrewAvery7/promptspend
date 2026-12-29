@@ -7,6 +7,7 @@ import type { CountryCount } from '@promptspend/core';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import { countryFlag, countryName } from '@/lib/countries';
+import { LiveText } from '@/components/Live';
 
 export { countryFlag, countryName } from '@/lib/countries';
 
@@ -42,9 +43,9 @@ export function CountryFilter({ countries, label, onChange, selected }: CountryF
         <Text accessibilityLabel={label} accessibilityRole="header" style={styles.label}>
           Country
         </Text>
-        <Text accessibilityLiveRegion="polite" style={styles.summary}>
+        <LiveText quiet style={styles.summary}>
           {selected.length === 0 ? 'All countries' : selected.map(countryName).join(', ')}
-        </Text>
+        </LiveText>
       </View>
       <ScrollView
         contentContainerStyle={styles.chips}
@@ -131,7 +132,7 @@ function createStyles(theme: MobileTheme) {
       paddingHorizontal: 6,
     },
     countBadgeSelected: { backgroundColor: theme.surface },
-    countText: { color: theme.mutedText, fontSize: 11, fontWeight: '800' },
+    countText: { color: theme.mutedText, fontSize: 12, fontWeight: '800' },
     countTextSelected: { color: theme.accent },
     pressed: { opacity: 0.68 },
   });

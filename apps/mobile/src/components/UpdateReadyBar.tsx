@@ -1,13 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Updates from 'expo-updates';
 import { useEffect, useState } from 'react';
-import { Keyboard, Pressable, View } from 'react-native';
+import { Keyboard, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text } from './AppText';
 import { ensureRolloutGroup } from '@/lib/appUpdates';
 import { TAB_BAR_MIN_HEIGHT } from '@/lib/tabBarLayout';
 import { useMobileTheme } from '@/theme/useMobileTheme';
+import { LiveView } from '@/components/Live';
 
 /**
  * Offers a downloaded update straight away instead of on the launch after
@@ -33,8 +34,7 @@ export function UpdateReadyBar() {
 
   if (!isUpdatePending || typing || dismissed) return null;
   return (
-    <View
-      accessibilityLiveRegion="polite"
+    <LiveView
       style={{
         alignItems: 'center',
         backgroundColor: theme.surfaceRaised,
@@ -74,6 +74,6 @@ export function UpdateReadyBar() {
       >
         <Ionicons color={theme.mutedText} name="close" size={20} />
       </Pressable>
-    </View>
+    </LiveView>
   );
 }
