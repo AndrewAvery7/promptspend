@@ -396,10 +396,18 @@ export async function recordPushSuccess(db: D1Database, id: string): Promise<voi
     .run();
 }
 
-export async function recordPushFailure(db: D1Database, id: string): Promise<void> {
+/** Refusals in a row, while other devices get through, before a device is let go. */
+export const MAX_PUSH_FAILURES = 5;
+
+/** Count a refusal that is this device's own fault. The last one takes it off the list. */
+export async function recordPushFailure(db: D1Database, device: PushSubscriptionRow): Promise<void> {
+  if (device.failure_count + 1 >= MAX_PUSH_FAILURES) {
+    await deletePushSubscription(db, device.endpoint);
+    return;
+  }
   await db
     .prepare('UPDATE push_subscriptions SET failure_count = failure_count + 1 WHERE id = ?')
-    .bind(id)
+    .bind(device.id)
     .run();
 }
 

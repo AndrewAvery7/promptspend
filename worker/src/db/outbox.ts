@@ -24,7 +24,7 @@
  * new resource to be created before the code can be deployed.
  */
 
-import { newId, nowIso, type SubscriberKind } from './queries';
+import { MAX_PUSH_FAILURES, newId, nowIso, type SubscriberKind } from './queries';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -124,7 +124,7 @@ export async function recordEvent(
         `INSERT INTO deliveries (id, event_id, subscriber_kind, subscriber_id, channel, sent_at, outcome)
          SELECT ?1 || ':push:' || s.id || ':push', ?1, 'push', s.id, 'push', ?2, 'waiting:0'
            FROM push_subscriptions s
-          WHERE s.failure_count < 5 AND ${EVENT_IS_OURS}
+          WHERE s.failure_count < ${MAX_PUSH_FAILURES} AND ${EVENT_IS_OURS}
             AND (s.scope = 'all' OR ${followsOneOf('push')})
          ON CONFLICT(id) DO NOTHING`,
       )
@@ -401,6 +401,36 @@ export async function queueHealth(db: D1Database): Promise<QueueHealth> {
     },
     unanswered: some('email', (e) => e.unanswered > 0),
   };
+}
+
+/**
+ * What push has shown it can do, as opposed to whether it is switched on.
+ *
+ *   working   the last alert that was settled reached at least one device, or
+ *             a device has taken a message since
+ *   failing   it reached none
+ *   unproven  no device on the list has ever taken a message
+ *
+ * `/health` once said push was fine while every attempt ever made had failed.
+ */
+export type PushRecord = 'working' | 'failing' | 'unproven';
+
+export async function pushRecord(db: D1Database): Promise<PushRecord> {
+  const last = await db
+    .prepare(
+      `SELECT SUM(d.outcome = 'sent') AS sent, MAX(d.sent_at) AS at
+         FROM events e JOIN deliveries d ON d.event_id = e.id
+        WHERE e.created_at >= ?1 AND d.subscriber_kind = 'push' AND d.sent_at >= ?1
+          AND (d.outcome IN ('sent', 'expired') OR d.outcome LIKE 'failed%' OR d.outcome LIKE 'retry%')
+        GROUP BY e.id ORDER BY e.created_at DESC LIMIT 1`,
+    )
+    .bind(ago(EXPIRY_MS.push + 72 * HOUR))
+    .first<{ sent: number; at: string }>();
+  const worked = await db
+    .prepare('SELECT MAX(last_success_at) AS at FROM push_subscriptions')
+    .first<{ at: string | null }>();
+  if (last && last.sent === 0 && (worked?.at ?? '') <= last.at) return 'failing';
+  return last?.sent || worked?.at ? 'working' : 'unproven';
 }
 
 /** The days alerts last worked. Days, because a public page needs no more. */

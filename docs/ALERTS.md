@@ -239,7 +239,10 @@ suppressed _sender_ alike, so when nothing gets through it counts against nobody
 and the alerts stay owed. The same test decides whether a message refused three
 times is dropped. An expired key, a paused account or an outage never counts
 against anybody. A push service's refusal counts against one device only if other
-devices are getting through.
+devices are getting through, and the fifth in a row takes it off the list. A
+device whose keys are not real keys can never be sent anything, so it goes at the
+first attempt; sign-up refuses such keys, and adds a device only once it has
+taken the welcome message.
 
 **The notifier compares prices in force, not files.** Each run of
 `notify-alerts.yml` works out what a caller paid when the workflow last
@@ -334,7 +337,10 @@ Two things watch this, and both file a GitHub issue that closes itself:
 names it: a missing secret, a mismatched VAPID pair, an unreachable database, or
 a queue that is not moving. A mismatched pair is the nastiest: it produces
 valid-looking JWTs that every push service rejects, so it is checked explicitly
-rather than inferred. `lastDelivered` gives the day each kind of message last
+rather than inferred. `push` says what push has shown it can do, not whether it
+is switched on: `working`, `failing` (the last alert reached nobody, which also
+makes the answer 503) or `unproven` (no device on the list has ever taken a
+message, which is no fault while nobody has signed up). `lastDelivered` gives the day each kind of message last
 went out. It never says how many subscribers there are.
 
 ```bash
@@ -367,13 +373,26 @@ year.
 cd worker && npm test
 ```
 
-264 tests run inside workerd against a real D1, so the query layer
+273 tests run inside workerd against a real D1, so the query layer
 is exercised against genuine SQLite and the migrations are proved to apply. The
 full subscribe → confirm → change preferences → unsubscribe lifecycle is
 covered, as are signature rejection, replay rejection, CORS, and the SSRF
 allowlist, and the morning sync watch (src/sync-watch.test.ts).
 
-Not covered by automated tests: delivery to a real push service, and delivery of
-a real email. Both cross a network boundary to a third party. `POST
-/v1/push/test` exists so a person can prove the first one in a browser; the
-second is proved by subscribing once after step 4 above.
+Not covered in CI: delivery through a real push service, and delivery of a real
+email. Both cross a network boundary to a third party.
+
+The first has a check of its own, to run after changing `worker/src/push/`,
+`public/sw.js` or the sign-up:
+
+```bash
+npm run check:push
+```
+
+It runs this Worker on your machine with keys made up on the spot, subscribes a
+real Chromium through the site's service worker, and passes only when both the
+welcome message and a price change have been shown. The live service is never
+contacted. Add `-- --chrome` to use the installed Chrome with an empty profile.
+On a phone, "Send a test" in the alerts panel does the same job.
+
+The second is proved by subscribing once after step 4 above.
