@@ -13,13 +13,18 @@
  *
  *   - This address or device cannot be delivered to: stop trying it.
  *   - The provider is unwell, or refused this one message: try again later.
+ *   - The provider never answered: it may have sent the message. Try once more,
+ *     then stop and tell the owner.
  *   - The provider refuses *us*: stop the run, blame nobody, keep everything
  *     owed. `alarm.ts` tells the owner if it lasts.
  *
+ * Some refusals fit both the first and the last. Then the other mail in the same
+ * run decides: if it is being accepted, it is this one; if not, it is us.
+ *
  * A message is claimed before it is sent. If a run dies in the gap between the
  * provider accepting a message and the result being written down, that message
- * is sent a second time once the claim lapses: repeating one alert is better
- * than dropping it.
+ * is sent a second time once the claim lapses, and never a third: repeating one
+ * alert is better than dropping it, and repeating it all day is not.
  */
 
 import { describeChange, narrowTo, titleFor, type ChangeSet } from './changes';
@@ -31,8 +36,10 @@ import {
   recordDigest,
   release,
   retryLater,
+  retryOnce,
   settle,
   type Claimed,
+  type DeliveryRow,
 } from './db/outbox';
 import {
   deletePushSubscription,
@@ -163,7 +170,7 @@ async function workThrough(
     const page = await dueDeliveries(env.DB, kind, PAGE);
     if (page.length === 0) return;
 
-    await mapWithConcurrency(page, CONCURRENCY, async (row) => {
+    const attempt = async (row: DeliveryRow) => {
       if (stopped()) return;
       taken += 1;
       const claimed = await claim(env.DB, row);
@@ -183,7 +190,16 @@ async function workThrough(
         console.warn(`${kind} delivery interrupted`);
       }
       if (counts.sent === 0 && counts.retry >= GIVE_UP_AFTER) counts.fault ??= 'nothing is being accepted';
-    });
+    };
+
+    // One email at a time until the provider takes one. While it is down that
+    // puts a single message in doubt instead of a dozen.
+    let next = 0;
+    while (kind === 'email' && counts.sent === 0 && next < page.length && !stopped()) {
+      await attempt(page[next]);
+      next += 1;
+    }
+    await mapWithConcurrency(page.slice(next), CONCURRENCY, attempt);
   }
 }
 
@@ -337,8 +353,17 @@ async function deliverEmail(env: Env, deadline: number): Promise<DeliveryCounts>
   } catch {
     return { ...counts, fault: 'email sending is not configured' };
   }
+  /** Refused in a way that can mean this address or message, or us. */
+  const refused: { claimed: Claimed; order: number; reason: 'suppressed' | 'rejected' }[] = [];
+  let handedOver = 0;
+  let lastAccepted = 0;
 
   await workThrough(env, 'email', deadline, counts, async (claimed, contents) => {
+    if (claimed.spent) {
+      counts.dropped += 1;
+      await settle(env.DB, claimed, 'unknown');
+      return;
+    }
     const subscriber = await findEmailById(env.DB, claimed.row.subscriber_id);
     // The confirmation is the one email an address gets before it is confirmed.
     const wanted = contents.kind === 'mail' && contents.mail === 'confirm' ? 'pending' : 'active';
@@ -358,9 +383,12 @@ async function deliverEmail(env: Env, deadline: number): Promise<DeliveryCounts>
       return;
     }
 
+    handedOver += 1;
+    const order = handedOver;
     const result = await transport.send(message);
     if (result.ok) {
       counts.sent += 1;
+      lastAccepted = Math.max(lastAccepted, order);
       await recordEmailSuccess(env.DB, subscriber.id);
       await settle(env.DB, claimed, 'sent');
       return;
@@ -377,20 +405,44 @@ async function deliverEmail(env: Env, deadline: number): Promise<DeliveryCounts>
         counts.retry += 1;
         await release(env.DB, claimed);
         return;
+      case 'suppressed':
       case 'rejected':
-        if (claimed.attempt >= MAX_REJECTIONS) {
-          counts.dropped += 1;
-          await settle(env.DB, claimed, 'failed:rejected');
-          return;
+        refused.push({ claimed, order, reason: result.reason });
+        if (counts.sent === 0 && refused.length >= GIVE_UP_AFTER) {
+          counts.fault = `the email provider refuses everything (${result.detail})`;
         }
-        counts.retry += 1;
-        await retryLater(env.DB, claimed);
+        return;
+      case 'unanswered':
+        if (await retryOnce(env.DB, claimed)) counts.retry += 1;
+        else counts.dropped += 1;
+        // The next run starts with somebody else's message.
+        if (counts.sent === 0) counts.fault = `the email provider does not answer (${result.detail})`;
         return;
       case 'busy':
         counts.retry += 1;
         await retryLater(env.DB, claimed);
     }
   });
+
+  // Cloudflare gives one code for "this reader is suppressed" and "your sender
+  // address is suppressed", and refuses a bad message and a broken account alike.
+  // Mail handed over later and accepted settles it, as does a run in which at
+  // least as much was accepted as refused. Otherwise nobody is blamed, the
+  // alerts stay owed, and `queueHealth` raises the alarm within the hour.
+  for (const { claimed, order, reason } of refused) {
+    const othersWork = lastAccepted > order || (counts.sent > 0 && counts.sent >= refused.length);
+    if (othersWork && reason === 'suppressed') {
+      counts.dropped += 1;
+      await recordEmailBounce(env.DB, claimed.row.subscriber_id);
+      await settle(env.DB, claimed, 'failed:bounce');
+    } else if (othersWork && claimed.attempt >= MAX_REJECTIONS) {
+      counts.dropped += 1;
+      await settle(env.DB, claimed, 'failed:rejected');
+    } else {
+      counts.retry += 1;
+      await retryLater(env.DB, claimed);
+    }
+  }
   return counts;
 }
 

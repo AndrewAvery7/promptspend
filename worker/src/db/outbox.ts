@@ -6,10 +6,13 @@
  *
  *   waiting:N     owed; N attempts so far; not due before `sent_at`
  *   sending:N     attempt N is under way; the claim lapses after LEASE_MS
+ *   …:unsure      added to either: one attempt was never answered, so this
+ *                 message may have arrived already
  *   sent          the provider took it, at `sent_at`
  *   not-followed  nothing in it for this person any more
  *   gone          the subscriber, address or device no longer exists
  *   failed:CODE   this recipient cannot be delivered to; not tried again
+ *   unknown       two attempts were never answered; not tried again
  *   expired       still undelivered when it stopped being news
  *
  * Rows written before the queue existed say `claimed`, `sent`, `failed`,
@@ -31,6 +34,12 @@ export const LEASE_MS = 20 * MINUTE;
 
 /** Waits between attempts. The last one repeats until the message expires. */
 const BACKOFF_MS = [5 * MINUTE, 15 * MINUTE, HOUR, 3 * HOUR, 6 * HOUR];
+
+/**
+ * The wait before the one repeat of a message nobody answered about. Long
+ * enough for most outages to pass, and short of STUCK_AFTER_MS.
+ */
+const UNSURE_WAIT_MS = 45 * MINUTE;
 
 /** How long each kind of message is still worth delivering. */
 export const EXPIRY_MS: Record<SubscriberKind, number> = { email: 72 * HOUR, push: 24 * HOUR };
@@ -55,9 +64,16 @@ export interface Claimed {
   row: DeliveryRow;
   /** Which attempt this is, from 1. */
   attempt: number;
+  /** An earlier attempt was never answered, or the run making it died: it may have arrived. */
+  unsure: boolean;
+  /** That is true of two earlier attempts, so another is one too many. */
+  spent: boolean;
 }
 
 const ago = (ms: number): string => new Date(Date.now() - ms).toISOString();
+
+/** A confirmation or a settings link. Its event is that one message. */
+const TO_ONE_PERSON = `d.channel IN ('confirm', 'manage')`;
 
 const OWED = `(d.outcome LIKE 'waiting:%' OR d.outcome LIKE 'sending:%')`;
 
@@ -201,14 +217,19 @@ export async function recordMail(
  * The next messages to send.
  *
  * Push goes to devices that have worked before, longest-standing first, so a
- * flood of junk sign-ups queues behind real subscribers instead of ahead.
+ * flood of junk sign-ups queues behind real subscribers instead of ahead. For
+ * the same reason email about prices goes before email that anybody can cause
+ * by filling in the form, and first attempts go before repeats.
  */
 export async function dueDeliveries(
   db: D1Database,
   kind: SubscriberKind,
   limit: number,
 ): Promise<DeliveryRow[]> {
-  const order = kind === 'push' ? 's.last_success_at IS NULL, s.created_at' : 'd.sent_at, s.confirmed_at';
+  const order =
+    kind === 'push'
+      ? 's.last_success_at IS NULL, s.created_at'
+      : `${TO_ONE_PERSON}, CAST(substr(d.outcome, 9) AS INTEGER), d.sent_at, s.confirmed_at`;
   const table = kind === 'push' ? 'push_subscriptions' : 'email_subscribers';
   const { results } = await db
     .prepare(
@@ -226,6 +247,8 @@ export async function dueDeliveries(
   return results;
 }
 
+const UNSURE = ':unsure';
+
 const attemptsIn = (outcome: string): number => Number(outcome.split(':')[1]) || 0;
 
 /**
@@ -236,12 +259,15 @@ const attemptsIn = (outcome: string): number => Number(outcome.split(':')[1]) ||
  */
 export async function claim(db: D1Database, row: DeliveryRow): Promise<Claimed | null> {
   const attempt = attemptsIn(row.outcome) + 1;
+  const lapsed = row.outcome.startsWith('sending:');
+  const marked = row.outcome.endsWith(UNSURE);
+  const unsure = lapsed || marked;
   const at = nowIso();
   const result = await db
     .prepare('UPDATE deliveries SET outcome = ?, sent_at = ? WHERE id = ? AND outcome = ? AND sent_at = ?')
-    .bind(`sending:${attempt}`, at, row.id, row.outcome, row.sent_at)
+    .bind(`sending:${attempt}${unsure ? UNSURE : ''}`, at, row.id, row.outcome, row.sent_at)
     .run();
-  return (result.meta.changes ?? 0) > 0 ? { row, attempt } : null;
+  return (result.meta.changes ?? 0) > 0 ? { row, attempt, unsure, spent: lapsed && marked } : null;
 }
 
 export async function settle(db: D1Database, claimed: Claimed, outcome: string): Promise<void> {
@@ -257,6 +283,19 @@ export async function retryLater(db: D1Database, claimed: Claimed): Promise<void
   await putBack(db, claimed, claimed.attempt, wait);
 }
 
+/**
+ * After an attempt nobody answered: once more, later, and then never again.
+ * Returns whether it will be tried again.
+ */
+export async function retryOnce(db: D1Database, claimed: Claimed): Promise<boolean> {
+  if (claimed.unsure) {
+    await settle(db, claimed, 'unknown');
+    return false;
+  }
+  await putBack(db, { ...claimed, unsure: true }, claimed.attempt, UNSURE_WAIT_MS);
+  return true;
+}
+
 /** Put a message back as if never tried: the fault was ours, not this message's. */
 export async function release(db: D1Database, claimed: Claimed): Promise<void> {
   await putBack(db, claimed, claimed.attempt - 1, BACKOFF_MS[0]);
@@ -265,7 +304,11 @@ export async function release(db: D1Database, claimed: Claimed): Promise<void> {
 async function putBack(db: D1Database, claimed: Claimed, attempts: number, wait: number): Promise<void> {
   await db
     .prepare('UPDATE deliveries SET outcome = ?, sent_at = ? WHERE id = ?')
-    .bind(`waiting:${attempts}`, new Date(Date.now() + wait).toISOString(), claimed.row.id)
+    .bind(
+      `waiting:${attempts}${claimed.unsure ? UNSURE : ''}`,
+      new Date(Date.now() + wait).toISOString(),
+      claimed.row.id,
+    )
     .run();
 }
 
@@ -303,6 +346,8 @@ export interface QueueHealth {
   stuck: Record<SubscriberKind, boolean>;
   /** Messages were given up on in the last three days. */
   expired: Record<SubscriberKind, boolean>;
+  /** In the last day an email got no answer twice, so nobody knows whether it arrived. */
+  unanswered: boolean;
 }
 
 /**
@@ -312,6 +357,9 @@ export interface QueueHealth {
  * arrived. One dead device or one odd address is ordinary and must not raise an
  * alarm; a whole event going nowhere must. Late email is the exception: the
  * provider takes mail for every address or for none, so any of it is a sign.
+ *
+ * Mail to one person is left out. Any stranger can cause it with a made-up
+ * address, which would raise a public alarm and hide a real one behind it.
  */
 export async function queueHealth(db: D1Database): Promise<QueueHealth> {
   const { results } = await db
@@ -319,19 +367,21 @@ export async function queueHealth(db: D1Database): Promise<QueueHealth> {
       `SELECT d.subscriber_kind AS kind,
               SUM(d.outcome = 'sent') AS sent,
               SUM(${OWED} AND e.created_at < ?2) AS late,
-              SUM(d.outcome = 'failed:rejected') AS rejected,
+              SUM(d.outcome IN ('failed:rejected', 'failed:bounce', 'unknown')) AS failed,
+              SUM(d.outcome = 'unknown' AND d.sent_at >= ?4) AS unanswered,
               SUM(d.outcome = 'expired') AS expired,
               MAX(d.sent_at) >= ?3 AS recent
          FROM events e JOIN deliveries d ON d.event_id = e.id
-        WHERE e.created_at >= ?1
+        WHERE e.created_at >= ?1 AND NOT ${TO_ONE_PERSON}
         GROUP BY e.id, d.subscriber_kind`,
     )
-    .bind(ago(LOOKBACK_MS), ago(STUCK_AFTER_MS), ago(72 * HOUR))
+    .bind(ago(LOOKBACK_MS), ago(STUCK_AFTER_MS), ago(72 * HOUR), ago(24 * HOUR))
     .all<{
       kind: SubscriberKind;
       sent: number;
       late: number;
-      rejected: number;
+      failed: number;
+      unanswered: number;
       expired: number;
       recent: number;
     }>();
@@ -339,13 +389,14 @@ export async function queueHealth(db: D1Database): Promise<QueueHealth> {
     results.some((event) => event.kind === kind && test(event));
   return {
     stuck: {
-      email: some('email', (e) => e.late > 0 || (e.recent === 1 && e.rejected > e.sent)),
+      email: some('email', (e) => e.late > 0 || (e.recent === 1 && e.failed > 1 && e.failed > e.sent)),
       push: some('push', (e) => e.late > e.sent),
     },
     expired: {
       email: some('email', (e) => e.recent === 1 && e.expired > 0),
       push: some('push', (e) => e.recent === 1 && e.expired > e.sent),
     },
+    unanswered: some('email', (e) => e.unanswered > 0),
   };
 }
 

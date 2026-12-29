@@ -403,6 +403,61 @@ describe('email lifecycle', () => {
     expect(JSON.stringify(buckets)).not.toContain('victim');
   });
 
+  const askFrom = (connection: string, email = 'reader@example.com') =>
+    post(
+      '/v1/email/subscribe',
+      { email, cadence: 'weekly', scope: 'all' },
+      { 'CF-Connecting-IP': connection },
+    );
+
+  /** Three requests naming somebody else's address used to shut them out for the day. */
+  it('does not let one connection use up another person’s emails', async () => {
+    for (let n = 0; n < 6; n += 1) await askFrom('203.0.113.1');
+    expect(await queued()).toEqual(['confirm', 'confirm']);
+    expect((await askFrom('198.51.100.7')).status).toBe(200);
+    expect(await queued()).toEqual(['confirm', 'confirm', 'confirm']);
+  });
+
+  it('does not let one connection use up the day’s sign-ups', async () => {
+    const day = Math.floor(Date.now() / 86_400_000) * 86_400;
+    for (let n = 0; n < 3; n += 1) {
+      for (let m = 0; m < 9; m += 1) await askFrom('203.0.113.1', `r${n}-${m}@example.com`);
+      // The next hour.
+      await env.DB.prepare("DELETE FROM rate_limits WHERE bucket LIKE 'email-subscribe:%'").run();
+    }
+    expect(await queued()).toHaveLength(20);
+    const total = await env.DB.prepare(
+      "SELECT count FROM rate_limits WHERE bucket = 'signup-total' AND window_start = ?",
+    )
+      .bind(day)
+      .first<{ count: number }>();
+    expect(total?.count).toBe(20);
+  }, 30_000);
+
+  it('never says it sent mail it did not send', async () => {
+    const window = Math.floor(Date.now() / 86_400_000) * 86_400;
+    await env.DB.prepare(
+      `INSERT INTO rate_limits (bucket, count, window_start) VALUES ('signup-total', 300, ?)`,
+    )
+      .bind(window)
+      .run();
+    for (let n = 0; n < 5; n += 1) {
+      const response = await askFrom(`203.0.113.${n}`);
+      expect(response.status).toBe(503);
+      expect(await response.text()).toContain('paused for today');
+    }
+    // Nothing was held against the address: once the pause is over it can sign up.
+    await env.DB.prepare("DELETE FROM rate_limits WHERE bucket = 'signup-total'").run();
+    expect((await askFrom('203.0.113.9')).status).toBe(200);
+  });
+
+  it('refuses an address whose domain has an empty part', async () => {
+    for (const email of ['a@b..com', 'a@.b.com', 'a@b.c..com'])
+      expect((await askFrom('203.0.113.1', email)).status).toBe(400);
+    expect(await queued()).toEqual([]);
+    expect((await askFrom('203.0.113.1', 'a@mail.b-c.co.uk')).status).toBe(200);
+  });
+
   it('pauses sign-ups for the day when far too many arrive', async () => {
     const window = Math.floor(Date.now() / 86_400_000) * 86_400;
     await env.DB.prepare(
@@ -448,7 +503,10 @@ describe('email lifecycle', () => {
     await waitOnExecutionContext(later);
     vi.restoreAllMocks();
     expect(accepted.status).toBe(200);
-    expect(await env.DB.prepare('SELECT outcome FROM deliveries').first()).toEqual({ outcome: 'waiting:1' });
+    // An HTTP 500 without a code does not say whether it was sent, so it gets one repeat only.
+    expect(await env.DB.prepare('SELECT outcome FROM deliveries').first()).toEqual({
+      outcome: 'waiting:1:unsure',
+    });
   });
 
   it('refuses a link issued before the owner cancelled their links, and accepts a newer one', async () => {
@@ -536,6 +594,22 @@ describe('native email preference access', () => {
     expect(replay.status).toBe(400);
   });
 
+  it('does not let one connection use up another person’s codes', async () => {
+    const id = await activeSubscriber();
+    const codes = async () =>
+      (
+        await env.DB.prepare('SELECT count FROM rate_limits WHERE bucket = ?')
+          .bind(`email-manage-subscriber:${id}`)
+          .first<{ count: number }>()
+      )?.count;
+    const ask = (connection: string) =>
+      post('/v1/email/manage/request', { email: 'reader@example.com' }, { 'CF-Connecting-IP': connection });
+    for (let n = 0; n < 5; n += 1) await ask('203.0.113.1');
+    await vi.waitFor(async () => expect(await codes()).toBe(2));
+    await ask('198.51.100.7');
+    await vi.waitFor(async () => expect(await codes()).toBe(3));
+  });
+
   it('invalidates a management code after five wrong attempts', async () => {
     const id = await activeSubscriber();
     const { hashManageCode } = await import('./lib/manage-code');
@@ -619,6 +693,22 @@ describe('push subscribe', () => {
     pushService.mockImplementation(async () => new Response(null, { status: answer }));
     expect((await signUp()).status).toBe(expected);
     expect(await devices()).toEqual([]);
+  });
+
+  it('keeps a known device’s new choices when its push service has a bad moment', async () => {
+    await signUp();
+    await env.DB.exec('UPDATE push_subscriptions SET failure_count = 2');
+    pushService.mockImplementation(async () => new Response(null, { status: 500 }));
+    expect((await signUp({ models: ['claude-opus-5'] })).status).toBe(502);
+    expect(await status(ENDPOINT)).toEqual({
+      subscribed: true,
+      scope: 'followed',
+      models: ['claude-opus-5'],
+    });
+    // Saving a choice is not proof that the device works.
+    expect(await env.DB.prepare('SELECT failure_count FROM push_subscriptions').first()).toEqual({
+      failure_count: 2,
+    });
   });
 
   it('refuses a key of the right length that is not a key', async () => {
@@ -713,6 +803,30 @@ describe('notify', () => {
     await signedPost(CHANGE_SET);
     const repeat = await signedPost(CHANGE_SET);
     expect(await repeat.json()).toMatchObject({ duplicate: true });
+  });
+
+  /** A run that posted and then failed is measured from the same start by the next one. */
+  it('does not repeat news it already has when more is added to it', async () => {
+    const more = { ...CHANGE_SET.changes[0], modelId: 'claude-opus-5', displayName: 'Claude Opus 5' };
+    const recorded = async () =>
+      (
+        await env.DB.prepare('SELECT payload FROM events ORDER BY created_at, id').all<{ payload: string }>()
+      ).results.map((row) => (JSON.parse(row.payload) as ChangeSet).changes.map((c) => c.modelId));
+
+    await signedPost({ ...CHANGE_SET, since: '1000' });
+    await signedPost({
+      ...CHANGE_SET,
+      eventId: 'catalog-second',
+      since: '1000',
+      changes: [...CHANGE_SET.changes, more],
+    });
+    expect(await recorded()).toEqual([['gpt-5.6-sol'], ['claude-opus-5']]);
+
+    const nothingNew = await signedPost({ ...CHANGE_SET, eventId: 'catalog-third', since: '1000' });
+    expect(await nothingNew.json()).toMatchObject({ ok: true, duplicate: true });
+    // The same move again, measured from a later start, is news.
+    await signedPost({ ...CHANGE_SET, eventId: 'catalog-fourth', since: '2000' });
+    expect(await recorded()).toHaveLength(3);
   });
 
   it('refuses an unsigned or wrongly signed call', async () => {

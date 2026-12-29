@@ -50,7 +50,9 @@ import {
   pruneRateLimits,
   recordPushSuccess,
   renewPushSubscription,
+  savePushChoices,
   setFollows,
+  setsSince,
   spendManageCodeGuess,
   storeEmailManageCode,
   unsubscribeEmail,
@@ -58,10 +60,11 @@ import {
   updateEmailPreferences,
   upsertPendingEmail,
   upsertPushSubscription,
+  usedUp,
   withinRateLimit,
   type EmailSubscriber,
 } from './db/queries';
-import { changedModelIds, validateChangeSet, type ChangeSet } from './changes';
+import { changedModelIds, validateChangeSet, withoutRepeats, type ChangeSet } from './changes';
 import { createTransport } from './email/transport';
 import { renderManageCode } from './email/render';
 import { buildNotificationPayload, sendPush, type PushTarget } from './push/send';
@@ -304,6 +307,12 @@ async function handlePushSubscribe(request: Request, env: Env): Promise<Response
   // is on the list and working is not asked again.
   const known = await findPushByEndpoint(env.DB, endpoint);
   const proven = known !== null && known.failure_count === 0;
+  // What a device on the list chose is kept even if its push service is having a
+  // bad moment. Whether it works is for the message to show.
+  if (known && !proven) {
+    await savePushChoices(env.DB, known.id, { ...keys, scope });
+    await setFollows(env.DB, 'push', known.id, modelIds);
+  }
   if (!proven) await sendWelcomePush(env, { endpoint, ...keys });
 
   const subscription = await upsertPushSubscription(env.DB, { endpoint, ...keys, scope });
@@ -400,6 +409,10 @@ const DAY_SECONDS = 24 * 60 * 60;
 
 /** Emails one address can be sent by the sign-up form in a day. Works even if the human check is beaten. */
 const MAX_SIGNUP_MAIL_PER_ADDRESS = 3;
+/** Of those, how many one connection can cause: never all, or a stranger could shut the owner out. */
+const MAX_PER_ADDRESS_FROM_ONE_CONNECTION = 2;
+/** Emails one connection can cause in a day, so that nobody uses up everybody's (`SIGNUP_TOTAL`) alone. */
+const MAX_SIGNUP_MAIL_PER_CONNECTION = 20;
 
 async function handleEmailSubscribe(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   if (!emailEnabled(env)) throw new HttpError(503, 'Email alerts are not configured yet.');
@@ -424,20 +437,26 @@ async function handleEmailSubscribe(request: Request, env: Env, ctx: ExecutionCo
   const scope = requireScope(body.scope);
   const modelIds = requireModelIds(body.models, scope);
 
-  // Both limits treat every address alike, subscribed or not, so neither says
-  // which it is. The total is counted second: one address cannot use it up.
+  // Every limit treats every address alike, subscribed or not, so none says
+  // which it is. The total is looked at first and added to last: a request that
+  // causes no mail is held against nobody, and nobody is told about mail that
+  // was never sent.
+  const day = (bucket: string, limit: number) => withinRateLimit(env.DB, bucket, limit, DAY_SECONDS);
+  const paused = () => new HttpError(503, 'Sign-ups are paused for today. Please try again tomorrow.');
+  if (await usedUp(env.DB, SIGNUP_TOTAL.bucket, SIGNUP_TOTAL.limit, SIGNUP_TOTAL.windowSeconds))
+    throw paused();
   const addressKey = await pseudonym(`address:${email.toLowerCase()}`, requireSecret(env, 'TOKEN_SECRET'));
   if (
-    !(await withinRateLimit(env.DB, `signup-address:${addressKey}`, MAX_SIGNUP_MAIL_PER_ADDRESS, DAY_SECONDS))
+    !(await day(`signup-address:${addressKey}:${ipHash}`, MAX_PER_ADDRESS_FROM_ONE_CONNECTION)) ||
+    !(await day(`signup-address:${addressKey}`, MAX_SIGNUP_MAIL_PER_ADDRESS))
   ) {
     throw new HttpError(
       429,
-      'We have already sent three emails to this address today. Check its spam folder, or try again tomorrow.',
+      'This address has already had its sign-up emails for today, so we did not send another. Use the link in the newest one (check the spam folder), or try again tomorrow.',
     );
   }
-  if (!(await withinRateLimit(env.DB, SIGNUP_TOTAL.bucket, SIGNUP_TOTAL.limit, SIGNUP_TOTAL.windowSeconds))) {
-    throw new HttpError(503, 'Sign-ups are paused for today. Please try again tomorrow.');
-  }
+  if (!(await day(`signup-connection:${ipHash}`, MAX_SIGNUP_MAIL_PER_CONNECTION))) throw tooManyRequests();
+  if (!(await day(SIGNUP_TOTAL.bucket, SIGNUP_TOTAL.limit))) throw paused();
 
   const existing = await findEmailByAddress(env.DB, email);
   if (existing?.status !== 'active') {
@@ -452,7 +471,7 @@ async function handleEmailSubscribe(request: Request, env: Env, ctx: ExecutionCo
   } else if (body.client === 'mobile') {
     // A public subscribe form is not authority to rewrite an existing
     // subscriber's choices. The app has a place to type a code...
-    ctx.waitUntil(sendEmailManagementCode(env, email));
+    ctx.waitUntil(sendEmailManagementCode(env, email, ipHash));
   } else {
     // ...and the website does not, so it gets a link to the same settings.
     await recordMail(env.DB, existing.id, 'manage');
@@ -472,7 +491,7 @@ async function handleEmailManageRequest(
   ctx: ExecutionContext,
 ): Promise<Response> {
   if (!emailEnabled(env)) throw new HttpError(503, 'Email alerts are not configured yet.');
-  await guard(request, env, 'email-manage-request', 6);
+  const ipHash = await guard(request, env, 'email-manage-request', 6);
 
   const body = await readJson<Record<string, unknown>>(request);
   const turnstile = await verifyTurnstile(
@@ -489,7 +508,7 @@ async function handleEmailManageRequest(
   }
 
   const email = requireEmail(body.email);
-  ctx.waitUntil(sendEmailManagementCode(env, email));
+  ctx.waitUntil(sendEmailManagementCode(env, email, ipHash));
 
   // Lookup, rate-limit, code creation and email delivery continue after this
   // deliberately uniform response. Keeping those operations off the response
@@ -498,17 +517,17 @@ async function handleEmailManageRequest(
   return json({ ok: true, pending: true }, request, env);
 }
 
-async function sendEmailManagementCode(env: Env, email: string): Promise<void> {
+async function sendEmailManagementCode(env: Env, email: string, ipHash: string): Promise<void> {
   try {
     const subscriber = await findEmailByAddress(env.DB, email);
 
     if (subscriber?.status === 'active') {
-      const withinSubscriberLimit = await withinRateLimit(
-        env.DB,
-        `email-manage-subscriber:${subscriber.id}`,
-        3,
-        3600,
-      );
+      // One connection never gets all of an hour's codes, so a stranger cannot
+      // use them up for the person they belong to.
+      const bucket = `email-manage-subscriber:${subscriber.id}`;
+      const withinSubscriberLimit =
+        (await withinRateLimit(env.DB, `${bucket}:${ipHash}`, 2, 3600)) &&
+        (await withinRateLimit(env.DB, bucket, 3, 3600));
       if (withinSubscriberLimit) {
         const code = createManageCode();
         const codeHash = await hashManageCode(requireSecret(env, 'TOKEN_SECRET'), subscriber.id, code);
@@ -788,9 +807,14 @@ async function handleNotify(request: Request, env: Env, ctx: ExecutionContext): 
 
   const problems = validateChangeSet(parsed);
   if (problems.length > 0) throw badRequest(`Notify payload is invalid: ${problems.join('; ')}`);
-  const set = parsed as ChangeSet;
+  const received = parsed as ChangeSet;
+  const set = received.since
+    ? withoutRepeats(received, await setsSince(env.DB, received.since, received.eventId))
+    : received;
 
-  const isNew = await recordEvent(env.DB, set.eventId, raw, changedModelIds(set));
+  const isNew =
+    set.changes.length > 0 &&
+    (await recordEvent(env.DB, set.eventId, JSON.stringify(set), changedModelIds(set)));
 
   // Reply first, then start delivering. A repeat of a known event starts the
   // same run: it queues nobody twice, and picks up whatever is still owed.

@@ -10,6 +10,7 @@ import {
   queueHealth,
   recordDigest,
   recordEvent,
+  recordMail,
   retryLater,
   settle,
 } from './outbox';
@@ -233,6 +234,41 @@ describe('health', () => {
     expect(await expireOld(db())).toBe(2);
     expect((await queueHealth(db())).expired).toEqual({ email: false, push: true });
     expect(await dueDeliveries(db(), 'push', 10)).toEqual([]);
+  });
+
+  /** One made-up address once turned /health to 503 for three days, hiding any real outage. */
+  it('ignores mail to one person, which any stranger can cause', async () => {
+    for (const [index, outcome] of ['failed:rejected', 'expired', 'unknown', 'waiting:3'].entries()) {
+      const junk = await upsertPendingEmail(db(), {
+        email: `junk${index}@example.com`,
+        cadence: 'instant',
+        scope: 'all',
+        consentIpHash: null,
+      });
+      await recordMail(db(), junk.id, 'confirm');
+      await db()
+        .prepare('UPDATE deliveries SET outcome = ? WHERE subscriber_id = ?')
+        .bind(outcome, junk.id)
+        .run();
+    }
+    await db()
+      .prepare('UPDATE events SET created_at = ?')
+      .bind(new Date(Date.now() - 2 * HOUR).toISOString())
+      .run();
+    expect(await queueHealth(db())).toEqual({
+      stuck: { email: false, push: false },
+      expired: { email: false, push: false },
+      unanswered: false,
+    });
+  });
+
+  it('reports an alert that most of its readers bounced', async () => {
+    for (let index = 0; index < 3; index += 1) await subscribe(`r${index}@example.com`, 'all', []);
+    await recordEvent(db(), 'e1', '{}', ['m']);
+    const rows = await dueDeliveries(db(), 'email', 10);
+    for (const [index, row] of rows.entries())
+      await settle(db(), (await claim(db(), row))!, index === 0 ? 'sent' : 'failed:bounce');
+    expect((await queueHealth(db())).stuck.email).toBe(true);
   });
 
   it('publishes days, never times or counts', async () => {
