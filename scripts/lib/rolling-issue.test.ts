@@ -48,7 +48,9 @@ describe('a rolling issue', () => {
   });
 
   it('never notifies a stranger or breaks its table with outside text', () => {
-    expect(cell('ping @octocat | now\nplease <!-- hi -->')).toBe('ping @\u200boctocat \\| now please hi');
+    expect(cell('ping @octocat | now\nplease <!-- hi --> C:\\')).toBe(
+      'ping @\u200boctocat \\| now please &lt;!-- hi --&gt; C:\\\\',
+    );
   });
 });
 

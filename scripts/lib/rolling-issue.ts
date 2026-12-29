@@ -62,9 +62,10 @@ export function quiet(text: string): string {
 /** Text from outside, safe inside one cell of a markdown table. */
 export function cell(text: string): string {
   return quiet(text)
-    .replace(/<!--|-->/g, '')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
     .replace(/\s+/g, ' ')
-    .replace(/\|/g, '\\|')
+    .replace(/[\\|]/g, '\\$&')
     .trim();
 }
 
