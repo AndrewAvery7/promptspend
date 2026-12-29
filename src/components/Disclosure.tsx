@@ -56,7 +56,16 @@ export function HelpTip({ label, children }: HelpTipProps) {
  * `title`, which is exactly the audience — someone deciding whether to trust a
  * number — least well served by a mouse-only affordance.
  */
-export function ReviewBadge({ note, verifiedUrl }: { note?: string; verifiedUrl?: string }) {
+export function ReviewBadge({
+  note,
+  verifiedUrl,
+  label = 'CHECK',
+}: {
+  note?: string;
+  verifiedUrl?: string;
+  /** The visible words, where there is room to say more than CHECK. */
+  label?: string | undefined;
+}) {
   const { open, setOpen, ref } = useDismissable();
   const { anchor, pop, style } = useAnchored(open);
   const id = useId();
@@ -66,17 +75,17 @@ export function ReviewBadge({ note, verifiedUrl }: { note?: string; verifiedUrl?
       <span className="hint-anchor" ref={anchor}>
         <button
           type="button"
-          className="badge badge--review badge--button"
+          className={`badge badge--review badge--button${label === 'CHECK' ? '' : ' badge--sentence'}`}
           // The visible word has to be part of the spoken name (WCAG 2.5.3,
           // Label in Name), or someone who says "click CHECK" to a voice
           // control tool is not understood. A newer axe-core reports the old
           // label, "Why this price is flagged", as a serious violation.
-          aria-label="CHECK: why this price is flagged"
+          aria-label={`${label}: why this price is flagged`}
           aria-expanded={open}
           aria-controls={open ? id : undefined}
           onClick={() => setOpen(!open)}
         >
-          CHECK
+          {label}
         </button>
       </span>
       {open && (
