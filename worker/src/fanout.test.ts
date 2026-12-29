@@ -42,8 +42,8 @@ interface Sent {
 let sent: Sent[];
 let answer: (url: string) => Response | Promise<Response>;
 const accepted = () => Response.json({ success: true, result: { id: 'x' } });
-const mails = () => sent.filter((call) => call.url.includes('api.cloudflare.com'));
-const pushes = () => sent.filter((call) => call.url.includes('fcm.googleapis.com'));
+const mails = () => sent.filter((call) => new URL(call.url).host === 'api.cloudflare.com');
+const pushes = () => sent.filter((call) => new URL(call.url).host === 'fcm.googleapis.com');
 
 beforeEach(async () => {
   await clearDatabase();
@@ -85,8 +85,10 @@ describe('delivering a change', () => {
     await subscribe('a@example.com', 'followed', ['m2']);
     await announce(set('e1', price('m1'), price('m2')));
     await deliverDue(live, 5_000);
-    expect(mails()[0].body).toContain('M2');
-    expect(mails()[0].body).not.toContain('M1');
+    // Links carry random keys, and a key may well spell "M1".
+    const readable = mails()[0].body.replace(/(t|alerts)=[\w.-]+/g, '');
+    expect(readable).toContain('M2');
+    expect(readable).not.toContain('M1');
   });
 
   it('respects someone who left after the change was queued', async () => {
