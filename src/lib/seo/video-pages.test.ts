@@ -187,7 +187,7 @@ describe('the rendered pages', () => {
       set.models.find((p) => p.model.id === RETIRED.id)!,
       CTX,
     );
-    expect(html).toContain('Retired by its vendor: shut down on 2026-06-30');
+    expect(html).toContain('Retired by its vendor: shut down on Jun 30, 2026');
     expect(renderVideoIndex(set, CTX)).not.toContain(`<option value="${RETIRED.id}"`);
   });
 
@@ -202,7 +202,7 @@ describe('the rendered pages', () => {
       (p) => p.model.id === promo.id,
     )!;
     const html = renderVideoModelPage(page, CTX);
-    expect(html).toContain('Introductory offer until 2026-12-23: 50% off the standard prices shown below');
+    expect(html).toContain('Introductory offer until Dec 23, 2026: 50% off the standard prices shown below');
     expect(html).toContain('Text- or image-to-video rate.');
     expect(html).toContain('Flagged for review: Unit not printed.');
   });
