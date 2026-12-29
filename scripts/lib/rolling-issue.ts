@@ -23,6 +23,8 @@ export interface IssueItem {
   key: string;
   /** One markdown table row or list line. */
   line: string;
+  /** YYYY-MM-DD the item first appeared, kept in the issue so its age survives. */
+  since?: string;
 }
 
 export interface RollingIssue {
@@ -70,13 +72,26 @@ export function cell(text: string): string {
 }
 
 function encodeKeys(items: readonly IssueItem[]): string {
-  return items.map((item) => encodeURIComponent(item.key)).join(' ');
+  // `@` cannot occur in an encoded key, so it separates the date safely.
+  return items.map((item) => encodeURIComponent(item.key) + (item.since ? `@${item.since}` : '')).join(' ');
 }
 
 /** The keys an issue already lists; none for one written before this existed. */
 export function listedKeys(body: string): Set<string> {
+  return new Set(listed(body).map(([key]) => key));
+}
+
+/** When each listed item first appeared, where the issue recorded it. */
+export function listedSince(body: string): Map<string, string> {
+  return new Map(listed(body).filter((entry): entry is [string, string] => entry[1] !== undefined));
+}
+
+function listed(body: string): [string, string | undefined][] {
   const list = MARKER.exec(body)?.[1]?.trim();
-  return new Set(list ? list.split(' ').map((key) => decodeURIComponent(key)) : []);
+  return (list ? list.split(' ') : []).map((entry) => {
+    const [key, since] = entry.split('@');
+    return [decodeURIComponent(key!), since];
+  });
 }
 
 export function renderIssue(issue: RollingIssue): string {
