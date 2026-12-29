@@ -9,7 +9,10 @@
  * GitHub's queue. The GitHub schedule stays as a second attempt, and the sync
  * workflow's own gate makes it stand down once the day's run has succeeded.
  *
- * Each firing does two independent things:
+ * It does the same for the price-alert check (`runNotifyWatch`), which has to
+ * run every day because promotions end by date.
+ *
+ * Each firing of the sync watch does two independent things:
  *
  *   1. **Start the sync if today's has not run.** "Has run" means a run of
  *      sync-pricing.yml created today (UTC) that succeeded or is still going.
@@ -35,6 +38,7 @@
 import type { Env } from './env';
 
 export const SYNC_WORKFLOW = 'sync-pricing.yml';
+export const NOTIFY_WORKFLOW = 'notify-alerts.yml';
 export const AGE_ALERT_HOURS = 20;
 export const ALERT_TITLE = 'Catalog age warning';
 /** The first firing of the day: start the sync, but never judge the catalog. */
@@ -73,6 +77,49 @@ export function todaysSyncHandled(runs: WorkflowRun[], now: Date): boolean {
       utcDay(new Date(run.created_at)) === today &&
       (run.status !== 'completed' || run.conclusion === 'success'),
   );
+}
+
+/**
+ * Whether today's price-alert check is taken care of.
+ *
+ * Judged by the day's latest run only. A morning success followed by a failed
+ * run means the newest price change has reached nobody, so it needs another go.
+ */
+export function todaysNotifyHandled(runs: WorkflowRun[], now: Date): boolean {
+  const today = runs.filter((run) => utcDay(new Date(run.created_at)) === utcDay(now));
+  const latest = today.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0];
+  return latest !== undefined && (latest.status !== 'completed' || latest.conclusion === 'success');
+}
+
+/**
+ * Start the daily alert check unless today's has run.
+ *
+ * A promotion that ends by date changes what people pay without a commit, so
+ * nothing would otherwise start the notifier that day. The first firing leaves
+ * it to the price sync, which starts the notifier itself after publishing;
+ * later firings step in when that did not happen, or when the run failed.
+ */
+export async function runNotifyWatch(
+  env: Env,
+  now: Date,
+  fetchImpl: Fetch = fetch,
+): Promise<{ dispatched: boolean; reason: string }> {
+  const token = env.GITHUB_DISPATCH_TOKEN;
+  if (!token) return { dispatched: false, reason: 'no token' };
+  if (now.getUTCHours() <= FIRST_FIRING_HOUR_UTC) return { dispatched: false, reason: 'left to the sync' };
+
+  const gh = github(env, token, fetchImpl);
+  const runs = (await (
+    await gh(`/actions/workflows/${NOTIFY_WORKFLOW}/runs?created=%3E%3D${utcDay(now)}&per_page=50`)
+  ).json()) as { workflow_runs: WorkflowRun[] };
+  if (todaysNotifyHandled(runs.workflow_runs, now)) {
+    return { dispatched: false, reason: "today's check already succeeded or is running" };
+  }
+  await gh(`/actions/workflows/${NOTIFY_WORKFLOW}/dispatches`, {
+    method: 'POST',
+    body: JSON.stringify({ ref: 'main', inputs: { daily_check: 'true' } }),
+  });
+  return { dispatched: true, reason: "started today's check" };
 }
 
 export function ageHours(generatedAt: string, now: Date): number {

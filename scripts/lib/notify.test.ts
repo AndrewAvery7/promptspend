@@ -123,3 +123,112 @@ describe('what is deliberately withheld', () => {
     expect(buildOutboundChanges(same, same)).toEqual([]);
   });
 });
+
+describe('promotions', () => {
+  const promoted = (until: string, input = 0.75, output = 3.75) =>
+    model({ id: 'gemini', pricing: { input: 1.5, output: 7.5, intro: { input, output, until } } });
+  const standard = model({ id: 'gemini', pricing: { input: 1.5, output: 7.5 } });
+  const between = (before: string, after: string) => ({ before: new Date(before), after: new Date(after) });
+  const oneMorning = between('2026-12-30T07:22:00Z', '2026-12-31T07:22:00Z');
+  const overnight = between('2026-12-31T07:22:00Z', '2027-01-01T07:22:00Z');
+
+  /** The case that started this: the file does not change, and the bill doubles. */
+  it('announces a promotion that ran out overnight, with an unchanged catalog', () => {
+    const same = catalog([promoted('2026-12-31')]);
+    expect(buildOutboundChanges(same, same, overnight)).toEqual([
+      {
+        modelId: 'gemini',
+        displayName: 'gemini',
+        provider: 'OpenAI',
+        kind: 'price',
+        before: { input: 0.75, output: 3.75 },
+        after: { input: 1.5, output: 7.5 },
+        promotion: { event: 'ended', until: '2026-12-31' },
+      },
+    ]);
+  });
+
+  it('says nothing while the promotion still has hours to run', () => {
+    const same = catalog([promoted('2026-12-31')]);
+    const lastDay = between('2026-12-31T07:22:00Z', '2026-12-31T23:59:00Z');
+    expect(buildOutboundChanges(same, same, lastDay)).toEqual([]);
+  });
+
+  it('announces the end once, whether or not the sync has removed the expired row', () => {
+    const next = between('2027-01-01T07:22:00Z', '2027-01-02T07:22:00Z');
+    expect(buildOutboundChanges(catalog([promoted('2026-12-31')]), catalog([standard]), next)).toEqual([]);
+    expect(
+      buildOutboundChanges(catalog([promoted('2026-12-31')]), catalog([standard]), overnight),
+    ).toMatchObject([{ kind: 'price', promotion: { event: 'ended', until: '2026-12-31' } }]);
+  });
+
+  it('does not date an early withdrawal with a day that has not come', () => {
+    const changes = buildOutboundChanges(catalog([promoted('2027-05-16')]), catalog([standard]), oneMorning);
+    expect(changes[0]?.promotion).toEqual({ event: 'ended' });
+  });
+
+  it('announces a promotion starting, with its end and the standard price', () => {
+    const changes = buildOutboundChanges(catalog([standard]), catalog([promoted('2027-01-31')]), oneMorning);
+    expect(changes).toMatchObject([
+      {
+        kind: 'price',
+        before: { input: 1.5, output: 7.5 },
+        after: { input: 0.75, output: 3.75 },
+        promotion: { event: 'started', until: '2027-01-31', standard: { input: 1.5, output: 7.5 } },
+      },
+    ]);
+  });
+
+  it('announces an extension, though the price has not moved', () => {
+    const changes = buildOutboundChanges(
+      catalog([promoted('2026-12-31')]),
+      catalog([promoted('2027-01-31')]),
+      oneMorning,
+    );
+    expect(changes).toMatchObject([
+      {
+        kind: 'promotion',
+        after: { input: 0.75, output: 3.75 },
+        promotion: { event: 'extended', until: '2027-01-31' },
+      },
+    ]);
+  });
+
+  it('announces a promotional price that itself moved', () => {
+    const changes = buildOutboundChanges(
+      catalog([promoted('2026-12-31')]),
+      catalog([promoted('2026-12-31', 0.5, 2.5)]),
+      oneMorning,
+    );
+    expect(changes).toMatchObject([
+      { kind: 'price', after: { input: 0.5, output: 2.5 }, promotion: { event: 'changed' } },
+    ]);
+  });
+
+  it('keeps to what the owner chose: no notice before the end, none for a nearer date', () => {
+    const same = catalog([promoted('2027-01-02')]);
+    expect(buildOutboundChanges(same, same, oneMorning)).toEqual([]);
+    expect(
+      buildOutboundChanges(catalog([promoted('2027-01-31')]), catalog([promoted('2027-01-05')]), oneMorning),
+    ).toEqual([]);
+  });
+
+  it('says nothing about a standard price that nobody is paying yet', () => {
+    const changes = buildOutboundChanges(
+      catalog([promoted('2026-12-31')]),
+      catalog([
+        model({
+          id: 'gemini',
+          pricing: { input: 2, output: 9, intro: { input: 0.75, output: 3.75, until: '2026-12-31' } },
+        }),
+      ]),
+      oneMorning,
+    );
+    expect(changes).toEqual([]);
+  });
+
+  it('stays silent when a withdrawn model’s promotion lapses', () => {
+    const gone = catalog([{ ...promoted('2026-12-31'), status: 'deprecated' }]);
+    expect(buildOutboundChanges(gone, gone, overnight)).toEqual([]);
+  });
+});
