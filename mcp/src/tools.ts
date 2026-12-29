@@ -77,6 +77,8 @@ export interface PriceBlock {
   input_per_million_usd: number;
   output_per_million_usd: number;
   cached_input_per_million_usd?: number;
+  /** Set when the vendor's own price table shows no cached-input price. */
+  cached_input_note?: string;
   cache_write_per_million_usd?: number;
   cache_write_1h_per_million_usd?: number;
   context_window: number;
@@ -122,6 +124,8 @@ function priceBlock(catalog: Catalog, model: Model, asOf: Date): PriceBlock {
     provenance: provenanceOf(model),
   };
   if (p.cachedInput !== undefined) block.cached_input_per_million_usd = p.cachedInput;
+  else if (p.noCachedInputPrice === true)
+    block.cached_input_note = 'Not published: the vendor shows no cached-input price for this model.';
   if (p.cacheWrite !== undefined) block.cache_write_per_million_usd = p.cacheWrite;
   if (model.pricing.cacheWrite1h !== undefined)
     block.cache_write_1h_per_million_usd = model.pricing.cacheWrite1h;

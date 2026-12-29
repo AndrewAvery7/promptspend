@@ -3,7 +3,7 @@ import type { Catalog } from '@/lib/pricing/catalog';
 import { PRICING_SCOPE } from '@/config';
 import { formatCount, formatTokens } from '@/lib/engine/format';
 import { ownCacheCeiling, SUGGESTED_CACHE_SHARE } from '@/lib/engine/cost';
-import { LIMITS, type Scenario } from '@/lib/url/scenario';
+import { LIMITS, shareUrl, type Scenario } from '@/lib/url/scenario';
 import { MAX_PASTE_CHARS, type FieldKey, type useEstimator } from '@/state/useEstimator';
 import { EstimateHero } from './EstimateHero';
 import { AssumptionList, CostCards, InsightList, WarningList } from './CostCards';
@@ -600,7 +600,7 @@ function CacheCeiling({ scenario }: { scenario: Scenario }) {
 
 function shareLink(scenario: Scenario, onToast: (message: string) => void) {
   void navigator.clipboard
-    ?.writeText(window.location.href)
+    ?.writeText(shareUrl(scenario, `${window.location.origin}${import.meta.env.BASE_URL}`))
     .then(() =>
       onToast(
         scenario.pastedFields.length > 0

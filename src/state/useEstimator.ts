@@ -327,7 +327,10 @@ export function useEstimator(catalog: Catalog) {
           return prev;
         }
         if (prev.modelIds.length >= MAX_MODELS) {
-          result = { ok: false, reason: `${MAX_MODELS} of ${MAX_MODELS} models chosen. Remove one to add another.` };
+          result = {
+            ok: false,
+            reason: `${MAX_MODELS} of ${MAX_MODELS} models chosen. Remove one to add another.`,
+          };
           return prev;
         }
         added = true;

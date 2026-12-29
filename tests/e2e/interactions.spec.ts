@@ -138,6 +138,25 @@ test('the install command copy button writes to the clipboard', async ({ page, c
 });
 
 /**
+ * The phone apps claim `/estimate/`, not `/`, so the shared link has to use it
+ * or it never opens the app. In a browser the same link must still land on the
+ * calculator with the scenario restored.
+ */
+test('the Share button copies a link the phone apps open', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'clipboard permissions are chromium-specific here');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/?m=claude-sonnet-5&t=9&sys=1234');
+  await page.getByRole('button', { name: 'Share this estimate' }).click();
+  await expect(page.locator('.toast')).toContainText('Scenario link copied');
+
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(new URL(link).pathname).toBe('/estimate/');
+  await page.goto(link);
+  await expect(page).toHaveURL((url) => url.pathname === '/' && url.searchParams.get('t') === '9');
+  await expect(page).toHaveURL(/sys=1234/);
+});
+
+/**
  * No two labels on the value map may overlap.
  *
  * They did: the frontier models sit within a few capability points and a couple
