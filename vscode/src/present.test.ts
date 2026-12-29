@@ -118,7 +118,12 @@ describe('hoverMarkdown', () => {
   it('always says where the number came from and when', () => {
     for (const model of catalog.models) {
       const markdown = hoverMarkdown({ written: model.id, model, start: 0, end: 0 }, catalog);
-      expect(markdown, model.id).toMatch(/confirmed \d{4}-\d{2}-\d{2}\./);
+      // Only a price read on the provider's own page was confirmed.
+      expect(markdown, model.id).toMatch(
+        model.provenance.source === 'vendor'
+          ? /confirmed \d{4}-\d{2}-\d{2}\./
+          : /seen \d{4}-\d{2}-\d{2}\. Not checked on the provider's own page\./,
+      );
     }
   });
 

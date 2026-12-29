@@ -150,13 +150,15 @@ export function ComparisonResult({ catalog, rows, validateAction, wrapTourTarget
                 <SmallMetric label="AI margin" value={formatPercent(row.scaled.margin, 1)} styles={styles} />
               )}
             </View>
-            {row.breakdown.warnings.map((warning, warningIndex) => (
+            {[...row.breakdown.warnings, ...row.breakdown.notIncluded].map((warning, warningIndex) => (
               <View
                 accessibilityRole="alert"
                 key={`${row.model.id}-${warningIndex}`}
                 style={styles.warningCard}
               >
-                <Text style={styles.warningTitle}>Scenario warning</Text>
+                <Text style={styles.warningTitle}>
+                  {row.breakdown.notIncluded.includes(warning) ? 'Not included' : 'Scenario warning'}
+                </Text>
                 <Text style={styles.warningText}>{warning}</Text>
               </View>
             ))}
