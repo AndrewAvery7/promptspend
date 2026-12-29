@@ -17,7 +17,7 @@ import { AppText as Text, TYPE_ROLES } from '@/components/AppText';
 import { AppFooter } from '@/components/AppFooter';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { conversationCost, costAtScale, formatMoney, type Model } from '@promptspend/core';
+import { formatMoney, priceModel, type Model } from '@promptspend/core';
 
 import {
   AppearanceSheet,
@@ -71,17 +71,21 @@ export default function HomeScreen() {
   const current = useMemo(() => {
     if (!selectedModel) return null;
     const modelWorkload = workloadForModel(selectedModel, launch.promptInputs, launch.workload);
-    const breakdown = conversationCost(selectedModel, modelWorkload, {
-      asOf: pricingAsOf,
-      cachedInputShare: launch.cacheEnabled ? launch.cacheSharePercent / 100 : 0,
-      reasoningMultiplier: launch.reasoningMultiplier,
-      useBatchApi: launch.batchEnabled,
-    });
-    const scaled = costAtScale(breakdown.total, {
-      conversationsPerDay: launch.workload.conversationsPerDay,
-      monthlyActiveUsers: launch.workload.monthlyActiveUsers,
-      revenuePerUserPerMonth: launch.workload.revenuePerUserPerMonth,
-    });
+    const { breakdown, scaled } = priceModel(
+      selectedModel,
+      modelWorkload,
+      {
+        conversationsPerDay: launch.workload.conversationsPerDay,
+        monthlyActiveUsers: launch.workload.monthlyActiveUsers,
+        revenuePerUserPerMonth: launch.workload.revenuePerUserPerMonth,
+      },
+      {
+        asOf: pricingAsOf,
+        cachedInputShare: launch.cacheEnabled ? launch.cacheSharePercent / 100 : 0,
+        reasoningMultiplier: launch.reasoningMultiplier,
+        useBatchApi: launch.batchEnabled,
+      },
+    );
     return { breakdown, modelWorkload, scaled };
   }, [
     launch.batchEnabled,

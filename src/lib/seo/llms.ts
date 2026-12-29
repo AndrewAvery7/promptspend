@@ -15,6 +15,7 @@
  * is worse than no number at all.
  */
 
+import { untilPromoEnds } from '../pricing/promo';
 import { blendedPricing, type PageSet } from './pages';
 import { pendingChangeOf } from '../pricing/pending';
 import { VERDICT_LABEL, type FreeTierPageSet } from './free-tier-pages';
@@ -149,7 +150,7 @@ ${freeTiers.pages
     .slice(0, HIGHLIGHT_COUNT)
     .map(
       (page) =>
-        `- [${markdownLabel(page.model.displayName)}](${siteUrl}${page.path}): $${Number(page.effective.input.toFixed(4))} in / $${Number(page.effective.output.toFixed(4))} out per 1M tokens, ${markdownLabel(page.providerName)}`,
+        `- [${markdownLabel(page.model.displayName)}](${siteUrl}${page.path}): $${Number(page.effective.input.toFixed(4))} in / $${Number(page.effective.output.toFixed(4))} out per 1M tokens${untilPromoEnds(page.model.pricing, page.effective)}, ${markdownLabel(page.providerName)}`,
     )
     .join('\n');
 
@@ -235,7 +236,7 @@ ${freeTierSection}${imagesSection(siteUrl, images)}${videoSection(siteUrl, video
   the base input rate at both OpenAI and Anthropic.
 - \`longContext\`, where a model has one, replaces the base rates for a request
   above its threshold — the **whole** request, not just the excess.
-- \`batchDiscount\` is a multiplier: 0.5 means half price.
+- \`batchDiscount\` is a multiplier: 0.5 means half price. When it is missing we have no batch rate on file, which is not the same as the vendor offering none; \`noBatchDiscount: true\` means the vendor's own page shows there is none.
 - \`capabilityIndex\` is a rough 0–100 estimate, not a benchmark. Where it is
   absent the model is simply unscored; do not substitute a number.
 - \`provenance.needsReview\` marks a row where two independent sources disagreed

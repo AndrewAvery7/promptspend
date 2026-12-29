@@ -61,7 +61,7 @@ export const COLUMNS: readonly (keyof HistoryRow)[] = [
 ];
 
 export function unitOf(field: string): string {
-  if (field === 'batchDiscount') return 'multiplier';
+  if (field === 'batchDiscount' || field === 'batchCachedInputDiscount') return 'multiplier';
   if (field === 'intro.until') return 'date';
   if (field === 'longContext.thresholdTokens') return 'tokens';
   if (field === 'cacheStoragePerMillionTokenHour') return 'USD per 1M tokens per hour';

@@ -76,7 +76,9 @@ export function MobileCostBar({ rows, resultsId, targetId }: MobileCostBarProps)
             Preview…"), so it is the part that gives way: it truncates with an
             ellipsis and the price beside it never does. Long unbreakable text
             widening the page on a phone is a bug this site has shipped before. */}
-        <span className="mobile-cost-bar__label">Cheapest</span>
+        <span className="mobile-cost-bar__label">
+          {cheapest.isCheapestOverYear === false ? 'Cheapest today' : 'Cheapest'}
+        </span>
         <span className="mobile-cost-bar__name" title={cheapest.model.displayName}>
           {cheapest.model.displayName}
         </span>

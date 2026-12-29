@@ -18,8 +18,10 @@ export type PushOutcome =
   | { status: 'gone'; code: number }
   /** Transient: rate limited or the push service is unwell. Retry later. */
   | { status: 'retry'; code: number; detail: string }
-  /** Our fault — bad keys, bad payload. Retrying will not help. */
-  | { status: 'failed'; code: number; detail: string };
+  /** Not accepted, and one answer cannot say why: our key, our message, or this device. */
+  | { status: 'refused'; code: number; detail: string }
+  /** Nothing can be encrypted for this device: its keys are not real keys. */
+  | { status: 'unusable'; detail: string };
 
 export interface PushTarget {
   endpoint: string;
@@ -30,14 +32,15 @@ export interface PushTarget {
 /** How long a push service should hold the message for an offline device. */
 const TTL_SECONDS = 24 * 60 * 60;
 
+const SEND_TIMEOUT_MS = 15_000;
+
 export async function sendPush(target: PushTarget, payload: string, vapid: VapidKeys): Promise<PushOutcome> {
   let body: Uint8Array;
   try {
     body = await encryptPayload(payload, target as PushSubscriptionKeys);
   } catch (cause) {
     return {
-      status: 'failed',
-      code: 0,
+      status: 'unusable',
       detail: cause instanceof Error ? cause.message : 'encryption failed',
     };
   }
@@ -47,7 +50,7 @@ export async function sendPush(target: PushTarget, payload: string, vapid: Vapid
     authorization = await vapidAuthorization(target.endpoint, vapid);
   } catch (cause) {
     return {
-      status: 'failed',
+      status: 'refused',
       code: 0,
       detail: cause instanceof Error ? cause.message : 'VAPID signing failed',
     };
@@ -68,6 +71,7 @@ export async function sendPush(target: PushTarget, payload: string, vapid: Vapid
         Urgency: 'normal',
       },
       body,
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
     });
   } catch (cause) {
     return {
@@ -86,7 +90,7 @@ export async function sendPush(target: PushTarget, payload: string, vapid: Vapid
   if (response.status === 429 || response.status >= 500) {
     return { status: 'retry', code: response.status, detail: await safeText(response) };
   }
-  return { status: 'failed', code: response.status, detail: await safeText(response) };
+  return { status: 'refused', code: response.status, detail: await safeText(response) };
 }
 
 async function safeText(response: Response): Promise<string> {

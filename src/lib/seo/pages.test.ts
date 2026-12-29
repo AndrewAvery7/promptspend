@@ -576,8 +576,7 @@ describe('pairDifferences', () => {
       'Alpha has a 1M-token total context window; Beta has 200K.',
       'Only Alpha is a reasoning model, so its output bill also pays for the thinking it does before it answers.',
       'Only Beta accepts images as input.',
-      'Only Alpha publishes a cached-input rate, which cuts the cost of resending a long, unchanging prompt.',
-      'Only Alpha offers a batch discount — 50% off both rates for work that can wait.',
+      'Alpha has a cached-input rate, which cuts the cost of resending a long, unchanging prompt; we have none on file for Beta.',
     ]);
   });
 

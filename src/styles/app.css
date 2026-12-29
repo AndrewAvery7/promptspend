@@ -731,6 +731,7 @@ a.section-card:focus-visible {
 }
 .shortlist__name {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   font-size: 0.84rem;
@@ -747,6 +748,12 @@ a.section-card:focus-visible {
   border-radius: 4px;
   padding: 1px 4px;
   flex: none;
+}
+.shortlist__promo {
+  flex-basis: 100%;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--muted);
 }
 .shortlist__cost {
   font-size: 0.84rem;
@@ -1370,6 +1377,10 @@ a.section-card:focus-visible {
   top: 11px;
   right: 14px;
 }
+/* "CHEAPEST TODAY" is a wider flag than the one the clearance was measured for. */
+.cost-card--today .cost-card__head {
+  padding-right: 132px;
+}
 .cost-card__name {
   font-weight: 600;
   font-size: 0.92rem;
@@ -1395,6 +1406,30 @@ a.section-card:focus-visible {
   font-size: 0.68rem;
   color: var(--muted);
   margin-top: 2px;
+}
+.cost-card__sub b {
+  color: var(--ink);
+}
+/* When the promotional price ends and what follows it, beside the figure it
+   qualifies. Same warn tokens as the tag on each promotional rate. */
+.cost-card__promo {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.cost-card__promo svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 0.12em;
 }
 /* The "+$X/mo vs cheapest" premium: red, and large enough to read at a glance. */
 .cost-card__delta {
@@ -1476,6 +1511,13 @@ a.section-card:focus-visible {
 }
 .callout b {
   color: var(--save);
+}
+.callout--warn {
+  background: var(--warn-soft);
+  border-color: var(--warn);
+}
+.callout--warn b {
+  color: var(--warn);
 }
 .insight-row {
   display: flex;

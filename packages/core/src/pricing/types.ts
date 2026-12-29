@@ -33,6 +33,10 @@ export type TokenizerSpec =
 export interface LongContextTier {
   /** Input tokens in one request above which this tier applies. */
   thresholdTokens: number;
+  /** True where the vendor's tier starts *at* the threshold rather than above
+   *  it: xAI bills a prompt of exactly 200,000 tokens at the higher rates,
+   *  OpenAI and Google only one that is larger. Additive and optional. */
+  thresholdInclusive?: boolean;
   input: number;
   output: number;
   cachedInput?: number;
@@ -60,9 +64,25 @@ export interface Pricing {
   cacheStoragePerMillionTokenHour?: number;
   /** Multiplier applied to both rates when the batch API is used (e.g. 0.5). */
   batchDiscount?: number;
+  /** Multiplier for cached input in batch, where it is not `batchDiscount`:
+   *  1 means batch leaves the cached rate alone. Also 1 where the vendor
+   *  prints no batch price for cached input, so none is assumed. */
+  batchCachedInputDiscount?: number;
+  /** True only when the vendor's own page shows this model has no batch
+   *  discount. A missing `batchDiscount` on its own means "not on file", and
+   *  must never be published as "none"; see `./batch.ts`. */
+  noBatchDiscount?: boolean;
   /** Promotional pricing that expires — engine honors it up to `until`.
    *  Cache rates move with the promotion where the vendor publishes them. */
-  intro?: { input: number; output: number; cachedInput?: number; cacheWrite?: number; until: string };
+  intro?: {
+    input: number;
+    output: number;
+    cachedInput?: number;
+    cacheWrite?: number;
+    cacheStoragePerMillionTokenHour?: number;
+    /** Last day the promotional rates apply, YYYY-MM-DD: the whole UTC day. */
+    until: string;
+  };
   /** Rates that replace the base ones for requests above a token threshold. */
   longContext?: LongContextTier;
 }
@@ -394,6 +414,22 @@ function validatePricing(label: string, pricing: unknown): string[] {
       errors.push(`${label}: batchDiscount must be a multiplier in (0, 1]`);
     }
   }
+  if (p.batchCachedInputDiscount !== undefined) {
+    const cached: unknown = p.batchCachedInputDiscount;
+    if (typeof cached !== 'number' || !(cached > 0) || cached > 1) {
+      errors.push(`${label}: batchCachedInputDiscount must be a multiplier in (0, 1]`);
+    }
+    if (p.batchDiscount === undefined) {
+      errors.push(`${label}: batchCachedInputDiscount needs a batchDiscount beside it`);
+    }
+  }
+  if (p.noBatchDiscount !== undefined) {
+    if (typeof p.noBatchDiscount !== 'boolean') {
+      errors.push(`${label}: noBatchDiscount must be a boolean`);
+    } else if (p.noBatchDiscount && p.batchDiscount !== undefined) {
+      errors.push(`${label}: noBatchDiscount contradicts batchDiscount`);
+    }
+  }
   if (p.intro !== undefined) {
     const introInput = validateRate(label, 'pricing.intro.input', p.intro.input, errors)
       ? p.intro.input
@@ -422,6 +458,14 @@ function validatePricing(label: string, pricing: unknown): string[] {
         `${label}: pricing.intro.cacheWrite ($${p.intro.cacheWrite}) is cheaper than promotional input`,
       );
     }
+    if (p.intro.cacheStoragePerMillionTokenHour !== undefined) {
+      validateRate(
+        label,
+        'pricing.intro.cacheStoragePerMillionTokenHour',
+        p.intro.cacheStoragePerMillionTokenHour,
+        errors,
+      );
+    }
     if (typeof p.intro.until !== 'string' || !ISO_DATE.test(p.intro.until)) {
       errors.push(`${label}: pricing.intro.until must be YYYY-MM-DD`);
     }
@@ -436,6 +480,9 @@ function validatePricing(label: string, pricing: unknown): string[] {
     const lc = p.longContext;
     if (!Number.isInteger(lc.thresholdTokens) || lc.thresholdTokens <= 0) {
       errors.push(`${label}: longContext.thresholdTokens must be a positive integer`);
+    }
+    if (lc.thresholdInclusive !== undefined && typeof lc.thresholdInclusive !== 'boolean') {
+      errors.push(`${label}: longContext.thresholdInclusive must be a boolean`);
     }
     const lcInput = validateRate(label, 'pricing.longContext.input', lc.input, errors);
     const lcOutput = validateRate(label, 'pricing.longContext.output', lc.output, errors);

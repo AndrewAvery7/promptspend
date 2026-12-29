@@ -1,10 +1,9 @@
 /**
  * Every statement that touches D1.
  *
- * Keeping SQL in one module means the fan-out query — the only one whose shape
- * really matters for cost and latency — can be read next to the index that
+ * Keeping SQL in one folder means a query can be read next to the index that
  * serves it, instead of being assembled from fragments across the route
- * handlers.
+ * handlers. The delivery queue has a file of its own, `outbox.ts`.
  */
 
 import { bytesToB64url, randomBytes } from '../lib/bytes';
@@ -119,7 +118,7 @@ export async function upsertPendingEmail(
     const update = db
       .prepare(
         `UPDATE email_subscribers
-            SET status = 'pending', cadence = ?, scope = ?, unsubscribed_at = NULL,
+            SET status = 'pending', cadence = ?, scope = ?, unsubscribed_at = NULL, bounce_count = 0,
                 consent_ip_hash = ?, consent_at = ?
           WHERE id = ?`,
       )
@@ -257,16 +256,12 @@ export async function pruneEmailManageCodes(db: D1Database): Promise<void> {
   await db.prepare('DELETE FROM email_manage_codes WHERE expires_at < ?').bind(nowIso()).run();
 }
 
-export async function markEmailSent(db: D1Database, ids: string[]): Promise<void> {
-  if (ids.length === 0) return;
-  const timestamp = nowIso();
-  await db.batch(
-    chunked([...new Set(ids)]).map((batch) =>
-      db
-        .prepare(`UPDATE email_subscribers SET last_sent_at = ? WHERE id IN (${placeholders(batch.length)})`)
-        .bind(timestamp, ...batch),
-    ),
-  );
+/** A delivered message also clears earlier bounces: the address works. */
+export async function recordEmailSuccess(db: D1Database, id: string): Promise<void> {
+  await db
+    .prepare('UPDATE email_subscribers SET last_sent_at = ?, bounce_count = 0 WHERE id = ?')
+    .bind(nowIso(), id)
+    .run();
 }
 
 /** Three hard bounces retires an address: it is costing quota and reputation. */
@@ -307,6 +302,19 @@ export async function upsertPushSubscription(
     .prepare('SELECT * FROM push_subscriptions WHERE endpoint = ?')
     .bind(input.endpoint)
     .first<PushSubscriptionRow>())!;
+}
+
+export async function findPushById(db: D1Database, id: string): Promise<PushSubscriptionRow | null> {
+  return db.prepare('SELECT * FROM push_subscriptions WHERE id = ?').bind(id).first<PushSubscriptionRow>();
+}
+
+/** Whether any device has accepted a message since then, so our key is good. */
+export async function pushWorkedSince(db: D1Database, since: string): Promise<boolean> {
+  const row = await db
+    .prepare('SELECT 1 AS worked FROM push_subscriptions WHERE last_success_at >= ? LIMIT 1')
+    .bind(since)
+    .first();
+  return row !== null;
 }
 
 export async function deletePushSubscription(db: D1Database, endpoint: string): Promise<void> {
@@ -388,69 +396,6 @@ function chunked<T>(values: T[], size = MAX_BOUND_VALUES_PER_QUERY): T[][] {
   return chunks;
 }
 
-/**
- * Who should hear about a change to these models?
- *
- * Everyone whose scope is 'all', plus everyone following at least one of the
- * changed models. `DISTINCT` matters: a subscriber following three models that
- * all moved in one run must still receive exactly one message.
- */
-export async function emailRecipientsFor(
-  db: D1Database,
-  modelIds: string[],
-  cadence: Cadence,
-): Promise<EmailSubscriber[]> {
-  if (modelIds.length === 0) return [];
-  const recipients = new Map<string, EmailSubscriber>();
-  for (const batch of chunked([...new Set(modelIds)])) {
-    const { results } = await db
-      .prepare(
-        `SELECT DISTINCT s.*
-           FROM email_subscribers s
-           LEFT JOIN follows f
-             ON f.subscriber_kind = 'email' AND f.subscriber_id = s.id
-          WHERE s.status = 'active'
-            AND s.cadence = ?
-            AND (s.scope = 'all' OR f.model_id IN (${placeholders(batch.length)}))`,
-      )
-      .bind(cadence, ...batch)
-      .all<EmailSubscriber>();
-    for (const result of results) recipients.set(result.id, result);
-  }
-  return [...recipients.values()];
-}
-
-export async function allActiveEmailSubscribers(
-  db: D1Database,
-  cadence: Cadence,
-): Promise<EmailSubscriber[]> {
-  const { results } = await db
-    .prepare(`SELECT * FROM email_subscribers WHERE status = 'active' AND cadence = ?`)
-    .bind(cadence)
-    .all<EmailSubscriber>();
-  return results;
-}
-
-export async function pushRecipientsFor(db: D1Database, modelIds: string[]): Promise<PushSubscriptionRow[]> {
-  if (modelIds.length === 0) return [];
-  const recipients = new Map<string, PushSubscriptionRow>();
-  for (const batch of chunked([...new Set(modelIds)])) {
-    const { results } = await db
-      .prepare(
-        `SELECT DISTINCT p.*
-           FROM push_subscriptions p
-           LEFT JOIN follows f
-             ON f.subscriber_kind = 'push' AND f.subscriber_id = p.id
-          WHERE p.failure_count < 5
-            AND (p.scope = 'all' OR f.model_id IN (${placeholders(batch.length)}))`,
-      )
-      .bind(...batch)
-      .all<PushSubscriptionRow>();
-    for (const result of results) recipients.set(result.id, result);
-  }
-  return [...recipients.values()];
-}
-
 // ---------------------------------------------------------------- events
 
 export interface EventRow {
@@ -462,30 +407,6 @@ export interface EventRow {
   digested_at: string | null;
 }
 
-/**
- * Record a change set. Returns false if this event id has been seen before,
- * which is how a retried notify call becomes a no-op instead of a second send.
- */
-export async function insertEvent(
-  db: D1Database,
-  id: string,
-  payload: string,
-  modelIds: string[],
-): Promise<boolean> {
-  const result = await db
-    .prepare(
-      `INSERT INTO events (id, created_at, payload, model_ids) VALUES (?, ?, ?, ?)
-       ON CONFLICT(id) DO NOTHING`,
-    )
-    .bind(id, nowIso(), payload, JSON.stringify(modelIds))
-    .run();
-  return (result.meta.changes ?? 0) > 0;
-}
-
-export async function markEventInstantSent(db: D1Database, id: string): Promise<void> {
-  await db.prepare('UPDATE events SET instant_sent_at = ? WHERE id = ?').bind(nowIso(), id).run();
-}
-
 export async function undigestedEvents(db: D1Database): Promise<EventRow[]> {
   const { results } = await db
     .prepare('SELECT * FROM events WHERE digested_at IS NULL ORDER BY created_at')
@@ -493,55 +414,13 @@ export async function undigestedEvents(db: D1Database): Promise<EventRow[]> {
   return results;
 }
 
-export async function markEventsDigested(db: D1Database, ids: string[]): Promise<void> {
-  if (ids.length === 0) return;
-  const timestamp = nowIso();
-  await db.batch(
-    chunked([...new Set(ids)]).map((batch) =>
-      db
-        .prepare(`UPDATE events SET digested_at = ? WHERE id IN (${placeholders(batch.length)})`)
-        .bind(timestamp, ...batch),
-    ),
-  );
-}
-
-/**
- * Claim the right to deliver one event to one subscriber.
- *
- * True means "you are the first"; false means someone already sent this. The
- * uniqueness is enforced by the primary key rather than by a read-then-write,
- * so two concurrent fan-outs cannot both win.
- */
-export async function claimDelivery(
-  db: D1Database,
-  eventId: string,
-  kind: SubscriberKind,
-  subscriberId: string,
-  channel: string,
-): Promise<boolean> {
-  const result = await db
-    .prepare(
-      `INSERT INTO deliveries (id, event_id, subscriber_kind, subscriber_id, channel, sent_at, outcome)
-       VALUES (?, ?, ?, ?, ?, ?, 'claimed')
-       ON CONFLICT(id) DO NOTHING`,
-    )
-    .bind(`${eventId}:${kind}:${subscriberId}:${channel}`, eventId, kind, subscriberId, channel, nowIso())
-    .run();
-  return (result.meta.changes ?? 0) > 0;
-}
-
-export async function recordDeliveryOutcome(
-  db: D1Database,
-  eventId: string,
-  kind: SubscriberKind,
-  subscriberId: string,
-  channel: string,
-  outcome: string,
-): Promise<void> {
-  await db
-    .prepare('UPDATE deliveries SET outcome = ? WHERE id = ?')
-    .bind(outcome, `${eventId}:${kind}:${subscriberId}:${channel}`)
-    .run();
+/** The events with these ids, oldest first. */
+export async function eventsById(db: D1Database, ids: string[]): Promise<EventRow[]> {
+  const { results } = await db
+    .prepare('SELECT * FROM events WHERE id IN (SELECT value FROM json_each(?)) ORDER BY created_at')
+    .bind(JSON.stringify(ids))
+    .all<EventRow>();
+  return results;
 }
 
 // ---------------------------------------------------------------- rate limit
@@ -579,19 +458,28 @@ export async function withinRateLimit(
   return (row?.count ?? 0) <= limit;
 }
 
-/** Housekeeping for the cron: rate-limit rows are worthless once their window passes. */
-export async function pruneRateLimits(db: D1Database, olderThanSeconds = 3600): Promise<void> {
+/** Housekeeping for the cron: counters are worthless once their window passes. The longest is a day. */
+export async function pruneRateLimits(db: D1Database, olderThanSeconds = 48 * 3600): Promise<void> {
   await db
     .prepare('DELETE FROM rate_limits WHERE window_start < ?')
     .bind(Math.floor(Date.now() / 1000) - olderThanSeconds)
     .run();
 }
 
-/** Unconfirmed signups are deleted after a week rather than lingering as PII. */
+/**
+ * The promise is that an unconfirmed address is gone within a week. This runs
+ * several times a day and deletes at six days, so a day of failed runs still
+ * keeps it.
+ */
+const PENDING_MS = 6 * 24 * 60 * 60 * 1000;
+
+/** Counted from the latest sign-up, so somebody who comes back gets their time to confirm. */
 export async function prunePendingSubscribers(db: D1Database): Promise<number> {
-  const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+  const cutoff = new Date(Date.now() - PENDING_MS).toISOString();
   const { results } = await db
-    .prepare(`SELECT id FROM email_subscribers WHERE status = 'pending' AND created_at < ?`)
+    .prepare(
+      `SELECT id FROM email_subscribers WHERE status = 'pending' AND COALESCE(consent_at, created_at) < ?`,
+    )
     .bind(cutoff)
     .all<{ id: string }>();
   if (results.length === 0) return 0;
@@ -693,11 +581,13 @@ export async function unsubscribeLaunch(db: D1Database, id: string): Promise<voi
   await db.prepare('DELETE FROM launch_subscribers WHERE id = ?').bind(id).run();
 }
 
-/** Unconfirmed launch signups are deleted after a week, matching price alerts. */
+/** Unconfirmed launch signups go within a week too, matching price alerts. */
 export async function prunePendingLaunch(db: D1Database): Promise<number> {
-  const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+  const cutoff = new Date(Date.now() - PENDING_MS).toISOString();
   const { meta } = await db
-    .prepare(`DELETE FROM launch_subscribers WHERE status = 'pending' AND created_at < ?`)
+    .prepare(
+      `DELETE FROM launch_subscribers WHERE status = 'pending' AND COALESCE(consent_at, created_at) < ?`,
+    )
     .bind(cutoff)
     .run();
   return meta.changes ?? 0;

@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { SCHEMA_VERSION, validateCatalog, type PricingCatalog } from '../../src/lib/pricing/types';
 import {
@@ -8,6 +9,7 @@ import {
   prettyName,
   slugify,
   type Allowlist,
+  type Override,
 } from './normalize';
 import { CHANGE_REVIEW_THRESHOLD, DISAGREEMENT_THRESHOLD, mergeCatalog, relativeGap } from './merge';
 import { catalogHash, diffCatalogs, diffToFeedItems, renderChangelogEntry, summarizeDiff } from './diff';
@@ -278,6 +280,31 @@ describe('mergeCatalog — the trust ladder', () => {
     expect(sonnet.pricing.input).toBe(3);
     expect(sonnet.pricing.output).toBe(15);
     expect(validateCatalog(nextDay)).toEqual([]);
+  });
+
+  it('still publishes the real catalog the morning after each promotion in it ends', async () => {
+    // The published file and the real overrides, because the row that broke this
+    // was a retired one nobody would think to put in a fixture.
+    const read = async (path: string) => JSON.parse(await readFile(path, 'utf8'));
+    const previous = (await read('public/data/pricing.json')) as PricingCatalog;
+    const real = (await read('data/pricing-overrides.json')) as { models: Override[] };
+    const allowlist = (await read('data/models-allowlist.json')) as Allowlist;
+    const ends = [...new Set(previous.models.flatMap((m) => m.pricing.intro?.until ?? []))];
+
+    for (const until of ends) {
+      const nextMorning = new Date(Date.parse(`${until}T07:17:00Z`) + 86_400_000);
+      const { catalog } = mergeCatalog({
+        litellm: [],
+        openrouter: new Map(),
+        allowlist,
+        overrides: real.models,
+        previous,
+        generatedAt: nextMorning,
+      });
+      const problems = validateCatalog(catalog).filter((problem) => problem.includes('intro'));
+      expect(problems, `the morning after ${until}`).toEqual([]);
+      expect(catalog.models.filter((m) => m.pricing.intro && m.pricing.intro.until <= until)).toEqual([]);
+    }
   });
 
   it('flags a cross-source disagreement instead of publishing it quietly', () => {

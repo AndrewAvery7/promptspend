@@ -29,8 +29,8 @@ export function HomeGuides({ base, newest }: { base: string; newest: readonly Ne
               <li key={model.path}>
                 <a href={url(model.path)}>{model.name} pricing</a>
                 <span>
-                  ${Number(model.input.toFixed(4))} in, ${Number(model.output.toFixed(4))} out per 1M tokens.
-                  Added {shortDate(model.added)}.
+                  ${Number(model.input.toFixed(4))} in, ${Number(model.output.toFixed(4))} out per 1M tokens
+                  {model.until}. Added {shortDate(model.added)}.
                 </span>
                 {model.comparison && <a href={url(model.comparison.path)}>{model.comparison.label}</a>}
               </li>

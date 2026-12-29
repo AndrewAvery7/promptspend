@@ -37,22 +37,22 @@ against the full catalog as it stood that day:
 
 ## Columns
 
-| Column                 | Meaning                                                                                                                                                                                            |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `date`                 | UTC date (`YYYY-MM-DD`) of the commit that published the change. The daily sync is scheduled for 07:17 UTC and often starts hours later.                                                           |
-| `commit`               | Full SHA of that commit in `github.com/AndrewAvery7/promptspend`.                                                                                                                                  |
-| `model_id`             | PromptSpend's stable model id, e.g. `claude-sonnet-5`, `deepseek-deepseek-v4-flash`.                                                                                                               |
-| `model_name`           | Display name at the time of the change.                                                                                                                                                            |
-| `provider_id`          | Provider id, e.g. `anthropic`, `openai`, `deepseek`.                                                                                                                                               |
-| `provider_name`        | Provider display name.                                                                                                                                                                             |
-| `change`               | What happened — see below.                                                                                                                                                                         |
-| `field`                | Which rate. Dotted for nested tiers: `longContext.input`, `intro.until`.                                                                                                                           |
-| `old_value`            | The value before the change. **Empty means the rate was not recorded** on that side — not zero, and not free.                                                                                      |
-| `new_value`            | The value after the change. Empty means not recorded after it.                                                                                                                                     |
-| `unit`                 | `USD per 1M tokens` for every token rate; `USD per 1M tokens per hour` for cache storage; `multiplier` for `batchDiscount` (0.5 = half price); `tokens` for a threshold; `date` for `intro.until`. |
-| `source`               | Where the published value came from: `vendor` (read by hand or by the daily check from the vendor's own page), `litellm` or `openrouter` (aggregator catalogs).                                    |
-| `source_url`           | The vendor page the value was verified against, when it was. Empty for aggregator-sourced rows.                                                                                                    |
-| `provider_pricing_url` | The provider's main pricing page at the time.                                                                                                                                                      |
+| Column                 | Meaning                                                                                                                                                                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `date`                 | UTC date (`YYYY-MM-DD`) of the commit that published the change. The daily sync is scheduled for 07:17 UTC and often starts hours later.                                                                                          |
+| `commit`               | Full SHA of that commit in `github.com/AndrewAvery7/promptspend`.                                                                                                                                                                 |
+| `model_id`             | PromptSpend's stable model id, e.g. `claude-sonnet-5`, `deepseek-deepseek-v4-flash`.                                                                                                                                              |
+| `model_name`           | Display name at the time of the change.                                                                                                                                                                                           |
+| `provider_id`          | Provider id, e.g. `anthropic`, `openai`, `deepseek`.                                                                                                                                                                              |
+| `provider_name`        | Provider display name.                                                                                                                                                                                                            |
+| `change`               | What happened — see below.                                                                                                                                                                                                        |
+| `field`                | Which rate. Dotted for nested tiers: `longContext.input`, `intro.until`.                                                                                                                                                          |
+| `old_value`            | The value before the change. **Empty means the rate was not recorded** on that side — not zero, and not free.                                                                                                                     |
+| `new_value`            | The value after the change. Empty means not recorded after it.                                                                                                                                                                    |
+| `unit`                 | `USD per 1M tokens` for every token rate; `USD per 1M tokens per hour` for cache storage; `multiplier` for `batchDiscount` and `batchCachedInputDiscount` (0.5 = half price); `tokens` for a threshold; `date` for `intro.until`. |
+| `source`               | Where the published value came from: `vendor` (read by hand or by the daily check from the vendor's own page), `litellm` or `openrouter` (aggregator catalogs).                                                                   |
+| `source_url`           | The vendor page the value was verified against, when it was. Empty for aggregator-sourced rows.                                                                                                                                   |
+| `provider_pricing_url` | The provider's main pricing page at the time.                                                                                                                                                                                     |
 
 ### Fields
 
@@ -60,7 +60,8 @@ against the full catalog as it stood that day:
 `cacheWrite` — writing a prompt cache (the 5-minute tier where a vendor has
 several). `cacheWrite1h` — the same write with a one-hour lifetime, recorded
 since 2026-10-29. `cacheStoragePerMillionTokenHour` — a separate cache-residency
-charge. `batchDiscount` — multiplier for the batch API. `intro.*` — a
+charge. `batchDiscount` — multiplier for the batch API; `batchCachedInputDiscount`
+— the multiplier for cached input in batch, where it differs. `intro.*` — a
 promotional rate and the date it ends. `longContext.*` — the rates that
 replace the base ones once a request's input passes `thresholdTokens`.
 

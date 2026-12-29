@@ -106,11 +106,11 @@ describe('rendered pages', () => {
     };
     const cached = html({ input: 1, output: 4, cachedInput: 0.1, batchDiscount: 0.5 });
     expect(cached).toContain(
-      'claude has a cached-input rate, 90% off its fresh input rate. It has a batch discount for work that can wait.',
+      'claude has a cached-input rate, 90% off its fresh input rate. claude has a batch discount: 50% off both rates for work that can wait.',
     );
     expect(cached).not.toMatch(/\b1 (of 1|models|current models)\b/);
     expect(html({ input: 1, output: 4 })).toContain(
-      'claude lists no cached-input rate. It lists no batch discount for work that can wait.',
+      'We have no cached-input rate on file for claude. We have no batch rate on file for claude.',
     );
   });
 
@@ -406,7 +406,7 @@ describe('rendered pages', () => {
     );
     const html = renderModelPage(set.models[0]!, recordingContext());
 
-    expect(html).toContain('promotional rates, in force until 2026-08-31');
+    expect(html).toContain('promotional rates, in force until Aug 31, 2026');
     expect(html).toContain('$0.5');
   });
 
@@ -428,15 +428,15 @@ describe('rendered pages', () => {
 
     // Input, output and cached input are promoted; each cell says so and names
     // what it will cost once the promotion ends.
-    expect(cell('$0.5')).toBe('Promotional rate until 2026-08-31 — standard rate $1/M');
-    expect(cell('$2')).toBe('Promotional rate until 2026-08-31 — standard rate $4/M');
-    expect(cell('$0.05')).toBe('Promotional rate until 2026-08-31 — standard rate $0.1/M');
+    expect(cell('$0.5')).toBe('Promotional rate until Aug 31, 2026 — standard rate $1/M');
+    expect(cell('$2')).toBe('Promotional rate until Aug 31, 2026 — standard rate $4/M');
+    expect(cell('$0.05')).toBe('Promotional rate until Aug 31, 2026 — standard rate $0.1/M');
     // The vendor published no promotional write rate, so that cell is the
     // standard one and carries no marker.
     expect(html).toMatch(/<td class="num">\$1\.25<\/td>/);
     expect(html.match(/class="rate-promo"/g)).toHaveLength(3);
     // The glyph is decoration; the sentence reaches a screen reader as text.
-    expect(html).toContain('<span class="visually-hidden"> (Promotional rate until 2026-08-31');
+    expect(html).toContain('<span class="visually-hidden"> (Promotional rate until Aug 31, 2026');
   });
 
   it('drops the marker, and the promotional figure, once the window has closed', () => {

@@ -1,4 +1,6 @@
 import type { Model, Pricing } from '../pricing/types';
+import { batchMultipliers, batchOffer, type BatchMultipliers } from '../pricing/batch';
+import { formatDay } from './format';
 import { costPico, isExactCost, picoToDollars } from './money';
 
 /** One typical exchange, described in tokens. */
@@ -97,7 +99,28 @@ export function effectivePricing(pricing: Pricing, asOf: Date): Pricing {
     // figure — otherwise the standard rate stands, which errs high.
     ...(intro.cachedInput !== undefined ? { cachedInput: intro.cachedInput } : {}),
     ...(intro.cacheWrite !== undefined ? { cacheWrite: intro.cacheWrite } : {}),
+    ...(intro.cacheStoragePerMillionTokenHour !== undefined
+      ? { cacheStoragePerMillionTokenHour: intro.cacheStoragePerMillionTokenHour }
+      : {}),
   };
+}
+
+/** Whether one request is billed at the model's long-context rates. */
+export function usesLongContextTier(pricing: Pricing, requestInputTokens: number): boolean {
+  const tier = pricing.longContext;
+  if (!tier) return false;
+  return tier.thresholdInclusive === true
+    ? requestInputTokens >= tier.thresholdTokens
+    : requestInputTokens > tier.thresholdTokens;
+}
+
+/** The line that says a promotional price is in an estimate, and for how long. */
+export function promoAssumption(model: Model): string {
+  const until = model.pricing.intro?.until;
+  return (
+    `Promotional pricing applied to ${model.displayName}` +
+    (until ? ` through ${formatDay(until)}; its standard price applies after that.` : '.')
+  );
 }
 
 /** The four rates one request is billed at, after every modifier. */
@@ -128,11 +151,12 @@ function longContextRates(pricing: Pricing): RateSet | null {
   };
 }
 
-function discounted(rates: RateSet, multiplier: number): RateSet {
+function discounted(rates: RateSet, multipliers: BatchMultipliers): RateSet {
+  const { rates: multiplier, cachedInput } = multipliers;
   return {
     input: rates.input * multiplier,
     output: rates.output * multiplier,
-    cachedInput: rates.cachedInput === undefined ? undefined : rates.cachedInput * multiplier,
+    cachedInput: rates.cachedInput === undefined ? undefined : rates.cachedInput * cachedInput,
     cacheWrite: rates.cacheWrite === undefined ? undefined : rates.cacheWrite * multiplier,
   };
 }
@@ -175,23 +199,30 @@ export function conversationCost(
 
   const pricing = effectivePricing(model.pricing, opts.asOf);
   if (pricing !== model.pricing) {
-    assumptions.push(`Promotional pricing applied (ends ${model.pricing.intro?.until}).`);
+    assumptions.push(promoAssumption(model));
   }
 
-  let batchMultiplier = 1;
+  let batch: BatchMultipliers = { rates: 1, cachedInput: 1 };
   if (opts.useBatchApi) {
-    if (pricing.batchDiscount !== undefined) {
-      batchMultiplier = pricing.batchDiscount;
-      assumptions.push(`Batch API discount of ${Math.round((1 - batchMultiplier) * 100)}% applied.`);
+    const offer = batchOffer(pricing);
+    if (offer.state === 'offered') {
+      batch = batchMultipliers(pricing);
+      assumptions.push(`Batch API discount of ${offer.percentOff}% applied to ${model.displayName}.`);
+      if (opts.cachedInputShare > 0 && pricing.cachedInput !== undefined && batch.cachedInput === 1) {
+        assumptions.push(`No further batch discount is assumed on cached input for ${model.displayName}.`);
+      }
+    } else if (offer.state === 'none') {
+      assumptions.push(
+        `${model.displayName} has no batch discount, according to its vendor’s own page — full rates used.`,
+      );
     } else {
-      assumptions.push('This provider publishes no batch discount — full rates used.');
+      assumptions.push(`No batch rate on file for ${model.displayName} — full rates used.`);
     }
   }
 
-  const standard = discounted(baseRates(pricing), batchMultiplier);
+  const standard = discounted(baseRates(pricing), batch);
   const longTier = longContextRates(pricing);
-  const long = longTier ? discounted(longTier, batchMultiplier) : null;
-  const threshold = pricing.longContext?.thresholdTokens ?? Infinity;
+  const long = longTier ? discounted(longTier, batch) : null;
 
   const cachedShare = clamp01(opts.cachedInputShare);
   const reasoningMultiplier = Math.max(1, opts.reasoningMultiplier);
@@ -219,7 +250,7 @@ export function conversationCost(
   // over partway through. Aggregating first would price every turn wrong.
   for (let turn = 1; turn <= turns; turn += 1) {
     const requestInput = system + user + (turn - 1) * (user + output);
-    const useLong = long !== null && requestInput > threshold;
+    const useLong = long !== null && usesLongContextTier(pricing, requestInput);
     if (useLong) longContextTurns += 1;
     const rates = useLong ? long : standard;
 
@@ -241,7 +272,7 @@ export function conversationCost(
   let cacheWritePico = 0;
   if (cachedShare > 0) {
     const prefix = Math.round((system + user) * cachedShare);
-    const prefixUsesLongTier = long !== null && system + user > threshold;
+    const prefixUsesLongTier = long !== null && usesLongContextTier(pricing, system + user);
     const writeRates = prefixUsesLongTier ? long : standard;
     if (writeRates.cacheWrite !== undefined) {
       cacheWritePico = charge(prefix, writeRates.cacheWrite);
@@ -276,7 +307,7 @@ export function conversationCost(
   }
   if (longContextTurns > 0 && pricing.longContext) {
     assumptions.push(
-      `${longContextTurns} of ${turns} turns exceed ${formatTokens(pricing.longContext.thresholdTokens)} input tokens and are billed at this model’s long-context rates.`,
+      `${longContextTurns} of ${turns} turns ${pricing.longContext.thresholdInclusive ? 'reach' : 'exceed'} ${formatTokens(pricing.longContext.thresholdTokens)} input tokens and are billed at this model’s long-context rates.`,
     );
   } else if (long === null && tokens.peakRequestTokens > 272_000) {
     assumptions.push(
@@ -340,6 +371,9 @@ export interface ScaledCost {
   perConversation: number;
   perDay: number;
   perMonth: number;
+  /** The next twelve forecast months. `costAtScale` is handed one price, so it
+   *  assumes that price holds all year; `yearAhead` knows when a promotion
+   *  ends, and rows from `compareModels` carry its figure here. */
   perYear: number;
   costPerUser: number;
   /** Gross margin on AI cost alone, as a fraction. Null when no revenue given. */
@@ -375,16 +409,136 @@ export function costAtScale(perConversation: number, scale: Scale): ScaledCost {
   };
 }
 
-export interface ComparisonRow {
+/** Forecast months in a yearly figure. */
+const MONTHS_AHEAD = 12;
+const DAY_MS = 86_400_000;
+
+export interface YearAhead {
+  /** Cost of the next twelve forecast months, each day at the price in force. */
+  total: number;
+  /** The promotion inside that year, or null when one price covers all of it. */
+  promo: {
+    /** Last day of the promotional price, YYYY-MM-DD. */
+    until: string;
+    /** Days still billed at it, today included. */
+    daysLeft: number;
+    /** The monthly bill once the standard price is back. */
+    perMonthAfter: number;
+  } | null;
+}
+
+/**
+ * What this workload costs over the next twelve months, including price changes
+ * the vendor has already announced.
+ *
+ * A promotional price multiplied by twelve is a bill nobody will receive: on
+ * 2026-12-28 the site projected $36,248 a year for Gemini 3.8 Flash, whose
+ * launch price had four days left, against a real $72,092. The promotion is
+ * counted through its last day and the standard price after it.
+ */
+export function yearAhead(
+  model: Model,
+  workload: Workload,
+  scale: Scale,
+  options: Partial<EngineOptions> = {},
+): YearAhead {
+  const asOf = options.asOf ?? new Date();
+  const at = (date: Date) =>
+    costAtScale(conversationCost(model, workload, { ...options, asOf: date }).total, scale);
+  const today = at(asOf);
+  const intro = model.pricing.intro;
+  if (!intro || effectivePricing(model.pricing, asOf) === model.pricing) {
+    return { total: today.perYear, promo: null };
+  }
+  const lastDay = Date.parse(`${intro.until}T00:00:00Z`);
+  const startOfToday = Math.floor(asOf.getTime() / DAY_MS) * DAY_MS;
+  const daysLeft = Math.round((lastDay - startOfToday) / DAY_MS) + 1;
+  const after = at(new Date(lastDay + DAY_MS));
+  const yearDays = (scale.daysPerMonth ?? 30) * MONTHS_AHEAD;
+  const promoDays = Math.min(daysLeft, yearDays);
+  return {
+    total: today.perDay * promoDays + after.perDay * (yearDays - promoDays),
+    promo: { until: intro.until, daysLeft, perMonthAfter: after.perMonth },
+  };
+}
+
+/** One model priced on one workload, before it is ranked against others. */
+export interface PricedRow {
   model: Model;
   breakdown: CostBreakdown;
   scaled: ScaledCost;
+  yearAhead: YearAhead;
+}
+
+export interface ComparisonRow extends PricedRow {
   /** Extra monthly spend versus the cheapest model in the comparison. */
   deltaPerMonth: number;
   /** Multiple of the cheapest model's monthly cost; null when the baseline is
    *  free and a ratio would be mathematically undefined. */
   multipleOfCheapest: number | null;
   isCheapest: boolean;
+  /** Cheapest over the next twelve months. Differs from `isCheapest` when the
+   *  lowest price today is a promotion that ends too soon to win the year. */
+  isCheapestOverYear: boolean;
+}
+
+/** Price one model on one workload at one scale. */
+export function priceModel(
+  model: Model,
+  workload: Workload,
+  scale: Scale,
+  options: Partial<EngineOptions> = {},
+): PricedRow {
+  // One moment for every figure on the row, so a promotion ending mid-call
+  // cannot put two prices in it.
+  const opts = { ...options, asOf: options.asOf ?? new Date() };
+  const breakdown = conversationCost(model, workload, opts);
+  const year = yearAhead(model, workload, scale, opts);
+  return {
+    model,
+    breakdown,
+    scaled: { ...costAtScale(breakdown.total, scale), perYear: year.total },
+    yearAhead: year,
+  };
+}
+
+/** Sort priced models cheapest first and mark each against the cheapest. */
+export function rankRows(priced: readonly PricedRow[]): ComparisonRow[] {
+  const sorted = [...priced].sort(
+    (a, b) => a.scaled.perMonth - b.scaled.perMonth || a.model.id.localeCompare(b.model.id),
+  );
+  const cheapest = sorted[0];
+  if (!cheapest) return [];
+  const lowest = cheapest.scaled.perMonth;
+  const lowestYear = Math.min(...sorted.map((row) => row.yearAhead.total));
+
+  return sorted.map(({ model, breakdown, scaled, yearAhead: year }) => ({
+    model,
+    breakdown,
+    scaled,
+    yearAhead: year,
+    deltaPerMonth: scaled.perMonth - lowest,
+    multipleOfCheapest: lowest > 0 ? scaled.perMonth / lowest : scaled.perMonth === 0 ? 1 : null,
+    isCheapest: scaled.perMonth === lowest,
+    isCheapestOverYear: year.total === lowestYear,
+  }));
+}
+
+export interface YearVerdict {
+  /** The row that costs least over the next twelve months. */
+  winner: ComparisonRow;
+  /** Today's cheapest row, when it is a different one: its promotion ends and
+   *  the year goes to `winner`. Null when today's cheapest also wins the year. */
+  cheapestOnlyToday: ComparisonRow | null;
+}
+
+/** Whether the cheapest model today is still the cheapest over the year. */
+export function yearVerdict(rows: readonly ComparisonRow[]): YearVerdict | null {
+  const both = rows.find((row) => row.isCheapest && row.isCheapestOverYear);
+  if (both) return { winner: both, cheapestOnlyToday: null };
+  const today = rows.find((row) => row.isCheapest);
+  const overYear = rows.find((row) => row.isCheapestOverYear);
+  return today && overYear ? { winner: overYear, cheapestOnlyToday: today } : null;
 }
 
 /** Cost every selected model on the same workload, cheapest first. */
@@ -394,25 +548,7 @@ export function compareModels(
   scale: Scale,
   options: Partial<EngineOptions> = {},
 ): ComparisonRow[] {
-  const priced = models.map((model) => {
-    const breakdown = conversationCost(model, workload, options);
-    return { model, breakdown, scaled: costAtScale(breakdown.total, scale) };
-  });
-
-  priced.sort((a, b) => a.scaled.perMonth - b.scaled.perMonth || a.model.id.localeCompare(b.model.id));
-  const cheapest = priced[0];
-
-  return priced.map((row) => ({
-    ...row,
-    deltaPerMonth: cheapest ? row.scaled.perMonth - cheapest.scaled.perMonth : 0,
-    multipleOfCheapest:
-      cheapest && cheapest.scaled.perMonth > 0
-        ? row.scaled.perMonth / cheapest.scaled.perMonth
-        : row.scaled.perMonth === 0
-          ? 1
-          : null,
-    isCheapest: Boolean(cheapest && row.scaled.perMonth === cheapest.scaled.perMonth),
-  }));
+  return rankRows(models.map((model) => priceModel(model, workload, scale, options)));
 }
 
 function clamp01(value: number): number {

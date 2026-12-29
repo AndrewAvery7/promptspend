@@ -78,7 +78,20 @@ export function openApiDocument(origin: string): unknown {
             type: 'number',
             description: 'Separate cache-residency charge; not included in token-only estimates.',
           },
-          batchDiscount: { type: 'number', description: 'Multiplier, e.g. 0.5 for half price.' },
+          batchDiscount: {
+            type: 'number',
+            description:
+              'Multiplier, e.g. 0.5 for half price. When absent, no batch rate is on file; that is not a statement that the vendor offers none.',
+          },
+          batchCachedInputDiscount: {
+            type: 'number',
+            description:
+              'Multiplier for cached input in batch, where it differs from batchDiscount. 1 means no further discount.',
+          },
+          noBatchDiscount: {
+            type: 'boolean',
+            description: "True only when the vendor's own page shows this model has no batch discount.",
+          },
           intro: {
             type: 'object',
             required: ['input', 'output', 'until'],
@@ -88,6 +101,7 @@ export function openApiDocument(origin: string): unknown {
               output: { type: 'number' },
               cachedInput: { type: 'number' },
               cacheWrite: { type: 'number' },
+              cacheStoragePerMillionTokenHour: { type: 'number' },
               until: { type: 'string', format: 'date' },
             },
           },
@@ -98,6 +112,11 @@ export function openApiDocument(origin: string): unknown {
               'Rates that replace the base ones once a single request exceeds thresholdTokens. The whole request is billed at these rates, not just the excess.',
             properties: {
               thresholdTokens: { type: 'integer' },
+              thresholdInclusive: {
+                type: 'boolean',
+                description:
+                  'True when a request of exactly thresholdTokens is already billed at these rates.',
+              },
               input: { type: 'number' },
               output: { type: 'number' },
               cachedInput: { type: 'number' },

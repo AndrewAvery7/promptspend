@@ -123,6 +123,22 @@ export interface MergeResult {
   corrections: CorrectionItem[];
 }
 
+/**
+ * A row carried forward from yesterday, minus a promotion that has since ended.
+ *
+ * A freshly priced row drops its ended promotion below. A row copied from the
+ * last catalog (retired by its vendor, or missing upstream) used to keep it,
+ * and one ended promotion fails validation for the whole catalog: Gemini 3.7
+ * Flash was archived with a promotion ending 2026-12-31, so the January 1 run
+ * would have published nothing at all.
+ */
+function withoutEndedPromotion(pricing: Model['pricing'], isoDate: string): Model['pricing'] {
+  if (!pricing.intro || pricing.intro.until >= isoDate) return pricing;
+  const kept = { ...pricing };
+  delete kept.intro;
+  return kept;
+}
+
 export function mergeCatalog(input: MergeInput): MergeResult {
   const { openrouter, allowlist, overrides, previous, generatedAt, vendorCheck, shutdowns } = input;
   const shutdownById = new Map(
@@ -195,6 +211,7 @@ export function mergeCatalog(input: MergeInput): MergeResult {
       delete provenance.statusBeforeStale;
       models.push({
         ...before,
+        pricing: withoutEndedPromotion(before.pricing, isoDate),
         ...(override.displayName ? { displayName: override.displayName } : {}),
         ...(override.contextWindow !== undefined ? { contextWindow: override.contextWindow } : {}),
         ...(override.maxInput !== undefined ? { maxInput: override.maxInput } : {}),
@@ -216,6 +233,7 @@ export function mergeCatalog(input: MergeInput): MergeResult {
       staleIds.push(id);
       models.push({
         ...before,
+        pricing: withoutEndedPromotion(before.pricing, isoDate),
         status: before.status === 'current' ? 'legacy' : before.status,
         provenance: {
           ...before.provenance,
@@ -506,6 +524,10 @@ export function mergeCatalog(input: MergeInput): MergeResult {
       ...(override?.pricing?.batchDiscount !== undefined
         ? { batchDiscount: override.pricing.batchDiscount }
         : {}),
+      ...(override?.pricing?.batchCachedInputDiscount !== undefined
+        ? { batchCachedInputDiscount: override.pricing.batchCachedInputDiscount }
+        : {}),
+      ...(override?.pricing?.noBatchDiscount === true ? { noBatchDiscount: true } : {}),
       // A promotion is published through its last day and not after. The engine
       // already stops applying it on the morning after (`effectivePricing`), so
       // the price a visitor is billed is right either way; what an expired block

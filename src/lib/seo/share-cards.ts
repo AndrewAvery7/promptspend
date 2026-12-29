@@ -14,6 +14,7 @@
  * does, which is what lets the build reuse yesterday's PNG.
  */
 import { formatContext, formatMoney } from '../engine/format';
+import { untilPromoEnds } from '../pricing/promo';
 import type { ComparisonPage, ModelPage, ProviderPage } from './pages';
 
 /** Colors a chip's figure can take, named for the site's tokens. */
@@ -78,7 +79,7 @@ export function modelShareCard(page: ModelPage): ShareCard {
   const { model, effective } = page;
   const input = effective.input === undefined ? 'unpublished' : rate(effective.input);
   const output = effective.output === undefined ? 'unpublished' : rate(effective.output);
-  const promo = page.promotional ? ' (promotional)' : '';
+  const promo = untilPromoEnds(model.pricing, effective);
   const chips = page.examples.slice(0, 3).map((example): ShareCardChip => ({
     label: example.profile.label.toUpperCase(),
     value: perMonth(example.perMonth),
