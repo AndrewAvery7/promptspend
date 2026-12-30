@@ -448,6 +448,19 @@ td.when { white-space: nowrap; }
 .tc-stats dt { color: var(--muted); font-size: 0.8rem; }
 .tc-stats dd { margin: 0; font-size: 1.35rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .tc .note { margin: 0.75rem 0 1rem; }
+.embed-preview { max-width: 100%; height: auto; }
+/* The bill checker borrows the token counter's box and the estimators' fields. */
+.bc-file { display: block; width: 100%; min-height: 44px; margin: 0 0 1rem; font: inherit; color: var(--ink); }
+.bc-file::file-selector-button {
+  min-height: 40px; margin-right: 0.75rem; padding: 0.4rem 0.9rem; font: inherit; font-weight: 600; color: var(--accent);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+}
+.bc-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; }
+.bc .bc-check { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.bc .bc-check:hover { background: var(--accent); opacity: 0.92; }
+.bc-verdict { font-weight: 600; }
+#bc-result:not(:empty) { margin: 1.5rem 0; }
+#bc-sample { padding: 0.75rem 0.9rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; font-size: 0.9rem; }
 /* The image estimator: four inputs, up to four models, and a table. The
  * fields wrap onto as many rows as the screen needs, so a 375px phone gets a
  * column of them and never scrolls sideways. */
