@@ -726,7 +726,8 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     category: 'privacy',
     question: 'What information is stored for email alerts?',
     answer: [
-      'The alert service stores the email address, selected model IDs, cadence, scope, and sign-up date needed to operate the subscription, plus a scrambled code from the connection to stop abuse.',
+      'The alert service stores the email address, selected model IDs, cadence, scope, and sign-up date needed to operate the subscription.',
+      'It also stores a scrambled code from your connection at sign-up, as evidence that the request was real. That code is deleted from your record when you confirm your address, or with the whole record if you do not confirm within seven days.',
       'It does not need your name or prompt text. You can verify the address, change preferences, or stop alerts and delete the address in Settings, Price alerts.',
     ],
     keywords: ['email data', 'stored', 'alert privacy', 'consent', 'delete address'],
