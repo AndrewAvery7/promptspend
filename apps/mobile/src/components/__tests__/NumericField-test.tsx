@@ -1,6 +1,6 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { useState, type ComponentProps } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Dimensions, Pressable, StyleSheet, Text } from 'react-native';
 
 import { digitsWidth, NumericField } from '@/components/NumericField';
 import { NumericDraftScopeProvider } from '@/components/NumericDraftScope';
@@ -255,4 +255,20 @@ test('the box is as wide as its number, so the label beside it always has room',
   expect(await width(0)).toBe(56);
   expect(await width(250_000_000)).toBeGreaterThanOrEqual(9 * 9.6);
   expect(digitsWidth('250000000', 1.3)).toBeGreaterThanOrEqual(9 * 9.6 * 1.3);
+});
+
+test('the box grows only when it has a line to itself', async () => {
+  const grows = async (fontScale: number) => {
+    const screen = { fontScale, height: 800, scale: 2, width: 390 };
+    await act(() => Dimensions.set({ screen, window: screen }));
+    const view = await renderField({ note: 'A failed request is billed, and so is its replacement.' });
+    const { flexGrow } = StyleSheet.flatten(view.screen.getByLabelText('Reasoning multiplier').props.style);
+    await view.screen.unmount();
+    return Boolean(flexGrow);
+  };
+  const before = { screen: Dimensions.get('screen'), window: Dimensions.get('window') };
+  // Beside its label, a growing box takes the whole row on a phone and hides the label.
+  expect(await grows(1)).toBe(false);
+  expect(await grows(2)).toBe(true);
+  await act(() => Dimensions.set(before));
 });
