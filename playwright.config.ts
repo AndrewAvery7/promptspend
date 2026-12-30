@@ -14,7 +14,9 @@ import { defineConfig } from '@playwright/test';
  * a screen rather than by anything automated.
  */
 
-const PORT = 4173;
+// Two copies of the project tested at once each need a port of their own: a
+// server already on this one is reused, whichever copy it belongs to.
+const PORT = Number(process.env.E2E_PORT ?? 4173);
 const BASE = `http://127.0.0.1:${PORT}`;
 
 /** A touch device, defined by hand so the intent is visible in the config. */

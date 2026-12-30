@@ -1,18 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { HEALTH_URL, PRICING_SCOPE, PRICING_URL } from '@/config';
+import { replayEarlyClick } from '@/lib/early-clicks';
+import { takeEarlyPrices } from '@/lib/early-prices';
 import { loadCatalog, type Catalog } from '@/lib/pricing/catalog';
+import { removeStaticShell } from '@/lib/static-shell';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { Ticker } from '@/components/Ticker';
 import { useAppearance } from '@/state/useAppearance';
-import { ReceiptObject } from './ReceiptObject';
+import { CheckingPrices, ReceiptHero, type CopyState } from './ReceiptHero';
 import { ShareReceiptBuilder, dispatchReceiptEvent } from './ShareReceiptBuilder';
 import { RECEIPT_INSTRUCTIONS_URL, RECEIPT_SPEC_URL, renderReceiptInstructions } from './receiptSpec';
 
 type CatalogState =
   { status: 'loading' } | { status: 'ready'; catalog: Catalog } | { status: 'error'; message: string };
-
-type CopyState = 'idle' | 'copied' | 'failed';
 
 export async function copyReceipt(text: string): Promise<boolean> {
   try {
@@ -46,9 +47,32 @@ export function ReceiptPage() {
   const resetTimer = useRef<number | null>(null);
   const instructions = useMemo(() => renderReceiptInstructions(), []);
 
+  // The build's price of the example until today's list is here (`vite.config.ts`).
+  // The pricing engine is fetched for it afterwards: nothing else here needs it.
+  const [example, setExample] = useState(__PS_RECEIPT_EXAMPLE__);
+  useEffect(() => {
+    if (catalogState.status !== 'ready') return;
+    const { catalog } = catalogState;
+    let cancelled = false;
+    import('./exampleReceipt')
+      .then(({ exampleReceipt }) => {
+        if (!cancelled) setExample(exampleReceipt(catalog, new Date()));
+      })
+      // The build's figures stay: a day old at most, and still marked an example.
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [catalogState]);
+
+  // This page takes the place of the pre-drawn one before the browser paints
+  // it, then does what a button pressed in the meantime asked for.
+  useLayoutEffect(() => removeStaticShell(), []);
+  useEffect(() => replayEarlyClick(), []);
+
   useEffect(() => {
     let cancelled = false;
-    loadCatalog(PRICING_URL, HEALTH_URL)
+    loadCatalog(PRICING_URL, HEALTH_URL, takeEarlyPrices())
       .then((catalog) => {
         if (!cancelled) setCatalogState({ status: 'ready', catalog });
       })
@@ -56,7 +80,7 @@ export function ReceiptPage() {
         if (!cancelled) {
           setCatalogState({
             status: 'error',
-            message: cause instanceof Error ? cause.message : 'Pricing evidence could not be loaded.',
+            message: cause instanceof Error ? cause.message : 'The price list could not be loaded.',
           });
         }
       });
@@ -124,54 +148,12 @@ export function ReceiptPage() {
       />
 
       <main id="receipt-main">
-        <section className="receipt-hero" aria-labelledby="receipt-heading">
-          <div className="receipt-hero__copy">
-            <p className="receipt-eyebrow">PROMPTSPEND RECEIPT</p>
-            <h1 id="receipt-heading">Your prompt has a price tag.</h1>
-            <p className="receipt-hero__lead">
-              Most AI won&apos;t tell you what it is. PromptSpend will. Copy this visible receipt into the
-              conversation you want audited.
-            </p>
-            <ol className="receipt-steps">
-              <li>
-                <span>1</span>
-                <p>
-                  <b>Copy the receipt.</b> Read every instruction first—nothing is concealed.
-                </p>
-              </li>
-              <li>
-                <span>2</span>
-                <p>
-                  <b>Paste it after your conversation.</b> The assistant reviews only the visible exchange
-                  before it.
-                </p>
-              </li>
-              <li>
-                <span>3</span>
-                <p>
-                  <b>Get an honest estimate.</b> Unknown model, hidden usage, or unavailable pricing stays
-                  unknown.
-                </p>
-              </li>
-            </ol>
-
-            <CatalogStatus state={catalogState} />
-          </div>
-
-          <div className="receipt-hero__object">
-            <ReceiptObject onCopy={() => void handleCopy()} copyState={copyState} />
-            <p
-              className={`receipt-copy-status${copyState === 'failed' ? ' receipt-copy-status--error' : ''}`}
-              role={copyState === 'failed' ? 'alert' : 'status'}
-              aria-live="polite"
-            >
-              {copyState === 'copied' &&
-                'Copied. Paste it into ChatGPT, Claude, Gemini, or another assistant.'}
-              {copyState === 'failed' &&
-                'Clipboard access failed. Select and copy the visible instructions below.'}
-            </p>
-          </div>
-        </section>
+        <ReceiptHero
+          example={example}
+          status={<CatalogStatus state={catalogState} />}
+          copyState={copyState}
+          onCopy={() => void handleCopy()}
+        />
 
         <section className="receipt-section receipt-video" aria-labelledby="video-title">
           <div className="receipt-section__heading">
@@ -181,7 +163,7 @@ export function ReceiptPage() {
             </div>
           </div>
           <p className="receipt-video__intro">
-            A real Claude conversation, the Receipt pasted in, and the reply it gave, line by line. Every
+            A real Claude conversation, the receipt pasted in, and the reply it gave, line by line. Every
             figure on screen is the assistant&apos;s own; nothing is mocked.
           </p>
           <video
@@ -191,7 +173,7 @@ export function ReceiptPage() {
             playsInline
             width={1920}
             height={1080}
-            poster={`${import.meta.env.BASE_URL}receipt/video-poster.png`}
+            poster={`${import.meta.env.BASE_URL}receipt/video-poster.webp`}
           >
             <source src={`${import.meta.env.BASE_URL}receipt/promptspend-receipt.mp4`} type="video/mp4" />
             <track
@@ -210,16 +192,17 @@ export function ReceiptPage() {
             <p className="receipt-eyebrow">ONE NARROW TASK</p>
             <h2 id="audit-title">What the AI will check</h2>
             <p>
-              The Receipt reconstructs visible conversation workload, resolves the model only when evidence
-              supports it, and uses current PromptSpend pricing. It returns a range when billed usage is not
-              visible.
+              It counts the conversation it can see, names the model only when it can tell which one it is,
+              and uses today&apos;s prices from the{' '}
+              <a href={`${import.meta.env.BASE_URL}models/`}>PromptSpend model list</a>. When the billed
+              amount cannot be known, you get a range.
             </p>
           </div>
           <ul className="receipt-checks" role="list">
-            <li>Visible turns and cumulative input/output token ranges</li>
-            <li>Current-model cost or the exact limitation blocking it</li>
-            <li>The two largest evidenced cost drivers</li>
-            <li>Lower-cost candidates worth testing—not promises of equal quality</li>
+            <li>How many turns there were, and the tokens read and written</li>
+            <li>What they cost on that model, or what is missing to say so</li>
+            <li>The two things that cost the most</li>
+            <li>Cheaper models worth a try, with no promise that they are as good</li>
           </ul>
         </section>
 
@@ -234,8 +217,8 @@ export function ReceiptPage() {
             </button>
           </div>
           <p>
-            This is the complete object. You can inspect, select, edit, or decline it before anything enters
-            your AI conversation.
+            This is all of it. Read it, change it or leave it: nothing goes into your conversation until you
+            paste it.
           </p>
           <pre className="receipt-instructions" tabIndex={0}>
             {instructions}
@@ -246,27 +229,26 @@ export function ReceiptPage() {
           </div>
         </section>
 
-        <ShareReceiptBuilder />
+        <ShareReceiptBuilder example={example?.share} />
 
         <section className="receipt-section receipt-section--split" aria-labelledby="examples-title">
           <div>
             <p className="receipt-eyebrow">PROMPTSPEND IT</p>
             <h2 id="examples-title">A cost check, wherever the work already is.</h2>
             <p>
-              “PromptSpend It” means bringing a visible, temporary cost-audit request into the
-              conversation—not handing control to a hidden agent.
+              To PromptSpend it is to ask, in the conversation itself, what it cost. You paste the question,
+              you see the answer, and nothing keeps running afterwards.
             </p>
           </div>
           <div className="receipt-examples">
             <p>
-              <b>Long research thread?</b> PromptSpend the accumulated context.
+              <b>Long research thread?</b> See what sending all that history again has cost.
             </p>
             <p>
-              <b>Choosing a model?</b> PromptSpend the same evidenced workload before you switch.
+              <b>Choosing a model?</b> Price the same conversation on another one before you switch.
             </p>
             <p>
-              <b>Sharing a surprising result?</b> Export the reviewed receipt, with the estimate caveat
-              intact.
+              <b>Sharing a surprising result?</b> Save the receipt as a picture. It says it is an estimate.
             </p>
           </div>
         </section>
@@ -279,8 +261,7 @@ export function ReceiptPage() {
           <div>
             <p>
               Assistants normally cannot see hidden system prompts, provider-side tool or media charges, cache
-              usage, or hidden reasoning tokens. The Receipt makes those exclusions explicit instead of
-              inventing precision.
+              usage, or hidden reasoning tokens. The receipt says what it left out instead of guessing.
             </p>
             <p>
               The instruction applies to one response. Anything you paste still remains in that
@@ -304,11 +285,7 @@ export function ReceiptPage() {
 
 function CatalogStatus({ state }: { state: CatalogState }) {
   if (state.status === 'loading') {
-    return (
-      <p className="receipt-catalog-status" role="status">
-        <span className="receipt-status-dot" /> Checking PromptSpend&apos;s current pricing evidence…
-      </p>
-    );
+    return <CheckingPrices />;
   }
 
   if (state.status === 'error') {
@@ -332,7 +309,7 @@ function CatalogStatus({ state }: { state: CatalogState }) {
     <div className={`receipt-catalog-status${stale ? ' receipt-catalog-status--error' : ''}`} role="status">
       <span className="receipt-status-dot" />
       <span>
-        <b>{stale ? 'Pricing evidence is stale.' : 'Pricing source ready.'}</b>{' '}
+        <b>{stale ? 'These prices are out of date.' : 'Pricing source ready.'}</b>{' '}
         {state.catalog.primaryModels.length} models · sources checked {checked ?? 'date unavailable'} ·{' '}
         {flagged} {flagged === 1 ? 'price needs' : 'prices need'} review.
       </span>

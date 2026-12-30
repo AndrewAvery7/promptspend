@@ -52,7 +52,7 @@ export function EstimateHero({
           {/* The eyebrow is inside the heading so the h1 names what the page is
               in the words people search for (2026-12-24); the headline keeps
               Andrew's words. */}
-          <h1 className="headline" id="estimate-heading">
+          <h1 className="headline" id="estimate-heading" tabIndex={-1}>
             <span className="eyebrow headline__eyebrow">AI token cost calculator</span> Know your AI API bill{' '}
             <em className="headline__lean">before</em> you ship to production.
           </h1>

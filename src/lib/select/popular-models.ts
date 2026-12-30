@@ -9,6 +9,15 @@ const PER_VENDOR = 2;
 /** Below this many models the whole list is short enough to read. */
 const LONG_LIST = 40;
 
+/** Latest release first; on the same day, the stronger model. */
+export function newestFirst(a: Model, b: Model): number {
+  return (
+    (b.releaseDate ?? '').localeCompare(a.releaseDate ?? '') ||
+    (b.capabilityIndex ?? 0) - (a.capabilityIndex ?? 0) ||
+    a.id.localeCompare(b.id)
+  );
+}
+
 /**
  * "Popular and new", the first group in the model picker: the latest releases
  * from the best-known vendors, so the list does not open on the letter A.
@@ -27,12 +36,7 @@ export function popularModels(catalog: Catalog): Model[] {
         model.provenance.stale !== true &&
         !isSpecialized(model),
     )
-    .sort(
-      (a, b) =>
-        (b.releaseDate ?? '').localeCompare(a.releaseDate ?? '') ||
-        (b.capabilityIndex ?? 0) - (a.capabilityIndex ?? 0) ||
-        a.id.localeCompare(b.id),
-    );
+    .sort(newestFirst);
   const chosen: Model[] = [];
   for (const model of newest) {
     if (chosen.length === LIMIT) break;

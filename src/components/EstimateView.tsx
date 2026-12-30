@@ -8,7 +8,7 @@ import { MAX_PASTE_CHARS, type FieldKey, type useEstimator } from '@/state/useEs
 import { EstimateHero } from './EstimateHero';
 import { AssumptionList, CostCards, InsightList, WarningList } from './CostCards';
 import { HelpTip } from './Disclosure';
-import { HomeBelow } from './HomeBelow';
+import { HomeBelowLater } from './HomeBelowLater';
 import { ModelPicker } from './ModelPicker';
 import { NumberBox } from './NumberBox';
 import { SyncChip } from './SyncChip';
@@ -525,7 +525,7 @@ export function EstimateView({
         </div>
       </div>
 
-      <HomeBelow base={import.meta.env.BASE_URL} catalog={catalog} onOpenData={onOpenData} />
+      <HomeBelowLater base={import.meta.env.BASE_URL} catalog={catalog} onOpenData={onOpenData} />
 
       <MobileCostBar
         rows={rows}
@@ -563,7 +563,7 @@ function Step({
   return (
     <section className={`panel panel--step${open ? ' is-open' : ''}`} id={id} aria-labelledby={titleId}>
       <div className="panel__head">
-        <h2 className="panel__title" id={titleId}>
+        <h2 className="panel__title" id={titleId} tabIndex={-1}>
           {number} · {title}
           <HelpTip label={title}>{help}</HelpTip>
         </h2>

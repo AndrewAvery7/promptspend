@@ -15,6 +15,14 @@
 export const APP_MOUNT_CLASS = 'app-mount';
 
 let staticNodes: Element[] = [];
+let belowHtml: string | null = null;
+let guidesHtml: string | null = null;
+
+/** The build's drawing of the blocks under the calculator, kept after the shell is gone; null where it drew none. */
+export const drawnBelow = (): string | null => belowHtml;
+
+/** The same for the lists of guides under those (HomeGuides.tsx). */
+export const drawnGuides = (): string | null => guidesHtml;
 
 /** The pre-drawn hero's faces (the "Shell" families in fonts.css), as `FontFaceSet.load` takes them. */
 const SHELL_FACES = [
@@ -30,6 +38,9 @@ const SHELL_FACES = [
 export function appContainer(root: HTMLElement): { container: HTMLElement; hasStaticShell: boolean } {
   if (!root.querySelector(':scope > .home-shell')) return { container: root, hasStaticShell: false };
   staticNodes = [...root.children];
+  belowHtml = root.querySelector('.home-shell .home-below')?.outerHTML ?? null;
+  guidesHtml =
+    [...root.querySelectorAll('.home-shell .home-guides')].map((list) => list.outerHTML).join('') || null;
   const mount = root.ownerDocument.createElement('div');
   mount.className = APP_MOUNT_CLASS;
   root.append(mount);
@@ -62,7 +73,7 @@ export function staticShellPainted(doc: Document = document, timeoutMs = 3000): 
     ? new Promise<void>((resolve) => {
         const observer = new PerformanceObserver((list) => {
           for (const entry of list.getEntries() as Array<PerformanceEntry & { element?: Element | null }>) {
-            if (entry.element?.closest('.home-shell .hero')) {
+            if (entry.element?.closest('.home-shell .hero, .home-shell .receipt-hero')) {
               observer.disconnect();
               resolve();
               return;
