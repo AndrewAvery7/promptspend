@@ -8,45 +8,34 @@ Last reviewed: 2026-09-09
 
 ## Visual direction
 
-The store story should feel like a calm cost-intelligence instrument. Use real
-app screens, real native typography, restrained cobalt/emerald emphasis, and
-short outcome-led captions. Do not use fake UI, fake awards, invented reviews,
-provider logos, novelty gradients, glass effects, or tiny spreadsheet-like
-collages. The screenshot must remain understandable before the caption is read.
+A plain `#EBEFF5` background, one caption in bold Space Grotesk (`#15181D`, two
+lines at most) above a plain phone or tablet outline, and a real screen inside
+it. No brand marks on the outline, no invented reviews, awards or provider
+logos, and no screen that is not in the submitted build. The status bar reads
+9:41 with full signal and battery.
 
-Capture two coherent sets:
-
-- Light, cool-paper canvas with cobalt accent for the primary listing.
-- Dark appearance for one later frame to prove—not merely claim—the theme.
-
-The first three frames carry the product story. Later frames deepen trust.
+`apps/mobile/scripts/store-pictures.mjs` puts the captions and the outline
+around screens photographed from the app; it does not draw any screen itself.
 
 ## iPhone sequence
 
-| Order | Caption                                        | App state to capture                                                      | Purpose                                    |
-| ----- | ---------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------ |
-| 1     | Know your AI cost before you build             | Cost Brief with current estimate, freshness chip, and savings opportunity | Immediate promise and answer-first design  |
-| 2     | Paste a conversation. Keep the text private.   | Estimate with Paste text selected and the on-device privacy note visible  | Removes the token-knowledge barrier        |
-| 3     | Compare up to four models on the same workload | Ranked four-model result with lowest-cost and monthly deltas visible      | Core competitive differentiator            |
-| 4     | See what changes the bill                      | Sensitivity lab or savings playbook with actionable levers                | Converts calculation into action           |
-| 5     | Share the decision—not the prompt              | AI Cost Receipt preview and share controls                                | Viral, useful collaboration loop           |
-| 6     | Every price shows its work                     | Data & Alerts pipeline health, source date, and evidence controls         | Trust and provenance                       |
-| 7     | Learn the cost mechanics as you go             | Learn cards and private token lab                                         | Retention and education                    |
-| 8     | Your workspace, your way                       | Dark mode plus appearance choices, Search, Guide, and paused ticker       | Polish, accessibility, and discoverability |
+| Order | Caption                                 | Screen                                                                 |
+| ----- | --------------------------------------- | ---------------------------------------------------------------------- |
+| 1     | Know your AI bill before you build      | Home: the monthly cost, ways to pay less, examples                     |
+| 2     | Compare four models. Free.              | Compare: four models ranked by monthly cost                            |
+| 3     | Paste a prompt. It stays on your phone. | Estimate with Paste text chosen and a made-up support prompt filled in |
+| 4     | Text, images and video                  | Images: the price list                                                 |
+| 5     | Every price shows its source            | One model's page: its source, the day it was checked, its history      |
+| 6     | Made for dark mode, too                 | Home in the dark                                                       |
 
 ## iPad sequence
 
-Use the same narrative, but select screens that benefit from the larger canvas:
+1. Know your AI bill before you build: Estimate in two columns, sideways.
+2. Compare four models. Free.: Compare in two columns, sideways.
 
-1. Cost Brief and active scenario in portrait.
-2. Four-model comparison in landscape or the app's natural two-column layout.
-3. Estimate inputs plus receipt/detail without horizontal clipping.
-4. Catalog or Data & Alerts with source evidence.
-5. Learn and token lab.
-6. Dark appearance with Search or Guided Tour.
-
-Do not stretch an iPhone capture into the iPad well. Apple requires a 13-inch
-iPad screenshot because the app declares tablet support.
+Then 3 to 6 from the iPhone list, taken on the iPad. Do not stretch an iPhone
+picture into the iPad place. Apple requires a 13-inch iPad picture because the
+app declares tablet support.
 
 ## Capture sizes
 
@@ -75,16 +64,14 @@ Prepared Google assets:
 
 ## Google alt text
 
-Keep each asset description under 140 characters. Drafts:
+Under 140 characters each:
 
-1. Cost Brief showing a monthly AI estimate, pricing freshness, and savings opportunity.
-2. Private pasted-text estimate with on-device processing notice and derived token counts.
-3. Four LLM models ranked by monthly cost with the lowest estimate and price differences.
-4. Savings playbook showing practical ways to reduce the modeled AI bill.
-5. AI Cost Receipt preview with readable costs, assumptions, source date, and share controls.
-6. Data and Alerts view showing catalog health, source checks, and review flags.
-7. Learn view with cost lessons and a private token-estimation lab.
-8. Dark interface with accessible appearance choices, global Search, and Guided Tour.
+1. Home shows one AI feature's monthly cost, with cheaper options and example workloads below it.
+2. Four AI models ranked by monthly cost for the same conversation, each with the difference from the cheapest.
+3. A pasted support prompt with its token count and the words "stays on this phone" under each box.
+4. Image models listed by price, with the company and the price of one image.
+5. One model's page with its price, where the price comes from, the day it was checked and past changes.
+6. The Home screen in dark colors.
 
 ## Feature graphic concept
 

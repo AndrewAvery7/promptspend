@@ -57,8 +57,8 @@ Copy principles:
 - Lead with the problem solved: understanding the AI bill before production.
 - State private on-device prompt handling precisely; never claim that ordinary
   public-catalog network requests do not occur.
-- Describe up-to-four-model comparison, receipts, savings guidance, Learn,
-  Data & Alerts, Search, Guided Tour, ticker, saved scenarios, and appearance.
+- Describe up-to-four-model comparison, PromptSpend It, savings guidance,
+  Learn, Settings, Search, the guided tour, saved estimates, and the widgets.
 - Never imply that price establishes equivalent model quality or that estimates
   equal provider invoices.
 - Do not use rankings, awards, unverifiable superlatives, testimonials,
@@ -76,15 +76,15 @@ behavior before submission:
 > The app downloads public pricing and sync-status JSON from promptspend.com and
 > may use a validated device cache for less than 24 hours when offline. Test
 > sharing from an estimate or comparison; the preview contains derived counts,
-> assumptions, and costs but never pasted text. In Data & Alerts, email alerts
+> assumptions, and costs but never pasted text. In Settings > Price alerts, email alerts
 > are optional: enter an address, complete the Cloudflare human-verification
 > sheet, then confirm using the received email. Existing subscribers can request
 > a six-digit code and manage cadence and followed models in the app. The code
 > expires after 10 minutes and the management session after 30 minutes. No review
 > account or credentials are required. The app sends usage statistics (screen
 > names and a fixed list of actions, never typed or pasted text) to Google
-> Analytics through Firebase; they can be switched off under Data & Alerts >
-> Privacy & support > Share usage statistics. From version 0.2.1 the statistics
+> Analytics through Firebase; they can be switched off under Settings >
+> Privacy > Share usage statistics. From version 0.2.1 the statistics
 > include the advertising identifier: on iPhone the app shows Apple's App
 > Tracking Transparency prompt once, about three seconds after the welcome
 > screens are finished (on a fresh install: complete onboarding, then wait on
