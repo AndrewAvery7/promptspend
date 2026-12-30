@@ -1,9 +1,11 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import VideoScreen from '../video';
+import { VideoEstimator } from '@/components/VideoSection';
 import {
   BYTEDANCE_MODEL,
   EDIT_ONLY_MODEL,
@@ -236,4 +238,21 @@ describe('Video screen', () => {
     await waitFor(() => expect(view.getByText('We can’t get current video prices.')).toBeTruthy());
     expect(view.queryByTestId('video-model-list')).toBeNull();
   });
+});
+
+/** Estimate's fields are held to surviving a save (state/__tests__/fieldLimits-test.tsx). Here there is no save. */
+test('keeps nothing that is typed, so nothing can be lost', async () => {
+  const write = jest.spyOn(AsyncStorage, 'setItem');
+  const view = await render(<VideoEstimator catalog={videoCatalogFixture()} />);
+  await fireEvent.press(view.getByLabelText(/\. Edit$/));
+  const fields = view.getAllByLabelText(/clip/i).filter(({ props }) => props.keyboardType);
+  expect(fields.length).toBeGreaterThan(0);
+  for (const field of fields)
+    for (const value of ['1', '100']) {
+      await fireEvent.changeText(field, value);
+      await fireEvent(field, 'blur');
+    }
+  expect(view.queryByRole('button', { name: /\bsave\b/i })).toBeNull();
+  expect(write).not.toHaveBeenCalled();
+  await view.unmount();
 });
