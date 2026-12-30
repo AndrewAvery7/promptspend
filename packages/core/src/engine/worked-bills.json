@@ -1,0 +1,90 @@
+{
+  "about": "Three estimates read off the website's calculator on 2026-12-29, with that day's prices. The app and the website must both still give these bills.",
+  "asOf": "2026-12-29T12:00:00Z",
+  "examples": [
+    {
+      "name": "plain",
+      "link": "m=claude-sonnet-5&sys=1200&usr=280&out=700&t=6&cpd=2500&mau=1000&rev=12&cache=0.00",
+      "perMonth": 6687
+    },
+    {
+      "name": "both caching answers for hours, 5% sent again, 22 days",
+      "link": "m=claude-sonnet-5&sys=1200&usr=280&out=700&t=6&cpd=2500&mau=1000&rev=12&cache=0.78&reuse=both&hold=long&retry=0.05&days=22",
+      "perMonth": 3834.6
+    },
+    {
+      "name": "conversation reused, batch, thinking at 6 times",
+      "link": "m=gpt-5.4&sys=1200&usr=280&out=700&t=6&cpd=4000&mau=1000&rev=12&cache=0.73&reuse=history&rsn=6&batch=1",
+      "perMonth": 23895
+    }
+  ],
+  "models": [
+    {
+      "id": "claude-sonnet-5",
+      "providerId": "anthropic",
+      "displayName": "Claude Sonnet 5",
+      "status": "current",
+      "contextWindow": 1000000,
+      "pricing": {
+        "input": 2,
+        "output": 10,
+        "cachedInput": 0.2,
+        "cacheWrite": 2.5,
+        "cacheWrite1h": 4,
+        "batchDiscount": 0.5
+      },
+      "tokenizer": {
+        "kind": "approx",
+        "charsPerToken": 2.8,
+        "cjkCharsPerToken": 1.15,
+        "note": "Estimate — Anthropic's tokenizer is server-side; our older Claude ratio, adjusted for the roughly 30% more tokens Anthropic reports for Claude 4.7 and later"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-29",
+        "lastChanged": "2026-09-01",
+        "verifiedUrl": "https://platform.claude.com/docs/en/about-claude/pricing"
+      },
+      "maxOutput": 128000,
+      "capabilityIndex": 81
+    },
+    {
+      "id": "gpt-5.4",
+      "providerId": "openai",
+      "displayName": "GPT-5.4",
+      "status": "current",
+      "contextWindow": 1050000,
+      "pricing": {
+        "input": 2.5,
+        "output": 15,
+        "cachedInput": 0.25,
+        "batchDiscount": 0.5,
+        "longContext": {
+          "thresholdTokens": 272000,
+          "input": 5,
+          "output": 22.5,
+          "cachedInput": 0.5
+        }
+      },
+      "tokenizer": {
+        "kind": "tiktoken",
+        "encoding": "o200k_base"
+      },
+      "capabilities": {
+        "reasoning": true,
+        "vision": true
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-29",
+        "verifiedUrl": "https://developers.openai.com/api/docs/pricing"
+      },
+      "maxOutput": 128000,
+      "capabilityIndex": 81
+    }
+  ]
+}

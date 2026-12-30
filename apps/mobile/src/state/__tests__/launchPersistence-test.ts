@@ -1,3 +1,6 @@
+import { LIMITS } from '@promptspend/core';
+
+import { PLAIN_ASSUMPTIONS } from '@/lib/costAssumptions';
 import {
   createPersistedLaunchState,
   parsePersistedLaunchState,
@@ -6,6 +9,7 @@ import {
 import type { SavedScenario } from '@/state/useLaunchState';
 
 const scenario: SavedScenario = {
+  assumptions: PLAIN_ASSUMPTIONS,
   batchEnabled: false,
   cacheEnabled: true,
   cacheSharePercent: 50,
@@ -28,6 +32,7 @@ const scenario: SavedScenario = {
 };
 
 const activeDraft = {
+  assumptions: PLAIN_ASSUMPTIONS,
   batchEnabled: scenario.batchEnabled,
   cacheEnabled: scenario.cacheEnabled,
   cacheSharePercent: scenario.cacheSharePercent,
@@ -111,6 +116,45 @@ describe('launch persistence', () => {
 
   test.each([null, {}, { version: 4 }, 'corrupt'])('rejects unsupported storage payloads: %p', (value) => {
     expect(parsePersistedLaunchState(value)).toBeNull();
+  });
+
+  test('keeps the caching answers and the other settings, and gives an older estimate the plain ones', () => {
+    const assumptions = {
+      backgroundHours: 8,
+      cacheReuse: 'both',
+      daysPerMonth: 22,
+      longCache: true,
+      offPeakShare: 0.79,
+      retryRate: 0.05,
+    } as const;
+    const older: Partial<SavedScenario> = { ...scenario };
+    delete older.assumptions;
+    const parsed = parsePersistedLaunchState({
+      favorites: [],
+      onboardingComplete: true,
+      savedScenarios: [
+        { ...scenario, assumptions },
+        older,
+        { ...scenario, assumptions: { daysPerMonth: 900 } },
+      ],
+      version: 3,
+    });
+
+    expect(parsed?.savedScenarios.map((saved) => saved.assumptions)).toEqual([
+      assumptions,
+      PLAIN_ASSUMPTIONS,
+      { ...PLAIN_ASSUMPTIONS, daysPerMonth: 31 },
+    ]);
+  });
+
+  test('keeps an estimate with the largest thinking multiplier the app accepts', () => {
+    const parsed = parsePersistedLaunchState({
+      favorites: [],
+      onboardingComplete: true,
+      savedScenarios: [{ ...scenario, reasoningMultiplier: LIMITS.reasoningMultiplier[1] }],
+      version: 3,
+    });
+    expect(parsed?.savedScenarios).toHaveLength(1);
   });
 
   test('caps persisted collections to protect startup', () => {

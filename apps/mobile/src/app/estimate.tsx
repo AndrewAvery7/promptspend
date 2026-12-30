@@ -1,4 +1,5 @@
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 
@@ -32,7 +33,12 @@ import { ratesLine } from '@/lib/pricingDisplay';
 import { APP_ROUTES, helpHref, savedScenariosHref, settingsHref } from '@/lib/routes';
 import type { SavingsLever } from '@/lib/savingsPlaybook';
 import type { SensitivityDraft } from '@/lib/sensitivity';
-import { readSharedScenario, type SharedScenarioParams } from '@/lib/sharedScenarioLink';
+import {
+  isAgentLink,
+  readSharedScenario,
+  websiteEstimateUrl,
+  type SharedScenarioParams,
+} from '@/lib/sharedScenarioLink';
 import { trackEvent } from '@/lib/usageStats';
 import { PauseLaunchState, useLaunchState } from '@/state/useLaunchState';
 import { useScenarioPricing, type PricedModel } from '@/state/useScenarioPricing';
@@ -52,6 +58,23 @@ export default function EstimateScreen() {
   useEffect(() => {
     if (!launch.hydrated || !shared || handledLink.current === shared.signature) return;
     handledLink.current = shared.signature;
+    if (isAgentLink(shared.scenario)) {
+      Alert.alert(
+        'Open this one on the website?',
+        'This link prices an AI agent run, step by step. The app cannot do that yet, so it would show a different cost.',
+        [
+          { text: 'Not now', style: 'cancel' },
+          {
+            text: 'Open website',
+            onPress: () =>
+              void WebBrowser.openBrowserAsync(websiteEstimateUrl(shared.signature)).catch(() =>
+                Alert.alert('The website could not open', 'Check your connection and try again.'),
+              ),
+          },
+        ],
+      );
+      return;
+    }
     Alert.alert(
       'Open shared estimate?',
       'This link holds model choices, token counts and settings. It never holds the text someone pasted.',

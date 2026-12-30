@@ -1,3 +1,4 @@
+import { PLAIN_ASSUMPTIONS } from '@/lib/costAssumptions';
 import { act, cleanup, fireEvent, render } from '@testing-library/react-native';
 import { Catalog, DEFAULT_SHARE_RECEIPT, type PricingCatalog } from '@promptspend/core';
 import { Alert } from 'react-native';
@@ -97,6 +98,8 @@ function launchState() {
   return {
     applySharedScenario: noop,
     applyPreset: noop,
+    answerCaching: noop,
+    assumptions: PLAIN_ASSUMPTIONS,
     batchEnabled: false,
     cacheEnabled: false,
     cacheSharePercent: 0,

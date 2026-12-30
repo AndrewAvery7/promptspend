@@ -18,9 +18,10 @@ import { createExactCounter } from '../../../packages/core/src/tokenize/exact';
 import { O200K_GOLDEN } from '../../../packages/core/src/tokenize/golden';
 import { priceModel, rankRows } from '@/lib/engine/cost';
 import { Catalog } from '@/lib/pricing/catalog';
-import type { PricingCatalog } from '@/lib/pricing/types';
+import type { Model, PricingCatalog } from '@/lib/pricing/types';
 import { countTokens } from '@/lib/tokenize';
-import { DEFAULT_SCENARIO } from '@/lib/url/scenario';
+import { DEFAULT_SCENARIO, decodeScenario } from '@/lib/url/scenario';
+import worked from '../../../packages/core/src/engine/worked-bills.json';
 
 const catalog = new Catalog(pricing as PricingCatalog);
 
@@ -70,5 +71,15 @@ describe('the same pasted text in the app and on the website', () => {
     families.forEach((model, at) => {
       expect(isExactCount(inputs.system, model), model.id).toBe(counts[at]!.method === 'exact');
     });
+  });
+});
+
+describe('three worked examples, as the website shows them', () => {
+  // The app's own test, sharedBills-test.tsx, reads the same file.
+  it.each(worked.examples)('$name', ({ link, perMonth }) => {
+    const scenario = decodeScenario(link);
+    const model = worked.models.find(({ id }) => id === scenario.modelIds[0]) as Model;
+    const bill = priceModel(model, scenario, scenario, { ...scenario, asOf: new Date(worked.asOf) });
+    expect(bill.scaled.perMonth).toBeCloseTo(perMonth, 6);
   });
 });
