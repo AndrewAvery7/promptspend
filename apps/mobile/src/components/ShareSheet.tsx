@@ -157,7 +157,7 @@ function OpenShare({
 
   if (!card) return null;
   return (
-    <Sheet onClose={onClose} title={single ? 'Share this estimate' : 'Share this comparison'} visible>
+    <Sheet onClose={onClose} prices title={single ? 'Share this estimate' : 'Share this comparison'} visible>
       <ScrollView contentContainerStyle={styles.content}>
         <CostCard card={card} cardRef={cardRef} />
         <View style={styles.buttons}>

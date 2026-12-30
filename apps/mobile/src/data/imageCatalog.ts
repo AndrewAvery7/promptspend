@@ -11,11 +11,10 @@
 import { readImageCatalog, type ImageCatalog } from '@promptspend/core';
 import { looksLikeImageCatalog } from '@promptspend/core/images/estimate';
 
-import { readPriceFile, skippedNotice, writePriceFile } from './priceFiles';
+import { readPriceFile, savedPricesNotice, skippedNotice, writePriceFile } from './priceFiles';
 
 const IMAGES_URL = 'https://promptspend.com/data/v2/images.json';
 const CACHE_FILE = 'promptspend-images-v1.json';
-export const IMAGE_CATALOG_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export const IMAGE_CATALOG_TIMEOUT_MS = 8_000;
 
 export interface ImageCacheEnvelope {
@@ -70,12 +69,6 @@ export function parseImageCacheRecord(value: unknown): CachedImageCatalog | null
   }
 }
 
-export function isImageCatalogFresh(refreshedAt: Date | null | undefined, now = new Date()): boolean {
-  if (!refreshedAt) return false;
-  const age = now.getTime() - refreshedAt.getTime();
-  return Number.isFinite(age) && age >= 0 && age < IMAGE_CATALOG_MAX_AGE_MS;
-}
-
 const DEVICE_CACHE: MobileImageCatalogCache = {
   read: async () => parseImageCacheRecord(await readPriceFile(CACHE_FILE)),
   write: (envelope) => writePriceFile(CACHE_FILE, envelope),
@@ -104,17 +97,17 @@ async function fetchJson(url: string, fetcher: typeof fetch, timeoutMs: number):
   }
 }
 
-/** The image prices saved on this device, if still inside the 24-hour ceiling. */
+/** The image prices saved on this device, however old: the screen says how old. */
 export async function readSavedImageCatalog(
-  options: Pick<LoadImageCatalogOptions, 'cache'> & { now?: Date } = {},
+  options: Pick<LoadImageCatalogOptions, 'cache'> = {},
 ): Promise<MobileImageCatalogResult | null> {
   const cached = await (options.cache ?? DEVICE_CACHE).read().catch(() => null);
   const refreshedAt = cached && new Date(cached.envelope.cachedAt);
-  if (!cached || !isImageCatalogFresh(refreshedAt, options.now)) return null;
+  if (!cached || !refreshedAt) return null;
   return {
     catalog: cached.catalog,
     source: 'cache',
-    refreshedAt: refreshedAt!,
+    refreshedAt,
     warning: skippedNotice(cached.skipped ?? []),
   };
 }
@@ -141,7 +134,7 @@ export async function loadMobileImageCatalog(
     await cache.write({ cachedAt: now.toISOString(), images }).catch(() => undefined);
     return { catalog, source: 'network', refreshedAt: now, warning: skippedNotice(skipped) };
   } catch {
-    const saved = await readSavedImageCatalog({ cache, now: clock() });
+    const saved = await readSavedImageCatalog({ cache });
     if (!saved) {
       throw new Error(
         'Image prices are unavailable until PromptSpend can download a current validated catalog.',
@@ -149,12 +142,9 @@ export async function loadMobileImageCatalog(
     }
     return {
       ...saved,
-      warning: [
-        'Live image prices could not be refreshed. Showing the last validated download.',
-        saved.warning,
-      ]
-        .filter(Boolean)
-        .join(' '),
+      warning:
+        [savedPricesNotice('image ', saved.refreshedAt, clock()), saved.warning].filter(Boolean).join(' ') ||
+        null,
     };
   }
 }

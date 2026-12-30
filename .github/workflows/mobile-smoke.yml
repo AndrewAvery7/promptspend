@@ -129,6 +129,15 @@ jobs:
           adb install "$RUNNER_TEMP/promptspend-smoke.apk"
           maestro test --test-output-dir "$RUNNER_TEMP/smoke" apps/mobile/maestro
 
+      # Only the root user may move the clock, and this emulator allows it.
+      - name: Open the app after a week without internet
+        run: |
+          adb root && sleep 5 && adb wait-for-device
+          adb shell cmd connectivity airplane-mode enable
+          adb shell settings put global auto_time 0
+          adb shell date -u "$(date -u -d '+7 days' +%m%d%H%M%Y.%S)"
+          maestro test --test-output-dir "$RUNNER_TEMP/smoke" apps/mobile/maestro/later/week-offline.yaml
+
       # React Native logs this when it has lost track of a view. The next change
       # to that view can blank the app, so a run that got away with it still fails.
       - name: Look for lost views

@@ -230,6 +230,15 @@ describe('estimate_cost — the thing a price lookup cannot answer', () => {
     expect(cost({ retry_rate: 0.1 })).toBeCloseTo(cost({}) * 1.1, 1);
     // A measured hit rate is a better answer than either question.
     expect(cost({ cached_input_share: 0.4, reuse_history: true })).toBe(cost({ cached_input_share: 0.4 }));
+
+    // Tokens written to a cache are input, so everything but output is input's share.
+    const cached = estimateCost(catalog, AT, { models: ['gpt-test-pro'], reuse_history: true }) as {
+      workload: { turns: number; output_tokens: number };
+      results: { cost_per_conversation_usd: number; input_share_of_cost: number }[];
+    };
+    const row = cached.results[0]!;
+    const outputCost = (cached.workload.turns * cached.workload.output_tokens * 40) / 1e6;
+    expect(row.input_share_of_cost).toBeCloseTo(1 - outputCost / row.cost_per_conversation_usd, 3);
   });
 
   it('prices an agent run, and what a finished one costs', () => {
