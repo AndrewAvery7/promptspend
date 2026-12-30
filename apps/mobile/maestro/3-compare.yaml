@@ -10,7 +10,7 @@ name: Compare models
 - extendedWaitUntil:
     visible: 'Share cost card'
     timeout: 30000
-- tapOn: 'Done'
+- tapOn: 'Done.*'
 - scrollUntilVisible:
     element: 'Get price alerts for these models'
     direction: DOWN

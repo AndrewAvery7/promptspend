@@ -1,0 +1,28 @@
+{
+  "sample": true,
+  "note": "INVENTED FIGURES, to build and test the page with. Nothing here was measured and nothing here is published: PUBLISH_QUALITY in src/lib/seo/quality.ts is off. Real rows need written permission from whoever measured them.",
+  "source": { "name": "Sample data", "url": "https://example.com/", "readOn": "2026-12-29" },
+  "rows": [
+    {
+      "modelId": "claude-opus-5-6",
+      "quality": 70,
+      "tokensPerSecond": 60,
+      "taskInput": 200000,
+      "taskOutput": 20000
+    },
+    {
+      "modelId": "gpt-6.2-sol",
+      "quality": 65,
+      "tokensPerSecond": 90,
+      "taskInput": 200000,
+      "taskOutput": 30000
+    },
+    {
+      "modelId": "claude-haiku-5-5",
+      "quality": 50,
+      "tokensPerSecond": 150,
+      "taskInput": 200000,
+      "taskOutput": 40000
+    }
+  ]
+}

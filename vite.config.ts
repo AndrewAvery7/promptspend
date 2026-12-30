@@ -512,17 +512,20 @@ export default defineConfig(({ mode }) => {
           videoEstimator: resolve(projectRoot, 'src/chrome/video-estimator.ts'),
           // Copy buttons beside citations and snippets, loaded by /price-index/.
           copyButton: resolve(projectRoot, 'src/chrome/copy-button.ts'),
+          // The bill checker's boxes, loaded by /check-a-bill/.
+          billCheck: resolve(projectRoot, 'src/chrome/bill-check.ts'),
         },
       },
     },
-    // The token-counting worker. Each vocabulary is a file of its own, fetched
+    // The workers: token counting, and the bill check. Each vocabulary is a file of its own, fetched
     // only when a model needs it. The names say what they are, because the size
     // check (scripts/check-bundle-budget.ts) sorts files by name.
     worker: {
       format: 'es',
       rollupOptions: {
         output: {
-          entryFileNames: 'assets/tokenizer-worker-[hash].js',
+          entryFileNames: ({ facadeModuleId }) =>
+            `assets/${facadeModuleId?.includes('/usage/') ? 'bill' : 'tokenizer'}-worker-[hash].js`,
           chunkFileNames: 'assets/tokenizer-[name]-[hash].js',
         },
       },

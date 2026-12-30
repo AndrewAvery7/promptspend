@@ -1,0 +1,147 @@
+.brief {
+  width: min(760px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.brief::backdrop {
+  background: rgb(8 12 22 / 60%);
+}
+.brief__bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.brief__bar label {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.brief__bar select {
+  flex: 1 1 160px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.brief__page {
+  padding: 22px clamp(16px, 4vw, 34px) 28px;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+.brief__page h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.brief__page h3 {
+  margin: 20px 0 6px;
+  font-size: 1rem;
+}
+.brief__page p,
+.brief__page ul {
+  margin: 6px 0;
+}
+.brief__page ul {
+  padding-left: 20px;
+}
+.brief__page a {
+  color: var(--accent);
+}
+.brief__date,
+.brief__source {
+  color: var(--muted);
+}
+.brief__page .brief__answer {
+  margin-top: 14px;
+  font-size: 1.15rem;
+}
+.brief__range {
+  position: relative;
+  height: 8px;
+  margin: 14px 6px;
+  border-radius: 4px;
+  background: var(--border);
+}
+.brief__range i {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background: var(--accent);
+  opacity: 0.45;
+}
+.brief__range b {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 16px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.brief__page table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.brief__page th,
+.brief__page td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+.brief__page th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+@media (max-width: 480px) {
+  .brief__page table {
+    font-size: 0.8rem;
+  }
+}
+@media print {
+  body:has(> .brief) {
+    background: #fff;
+  }
+  body:has(> .brief) > :not(.brief),
+  .brief__bar {
+    display: none !important;
+  }
+  .brief::backdrop {
+    display: none;
+  }
+  .brief {
+    --ink: #111;
+    --muted: #444;
+    --border: #ccc;
+    --surface: #fff;
+    --accent: #1f55e6;
+    position: static;
+    margin: 0;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    print-color-adjust: exact;
+  }
+  .brief__page {
+    padding: 0;
+    font-size: 10.5pt;
+  }
+}

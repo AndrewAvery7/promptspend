@@ -84,7 +84,7 @@ Google Analytics works the same way wherever you are, including in the European 
 
 **Microsoft Clarity.** Clarity loads from www.clarity.ms and other clarity.ms addresses. It records your clicks, taps, scrolling and mouse movement, changes in window size, and what the page shows as you use it: enough to play the visit back like a video. It also makes heatmaps of where people click and scroll. It receives the full page address with your numbers and any campaign tags, the page you came from, your browser, operating system, device and screen size, and a rough location worked out from your connection.
 
-Every text box is masked, so a recording shows that you typed but not what. That does not hide your numbers from Microsoft: Clarity receives them in the page address, and a recording can show the results on the page. The boxes that can hold pasted text are masked a second time in our own code. So are the Receipt page's builder and every place the alert panel shows your email address.
+Every text box is masked, so a recording shows that you typed but not what. That does not hide your numbers from Microsoft: Clarity receives them in the page address, and a recording can show the results on the page. The boxes that can hold pasted text are masked a second time in our own code. So are the Receipt page's builder, the result of a [bill check](/check-a-bill/) and every place the alert panel shows your email address.
 
 It also connects to c.bing.com, where Microsoft matches its IDs for your browser across its sites, for advertising too.
 

@@ -292,15 +292,15 @@ function ReceiptContent() {
               onPress={() => router.navigate(helpHref('receipt-overview'))}
             />
             <Button
-              accessibilityRole="link"
               kind="plain"
-              label="Read the full message on the website ↗"
+              label="Read the full message on the website"
               onPress={() => {
                 trackEvent({ name: 'link_open', link: 'receipt_page' });
                 void WebBrowser.openBrowserAsync(RECEIPT_PAGE_URL).catch(() =>
                   setNotice('The website could not open. Check your connection and try again.'),
                 );
               }}
+              web
             />
           </ScrollView>
         </AboveKeyboard>

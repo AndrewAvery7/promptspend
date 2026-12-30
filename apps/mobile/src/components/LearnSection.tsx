@@ -67,8 +67,8 @@ export function LearnSection({
         <Text accessibilityRole="header" style={styles.cardTitle}>
           What changed in AI prices: November 2026
         </Text>
-        <Text style={styles.body}>Read what changed and why, on the website.</Text>
-        <Text style={styles.reportLink}>Read the report ↗</Text>
+        <Text style={styles.body}>What changed, and why.</Text>
+        <Text style={styles.reportLink}>Read the report on the website</Text>
       </Pressable>
 
       {catalog ? (

@@ -11,7 +11,7 @@ import {
   useWindowDimensions,
   type HostInstance,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AboveKeyboard } from '@/components/AboveKeyboard';
 import { AppText as Text } from '@/components/AppText';
@@ -66,6 +66,7 @@ export function Sheet({
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { height } = useWindowDimensions();
+  const { top: clock } = useSafeAreaInsets();
   const reduced = useReducedMotion();
   const body = useRef<HostInstance>(null);
   const [offset] = useState(() => new Animated.Value(0));
@@ -120,7 +121,8 @@ export function Sheet({
       visible={visible}
     >
       <AboveKeyboard testID={keyboardTestID}>
-        <View style={styles.backdrop}>
+        {/* With the keyboard up a tall sheet fills what is left, so it has to stop below the clock. */}
+        <View style={[styles.backdrop, { paddingTop: clock }]} testID="sheet-backdrop">
           {/* The closing word does the same for a screen reader, so this is hidden from it. */}
           <Pressable
             accessibilityElementsHidden
