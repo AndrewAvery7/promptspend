@@ -18,6 +18,7 @@ import { SavedScenarioManager } from '@/components/SavedScenarioManager';
 import { PriceGate, PriceNotice, Screen, useScreenWidth } from '@/components/Screen';
 import { SearchButton } from '@/components/SearchButton';
 import { ShareSheet } from '@/components/ShareSheet';
+import { SwipeToDelete } from '@/components/SwipeToDelete';
 import {
   Button,
   Card,
@@ -261,6 +262,7 @@ export default function HomeScreen() {
         <SavedList
           asOf={asOf}
           catalog={catalog}
+          onDeleted={(scenario) => setDeleted((items) => [...items, scenario])}
           onManage={setManaged}
           onToggleAll={() => {
             if (savedParam) router.setParams({ saved: undefined });
@@ -293,12 +295,14 @@ export default function HomeScreen() {
 function SavedList({
   asOf,
   catalog,
+  onDeleted,
   onManage,
   onToggleAll,
   showAll,
 }: {
   asOf: Date;
   catalog: Catalog | null;
+  onDeleted: (scenario: SavedScenario) => void;
   onManage: (scenario: SavedScenario) => void;
   onToggleAll: () => void;
   showAll: boolean;
@@ -360,44 +364,52 @@ function SavedList({
           savedOn(scenario.savedAt),
         ].join(' · ');
         return (
-          <View key={scenario.id} style={[styles.saved, index > 0 && ui.rowLine]}>
-            <Pressable
-              accessibilityHint="Opens it in Estimate. Hold to rename, copy or delete it."
-              accessibilityLabel={[
-                scenario.name,
-                facts,
-                ...(retired ? ['Model retired'] : []),
-                ...(cost === null ? [] : [`${formatMoney(cost)} a month`]),
-                ...(moved ? [`was ${formatMoney(before!)} when saved`] : []),
-              ].join(', ')}
-              accessibilityRole="button"
-              onLongPress={() => onManage(scenario)}
-              onPress={() => {
-                launch.restoreScenario(scenario);
-                router.navigate(APP_ROUTES.estimate);
-              }}
-              style={({ pressed }) => [styles.savedMain, pressed && ui.pressed]}
-            >
-              <View style={ui.flex}>
-                <Text style={ui.rowTitle}>{scenario.name}</Text>
-                <Text style={ui.note}>{facts}</Text>
-                {retired && <Text style={[ui.note, { color: theme.warning }]}>Model retired</Text>}
-              </View>
-              {cost !== null && (
-                <View style={ui.rowValue}>
-                  <Text style={ui.rowNumber}>{formatMoney(cost)}</Text>
-                  <Text style={ui.unit}>{moved ? `was ${formatMoney(before!)}` : 'a month'}</Text>
+          <SwipeToDelete
+            key={scenario.id}
+            label={`Delete ${scenario.name}`}
+            onDelete={() => {
+              void launch.deleteScenario(scenario.id).then((deleted) => deleted && onDeleted(scenario));
+            }}
+          >
+            <View style={[styles.saved, index > 0 && ui.rowLine]}>
+              <Pressable
+                accessibilityHint="Opens it in Estimate. Hold to rename, copy or delete it."
+                accessibilityLabel={[
+                  scenario.name,
+                  facts,
+                  ...(retired ? ['Model retired'] : []),
+                  ...(cost === null ? [] : [`${formatMoney(cost)} a month`]),
+                  ...(moved ? [`was ${formatMoney(before!)} when saved`] : []),
+                ].join(', ')}
+                accessibilityRole="button"
+                onLongPress={() => onManage(scenario)}
+                onPress={() => {
+                  launch.restoreScenario(scenario);
+                  router.navigate(APP_ROUTES.estimate);
+                }}
+                style={({ pressed }) => [styles.savedMain, pressed && ui.pressed]}
+              >
+                <View style={ui.flex}>
+                  <Text style={ui.rowTitle}>{scenario.name}</Text>
+                  <Text style={ui.note}>{facts}</Text>
+                  {retired && <Text style={[ui.note, { color: theme.warning }]}>Model retired</Text>}
                 </View>
-              )}
-            </Pressable>
-            <IconButton
-              color={theme.mutedText}
-              icon="ellipsis-horizontal"
-              label={`More actions for ${scenario.name}`}
-              onPress={() => onManage(scenario)}
-              size={20}
-            />
-          </View>
+                {cost !== null && (
+                  <View style={ui.rowValue}>
+                    <Text style={ui.rowNumber}>{formatMoney(cost)}</Text>
+                    <Text style={ui.unit}>{moved ? `was ${formatMoney(before!)}` : 'a month'}</Text>
+                  </View>
+                )}
+              </Pressable>
+              <IconButton
+                color={theme.mutedText}
+                icon="ellipsis-horizontal"
+                label={`More actions for ${scenario.name}`}
+                onPress={() => onManage(scenario)}
+                size={20}
+              />
+            </View>
+          </SwipeToDelete>
         );
       })}
     </Card>
