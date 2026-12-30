@@ -19,10 +19,11 @@ name: Paste a prompt and read the estimate
     element: 'Paste text'
     direction: DOWN
 - tapOn: 'Paste text'
-- tapOn: 'System prompt text'
+# iPhone adds the example text to the field's name.
+- tapOn: 'System prompt text.*'
 - inputText: 'You are a support agent. Answer in two short sentences.'
 # The field stays in sight above the keyboard, and the count is under it.
-- assertVisible: 'System prompt text'
+- assertVisible: 'System prompt text.*'
 - hideKeyboard
 - scrollUntilVisible:
     element: '12 tokens, exact, for GPT-5\.4'

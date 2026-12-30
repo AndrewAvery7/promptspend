@@ -28,7 +28,7 @@ const COMPOSED: Record<string, string> = {
   '12 tokens, exact, for GPT-5\\.4': '`${tokens} tokens, exact, for ${modelName}`',
   // Whichever of the two the page shows; the test build gets the second.
   'Email Alert Center|Alert service unavailable': 'Alert service unavailable',
-  'System prompt text': 'accessibilityLabel={`${label} text`}',
+  'System prompt text.*': 'accessibilityLabel={`${label} text`}',
   '1,?234': 'value={numericValue}',
 };
 

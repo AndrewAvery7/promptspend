@@ -446,6 +446,9 @@ describe('Microsoft Clarity', () => {
     expect(read('src/components/LearnView.tsx')).toContain('data-clarity-mask="true"');
     expect(read('src/receipt/ShareReceiptBuilder.tsx')).toContain('data-clarity-mask="true"');
     expect(read('src/lib/seo/render.ts')).toContain('id="tc-text" class="tc-text" data-clarity-mask="true"');
+    const bill = read('src/lib/seo/bill-check-page.ts');
+    for (const id of ['bc-text', 'bc-billed', 'bc-result'])
+      expect(bill).toMatch(new RegExp(`id="${id}"[^>]*data-clarity-mask="true"`));
   });
 
   it('is described in the README and the security policy', () => {

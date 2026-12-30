@@ -237,9 +237,9 @@ describe('top-level route screens', () => {
   test.each([
     ['settings', 'Settings', 'How prices are checked'],
     ['alerts', 'Price alerts', 'Email alert controls'],
-    ['privacy', 'Privacy', 'Read the privacy policy ↗'],
+    ['privacy', 'Privacy', 'Read the privacy policy'],
     ['checks', 'How prices are checked', 'The company’s own page'],
-    ['developers', 'For developers', 'MCP server ↗'],
+    ['developers', 'For developers', 'MCP server'],
   ])('the %s settings page opens with a way back', async (name, title, words) => {
     mockParams = { view: name };
     const view = await render(inApp(PricesScreen));

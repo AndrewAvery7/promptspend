@@ -64,8 +64,8 @@ export interface CheaperResult {
 }
 
 /**
- * Current, non-alias, non-stale models that clear the bar and cost less than
- * `target` on the same workload.
+ * Current, non-alias, non-stale models that clear the bar and could stand in
+ * for `target`.
  *
  * Aliases are excluded because a routing alias and its target are one
  * purchasable model, and offering someone `gpt-5.6` as a saving over
@@ -76,6 +76,19 @@ export interface CheaperResult {
  * swap for one, nor one for a general model. They need the vendor's approval or
  * are configured for one field, so "cheaper" across that line is not the same job.
  */
+export function swapCandidates(catalog: Catalog, target: Model, bar: number | undefined): Model[] {
+  return catalog.models.filter(
+    (m) =>
+      !m.aliasOf &&
+      m.status === 'current' &&
+      m.id !== target.id &&
+      m.provenance.stale !== true &&
+      sameSpecialty(target, m) &&
+      (bar === undefined || (m.capabilityIndex !== undefined && m.capabilityIndex >= bar)),
+  );
+}
+
+/** Those of them that cost less than `target` on the same workload, cheapest first. */
 export function findCheaperModels(
   catalog: Catalog,
   target: Model,
@@ -86,15 +99,7 @@ export function findCheaperModels(
   const specialized = isSpecialized(target);
   const bar = specialized ? undefined : (options.minCapability ?? target.capabilityIndex);
 
-  const candidates = catalog.models.filter(
-    (m) =>
-      !m.aliasOf &&
-      m.status === 'current' &&
-      m.id !== target.id &&
-      m.provenance.stale !== true &&
-      sameSpecialty(target, m) &&
-      (bar === undefined || (m.capabilityIndex !== undefined && m.capabilityIndex >= bar)),
-  );
+  const candidates = swapCandidates(catalog, target, bar);
 
   if (candidates.length === 0) {
     return {

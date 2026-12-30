@@ -51,6 +51,13 @@ jest.mock('expo-tracking-transparency', () => {
   };
 });
 
+// The phone's safe areas come from a native module. Zero everywhere, unless a
+// test wraps its component in a SafeAreaInsetsContext.
+jest.mock(
+  'react-native-safe-area-context',
+  () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
+);
+
 // React Native's engine on the iPhone has no Intl.NumberFormat.formatToParts
 // (github.com/facebook/hermes/issues/1188). Node and Android do, so without this
 // a call to it passes every test here and breaks the screen on an iPhone.
