@@ -29,3 +29,18 @@ test('swaps both separators, never one, and keeps U.S. dollars', () => {
   expect(formatDay('2026-12-27')).toContain('27');
   expect(formatClock(new Date(2026, 11, 27, 21, 5), false)).toBe('21:05');
 });
+
+test('finds the separators in any region without formatToParts, as on the iPhone', () => {
+  expect('formatToParts' in Intl.NumberFormat.prototype).toBe(false);
+  const seen = ['en-IN', 'fr-FR', 'es-ES', 'pt-BR', 'ar-EG'].map((next) => {
+    setRegionForTests(next);
+    return `${formatMoney(12345)} ${formatMoney(0.089)}`;
+  });
+  expect(seen).toEqual([
+    '$12,345 $0.089',
+    '$12\u202f345 $0,089',
+    '$12.345 $0,089',
+    '$12.345 $0,089',
+    '$12\u066c345 $0\u066b089',
+  ]);
+});
