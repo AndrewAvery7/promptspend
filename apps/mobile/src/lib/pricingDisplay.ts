@@ -26,3 +26,9 @@ export function modelRateDisplay(model: Model, asOf: Date): ModelRateDisplay {
     standardLabel,
   };
 }
+
+/** "$2.00 in · $10.00 out", per million tokens, at the price that applies on the day. */
+export function ratesLine(model: Model, asOf: Date): string {
+  const { input, output } = modelRateDisplay(model, asOf);
+  return `${input} in · ${output} out`;
+}

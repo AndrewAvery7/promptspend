@@ -14,6 +14,7 @@ export * from './pricing/tolerant';
 export * from './pricing/types';
 export * from './images/types';
 export * from './video/types';
+export * from './receipt/example';
 export * from './receipt/share';
 export * from './receipt/spec';
 export * from './tokenize/estimate';

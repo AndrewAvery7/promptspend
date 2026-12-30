@@ -1,5 +1,5 @@
 import * as WebBrowser from 'expo-web-browser';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Ionicons from '@/components/Icon';
 import { useMemo, useState } from 'react';
 import {
   Modal,

@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Clipboard from 'expo-clipboard';
 import { useIsFocused, useRouter } from 'expo-router';
 import * as Sharing from 'expo-sharing';
@@ -7,7 +6,6 @@ import { useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Platform,
-  Pressable,
   ScrollView,
   Share,
   StyleSheet,
@@ -20,10 +18,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { captureRef } from 'react-native-view-shot';
 
 import {
-  DEFAULT_SHARE_RECEIPT,
+  exampleShareReceipt,
   parseShareReceipt,
   RECEIPT_PAGE_URL,
-  RECEIPT_SPEC_VERSION,
   renderReceiptInstructions,
   SHARE_RECEIPT_LIMITS,
   type ShareReceiptData,
@@ -31,30 +28,35 @@ import {
 
 import { AboveKeyboard } from '@/components/AboveKeyboard';
 import { AppText as Text } from '@/components/AppText';
-import { AppFooter } from '@/components/AppFooter';
-import { AppearanceSheet, CommandSheet, GlobalActions, type AppSection } from '@/components/AppChrome';
-import { TourTarget, useGuidedTour } from '@/components/GuidedTour';
+import { TourTarget } from '@/components/GuidedTour';
+import { LiveText } from '@/components/Live';
+import { BRAND_COLORS, Logo } from '@/components/Logo';
+import { SearchButton } from '@/components/SearchButton';
+import { Sheet } from '@/components/Sheet';
+import { Button, Card, ScreenHeader, useUiStyles } from '@/components/ui';
 import { WebDocumentHead } from '@/components/WebDocumentHead';
 import { APP_ROUTES, helpHref } from '@/lib/routes';
 import { trackEvent } from '@/lib/usageStats';
-import { toggleComparisonSelection } from '@/lib/comparison';
 import { useLaunchState } from '@/state/useLaunchState';
+import { pricingDate } from '@/state/useScenarioPricing';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
-import { LiveText } from '@/components/Live';
 
 export { ScreenErrorBoundary as ErrorBoundary } from '@/components/ErrorScreen';
 
 const FIELDS: { key: keyof ShareReceiptData; label: string }[] = [
   { key: 'conversation', label: 'Conversation' },
   { key: 'estimatedTokens', label: 'Estimated tokens' },
-  { key: 'currentModel', label: 'Current model' },
+  { key: 'currentModel', label: 'Model' },
   { key: 'estimatedCost', label: 'Estimated cost' },
   { key: 'alternativeModel', label: 'Lower-cost model to test' },
-  { key: 'alternativeCost', label: 'Alternative cost' },
+  { key: 'alternativeCost', label: 'Its cost' },
   { key: 'priceDifference', label: 'Price difference' },
-  { key: 'note', label: 'Assumption note' },
+  { key: 'note', label: 'Note' },
 ];
+
+/** What a reply says when the assistant could not tell. */
+const UNKNOWN = /^(unknown|ambiguous|not (provided|established|available)|current pricing|n\/?a\b|-$)/i;
 
 export default function ReceiptScreen() {
   const focused = useIsFocused();
@@ -63,79 +65,85 @@ export default function ReceiptScreen() {
 
 function ReceiptContent() {
   const router = useRouter();
-  const { startTour } = useGuidedTour();
   const { theme } = useMobileTheme();
+  const ui = useUiStyles();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const launch = useLaunchState();
   const receiptRef = useRef<HostInstance>(null);
-  const [appearanceOpen, setAppearanceOpen] = useState(false);
-  const [commandOpen, setCommandOpen] = useState(false);
-  const [assistantResult, setAssistantResult] = useState('');
-  const [data, setData] = useState<ShareReceiptData>(DEFAULT_SHARE_RECEIPT);
-  const [imported, setImported] = useState(false);
+  const [reply, setReply] = useState('');
+  const [typing, setTyping] = useState(false);
+  const [data, setData] = useState<ShareReceiptData | null>(null);
+  const [example, setExample] = useState(false);
   const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState('');
   const [sharing, setSharing] = useState(false);
-  const navigateToSection = (section: AppSection) => router.navigate(APP_ROUTES[section]);
+  const catalog = launch.catalogResult?.catalog;
 
-  const importResult = (value: string) => {
+  const readReply = (value: string) => {
     try {
-      const parsed = parseShareReceipt(value);
-      setData(parsed);
-      setImported(true);
-      setAssistantResult('');
-      setNotice('Receipt imported. Review every field before sharing.');
+      setData(parseShareReceipt(value));
+      setExample(false);
+      setReply('');
+      setTyping(false);
+      setNotice('');
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'The receipt could not be imported.');
+      setNotice(error instanceof Error ? error.message : 'That reply could not be read.');
     }
   };
 
-  const copyInstructions = async () => {
+  const copyMessage = async () => {
     try {
       await Clipboard.setStringAsync(renderReceiptInstructions());
-      setNotice(
-        'Audit instructions copied. Paste them as the next message in the conversation you want to audit.',
-      );
+      setNotice('Copied. Paste it as the next message in your chat.');
     } catch {
-      setNotice('The instructions could not be copied. Please try again.');
+      setNotice('The message could not be copied. Please try again.');
     }
   };
 
-  const pasteResult = async () => {
+  const pasteReply = async () => {
     try {
       const value = await Clipboard.getStringAsync();
-      setAssistantResult(value.slice(0, SHARE_RECEIPT_LIMITS.input));
-      importResult(value);
+      setReply(value.slice(0, SHARE_RECEIPT_LIMITS.input));
+      readReply(value);
     } catch {
-      setNotice('PromptSpend could not read the clipboard. Paste the share block into the field instead.');
+      setTyping(true);
+      setNotice('The clipboard could not be read. Paste the reply into the box instead.');
     }
   };
 
-  const shareInstructions = async () => {
+  const sendMessage = async () => {
     try {
-      await Share.share({
-        message: renderReceiptInstructions(),
-        title: 'PromptSpend conversation audit instructions',
-      });
+      await Share.share({ message: renderReceiptInstructions(), title: 'PromptSpend It' });
       trackEvent({ name: 'share', content: 'audit_instructions', method: 'text' });
     } catch {
-      setNotice('The system share menu could not open. Use Copy audit instructions instead.');
+      setNotice('The share menu could not open. Use Copy message instead.');
     }
+  };
+
+  const showExample = () => {
+    const sample = catalog && exampleShareReceipt(catalog, pricingDate(launch.pricingDay));
+    if (!sample) {
+      setNotice('The example needs current prices. Check your connection and try again.');
+      return;
+    }
+    setNotice('');
+    setData(sample);
+    setExample(true);
   };
 
   const shareText = async () => {
-    if (!imported) return;
+    if (!data || example) return;
     try {
       await Share.share({ message: receiptText(data), title: 'My PromptSpend Receipt' });
       trackEvent({ name: 'share', content: 'conversation_receipt', method: 'text' });
     } catch {
-      setNotice('The system share menu could not open.');
+      setNotice('The share menu could not open.');
     }
   };
 
   const shareImage = async () => {
-    if (!imported || !receiptRef.current || sharing) return;
+    if (!data || example || !receiptRef.current || sharing) return;
     if (Platform.OS === 'web') {
       setNotice('Image sharing is available in the installed iOS and Android apps.');
       return;
@@ -157,7 +165,7 @@ function ReceiptContent() {
       });
       trackEvent({ name: 'share', content: 'conversation_receipt', method: 'image' });
     } catch (error) {
-      Alert.alert('Receipt sharing is unavailable', error instanceof Error ? error.message : 'Try again.');
+      Alert.alert('Sharing is unavailable', error instanceof Error ? error.message : 'Try again.');
     } finally {
       setSharing(false);
     }
@@ -166,8 +174,8 @@ function ReceiptContent() {
   return (
     <>
       <WebDocumentHead
-        description="Audit an existing AI conversation and create a private, shareable cost receipt."
-        title="PromptSpend Receipt"
+        description="See roughly what an AI chat you already had cost. Nothing is uploaded."
+        title="PromptSpend It"
       />
       <SafeAreaView edges={['top', 'right', 'left']} style={styles.safeArea}>
         <AboveKeyboard>
@@ -176,305 +184,225 @@ function ReceiptContent() {
             keyboardShouldPersistTaps="handled"
             ref={scrollRef}
           >
-            <View style={styles.header}>
-              <Pressable
-                accessibilityLabel="Return to Home"
-                accessibilityRole="button"
-                onPress={() => router.navigate(APP_ROUTES.home)}
-                style={({ pressed }) => [styles.brand, pressed && styles.pressed]}
-              >
-                <View style={styles.brandMark}>
-                  <View style={styles.brandMarkInner} />
-                </View>
-                <Text style={styles.brandName}>PromptSpend</Text>
-              </Pressable>
-              <GlobalActions
-                onAppearance={() => setAppearanceOpen(true)}
-                onSearch={() => setCommandOpen(true)}
-                onTour={startTour}
+            <TourTarget id="receipt-audit" scrollRef={scrollRef}>
+              <ScreenHeader
+                actions={<SearchButton />}
+                onBack={() => router.navigate(APP_ROUTES.home)}
+                title="PromptSpend It"
               />
-            </View>
+              <Text style={ui.body}>See roughly what a finished AI chat cost. Nothing is uploaded.</Text>
+            </TourTarget>
 
-            <View style={styles.hero}>
-              <TourTarget id="receipt-audit" scrollRef={scrollRef} style={styles.heroIntro}>
-                <Text style={styles.eyebrow}>PROMPTSPEND RECEIPT · v{RECEIPT_SPEC_VERSION}</Text>
-                <Text accessibilityRole="header" style={styles.title}>
-                  Your prompt has a price tag.
-                </Text>
-                <Text style={styles.summary}>
-                  Audit a conversation that already happened, then turn the assistant’s structured answer into
-                  a private receipt generated on this device.
-                </Text>
-              </TourTarget>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.navigate(helpHref('receipt-overview'))}
-                style={({ pressed }) => [styles.helpButton, pressed && styles.pressed]}
-              >
-                <Ionicons color={theme.accent} name="help-circle-outline" size={19} />
-                <Text style={styles.helpText}>How PromptSpend Receipt works</Text>
-              </Pressable>
-            </View>
-
-            <Step number="1" styles={styles} title="Send the audit instructions">
-              <Text style={styles.body}>
-                Open the existing AI conversation you want to audit. Copy or share the instructions below and
-                send them as the next message. The instructions explicitly exclude themselves, hidden prompts,
-                tools, and private metadata.
+            <Card title="1. Copy this message into your chat">
+              <Text style={ui.body}>
+                It asks your AI to add up the chat above it and reply with a short receipt. You can read all
+                of it before you send it.
               </Text>
-              <View style={styles.actionRow}>
-                <Action
+              <View style={styles.buttons}>
+                <Button
                   icon="copy-outline"
-                  label="Copy instructions"
-                  onPress={() => void copyInstructions()}
-                  primary
-                  styles={styles}
+                  kind="primary"
+                  label="Copy message"
+                  onPress={() => void copyMessage()}
+                  style={styles.grow}
                 />
-                <Action
+                <Button
                   icon="share-outline"
-                  label="Share instructions"
-                  onPress={() => void shareInstructions()}
-                  styles={styles}
+                  label="Send it"
+                  onPress={() => void sendMessage()}
+                  style={styles.grow}
                 />
               </View>
-            </Step>
+            </Card>
 
-            <Step number="2" styles={styles} title="Import the assistant’s share block">
-              <Text style={styles.body}>
-                Copy only the fenced <Text style={styles.strong}>promptspend-receipt</Text> JSON block from
-                the assistant’s answer. PromptSpend validates it locally and never uploads or saves the pasted
-                result.
-              </Text>
-              <TextInput
-                accessibilityLabel="Assistant receipt JSON"
-                autoCapitalize="none"
-                autoCorrect={false}
-                maxLength={SHARE_RECEIPT_LIMITS.input}
-                multiline
-                onChangeText={setAssistantResult}
-                placeholder={'```promptspend-receipt\n{ "conversation": "47 visible turns", ... }\n```'}
-                placeholderTextColor={theme.mutedText}
-                style={styles.input}
-                value={assistantResult}
-              />
-              <View style={styles.actionRow}>
-                <Action
+            <Card title="2. Copy the AI’s reply, then come back">
+              <Text style={ui.body}>The reply is read on this phone. It is not uploaded or saved.</Text>
+              <View style={styles.buttons}>
+                <Button
                   icon="clipboard-outline"
-                  label="Import clipboard"
-                  onPress={() => void pasteResult()}
-                  primary
-                  styles={styles}
+                  label="Paste reply"
+                  onPress={() => void pasteReply()}
+                  style={styles.grow}
                 />
-                <Action
-                  icon="download-outline"
-                  label="Import pasted JSON"
-                  onPress={() => importResult(assistantResult)}
-                  styles={styles}
-                />
+                {!typing && (
+                  <Button
+                    kind="plain"
+                    label="Use a text box"
+                    onPress={() => setTyping(true)}
+                    style={styles.grow}
+                  />
+                )}
               </View>
-            </Step>
+              {typing && (
+                <>
+                  <TextInput
+                    accessibilityLabel="The AI’s reply"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    maxLength={SHARE_RECEIPT_LIMITS.input}
+                    multiline
+                    onChangeText={setReply}
+                    placeholder="Paste the whole reply here"
+                    placeholderTextColor={theme.mutedText}
+                    style={styles.input}
+                    value={reply}
+                  />
+                  <Button disabled={!reply.trim()} label="Read this reply" onPress={() => readReply(reply)} />
+                </>
+              )}
+            </Card>
 
             {notice ? <LiveText style={styles.notice}>{notice}</LiveText> : null}
 
-            <Step number="3" styles={styles} title="Review before sharing">
-              <Text style={styles.body}>
-                This is an estimate, not an invoice. Unknown models, ranges, unavailable prices, and quality
-                caveats remain visible rather than being converted into false precision.
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded: editing }}
-                onPress={() => setEditing((value) => !value)}
-                style={({ pressed }) => [styles.editToggle, pressed && styles.pressed]}
-              >
-                <Text style={styles.editToggleText}>
-                  {editing ? 'Hide editable fields' : 'Review or edit receipt fields'}
-                </Text>
-                <Ionicons color={theme.accent} name={editing ? 'chevron-up' : 'chevron-down'} size={20} />
-              </Pressable>
-              {editing &&
-                FIELDS.map(({ key, label }) => (
-                  <View key={key} style={styles.field}>
-                    <Text style={styles.fieldLabel}>{label}</Text>
-                    <TextInput
-                      accessibilityLabel={label}
-                      maxLength={key === 'note' ? SHARE_RECEIPT_LIMITS.note : SHARE_RECEIPT_LIMITS.field}
-                      onChangeText={(value) => setData((current) => ({ ...current, [key]: value }))}
-                      style={[styles.fieldInput, key === 'note' && styles.fieldInputMultiline]}
-                      multiline={key === 'note'}
-                      value={data[key]}
+            {data ? (
+              <Card title={example ? 'An example' : '3. Your chat'}>
+                <Result data={data} />
+                {!example && (
+                  <View style={styles.buttons}>
+                    <Button
+                      disabled={sharing}
+                      icon="image-outline"
+                      label={sharing ? 'Making the picture…' : 'Share picture'}
+                      onPress={() => void shareImage()}
+                      style={styles.grow}
+                    />
+                    <Button
+                      icon="text-outline"
+                      label="Share as text"
+                      onPress={() => void shareText()}
+                      style={styles.grow}
+                    />
+                    <Button
+                      icon="create-outline"
+                      kind="plain"
+                      label="Correct a detail"
+                      onPress={() => setEditing(true)}
+                      style={styles.grow}
                     />
                   </View>
-                ))}
-            </Step>
+                )}
+                <ReceiptPicture data={data} pictureRef={receiptRef} />
+              </Card>
+            ) : null}
 
-            <View
-              accessible
-              accessibilityRole="image"
-              accessibilityLabel={receiptAccessibilityLabel(data)}
-              style={styles.previewFrame}
-            >
-              <View collapsable={false} ref={receiptRef} style={styles.receipt}>
-                <Text allowFontScaling={false} style={styles.receiptBrand}>
-                  PROMPTSPEND
-                </Text>
-                <Text allowFontScaling={false} style={styles.receiptEyebrow}>
-                  YOUR AI RECEIPT
-                </Text>
-                <Text allowFontScaling={false} style={styles.receiptTitle}>
-                  YOUR PROMPT{`\n`}HAS A PRICE TAG.
-                </Text>
-                {FIELDS.slice(0, 6).map(({ key, label }) => (
-                  <View key={key} style={styles.receiptRow}>
-                    <Text allowFontScaling={false} style={styles.receiptLabel}>
-                      {label.toUpperCase()}
-                    </Text>
-                    <Text allowFontScaling={false} style={styles.receiptValue}>
-                      {data[key]}
-                    </Text>
-                  </View>
-                ))}
-                <View style={styles.difference}>
-                  <Text allowFontScaling={false} style={styles.receiptLabel}>
-                    PRICE DIFFERENCE
-                  </Text>
-                  <Text allowFontScaling={false} style={styles.differenceValue}>
-                    {data.priceDifference}
-                  </Text>
-                </View>
-                <Text allowFontScaling={false} style={styles.receiptNote}>
-                  {data.note}
-                </Text>
-                <Text allowFontScaling={false} style={styles.receiptUrl}>
-                  PROMPTSPEND.COM
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.shareActions}>
-              <Action
-                disabled={!imported || sharing}
-                icon="image-outline"
-                label={sharing ? 'Creating PNG…' : 'Share receipt image'}
-                onPress={() => void shareImage()}
-                primary
-                styles={styles}
-              />
-              <Action
-                disabled={!imported}
-                icon="text-outline"
-                label="Share readable text"
-                onPress={() => void shareText()}
-                styles={styles}
-              />
-            </View>
-            {!imported && (
-              <Text style={styles.privateNote}>
-                Sharing unlocks after a valid assistant result is imported. Nothing on this screen is
-                persisted.
-              </Text>
-            )}
-            <Pressable
+            {!data && <Button icon="eye-outline" kind="plain" label="See an example" onPress={showExample} />}
+            <Button
+              kind="plain"
+              label="How this works"
+              onPress={() => router.navigate(helpHref('receipt-overview'))}
+            />
+            <Button
               accessibilityRole="link"
+              kind="plain"
+              label="Read the full message on the website ↗"
               onPress={() => {
                 trackEvent({ name: 'link_open', link: 'receipt_page' });
                 void WebBrowser.openBrowserAsync(RECEIPT_PAGE_URL).catch(() =>
-                  setNotice('The specification could not open. Check your connection and try again.'),
+                  setNotice('The website could not open. Check your connection and try again.'),
                 );
               }}
-              style={styles.websiteLink}
-            >
-              <Text style={styles.helpText}>Open the complete specification and demonstration ↗</Text>
-            </Pressable>
-            <AppFooter />
+            />
           </ScrollView>
         </AboveKeyboard>
       </SafeAreaView>
-      <AppearanceSheet onClose={() => setAppearanceOpen(false)} visible={appearanceOpen} />
-      {launch.catalogResult?.catalog && (
-        <CommandSheet
-          catalog={launch.catalogResult.catalog}
-          favoriteIds={launch.favorites}
-          onClose={() => setCommandOpen(false)}
-          onHelp={(id) => router.navigate(helpHref(id))}
-          onHome={() => router.navigate(APP_ROUTES.home)}
-          onReset={launch.resetScenario}
-          onSection={navigateToSection}
-          onSelectModel={(id) => {
-            launch.setSelectedId(id);
-            router.navigate(APP_ROUTES.estimate);
-          }}
-          onToggleComparison={(id) => {
-            const next = toggleComparisonSelection(launch.comparisonIds, id);
-            if (next.accepted) launch.setComparisonIds(next.selectedIds);
-          }}
-          onToggleFavorite={(id) => void launch.toggleFavorite(id)}
-          onTour={startTour}
-          selectedComparisonIds={launch.comparisonIds}
-          visible={commandOpen}
-        />
+      {data && (
+        <Sheet onClose={() => setEditing(false)} size="tall" title="Correct a detail" visible={editing}>
+          <ScrollView contentContainerStyle={styles.fields} keyboardShouldPersistTaps="handled">
+            {FIELDS.map(({ key, label }) => (
+              <View key={key} style={styles.field}>
+                <Text style={ui.note}>{label}</Text>
+                <TextInput
+                  accessibilityLabel={label}
+                  maxLength={key === 'note' ? SHARE_RECEIPT_LIMITS.note : SHARE_RECEIPT_LIMITS.field}
+                  multiline={key === 'note'}
+                  onChangeText={(value) => setData((current) => current && { ...current, [key]: value })}
+                  style={styles.fieldInput}
+                  value={data[key]}
+                />
+              </View>
+            ))}
+          </ScrollView>
+        </Sheet>
       )}
     </>
   );
 }
 
-function Step({
-  children,
-  number,
-  styles,
-  title,
-}: {
-  children: React.ReactNode;
-  number: string;
-  styles: Styles;
-  title: string;
-}) {
+/** The cost first, then what is known, then one line for what is missing. */
+function Result({ data }: { data: ShareReceiptData }) {
+  const { theme } = useMobileTheme();
+  const ui = useUiStyles();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const known = (value: string) => value.trim() !== '' && !UNKNOWN.test(value.trim());
+  const missing = [
+    !known(data.currentModel) && 'which model it used',
+    !known(data.estimatedCost) && 'a cost',
+    !known(data.estimatedTokens) && 'how many tokens it used',
+  ].filter((item): item is string => item !== false);
   return (
-    <View style={styles.step}>
-      <View style={styles.stepHeader}>
-        <View style={styles.stepNumber}>
-          <Text style={styles.stepNumberText}>{number}</Text>
-        </View>
-        <Text accessibilityRole="header" style={styles.stepTitle}>
-          {title}
+    <View style={styles.result}>
+      <Text style={known(data.estimatedCost) ? styles.cost : styles.noCost}>
+        {known(data.estimatedCost) ? data.estimatedCost : 'No cost yet'}
+      </Text>
+      <Text style={ui.body}>
+        {[data.conversation, data.currentModel, data.estimatedTokens].filter(known).join(' · ')}
+      </Text>
+      {missing.length > 0 && (
+        <Text style={ui.note}>
+          The AI could not tell {missing.join(' or ')}. Tap Correct a detail if you know.
         </Text>
-      </View>
-      {children}
+      )}
+      {known(data.alternativeModel) && known(data.alternativeCost) && (
+        <Text style={ui.body}>
+          Same chat with {data.alternativeModel}: {data.alternativeCost}
+        </Text>
+      )}
+      <Text style={ui.note}>{data.note}</Text>
     </View>
   );
 }
 
-function Action({
-  disabled = false,
-  icon,
-  label,
-  onPress,
-  primary = false,
-  styles,
+/** The picture that is shared: brand colors whatever the phone's theme, nothing under 9 points. */
+function ReceiptPicture({
+  data,
+  pictureRef,
 }: {
-  disabled?: boolean;
-  icon: React.ComponentProps<typeof Ionicons>['name'];
-  label: string;
-  onPress: () => void;
-  primary?: boolean;
-  styles: Styles;
+  data: ShareReceiptData;
+  pictureRef: React.RefObject<HostInstance | null>;
 }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.action,
-        primary && styles.actionPrimary,
-        disabled && styles.disabled,
-        pressed && styles.pressed,
-      ]}
+    <View
+      accessibilityLabel={`PromptSpend Receipt. ${receiptText(data)}`}
+      accessibilityRole="image"
+      accessible
+      style={picture.frame}
     >
-      <Ionicons color={primary ? '#FFFFFF' : styles.actionText.color} name={icon} size={19} />
-      <Text style={[styles.actionText, primary && styles.actionTextPrimary]}>{label}</Text>
-    </Pressable>
+      <View collapsable={false} ref={pictureRef} style={picture.paper}>
+        <Logo fixed markSize={26} textSize={16} />
+        <Text allowFontScaling={false} style={picture.title}>
+          What this chat cost
+        </Text>
+        <Text allowFontScaling={false} style={picture.cost}>
+          {data.estimatedCost}
+        </Text>
+        {FIELDS.filter(({ key }) => key !== 'estimatedCost' && key !== 'note').map(({ key, label }) => (
+          <View key={key} style={picture.row}>
+            <Text allowFontScaling={false} style={picture.label}>
+              {label}
+            </Text>
+            <Text allowFontScaling={false} style={picture.value}>
+              {data[key]}
+            </Text>
+          </View>
+        ))}
+        <Text allowFontScaling={false} style={picture.note}>
+          {data.note}
+        </Text>
+        <Text allowFontScaling={false} style={picture.url}>
+          promptspend.com
+        </Text>
+      </View>
+    </View>
   );
 }
 
@@ -482,166 +410,71 @@ function receiptText(data: ShareReceiptData): string {
   return `PromptSpend Receipt\n\nConversation: ${data.conversation}\nEstimated tokens: ${data.estimatedTokens}\nCurrent model: ${data.currentModel}\nEstimated cost: ${data.estimatedCost}\nLower-cost model to test: ${data.alternativeModel}\nAlternative cost: ${data.alternativeCost}\nPrice difference: ${data.priceDifference}\n\n${data.note}\n\nEstimate, not invoice. promptspend.com`;
 }
 
-function receiptAccessibilityLabel(data: ShareReceiptData): string {
-  return `PromptSpend Receipt. ${receiptText(data)}`;
-}
-
-type Styles = ReturnType<typeof createStyles>;
 function createStyles(theme: MobileTheme) {
   return StyleSheet.create({
     safeArea: { backgroundColor: theme.background, flex: 1 },
     content: {
       alignSelf: 'center',
-      gap: 16,
-      maxWidth: 760,
+      gap: 20,
+      maxWidth: 640,
       paddingBottom: 40,
-      paddingHorizontal: 18,
+      paddingHorizontal: 20,
       width: '100%',
     },
-    header: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 12,
-      justifyContent: 'space-between',
-      paddingTop: 10,
-    },
-    brand: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, gap: 10, minHeight: 48 },
-    brandMark: {
-      alignItems: 'center',
-      backgroundColor: theme.accent,
-      borderRadius: 10,
-      height: 42,
-      justifyContent: 'center',
-      width: 42,
-    },
-    brandMarkInner: { borderColor: theme.onAccent, borderRadius: 3, borderWidth: 2, height: 19, width: 19 },
-    brandName: { color: theme.text, flexShrink: 1, fontSize: 21, fontWeight: '900' },
-    hero: { gap: 12, paddingVertical: 14 },
-    heroIntro: { gap: 12 },
-    eyebrow: { color: theme.accent, fontSize: 12, fontWeight: '900', letterSpacing: 1.3 },
-    title: { color: theme.text, fontSize: 38, fontWeight: '900', letterSpacing: -1.2, lineHeight: 44 },
-    summary: { color: theme.mutedText, fontSize: 17, lineHeight: 25 },
-    helpButton: {
-      alignItems: 'center',
-      alignSelf: 'flex-start',
-      flexDirection: 'row',
-      gap: 7,
-      minHeight: 48,
-    },
-    helpText: { color: theme.accent, fontSize: 14, fontWeight: '800' },
-    step: {
-      backgroundColor: theme.surface,
-      borderColor: theme.border,
-      borderRadius: 16,
-      borderWidth: 1,
-      gap: 13,
-      padding: 18,
-    },
-    stepHeader: { alignItems: 'center', flexDirection: 'row', gap: 11 },
-    stepNumber: {
-      alignItems: 'center',
-      backgroundColor: theme.accentSoft,
-      borderRadius: 10,
-      height: 34,
-      justifyContent: 'center',
-      width: 34,
-    },
-    stepNumberText: { color: theme.accent, fontWeight: '900' },
-    stepTitle: { color: theme.text, flex: 1, fontSize: 20, fontWeight: '900', lineHeight: 25 },
-    body: { color: theme.mutedText, fontSize: 14, lineHeight: 21 },
-    strong: { color: theme.text, fontWeight: '800' },
-    actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
-    action: {
-      alignItems: 'center',
-      borderColor: theme.accent,
-      borderRadius: 11,
-      borderWidth: 1,
-      flexDirection: 'row',
-      flexGrow: 1,
-      gap: 7,
-      justifyContent: 'center',
-      minHeight: 50,
-      minWidth: 180,
-      paddingHorizontal: 12,
-      paddingVertical: 12,
-    },
-    actionPrimary: { backgroundColor: theme.accent },
-    actionText: { color: theme.accent, flexShrink: 1, fontSize: 14, fontWeight: '800' },
-    actionTextPrimary: { color: theme.onAccent },
+    buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    grow: { flexGrow: 1 },
     input: {
       backgroundColor: theme.surfaceRaised,
       borderColor: theme.borderStrong,
-      borderRadius: 11,
+      borderRadius: 12,
       borderWidth: 1,
       color: theme.text,
-      fontSize: 13,
-      lineHeight: 19,
-      minHeight: 150,
+      fontSize: 15,
+      lineHeight: 21,
+      minHeight: 96,
       padding: 12,
       textAlignVertical: 'top',
     },
-    notice: {
-      backgroundColor: theme.accentSoft,
-      borderRadius: 11,
-      color: theme.accent,
-      fontSize: 13,
-      fontWeight: '800',
-      lineHeight: 19,
-      padding: 12,
+    notice: { color: theme.text, fontSize: 15, lineHeight: 22 },
+    result: { gap: 6 },
+    cost: {
+      color: theme.text,
+      fontSize: 36,
+      fontVariant: ['tabular-nums'],
+      fontWeight: '700',
+      lineHeight: 44,
     },
-    editToggle: {
-      alignItems: 'center',
-      borderColor: theme.border,
-      borderRadius: 10,
-      borderWidth: 1,
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      minHeight: 48,
-      paddingHorizontal: 12,
-    },
-    editToggleText: { color: theme.accent, flex: 1, fontSize: 14, fontWeight: '800' },
+    noCost: { color: theme.text, fontSize: 24, fontWeight: '700', lineHeight: 30 },
+    fields: { gap: 14, padding: 20 },
     field: { gap: 6 },
-    fieldLabel: { color: theme.text, fontSize: 13, fontWeight: '800' },
     fieldInput: {
-      backgroundColor: theme.surfaceRaised,
+      backgroundColor: theme.surface,
       borderColor: theme.borderStrong,
-      borderRadius: 9,
+      borderRadius: 12,
       borderWidth: 1,
       color: theme.text,
-      minHeight: 46,
-      paddingHorizontal: 11,
-      paddingVertical: 9,
+      fontSize: 16,
+      minHeight: 48,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
     },
-    fieldInputMultiline: { minHeight: 72, textAlignVertical: 'top' },
-    previewFrame: { alignItems: 'center', backgroundColor: '#DCE4F0', borderRadius: 20, padding: 12 },
-    receipt: {
-      backgroundColor: '#FBFAF7',
-      borderRadius: 14,
-      gap: 8,
-      maxWidth: 520,
-      padding: 20,
-      width: '100%',
-    },
-    receiptBrand: { color: '#2456E6', fontSize: 17, fontWeight: '900', letterSpacing: 0.4 },
-    receiptEyebrow: { color: '#2456E6', fontSize: 8, fontWeight: '900', letterSpacing: 1.8, marginTop: 4 },
-    receiptTitle: { color: '#171A21', fontSize: 27, fontWeight: '900', letterSpacing: -0.9, lineHeight: 31 },
-    receiptRow: {
-      borderTopColor: '#D6D2CC',
-      borderTopWidth: StyleSheet.hairlineWidth,
-      gap: 2,
-      paddingTop: 7,
-    },
-    receiptLabel: { color: '#666B76', fontSize: 7, fontWeight: '900', letterSpacing: 0.7 },
-    receiptValue: { color: '#171A21', fontSize: 12, fontWeight: '800', lineHeight: 16 },
-    difference: { borderTopColor: '#A8A8AA', borderTopWidth: 1, gap: 2, marginTop: 2, paddingTop: 8 },
-    differenceValue: { color: '#2456E6', fontSize: 22, fontWeight: '900', lineHeight: 26 },
-    receiptNote: { color: '#666B76', fontSize: 8, lineHeight: 11 },
-    receiptUrl: { color: '#171A21', fontSize: 12, fontWeight: '900', letterSpacing: 0.8, marginTop: 'auto' },
-    shareActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
-    privateNote: { color: theme.mutedText, fontSize: 12, lineHeight: 18, textAlign: 'center' },
-    websiteLink: { alignItems: 'center', minHeight: 48, justifyContent: 'center' },
-    disabled: { opacity: 0.45 },
-    pressed: { opacity: 0.68 },
   });
 }
+
+const picture = StyleSheet.create({
+  frame: { alignItems: 'center', backgroundColor: '#EBEFF5', borderRadius: 12, padding: 12 },
+  paper: { backgroundColor: '#FFFFFF', borderRadius: 12, gap: 8, maxWidth: 420, padding: 20, width: '100%' },
+  title: { color: BRAND_COLORS.word, fontSize: 18, fontWeight: '700', lineHeight: 24, marginTop: 8 },
+  cost: {
+    color: BRAND_COLORS.word,
+    fontSize: 34,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '700',
+    lineHeight: 42,
+  },
+  row: { borderTopColor: '#DCE2EB', borderTopWidth: 1, gap: 2, paddingTop: 8 },
+  label: { color: '#5F6B78', fontSize: 11, lineHeight: 15 },
+  value: { color: BRAND_COLORS.word, fontSize: 14, fontWeight: '600', lineHeight: 19 },
+  note: { color: '#5F6B78', fontSize: 11, lineHeight: 16 },
+  url: { color: BRAND_COLORS.word, fontSize: 12, fontWeight: '700', lineHeight: 16 },
+});

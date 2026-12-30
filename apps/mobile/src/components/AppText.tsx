@@ -1,4 +1,12 @@
-import { Platform, StyleSheet, Text as NativeText, type TextProps, type TextStyle } from 'react-native';
+import type { Ref } from 'react';
+import {
+  Platform,
+  StyleSheet,
+  Text as NativeText,
+  type HostInstance,
+  type TextProps,
+  type TextStyle,
+} from 'react-native';
 
 export const FONT_FAMILIES = {
   body: 'IBM Plex Sans',
@@ -43,7 +51,7 @@ export const TYPE_ROLES = {
  * face while every other label inherits the body family. Font scaling remains
  * enabled and deliberately uncapped for Dynamic Type and Android font scaling.
  */
-export function AppText({ accessibilityRole, style, ...props }: TextProps) {
+export function AppText({ accessibilityRole, style, ...props }: TextProps & { ref?: Ref<HostInstance> }) {
   const flattened = StyleSheet.flatten(style) as TextStyle | undefined;
   const isNumeric = flattened?.fontVariant?.includes('tabular-nums') ?? false;
   const fontFamily =

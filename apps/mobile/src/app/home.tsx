@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Ionicons, { type IconName } from '@/components/Icon';
 import {
   ActivityIndicator,
   Alert,
@@ -19,14 +19,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { checkedPhrase, priceModel, type Model } from '@promptspend/core';
 
-import {
-  AppearanceSheet,
-  CommandSheet,
-  GlobalActions,
-  PricingTicker,
-  PricingTickerSpace,
-  type AppSection,
-} from '@/components/AppChrome';
+import { GlobalActions, PricingTicker, PricingTickerSpace } from '@/components/AppChrome';
+import { AppearanceSheet } from '@/components/AppearanceSheet';
+import { SearchSheet, type AppSection } from '@/components/SearchSheet';
 import { FreshnessChip } from '@/components/FreshnessChip';
 import { ContextualHelpLink } from '@/components/HelpCenter';
 import { SectionSwitcher } from '@/components/SectionSwitcher';
@@ -46,6 +41,7 @@ import {
   type ScenarioPreset,
   useLaunchState,
 } from '@/state/useLaunchState';
+import { pricingDate } from '@/state/useScenarioPricing';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import { LiveText, LiveView } from '@/components/Live';
@@ -700,7 +696,8 @@ export default function HomeScreen() {
         />
         <AppearanceSheet onClose={() => setAppearanceOpen(false)} visible={appearanceOpen} />
         {catalog && (
-          <CommandSheet
+          <SearchSheet
+            asOf={pricingDate(launch.pricingDay)}
             catalog={catalog}
             favoriteIds={launch.favorites}
             onClose={() => setCommandOpen(false)}
@@ -914,7 +911,7 @@ function chooseModel(models: readonly Model[], selectedId: string): Model | null
   return models.find((model) => model.id === selectedId) ?? models[0] ?? null;
 }
 
-function presetIcon(id: string): keyof typeof Ionicons.glyphMap {
+function presetIcon(id: string): IconName {
   if (id === 'support') return 'headset-outline';
   if (id === 'documents') return 'document-text-outline';
   if (id === 'coding') return 'code-slash-outline';
