@@ -63,6 +63,44 @@ test.describe('PromptSpend Receipt', () => {
     expect(moved).toBeLessThan(0.1);
   });
 
+  test('paints its largest text once: the live page does not repaint it larger', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'only Chromium reports the largest paint');
+    // Google's test machine: its stand-in typeface is narrower than ours, and the
+    // page's own script arrives after the typefaces.
+    let swapped = 0;
+    await page.route('**/assets/*.css', async (route) => {
+      const response = await route.fetch();
+      const css = await response.text();
+      const narrow = css.replace(/ui-sans-serif,\s*system-ui/g, "'Narrow Stand-in'");
+      if (narrow !== css) swapped++;
+      const face = `@font-face{font-family:'Narrow Stand-in';size-adjust:85%;src:local('Arial'),local('Liberation Sans'),local('DejaVu Sans'),local('Helvetica')}`;
+      await route.fulfill({ response, body: narrow + face });
+    });
+    await page.route('**/assets/receipt-*.js', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
+    await page.addInitScript(() => {
+      const paints: string[] = [];
+      (window as unknown as { paints: string[] }).paints = paints;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as (PerformanceEntry & { element?: Element | null })[])
+          paints.push(entry.element?.closest('.home-shell') ? 'page' : `script: ${entry.element?.className}`);
+      }).observe({ type: 'largest-contentful-paint', buffered: true });
+    });
+    await page.goto('/receipt/');
+    await expect(page.getByRole('status').filter({ hasText: 'Pricing source ready' })).toBeVisible();
+    await expect(page.locator('.home-shell')).toHaveCount(0);
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 300))));
+    const paints = await page.evaluate(() => (window as unknown as { paints: string[] }).paints);
+    expect(swapped).toBeGreaterThan(0);
+    expect(paints).toContain('page');
+    expect(paints.filter((paint) => paint !== 'page')).toEqual([]);
+  });
+
   test('copies exactly the visible Receipt object', async ({ page, context, browserName }) => {
     test.skip(browserName !== 'chromium', 'clipboard permissions are chromium-specific here');
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);

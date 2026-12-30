@@ -32,7 +32,8 @@
 
 /*
  * The same files under other names, with `font-display: block`, for the
- * homepage's pre-drawn hero only (`.home-shell .hero` in app.css).
+ * pre-drawn heroes only: the homepage's (`.home-shell .hero` in app.css) and
+ * PromptSpend It's (`.home-shell .receipt-hero` in receipt.css).
  *
  * That hero is in the HTML and the app draws it again once it loads
  * (src/components/HomeShell.tsx). With `swap`, the first drawing could come
@@ -41,7 +42,7 @@
  * largest paint from that second drawing, after the app's code (2.4-2.9 s on its
  * phone profile, November 2026). Holding this text until its face is ready
  * means the first drawing is already the final one. The 400, 600 and 700 faces
- * are preloaded on the homepage (vite.config.ts), and a file is only fetched
+ * are preloaded on both pages (vite.config.ts), and a file is only fetched
  * once whichever family asks for it first.
  */
 @font-face {

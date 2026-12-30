@@ -33,8 +33,10 @@ describe('overBudget', () => {
   });
 
   it('gives a page its own limit only where one is written down', () => {
-    expect(overBudget({ ...good, lcp: 3300 }, '/receipt/')).toEqual([]);
-    expect(overBudget({ ...good, lcp: 3600 }, '/receipt/')[0]).toContain('> 3500 ms');
+    expect(overBudget({ ...good, ownKb: 510 }, '/receipt/')).toEqual([]);
+    expect(overBudget({ ...good, ownKb: 510 }, '/about/')).toEqual(['download 510 KB > 400 KB']);
+    // The Receipt's headline is held to the same line as every other page's.
+    expect(overBudget({ ...good, lcp: 1600 }, '/receipt/')).toEqual(['largest paint 1600 ms > 1500 ms']);
     for (const path of Object.keys(PAGE_BUDGET)) expect(PAGES).toContain(path);
   });
 });

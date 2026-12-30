@@ -62,13 +62,12 @@ export const BUDGET = {
  * Pages with limits of their own, each with the reason.
  *
  * The homepage and the Receipt are apps, with more script than a page of text:
- * 425 and 442 KB. The Receipt also draws its content by script, and measured
- * 2.9-3.3 s on 2026-12-29 (review finding PERF-05). Its limit is that plus a
- * little, so it cannot get worse unnoticed; delete it once the page is fixed.
+ * 425 and 442 KB. The Receipt had a looser largest paint too (3.5 s) until it
+ * stopped painting its headline twice (review finding PERF-05).
  */
 export const PAGE_BUDGET: Readonly<Record<string, Partial<Record<keyof typeof BUDGET, number>>>> = {
   '/': { ownKb: 500 },
-  '/receipt/': { lcp: 3500, ownKb: 520 },
+  '/receipt/': { ownKb: 520 },
 };
 
 /** Runs per page; the middle one counts. */
