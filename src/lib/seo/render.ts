@@ -754,7 +754,7 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
           </nav>
         </div>
         <div class="footer__badge">
-          <span class="footer__listed">Listed on</span>
+          <h2 class="footer__listed">Listed on</h2>
           <a href="https://sellwithboost.com/startups/promptspend" target="_blank" rel="noopener noreferrer">
             <picture>
               <source srcset="${escapeHtml(href(ctx, '/sellwithboost-dark.svg'))}" media="(prefers-color-scheme: dark)" />
@@ -846,18 +846,17 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
               <img src="${escapeHtml(href(ctx, '/evershipped-badge-light.svg'))}" alt="PromptSpend on Evershipped" width="190" height="40" loading="lazy" decoding="async" />
             </picture>
           </a>
-          <span class="footer__badge-break" aria-hidden="true"></span>
           <a href="https://mcpservers.org/servers/andrewavery7/promptspend" target="_blank" rel="noopener noreferrer">
-            <img class="footer__badge-strip" src="${escapeHtml(href(ctx, '/mcpservers-badge.svg'))}" alt="PromptSpend listed on mcpservers.org" width="228" height="28" loading="lazy" decoding="async" />
+            <img src="${escapeHtml(href(ctx, '/mcpservers-badge.svg'))}" alt="PromptSpend listed on mcpservers.org" width="228" height="28" loading="lazy" decoding="async" />
           </a>
           <a href="https://mcp.market/server/andrewavery7-promptspend" target="_blank" rel="noopener noreferrer">
-            <img class="footer__badge-strip" src="${escapeHtml(href(ctx, '/mcpmarket-badge.svg'))}" alt="PromptSpend graded A on MCP Market" width="182" height="28" loading="lazy" decoding="async" />
+            <img src="${escapeHtml(href(ctx, '/mcpmarket-badge.svg'))}" alt="PromptSpend graded A on MCP Market" width="182" height="28" loading="lazy" decoding="async" />
           </a>
           <a href="https://wellknown.network/agents/promptspend-mcp" target="_blank" rel="noopener noreferrer">
-            <img class="footer__badge-strip" src="https://wellknown.network/agents/promptspend-mcp/badge.svg" alt="PromptSpend MCP server status on Wellknown" width="274" height="28" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
+            <img src="https://wellknown.network/agents/promptspend-mcp/badge.svg" alt="PromptSpend MCP server status on Wellknown" width="274" height="28" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
           </a>
           <a href="https://mcptry.com/servers/io.github.AndrewAvery7/promptspend" target="_blank" rel="noopener noreferrer">
-            <img class="footer__badge-strip" src="https://promptspend.dev/status/mcptry.svg" alt="PromptSpend MCP server status on mcptry" width="126" height="20" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
+            <img src="https://promptspend.dev/status/mcptry.svg" alt="PromptSpend MCP server status on mcptry" width="126" height="20" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
           </a>
         </div>
         <div class="footer__legal">
