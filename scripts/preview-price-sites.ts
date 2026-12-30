@@ -13,7 +13,7 @@ import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { PricingCatalog } from '../src/lib/pricing/types';
 import { PAGE_CSS } from '../src/lib/seo/css';
-import { renderPriceSitesPage } from '../src/lib/seo/price-sites-page';
+import { ownFigures, renderPriceSitesPage } from '../src/lib/seo/price-sites-page';
 import { buildHistory } from './lib/price-history';
 import { loadCatalogVersions } from './price-history-git';
 
@@ -39,21 +39,14 @@ const sheets = [
   ),
 ];
 const styles = await Promise.all(sheets.map(([, file]) => readFile(resolve(ROOT, 'dist', file!), 'utf8')));
-const html = renderPriceSitesPage(
-  {
-    models: catalog.models.length,
-    providers: catalog.providers.length,
-    historyFrom: firstDate,
-  },
-  {
-    siteUrl: SITE,
-    basePath: '/',
-    cssPath: '/pages.css',
-    generatedAt: catalog.generatedAt,
-    apiUrl: 'https://promptspend.dev',
-    hashInline: () => '',
-  },
-)
+const html = renderPriceSitesPage(ownFigures(catalog, firstDate), {
+  siteUrl: SITE,
+  basePath: '/',
+  cssPath: '/pages.css',
+  generatedAt: catalog.generatedAt,
+  apiUrl: 'https://promptspend.dev',
+  hashInline: () => '',
+})
   // The preview runs no script at all, so opening it counts no visit.
   .replace(
     /<meta http-equiv="Content-Security-Policy"[^>]*>/,

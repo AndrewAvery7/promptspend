@@ -1320,6 +1320,9 @@ a.section-card:focus-visible {
 .model-list {
   /* A row reached by Tab stops below the maker's name, which stays put. */
   scroll-padding-top: 34px;
+  /* Holds the rows' hidden words. Without it they are placed on the page itself,
+     which then runs on for thousands of pixels below the footer. */
+  position: relative;
   max-height: 280px;
   overflow-y: auto;
   border: 1px solid var(--border);

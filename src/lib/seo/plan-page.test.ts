@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { conversationCost } from '../engine/cost';
 import { assertCatalog, type PricingCatalog } from '../pricing/types';
 import { JOBS } from './cheapest-pages';
-import { assertPlans, breakEven, planWarnings, renderPlanPage } from './plan-page';
+import { assertPlans, breakEven, creditWords, planWarnings, renderPlanPage } from './plan-page';
 import type { RenderContext } from './render';
 
 const read = (path: string): unknown =>
@@ -69,8 +69,58 @@ describe('the plan-or-API page', () => {
     );
   });
 
+  it('shows a monthly API credit with what it covers, and counts it only for those who would use it', () => {
+    const html = renderPlanPage(vendors, catalog, {}, asOf, '2026-12-29', ctx);
+    expect(html).not.toContain('The exception');
+    const withCredit = vendors.filter((v) => v.credit);
+    expect(withCredit.length).toBeGreaterThan(0);
+    for (const vendor of withCredit) {
+      expect(html).toContain(`href="${vendor.credit!.url}"`);
+      for (const plan of vendor.plans)
+        if (plan.creditUsd !== undefined) expect(html).toContain(`<td class="num">$${plan.creditUsd}</td>`);
+    }
+    const session = { model: catalog.models[0]!, path: undefined, cached: 0.5, best: 0.4, full: 1 };
+    const vendor = {
+      ...vendors[0]!,
+      plans: [
+        { name: 'Small', usd: 20 },
+        { name: 'Middle', usd: 50, creditUsd: 10 },
+        { name: 'Large', usd: 100, creditUsd: 100 },
+      ],
+    };
+    const words = creditWords(vendor, session);
+    expect(words).toContain('Large costs you nothing extra');
+    expect(words).toContain('80 sessions for Middle'); // ($50 - $10) / $0.50
+    expect(words).not.toContain('Small');
+  });
+
+  it('gives the break-even as a range, because the cache share is a guess', () => {
+    const html = renderPlanPage(vendors, catalog, {}, asOf, '2026-12-29', ctx);
+    const vendor = vendors.find(
+      (v) =>
+        v.plans.some((plan) => plan.usd === 20) &&
+        catalog.models.some((m) => m.id === v.everyday && m.status === 'current'),
+    );
+    if (!vendor) return;
+    const model = catalog.models.find((m) => m.id === vendor.everyday)!;
+    const at = [0, 0.6].map((cachedInputShare) =>
+      breakEven(20, conversationCost(model, JOBS[0]!.workload, { asOf, cachedInputShare }).total),
+    );
+    // 269,500 of the session's 318,000 tokens repeat an earlier step. The other 48,500 are written once.
+    const { input, output, cachedInput = input, cacheWrite = input } = model.pricing;
+    at.push(breakEven(20, (269_500 * cachedInput + 48_500 * cacheWrite + 30_000 * output) / 1_000_000));
+    expect(html).toContain(`${at[0]} sessions with no caching, ${at[1]} at 60% and ${at[2]} at 85%`);
+  });
+
+  it('writes a plan’s price as its vendor does', () => {
+    const html = renderPlanPage(vendors, catalog, {}, asOf, '2026-12-29', ctx);
+    for (const plan of vendors.flatMap((v) => v.plans))
+      expect(html).toContain(`<td class="num">$${plan.usd}</td>`);
+  });
+
   it('refuses a file that claims an exact allowance without giving it', () => {
     expect(() => assertPlans({ vendors: [{ ...vendors[0]!, exact: true }] })).toThrow(/disagree/);
     expect(() => assertPlans({ vendors: [{ ...vendors[0]!, url: 'http://x' }] })).toThrow(/https/);
+    expect(() => assertPlans({ vendors: [{ ...vendors[0]!, credit: undefined }] })).toThrow(/credit/);
   });
 });

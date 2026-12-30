@@ -7,6 +7,8 @@ import {
   indexFacts,
   publishedPriceIndex,
   renderPriceIndexPage,
+  restatements,
+  whyItMoved,
   type IndexExtras,
 } from './price-index-page';
 import type { RenderContext } from './render';
@@ -79,6 +81,14 @@ describe('the price index', () => {
     );
     const index = buildPriceIndex([AUG, fixed], row('b1', '2026-09-10', 'correction', 4, 3));
     expect(index.points[0]!.flagship).toBe(3);
+    expect(index.points[0]!.restated).toMatchObject({
+      flagship: 4,
+      because: [{ model: 'B1', correctedOn: '2026-09-10' }],
+    });
+    expect(index.points[1]!.restated).toBeUndefined();
+    expect(restatements(index.points)).toEqual([
+      'We have restated August 2026: the flagship figure from $4.00 to $3.00, because we had recorded a wrong price for B1 (corrected Sep 10, 2026).',
+    ]);
     expect(index.moves.cuts).toEqual([]);
   });
 
@@ -116,6 +126,7 @@ describe('the price index page', () => {
     outputRatio: 5,
     models: 4,
     modelPaths: { a1: '/models/a1/' },
+    offPeak: { c1: 50 },
   };
   const ctx: RenderContext = {
     siteUrl: 'https://promptspend.com',
@@ -135,6 +146,22 @@ describe('the price index page', () => {
   it('leads with the figure and its change', () => {
     expect(html).toContain('<p class="big index-figure">$3.00</p>');
     expect(html).toContain('down 25% from $4.00 at the end of August 2026');
+  });
+
+  it('says when other models, not price changes, moved the figure', () => {
+    // Only a price moved: the headline already says so.
+    expect(whyItMoved(index)).toBe('');
+    const replaced = day('2026-09-30', ...AUG.catalog.models, model('b2', 'b', 3, 85));
+    const swapped = buildPriceIndex([AUG, replaced], []);
+    expect(whyItMoved(swapped)).toBe(
+      '1 of the 3 labs has a different flagship than at the end of August 2026, and no lab changed the price of a flagship it kept. So the fall comes from labs leading with different models, not from price cuts. For example, the flagship from Lab b was B1 at $4.00 and is now B2 at $3.00.',
+    );
+    expect(renderPriceIndexPage(swapped, extras, '2026-09-30', undefined, ctx)).toContain('id="why"');
+  });
+
+  it('says which model is shown at its peak-hour price', () => {
+    expect(html).toContain('C1 is shown at its peak-hour price. It costs 50% less at other times.');
+    expect(html).not.toContain('id="restated"');
   });
 
   it('gives every fact an address, and the data file the same words', () => {

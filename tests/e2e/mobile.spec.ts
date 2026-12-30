@@ -50,6 +50,18 @@ test.describe('the app', () => {
     });
   }
 
+  test('the page ends at its footer', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.cost-card').first()).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    const below = await page.evaluate(() => {
+      const footer = document.querySelector('footer')!.getBoundingClientRect().bottom + window.scrollY;
+      return Math.round(document.documentElement.scrollHeight - footer);
+    });
+    // The phone's cost bar needs a little room of its own.
+    expect(below, 'pixels of empty page below the footer').toBeLessThan(150);
+  });
+
   // 24 is the most that get a bar each, 50 the slider's end, 200 the most a link can ask for.
   for (const turns of [12, 16, 50, 200]) {
     test(`an agent run of ${turns} steps can be read on a 320px screen`, async ({ page }) => {

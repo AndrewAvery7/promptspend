@@ -7,6 +7,7 @@
  * "Dec 28, 2026" for a day.
  */
 import { formatDay, formatListPrice } from '../engine/format';
+import type { Pricing } from '../pricing/types';
 
 /** A rate in a sentence: `$4`, `$0.20`, `$0.0036`. The same words the API's badge prints. */
 export const ratePhrase = formatListPrice;
@@ -48,4 +49,14 @@ export function writeDaysInHtml(html: string): string {
 /** "Alibaba (Qwen)" as "Alibaba Qwen", for a name that goes inside brackets of its own. */
 export function inBrackets(name: string): string {
   return name.replace(/\s*\(([^)]*)\)/g, ' $1');
+}
+
+/** The cheaper hours of a model priced by the time of day; null for the rest. */
+export function offPeak(pricing: Pricing): { percentOff: number; multiplier: number } | null {
+  const option = pricing.ratesApply
+    ? pricing.rateOptions?.find((entry) => entry.applies === 'all' && entry.multiplier < 1)
+    : undefined;
+  return option
+    ? { percentOff: Math.round((1 - option.multiplier) * 100), multiplier: option.multiplier }
+    : null;
 }
