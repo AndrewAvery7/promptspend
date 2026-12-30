@@ -86,21 +86,20 @@ Until fonts are bundled and licensed in Phase 3, use platform system fonts. Do n
 - Prefer a single primary reading column on phones.
 - Keep long text to a readable measure on tablets and wide layouts.
 - Scroll content must clear tab bars, keyboards, and bottom actions.
-- Phone launch uses five top-level tabs: Home, Estimate, Compare, Learn, and Data & Alerts.
-- Prices, the full catalog, model details, and the value map live within Compare.
-- Data & Alerts is a first-class destination. Appearance, Search, and Guide remain global actions; privacy, support, integrations, and evidence live in Data & Alerts.
-- Search and the Guided Tour remain globally reachable from the app header.
+- Five top-level tabs: Home, Estimate, Compare, Prices, and Learn (`lib/tabBarLayout.ts`). Text, Images and Video are three views of Estimate.
+- Prices holds every model, with search, filters, model details and the value map. Compare holds up to four models, ranked, with bars.
+- Settings opens from the gear and holds appearance, price alerts, privacy, how prices are checked, help, developer tools, and support.
+- Search is reachable from every tab. The guided tour is under Help.
+- From 900 points wide, Estimate and Compare use two columns: inputs left, the running total right and always in view.
 - Back behavior, deep links, and selected-tab restoration must use Expo Router conventions.
 
 ## Launch hierarchy
 
-- Home is a local, personalized Cost Brief rather than a marketing landing page.
+- Home opens on the current estimate's monthly cost, not on a slogan. Everything a person came for is above the tab bar.
 - Estimate and Compare lead with the answer, then reveal calculation detail and controls progressively.
 - Learn explains cost mechanics without interrupting the primary estimate flow.
-- Data & Alerts is structured around freshness, evidence, optional alerts, privacy, support, and integrations rather than acting as a miscellaneous overflow screen.
-- The Market Pulse uses validated catalog evidence only and must remain readable when paused or when Reduce Motion is enabled.
 - Saved scenarios, favorites, and watchlist state stay on-device in version 1.
-- The AI Cost Receipt is a privacy-safe result artifact, not a social-media advertisement disguised as user data.
+- The cost card is a privacy-safe result artifact, not a social-media advertisement disguised as user data.
 
 ## Components
 

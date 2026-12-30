@@ -214,7 +214,7 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
       'images',
       'video',
     ]);
-    expect(policy).toContain('Home, Estimate, Compare, Data & Alerts, Learn, Receipt, Images, or Video');
+    expect(policy).toContain('Home, Estimate, Compare, Prices, Learn, PromptSpend It, Images, or Video');
     const events = [...module.matchAll(/\| \{ name: '([a-z_]+)'/g)].map((match) => match[1]);
     expect(events).toEqual([
       'share',

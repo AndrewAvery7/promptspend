@@ -1,5 +1,9 @@
 # September mobile parity candidate
 
+> Historical. The app's screens were redesigned in December 2026: the tabs are
+> Home, Estimate, Compare, Prices and Learn, and alerts, privacy and evidence
+> are in Settings. See `design-system/promptspend-mobile/MASTER.md`.
+
 ## Implemented scope
 
 - PromptSpend Receipt is accessible from Home, Search, Help, and the seven-step

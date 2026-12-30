@@ -28,7 +28,7 @@ maestro test apps/mobile/maestro
 
 Flow 6 switches airplane mode itself on Android. An iPhone cannot be switched
 from outside, so do that one by hand. The flows erase the app's data first:
-export saved scenarios from Data & Alerts before running them on your own phone.
+export saved estimates from Settings before running them on your own phone.
 
 Record the result in the version's file under `docs/qa/`.
 

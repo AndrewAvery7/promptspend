@@ -50,7 +50,7 @@ size, light/dark setting, and assistive technology.
    private-text notice and derived count.
 5. Compare one, two, and four models; reject a fifth without losing state.
 6. Filter the Estimate picker, Compare picker, Compare catalog/Value Map, and
-   Data & Alerts model picker by one and multiple countries. Combine country
+   Price alerts model picker (Settings) by one and multiple countries. Combine country
    filters with search, restore All, and confirm hidden selections remain saved.
 7. Exercise caching, reasoning, batch, scale, turns, conversation growth, and
    long-context warnings against known engine fixtures.
@@ -61,7 +61,7 @@ size, light/dark setting, and assistive technology.
     navigates, scrolls, spotlights, and announces the surface it describes; test
     Back, Exit, Finish, Reduce Motion, and replay; change appearance.
 11. Read every Learn lesson and use the private token lab.
-12. In Data & Alerts, complete email subscribe and double opt-in; request and
+12. In Settings, Price alerts, complete email subscribe and double opt-in; request and
     verify a management code; update cadence/scope/models; exercise an invalid
     and expired code; unsubscribe and confirm deletion. Then open every source,
     support, privacy, API, MCP, VS Code, and Open VSX link and cancel each
@@ -110,7 +110,7 @@ Run the complete `MOBILE_ACCESSIBILITY.md` script. In addition:
 
 - no primary control below 44 points on iOS or 48 dp on Android;
 - no horizontal clipping at largest practical text/display size;
-- the complete Data & Alerts tab label remains readable without truncation;
+- all five tab labels remain readable without truncation;
 - keyboard focus remains visible and modal focus returns to its opener;
 - values are spoken with labels and not as unexplained punctuation;
 - selected, warning, savings, freshness, and error states remain clear in

@@ -30,7 +30,7 @@ Check that your phone allows sharing and has an app that can receive the file. P
 
 PromptSpend has no accounts, so there is no account to delete. This is how to remove each kind of data.
 
-- **Price alerts.** Open the unsubscribe link in any alert email, or delete the subscription in the app, in Data & Alerts. Both delete your email address, your choices and the models you follow from our alert service. A log of alerts sent, under a random ID, stays for up to a year.
+- **Price alerts.** Open the unsubscribe link in any alert email, or delete the subscription in the app, in Settings, under Price alerts (in older versions, Data & Alerts). Both delete your email address, your choices and the models you follow from our alert service. A log of alerts sent, under a random ID, stays for up to a year.
 - **Data on your phone.** Delete saved scenarios from the saved-scenarios sheet. To remove everything, uninstall the app or clear its storage in your phone's settings.
 - **Data in your browser.** Clear the data for promptspend.com in your browser's settings.
 - **Statistics and recordings already sent.** Email [info@promptspend.com](mailto:info@promptspend.com) and ask us to delete them from Google Analytics or Microsoft Clarity. They carry a random ID, not your name. The [privacy policy](/privacy/) says where to find that ID on the website. The app does not show its ID, so we may not be able to pick out your app statistics. They expire 14 months after your last use.
@@ -40,7 +40,7 @@ You can also ask what we hold about your email address. Write from that address,
 
 ## Stop statistics and tracking
 
-**In the app.** Turn off Share usage statistics in Data & Alerts, under Privacy & support. The app stops sending statistics to Google and Meta at once, deletes the analytics ID and data it keeps on the phone, and remembers the choice. The switch does not stop Meta's code from loading with the app, which can show Meta your phone's IP address. Meta's random ID also stays on the phone until you uninstall the app.
+**In the app.** Turn off Share usage statistics in Settings, under Privacy (in older versions, Data & Alerts, under Privacy & support). The app stops sending statistics to Google and Meta at once, deletes the analytics ID and data it keeps on the phone, and remembers the choice. The switch does not stop Meta's code from loading with the app, which can show Meta your phone's IP address. Meta's random ID also stays on the phone until you uninstall the app.
 
 To stop only the advertising identifier on an iPhone, go to Settings > Privacy & Security > Tracking. On Android, delete or turn off the advertising ID in Settings > Privacy > Ads, or Settings > Google > Ads.
 
@@ -50,7 +50,7 @@ To stop only the advertising identifier on an iPhone, go to Settings > Privacy &
 
 You can sign up for price-alert emails in the app or on the website. To change or stop them in the app:
 
-1. Open Data & Alerts and ask for a code. We email you six digits, which work for 10 minutes.
+1. Open Settings, then Price alerts (in older versions, Data & Alerts), and ask for a code. We email you six digits, which work for 10 minutes.
 2. Enter the code. You then have 30 minutes to change how often we write, change the models you follow, or delete the subscription.
 
 Every alert email also has an unsubscribe link. The apps do not send push notifications. The website can, if your browser allows it.

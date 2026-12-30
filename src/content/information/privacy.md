@@ -147,11 +147,11 @@ What you can do:
 
 ## App usage statistics
 
-The apps report how they are used to the same Google Analytics account as the website, through Google's Firebase library. Since version 0.2.2 they also report to Meta. To stop the reports to both, turn off **Share usage statistics** in Data & Alerts, under Privacy & support. Meta's code still loads after that; What turning it off does, below, says what that means.
+The apps report how they are used to the same Google Analytics account as the website, through Google's Firebase library. Since version 0.2.2 they also report to Meta. To stop the reports to both, turn off **Share usage statistics** in Settings, under Privacy (in older versions of the app: Data & Alerts, under Privacy & support). Meta's code still loads after that; What turning it off does, below, says what that means.
 
 Google receives only these things:
 
-- the name of the screen you open: Home, Estimate, Compare, Data & Alerts, Learn, Receipt, Images, or Video
+- the name of the screen you open: Home, Estimate, Compare, Prices, Learn, PromptSpend It, Images, or Video (alerts and settings count as Prices, which older versions call Data & Alerts)
 - that you opened a share sheet, with the kind of result and its form (text, image or CSV file)
 - that you finished the guided tour, sent an alert sign-up, opened one of the app's links (from a fixed list), or opened the app from a promptspend.com link
 - that you changed an estimate (once each time the app opens), switched between typing a token count and pasting text, saved or reopened a scenario, or applied a savings idea (and which kind)
