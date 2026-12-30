@@ -31,15 +31,9 @@ import { LIMITS, priceModel, rankRows, SUGGESTED_CACHE_SHARE, type Model } from 
 
 import { ComparisonModelPicker } from '@/components/ComparisonModelPicker';
 import { ComparisonResult } from '@/components/ComparisonResult';
-import {
-  AppearanceSheet,
-  CommandSheet,
-  GlobalActions,
-  PricingTicker,
-  PricingTickerSpace,
-  type AppSection,
-  isCompactAppChrome,
-} from '@/components/AppChrome';
+import { GlobalActions, PricingTicker, PricingTickerSpace, isCompactAppChrome } from '@/components/AppChrome';
+import { AppearanceSheet } from '@/components/AppearanceSheet';
+import { SearchSheet, type AppSection } from '@/components/SearchSheet';
 import { DataSection } from '@/components/DataSection';
 import { CatalogExplorer } from '@/components/CatalogExplorer';
 import { EstimateResult } from '@/components/EstimateResult';
@@ -75,6 +69,7 @@ import { APP_ROUTES, helpHref } from '@/lib/routes';
 import { readSharedScenario, type SharedScenarioParams } from '@/lib/sharedScenarioLink';
 import type { SavingsLever } from '@/lib/savingsPlaybook';
 import type { SensitivityDraft } from '@/lib/sensitivity';
+import { pricingDate } from '@/state/useScenarioPricing';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import { trackEvent } from '@/lib/usageStats';
@@ -981,7 +976,8 @@ function Workspace({
 
           <AppearanceSheet onClose={() => setAppearanceOpen(false)} visible={appearanceOpen} />
           {catalog && (
-            <CommandSheet
+            <SearchSheet
+              asOf={pricingDate(pricingDay)}
               catalog={catalog}
               favoriteIds={favorites}
               onClose={() => setCommandOpen(false)}

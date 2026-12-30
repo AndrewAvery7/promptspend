@@ -3,10 +3,10 @@ import type { ReactNode } from 'react';
 import { Catalog, compareModels, DEFAULT_SCENARIO, type PricingCatalog } from '@promptspend/core';
 import { buildInsights } from '@promptspend/core/engine/insights';
 
-import { CommandSheet } from '../AppChrome';
 import { ComparisonResult } from '../ComparisonResult';
 import { EmailAlertCenter } from '../EmailAlertCenter';
 import { ScenarioInsights } from '../ScenarioInsights';
+import { SearchSheet } from '../SearchSheet';
 import { DEFAULT_WORKLOAD } from '@/state/useLaunchState';
 import { setRegionForTests } from '@/lib/format';
 
@@ -82,7 +82,8 @@ test('writes the figures inside those sentences for the phone’s region', async
 
 test('search opens Images and Video', async () => {
   const screen = await render(
-    <CommandSheet
+    <SearchSheet
+      asOf={new Date('2026-08-31T12:00:00Z')}
       catalog={catalog}
       favoriteIds={[]}
       onClose={nothing}
@@ -98,10 +99,11 @@ test('search opens Images and Video', async () => {
       visible
     />,
   );
-  for (const [words, to] of [
-    ['Go to Images', '/images'],
-    ['Go to Video', '/video'],
+  for (const [query, words, to] of [
+    ['images', 'Go to Images', '/images'],
+    ['video', 'Go to Video', '/video'],
   ]) {
+    await fireEvent.changeText(screen.getByLabelText('Search models, prices and help'), query);
     await fireEvent.press(screen.getByText(words));
     expect(mockNavigate).toHaveBeenLastCalledWith(to);
   }

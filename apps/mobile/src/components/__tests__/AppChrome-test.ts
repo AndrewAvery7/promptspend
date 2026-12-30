@@ -5,8 +5,8 @@ import {
   COMPACT_GLOBAL_ACTION_HEIGHT,
   COMPACT_GLOBAL_ACTION_STYLE,
   isCompactAppChrome,
-  matchesCommandSearch,
 } from '@/components/AppChrome';
+import { matchesCommandSearch } from '@/components/SearchSheet';
 
 jest.mock('expo-router', () => ({ router: { navigate: jest.fn() } }));
 

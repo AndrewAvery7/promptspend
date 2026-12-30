@@ -1,31 +1,21 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import Ionicons from '@/components/Icon';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AccessibilityInfo,
-  findNodeHandle,
-  Modal,
   Pressable,
-  ScrollView,
   StyleSheet,
-  TextInput,
   useWindowDimensions,
   View,
   type ColorValue,
   type ViewStyle,
-  type HostInstance,
 } from 'react-native';
 
 import { AppText as Text, TYPE_ROLES } from '@/components/AppText';
 import { effectivePricing, isSpecialized, type Catalog, type Model } from '@promptspend/core';
 
-import { HELP_ENTRIES, helpSearchText } from '@/lib/helpCenter';
-import { APP_ROUTES } from '@/lib/routes';
-import type { AccentName, CanvasName, MobileTheme, ThemeMode } from '@/theme/tokens';
+import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import { formatRate } from '@/lib/format';
-
-export type AppSection = 'estimate' | 'compare' | 'receipt' | 'learn' | 'data';
 
 export const COMPACT_GLOBAL_ACTION_HEIGHT = 48;
 export const COMPACT_GLOBAL_ACTION_STYLE = {
@@ -36,14 +26,6 @@ export const COMPACT_GLOBAL_ACTION_STYLE = {
   minHeight: COMPACT_GLOBAL_ACTION_HEIGHT,
   width: '100%',
 } satisfies ViewStyle;
-
-const SECTIONS: { id: AppSection; label: string }[] = [
-  { id: 'estimate', label: 'Estimate' },
-  { id: 'compare', label: 'Compare' },
-  { id: 'receipt', label: 'PromptSpend Receipt' },
-  { id: 'data', label: 'Data & Alerts' },
-  { id: 'learn', label: 'Learn' },
-];
 
 export function PricingTicker({
   asOf = new Date(),
@@ -177,258 +159,6 @@ export function isCompactAppChrome(width: number): boolean {
   return width < 520;
 }
 
-export function AppearanceSheet({ onClose, visible }: { onClose: () => void; visible: boolean }) {
-  const appearance = useMobileTheme();
-  const styles = useMemo(() => createStyles(appearance.theme), [appearance.theme]);
-  return (
-    <Sheet label="Appearance" onClose={onClose} visible={visible} styles={styles}>
-      <OptionGroup<ThemeMode>
-        label="Interface"
-        onChange={appearance.setMode}
-        options={[
-          ['system', 'System'],
-          ['light', 'Light'],
-          ['dark', 'Dark'],
-        ]}
-        styles={styles}
-        value={appearance.mode}
-      />
-      <OptionGroup<AccentName>
-        label="Accent color"
-        onChange={appearance.setAccent}
-        options={[
-          ['cobalt', 'Cobalt'],
-          ['emerald', 'Emerald'],
-          ['teal', 'Teal'],
-          ['violet', 'Violet'],
-        ]}
-        styles={styles}
-        value={appearance.accent}
-      />
-      <OptionGroup<CanvasName>
-        label="Canvas"
-        onChange={appearance.setCanvas}
-        options={[
-          ['cool', 'Cool paper'],
-          ['warm', 'Warm cream'],
-        ]}
-        styles={styles}
-        value={appearance.canvas}
-      />
-      <Text style={styles.sheetNote}>Your appearance choice is stored only on this device.</Text>
-    </Sheet>
-  );
-}
-
-interface CommandSheetProps {
-  catalog: Catalog;
-  favoriteIds: readonly string[];
-  onClose: () => void;
-  onHelp: (id: string) => void;
-  onHome: () => void;
-  onReset: () => void;
-  onSection: (section: AppSection) => void;
-  onSelectModel: (id: string) => void;
-  onToggleComparison: (id: string) => void;
-  onToggleFavorite: (id: string) => void;
-  selectedComparisonIds: readonly string[];
-  onTour: () => void;
-  visible: boolean;
-}
-
-export function CommandSheet({
-  catalog,
-  favoriteIds,
-  onClose,
-  onHelp,
-  onHome,
-  onReset,
-  onSection,
-  onSelectModel,
-  onToggleComparison,
-  onToggleFavorite,
-  selectedComparisonIds,
-  onTour,
-  visible,
-}: CommandSheetProps) {
-  const appearance = useMobileTheme();
-  const styles = useMemo(() => createStyles(appearance.theme), [appearance.theme]);
-  const [query, setQuery] = useState('');
-  const close = () => {
-    setQuery('');
-    onClose();
-  };
-  const commands = useMemo(() => {
-    if (!visible) return [];
-    const base: CommandItem[] = [
-      { id: 'view-home', kind: 'View', label: 'Go to Home Cost Brief', run: onHome },
-      ...SECTIONS.map((item) => ({
-        id: `view-${item.id}`,
-        kind: 'View',
-        label: `Go to ${item.label}`,
-        run: () => onSection(item.id),
-      })),
-      {
-        id: 'view-images',
-        kind: 'View',
-        label: 'Go to Images',
-        terms: 'image picture photo generation cost',
-        run: () => router.navigate(APP_ROUTES.images),
-      },
-      {
-        id: 'view-video',
-        kind: 'View',
-        label: 'Go to Video',
-        terms: 'video clip generation cost',
-        run: () => router.navigate(APP_ROUTES.video),
-      },
-      { id: 'tour', kind: 'Guide', label: 'Start the guided tour', run: onTour },
-      {
-        id: 'help-center',
-        kind: 'Help & FAQs',
-        label: 'Open Help & FAQs',
-        terms: 'help support instructions how do I use PromptSpend',
-        run: () => onHelp('start-first-estimate'),
-      },
-      { id: 'reset', kind: 'Scenario', label: 'Reset the scenario', run: onReset },
-      { id: 'light', kind: 'Appearance', label: 'Use light mode', run: () => appearance.setMode('light') },
-      { id: 'dark', kind: 'Appearance', label: 'Use dark mode', run: () => appearance.setMode('dark') },
-      {
-        id: 'system',
-        kind: 'Appearance',
-        label: 'Follow system appearance',
-        run: () => appearance.setMode('system'),
-      },
-      {
-        id: 'canvas-cool',
-        kind: 'Appearance',
-        label: 'Canvas: cool paper',
-        run: () => appearance.setCanvas('cool'),
-      },
-      {
-        id: 'canvas-warm',
-        kind: 'Appearance',
-        label: 'Canvas: warm cream',
-        run: () => appearance.setCanvas('warm'),
-      },
-      {
-        id: 'accent-cobalt',
-        kind: 'Appearance',
-        label: 'Accent: cobalt',
-        run: () => appearance.setAccent('cobalt'),
-      },
-      {
-        id: 'accent-emerald',
-        kind: 'Appearance',
-        label: 'Accent: emerald',
-        run: () => appearance.setAccent('emerald'),
-      },
-      {
-        id: 'accent-teal',
-        kind: 'Appearance',
-        label: 'Accent: teal',
-        run: () => appearance.setAccent('teal'),
-      },
-      {
-        id: 'accent-violet',
-        kind: 'Appearance',
-        label: 'Accent: violet',
-        run: () => appearance.setAccent('violet'),
-      },
-    ];
-    const help: CommandItem[] = HELP_ENTRIES.map((entry) => ({
-      id: `help-${entry.id}`,
-      kind: 'Help & FAQs',
-      label: entry.question,
-      terms: helpSearchText(entry),
-      run: () => onHelp(entry.id),
-    }));
-    const models: CommandItem[] = catalog.selectableModels.flatMap((model) => {
-      const selected = selectedComparisonIds.includes(model.id);
-      const watched = favoriteIds.includes(model.id);
-      return [
-        {
-          id: `estimate-${model.id}`,
-          kind: catalog.providerName(model),
-          label: `Estimate ${model.displayName}`,
-          run: () => onSelectModel(model.id),
-        },
-        {
-          id: `compare-${model.id}`,
-          kind: 'Comparison',
-          label: `${selected ? 'Remove' : 'Add'} ${model.displayName} ${selected ? 'from' : 'to'} comparison`,
-          run: () => onToggleComparison(model.id),
-        },
-        {
-          id: `watch-${model.id}`,
-          kind: 'Watchlist',
-          label: `${watched ? 'Stop watching' : 'Watch'} ${model.displayName}`,
-          run: () => onToggleFavorite(model.id),
-        },
-      ];
-    });
-    return [...base, ...help, ...models];
-  }, [
-    appearance,
-    catalog,
-    favoriteIds,
-    onReset,
-    onHome,
-    onHelp,
-    onSection,
-    onSelectModel,
-    onToggleComparison,
-    onToggleFavorite,
-    onTour,
-    selectedComparisonIds,
-    visible,
-  ]);
-  const matches = commands
-    .filter((command) =>
-      matchesCommandSearch(`${command.label} ${command.kind} ${command.terms ?? ''}`, query),
-    )
-    .slice(0, 15);
-
-  return (
-    <Sheet label="Search and commands" onClose={close} visible={visible} styles={styles}>
-      <TextInput
-        accessibilityLabel="Search commands and models"
-        autoCapitalize="none"
-        autoCorrect={false}
-        onChangeText={setQuery}
-        placeholder="Type a command or model name…"
-        placeholderTextColor={appearance.theme.mutedText}
-        style={styles.searchInput}
-        value={query}
-      />
-      <ScrollView keyboardShouldPersistTaps="handled" style={styles.commandList}>
-        {matches.length === 0 && (
-          <View style={styles.noMatches}>
-            <Text style={styles.sheetNote}>No exact match.</Text>
-            <Text style={styles.sheetNote}>
-              Try tokens, compare, country, alerts, privacy, sharing, or saved work.
-            </Text>
-          </View>
-        )}
-        {matches.map((command) => (
-          <Pressable
-            accessibilityRole="button"
-            key={command.id}
-            onPress={() => {
-              command.run();
-              close();
-            }}
-            style={({ pressed }) => [styles.command, pressed && styles.pressed]}
-          >
-            <Text style={styles.commandLabel}>{command.label}</Text>
-            <Text style={styles.commandKind}>{command.kind}</Text>
-          </Pressable>
-        ))}
-      </ScrollView>
-    </Sheet>
-  );
-}
-
 export function buildTickerItems(catalog: Catalog, asOf: Date = new Date()): { key: string; text: string }[] {
   const items: { key: string; text: string }[] = [];
   // General-purpose models only: a specialized one (healthcare, legal, …) is
@@ -484,31 +214,7 @@ function effectiveSpread(models: readonly Model[], asOf: Date) {
   return { cheapest: cheapest.model, multiple: priciest.rate / cheapest.rate, priciest: priciest.model };
 }
 
-interface CommandItem {
-  id: string;
-  kind: string;
-  label: string;
-  run: () => void;
-  terms?: string;
-}
-
-const SEARCH_STOP_WORDS = new Set(['a', 'an', 'and', 'do', 'how', 'i', 'is', 'of', 'the', 'to', 'what']);
-
-export function matchesCommandSearch(haystack: string, query: string): boolean {
-  const normalizedQuery = normalizeSearch(query);
-  if (!normalizedQuery) return true;
-  const normalizedHaystack = normalizeSearch(haystack);
-  if (normalizedHaystack.includes(normalizedQuery)) return true;
-  const terms = normalizedQuery.split(' ').filter((term) => term.length > 1 && !SEARCH_STOP_WORDS.has(term));
-  return terms.length > 0 && terms.every((term) => normalizedHaystack.includes(term));
-}
-
-function normalizeSearch(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
+type Styles = ReturnType<typeof createStyles>;
 
 function MiniAction({
   compact,
@@ -541,102 +247,6 @@ function MiniAction({
     </Pressable>
   );
 }
-
-function Sheet({
-  children,
-  label,
-  onClose,
-  styles,
-  visible,
-}: {
-  children: React.ReactNode;
-  label: string;
-  onClose: () => void;
-  styles: Styles;
-  visible: boolean;
-}) {
-  const sheet = useRef<HostInstance>(null);
-
-  useEffect(() => {
-    if (!visible) return;
-    const timer = setTimeout(() => {
-      const node = findNodeHandle(sheet.current);
-      if (node) AccessibilityInfo.setAccessibilityFocus(node);
-    }, 120);
-    return () => clearTimeout(timer);
-  }, [visible]);
-
-  return (
-    <Modal
-      accessibilityLabel={label}
-      animationType="none"
-      onRequestClose={onClose}
-      transparent
-      visible={visible}
-    >
-      <View style={styles.backdrop}>
-        <View
-          accessibilityLabel={label}
-          accessibilityRole="summary"
-          accessibilityViewIsModal
-          ref={sheet}
-          style={styles.sheet}
-        >
-          <View style={styles.sheetHeader}>
-            <Text accessibilityRole="header" style={styles.sheetTitle}>
-              {label}
-            </Text>
-            <Pressable
-              accessibilityLabel={`Close ${label}`}
-              accessibilityRole="button"
-              onPress={onClose}
-              style={styles.closeButton}
-            >
-              <Text style={styles.closeText}>Close</Text>
-            </Pressable>
-          </View>
-          {children}
-        </View>
-      </View>
-    </Modal>
-  );
-}
-
-function OptionGroup<T extends string>({
-  label,
-  onChange,
-  options,
-  styles,
-  value,
-}: {
-  label: string;
-  onChange: (value: T) => void;
-  options: readonly (readonly [T, string])[];
-  styles: Styles;
-  value: T;
-}) {
-  return (
-    <View style={styles.optionGroup}>
-      <Text style={styles.optionLabel}>{label}</Text>
-      <View accessibilityRole="radiogroup" style={styles.optionGrid}>
-        {options.map(([id, optionLabel]) => (
-          <Pressable
-            aria-checked={value === id}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: value === id }}
-            key={id}
-            onPress={() => onChange(id)}
-            style={[styles.option, value === id && styles.optionActive]}
-          >
-            <Text style={[styles.optionText, value === id && styles.optionTextActive]}>{optionLabel}</Text>
-          </Pressable>
-        ))}
-      </View>
-    </View>
-  );
-}
-
-type Styles = ReturnType<typeof createStyles>;
 
 function createStyles(theme: MobileTheme) {
   return StyleSheet.create({
@@ -685,81 +295,5 @@ function createStyles(theme: MobileTheme) {
     },
     miniActionCompact: { flex: 1, minWidth: 0, paddingHorizontal: 6 },
     miniActionText: { color: theme.text, ...TYPE_ROLES.label, fontWeight: '600' },
-    backdrop: { backgroundColor: 'rgba(0,0,0,0.48)', flex: 1, justifyContent: 'flex-end' },
-    sheet: {
-      backgroundColor: theme.surface,
-      borderTopLeftRadius: 22,
-      borderTopRightRadius: 22,
-      gap: 18,
-      maxHeight: '88%',
-      paddingBottom: 28,
-      paddingHorizontal: 20,
-      paddingTop: 18,
-    },
-    sheetHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-    sheetTitle: { color: theme.text, flex: 1, fontSize: 21, fontWeight: '800', lineHeight: 27 },
-    closeButton: { alignItems: 'center', justifyContent: 'center', minHeight: 44, paddingHorizontal: 8 },
-    closeText: { color: theme.accent, fontSize: 14, fontWeight: '800' },
-    optionGroup: { gap: 8 },
-    optionLabel: { color: theme.text, fontSize: 14, fontWeight: '800' },
-    optionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    option: {
-      alignItems: 'center',
-      borderColor: theme.borderStrong,
-      borderRadius: 10,
-      borderWidth: 1,
-      justifyContent: 'center',
-      minHeight: 44,
-      paddingHorizontal: 14,
-    },
-    optionActive: { backgroundColor: theme.accent, borderColor: theme.accent },
-    optionText: { color: theme.text, fontSize: 13, fontWeight: '700' },
-    optionTextActive: { color: theme.onAccent },
-    sheetNote: { color: theme.mutedText, fontSize: 12, lineHeight: 18 },
-    sheetBody: { color: theme.mutedText, fontSize: 16, lineHeight: 24 },
-    searchInput: {
-      backgroundColor: theme.surfaceRaised,
-      borderColor: theme.borderStrong,
-      borderRadius: 12,
-      borderWidth: 1,
-      color: theme.text,
-      fontSize: 16,
-      minHeight: 52,
-      paddingHorizontal: 14,
-    },
-    commandList: { maxHeight: 440 },
-    noMatches: { gap: 5, paddingVertical: 12 },
-    command: {
-      alignItems: 'center',
-      borderBottomColor: theme.border,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      flexDirection: 'row',
-      gap: 12,
-      minHeight: 54,
-      paddingVertical: 8,
-    },
-    commandLabel: { color: theme.text, flex: 1, fontSize: 14, fontWeight: '700' },
-    commandKind: { color: theme.mutedText, fontSize: 12 },
-    tourStep: { color: theme.accent, fontSize: 12, fontWeight: '900', letterSpacing: 1.1 },
-    tourActions: { flexDirection: 'row', gap: 10 },
-    secondaryButton: {
-      alignItems: 'center',
-      borderColor: theme.borderStrong,
-      borderRadius: 10,
-      borderWidth: 1,
-      flex: 1,
-      justifyContent: 'center',
-      minHeight: 48,
-    },
-    secondaryButtonText: { color: theme.text, fontWeight: '800' },
-    primaryButton: {
-      alignItems: 'center',
-      backgroundColor: theme.accent,
-      borderRadius: 10,
-      flex: 1,
-      justifyContent: 'center',
-      minHeight: 48,
-    },
-    primaryButtonText: { color: theme.onAccent, fontWeight: '800' },
   });
 }

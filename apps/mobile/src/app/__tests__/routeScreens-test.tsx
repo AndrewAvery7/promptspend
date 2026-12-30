@@ -165,7 +165,7 @@ describe('top-level route screens', () => {
 
   afterEach(cleanup);
 
-  test('Receipt validates input, clears the raw paste, and clears the artifact when leaving', async () => {
+  test('Receipt validates the reply, clears the raw paste, and forgets the chat when leaving', async () => {
     const wrapper = () => (
       <SafeAreaProvider
         initialMetrics={{
@@ -177,26 +177,30 @@ describe('top-level route screens', () => {
       </SafeAreaProvider>
     );
     const view = await render(wrapper());
-    expect(view.getByRole('button', { name: /Share readable text/ })).toBeDisabled();
-    await fireEvent.changeText(view.getByLabelText('Assistant receipt JSON'), '{"conversation":"one"}');
-    await fireEvent.press(view.getByText('Import pasted JSON'));
+    // Nothing to share, and no table of unknowns, before there is a reply.
+    expect(view.queryByRole('button', { name: 'Share as text' })).toBeNull();
+    expect(view.queryByRole('image')).toBeNull();
+    await fireEvent.press(view.getByText('Use a text box'));
+    await fireEvent.changeText(view.getByLabelText('The AI’s reply'), '{"conversation":"one"}');
+    await fireEvent.press(view.getByText('Read this reply'));
     expect(view.getByText(/JSON is missing receipt fields/)).toBeTruthy();
-    expect(view.getByRole('button', { name: /Share readable text/ })).toBeDisabled();
+    expect(view.queryByRole('button', { name: 'Share as text' })).toBeNull();
     await fireEvent.changeText(
-      view.getByLabelText('Assistant receipt JSON'),
+      view.getByLabelText('The AI’s reply'),
       JSON.stringify({ ...DEFAULT_SHARE_RECEIPT, currentModel: 'Audited model' }),
     );
-    await fireEvent.press(view.getByText('Import pasted JSON'));
-    expect(view.getByLabelText('Assistant receipt JSON').props.value).toBe('');
-    expect(view.getByRole('button', { name: /Share readable text/ })).toBeEnabled();
+    await fireEvent.press(view.getByText('Read this reply'));
+    expect(view.queryByLabelText('The AI’s reply')).toBeNull();
+    expect(view.getByRole('button', { name: 'Share as text' })).toBeEnabled();
     expect(view.getByRole('image').props.accessibilityLabel).toContain('Audited model');
     mockFocused = false;
     await view.rerender(wrapper());
     expect(view.queryByRole('image')).toBeNull();
     mockFocused = true;
     await view.rerender(wrapper());
-    expect(view.getByRole('button', { name: /Share readable text/ })).toBeDisabled();
-    expect(view.getByRole('image').props.accessibilityLabel).not.toContain('Audited model');
+    expect(view.queryByRole('image')).toBeNull();
+    await fireEvent.press(view.getByText('Use a text box'));
+    expect(view.getByLabelText('The AI’s reply').props.value).toBe('');
   });
 
   test.each([
@@ -205,7 +209,7 @@ describe('top-level route screens', () => {
     ['Compare', CompareScreen, /See the price difference/],
     ['Learn', LearnScreen, /Understand the cost. Master the app/],
     ['Data & Alerts', DataAndAlertsScreen, /Every number shows its work/],
-    ['Receipt', ReceiptScreen, /Your prompt has a price tag/],
+    ['PromptSpend It', ReceiptScreen, /See roughly what a finished AI chat cost/],
   ])('%s renders its defining product outcome', async (_name, Screen, heading) => {
     const view = await render(
       <SafeAreaProvider
@@ -218,6 +222,7 @@ describe('top-level route screens', () => {
       </SafeAreaProvider>,
     );
     expect(view.getByText(heading)).toBeTruthy();
+    if (Screen === ReceiptScreen) return;
     expect(view.getByText('Private by design · validated prices · no account required')).toBeTruthy();
   });
 

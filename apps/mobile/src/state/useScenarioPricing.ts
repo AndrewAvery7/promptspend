@@ -1,0 +1,106 @@
+import { useCallback, useDeferredValue, useMemo } from 'react';
+
+import {
+  priceModel,
+  rankRows,
+  type ComparisonRow,
+  type EngineOptions,
+  type Model,
+  type Scale,
+} from '@promptspend/core';
+
+import { workloadForModel, type PromptInputState } from '@/lib/promptInput';
+import { useLaunchState, type SavedScenario, type WorkloadState } from '@/state/useLaunchState';
+
+/** Midday, so the calendar day is the same wherever it is read. */
+export function pricingDate(day: string): Date {
+  return new Date(`${day}T12:00:00Z`);
+}
+
+export interface PricedScenario {
+  batchEnabled: boolean;
+  cacheEnabled: boolean;
+  cacheSharePercent: number;
+  reasoningMultiplier: number;
+  workload: WorkloadState;
+}
+
+export function scenarioScale(workload: WorkloadState): Scale {
+  return {
+    conversationsPerDay: workload.conversationsPerDay,
+    monthlyActiveUsers: workload.monthlyActiveUsers,
+    revenuePerUserPerMonth: workload.revenuePerUserPerMonth,
+  };
+}
+
+/** The one place the app turns its settings into the shared engine's options. */
+export function scenarioOptions(scenario: PricedScenario, asOf: Date): Partial<EngineOptions> {
+  return {
+    asOf,
+    cachedInputShare: scenario.cacheEnabled ? scenario.cacheSharePercent / 100 : 0,
+    reasoningMultiplier: scenario.reasoningMultiplier,
+    useBatchApi: scenario.batchEnabled,
+  };
+}
+
+export type PricedModel = ReturnType<typeof priceModel>;
+
+/** What one model costs for a scenario: Home, Estimate, Compare, the pickers and saved rows all ask here. */
+export function priceScenario(
+  model: Model,
+  scenario: PricedScenario,
+  asOf: Date,
+  inputs?: PromptInputState,
+): PricedModel {
+  const { workload } = scenario;
+  return priceModel(
+    model,
+    inputs ? workloadForModel(model, inputs, workload) : workload,
+    scenarioScale(workload),
+    scenarioOptions(scenario, asOf),
+  );
+}
+
+export function useScenarioPricing() {
+  const launch = useLaunchState();
+  const {
+    batchEnabled,
+    cacheEnabled,
+    cacheSharePercent,
+    comparisonIds,
+    promptInputs,
+    reasoningMultiplier,
+    selectedId,
+    workload,
+  } = launch;
+  const catalog = launch.catalogResult?.catalog ?? null;
+  const asOf = useMemo(() => pricingDate(launch.pricingDay), [launch.pricingDay]);
+  const latest = useMemo(
+    () => ({
+      promptInputs,
+      scenario: { batchEnabled, cacheEnabled, cacheSharePercent, reasoningMultiplier, workload },
+    }),
+    [batchEnabled, cacheEnabled, cacheSharePercent, promptInputs, reasoningMultiplier, workload],
+  );
+  // Counting a long paste must not hold up the keys being typed.
+  const settled = useDeferredValue(latest);
+
+  const priceOf = useCallback(
+    (model: Model) => priceScenario(model, settled.scenario, asOf, settled.promptInputs),
+    [asOf, settled],
+  );
+  const selectedModel = catalog?.get(selectedId) ?? null;
+  const selected = useMemo(() => selectedModel && priceOf(selectedModel), [priceOf, selectedModel]);
+  const rows = useMemo<ComparisonRow[]>(
+    () =>
+      catalog
+        ? rankRows(comparisonIds.flatMap((id) => catalog.get(id) ?? []).map((model) => priceOf(model)))
+        : [],
+    [catalog, comparisonIds, priceOf],
+  );
+  return { asOf, catalog, priceOf, rows, selected, selectedModel, settling: settled !== latest };
+}
+
+export function savedScenarioCost(scenario: SavedScenario, model: Model, asOf: Date): number {
+  return priceScenario(model, scenario, asOf).scaled.perMonth;
+}

@@ -46,10 +46,10 @@ export const GUIDED_TOUR_STEPS: readonly GuidedTourStep[] = [
   {
     id: 'receipt',
     route: APP_ROUTES.receipt,
-    section: 'Receipt',
+    section: 'PromptSpend It',
     targetId: 'receipt-audit',
-    title: 'Audit a conversation that already happened',
-    body: 'Copy the versioned instructions into an existing AI conversation, import only its structured receipt block, review the result, and create a private PNG or readable text share. The original conversation is never uploaded or saved.',
+    title: 'See what a finished chat cost',
+    body: 'Copy a message into a chat you already had, paste the AI’s reply here, and see roughly what it cost. The chat itself is never uploaded or saved.',
   },
   {
     id: 'alerts',
