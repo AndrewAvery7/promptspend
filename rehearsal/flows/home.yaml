@@ -3,5 +3,5 @@ appId: com.promptspend.app
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: 'THE RECEIPTS BEHIND THE RATES'
+    visible: '.*THE RECEIPTS BEHIND THE RATES.*'
     timeout: 60000

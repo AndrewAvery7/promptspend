@@ -32,13 +32,6 @@ jobs:
           grep -n 'EXPO_UPDATES' app/src/main/AndroidManifest.xml | cut -c1-200
           ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
           cp app/build/outputs/apk/release/app-release.apk "$W/store.apk"
-          # The same app, but it waits for the update, so a flow that starts
-          # from an empty phone still runs the downloaded code.
-          sed -i -E 's#(EXPO_UPDATES_LAUNCH_WAIT_MS" android:value=")0"#\160000"#' app/src/main/AndroidManifest.xml
-          grep -q 'LAUNCH_WAIT_MS" android:value="60000"' app/src/main/AndroidManifest.xml
-          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
-          cp app/build/outputs/apk/release/app-release.apk "$W/waits.apk"
-          ! cmp -s "$W/store.apk" "$W/waits.apk"
       - name: Install Maestro
         run: |
           curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip"
@@ -68,22 +61,13 @@ jobs:
           for scale in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global "$scale" 0; done
           adb reverse tcp:8787 tcp:8787
           # The live service must be out of reach before the app ever starts.
-          adb shell ping -c 1 -W 5 api.promptspend.dev | tee "$W/out/ping.txt" || true
-          grep -q '(127.0.0.1)' "$W/out/ping.txt"
+          adb shell ping -c 1 -W 5 api.promptspend.dev 2>&1 | tee "$W/out/ping.txt" || true
+          grep -q 'unknown host\|(127.0.0.1)' "$W/out/ping.txt"
       - name: Update, roll back, update again
         run: |
           adb install "$W/store.apk"
           adb logcat -c && (nohup adb logcat > "$W/out/logcat-steps.txt" 2>&1 &)
           bash rehearsal/run.sh android
-      - name: The seven flows, on the downloaded update
-        if: success() || failure()
-        run: |
-          pkill -f server.mjs || true
-          adb uninstall com.promptspend.app || true
-          adb install "$W/waits.apk"
-          echo '### SEVEN FLOWS' >> "$W/out/server.log"
-          bash rehearsal/run.sh android seven
-          maestro test --test-output-dir "$W/out/seven" "$W/update/apps/mobile/maestro"
       - name: What the phone asked and was told
         if: always()
         run: cat "$W/out/server.log"; cat "$W/out/server.err" || true

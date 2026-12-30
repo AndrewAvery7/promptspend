@@ -8,9 +8,10 @@ export FAKE_R2=$W/r2 LOG=$W/out/server.log PROMPTSPEND_UPDATES_KEY=$W/key/privat
 mkdir -p "$FAKE_R2" "$W/out"; touch "$LOG"
 WORKER=$W/update/updates/src/index.ts nohup node "$here/server.mjs" > "$W/out/server.err" 2>&1 &
 sleep 3
+failed=''
 said() { echo "### $*" | tee -a "$LOG"; }
 publish() { (cd "$W/update/apps/mobile" && node scripts/publish-update.mjs --platform "$platform" "$@"); }
-flow() { SHOT=$1; shift; said "$SHOT"; (cd "$W/out" && maestro test --test-output-dir "$W/out/$SHOT" -e SHOT="$SHOT" "$@"); sleep 25; }
+flow() { SHOT=$1; shift; said "$SHOT"; (cd "$W/out" && maestro test --test-output-dir "$W/out/$SHOT" -e SHOT="$SHOT" "$@") || { said "FAILED $SHOT"; failed="$failed $SHOT"; }; sleep 25; }
 if [ "${2:-all}" != seven ]; then
   flow 1-store-first-use "$here/flows/1-store-first-use.yaml"
   said PUBLISH; publish --not-on-main rehearsal --message rehearsal
@@ -26,3 +27,4 @@ if [ "${2:-all}" != seven ]; then
 else
   [ -d "$FAKE_R2/releases" ] || publish --not-on-main rehearsal --message rehearsal
 fi
+[ -z "$failed" ] || { echo "failed:$failed"; exit 1; }

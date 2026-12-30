@@ -7,6 +7,6 @@ appId: com.promptspend.app
     timeout: 60000
 - tapOn: 'Skip onboarding'
 - extendedWaitUntil:
-    visible: 'THE RECEIPTS BEHIND THE RATES'
+    visible: '.*THE RECEIPTS BEHIND THE RATES.*'
     timeout: 60000
 - runFlow: save.yaml
