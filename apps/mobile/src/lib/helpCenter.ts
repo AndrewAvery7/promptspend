@@ -328,7 +328,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     question: 'How are per-conversation, daily, monthly, and annual costs related?',
     answer: [
       'The cost of one conversation comes from the model, the tokens, the turns and the options. A day is that times the conversations a day.',
-      'A month is 30 days and a year is twelve of those, with the regular price from the day an intro price ends. Tap the cost on Estimate to see each part of the sum.',
+      'A month is 30 days, unless you change it in Options, and a year is twelve of those, with the regular price from the day an intro price ends. Tap the cost on Estimate to see each part of the sum.',
     ],
     keywords: ['per conversation', 'per day', 'per month', 'per year', 'annual', 'calculation'],
   },
