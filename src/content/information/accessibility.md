@@ -3,7 +3,7 @@ slug: accessibility
 title: Accessibility | PromptSpend
 description: How accessible PromptSpend's website and apps are today, what was tested and how, the problems we know about, and how to report a barrier.
 heading: Accessibility
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 We want everyone to be able to check a price and finish an estimate. Our goal is the Web Content Accessibility Guidelines (WCAG) 2.2, level AA. **We do not meet all of it yet.** This page says what works, what does not, and how we know.
@@ -35,8 +35,6 @@ The review was done with AI tools, not by an outside accessibility firm. This is
 On the website:
 
 - When you change a number, the new cost is not announced to a screen reader.
-- On the Estimate screen, a keyboard user must pass a long list of models to reach the workload. Typing in the model search shortens it. The home page's "Change these numbers" link goes to that list, not past it.
-- Each lesson on the Learn screen is one large button with its heading inside, so a screen reader may read it all as one long name.
 - The search window does not tell a screen reader which result is highlighted.
 - The moving price bar has no pause button. It does stop with reduced motion.
 - When you move between screens or start the guided tour, keyboard focus does not always follow.

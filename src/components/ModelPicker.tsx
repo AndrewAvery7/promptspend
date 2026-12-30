@@ -155,7 +155,7 @@ export function ModelPicker({
           )}
         </div>
         {full && <p className="picker__hint">Remove one to add another.</p>}
-        <SkipLink to="workload-title">Skip to workload</SkipLink>
+        <SkipLink to="workload-title">Skip to the workload</SkipLink>
         <div className="model-list" role="group" aria-label="Available models">
           {popular.length > 0 && (
             <ModelGroup id="popular" name="Popular and new">
