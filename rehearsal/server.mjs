@@ -1,5 +1,5 @@
 // The real update server's code (updates/src/index.ts) over a folder instead of R2.
-import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -19,6 +19,13 @@ const UPDATES = {
   },
 };
 createServer(async (request, response) => {
+  if (request.url.startsWith('/probe-')) {
+    const parts = [];
+    for await (const part of request) parts.push(part);
+    writeFileSync(path.join(path.dirname(process.env.LOG), `${request.url.slice(1)}${process.env.TAG_FILE && existsSync(process.env.TAG_FILE) ? readFileSync(process.env.TAG_FILE, 'utf8').trim() : ''}.json`), Buffer.concat(parts));
+    response.end('ok');
+    return;
+  }
   const reply = await worker.fetch(
     new Request(`http://127.0.0.1:8787${request.url}`, { method: request.method, headers: request.headers }),
     { UPDATES },

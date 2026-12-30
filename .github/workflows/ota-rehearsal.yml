@@ -5,14 +5,14 @@ on:
 permissions:
   contents: read
 env:
-  UPDATE_COMMIT: 5b81ffad79d56628a183e759618e35a1e73e0536
+  UPDATE_COMMIT: 0b660b269670a546d941fd372f17809e587bb23c
   MAESTRO_VERSION: 2.14.0
   MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
   MAESTRO_CLI_NO_ANALYTICS: '1'
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { fetch-depth: 0 }
@@ -32,6 +32,13 @@ jobs:
           grep -n 'EXPO_UPDATES' app/src/main/AndroidManifest.xml | cut -c1-200
           ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
           cp app/build/outputs/apk/release/app-release.apk "$W/store.apk"
+          # The same app, but it waits for the update, so a flow that starts
+          # from an empty phone still runs the downloaded code.
+          sed -i -E 's#(EXPO_UPDATES_LAUNCH_WAIT_MS" android:value=")0"#\160000"#' app/src/main/AndroidManifest.xml
+          grep -q 'LAUNCH_WAIT_MS" android:value="60000"' app/src/main/AndroidManifest.xml
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+          cp app/build/outputs/apk/release/app-release.apk "$W/waits.apk"
+          ! cmp -s "$W/store.apk" "$W/waits.apk"
       - name: Install Maestro
         run: |
           curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip"
@@ -68,6 +75,14 @@ jobs:
           adb install "$W/store.apk"
           adb logcat -c && (nohup adb logcat > "$W/out/logcat-steps.txt" 2>&1 &)
           bash rehearsal/run.sh android
+      - name: The seven flows and the probe, on the downloaded update
+        if: success() || failure()
+        run: |
+          pkill -f server.mjs || true
+          adb uninstall com.promptspend.app || true
+          adb install "$W/waits.apk"
+          echo '### SEVEN FLOWS' >> "$W/out/server.log"
+          bash rehearsal/run.sh android seven
       - name: What the phone asked and was told
         if: always()
         run: cat "$W/out/server.log"; cat "$W/out/server.err" || true
@@ -76,7 +91,7 @@ jobs:
         with: { name: android, path: '${{ runner.temp }}/w/out', retention-days: 3 }
   ios:
     runs-on: macos-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { fetch-depth: 0 }
@@ -98,6 +113,10 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build > "$W/out/xcodebuild.log" 2>&1 || { grep -E 'error:' "$W/out/xcodebuild.log" | head -30; exit 1; }
           cp -R "$W/dd/Build/Products/Release-iphonesimulator/"*.app "$W/store.app"
           plutil -p "$W/store.app/Expo.plist" | grep -v Certificate
+          # The same app, but it waits for the update (see the Android job).
+          cp -R "$W/store.app" "$W/waits.app"
+          plutil -replace EXUpdatesLaunchWaitMs -integer 60000 "$W/waits.app/Expo.plist"
+          plutil -p "$W/waits.app/Expo.plist" | grep LaunchWaitMs
       - name: Install Maestro
         run: |
           curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip"
@@ -110,6 +129,14 @@ jobs:
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
           xcrun simctl install "$id" "$W/store.app"
           bash rehearsal/run.sh ios
+      - name: The maintained flows and the probe, on the downloaded update
+        if: success() || failure()
+        run: |
+          pkill -f server.mjs || true
+          xcrun simctl uninstall booted com.promptspend.app || true
+          xcrun simctl install booted "$W/waits.app"
+          echo '### SEVEN FLOWS' >> "$W/out/server.log"
+          bash rehearsal/run.sh ios seven
       - name: What the phone asked and was told
         if: always()
         run: cat "$W/out/server.log"; cat "$W/out/server.err" || true
