@@ -32,9 +32,9 @@ import {
   type Workload,
   type Scale,
 } from '@/lib/engine/cost';
+import { usageCost } from '@/lib/engine/usage';
 import { optionRates, type OptionRates } from '@/lib/pricing/options';
 import { cacheReuse } from '@/lib/pricing/caching';
-import { batchMultipliers, batchOffer } from '@/lib/pricing/batch';
 import { Catalog } from '@/lib/pricing/catalog';
 import type { Model, Pricing, ScheduledChange } from '@/lib/pricing/types';
 import { isCalendarDate, priceOn, type PriceHistory } from '@/lib/pricing/history';
@@ -556,25 +556,16 @@ function estimateUsage(
   const now = new Date();
   const rows = models.map((model) => {
     const p: Pricing = effectivePricing(model.pricing, now);
-    const fallbacks: string[] = [];
-    const readRate = p.cachedInput ?? p.input;
-    if (tokens.cache_read > 0 && p.cachedInput === undefined)
-      fallbacks.push('cache reads billed at the input rate');
-    const writeRate = p.cacheWrite ?? p.input;
-    if (tokens.cache_write > 0 && p.cacheWrite === undefined)
-      fallbacks.push('cache writes billed at the input rate');
-    const batch = input.use_batch_api && p.batchDiscount !== undefined ? p.batchDiscount : 1;
-    const cachedBatch = input.use_batch_api ? batchMultipliers(p).cachedInput : 1;
-    if (input.use_batch_api) {
-      const { state } = batchOffer(p);
-      if (state === 'none')
-        fallbacks.push("no batch discount, according to the vendor's own page; full rates used");
-      if (state === 'unknown') fallbacks.push('no batch rate on file; full rates used');
-    }
-    const cost =
-      ((tokens.input * p.input + tokens.cache_write * writeRate + tokens.output * p.output) * batch +
-        tokens.cache_read * readRate * cachedBatch) /
-      1_000_000;
+    const { cost, fallbacks } = usageCost(
+      model,
+      {
+        input: tokens.input,
+        output: tokens.output,
+        cacheRead: tokens.cache_read,
+        cacheWrite: tokens.cache_write,
+      },
+      { batch: input.use_batch_api === true, asOf: now },
+    );
     return {
       model: model.id,
       display_name: model.displayName,
