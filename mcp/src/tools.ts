@@ -507,7 +507,10 @@ export function estimateCost(catalog: Catalog, generatedAt: string, input: Estim
             },
           }
         : {}),
-      input_share_of_cost: Number((r.breakdown.inputCost / (r.breakdown.total || 1)).toFixed(3)),
+      // Tokens written to a cache are input too, as the site's own wording counts them.
+      input_share_of_cost: Number(
+        ((r.breakdown.inputCost + r.breakdown.cacheWriteCost) / (r.breakdown.total || 1)).toFixed(3),
+      ),
       extra_per_month_vs_cheapest_usd: Number(r.deltaPerMonth.toFixed(2)),
       multiple_of_cheapest: r.multipleOfCheapest === null ? null : Number(r.multipleOfCheapest.toFixed(2)),
       is_cheapest: r.isCheapest,

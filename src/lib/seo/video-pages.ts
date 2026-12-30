@@ -130,7 +130,7 @@ function materialPrint(model: VideoModel): string {
   return fingerprint(
     JSON.parse(
       JSON.stringify(model, (key, value: unknown) =>
-        key === 'lastVerified' || key === 'lastChecked' ? undefined : value,
+        key === 'lastVerified' || key === 'lastChecked' || key === 'releaseDate' ? undefined : value,
       ),
     ),
   );
@@ -675,7 +675,9 @@ ${rows}
           worked out from its own examples with the working beside it. Prices for text models are in
           <a href="${escapeHtml(href(ctx, '/models/'))}">the text section</a> and image models in
           <a href="${escapeHtml(href(ctx, '/images/'))}">the image section</a>, kept apart because each is billed
-          by a different unit.
+          by a different unit. <a href="${escapeHtml(href(ctx, '/speech-to-text/'))}">Speech to text</a>,
+          <a href="${escapeHtml(href(ctx, '/text-to-speech/'))}">text to speech</a> and
+          <a href="${escapeHtml(href(ctx, '/reranking/'))}">re-ranking</a> have their own pages too.
         </p>
 ${faqSection(faqs)}      </main>`;
 

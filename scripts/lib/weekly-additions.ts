@@ -17,6 +17,9 @@
  * model now priced, and no date yet is said plainly. Every addition still
  * appears in the post, prices included.
  *
+ * New image and video models are in the post too (Andrew, 2026-12-30), dated by
+ * the page ledger and priced per image or per second (src/lib/seo/media-additions.ts).
+ *
  * When a week fits on one card it is one PNG; when it does not, the post is a
  * looping GIF of several pages (the cover first and last), so every model is
  * in the rotation (Andrew, 2026-12-07).
@@ -26,6 +29,7 @@
  * from reading the fonts, so the same week always draws the same image.
  */
 import type { PricingCatalog } from '../../src/lib/pricing/types';
+import type { MediaAddition } from '../../src/lib/seo/media-additions';
 import { modelSlug } from '../../src/lib/seo/slug';
 import { encodeGif, indexFrames, type IndexedFrame } from './gif';
 import { Canvas, measureText, roundedRect } from './raster';
@@ -40,17 +44,33 @@ export const LAUNCH_WINDOW_DAYS = 30;
 
 export type AdditionGroup = 'launch' | 'older' | 'undated';
 
-export interface WeekAddition {
+interface AdditionBase {
   id: string;
   name: string;
   vendor: string;
-  input: number;
-  output: number;
   url: string;
   /** The maker's release date (YYYY-MM-DD), or null when none is recorded yet. */
   releaseDate: string | null;
   group: AdditionGroup;
 }
+
+/** A text model, in USD per 1M tokens. */
+interface TextAddition extends AdditionBase {
+  kind?: undefined;
+  input: number;
+  output: number;
+}
+
+/** An image or video model: its lowest price, with its own unit. */
+interface MediaWeekAddition extends AdditionBase {
+  kind: MediaAddition['kind'];
+  usd: number;
+  unit: MediaAddition['unit'];
+  /** As text, unit included: "from $0.012 per image". */
+  price: string;
+}
+
+export type WeekAddition = TextAddition | MediaWeekAddition;
 
 export interface WeeklyAdditions {
   weekStart: string;
@@ -99,12 +119,13 @@ export function weeklyAdditions(args: {
   today: string;
   changelog: string;
   catalog: PricingCatalog;
+  /** Image and video models added since their sections opened. */
+  media?: readonly MediaAddition[];
 }): WeeklyAdditions {
   const { weekStart, weekEnd } = previousWeek(args.today);
   // "Alibaba (Qwen)" reads badly inside the post's own brackets; the company name is enough.
-  const vendors = new Map(
-    args.catalog.providers.map((provider) => [provider.id, provider.name.replace(/\s*\(.*\)$/, '')]),
-  );
+  const company = (name: string): string => name.replace(/\s*\(.*\)$/, '');
+  const vendors = new Map(args.catalog.providers.map((provider) => [provider.id, company(provider.name)]));
   const byId = new Map(args.catalog.models.map((model) => [model.id, model]));
   const seen = new Set<string>();
   const models: WeekAddition[] = [];
@@ -123,6 +144,21 @@ export function weeklyAdditions(args: {
       url: `${SITE}/models/${modelSlug(id)}/`,
       releaseDate,
       group: additionGroup(releaseDate, weekEnd),
+    });
+  }
+  for (const added of args.media ?? []) {
+    if (added.date < weekStart || added.date > weekEnd || added.retired) continue;
+    models.push({
+      kind: added.kind,
+      id: added.id,
+      name: added.name,
+      vendor: company(added.vendor),
+      usd: added.usd,
+      unit: added.unit,
+      price: added.price,
+      url: `${SITE}${added.path}`,
+      releaseDate: added.releaseDate,
+      group: additionGroup(added.releaseDate, weekEnd),
     });
   }
   models.sort(
@@ -178,7 +214,9 @@ const GROUP_TEXT: Record<AdditionGroup, { title: string; caption: (days: number)
   };
 
 const priceLine = (model: WeekAddition) =>
-  `• ${model.name} (${model.vendor}): ${dollars(model.input)} in / ${dollars(model.output)} out per 1M tokens`;
+  model.kind
+    ? `• ${model.name} (${model.vendor}, ${model.kind} model): ${model.price}`
+    : `• ${model.name} (${model.vendor}): ${dollars(model.input)} in / ${dollars(model.output)} out per 1M tokens`;
 
 function headline(week: WeeklyAdditions): string {
   const count = week.models.length;
@@ -200,13 +238,27 @@ function headline(week: WeeklyAdditions): string {
   return `${head}: ${list}.`;
 }
 
+/** Where a week's image or video models are compared, when it has any. */
+function sections(week: WeeklyAdditions): string {
+  const has = (kind: MediaAddition['kind']) => week.models.some((model) => model.kind === kind);
+  return `${has('image') ? ` Image models: ${SITE}/images/` : ''}${has('video') ? ` Video models: ${SITE}/video/` : ''}`;
+}
+
+/** The price note over the rows: the token unit, unless no text model is among them. */
+function unitNote(models: readonly WeekAddition[]): string {
+  const text = models.some((model) => !model.kind);
+  const media = models.some((model) => model.kind);
+  if (!text) return 'lowest listed price';
+  return media ? 'text models per 1M tokens, in / out' : 'per 1M tokens, in / out';
+}
+
 /** The post text. LinkedIn caps a post at 3,000 characters; this keeps under 2,900. */
 export const CAPTION_LIMIT = 2900;
 
 export function caption(week: WeeklyAdditions): string {
   const tail = [
     '',
-    `Every price on PromptSpend links to the maker's own page and shows when it was last confirmed. Every model added last week, with prices: ${SITE}/changes/ Compare them all at ${SITE}/models/`,
+    `Every price on PromptSpend links to the maker's own page and shows when it was last confirmed. Every model added last week, with prices: ${SITE}/changes/ Compare them all at ${SITE}/models/${sections(week)}`,
     '',
     HASHTAGS,
     BRIOPOST_LINE,
@@ -310,7 +362,9 @@ function drawRows(canvas: Canvas, y: number, models: readonly WeekAddition[], we
   const rowH = 104;
   for (const model of models) {
     canvas.fill([roundedRect(INNER, y, RIGHT - INNER, 2, 1)], THEME.border);
-    const price = `${dollars(model.input)} / ${dollars(model.output)}`;
+    const price = model.kind
+      ? model.price.replace(' per second of video', ' / second').replace(' per image', ' / image')
+      : `${dollars(model.input)} / ${dollars(model.output)}`;
     const priceW = measureText(f.mono, 30, price);
     canvas.text(f.mono, 30, RIGHT - priceW, y + 62, price, THEME.ink);
     const nameW = RIGHT - INNER - priceW - 32;
@@ -344,7 +398,7 @@ export function renderWeeklyCard(week: WeeklyAdditions): Buffer {
     canvas,
     'Added last week',
     singleHeadline(week),
-    `Added ${weekLabel(week)} | per 1M tokens, in / out`,
+    `Added ${weekLabel(week)} | ${unitNote(week.models)}`,
   );
   drawRows(canvas, y, week.models.slice(0, MAX_ROWS), week.weekEnd);
   return canvas.png();
@@ -368,8 +422,11 @@ function drawCover(canvas: Canvas, week: WeeklyAdditions): void {
     canvas.text(f.body, 24, textX, y + 106, printable(f.body, GROUP_TEXT[group].card), THEME.muted);
     y += h + 22;
   }
-  const inputs = week.models.map((model) => model.input);
-  const range = `From ${dollars(Math.min(...inputs))} to ${dollars(Math.max(...inputs))} per 1M input tokens.`;
+  const inputs = week.models.flatMap((model) => (model.kind ? [] : [model.input]));
+  const range =
+    inputs.length > 0
+      ? `${inputs.length < week.models.length ? 'Text models from' : 'From'} ${dollars(Math.min(...inputs))} to ${dollars(Math.max(...inputs))} per 1M input tokens.`
+      : 'Image and video models, each at its lowest listed price.';
   y += 34;
   canvas.text(f.label, 28, INNER, y, printable(f.label, range), THEME.ink);
   const vendors = new Map<string, number>();
@@ -417,7 +474,7 @@ export function weeklyPages(week: WeeklyAdditions): Canvas[] {
         : page.group === 'older'
           ? 'Released earlier, priced here for the first time'
           : 'Release date not confirmed yet';
-    const sub = `${count} ${count === 1 ? 'model' : 'models'}${page.parts > 1 ? `, part ${page.part} of ${page.parts}` : ''} | per 1M tokens, in / out`;
+    const sub = `${count} ${count === 1 ? 'model' : 'models'}${page.parts > 1 ? `, part ${page.part} of ${page.parts}` : ''} | ${unitNote(page.models)}`;
     const y = drawHeading(canvas, kicker, GROUP_TEXT[page.group].title, sub);
     drawRows(canvas, y, page.models, week.weekEnd);
     pages.push(canvas);

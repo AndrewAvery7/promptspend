@@ -479,6 +479,16 @@ td.when { white-space: nowrap; }
 }
 .ie-field input:focus-visible, .ie-field select:focus-visible, .ve-field input:focus-visible, .ve-field select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ie-needs-js[hidden], .ve-needs-js[hidden] { display: none; }
+/* Speech and re-ranking prices: a price, its bill and the sum, on one table. */
+.up-calculator .up-status { margin: 0; min-height: 1.5em; font-weight: 600; }
+.rows.up-table .r-name a { text-decoration: underline; text-underline-offset: 0.15em; }
+@media (min-width: 640px) {
+  .up-table td { vertical-align: top; }
+  .up-table .r-name, .up-table .r-sub { min-width: 8rem; }
+  .up-table .up-price { min-width: 9rem; }
+  .up-table .up-bill { font-weight: 700; }
+  .up-table .r-note { min-width: 18rem; font-size: 0.85rem; color: var(--muted); }
+}
 /* Question-and-answer sections: plain headings and paragraphs, nothing to expand. */
 .faq h3 { margin: 1.1rem 0 0.2rem; font-size: 1rem; }
 .faq h3:first-child { margin-top: 0; }

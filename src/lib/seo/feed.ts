@@ -14,8 +14,13 @@
  * Coverage rows are left out: nobody's invoice moved. One entry per UTC day
  * with at least one remaining change. Entry ids are tag URIs keyed on the date,
  * so a rebuild yields the same feed and a reader never sees an old day twice.
+ *
+ * New image and video models are listed apart from the text ones, each with its
+ * own unit: they come from their own catalogs (./media-additions.ts).
  */
 import type { HistoryRow, PriceHistory } from '../pricing/history';
+import { inBrackets } from './figures';
+import type { MediaAddition } from './media-additions';
 import { escapeHtml } from './render';
 
 interface Model {
@@ -26,6 +31,8 @@ interface Model {
 export interface FeedDay {
   date: string;
   added: (Model & { input?: string; output?: string })[];
+  /** Image and video models, priced per image or per second. */
+  addedMedia: MediaAddition[];
   removed: Model[];
   /** The vendor's rate moved. */
   repriced: HistoryRow[];
@@ -34,12 +41,12 @@ export interface FeedDay {
 }
 
 /** Days with news, oldest first. */
-export function newsworthyDays(history: PriceHistory): FeedDay[] {
+export function newsworthyDays(history: PriceHistory, media: readonly MediaAddition[] = []): FeedDay[] {
   const days = new Map<string, FeedDay>();
   const day = (date: string): FeedDay => {
     let d = days.get(date);
     if (!d) {
-      d = { date, added: [], removed: [], repriced: [], corrected: [] };
+      d = { date, added: [], addedMedia: [], removed: [], repriced: [], corrected: [] };
       days.set(date, d);
     }
     return d;
@@ -62,8 +69,13 @@ export function newsworthyDays(history: PriceHistory): FeedDay[] {
     }
   }
 
+  for (const model of media) day(model.date).addedMedia.push(model);
+
   return [...days.values()]
-    .filter((d) => d.added.length + d.removed.length + d.repriced.length + d.corrected.length > 0)
+    .filter(
+      (d) =>
+        d.added.length + d.addedMedia.length + d.removed.length + d.repriced.length + d.corrected.length > 0,
+    )
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -76,8 +88,13 @@ function title(d: FeedDay): string {
   if (d.repriced.length) parts.push(plural(d.repriced.length, 'price change', 'price changes'));
   if (d.corrected.length) parts.push(plural(d.corrected.length, 'correction', 'corrections'));
   if (d.added.length) parts.push(plural(d.added.length, 'model added', 'models added'));
+  for (const kind of ['image', 'video'] as const) {
+    const count = d.addedMedia.filter((m) => m.kind === kind).length;
+    if (count) parts.push(plural(count, `${kind} model added`, `${kind} models added`));
+  }
   if (d.removed.length) parts.push(plural(d.removed.length, 'model removed', 'models removed'));
-  return `LLM pricing, ${d.date}: ${parts.join(', ')}`;
+  const textNews = d.repriced.length + d.corrected.length + d.added.length + d.removed.length > 0;
+  return `${textNews ? 'LLM' : 'AI model'} pricing, ${d.date}: ${parts.join(', ')}`;
 }
 
 function value(raw: string, unit: string): string {
@@ -113,16 +130,28 @@ function body(d: FeedDay, siteUrl: string): string {
       ),
     ) +
     section(
+      'Image and video models added',
+      d.addedMedia.map(
+        (m) =>
+          `<li><a href="${escapeHtml(`${siteUrl}${m.path}`)}">${escapeHtml(m.name)}</a> (${escapeHtml(inBrackets(m.vendor))}), ${m.kind} model, ${escapeHtml(m.price)}</li>`,
+      ),
+    ) +
+    section(
       'Models removed',
       d.removed.map((m) => `<li><code>${escapeHtml(m.id)}</code> ${escapeHtml(m.name)}</li>`),
     ) +
-    `<p>Rates are USD per 1M tokens. Current prices, with their sources: <a href="${siteUrl}/models/">${siteUrl}/models/</a>. ` +
+    `<p>${d.addedMedia.length ? 'Text model rates' : 'Rates'} are USD per 1M tokens. Current prices, with their sources: <a href="${siteUrl}/models/">${siteUrl}/models/</a>. ` +
     `Every row, with the commit that published it: <a href="${siteUrl}/data/price-history.csv">${siteUrl}/data/price-history.csv</a></p>`
   );
 }
 
-export function renderFeed(history: PriceHistory, siteUrl: string, limit = 50): string {
-  const days = newsworthyDays(history).slice(-limit).reverse();
+export function renderFeed(
+  history: PriceHistory,
+  siteUrl: string,
+  media: readonly MediaAddition[] = [],
+  limit = 50,
+): string {
+  const days = newsworthyDays(history, media).slice(-limit).reverse();
   const updated = days[0] ? `${days[0].date}T12:00:00Z` : `${history.firstDate}T12:00:00Z`;
   const entries = days
     .map(

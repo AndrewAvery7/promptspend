@@ -9,11 +9,27 @@ on their own schedule and are not releases.
 
 ### Added
 
+- **Speech and re-ranking prices.** `/speech-to-text/`, `/text-to-speech/` and `/reranking/` list what each vendor
+  charges, link its page, and work out a month's bill from your own minutes, characters or searches with the sum shown.
+- **New image and video models are announced like text ones**: on `/changes/`, in the Atom feed, in `data/changes.json`
+  (`addedMedia`) and in the Monday post, each priced per image or per second. Their new and changed pages are submitted
+  to IndexNow after every deploy.
 - **The GitHub Action says what a pull request does to the AI bill.** Commit a list of workloads and each pull request
   that changes it gets one comment, "AI cost change: +$420/month (+38%)", with before and after per workload, and can
   fail above a budget (`github-action/cost.mjs`).
 - **The two Claude token ratios are measured once a month** with Anthropic's own counter, on fixed texts. A gap of more
   than 5% opens an issue; no ratio or price changes by itself (`check-claude-token-ratio.yml`).
+- **`@promptspend/mcp` 0.1.12** brings the installed MCP server level with the site. No tool was removed or renamed, and
+  nothing new is required.
+  - `estimate_cost` can price an agent run step by step (`tool_result_tokens`, `success_rate`), caching from two plain
+    questions (`reuse_history`, `shared_system_prompt`), off-peak hours (`off_peak_share`) and retries (`retry_rate`).
+  - Estimates with caching change: tokens written to a cache are billed at the write rate, in place of the input rate,
+    and count toward `input_share_of_cost`. Yearly figures cover the next 12 months, so a promotion counts only until it
+    ends.
+  - `get_price` adds input limits and their source, announced price changes, other published rates, and a warning when
+    only one feed reports a new price. It says when a vendor publishes no cached-input price.
+  - Specialized models are labeled and never offered as a swap for a general one. Asking for an image or video model
+    points to that section of the site instead of suggesting unrelated text models.
 
 ### Changed
 

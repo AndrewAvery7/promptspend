@@ -1,0 +1,1667 @@
+{
+  "note": "Speech-to-text, text-to-speech and re-ranking prices, shown on /speech-to-text/, /text-to-speech/ and /reranking/. US dollars, pay as you go, before free allowances. Each price was read twice on the vendor’s own page, by two readers who did not see each other’s figures; the build fails if they differ. Amazon’s figures are drawn by script on its pages and were also read in its public price files. Reread at least every 45 days: change rate and secondReading together, each from its own reading.",
+  "recorded": [
+    {
+      "id": "openai-transcribe",
+      "name": "gpt-transcribe",
+      "vendor": "OpenAI",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "minute",
+        "usd": 0.0045
+      },
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "minute",
+          "usd": 0.0045
+        }
+      }
+    },
+    {
+      "id": "openai-4o-mini-transcribe",
+      "name": "gpt-4o-mini-transcribe",
+      "vendor": "OpenAI",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "minute",
+        "usd": 0.003
+      },
+      "estimate": true,
+      "ends": "2027-02-26",
+      "note": "Billed by tokens; the price per minute is OpenAI’s own estimate.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "minute",
+          "usd": 0.003
+        }
+      }
+    },
+    {
+      "id": "gemini-transcribe-1",
+      "name": "Gemini Transcribe 1",
+      "vendor": "Google",
+      "url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "minute",
+        "usd": 0.0032
+      },
+      "estimate": true,
+      "free": "Has a free tier; Google uses what you send on it to improve its products.",
+      "note": "Billed by tokens ($1.25 per 1M of audio in, $7.50 per 1M of text out); the price per minute is Google’s own estimate.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "minute",
+          "usd": 0.0032
+        }
+      }
+    },
+    {
+      "id": "gcp-stt-v2",
+      "name": "Speech-to-Text V2, standard",
+      "vendor": "Google Cloud",
+      "url": "https://cloud.google.com/speech-to-text/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "minute",
+        "usd": 0.016,
+        "tiers": [
+          {
+            "above": 500000,
+            "usd": 0.01
+          },
+          {
+            "above": 1000000,
+            "usd": 0.008
+          },
+          {
+            "above": 2000000,
+            "usd": 0.004
+          }
+        ]
+      },
+      "note": "Each audio channel is billed.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "minute",
+          "usd": 0.016,
+          "tiers": [
+            {
+              "above": 500000,
+              "usd": 0.01
+            },
+            {
+              "above": 1000000,
+              "usd": 0.008
+            },
+            {
+              "above": 2000000,
+              "usd": 0.004
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gcp-stt-batch",
+      "name": "Speech-to-Text V2, dynamic batch",
+      "vendor": "Google Cloud",
+      "url": "https://cloud.google.com/speech-to-text/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "minute",
+        "usd": 0.003
+      },
+      "note": "Runs when Google has room, so results take longer. Each audio channel is billed.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "minute",
+          "usd": 0.003
+        }
+      }
+    },
+    {
+      "id": "aws-transcribe-batch",
+      "name": "Transcribe, batch",
+      "vendor": "Amazon",
+      "url": "https://aws.amazon.com/transcribe/pricing/",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "minute",
+        "usd": 0.006
+      },
+      "free": "60 minutes a month for the first 12 months.",
+      "note": "US East (N. Virginia).",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "minute",
+          "usd": 0.006
+        }
+      }
+    },
+    {
+      "id": "azure-stt-batch",
+      "name": "Azure Speech, batch",
+      "vendor": "Microsoft",
+      "url": "https://azure.microsoft.com/en-us/pricing/details/speech/",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.18
+      },
+      "note": "East US.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.18
+        }
+      }
+    },
+    {
+      "id": "azure-stt-fast",
+      "name": "Azure Speech, fast transcription",
+      "vendor": "Microsoft",
+      "url": "https://azure.microsoft.com/en-us/pricing/details/speech/",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.36
+      },
+      "note": "East US.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.36
+        }
+      }
+    },
+    {
+      "id": "deepgram-nova3",
+      "name": "Nova-3, one language",
+      "vendor": "Deepgram",
+      "url": "https://deepgram.com/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "minute",
+        "usd": 0.0043
+      },
+      "free": "$200 of credit to start.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "minute",
+          "usd": 0.0043
+        }
+      }
+    },
+    {
+      "id": "assemblyai-stt37",
+      "name": "AssemblyAI-STT-3.7",
+      "vendor": "AssemblyAI",
+      "url": "https://www.assemblyai.com/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.21
+      },
+      "free": "$50 of credit to start.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.21
+        }
+      }
+    },
+    {
+      "id": "assemblyai-universal2",
+      "name": "Universal-2",
+      "vendor": "AssemblyAI",
+      "url": "https://www.assemblyai.com/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.15
+      },
+      "free": "$50 of credit to start.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.15
+        }
+      }
+    },
+    {
+      "id": "elevenlabs-scribe3",
+      "name": "Scribe v3",
+      "vendor": "ElevenLabs",
+      "url": "https://elevenlabs.io/pricing/api",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.2
+      },
+      "free": "A few hours on the Free plan; its page gives two different figures.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.2
+        }
+      }
+    },
+    {
+      "id": "mistral-voxtral-mini",
+      "name": "Voxtral Mini Transcribe 3.1",
+      "vendor": "Mistral",
+      "url": "https://docs.mistral.ai/inference/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "minute",
+        "usd": 0.0035
+      },
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "minute",
+          "usd": 0.0035
+        }
+      }
+    },
+    {
+      "id": "mistral-voxtral-small",
+      "name": "Voxtral Small Transcribe 3.1",
+      "vendor": "Mistral",
+      "url": "https://docs.mistral.ai/inference/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "minute",
+        "usd": 0.004
+      },
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "minute",
+          "usd": 0.004
+        }
+      }
+    },
+    {
+      "id": "groq-whisper-v3",
+      "name": "Whisper Large v3",
+      "vendor": "Groq",
+      "url": "https://console.groq.com/docs/models",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.111
+      },
+      "note": "Each request is billed for at least 10 seconds.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.111
+        }
+      }
+    },
+    {
+      "id": "groq-whisper-turbo",
+      "name": "Whisper Large v3 Turbo",
+      "vendor": "Groq",
+      "url": "https://console.groq.com/docs/models",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.04
+      },
+      "note": "Each request is billed for at least 10 seconds.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.04
+        }
+      }
+    },
+    {
+      "id": "together-whisper",
+      "name": "Whisper Large v3",
+      "vendor": "Together AI",
+      "url": "https://www.together.ai/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "minute",
+        "usd": 0.0015
+      },
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "minute",
+          "usd": 0.0015
+        }
+      }
+    },
+    {
+      "id": "xai-stt",
+      "name": "Speech to Text",
+      "vendor": "xAI",
+      "url": "https://docs.x.ai/developers/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.1
+      },
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.1
+        }
+      }
+    },
+    {
+      "id": "speechmatics-melia",
+      "name": "Melia 1",
+      "vendor": "Speechmatics",
+      "url": "https://www.speechmatics.com/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.24
+      },
+      "free": "$100 of credit to start.",
+      "note": "The pricing page opens with a 33% discount switched on, for letting Speechmatics train on your audio. This is the price without it.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.24
+        }
+      }
+    },
+    {
+      "id": "speechmatics-enhanced",
+      "name": "Enhanced",
+      "vendor": "Speechmatics",
+      "url": "https://www.speechmatics.com/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.75
+      },
+      "free": "$100 of credit to start.",
+      "note": "The price without the 33% discount for letting Speechmatics train on your audio.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.75
+        }
+      }
+    },
+    {
+      "id": "rev-reverb",
+      "name": "Reverb, English",
+      "vendor": "Rev AI",
+      "url": "https://www.rev.ai/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.2
+      },
+      "free": "Credit worth 5 hours.",
+      "note": "Each file is billed for at least 15 seconds.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.2
+        }
+      }
+    },
+    {
+      "id": "minimax-asr",
+      "name": "asr-1.0",
+      "vendor": "MiniMax",
+      "url": "https://platform.minimax.io/docs/pricing/overview",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.38
+      },
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.38
+        }
+      }
+    },
+    {
+      "id": "inworld-stt",
+      "name": "Realtime STT-1.5",
+      "vendor": "Inworld",
+      "url": "https://inworld.ai/speech-to-text",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.1
+      },
+      "free": "Up to 600 minutes on the On-Demand plan.",
+      "note": "The same price on every plan.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.1
+        }
+      }
+    }
+  ],
+  "live": [
+    {
+      "id": "openai-live-transcribe",
+      "name": "gpt-live-transcribe",
+      "vendor": "OpenAI",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "minute",
+        "usd": 0.017
+      },
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "minute",
+          "usd": 0.017
+        }
+      }
+    },
+    {
+      "id": "gemini-transcribe-live-1",
+      "name": "Gemini Transcribe Live 1",
+      "vendor": "Google",
+      "url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "minute",
+        "usd": 0.0064
+      },
+      "estimate": true,
+      "free": "Has a free tier; Google uses what you send on it to improve its products.",
+      "note": "Billed by tokens ($2.50 per 1M of audio in, $15 per 1M of text out); the price per minute is Google’s own estimate.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "minute",
+          "usd": 0.0064
+        }
+      }
+    },
+    {
+      "id": "aws-transcribe-live",
+      "name": "Transcribe, streaming",
+      "vendor": "Amazon",
+      "url": "https://aws.amazon.com/transcribe/pricing/",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "minute",
+        "usd": 0.01
+      },
+      "free": "60 minutes a month for the first 12 months.",
+      "note": "US East (N. Virginia).",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "minute",
+          "usd": 0.01
+        }
+      }
+    },
+    {
+      "id": "azure-stt-live",
+      "name": "Azure Speech, real time",
+      "vendor": "Microsoft",
+      "url": "https://azure.microsoft.com/en-us/pricing/details/speech/",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 1
+      },
+      "free": "5 hours a month on the free tier.",
+      "note": "East US.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 1.0
+        }
+      }
+    },
+    {
+      "id": "deepgram-nova3-live",
+      "name": "Nova-3, one language",
+      "vendor": "Deepgram",
+      "url": "https://deepgram.com/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "minute",
+        "usd": 0.0048
+      },
+      "free": "$200 of credit to start.",
+      "note": "A promotional price with no end date given. The regular price is $0.0077.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "minute",
+          "usd": 0.0048
+        }
+      }
+    },
+    {
+      "id": "deepgram-flux",
+      "name": "Flux STT, English",
+      "vendor": "Deepgram",
+      "url": "https://deepgram.com/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "minute",
+        "usd": 0.0065
+      },
+      "free": "$200 of credit to start.",
+      "note": "A promotional price with no end date given. The regular price is $0.0077.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "minute",
+          "usd": 0.0065
+        }
+      }
+    },
+    {
+      "id": "assemblyai-live",
+      "name": "AssemblyAI-STT-3.7-Realtime",
+      "vendor": "AssemblyAI",
+      "url": "https://www.assemblyai.com/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.3
+      },
+      "free": "$50 of credit to start.",
+      "note": "Billed for as long as the connection is open, silence included.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.3
+        }
+      }
+    },
+    {
+      "id": "elevenlabs-scribe3-live",
+      "name": "Scribe v3 Live",
+      "vendor": "ElevenLabs",
+      "url": "https://elevenlabs.io/pricing/api",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.22
+      },
+      "free": "A few hours on the Free plan; its page gives two different figures.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.22
+        }
+      }
+    },
+    {
+      "id": "mistral-voxtral-live",
+      "name": "Voxtral Mini Transcribe Realtime 3.1",
+      "vendor": "Mistral",
+      "url": "https://docs.mistral.ai/inference/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "minute",
+        "usd": 0.008
+      },
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "minute",
+          "usd": 0.008
+        }
+      }
+    },
+    {
+      "id": "xai-stt-live",
+      "name": "Speech to Text, streaming",
+      "vendor": "xAI",
+      "url": "https://docs.x.ai/developers/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.2
+      },
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.2
+        }
+      }
+    },
+    {
+      "id": "speechmatics-live",
+      "name": "Melia 1, real time",
+      "vendor": "Speechmatics",
+      "url": "https://www.speechmatics.com/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.4
+      },
+      "free": "$100 of credit to start.",
+      "note": "The price without the 33% discount for letting Speechmatics train on your audio.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.4
+        }
+      }
+    },
+    {
+      "id": "speechmatics-linden",
+      "name": "Linden 1",
+      "vendor": "Speechmatics",
+      "url": "https://www.speechmatics.com/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.3
+      },
+      "free": "$100 of credit to start.",
+      "note": "Made for voice agents. The price without the 33% discount for letting Speechmatics train on your audio.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.3
+        }
+      }
+    },
+    {
+      "id": "inworld-stt-live",
+      "name": "Realtime STT-1.5",
+      "vendor": "Inworld",
+      "url": "https://inworld.ai/speech-to-text",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "hour",
+        "usd": 0.1
+      },
+      "free": "Up to 600 minutes on the On-Demand plan.",
+      "note": "The same price on every plan.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "hour",
+          "usd": 0.1
+        }
+      }
+    },
+    {
+      "id": "together-whisper-live",
+      "name": "Whisper Large v3, streaming",
+      "vendor": "Together AI",
+      "url": "https://www.together.ai/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "minute",
+        "usd": 0.0035
+      },
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "minute",
+          "usd": 0.0035
+        }
+      }
+    },
+    {
+      "id": "together-parakeet-live",
+      "name": "Parakeet TDT 0.6B V3, real time",
+      "vendor": "Together AI",
+      "url": "https://www.together.ai/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "minute",
+        "usd": 0.0035
+      },
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "minute",
+          "usd": 0.0035
+        }
+      }
+    }
+  ],
+  "textToSpeech": [
+    {
+      "id": "openai-tts-1",
+      "name": "tts-1",
+      "vendor": "OpenAI",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 15
+      },
+      "ends": "2027-01-06",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 15
+        }
+      }
+    },
+    {
+      "id": "openai-tts-1-hd",
+      "name": "tts-1-hd",
+      "vendor": "OpenAI",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 30
+      },
+      "ends": "2027-01-06",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 30
+        }
+      }
+    },
+    {
+      "id": "gcp-chirp3-hd",
+      "name": "Chirp 3: HD voices",
+      "vendor": "Google Cloud",
+      "url": "https://cloud.google.com/text-to-speech/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 30
+      },
+      "free": "1M characters a month.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 30
+        }
+      }
+    },
+    {
+      "id": "gcp-neural2",
+      "name": "Neural2 voices",
+      "vendor": "Google Cloud",
+      "url": "https://cloud.google.com/text-to-speech/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 16
+      },
+      "free": "1M characters a month.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 16
+        }
+      }
+    },
+    {
+      "id": "gcp-wavenet",
+      "name": "WaveNet voices",
+      "vendor": "Google Cloud",
+      "url": "https://cloud.google.com/text-to-speech/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 4
+      },
+      "free": "4M characters a month.",
+      "note": "Standard voices cost the same.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 4
+        }
+      }
+    },
+    {
+      "id": "gemini-38-flash-tts",
+      "name": "Gemini 3.8 Flash TTS",
+      "vendor": "Google",
+      "url": "https://cloud.google.com/text-to-speech/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "audio tokens",
+        "textIn": 0.5,
+        "audioOut": 9,
+        "tokensPerSecond": 25
+      },
+      "later": {
+        "from": "2027-01-01",
+        "rate": {
+          "per": "audio tokens",
+          "textIn": 1,
+          "audioOut": 18,
+          "tokensPerSecond": 25
+        }
+      },
+      "free": "Has a free tier in the Gemini API; Google uses what you send on it to improve its products.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "audio tokens",
+          "textIn": 0.5,
+          "audioOut": 9.0,
+          "tokensPerSecond": 25
+        },
+        "later": {
+          "from": "2027-01-01",
+          "rate": {
+            "per": "audio tokens",
+            "textIn": 1.0,
+            "audioOut": 18.0,
+            "tokensPerSecond": 25
+          }
+        }
+      }
+    },
+    {
+      "id": "gemini-38-flash-lite-tts",
+      "name": "Gemini 3.8 Flash-Lite TTS",
+      "vendor": "Google",
+      "url": "https://cloud.google.com/text-to-speech/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "audio tokens",
+        "textIn": 0.5,
+        "audioOut": 6,
+        "tokensPerSecond": 25
+      },
+      "later": {
+        "from": "2027-01-01",
+        "rate": {
+          "per": "audio tokens",
+          "textIn": 1,
+          "audioOut": 12,
+          "tokensPerSecond": 25
+        }
+      },
+      "free": "Has a free tier in the Gemini API; Google uses what you send on it to improve its products.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "audio tokens",
+          "textIn": 0.5,
+          "audioOut": 6.0,
+          "tokensPerSecond": 25
+        },
+        "later": {
+          "from": "2027-01-01",
+          "rate": {
+            "per": "audio tokens",
+            "textIn": 1.0,
+            "audioOut": 12.0,
+            "tokensPerSecond": 25
+          }
+        }
+      }
+    },
+    {
+      "id": "gemini-25-pro-tts",
+      "name": "Gemini 2.5 Pro TTS",
+      "vendor": "Google",
+      "url": "https://cloud.google.com/text-to-speech/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "audio tokens",
+        "textIn": 1,
+        "audioOut": 20,
+        "tokensPerSecond": 25
+      },
+      "ends": "2027-06-15",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "audio tokens",
+          "textIn": 1.0,
+          "audioOut": 20.0,
+          "tokensPerSecond": 25
+        }
+      }
+    },
+    {
+      "id": "gemini-25-flash-tts",
+      "name": "Gemini 2.5 Flash TTS",
+      "vendor": "Google",
+      "url": "https://cloud.google.com/text-to-speech/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "audio tokens",
+        "textIn": 0.5,
+        "audioOut": 10,
+        "tokensPerSecond": 25
+      },
+      "ends": "2027-06-15",
+      "free": "Has a free tier in the Gemini API; Google uses what you send on it to improve its products.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "audio tokens",
+          "textIn": 0.5,
+          "audioOut": 10,
+          "tokensPerSecond": 25
+        }
+      }
+    },
+    {
+      "id": "gcp-studio",
+      "name": "Studio voices",
+      "vendor": "Google Cloud",
+      "url": "https://cloud.google.com/text-to-speech/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 160
+      },
+      "free": "1M characters a month.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 160
+        }
+      }
+    },
+    {
+      "id": "aws-polly-standard",
+      "name": "Polly, Standard voices",
+      "vendor": "Amazon",
+      "url": "https://aws.amazon.com/polly/pricing/",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 4
+      },
+      "free": "5M characters a month.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 4
+        }
+      }
+    },
+    {
+      "id": "aws-polly-neural",
+      "name": "Polly, Neural voices",
+      "vendor": "Amazon",
+      "url": "https://aws.amazon.com/polly/pricing/",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 16
+      },
+      "free": "1M characters a month for the first 12 months.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 16
+        }
+      }
+    },
+    {
+      "id": "aws-polly-generative",
+      "name": "Polly, Generative voices",
+      "vendor": "Amazon",
+      "url": "https://aws.amazon.com/polly/pricing/",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 30
+      },
+      "free": "100,000 characters a month for the first 12 months.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 30
+        }
+      }
+    },
+    {
+      "id": "aws-polly-longform",
+      "name": "Polly, Long-Form voices",
+      "vendor": "Amazon",
+      "url": "https://aws.amazon.com/polly/pricing/",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 100
+      },
+      "free": "500,000 characters a month for the first 12 months.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 100
+        }
+      }
+    },
+    {
+      "id": "azure-tts-neural",
+      "name": "Azure Speech, neural voices",
+      "vendor": "Microsoft",
+      "url": "https://azure.microsoft.com/en-us/pricing/details/speech/",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 15
+      },
+      "free": "500,000 characters a month on the free tier.",
+      "note": "East US.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 15
+        }
+      }
+    },
+    {
+      "id": "azure-tts-hd",
+      "name": "Azure Speech, neural HD voices",
+      "vendor": "Microsoft",
+      "url": "https://azure.microsoft.com/en-us/pricing/details/speech/",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 22
+      },
+      "note": "East US.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 22
+        }
+      }
+    },
+    {
+      "id": "deepgram-aura2",
+      "name": "Aura-2",
+      "vendor": "Deepgram",
+      "url": "https://deepgram.com/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1K characters",
+        "usd": 0.03
+      },
+      "free": "$200 of credit to start.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1K characters",
+          "usd": 0.03
+        }
+      }
+    },
+    {
+      "id": "deepgram-aura1",
+      "name": "Aura-1",
+      "vendor": "Deepgram",
+      "url": "https://deepgram.com/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1K characters",
+        "usd": 0.015
+      },
+      "free": "$200 of credit to start.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1K characters",
+          "usd": 0.015
+        }
+      }
+    },
+    {
+      "id": "deepgram-flux-tts",
+      "name": "Flux TTS",
+      "vendor": "Deepgram",
+      "url": "https://deepgram.com/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1K characters",
+        "usd": 0.045
+      },
+      "free": "$200 of credit to start.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1K characters",
+          "usd": 0.045
+        }
+      }
+    },
+    {
+      "id": "assemblyai-tts",
+      "name": "AssemblyAI-TTS-1.1",
+      "vendor": "AssemblyAI",
+      "url": "https://www.assemblyai.com/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 15
+      },
+      "free": "$50 of credit to start.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 15
+        }
+      }
+    },
+    {
+      "id": "elevenlabs-v4",
+      "name": "TTS v4",
+      "vendor": "ElevenLabs",
+      "url": "https://elevenlabs.io/pricing/api",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1K characters",
+        "usd": 0.08
+      },
+      "free": "10,000 characters on the Free plan.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1K characters",
+          "usd": 0.08
+        }
+      }
+    },
+    {
+      "id": "elevenlabs-v4-turbo",
+      "name": "TTS v4 Turbo",
+      "vendor": "ElevenLabs",
+      "url": "https://elevenlabs.io/pricing/api",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1K characters",
+        "usd": 0.04
+      },
+      "free": "20,000 characters on the Free plan.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1K characters",
+          "usd": 0.04
+        }
+      }
+    },
+    {
+      "id": "mistral-tts",
+      "name": "Voxtral Mini TTS 3.1",
+      "vendor": "Mistral",
+      "url": "https://docs.mistral.ai/inference/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 13
+      },
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 13
+        }
+      }
+    },
+    {
+      "id": "together-kokoro",
+      "name": "Kokoro-82M",
+      "vendor": "Together AI",
+      "url": "https://www.together.ai/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 4
+      },
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 4
+        }
+      }
+    },
+    {
+      "id": "together-qwen3-tts",
+      "name": "Qwen3 TTS 12Hz 1.7B",
+      "vendor": "Together AI",
+      "url": "https://www.together.ai/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 20
+      },
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 20
+        }
+      }
+    },
+    {
+      "id": "together-sonic2",
+      "name": "Cartesia Sonic-2",
+      "vendor": "Together AI",
+      "url": "https://www.together.ai/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 65
+      },
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 65
+        }
+      }
+    },
+    {
+      "id": "xai-tts",
+      "name": "Text to Speech",
+      "vendor": "xAI",
+      "url": "https://docs.x.ai/developers/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 15
+      },
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 15
+        }
+      }
+    },
+    {
+      "id": "speechmatics-tts",
+      "name": "Text to Speech",
+      "vendor": "Speechmatics",
+      "url": "https://www.speechmatics.com/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1K characters",
+        "usd": 0.011
+      },
+      "free": "The first 1M characters.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1K characters",
+          "usd": 0.011
+        }
+      }
+    },
+    {
+      "id": "minimax-tts-hd",
+      "name": "speech-2.8-hd",
+      "vendor": "MiniMax",
+      "url": "https://platform.minimax.io/docs/pricing/overview",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 100
+      },
+      "note": "A Chinese character counts as two.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 100
+        }
+      }
+    },
+    {
+      "id": "minimax-tts-turbo",
+      "name": "speech-2.8-turbo",
+      "vendor": "MiniMax",
+      "url": "https://platform.minimax.io/docs/pricing/overview",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 60
+      },
+      "note": "A Chinese character counts as two.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 60
+        }
+      }
+    },
+    {
+      "id": "inworld-tts2",
+      "name": "TTS-2",
+      "vendor": "Inworld",
+      "url": "https://inworld.ai/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 20
+      },
+      "free": "Up to 70 minutes of speech.",
+      "note": "The On-Demand plan, with no monthly fee.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 20
+        }
+      }
+    },
+    {
+      "id": "inworld-tts2-flash",
+      "name": "TTS-2 Flash",
+      "vendor": "Inworld",
+      "url": "https://inworld.ai/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M characters",
+        "usd": 15
+      },
+      "free": "Up to 70 minutes of speech.",
+      "note": "The On-Demand plan, with no monthly fee.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M characters",
+          "usd": 15
+        }
+      }
+    }
+  ],
+  "reranking": [
+    {
+      "id": "voyage-rerank3",
+      "name": "rerank-3",
+      "vendor": "Voyage AI",
+      "url": "https://docs.voyageai.com/docs/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M tokens",
+        "usd": 0.05
+      },
+      "free": "The first 200M tokens.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M tokens",
+          "usd": 0.05
+        }
+      }
+    },
+    {
+      "id": "voyage-rerank3-lite",
+      "name": "rerank-3-lite",
+      "vendor": "Voyage AI",
+      "url": "https://docs.voyageai.com/docs/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M tokens",
+        "usd": 0.02
+      },
+      "free": "The first 200M tokens.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M tokens",
+          "usd": 0.02
+        }
+      }
+    },
+    {
+      "id": "jina-rerank",
+      "name": "jina-reranker-v3.5",
+      "vendor": "Jina AI",
+      "url": "https://jina.ai/reranker/",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1M tokens",
+        "usd": 0.05
+      },
+      "free": "10M tokens with a new key, for non-commercial use.",
+      "note": "Prepaid: $50 buys 1B tokens. The $500 pack works out at $0.045. Jina counts “the number of tokens in the input request” and does not say if the question counts once or once per document. We count it per document, as Voyage does, so your bill may be a little lower.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1M tokens",
+          "usd": 0.05
+        }
+      }
+    },
+    {
+      "id": "google-ranking",
+      "name": "Ranking API",
+      "vendor": "Google Cloud",
+      "url": "https://cloud.google.com/generative-ai-app-builder/pricing",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1K searches",
+        "usd": 1,
+        "documents": 100
+      },
+      "note": "Reads 1,024 tokens of a document at a time. Longer text is read in pieces, and very long text can be cut.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1K searches",
+          "usd": 1.0,
+          "documents": 100
+        }
+      }
+    },
+    {
+      "id": "aws-rerank",
+      "name": "Amazon Rerank 1.0",
+      "vendor": "Amazon Bedrock",
+      "url": "https://aws.amazon.com/bedrock/pricing/",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1K searches",
+        "usd": 1,
+        "documents": 100,
+        "chunkTokens": 512
+      },
+      "note": "US West (Oregon). Documents are counted in pieces of up to 512 tokens, question included, so a longer one counts as two or more.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1K searches",
+          "usd": 1.0,
+          "documents": 100,
+          "chunkTokens": 512
+        }
+      }
+    },
+    {
+      "id": "aws-cohere-rerank",
+      "name": "Cohere Rerank 3.5",
+      "vendor": "Amazon Bedrock",
+      "url": "https://aws.amazon.com/bedrock/pricing/",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1K searches",
+        "usd": 2,
+        "documents": 100,
+        "chunkTokens": 512
+      },
+      "note": "US East (N. Virginia). Documents are counted in pieces of up to 512 tokens, question included, so a longer one counts as two or more.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1K searches",
+          "usd": 2.0,
+          "documents": 100,
+          "chunkTokens": 512
+        }
+      }
+    },
+    {
+      "id": "pinecone-rerank",
+      "name": "pinecone-rerank-v0",
+      "vendor": "Pinecone",
+      "url": "https://www.pinecone.io/pricing/",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1K searches",
+        "usd": 2,
+        "documents": 100
+      },
+      "note": "Standard plan, which has a $50 monthly minimum. Text past 512 tokens is cut off.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1K searches",
+          "usd": 2.0,
+          "documents": 100
+        }
+      }
+    },
+    {
+      "id": "pinecone-bge",
+      "name": "bge-reranker-v2-m3",
+      "vendor": "Pinecone",
+      "url": "https://www.pinecone.io/pricing/",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1K searches",
+        "usd": 2,
+        "documents": 100
+      },
+      "free": "500 requests a month on the Starter plan.",
+      "note": "Standard plan, which has a $50 monthly minimum. Refuses a document longer than 1,024 tokens, question included, unless you ask it to cut the text.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1K searches",
+          "usd": 2,
+          "documents": 100
+        }
+      }
+    },
+    {
+      "id": "pinecone-cohere-rerank",
+      "name": "Cohere Rerank 4 Fast",
+      "vendor": "Pinecone",
+      "url": "https://www.pinecone.io/pricing/",
+      "readOn": "2026-12-30",
+      "rate": {
+        "per": "1K searches",
+        "usd": 2,
+        "documents": 100,
+        "chunkTokens": 500,
+        "cutAtTokens": 1024
+      },
+      "note": "Standard plan, which has a $50 monthly minimum. Documents are cut at 1,024 tokens unless you raise the limit, then counted in pieces of about 500.",
+      "secondReading": {
+        "readOn": "2026-12-30",
+        "rate": {
+          "per": "1K searches",
+          "usd": 2.0,
+          "documents": 100,
+          "chunkTokens": 500,
+          "cutAtTokens": 1024
+        }
+      }
+    }
+  ],
+  "noUnitPrice": [
+    {
+      "list": "speechToText",
+      "vendor": "Gladia",
+      "url": "https://www.gladia.io/pricing",
+      "readOn": "2026-12-30",
+      "why": "publishes its prices in euros only. We don’t convert them, because the bill would move with the exchange rate."
+    },
+    {
+      "list": "speechToText",
+      "vendor": "Cartesia",
+      "url": "https://cartesia.ai/pricing",
+      "readOn": "2026-12-30",
+      "why": "sells credits inside monthly plans, so the price depends on the plan. It gives $0.40 an hour on its $299-a-month Scale plan."
+    },
+    {
+      "list": "textToSpeech",
+      "vendor": "Cartesia",
+      "url": "https://cartesia.ai/pricing",
+      "readOn": "2026-12-30",
+      "why": "sells credits inside monthly plans, at about one credit a character. Extra credits cost $38 to $65 per 1M, depending on the plan. Together AI sells its Sonic-2 voice with no plan, and that is in the table."
+    },
+    {
+      "list": "textToSpeech",
+      "vendor": "OpenAI’s gpt-4o-mini-tts",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "readOn": "2026-12-30",
+      "ends": "2027-01-06",
+      "why": "costs $0.60 per 1M text tokens in and $12 per 1M audio tokens out, but OpenAI doesn’t say how many audio tokens a minute of its speech takes. It shuts down on January 6, 2027."
+    },
+    {
+      "list": "reranking",
+      "vendor": "Cohere",
+      "url": "https://cohere.com/pricing",
+      "readOn": "2026-12-30",
+      "why": "says what one search covers but not what it costs. Its pricing page lists dedicated servers by the hour. Amazon Bedrock and Pinecone do publish a price for Cohere’s models, and those are in the table."
+    },
+    {
+      "list": "reranking",
+      "vendor": "Mixedbread",
+      "url": "https://www.mixedbread.com/pricing",
+      "readOn": "2026-12-30",
+      "why": "prices re-ranking only as part of its own search service, not on its own."
+    }
+  ]
+}
