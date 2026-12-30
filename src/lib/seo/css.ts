@@ -428,7 +428,13 @@ ul.art-list li + li { border-top: 1px solid var(--border); }
 @media (max-width: 760px) {
   .art-feature { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; padding: 0.8rem; }
   .art-feature h2 { font-size: 1.35rem; }
-  .art-row { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; padding: 0.9rem 1rem; }
+  /* Phones: the date and the category chip share the first line; title and
+   * summary run full width below. A row without a chip keeps its date alone. */
+  .art-row { grid-template-columns: auto minmax(0, 1fr); column-gap: 0.6rem; row-gap: 0.35rem; align-items: center; padding: 0.9rem 1rem; }
+  .art-row__text { display: contents; }
+  .art-row .art-date { padding-top: 0; }
+  .art-row .art-chip { justify-self: start; }
+  .art-row__title, .art-row__desc { grid-column: 1 / -1; }
   .art-row .art-go { display: none; }
 }
 /* The price-history chart: plain SVG, colored from the page's tokens. The

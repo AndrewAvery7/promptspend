@@ -544,8 +544,8 @@ function EmailCard({
             {busy ? 'Sending…' : 'Send me the confirmation'}
           </button>
           <p className="alerts-hint alerts-hint--beside">
-            We store your address, what you follow, how often, and when you signed up, plus a scrambled code
-            from your connection to stop abuse. No name, no opens, no clicks.
+            We store your address, what you follow, how often, and when you signed up. A scrambled code from
+            your connection stays on your record until you confirm. No name, no opens, no clicks.
           </p>
         </div>
       </form>
