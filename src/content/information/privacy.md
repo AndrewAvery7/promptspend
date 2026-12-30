@@ -86,7 +86,7 @@ Google Analytics works the same way wherever you are, including in the European 
 
 **Microsoft Clarity.** Clarity loads from www.clarity.ms and other clarity.ms addresses. It records your clicks, taps, scrolling and mouse movement, changes in window size, and what the page shows as you use it: enough to play the visit back like a video. It also makes heatmaps of where people click and scroll. It receives the full page address with your numbers and any campaign tags, the page you came from, your browser, operating system, device and screen size, and a rough location worked out from your connection.
 
-Every text box is masked, so a recording shows that you typed but not what. The boxes that can hold pasted text are masked a second time in our own code. So are the Receipt page's builder and every place the alert panel shows your email address.
+Every text box is masked, so a recording shows that you typed but not what. The boxes that can hold pasted text are masked a second time in our own code. So are the Receipt page's builder, the result of a [bill check](/check-a-bill/) and every place the alert panel shows your email address.
 
 Clarity sets `_clck` on promptspend.com (a random ID, about a year) and `_clsk` (links the pages of one visit, about a day). It also connects to c.bing.com, where Microsoft matches its IDs across its sites. On clarity.ms and bing.com Microsoft sets `CLID` (when Clarity first saw your browser on any site), `MUID` (identifies your browser across Microsoft's sites, and is used for advertising), and `ANONCHK`, `MR`, `SM` and `SRM_B` (which manage that ID).
 

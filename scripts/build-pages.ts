@@ -419,6 +419,7 @@ async function main(): Promise<void> {
   const imageEstimatorScript = await entryFile('src/chrome/image-estimator.ts');
   const videoEstimatorScript = await entryFile('src/chrome/video-estimator.ts');
   const copyScript = await entryFile('src/chrome/copy-button.ts');
+  const billCheckScript = await entryFile('src/chrome/bill-check.ts');
 
   // The image section, from its own file. Its pages, sitemap and provider-page
   // tables are built here; nothing in the text pages above reads it.
@@ -678,6 +679,7 @@ async function main(): Promise<void> {
       history,
       plans: plans.vendors,
       copyScript,
+      billCheckScript,
     },
     ctx,
   );

@@ -101,6 +101,7 @@ const SINGLE_PAGES: Readonly<Record<string, PageType>> = {
   alerts: 'feature',
   'github-action': 'feature',
   'subscription-or-api': 'feature',
+  'check-a-bill': 'feature',
   // Not published yet: see src/lib/seo/price-sites-page.ts.
   'llm-price-sites-compared': 'feature',
   // The price index is a dataset with a page around it, so it reports as data.

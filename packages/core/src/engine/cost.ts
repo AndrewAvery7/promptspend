@@ -200,7 +200,7 @@ function longContextRates(pricing: Pricing): RateSet | null {
 }
 
 /** The write price for a cache kept for hours, as a multiple of the usual one. */
-function longCacheMultiple(pricing: Pricing): number | undefined {
+export function longCacheMultiple(pricing: Pricing): number | undefined {
   if (pricing.cacheWrite1h !== undefined && pricing.cacheWrite) {
     return pricing.cacheWrite1h / pricing.cacheWrite;
   }

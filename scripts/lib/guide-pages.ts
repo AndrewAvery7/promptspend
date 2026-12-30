@@ -26,6 +26,7 @@ import {
   renderPriceIndexPage,
   type IndexExtras,
 } from '@/lib/seo/price-index-page';
+import { BILL_CHECK_PATH, renderBillCheckPage } from '@/lib/seo/bill-check-page';
 import { PLAN_PAGE_PATH, renderPlanPage, type PlanVendor } from '@/lib/seo/plan-page';
 import {
   CHECKED_ON,
@@ -44,6 +45,8 @@ export interface GuideInput {
   plans: readonly PlanVendor[];
   /** Address of the copy button's script. */
   copyScript: string | undefined;
+  /** Address of the bill checker's script. */
+  billCheckScript?: string | undefined;
 }
 
 export interface GuideOutput {
@@ -84,7 +87,7 @@ export function guidePages(
   ctx: RenderContext,
   publishPriceSites = PUBLISH_PRICE_SITES,
 ): GuideOutput {
-  const { catalog, set, asOf, catalogs, history, plans, copyScript } = input;
+  const { catalog, set, asOf, catalogs, history, plans, copyScript, billCheckScript } = input;
   const page = (path: string): string => `${path.replace(/^\//, '')}index.html`;
 
   const jobs = buildJobPages(catalog, set, asOf);
@@ -108,6 +111,7 @@ export function guidePages(
         path: page(PLAN_PAGE_PATH),
         contents: renderPlanPage(plans, catalog, extras.modelPaths, asOf, lastmod, ctx),
       },
+      { path: page(BILL_CHECK_PATH), contents: renderBillCheckPage(billCheckScript, lastmod, ctx) },
       ...(publishPriceSites
         ? [
             {
@@ -128,7 +132,13 @@ export function guidePages(
       { path: PRICE_INDEX_JSON, contents: json(publishedPriceIndex(index, extras, ctx.siteUrl)) },
     ],
     sitemap: [
-      ...[CHEAPEST_PATH, ...jobs.map((job) => job.path), PRICE_INDEX_PATH, PLAN_PAGE_PATH].map((path) => ({
+      ...[
+        CHEAPEST_PATH,
+        ...jobs.map((job) => job.path),
+        PRICE_INDEX_PATH,
+        PLAN_PAGE_PATH,
+        BILL_CHECK_PATH,
+      ].map((path) => ({
         path,
         lastmod,
       })),
@@ -152,6 +162,11 @@ export function guidePages(
         path: PLAN_PAGE_PATH,
         title: 'Coding plan or API: which costs less?',
         text: 'the number of coding sessions a month at which each main coding plan costs the same as the API, worked out from today’s prices',
+      },
+      {
+        path: BILL_CHECK_PATH,
+        title: 'Check an AI bill',
+        text: 'paste a usage export from OpenAI, the Claude Console or ccusage to see what each model should have cost at list prices; runs in the browser, nothing uploaded',
       },
     ],
   };

@@ -11,6 +11,7 @@ import { conversationCost, sessionTokens, SUGGESTED_CACHE_SHARE } from '../engin
 import { formatCount, formatDay, formatMoney, formatPercent } from '../engine/format';
 import type { Model, PricingCatalog } from '../pricing/types';
 import { blendedPricing } from './pages';
+import { BILL_CHECK_PATH } from './bill-check-page';
 import { JOBS } from './cheapest-pages';
 import {
   absolute,
@@ -232,7 +233,7 @@ ${tables}
         <h2 id="check">Check your own use</h2>
         <ol>
           <li>Work for a week the way you normally do, on an API key with a spending limit.</li>
-          <li>Look up what the week cost in the vendor’s usage page, and multiply by four.</li>
+          <li>Look up what the week cost in the vendor’s usage page, and multiply by four. If you only have token counts, <a href="${escapeHtml(href(ctx, BILL_CHECK_PATH))}">the bill checker</a> prices them.</li>
           <li>If that is well above the plan’s price, try the plan for a month and note how often you hit a limit.</li>
         </ol>
         <p>
