@@ -108,6 +108,19 @@ test.describe('the app', () => {
   }
 });
 
+/** An agent run adds its own fields, a chart and a table that `VIEWS` never opens. */
+test.describe('an agent run', () => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`has no accessibility violations in ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/?turns=12&tool=2000&ok=80&calls=2');
+      await expect(page.getByRole('heading', { name: 'Where the cost builds up' })).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await audit(page);
+    });
+  }
+});
+
 test.describe('the generated pages', () => {
   for (const { path, name } of GENERATED) {
     test(`${name} has no accessibility violations`, async ({ page }) => {

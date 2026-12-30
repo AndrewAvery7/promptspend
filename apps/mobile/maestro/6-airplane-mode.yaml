@@ -1,0 +1,16 @@
+appId: com.promptspend.app
+name: Reopen in airplane mode
+---
+- runFlow: steps/start-fresh.yaml
+- stopApp
+- setAirplaneMode: enabled
+- launchApp
+# Yesterday's or today's saved prices, not a spinner.
+- extendedWaitUntil:
+    visible: 'THE RECEIPTS BEHIND THE RATES'
+    timeout: 20000
+- tapOn: 'Estimate one model'
+- extendedWaitUntil:
+    visible: 'Live estimate\..*'
+    timeout: 20000
+- setAirplaneMode: disabled

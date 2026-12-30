@@ -1,0 +1,20 @@
+appId: com.promptspend.app
+name: Compare models
+---
+- runFlow: steps/start-fresh.yaml
+- tapOn: 'Compare up to four models'
+- extendedWaitUntil:
+    visible: '.* per month, .*'
+    timeout: 30000
+- scrollUntilVisible:
+    element: 'Share comparison of .* models'
+    direction: DOWN
+- scrollUntilVisible:
+    element: 'Get price alerts for these models'
+    direction: DOWN
+- tapOn: 'Get price alerts for these models'
+# The test build cannot reach the alert service, so nobody is ever signed up.
+# The page must say so rather than stay empty.
+- extendedWaitUntil:
+    visible: 'Email Alert Center|Alert service unavailable'
+    timeout: 30000
