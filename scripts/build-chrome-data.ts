@@ -24,6 +24,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { HomeShell } from '@/components/HomeShell';
 import { Ticker } from '@/components/Ticker';
+import { ReceiptShell } from '@/receipt/ReceiptShell';
+import { exampleReceipt } from '@/receipt/exampleReceipt';
 import { Catalog } from '@/lib/pricing/catalog';
 import { isSyncStatus, type SyncStatus } from '@/lib/pricing/health';
 import { assertCatalog } from '@/lib/pricing/types';
@@ -71,6 +73,11 @@ async function main(): Promise<void> {
     homeShellHtml: renderToStaticMarkup(
       createElement(HomeShell, { base: HOME_SHELL_BASE, catalog, asOf, newest }),
     ),
+    // The same for the PromptSpend It page.
+    receiptShellHtml: renderToStaticMarkup(
+      createElement(ReceiptShell, { base: HOME_SHELL_BASE, catalog, asOf }),
+    ),
+    receiptExample: exampleReceipt(catalog, asOf),
   };
 
   await mkdir(dirname(OUT), { recursive: true });

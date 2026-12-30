@@ -444,11 +444,11 @@ export function conversationCost(
   if (caching) {
     if (writesPriced) {
       assumptions.push(
-        `New input is saved to the cache at the published ${longWrite ? 'long-lived ' : ''}write rate instead of the input rate.`,
+        `${model.displayName} charges its published ${longWrite ? 'long-lived ' : ''}write rate, instead of the input rate, for new input saved to the cache.`,
       );
     } else if (writesUnpriced) {
       assumptions.push(
-        'No charge for writing the cache is on file, so new input is billed at the input rate.',
+        `No charge for writing the cache is on file for ${model.displayName}, so new input is billed at the input rate.`,
       );
     }
     const change = pricing.scheduled;
@@ -527,7 +527,7 @@ export function conversationCost(
   const retryRate = clamp01(opts.retryRate);
   if (retryRate > 0) {
     assumptions.push(
-      `${Math.round(retryRate * 100)}% of ${agent ? 'steps' : 'requests'} fail and are paid for twice.`,
+      `${Math.round(retryRate * 100)}% of ${agent ? 'steps' : 'requests'} are run again, and both attempts are paid for.`,
     );
     const again = (pico: number) => Math.round(pico * (1 + retryRate));
     inputUncachedPico = again(inputUncachedPico);

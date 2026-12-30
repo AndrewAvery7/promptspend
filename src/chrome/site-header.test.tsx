@@ -114,10 +114,14 @@ describe('the live header on a generated page', () => {
     fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
     const dialog = await screen.findByRole('dialog', { name: 'Command palette' });
     await waitFor(() => expect(fetch).toHaveBeenCalledWith('/data/pricing.json', expect.anything()));
-    fireEvent.change(within(dialog).getByRole('textbox'), { target: { value: 'acme mini' } });
-    expect(await within(dialog).findByText('Acme Mini: price page')).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByRole('combobox'), { target: { value: 'acme mini' } });
+    // The model with its price, highlighted, so Enter opens its page.
+    const row = await within(dialog).findByRole('option', {
+      name: /^Acme Mini Acme \$1\.00 in · \$2\.00 out/,
+    });
+    expect(row).toHaveAttribute('aria-selected', 'true');
     // The page's own destinations are there from the start.
-    fireEvent.change(within(dialog).getByRole('textbox'), { target: { value: 'guided tour' } });
+    fireEvent.change(within(dialog).getByRole('combobox'), { target: { value: 'guided tour' } });
     expect(within(dialog).getByText('Start the guided tour')).toBeInTheDocument();
   });
 

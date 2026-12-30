@@ -34,20 +34,25 @@ function recalculate(notes: Map<string, string>, row: Record<string, string>): n
   const rate = (name: string, otherwise: number): number => (row[name] === '' ? otherwise : n(name));
   const share = Number.parseFloat(notes.get('cache-hit share assumed')!) / 100;
   const reasoning = Number(notes.get('reasoning-token multiplier'));
-  const turns = Number(notes.get('turns per conversation'));
+  const agent = notes.get('priced as') === 'an agent run';
+  const turns = Number(notes.get(agent ? 'steps per run' : 'turns per conversation'));
   const long = rate('long_context_from_tokens', Infinity);
   const [multiplier, cachedMultiplier] = [n('rate_multiplier'), n('cached_input_multiplier')];
-  const [system, user, output] = [n('system_tokens'), n('user_tokens_per_turn'), n('output_tokens_per_turn')];
+  const [system, user, output] = [
+    n('system_tokens'),
+    n(agent ? 'task_tokens' : 'user_tokens_per_turn'),
+    n(agent ? 'output_tokens_per_step' : 'output_tokens_per_turn'),
+  ];
   // An agent run brings a tool result to each later step, a chat another message.
   const later = Number(notes.get('new input at each later step') ?? user);
   const tools =
-    (Number(notes.get('paid tool calls per conversation')) *
+    (Number(notes.get(`paid tool calls per ${agent ? 'run' : 'conversation'}`)) *
       Number(notes.get('US dollars per 1,000 paid tool calls'))) /
     1000;
   const minimum = n('cache_minimum_tokens');
   const reuse = notes.get('cache reuse')!;
-  const history = reuse.includes('conversation so far') && turns > 1;
-  const sharedPrompt = reuse.includes('system prompt') && system >= minimum;
+  const history = /(conversation|run) so far/.test(reuse) && turns > 1;
+  const sharedPrompt = /system prompt|instructions and tools/.test(reuse) && system >= minimum;
 
   let total = 0;
   let saved = 0;
@@ -74,7 +79,7 @@ function recalculate(notes: Map<string, string>, row: Record<string, string>): n
     total += written * rate(`${tier}cache_write_per_1m`, input) * multiplier;
     total += Math.round(output * reasoning) * n(`${tier}output_per_1m`) * multiplier;
   }
-  const retries = Number.parseFloat(notes.get('requests sent again')!) / 100;
+  const retries = Number.parseFloat(notes.get(agent ? 'steps run again' : 'requests sent again')!) / 100;
   return (total * (1 + retries)) / 1e6 + tools;
 }
 
@@ -162,9 +167,13 @@ describe('estimateCsv', () => {
     expect(rows).toHaveLength(catalog.primaryModels.length);
     for (const row of rows) {
       const perConversation = recalculate(notes, row);
-      expect(perConversation, row.model_id).toBeCloseTo(Number(row.cost_per_conversation), 5);
+      expect(perConversation, row.model_id).toBeCloseTo(
+        Number(row.cost_per_run ?? row.cost_per_conversation),
+        5,
+      );
       const days = Number(notes.get('days per month'));
-      const perMonth = perConversation * Number(notes.get('conversations per day')) * days;
+      const perMonth =
+        perConversation * Number(notes.get('runs per day') ?? notes.get('conversations per day')) * days;
       expect(perMonth, row.model_id).toBeCloseTo(Number(row.cost_per_month), 1);
       // Each day a price moves starts a new stretch, billed at that day's rate.
       const today = Date.parse(notes.get('exported')!.slice(0, 10));

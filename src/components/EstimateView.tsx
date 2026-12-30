@@ -1,23 +1,28 @@
 import { lazy, useCallback, useState, type ReactNode } from 'react';
 import type { Catalog } from '@/lib/pricing/catalog';
-import { PRIVACY_URL } from '@/config';
 import { isAgentRun } from '@/lib/engine/cost';
 import { formatCount, formatTokens } from '@/lib/engine/format';
-import { reusesHistory, reusesPrompt } from '@/lib/pricing/caching';
 import { LIMITS, shareUrl, type Scenario } from '@/lib/url/scenario';
 import { MAX_PASTE_CHARS, type FieldKey, type useEstimator } from '@/state/useEstimator';
 import { EstimateHero } from './EstimateHero';
+import {
+  CachingAndAssumptions,
+  MobileCostBar,
+  ResultNotes,
+  SavingsCallout,
+  TrafficAndRevenue,
+  WaysToFillIn,
+} from './BelowTheFold';
 import { CostCards } from './CostCards';
 import { HelpTip } from './Disclosure';
-import { HomeBelow, ResultNotes, SavingsCallout } from './BelowTheFold';
+import { HomeBelowLater } from './HomeBelowLater';
 import { ModelPicker } from './ModelPicker';
 import { NumberBox } from './NumberBox';
 import { SyncChip } from './SyncChip';
 import { useAsOf } from './PromoRate';
 import { LazyView } from './LazyView';
 import { SliderField } from './SliderField';
-import { StarterPicker, activeStarter } from './StarterPicker';
-import { MobileCostBar } from './MobileCostBar';
+import { StarterPicker } from './StarterPicker';
 
 type Estimator = ReturnType<typeof useEstimator>;
 
@@ -73,7 +78,7 @@ const FIELD_COPY: Record<
 const AGENT_COPY: Record<FieldKey, { label: string; note?: string }> = {
   system: {
     label: 'Instructions + tools',
-    note: 'Your system prompt and the tool definitions, sent at every step.',
+    note: 'What you tell the agent, and the list of tools it may use. Sent at every step. 1,000 tokens is about 750 English words.',
   },
   user: { label: 'Task' },
   output: { label: 'Output per step' },
@@ -248,34 +253,13 @@ export function EstimateView({
             }
             summary={
               agent
-                ? `${scenario.turns} steps, ${formatCount(tokensOf('system') + tokensOf('user'))} tokens to start, ${formatCount(scenario.followUpTokens ?? 0)} more a step${cacheOn ? ', with caching' : ''}`
+                ? `${scenario.turns} ${scenario.turns === 1 ? 'step' : 'steps'}, ${formatCount(tokensOf('system') + tokensOf('user'))} tokens to start, ${formatCount((scenario.followUpTokens ?? 0) + tokensOf('output'))} more each step${cacheOn ? ', with caching' : ''}`
                 : `${scenario.turns} ${scenario.turns === 1 ? 'turn' : 'turns'} of ${formatCount(
                     tokensOf('system') + tokensOf('user'),
-                  )} tokens in, ${formatCount(tokensOf('output'))} out${cacheOn ? ', with caching' : ''}`
+                  )} tokens in, ${formatCount(tokensOf('output'))} out${cacheOn ? ', with caching' : ''}. Or price an agent run`
             }
           >
-            <p className="note">
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="var(--info)"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 11v5M12 8h.01" />
-              </svg>
-              <span>
-                <b>Two ways to fill this in:</b> drag the <b>sliders</b> to sketch rough sizes, or switch a
-                field to <b>Paste text</b> and drop in your real prompt — the token count and every
-                model&apos;s cost update live as you type. Pasted text stays in your browser. The numbers you
-                enter are kept in the page address, which Google, Microsoft, Meta, LinkedIn and Ahrefs
-                receive: <a href={PRIVACY_URL}>what each one gets</a>.
-              </span>
-            </p>
+            <WaysToFillIn />
 
             <div className="run-switch" role="group" aria-label="What to price">
               {[false, true].map((run) => (
@@ -294,30 +278,8 @@ export function EstimateView({
             {sizeField('user')}
             {agent ? (
               <>
-                <SliderField
-                  id="field-turns"
-                  label="Steps per run"
-                  field="turns"
-                  estimator={estimator}
-                  range={[1, 50]}
-                  unit="steps"
-                  say={(amount) => `${amount} steps`}
-                  note="One step is one model call. Every step re-sends all the steps before it."
-                />
-                <SliderField
-                  id="field-tool-result"
-                  label="Tool result per step"
-                  field="followUpTokens"
-                  estimator={estimator}
-                  range={[0, 16000]}
-                  step={100}
-                  unit="tokens"
-                  say={(amount) => `${amount} tokens`}
-                  note="Search results, file contents, API replies."
-                />
-                {sizeField('output')}
                 <LazyView onShown={noop}>
-                  <AgentSettings estimator={estimator} />
+                  <AgentSettings estimator={estimator}>{sizeField('output')}</AgentSettings>
                 </LazyView>
               </>
             ) : (
@@ -336,8 +298,7 @@ export function EstimateView({
               </>
             )}
 
-            <CachingQuestions scenario={scenario} rows={rows} onAnswer={estimator.answerCaching} />
-            <Assumptions estimator={estimator} />
+            <CachingAndAssumptions estimator={estimator} />
           </Step>
 
           {/* 3 — scale */}
@@ -349,49 +310,7 @@ export function EstimateView({
             help="A cost that looks free per request can be a five-figure line item per month."
             summary={`${formatCount(scenario.conversationsPerDay)} ${agent ? 'runs' : 'conversations'} a day`}
           >
-            <SliderField
-              id="field-conv"
-              label={agent ? 'Runs per day' : 'Conversations per day'}
-              field="conversationsPerDay"
-              estimator={estimator}
-              range={agent ? [1, 5000] : [10, 50000]}
-              step={agent ? 1 : 10}
-              unit="a day"
-              say={(amount) => `${amount} ${agent ? 'runs' : 'conversations'} a day`}
-            />
-            <div className="grid-2">
-              <div className="field">
-                <div className="field__label">
-                  <label htmlFor="field-users">Monthly active users</label>
-                </div>
-                <NumberBox
-                  id="field-users"
-                  wide
-                  value={scenario.monthlyActiveUsers}
-                  min={LIMITS.monthlyActiveUsers[0]}
-                  max={LIMITS.monthlyActiveUsers[1]}
-                  whole
-                  onChange={(value) => estimator.updateNumber('monthlyActiveUsers', value)}
-                />
-              </div>
-              <div className="field">
-                <div className="field__label">
-                  <label htmlFor="field-revenue">Revenue / user / mo ($)</label>
-                </div>
-                <NumberBox
-                  id="field-revenue"
-                  wide
-                  value={scenario.revenuePerUserPerMonth}
-                  min={LIMITS.revenuePerUserPerMonth[0]}
-                  max={LIMITS.revenuePerUserPerMonth[1]}
-                  step={0.5}
-                  onChange={(value) => estimator.updateNumber('revenuePerUserPerMonth', value)}
-                />
-              </div>
-            </div>
-            <button type="button" className="button step__reset" onClick={estimator.reset}>
-              Reset everything
-            </button>
+            <TrafficAndRevenue estimator={estimator} />
           </Step>
         </div>
 
@@ -470,7 +389,7 @@ export function EstimateView({
         </div>
       </div>
 
-      <HomeBelow base={import.meta.env.BASE_URL} catalog={catalog} onOpenData={onOpenData} />
+      <HomeBelowLater base={import.meta.env.BASE_URL} catalog={catalog} onOpenData={onOpenData} />
 
       <MobileCostBar
         rows={rows}
@@ -508,7 +427,7 @@ function Step({
   return (
     <section className={`panel panel--step${open ? ' is-open' : ''}`} id={id} aria-labelledby={titleId}>
       <div className="panel__head">
-        <h2 className="panel__title" id={titleId}>
+        <h2 className="panel__title" id={titleId} tabIndex={-1}>
           {number} · {title}
           <HelpTip label={title}>{help}</HelpTip>
         </h2>
@@ -530,127 +449,6 @@ function Step({
   );
 }
 
-/**
- * Caching is off by default and asked about here, in plain sight. A discount
- * the visitor never agreed to does not belong in the first number they see.
- */
-function CachingQuestions({
-  scenario,
-  rows,
-  onAnswer,
-}: {
-  scenario: Scenario;
-  rows: Estimator['rows'];
-  onAnswer: Estimator['answerCaching'];
-}) {
-  const oneTurn = scenario.turns === 1;
-  const agent = isAgentRun(scenario);
-  const typed = scenario.cachedInputShare > 0;
-  const reads = rows.map(({ breakdown }) =>
-    Math.round((breakdown.cachedTokens / Math.max(1, breakdown.inputTokens)) * 100),
-  );
-  const [least, most] = [Math.min(...reads), Math.max(...reads)];
-  return (
-    <fieldset className="check-row--prominent questions">
-      <legend>Prompt caching</legend>
-      <div className="check-row">
-        <input
-          id="cache-history"
-          type="checkbox"
-          checked={reusesHistory(scenario.cacheReuse)}
-          onChange={(event) => onAnswer('history', event.target.checked)}
-        />
-        <div>
-          <label htmlFor="cache-history">
-            {agent ? 'Reuse the run so far?' : 'Reuse the conversation so far?'}
-          </label>
-          <p className="field__note">
-            {oneTurn
-              ? `One ${agent ? 'step' : 'turn'} has nothing to reuse yet.`
-              : `Each ${agent ? 'step' : 'turn'} reads the earlier ones at the lower cached price.`}
-          </p>
-        </div>
-      </div>
-      <div className="check-row">
-        <input
-          id="cache-prompt"
-          type="checkbox"
-          checked={reusesPrompt(scenario.cacheReuse)}
-          onChange={(event) => onAnswer('prompt', event.target.checked)}
-        />
-        <div>
-          <label htmlFor="cache-prompt">
-            {agent
-              ? 'Are the instructions and tools shared across runs?'
-              : 'Is the system prompt shared across conversations?'}
-          </label>
-          <p className="field__note">
-            {agent ? 'Then they are' : 'Then it is'} already cached when a new one starts, if one starts every
-            few minutes.
-          </p>
-        </div>
-      </div>
-      {typed && (
-        <p className="field__note">
-          This link assumes {Math.round(scenario.cachedInputShare * 100)}% of input comes from the cache.
-          Answer either question to work it out instead.
-        </p>
-      )}
-      {scenario.cacheReuse !== 'none' && rows.length > 0 && (
-        <p className="field__note" aria-live="polite">
-          {least === most ? `${most}%` : `${least}% to ${most}%`} of input comes from the cache
-          {least === most ? '.' : ', depending on the model.'}
-          {reusesPrompt(scenario.cacheReuse) &&
-            scenario.conversationsPerDay < STEADY_PER_DAY &&
-            ' With this little traffic the shared prompt often expires in between, so expect to pay more.'}
-        </p>
-      )}
-    </fieldset>
-  );
-}
-
-/** One conversation every five minutes, the shortest time a vendor keeps a cache. */
-const STEADY_PER_DAY = 288;
-
-/** What else the bill assumes, always in view; its controls load when opened. */
-function Assumptions({ estimator }: { estimator: Estimator }) {
-  const [opened, setOpened] = useState(false);
-  const { scenario } = estimator;
-  const starter = activeStarter(scenario);
-  const percent = (value: number) => `${Math.round(value * 100)}%`;
-  const parts = [
-    scenario.retryRate > 0 ? `${percent(scenario.retryRate)} retries` : 'no retries',
-    `${scenario.daysPerMonth} days a month`,
-    scenario.useBatchApi
-      ? 'batch prices'
-      : scenario.backgroundHours > 0
-        ? `answers within ${scenario.backgroundHours} hours`
-        : 'answers right away',
-    ...(scenario.paidToolCalls > 0 ? [`${scenario.paidToolCalls} paid tool calls`] : []),
-    ...(scenario.offPeakShare > 0 ? [`${percent(scenario.offPeakShare)} off-peak`] : []),
-    ...(scenario.longCache ? ['long cache'] : []),
-    ...(scenario.reasoningMultiplier > 1 ? [`${scenario.reasoningMultiplier}× output for thinking`] : []),
-  ];
-  return (
-    <details className="advanced" onToggle={(event) => event.currentTarget.open && setOpened(true)}>
-      <summary>
-        <span>
-          Assuming {parts.join(' · ')} <u>Change</u>
-        </span>
-      </summary>
-      {starter && (
-        <p className="field__note">Our assumptions for this example, not measurements. {starter.why}</p>
-      )}
-      {opened && (
-        <LazyView onShown={noop}>
-          <MoreSettings estimator={estimator} />
-        </LazyView>
-      )}
-    </details>
-  );
-}
-
-const MoreSettings = lazy(() => import('./MoreSettings'));
 const AgentSettings = lazy(() => import('./AgentSettings'));
 const RunBuildUp = lazy(() => import('./RunBuildUp'));
 const BudgetBrief = lazy(() => import('./BudgetBrief'));
@@ -670,28 +468,12 @@ function shareLink(scenario: Scenario, onToast: (message: string) => void) {
 }
 
 async function downloadCsv(estimator: Estimator, catalog: Catalog, onToast: (message: string) => void) {
-  if (estimator.rows.length === 0) return;
   // Fetched on the first export: most visits never make one.
-  let estimateCsv;
   try {
-    ({ estimateCsv } = await import('@/lib/engine/estimate-csv'));
+    (await import('./download-csv')).downloadCsv(estimator, catalog);
   } catch {
     onToast('The export could not be loaded. Check your connection and try again');
     return;
   }
-  const csv = estimateCsv({
-    rows: estimator.rows,
-    catalog,
-    scenario: estimator.scenario,
-    tokensFor: estimator.tokensForModel,
-    pageUrl: `${window.location.origin}${window.location.pathname}`,
-    now: new Date(),
-  });
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'promptspend-estimate.csv';
-  link.click();
-  URL.revokeObjectURL(url);
   onToast('CSV downloaded — workload, rates, assumptions and sources included');
 }

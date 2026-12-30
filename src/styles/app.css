@@ -90,6 +90,35 @@ textarea {
   white-space: nowrap;
 }
 
+/* Off the screen until Tab reaches it (`SkipLink.tsx`). */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  z-index: 80;
+  padding: 10px 16px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.skip-link:focus {
+  left: 12px;
+  margin-top: 6px;
+}
+/* A place the keyboard is sent to, not a control: no ring around a whole page. */
+.main:focus,
+.headline:focus,
+.panel__title:focus {
+  outline: none;
+}
+.search-input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 /* ---------------------------------------------------------------- layout */
 .main {
   max-width: 1280px;
@@ -1125,12 +1154,12 @@ a.section-card:focus-visible {
   max-width: 100%;
   min-height: 32px;
   padding: 4px 10px 4px 13px;
-  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border: 1px solid var(--control-border);
   border-radius: 99px;
   background: var(--accent-soft);
   color: var(--ink);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.3;
   text-align: left;
 }
@@ -1283,12 +1312,14 @@ a.section-card:focus-visible {
 .number-input {
   width: 100%;
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
   padding: 9px 12px;
   font-size: 0.88rem;
 }
 .model-list {
+  /* A row reached by Tab stops below the maker's name, which stays put. */
+  scroll-padding-top: 34px;
   max-height: 280px;
   overflow-y: auto;
   border: 1px solid var(--border);
@@ -1365,7 +1396,7 @@ a.section-card:focus-visible {
    not opacity, which would take the rates under 4.5:1. */
 .picker--full .model-row:not(.is-checked) .model-row__name {
   color: var(--muted);
-  font-weight: 500;
+  font-weight: 400;
 }
 .model-row__rate {
   font-family: var(--font-mono);
@@ -1473,7 +1504,7 @@ a.section-card:focus-visible {
   gap: 2px 6px;
   margin-left: auto;
   font-size: 0.78rem;
-  font-weight: 500;
+  font-weight: 400;
 }
 .number-box .number-input {
   width: auto;
@@ -1534,7 +1565,7 @@ a.section-card:focus-visible {
   width: 100%;
   min-height: 84px;
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   font-size: 0.86rem;
@@ -1552,7 +1583,7 @@ a.section-card:focus-visible {
 }
 .mode-switch {
   display: inline-flex;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 7px;
   overflow: hidden;
 }
@@ -1663,6 +1694,33 @@ a.section-card:focus-visible {
   border: 1px solid var(--accent);
   border-bottom: 0;
   background: var(--accent-soft);
+}
+.run-chart__shape {
+  position: relative;
+  height: 124px;
+  margin-top: 26px;
+  border-bottom: 1px solid var(--border);
+}
+.run-chart__shape svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.run-chart__planned {
+  fill: var(--accent);
+}
+.run-chart__extra {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  vector-effect: non-scaling-stroke;
+}
+.run-chart__shape .run-chart__cost,
+.run-chart__axis span {
+  position: absolute;
+}
+.run-chart__axis {
+  position: relative;
+  height: 1.5em;
 }
 .run-chart__cost,
 .run-chart__number,
@@ -1924,10 +1982,11 @@ a.section-card:focus-visible {
   margin: 10px 0 5px;
   gap: 2px;
 }
-/* Output is the accent and input a lighter shade of it: two blues of one weight
-   could not be told apart, and green is kept for savings and the cheapest. */
+/* Output is the accent and input a slate: two blues of one weight could not be
+   told apart, a pale one faded into the card, and green is kept for savings and
+   the cheapest. Both clear 3:1 on every card (contrast.test.ts). */
 .split-bar__in {
-  background: color-mix(in srgb, var(--accent) 45%, var(--surface));
+  background: var(--control-border);
 }
 .split-bar__write {
   background: var(--c-write);
@@ -2151,15 +2210,14 @@ table.catalog th {
    clicked — the affordance appeared only once you had already found it. */
 .sort-mark {
   margin-left: 5px;
-  opacity: 0.35;
+  color: var(--control-border);
   font-size: 0.85em;
 }
 .sort-mark.is-active {
-  opacity: 1;
   color: var(--accent);
 }
 table.catalog th button:hover .sort-mark {
-  opacity: 0.75;
+  color: inherit;
 }
 table.catalog th button {
   background: none;
@@ -2306,7 +2364,7 @@ details.chosen summary {
     gap: 7px;
     height: 44px;
     padding-left: 13px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--control-border);
     border-radius: var(--radius);
     background: var(--surface);
     font-size: 14px;
@@ -2478,6 +2536,7 @@ details.chosen summary {
   margin-top: 26px;
 }
 .learn-card {
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -2500,11 +2559,28 @@ details.chosen summary {
   font-weight: 700;
   color: var(--accent);
 }
-.learn-card h3 {
+.learn-card h2 {
   font-family: var(--font-display);
   font-size: 1.12rem;
   margin: 6px 0 8px;
   letter-spacing: -0.01em;
+}
+.learn-card h2 button {
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+}
+/* The whole closed card answers a click; once open, only its title does, so
+ * the lesson's words can be selected and its links pressed. */
+.learn-card h2 button[aria-expanded='false']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
 }
 .learn-card p {
   font-size: 0.87rem;
@@ -2538,7 +2614,7 @@ details.chosen summary {
   padding: 24px;
   box-shadow: var(--shadow);
 }
-.token-lab h3 {
+.token-lab h2 {
   font-family: var(--font-display);
   font-size: 1.15rem;
   margin-bottom: 4px;
@@ -2552,7 +2628,7 @@ details.chosen summary {
   width: 100%;
   min-height: 88px;
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius);
   padding: 12px 14px;
   font-size: 0.9rem;
@@ -2943,6 +3019,13 @@ details.chosen summary {
   color: var(--muted);
   margin-top: 12px;
 }
+/* A link that ends a note can sit under another: 24px apart, so a finger or a
+   shaky hand meets one of them. */
+.privacy-note > a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+}
 
 /* ------------------------------------------------------ tour / palette / toast */
 /* The store badges and QR codes (`StoreBadges.tsx`) are styled in footer.css,
@@ -2954,57 +3037,47 @@ details.chosen summary {
   left: 50%;
   transform: translateX(-50%);
   z-index: 70;
-  width: min(760px, calc(100vw - 28px));
+  width: min(440px, calc(100vw - 28px));
+  max-height: calc(100vh - 44px);
+  overflow-y: auto;
   background: var(--surface);
   border: 1.5px solid var(--accent);
   border-radius: var(--radius-lg);
-  padding: 14px 18px;
+  padding: 14px 18px 16px;
   box-shadow: var(--shadow-lg);
+  font-size: 0.9rem;
+}
+.tour-card__top,
+.tour-card__nav {
   display: flex;
   align-items: center;
-  gap: 16px;
-  animation: rise-in 0.25s ease-out;
-}
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
+  gap: 8px;
 }
 .tour-card__step {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 12px;
   font-weight: 700;
   color: var(--accent);
-  white-space: nowrap;
 }
-.tour-card__body {
-  flex: 1;
-  font-size: 0.9rem;
+.tour-card__skip {
+  margin-left: auto;
+  border: none;
+  background: none;
+  padding: 4px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-decoration: underline;
 }
-.tour-card__body b {
-  display: block;
+.tour-card__title {
+  font-size: 1rem;
+  margin: 4px 0 2px;
+}
+.tour-card__title:focus {
+  outline: none;
 }
 .tour-card__nav {
-  display: flex;
-  gap: 8px;
-}
-.tour-card__nav button {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: var(--radius-sm);
-  padding: 6px 14px;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-.tour-card__nav button.primary {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
+  justify-content: flex-end;
+  margin-top: 12px;
 }
 .tour-highlight {
   outline: 2.5px solid var(--accent);
@@ -3020,7 +3093,7 @@ details.chosen summary {
   background: var(--ink);
   color: var(--bg);
   font-size: 0.85rem;
-  font-weight: 500;
+  font-weight: 400;
   padding: 10px 20px;
   border-radius: 99px;
   z-index: 99;
@@ -3158,7 +3231,7 @@ details.chosen summary {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1.5px solid var(--border);
+  border: 1.5px solid var(--control-border);
   border-radius: 99px;
   padding: 5px 10px;
   background: var(--surface);
@@ -3393,7 +3466,7 @@ details.chosen summary {
 .table-filters__context select {
   background: var(--surface-2);
   color: var(--ink);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
   padding: 8px 10px;
   font-size: 0.85rem;
@@ -3540,6 +3613,41 @@ input[type='radio'] {
 .catalog input[type='checkbox'] {
   width: 20px;
   height: 20px;
+}
+/* Drawn here, not by the browser: its own empty box in dark mode is a gray
+ * square that looks switched off, and has no border to speak of. */
+input[type='checkbox'] {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  margin: 0;
+  border: 1.5px solid var(--control-border);
+  border-radius: 5px;
+  background: var(--surface);
+}
+input[type='checkbox']::before {
+  content: '';
+  width: 13px;
+  height: 13px;
+  background: var(--accent-ink);
+  clip-path: polygon(14% 47%, 4% 58%, 38% 90%, 97% 22%, 86% 12%, 38% 68%);
+  transform: scale(0);
+}
+input[type='checkbox']:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+input[type='checkbox']:checked::before {
+  transform: none;
+}
+input[type='checkbox']:disabled {
+  opacity: 0.5;
+}
+@media (forced-colors: active) {
+  input[type='checkbox'] {
+    appearance: auto;
+  }
 }
 /* A slider's target is its thumb, but a 16px-tall track leaves very little room
  * for a finger or an imprecise mouse. The track itself is drawn by the browser
@@ -3715,5 +3823,23 @@ code {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Windows contrast themes drop every background, which is how these say "on"
+ * and how a bar shows its length. */
+@media (forced-colors: active) {
+  .country-toggle.is-on,
+  .mode-switch button[aria-pressed='true'],
+  .section-card[aria-current='page'] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+  .example-card__track > *,
+  .split-bar > *,
+  .split-bar__in,
+  .split-bar__write,
+  .split-bar__out {
+    forced-color-adjust: none;
   }
 }

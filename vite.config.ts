@@ -94,6 +94,8 @@ function buildTimeChrome(): {
   freshness: object | null;
   tickerHtml: string | null;
   homeShellHtml: string | null;
+  receiptShellHtml: string | null;
+  receiptExample: object | null;
   newestModels: object[] | null;
 } {
   try {
@@ -102,6 +104,8 @@ function buildTimeChrome(): {
       freshness?: object;
       tickerHtml?: string;
       homeShellHtml?: string;
+      receiptShellHtml?: string;
+      receiptExample?: object;
       newestModels?: object[];
     };
     return {
@@ -110,10 +114,19 @@ function buildTimeChrome(): {
       // Drawn with a placeholder base path (scripts/build-chrome-data.ts); this
       // file is the one that knows the real one.
       homeShellHtml: data.homeShellHtml?.replaceAll('/__PS_BASE__/', base) ?? null,
+      receiptShellHtml: data.receiptShellHtml?.replaceAll('/__PS_BASE__/', base) ?? null,
+      receiptExample: data.receiptExample ?? null,
       newestModels: data.newestModels ?? null,
     };
   } catch {
-    return { freshness: null, tickerHtml: null, homeShellHtml: null, newestModels: null };
+    return {
+      freshness: null,
+      tickerHtml: null,
+      homeShellHtml: null,
+      receiptShellHtml: null,
+      receiptExample: null,
+      newestModels: null,
+    };
   }
 }
 
@@ -124,14 +137,30 @@ function buildTimeChrome(): {
  * before this. The app renders beside it and removes it in the frame its full page is drawn
  * (src/lib/static-shell.ts). The wrapper is `display: contents`, so it adds no box of its own.
  */
-function homeShell(html: string | null): Plugin {
+function homeShell(html: string | null, receiptHtml: string | null): Plugin {
   const script =
     EARLY_CLICKS_SCRIPT + earlyPricesScript(`${base}data/pricing.json`, `${base}data/sync-status.json`);
   const hash = createHash('sha256').update(script).digest('hex').slice(0, 8);
   const earlyClicks = `assets/early-clicks.${hash}.js`;
+  // Asks for the prices, and remembers a click on those buttons until the page is there to answer it.
+  // Not `async`: it has to be listening before they are on screen, and it loads beside the stylesheet,
+  // which the first paint waits for anyway.
+  const earlyTag = { tag: 'script', attrs: { src: `${base}${earlyClicks}` }, injectTo: 'head' as const };
   return {
     name: 'promptspend-home-shell',
     transformIndexHtml(page, ctx) {
+      if (receiptHtml && ctx.path === '/receipt/index.html') {
+        // In place of the words this page carries for a build without it (a dev server).
+        const words = /(<div id="receipt-root">)[\s\S]*?<\/main>/;
+        if (!words.test(page)) throw new Error('receipt/index.html has no #receipt-root to draw into');
+        return {
+          html: page.replace(
+            words,
+            (_, open: string) => `${open}<div class="home-shell">${receiptHtml}</div>`,
+          ),
+          tags: ctx.bundle ? [earlyTag] : [],
+        };
+      }
       if (!html || ctx.path !== '/index.html') return undefined;
       const marker = '<div id="root">';
       if (!page.includes(marker)) throw new Error('index.html has no <div id="root"> for the home shell');
@@ -141,18 +170,7 @@ function homeShell(html: string | null): Plugin {
           `${marker}
       <div class="home-shell">${html}</div>`,
         ),
-        // Asks for the prices, and remembers a click on those buttons until the app is there to answer it. Not `async`:
-        // it has to be listening before they are on screen, and it loads beside the stylesheet,
-        // which the first paint waits for anyway.
-        tags: ctx.bundle
-          ? [
-              {
-                tag: 'script',
-                attrs: { src: `${base}${earlyClicks}` },
-                injectTo: 'head' as const,
-              },
-            ]
-          : [],
+        tags: ctx.bundle ? [earlyTag] : [],
       };
     },
     generateBundle() {
@@ -443,6 +461,7 @@ export default defineConfig(({ mode }) => {
       __PS_FRESHNESS__: JSON.stringify(buildTime.freshness),
       __PS_TICKER_HTML__: JSON.stringify(buildTime.tickerHtml),
       // Not in tests, whose catalogs are made up.
+      __PS_RECEIPT_EXAMPLE__: JSON.stringify(mode === 'test' ? null : buildTime.receiptExample),
       __PS_NEWEST_MODELS__: JSON.stringify(mode === 'test' ? null : buildTime.newestModels),
     },
     // Pin both to this file's directory for the same reason.
@@ -454,7 +473,7 @@ export default defineConfig(({ mode }) => {
       seoAssets(siteUrl),
       receiptAssets(),
       preloadHeaderFonts(),
-      homeShell(mode === 'test' ? null : buildTime.homeShellHtml),
+      homeShell(mode === 'test' ? null : buildTime.homeShellHtml, buildTime.receiptShellHtml),
     ],
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

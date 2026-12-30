@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { Model, Pricing } from '@/lib/pricing/types';
 import { decodeScenario, DEFAULT_SCENARIO, encodeScenario, type Scenario } from '@/lib/url/scenario';
-import { conversationCost, costPerSuccess, priceModel, sessionTokens, type Workload } from './cost';
-import { roundLimit, stopAfter } from './run-limit';
+import {
+  compareModels,
+  conversationCost,
+  costPerSuccess,
+  priceModel,
+  sessionTokens,
+  type Workload,
+} from './cost';
+import { buildInsights } from './insights';
+import { lastStepThatFits, roundLimit, runBuildUp, stopAfter } from './run-limit';
 
 /**
  * One agent run, by hand, at $2 in and $10 out per million (Claude Sonnet 5).
@@ -98,7 +106,7 @@ describe('an agent run', () => {
     const small = { ...SONNET, contextWindow: 20_000 };
     const { warnings, assumptions } = conversationCost(small, RUN, options);
     expect(warnings.join(' ')).toMatch(/largest step .* this run could not finish/);
-    expect(assumptions).toContain('10% of steps fail and are paid for twice.');
+    expect(assumptions).toContain('10% of steps are run again, and both attempts are paid for.');
   });
 
   it('opens from a shared link at the same bill', () => {
@@ -130,5 +138,80 @@ describe('where to stop a run', () => {
     expect(longer).toBeCloseTo(((407_700 * 2 + 7_200 * 10) / 1e6) * 1.1, 9);
     expect(roundLimit(longer)).toBe(1);
     expect([0.121, 0.15, 7.4, 23, 0].map(roundLimit)).toEqual([0.15, 0.15, 7.5, 25, 0]);
+  });
+});
+
+describe('where the cost builds up', () => {
+  const sum = (steps: readonly number[]) => steps.reduce((total, step) => total + step, 0);
+
+  it.each([
+    ['tokens only', {}],
+    ['paid tool calls', { paidToolCalls: 12, toolCallPrice: 10 }],
+    ['fewer calls than steps', { paidToolCalls: 5, toolCallPrice: 14 }],
+    ['the run so far cached', { cacheReuse: 'history' as const }],
+    ['both caches and paid calls', { cacheReuse: 'both' as const, paidToolCalls: 3, toolCallPrice: 10 }],
+  ])('adds up to the run on the card, and the limit to the longer run: %s', (_, extra) => {
+    for (const turns of [1, 2, 12, 50, 200]) {
+      const workload = { ...RUN, turns };
+      const built = runBuildUp(SONNET, workload, { ...options, ...extra });
+      const card = conversationCost(SONNET, workload, { ...options, ...extra }).total;
+      expect(sum(built.steps.slice(0, turns))).toBeCloseTo(card, 9);
+      expect(built.plannedCost).toBe(card);
+      expect(sum(built.steps)).toBeCloseTo(built.total, 9);
+      // The longer run, priced on its own at the same number of calls a step.
+      const stop = built.steps.length;
+      const calls = ((extra as { paidToolCalls?: number }).paidToolCalls ?? 0) * (stop / turns);
+      const longer = { ...options, ...extra, paidToolCalls: calls };
+      expect(built.total).toBeCloseTo(conversationCost(SONNET, { ...RUN, turns: stop }, longer).total, 9);
+    }
+  });
+
+  it('counts a call a step in the longer run, by hand', () => {
+    // As planned: $0.50028 of tokens and 12 calls at a cent. To step 18:
+    // $0.97614 of tokens and 18 calls.
+    const built = runBuildUp(SONNET, RUN, { ...options, paidToolCalls: 12, toolCallPrice: 10 });
+    expect(built.plannedCost).toBeCloseTo(0.62028, 9);
+    expect(built.total).toBeCloseTo(1.15614, 9);
+    expect(roundLimit(built.total)).toBeGreaterThanOrEqual(built.total);
+  });
+
+  it.each([
+    // 6,000 read or not, 500 new, 400 written, a tenth again.
+    ['none', 6_500 * 2 + 400 * 10],
+    ['history', 6_500 * 2 + 400 * 10],
+    ['prompt', 6_000 * 0.2 + 500 * 2 + 400 * 10],
+    ['both', 6_000 * 0.2 + 500 * 2 + 400 * 10],
+  ] as const)('starts a one-step run at what the card says, caching %s', (cacheReuse, perMillion) => {
+    const one = { ...RUN, turns: 1 };
+    const { steps } = runBuildUp(SONNET, one, { ...options, cacheReuse });
+    expect(steps).toHaveLength(2);
+    expect(steps[0]).toBeCloseTo((perMillion / 1e6) * 1.1, 9);
+    expect(steps[0]).toBeCloseTo(conversationCost(SONNET, one, { ...options, cacheReuse }).total, 9);
+  });
+
+  it('stops where the model runs out of room', () => {
+    // Step 102 sends 6,500 + 101 x 1,900 = 198,400 and writes 400. Step 103 is
+    // 1,900 more: 200,700, past 200,000.
+    const small = { ...SONNET, contextWindow: 200_000 };
+    expect(lastStepThatFits(small, RUN)).toBe(102);
+    expect(runBuildUp(small, { ...RUN, turns: 80 }, options).steps).toHaveLength(102);
+    expect(runBuildUp(small, RUN, options).steps).toHaveLength(18);
+    // A plan that is itself too long is drawn as planned, and says so.
+    expect(runBuildUp(small, { ...RUN, turns: 120 }, options)).toMatchObject({ planned: 120, fits: 102 });
+    expect(lastStepThatFits({ ...small, contextWindow: 5_000 }, RUN)).toBe(0);
+    expect(lastStepThatFits({ ...small, maxInput: 6_500 }, RUN)).toBe(1);
+    expect(lastStepThatFits(small, { ...RUN, followUpTokens: 0, outputTokens: 0 })).toBe(Infinity);
+  });
+
+  it('names the part of the bill that is biggest, tools included', () => {
+    const scale = { conversationsPerDay: 200, monthlyActiveUsers: 1500, revenuePerUserPerMonth: 0 };
+    const first = (extra: object) =>
+      buildInsights(compareModels([SONNET], RUN, scale, { ...options, ...extra }), RUN, 0)[0];
+    // Input is 203,400 x $2 x 1.1 = $0.44748 of $0.50028.
+    expect(first({})?.text).toMatch(/^Input is \*\*89%\*\*/);
+    // With 12 calls at a cent, of $0.62028.
+    expect(first({ paidToolCalls: 12 })?.text).toMatch(/^Input is \*\*72%\*\*/);
+    // With 100, a dollar of $1.50028.
+    expect(first({ paidToolCalls: 100 })?.text).toMatch(/^Paid tool calls are \*\*67%\*\*/);
   });
 });

@@ -6,31 +6,31 @@ heading: PromptSpend Support
 updated: 2026-12-29
 ---
 
-PromptSpend helps you estimate, compare, explain, and reduce LLM API cost. The estimates use published prices and the workload assumptions you provide; actual provider bills can vary.
+PromptSpend helps you work out what AI models cost to use. Its estimates use published prices and the numbers you enter. Your real bill can differ.
 
 ## Contact
 
 For app help, feedback, or feature requests, email [info@promptspend.com](mailto:info@promptspend.com). For a security vulnerability, email [security@promptspend.com](mailto:security@promptspend.com) instead of posting it publicly.
 
-When reporting a problem, include the app version, device model, operating-system version, screen name, what you expected, what happened, and exact reproduction steps. A screenshot is helpful when it does not reveal sensitive information. Do not send private prompts, API keys, credentials, or customer data.
+To report a problem, tell us your device, its system version, the app version and the screen. Then say what you did, what you expected and what happened. A screenshot helps if it shows nothing private. Do not send private prompts, passwords, API keys or customer data.
 
 ## Pricing will not load
 
-Confirm the device can reach the internet and try again. PromptSpend may use a previously validated catalog for no more than 24 hours when a refresh fails. It will not silently use an older catalog for a new estimate. Current catalog and source-check status are available at [promptspend.com/data/pricing.json](https://promptspend.com/data/pricing.json) and [promptspend.com/data/sync-status.json](https://promptspend.com/data/sync-status.json).
+Check that your device is online and try again. If the app cannot get new prices, it uses the last list it saved, for up to 24 hours. After that it shows no estimate, because the prices could be out of date. You can see today's price list and the result of our last check at [promptspend.com/data/pricing.json](https://promptspend.com/data/pricing.json) and [promptspend.com/data/sync-status.json](https://promptspend.com/data/sync-status.json).
 
 ## A token count looks different
 
-Pasted-text counts in the native app are deliberately labeled as estimates until exact tokenizer parity is proven on supported devices. Different model families can tokenize the same text differently, so Compare calculates a workload separately for every selected model. For a known production count, choose Enter tokens and use the provider's billed or tokenizer-reported values.
+When you paste text in the app, the token count is an estimate, and the app says so. AI companies split text into tokens in different ways, so the same text gives different counts. Compare works out each model on its own. If you know the real count, from a bill or your provider's own counter, choose Enter tokens and type it in.
 
 ## Sharing or export does not open
 
-Check that sharing is allowed on the device and that at least one compatible destination is installed. PromptSpend previews the result before sharing. Raw pasted text is excluded. Temporary export files are created only to complete the share operation and are not uploaded by PromptSpend.
+Check that your phone allows sharing and has an app that can receive the file. PromptSpend shows you the result before you share it. It leaves out any text you pasted. It makes a temporary file only for the share, and never sends that file to us.
 
 ## Delete your data
 
 PromptSpend has no accounts, so there is no account to delete. This is how to remove each kind of data.
 
-- **Price alerts.** Open the unsubscribe link in any alert email, or delete the subscription in the app, in Data & Alerts. Both delete your email address, your choices and the models you follow from our alert service.
+- **Price alerts.** Open the unsubscribe link in any alert email, or delete the subscription in the app, in Data & Alerts. Both delete your email address, your choices and the models you follow from our alert service. A log of alerts sent, under a random ID, stays for up to a year.
 - **Data on your phone.** Delete saved scenarios from the saved-scenarios sheet. To remove everything, uninstall the app or clear its storage in your phone's settings.
 - **Data in your browser.** Clear the data for promptspend.com in your browser's settings.
 - **Statistics and recordings already sent.** Email [info@promptspend.com](mailto:info@promptspend.com) and ask us to delete them from Google Analytics or Microsoft Clarity. They carry a random ID, not your name. The [privacy policy](/privacy/) says where to find that ID on the website. The app does not show its ID, so we may not be able to pick out your app statistics. They expire 14 months after your last use.
@@ -40,7 +40,7 @@ You can also ask what we hold about your email address. Write from that address,
 
 ## Stop statistics and tracking
 
-**In the app.** Turn off Share usage statistics in Data & Alerts, under Privacy & support. The app stops sending statistics to Google and Meta at once, deletes the analytics ID and data it keeps on the phone, and remembers the choice. The Facebook SDK's own random ID stays on the phone until you uninstall the app.
+**In the app.** Turn off Share usage statistics in Data & Alerts, under Privacy & support. The app stops sending statistics to Google and Meta at once, deletes the analytics ID and data it keeps on the phone, and remembers the choice. The switch does not stop Meta's code from loading with the app, which can show Meta your phone's IP address. Meta's random ID also stays on the phone until you uninstall the app.
 
 To stop only the advertising identifier on an iPhone, go to Settings > Privacy & Security > Tracking. On Android, delete or turn off the advertising ID in Settings > Privacy > Ads, or Settings > Google > Ads.
 
@@ -48,7 +48,12 @@ To stop only the advertising identifier on an iPhone, go to Settings > Privacy &
 
 ## Alerts
 
-The native app can create, confirm, review, change, and delete an optional email price-alert subscription. Request a six-digit management code in Data & Alerts, enter the code from your email, and update the cadence or followed models directly in the app. The code expires after 10 minutes; the resulting in-app management session expires after 30 minutes. Every alert email also includes an unsubscribe link. The first public release does not register for native push notifications; browser-push subscriptions remain a website feature.
+You can sign up for price-alert emails in the app or on the website. To change or stop them in the app:
+
+1. Open Data & Alerts and ask for a code. We email you six digits, which work for 10 minutes.
+2. Enter the code. You then have 30 minutes to change how often we write, change the models you follow, or delete the subscription.
+
+Every alert email also has an unsubscribe link. The apps do not send push notifications. The website can, if your browser allows it.
 
 ## Accessibility
 
@@ -56,7 +61,7 @@ The [accessibility page](/accessibility/) says what works, what does not yet, an
 
 ## Open source
 
-PromptSpend's source and issue tracker are public at [github.com/AndrewAvery7/promptspend](https://github.com/AndrewAvery7/promptspend). Public issues must not contain secrets, private prompts, personal information, or unannounced security vulnerabilities.
+The code and the list of known issues are public at [github.com/AndrewAvery7/promptspend](https://github.com/AndrewAvery7/promptspend). Anyone can read what you post there, so leave out passwords, private prompts and personal details. Email security problems instead.
 
 ## Terms and company
 

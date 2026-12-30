@@ -42,7 +42,7 @@ The source code is open under the [MIT license](https://github.com/AndrewAvery7/
 
 ## The price data: CC BY 4.0
 
-The price catalog, the price history, the free-tier facts and the API's answers are open under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). You may use them for anything, including commercial work, as long as you give credit. This line is enough: "Prices: PromptSpend (promptspend.com)".
+The price catalog, the price history, the free-tier facts, the [cost math tests](/cost-math/) and the API's answers are open under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). You may use them for anything, including commercial work, as long as you give credit. This line is enough: "Prices: PromptSpend (promptspend.com)".
 
 The licenses do not cover our name and logo, or the names and logos of the companies whose prices we list. Those belong to their owners. Listing a company does not mean it endorses PromptSpend.
 

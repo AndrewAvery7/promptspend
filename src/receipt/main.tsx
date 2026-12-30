@@ -5,15 +5,20 @@ import { startAhrefsAnalytics } from '@/lib/analytics/ahrefs';
 import { startAdPixels } from '@/lib/analytics/ad-pixels';
 import { startClarity } from '@/lib/analytics/clarity';
 import { startAnalytics } from '@/lib/analytics/notice';
+import { appContainer, staticShellPainted } from '@/lib/static-shell';
 import './receipt.css';
 
-const container = document.getElementById('receipt-root');
-if (!container) throw new Error('Receipt root element missing from receipt/index.html');
+const root = document.getElementById('receipt-root');
+if (!root) throw new Error('Receipt root element missing from receipt/index.html');
 
-createRoot(container).render(
-  <StrictMode>
-    <ReceiptPage />
-  </StrictMode>,
+// Beside the build's pre-drawn top, once that has been painted (static-shell.ts).
+const { container, hasStaticShell } = appContainer(root);
+void (hasStaticShell ? staticShellPainted() : Promise.resolve()).then(() =>
+  createRoot(container).render(
+    <StrictMode>
+      <ReceiptPage />
+    </StrictMode>,
+  ),
 );
 
 // Google Analytics and its notice: promptspend.com only, and nothing at all while it is paused (src/lib/analytics).
