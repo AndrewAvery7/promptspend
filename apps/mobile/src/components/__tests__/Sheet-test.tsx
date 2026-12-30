@@ -1,5 +1,5 @@
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
-import { AccessibilityInfo, StyleSheet, Text } from 'react-native';
+import { AccessibilityInfo, Animated, StyleSheet, Text } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { CLOSE_AFTER_DRAG, closesSheet, Sheet } from '@/components/Sheet';
@@ -43,4 +43,18 @@ test('stays below the clock when the keyboard leaves it the whole screen', async
     </SafeAreaInsetsContext.Provider>,
   );
   expect(StyleSheet.flatten(view.getByTestId('sheet-backdrop').props.style).paddingTop).toBe(59);
+});
+
+test('React itself moves it, so a redraw in mid-slide cannot leave it off screen', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+  const timing = jest.spyOn(Animated, 'timing');
+  await render(
+    <Sheet onClose={jest.fn()} title="Search" visible>
+      <Text>Inside</Text>
+    </Sheet>,
+  );
+  expect(timing).toHaveBeenCalled();
+  for (const [, slide] of timing.mock.calls) {
+    expect(slide).toMatchObject({ toValue: 0, useNativeDriver: false });
+  }
 });

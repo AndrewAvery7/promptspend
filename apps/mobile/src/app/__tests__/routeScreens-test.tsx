@@ -260,7 +260,7 @@ describe('top-level route screens', () => {
     expect(view.getByText('Reuse the conversation so far?')).toBeTruthy();
     expect(view.getByText('Is the system prompt shared across conversations?')).toBeTruthy();
     expect(view.getByRole('radio', { name: 'Within 24 hours (batch)' })).toBeTruthy();
-    expect(view.getByLabelText('Reasoning-token multiplier')).toBeTruthy();
+    expect(view.getByLabelText('Extra for hidden thinking')).toBeTruthy();
   });
 
   const renderHome = () => render(inApp(HomeScreen));
