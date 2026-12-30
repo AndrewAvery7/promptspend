@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "section": "images",
   "generatedAt": "2026-12-30T07:18:02.207Z",
-  "catalogHash": "347bd16ccc77fb37",
+  "catalogHash": "ed9f05ae656df74f",
   "providers": [
     {
       "id": "google",
@@ -369,6 +369,36 @@
         "source": "vendor",
         "lastVerified": "2026-12-30",
         "verifiedUrl": "https://docs.grok.com/developers/pricing"
+      }
+    },
+    {
+      "id": "alibaba-qwen-image-3-5",
+      "vendorModelId": "qwen-image-3.5",
+      "providerId": "alibaba",
+      "displayName": "Qwen Image 3.5",
+      "status": "current",
+      "billing": "per-image",
+      "prices": [
+        {
+          "size": "1K",
+          "quality": "standard",
+          "usd": 0.012,
+          "basis": "list"
+        },
+        {
+          "size": "2K",
+          "quality": "standard",
+          "usd": 0.024,
+          "basis": "list"
+        }
+      ],
+      "inputImage": {
+        "usd": 0.008
+      },
+      "provenance": {
+        "source": "vendor",
+        "lastVerified": "2026-12-30",
+        "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
       }
     },
     {
