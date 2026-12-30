@@ -227,13 +227,15 @@ is always today is a value it learns to ignore.
 
 What counts as material, per page:
 
-| Page           | Changes when                                                                       |
-| -------------- | ---------------------------------------------------------------------------------- |
-| a model        | its rates (as in force that day, so a lapsing promotion counts), limits, status, … |
-| a comparison   | either of its two models changes                                                   |
-| a provider     | any of its models changes, arrives or leaves                                       |
-| an index       | any page it lists changes, arrives or leaves                                       |
-| the calculator | the model table changes — it shows the same prices                                 |
+| Page                | Changes when                                                                       |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| a model             | its rates (as in force that day, so a lapsing promotion counts), limits, status, … |
+| a comparison        | either of its two models changes                                                   |
+| a provider          | any of its models changes, arrives or leaves                                       |
+| an index            | any page it lists changes, arrives or leaves                                       |
+| the calculator      | the model table changes — it shows the same prices                                 |
+| PromptSpend It      | the words on `/receipt/` change (its components' text, its title, the copied text) |
+| an information page | its Markdown changes; the `updated` line is the review date it prints, not this    |
 
 Deliberately **not** material: `lastVerified`, which the sync moves every
 morning whether or not anything changed, the footer's catalog date, and anything
@@ -246,8 +248,8 @@ sync already runs before it commits; the date it records is the catalog's own
 twice on different days with the same catalog gives the same sitemap. Without
 `--fix` the script **fails** if the ledger has not recorded a page the build
 produces — otherwise that page would quietly be dated "today" on every build
-until somebody noticed. Entries are never removed. If you change the catalog or
-the page code by hand, run `--fix` and commit the file with your change.
+until somebody noticed. Entries are never removed. If you change the catalog,
+the page code or the words of an information page or `/receipt/` by hand, run `--fix` and commit the file with your change.
 
 ## Three constraints, each the reason for the next
 

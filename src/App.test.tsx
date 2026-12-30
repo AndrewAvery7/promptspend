@@ -430,6 +430,12 @@ describe('honesty of the default estimate', () => {
     expect(card.querySelector('.cost-card__cache')).toHaveTextContent(
       /^Caching saves you \$[\d.,]+ a month, from \$[\d.,]+ without it$/,
     );
+    // The saving is what the reader gets by subtracting the two printed bills.
+    // $16,110 less $11,273 used to read $4,838.
+    const [saved, uncached] = [
+      ...card.querySelector('.cost-card__cache')!.textContent!.matchAll(/\$[\d.,]+/g),
+    ].map(([text]) => money(text));
+    expect(uncached! - total).toBe(saved);
   });
 
   it('lists the cache assumptions only once caching is switched on', async () => {

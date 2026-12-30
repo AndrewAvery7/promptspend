@@ -3,7 +3,7 @@ slug: privacy
 title: Privacy Policy | PromptSpend
 description: What PromptSpend's website, apps, price alerts and API collect, which companies receive it, how long it is kept, and what you can do about it.
 heading: Privacy Policy
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 PromptSpend is a product of Crestwood Holdings Management LLC. In this policy, "we" means that company. The policy covers the website (promptspend.com), the iPhone and Android apps, the developer site (promptspend.dev) and price alerts.
@@ -13,7 +13,7 @@ PromptSpend is a product of Crestwood Holdings Management LLC. In this policy, "
 - **The text you paste stays with you.** Your browser or phone counts it. We never receive it, save it or put it in a link.
 - **The numbers you enter on the website do not stay with you.** The models you pick and the numbers you type become part of the page address, so that a link can bring them back. Google, Microsoft, Meta and LinkedIn receive that address. Ahrefs gets the address without your numbers. But if you go from the calculator to another page, the address you came from includes them.
 - **The website measures visits and supports advertising from the moment a page opens.** It does this everywhere in the world. It does not ask first, it has no off switch, and it ignores Global Privacy Control. Your own browser can block it, and this page says how.
-- **Microsoft Clarity records visits to the website**, so we can replay them. The text boxes are hidden in the recording, but Microsoft gets a short code worked out from what is in them. The numbers you type still reach Microsoft, because they are in the page address.
+- **Microsoft Clarity records visits to the website**, so we can replay them. The text boxes are hidden in the recording. Until the end of December 2026 Microsoft also got a short code worked out from what was in them. That has stopped. The numbers you type still reach Microsoft, because they are in the page address.
 - **The apps report usage to Google and Meta**, with your phone's advertising identifier. On iPhone the identifier is used only if you allow tracking. One switch in the app stops the usage reports and the advertising identifier. It does not stop Meta's code from loading, which can show Meta your phone's IP address.
 - **There are no accounts.** We hold your email address only if you sign up for price alerts or write to us. If you type it into the alert form on the website, Google also receives a scrambled copy.
 - **We do not sell your information for money.** We do share visits and app use with advertising companies, which some U.S. state laws treat much like a sale.
@@ -205,7 +205,9 @@ The open-source update library, Expo's expo-updates, adds a random installation 
 
 ## Price alerts
 
-**What we keep.** For email alerts: your email address, how often you want mail, the models you follow, whether and when you confirmed, when you agreed, when we last wrote, and how many of our emails failed to reach you. We also keep a scrambled form of the address of your internet connection, to prevent abuse. A count of how many sign-up emails one address was sent in a day is kept under a scrambled form of the email address and deleted after about two days.
+**What we keep.** For email alerts: your email address, how often you want mail, the models you follow, whether and when you confirmed, when you agreed, when we last wrote, and how many of our emails failed to reach you.
+
+When you sign up we also store a scrambled form of the address of your internet connection, as evidence that the request was real. We delete it from your record when you confirm, or with the whole record if you do not confirm within seven days. To limit abuse, short-term counts of requests are kept under the same scrambled form and deleted after about two days. A count of how many sign-up emails one address was sent in a day is kept under a scrambled form of the email address and deleted after about two days.
 
 We also log each alert we send: when, by email or notification, about which price change, and whether it went through. The log has a random ID for you, not your address. It is kept for up to a year, even after you unsubscribe.
 

@@ -59,7 +59,7 @@ On [promptspend.com](https://promptspend.com/#data), the Data & Alerts tab
 offers an email digest and browser push. Either can watch the whole catalog
 or only the models you pick. Email is double opt-in with one-click
 unsubscribe, and stores your address, the models you follow and the date you
-asked; nothing else.
+asked.
 
 ## 3. A feed
 
