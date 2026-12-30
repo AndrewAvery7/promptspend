@@ -1,6 +1,8 @@
 import type { useEstimator } from '@/state/useEstimator';
 import { LIMITS } from '@/lib/url/scenario';
+import { isAgentRun } from '@/lib/engine/cost';
 import { NumberBox } from './NumberBox';
+import { ToolCallFields } from './ToolCallFields';
 
 /**
  * The settings behind "Assuming …": retries, working days, how long an answer
@@ -11,26 +13,36 @@ export default function MoreSettings({ estimator }: { estimator: ReturnType<type
   const byTheClock = models.filter((model) =>
     model.pricing.rateOptions?.some((option) => option.label === 'Off-peak'),
   );
+  const agent = isAgentRun(scenario);
   const caching = scenario.cacheReuse !== 'none' || scenario.cachedInputShare > 0;
   const wait = scenario.useBatchApi ? '24' : String(scenario.backgroundHours);
 
   return (
     <div className="more-settings">
-      <div className="field">
-        <div className="field__label">
-          <label htmlFor="field-retries">Requests sent again</label>
-          <NumberBox
-            id="field-retries"
-            value={Math.round(scenario.retryRate * 100)}
-            min={0}
-            max={100}
-            whole
-            unit="%"
-            onChange={(value) => updateNumber('retryRate', value / 100)}
-          />
-        </div>
-        <p className="field__note">A failed request is billed, and so is the one that replaces it.</p>
-      </div>
+      {/* An agent run asks for these two among its own settings. */}
+      {!agent && (
+        <>
+          <div className="field">
+            <div className="field__label">
+              <label htmlFor="field-retries">Requests sent again</label>
+              <NumberBox
+                id="field-retries"
+                value={Math.round(scenario.retryRate * 100)}
+                min={0}
+                max={100}
+                whole
+                unit="%"
+                onChange={(value) => updateNumber('retryRate', value / 100)}
+              />
+            </div>
+            <p className="field__note">
+              Counts a request that gave a bad answer and was sent again: you pay for both. One that ends in
+              an error is often free.
+            </p>
+          </div>
+          <ToolCallFields estimator={estimator} per="conversation" />
+        </>
+      )}
       <div className="field">
         <div className="field__label">
           <label htmlFor="field-days">Days used in a month</label>

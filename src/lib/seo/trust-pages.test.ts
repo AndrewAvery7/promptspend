@@ -163,7 +163,7 @@ describe('the privacy page', () => {
 describe('the note beside the estimator', () => {
   it('says where the numbers go, not only that pasted text stays', () => {
     const note = /Pasted text stays in your browser\.([\s\S]*?)<\/span>/.exec(
-      read('src/components/EstimateView.tsx'),
+      read('src/components/WaysToFillIn.tsx'),
     )?.[1];
     for (const company of ['Google', 'Microsoft', 'Meta', 'LinkedIn', 'Ahrefs'])
       expect(note).toContain(company);

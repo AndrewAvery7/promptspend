@@ -1,4 +1,4 @@
-import type { ComparisonRow, Workload } from './cost';
+import { isAgentRun, type ComparisonRow, type Workload } from './cost';
 import { formatMoney, formatPercent } from './format';
 
 export interface Insight {
@@ -33,20 +33,27 @@ export function buildInsights(
 
   if (breakdown.total > 0) {
     const outputShare = breakdown.outputCost / breakdown.total;
-    // Whichever side costs more is the lever. Saying "response length" whatever
+    const toolShare = breakdown.toolCost / breakdown.total;
+    const inputShare = (breakdown.inputCost + breakdown.cacheWriteCost) / breakdown.total;
+    // Whichever part costs most is the lever. Saying "response length" whatever
     // the split pointed a retrieval workload, mostly input, at the wrong dial.
     insights.push(
-      outputShare >= 0.5
+      toolShare > Math.max(inputShare, outputShare)
         ? {
-            id: 'output-share',
-            learnId: 'output-costs-more',
-            text: `Output is **${write.percent(outputShare)}** of the bill on ${cheapest.model.displayName} — response length is your biggest lever.`,
+            id: 'tool-share',
+            text: `Paid tool calls are **${write.percent(toolShare)}** of the bill on ${cheapest.model.displayName} — how many you make is your biggest lever.`,
           }
-        : {
-            id: 'input-share',
-            learnId: workload.turns > 1 ? 'history-compounds' : 'output-costs-more',
-            text: `Input is **${write.percent(1 - outputShare)}** of the bill on ${cheapest.model.displayName} — how much you send is your biggest lever.`,
-          },
+        : outputShare >= inputShare
+          ? {
+              id: 'output-share',
+              learnId: 'output-costs-more',
+              text: `Output is **${write.percent(outputShare)}** of the bill on ${cheapest.model.displayName} — response length is your biggest lever.`,
+            }
+          : {
+              id: 'input-share',
+              learnId: workload.turns > 1 ? 'history-compounds' : 'output-costs-more',
+              text: `Input is **${write.percent(inputShare)}** of the bill on ${cheapest.model.displayName} — how much you send is your biggest lever.`,
+            },
     );
   }
 
@@ -55,7 +62,7 @@ export function buildInsights(
     insights.push({
       id: 'history-share',
       learnId: 'history-compounds',
-      text: `Re-sent history is **${write.percent(historyShare)}** of input tokens at ${workload.turns} turns — long conversations compound.`,
+      text: `Re-sent history is **${write.percent(historyShare)}** of input tokens at ${workload.turns} ${isAgentRun(workload) ? 'steps — long runs' : 'turns — long conversations'} compound.`,
     });
   }
 

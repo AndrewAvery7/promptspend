@@ -194,15 +194,19 @@ function homeShell(html: string | null, receiptHtml: string | null): Plugin {
  * move the header. Every extra preload competes with the stylesheet for the
  * first round trips (see the note on `HEADER_FONTS` there for the measurement).
  *
- * The homepage adds a third, body text's regular weight. Its hero is in the
+ * Both add a third, body text's regular weight. Their hero is in the
  * HTML (`homeShell`) and the app draws the same hero again once it loads; when
  * the first drawing used a stand-in face, the second came out a few pixels
  * larger and Google's test dated the page's largest paint from it, after the
- * app's code (2.9 s on its phone profile, November 2026).
+ * app's code (2.9 s on its phone profile, November 2026; up to 5.4 s on the
+ * Receipt page, December 2026).
  */
 function preloadHeaderFonts(): Plugin {
-  const headerFaces = ['space-grotesk-latin-700-normal', 'ibm-plex-sans-latin-600-normal'];
-  const homeFaces = [...headerFaces, 'ibm-plex-sans-latin-400-normal'];
+  const faces = [
+    'space-grotesk-latin-700-normal',
+    'ibm-plex-sans-latin-600-normal',
+    'ibm-plex-sans-latin-400-normal',
+  ];
   return {
     name: 'promptspend-font-preload',
     apply: 'build',
@@ -212,7 +216,7 @@ function preloadHeaderFonts(): Plugin {
         const bundle = ctx.bundle;
         if (!bundle) return undefined;
         const tags = [];
-        for (const face of ctx.path === '/index.html' ? homeFaces : headerFaces) {
+        for (const face of faces) {
           const file = Object.keys(bundle).find(
             (name) => name.startsWith(`assets/${face}-`) && name.endsWith('.woff2'),
           );
