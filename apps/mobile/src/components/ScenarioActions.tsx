@@ -1,10 +1,3 @@
-import { File, Paths } from 'expo-file-system';
-import { useRouter } from 'expo-router';
-import * as Sharing from 'expo-sharing';
-import { useMemo, useRef, useState } from 'react';
-import { Alert, Platform, Pressable, Share, StyleSheet, View } from 'react-native';
-
-import { AppText as Text } from '@/components/AppText';
 import {
   DEFAULT_SCENARIO,
   effectivePricing,
@@ -15,19 +8,8 @@ import {
 import { hasExactTokenizer } from '@promptspend/core/tokenize/exact';
 
 import type { PromptFieldKey } from '@/lib/promptInput';
-import type { MobileTheme } from '@/theme/tokens';
-import { useMobileTheme } from '@/theme/useMobileTheme';
-import { CostReceiptSheet } from '@/components/CostReceiptSheet';
-import { useLaunchState } from '@/state/useLaunchState';
-import { assertNumericDraftsValid } from '@/lib/numericDrafts';
-import { cleanOldCsvExports } from '@/lib/csvExports';
-import { confirmRoom } from '@/lib/confirmRoom';
-import { savedScenariosHref } from '@/lib/routes';
-import { trackEvent } from '@/lib/usageStats';
-import { LiveText } from '@/components/Live';
-import { formatDate } from '@/lib/format';
 
-interface ScenarioActionsProps {
+export interface ScenarioFacts {
   batchEnabled: boolean;
   cacheShare: number;
   catalog: Catalog;
@@ -47,188 +29,7 @@ interface ScenarioActionsProps {
   userTokens: number;
 }
 
-export function ScenarioActions(props: ScenarioActionsProps) {
-  const launch = useLaunchState();
-  const router = useRouter();
-  const { theme } = useMobileTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
-  const [working, setWorking] = useState(false);
-  const saving = useRef(false);
-  const [saveBusy, setSaveBusy] = useState(false);
-  const [receiptOpen, setReceiptOpen] = useState(false);
-  const [savedName, setSavedName] = useState<string | null>(null);
-  const scenarioUrl = useMemo(() => buildScenarioUrl(props), [props]);
-  const validateAction = () => {
-    assertNumericDraftsValid();
-    launch.assertCurrentPricing();
-  };
-
-  const shareScenario = async () => {
-    try {
-      validateAction();
-      await Share.share({
-        message: `Open this PromptSpend scenario:\r\n${scenarioUrl}\r\n\r\nOnly model choices, derived token counts, and assumptions are included. Pasted prompt text is never placed in the link.`,
-        title: 'PromptSpend scenario',
-      });
-      trackEvent({ name: 'share', content: 'scenario', method: 'text' });
-    } catch (error) {
-      Alert.alert(
-        'Sharing is unavailable',
-        error instanceof Error ? error.message : 'The system share menu could not open.',
-      );
-    }
-  };
-
-  const exportCsv = async () => {
-    if (working || props.rows.length === 0) return;
-    setWorking(true);
-    try {
-      validateAction();
-      if (Platform.OS === 'web') {
-        Alert.alert(
-          'Use the website to download CSV',
-          'File sharing from the web preview is not supported. The installed iOS and Android apps can export this file.',
-        );
-        return;
-      }
-      if (!(await Sharing.isAvailableAsync())) throw new Error('The system file share menu is unavailable.');
-      validateAction();
-      cleanOldCsvExports();
-      const file = new File(Paths.cache, `promptspend-estimate-${Date.now()}.csv`);
-      file.write(csvForRows(props));
-      await Sharing.shareAsync(file.uri, {
-        dialogTitle: 'Save or share PromptSpend CSV',
-        mimeType: 'text/csv',
-        UTI: 'public.comma-separated-values-text',
-      });
-      trackEvent({ name: 'share', content: 'scenario', method: 'csv' });
-    } catch (error) {
-      Alert.alert(
-        'CSV export is unavailable',
-        error instanceof Error ? error.message : 'The file could not be created.',
-      );
-    } finally {
-      setWorking(false);
-    }
-  };
-
-  return (
-    <View style={styles.card}>
-      <Text accessibilityRole="header" style={styles.title}>
-        Save or continue this scenario
-      </Text>
-      <Text style={styles.body}>
-        The link carries derived counts and assumptions only. It never carries pasted prompt text.
-      </Text>
-      <View style={styles.actions}>
-        <Pressable
-          accessibilityHint="Stores derived counts, model choices, scale, and assumptions on this device"
-          accessibilityRole="button"
-          android_ripple={{ color: theme.accentSoft }}
-          disabled={saveBusy || !launch.hydrated || launch.persistenceBlocked}
-          accessibilityState={{
-            busy: saveBusy,
-            disabled: saveBusy || !launch.hydrated || launch.persistenceBlocked,
-          }}
-          onPress={async () => {
-            if (saving.current) return;
-            saving.current = true;
-            setSaveBusy(true);
-            setSavedName(null);
-            try {
-              const room = await confirmRoom(launch.savedScenarios, () =>
-                router.navigate(savedScenariosHref()),
-              );
-              if (room === 'stop') return;
-              const scenario = await launch.saveScenario(
-                `AI cost scenario · ${formatDate(new Date())}`,
-                {
-                  conversationsPerDay: props.conversationsPerDay,
-                  monthlyActiveUsers: props.monthlyActiveUsers,
-                  outputTokens: props.outputTokens,
-                  revenuePerUserPerMonth: props.revenuePerUserPerMonth,
-                  systemTokens: props.systemTokens,
-                  turns: props.turns,
-                  userTokens: props.userTokens,
-                },
-                { replaceOldest: room === 'replace' },
-              );
-              if (scenario) setSavedName(scenario.name);
-            } finally {
-              saving.current = false;
-              setSaveBusy(false);
-            }
-          }}
-          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-        >
-          <Text style={styles.buttonText}>{saveBusy ? 'Saving…' : 'Save on this device'}</Text>
-        </Pressable>
-        {savedName && (
-          <LiveText style={styles.savedNotice}>
-            Saved “{savedName}”. Rename or duplicate it from Home.
-          </LiveText>
-        )}
-        <Pressable
-          accessibilityHint="Previews a polished private image or readable text receipt"
-          accessibilityRole="button"
-          android_ripple={{ color: theme.accentSoft }}
-          accessibilityState={{ disabled: props.rows.length === 0 }}
-          disabled={props.rows.length === 0}
-          onPress={() => {
-            try {
-              validateAction();
-              setReceiptOpen(true);
-            } catch (error) {
-              Alert.alert(
-                'Check this estimate',
-                error instanceof Error ? error.message : 'Review the inputs first.',
-              );
-            }
-          }}
-          style={({ pressed }) => [
-            styles.receiptButton,
-            pressed && styles.pressed,
-            props.rows.length === 0 && styles.disabled,
-          ]}
-        >
-          <Text style={styles.receiptButtonText}>Create Estimate Receipt</Text>
-        </Pressable>
-        <Pressable
-          accessibilityHint="Shares a restorable website link without pasted prompt text"
-          accessibilityRole="button"
-          android_ripple={{ color: theme.accentSoft }}
-          onPress={() => void shareScenario()}
-          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-        >
-          <Text style={styles.buttonText}>Share scenario link</Text>
-        </Pressable>
-        <Pressable
-          accessibilityHint="Creates a CSV containing costs, assumptions, source dates, and warnings"
-          accessibilityRole="button"
-          android_ripple={{ color: theme.accentSoft }}
-          accessibilityState={{ busy: working, disabled: working || props.rows.length === 0 }}
-          disabled={working || props.rows.length === 0}
-          onPress={() => void exportCsv()}
-          style={({ pressed }) => [
-            styles.button,
-            pressed && styles.pressed,
-            (working || props.rows.length === 0) && styles.disabled,
-          ]}
-        >
-          <Text style={styles.buttonText}>{working ? 'Preparing CSV…' : 'Export CSV'}</Text>
-        </Pressable>
-      </View>
-      <CostReceiptSheet
-        {...props}
-        validateAction={validateAction}
-        onClose={() => setReceiptOpen(false)}
-        visible={receiptOpen}
-      />
-    </View>
-  );
-}
-
-export function buildScenarioUrl(props: ScenarioActionsProps): string {
+export function buildScenarioUrl(props: ScenarioFacts): string {
   return shareUrl({
     ...DEFAULT_SCENARIO,
     cachedInputShare: props.cacheShare,
@@ -246,7 +47,7 @@ export function buildScenarioUrl(props: ScenarioActionsProps): string {
   });
 }
 
-export function csvForRows(props: ScenarioActionsProps): string {
+export function csvForRows(props: ScenarioFacts): string {
   const counted = props.pastedFields.length > 0 && props.pastedTextCounted;
   const assumptions = [...new Set(props.rows.flatMap((row) => row.breakdown.assumptions))];
   const warnings = [...new Set(props.rows.flatMap((row) => row.breakdown.warnings))];
@@ -331,42 +132,4 @@ function csvCell(value: unknown): string {
   // quote so exported evidence remains inert when opened in Excel or Sheets.
   const safeText = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
   return /[",\r\n]/.test(safeText) ? `"${safeText.replaceAll('"', '""')}"` : safeText;
-}
-
-function createStyles(theme: MobileTheme) {
-  return StyleSheet.create({
-    card: {
-      backgroundColor: theme.surface,
-      borderColor: theme.border,
-      borderRadius: 16,
-      borderWidth: 1,
-      gap: 10,
-      padding: 18,
-    },
-    title: { color: theme.text, fontSize: 19, fontWeight: '800', lineHeight: 25 },
-    body: { color: theme.mutedText, fontSize: 13, lineHeight: 19 },
-    actions: { gap: 8 },
-    receiptButton: {
-      alignItems: 'center',
-      backgroundColor: theme.accent,
-      borderRadius: 10,
-      justifyContent: 'center',
-      minHeight: 50,
-      paddingHorizontal: 14,
-    },
-    receiptButtonText: { color: theme.onAccent, fontSize: 14, fontWeight: '900' },
-    button: {
-      alignItems: 'center',
-      borderColor: theme.accent,
-      borderRadius: 10,
-      borderWidth: 1,
-      justifyContent: 'center',
-      minHeight: 48,
-      paddingHorizontal: 14,
-    },
-    buttonText: { color: theme.accent, fontSize: 14, fontWeight: '800' },
-    savedNotice: { color: theme.savings, fontSize: 12, fontWeight: '700', lineHeight: 18 },
-    pressed: { opacity: 0.68 },
-    disabled: { opacity: 0.4 },
-  });
 }

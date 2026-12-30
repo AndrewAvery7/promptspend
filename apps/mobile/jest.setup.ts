@@ -51,6 +51,13 @@ jest.mock('expo-tracking-transparency', () => {
   };
 });
 
+// The phone's safe areas come from a native module. Zero everywhere, unless a
+// test wraps its component in a SafeAreaInsetsContext.
+jest.mock(
+  'react-native-safe-area-context',
+  () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
+);
+
 // The tests run in Node, which has more JavaScript than a phone does. Whatever a
 // phone lacks is removed here, so code that needs it fails in a test instead of
 // on someone's phone. Read from both phones' engines on 2026-12-30 (React Native

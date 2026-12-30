@@ -1,388 +1,207 @@
-import { useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  findNodeHandle,
-  Pressable,
-  Share,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-  type HostInstance,
-} from 'react-native';
+import { useMemo, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+
+import type { CostBreakdown, Model, ScaledCost } from '@promptspend/core';
 
 import { AppText as Text } from '@/components/AppText';
 import { CountryBadge } from '@/components/CountryBadge';
-import { buildEstimateShareText, type CostBreakdown, type Model, type ScaledCost } from '@promptspend/core';
-
+import { SplitBar } from '@/components/CostBars';
+import Icon from '@/components/Icon';
+import { LiveView } from '@/components/Live';
+import { Sheet } from '@/components/Sheet';
+import { Button, Card, useLargeText, useUiStyles } from '@/components/ui';
+import { formatCount, formatMoney, formatPercent } from '@/lib/format';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
-import { assertNumericDraftsValid } from '@/lib/numericDrafts';
-import { trackEvent } from '@/lib/usageStats';
-import { LiveView } from '@/components/Live';
-import { formatMoney, formatPercent, formatCount } from '@/lib/format';
-import { STACK_FROM_FONT_SCALE } from '@/theme/tokens';
 
 interface EstimateResultProps {
   breakdown: CostBreakdown;
+  country?: string | null;
   model: Model;
   scaled: ScaledCost;
-  country?: string | null;
-  validateAction?: () => void;
 }
 
-export function EstimateResult({ breakdown, country, model, scaled, validateAction }: EstimateResultProps) {
+/** The share of a bill that is input, with the monthly money on each side. */
+export function monthlySplit({ breakdown, scaled }: Pick<EstimateResultProps, 'breakdown' | 'scaled'>) {
+  const share =
+    breakdown.total > 0 ? (breakdown.inputCost + breakdown.cacheWriteCost) / breakdown.total : 0.5;
+  return { input: scaled.perMonth * share, output: scaled.perMonth * (1 - share), share };
+}
+
+/** Input and output as one bar, with what each comes to. */
+export function CostSplit(props: Pick<EstimateResultProps, 'breakdown' | 'scaled'>) {
   const { theme } = useMobileTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
-  const stacked = useWindowDimensions().fontScale >= STACK_FROM_FONT_SCALE;
-  const shareButtonRef = useRef<HostInstance>(null);
-  const [showDetails, setShowDetails] = useState(false);
-  const [isSharing, setIsSharing] = useState(false);
-
-  const shareEstimate = async () => {
-    if (isSharing) return;
-
-    setIsSharing(true);
-    try {
-      assertNumericDraftsValid();
-      validateAction?.();
-      const anchor = findNodeHandle(shareButtonRef.current);
-      await Share.share(
-        {
-          message: buildEstimateShareText({ breakdown, model, scaled }),
-          title: 'PromptSpend estimate',
-        },
-        {
-          dialogTitle: 'Share PromptSpend estimate',
-          subject: `PromptSpend estimate for ${model.displayName}`,
-          ...(anchor === null ? {} : { anchor }),
-        },
-      );
-      trackEvent({ name: 'share', content: 'estimate', method: 'text' });
-    } catch (error) {
-      Alert.alert(
-        'Sharing is unavailable',
-        error instanceof Error ? error.message : 'The share menu could not open. Please try again.',
-      );
-    } finally {
-      setIsSharing(false);
-    }
-  };
-
-  return (
-    <View style={styles.resultCard}>
-      <Text style={styles.eyebrow}>ESTIMATED AI COST</Text>
-      <View
-        accessible
-        accessibilityLabel={`${formatMoney(scaled.perMonth)} per month, ${model.displayName}`}
-        accessibilityRole="summary"
-      >
-        <Text style={styles.monthlyCost}>{formatMoney(scaled.perMonth)}</Text>
-        <Text style={styles.monthlyLabel}>per month · {model.displayName}</Text>
-      </View>
-
-      <View style={styles.metrics}>
-        <Metric
-          stacked={stacked}
-          label="Per conversation"
-          value={formatMoney(breakdown.total)}
-          styles={styles}
-        />
-        <Metric stacked={stacked} label="Per day" value={formatMoney(scaled.perDay)} styles={styles} />
-        <Metric stacked={stacked} label="Per year" value={formatMoney(scaled.perYear)} styles={styles} />
-        <Metric stacked={stacked} label="Per user" value={formatMoney(scaled.costPerUser)} styles={styles} />
-        {scaled.margin !== null && (
-          <Metric
-            stacked={stacked}
-            label="AI gross margin"
-            value={formatPercent(scaled.margin, 1)}
-            styles={styles}
-          />
-        )}
-      </View>
-
-      {[...breakdown.warnings, ...breakdown.notIncluded].map((warning) => (
-        <LiveView accessibilityRole="alert" key={warning} style={styles.warningCard}>
-          <Text style={styles.warningTitle}>
-            {breakdown.notIncluded.includes(warning) ? 'Not included' : 'Scenario warning'}
-          </Text>
-          <Text style={styles.warningText}>{warning}</Text>
-        </LiveView>
-      ))}
-
-      <Pressable
-        accessibilityHint="Opens the system share menu with this estimate"
-        accessibilityLabel={isSharing ? undefined : `Share estimate for ${model.displayName}`}
-        accessibilityRole="button"
-        accessibilityState={{ busy: isSharing, disabled: isSharing }}
-        android_ripple={{ color: theme.accentSoft }}
-        disabled={isSharing}
-        onPress={() => void shareEstimate()}
-        ref={shareButtonRef}
-        style={({ pressed }) => [
-          styles.shareButton,
-          pressed && !isSharing && styles.pressed,
-          isSharing && styles.disabled,
-        ]}
-      >
-        <Text style={styles.shareButtonText}>{isSharing ? 'Opening share menu...' : 'Share estimate'}</Text>
-      </Pressable>
-
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: showDetails }}
-        android_ripple={{ color: theme.accentSoft }}
-        onPress={() => setShowDetails((current) => !current)}
-        style={({ pressed }) => [styles.detailsButton, pressed && styles.pressed]}
-      >
-        <Text style={styles.detailsButtonText}>{showDetails ? 'Hide calculation' : 'Show calculation'}</Text>
-      </Pressable>
-
-      {showDetails && (
-        <View style={styles.details}>
-          <DetailRow label="Input" value={formatMoney(breakdown.inputCost)} styles={styles} />
-          {breakdown.cacheWriteCost > 0 && (
-            <DetailRow label="Cache write" value={formatMoney(breakdown.cacheWriteCost)} styles={styles} />
-          )}
-          <DetailRow label="Output" value={formatMoney(breakdown.outputCost)} styles={styles} />
-          <DetailRow
-            label="Monthly input"
-            value={formatMoney(
-              (breakdown.inputCost + breakdown.cacheWriteCost) *
-                (scaled.perDay / Math.max(breakdown.total, Number.EPSILON)) *
-                30,
-            )}
-            styles={styles}
-          />
-          <DetailRow
-            label="Monthly output"
-            value={formatMoney(
-              breakdown.outputCost * (scaled.perDay / Math.max(breakdown.total, Number.EPSILON)) * 30,
-            )}
-            styles={styles}
-          />
-          <DetailRow label="Input tokens" value={formatCount(breakdown.inputTokens)} styles={styles} />
-          <DetailRow
-            label="Generated output tokens"
-            value={formatCount(breakdown.outputTokens)}
-            styles={styles}
-          />
-          {breakdown.billedOutputTokens !== breakdown.outputTokens && (
-            <DetailRow
-              label="Billed output tokens"
-              value={formatCount(breakdown.billedOutputTokens)}
-              styles={styles}
-            />
-          )}
-          {breakdown.assumptions.length > 0 && (
-            <View style={styles.assumptions}>
-              <Text style={styles.assumptionsTitle}>Assumptions</Text>
-              {breakdown.assumptions.map((assumption) => (
-                <Text key={assumption} style={styles.assumptionText}>
-                  · {assumption}
-                </Text>
-              ))}
-            </View>
-          )}
-        </View>
-      )}
-
-      <CountryBadge country={country} />
-    </View>
-  );
-}
-
-function Metric({
-  label,
-  stacked,
-  styles,
-  value,
-}: {
-  label: string;
-  stacked: boolean;
-  styles: ReturnType<typeof createStyles>;
-  value: string;
-}) {
+  const ui = useUiStyles();
+  const { input, output, share } = monthlySplit(props);
   return (
     <View
+      accessibilityLabel={`Input ${formatMoney(input)} a month, output ${formatMoney(output)} a month`}
       accessible
-      accessibilityLabel={`${label}, ${value}`}
-      style={[styles.metric, stacked && styles.metricStacked]}
+      style={styles.split}
     >
-      <Text style={styles.metricValue}>{value}</Text>
-      <Text style={styles.metricLabel}>{label}</Text>
+      <SplitBar share={share} />
+      <View style={styles.splitWords}>
+        <Text style={[ui.note, { color: theme.information }]}>Input {formatMoney(input)}</Text>
+        <Text style={[ui.note, { color: theme.savings }]}>Output {formatMoney(output)}</Text>
+      </View>
     </View>
   );
 }
 
-function DetailRow({
-  label,
-  styles,
-  value,
-}: {
-  label: string;
-  styles: ReturnType<typeof createStyles>;
-  value: string;
-}) {
+/** Per conversation, day, year and user, two to a line. */
+export function CostFigures({
+  breakdown,
+  scaled,
+  withDay = true,
+}: Pick<EstimateResultProps, 'breakdown' | 'scaled'> & { withDay?: boolean }) {
+  const figures: [string, string][] = [
+    ['Per conversation', formatMoney(breakdown.total)],
+    ...(withDay ? [['Per day', formatMoney(scaled.perDay)] as [string, string]] : []),
+    ['Per year', formatMoney(scaled.perYear)],
+    ['Per user', formatMoney(scaled.costPerUser)],
+    ...(scaled.margin !== null
+      ? [['Margin after AI', formatPercent(scaled.margin, 1)] as [string, string]]
+      : []),
+  ];
   return (
-    <View accessible accessibilityLabel={`${label}, ${value}`} style={styles.detailRow}>
-      <Text style={styles.detailLabel}>{label}</Text>
-      <Text style={styles.detailValue}>{value}</Text>
+    <View style={styles.figures}>
+      {figures.map(([label, value]) => (
+        <Figure key={label} label={label} value={value} />
+      ))}
     </View>
   );
 }
 
-function createStyles(theme: MobileTheme) {
+function Figure({ label, value }: { label: string; value: string }) {
+  const ui = useUiStyles();
+  const stacked = useLargeText();
+  return (
+    <View
+      accessibilityLabel={`${label}, ${value}`}
+      accessible
+      style={[styles.figure, stacked && styles.figureStacked]}
+    >
+      <Text style={ui.rowNumber}>{value}</Text>
+      <Text style={ui.note}>{label}</Text>
+    </View>
+  );
+}
+
+/** Things that change how far to trust the figure. They stay on the page, not behind a tap. */
+export function CostWarnings({ breakdown }: { breakdown: CostBreakdown }) {
+  const { theme } = useMobileTheme();
+  const ui = useUiStyles();
+  const all = [...breakdown.warnings, ...breakdown.notIncluded];
+  return all.map((warning) => (
+    <LiveView accessibilityRole="alert" key={warning} style={styles.warning}>
+      <Icon color={theme.warning} name="alert-circle-outline" size={18} />
+      <Text style={[ui.note, ui.flex, { color: theme.warning }]}>
+        {breakdown.notIncluded.includes(warning) ? 'Not included: ' : ''}
+        {warning}
+      </Text>
+    </LiveView>
+  ));
+}
+
+/** Every step from tokens to the monthly figure. */
+export function CostMath({ breakdown, scaled }: Pick<EstimateResultProps, 'breakdown' | 'scaled'>) {
+  const ui = useUiStyles();
+  const { input, output } = monthlySplit({ breakdown, scaled });
+  const lines: [string, string][] = [
+    ['Input tokens in one conversation', formatCount(breakdown.inputTokens)],
+    ['Output tokens in one conversation', formatCount(breakdown.outputTokens)],
+    ...(breakdown.billedOutputTokens !== breakdown.outputTokens
+      ? [['Output tokens billed', formatCount(breakdown.billedOutputTokens)] as [string, string]]
+      : []),
+    ['Input cost', formatMoney(breakdown.inputCost)],
+    ...(breakdown.cacheWriteCost > 0
+      ? [['Cache write cost', formatMoney(breakdown.cacheWriteCost)] as [string, string]]
+      : []),
+    ['Output cost', formatMoney(breakdown.outputCost)],
+    ['Input, a month', formatMoney(input)],
+    ['Output, a month', formatMoney(output)],
+  ];
+  return (
+    <View style={styles.math}>
+      {lines.map(([label, value]) => (
+        <View accessibilityLabel={`${label}, ${value}`} accessible key={label} style={styles.mathLine}>
+          <Text style={[ui.note, ui.flex]}>{label}</Text>
+          <Text style={ui.rowNumber}>{value}</Text>
+        </View>
+      ))}
+      {breakdown.assumptions.map((assumption) => (
+        <Text key={assumption} style={ui.note}>
+          · {assumption}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
+/** Everything behind the big number. */
+export function EstimateResult({ breakdown, country, model, scaled }: EstimateResultProps) {
+  const { theme } = useMobileTheme();
+  const total = useMemo(() => createTotalStyles(theme), [theme]);
+  const ui = useUiStyles();
+  const [math, setMath] = useState(false);
+  return (
+    <Card>
+      <View
+        accessibilityLabel={`${formatMoney(scaled.perMonth)} per month, ${model.displayName}`}
+        accessibilityRole="summary"
+        accessible
+      >
+        <Text style={ui.rowTitle}>{model.displayName}</Text>
+        <Text adjustsFontSizeToFit numberOfLines={1} style={total.amount}>
+          {formatMoney(scaled.perMonth)}
+        </Text>
+        <Text style={ui.body}>a month</Text>
+      </View>
+      <CostSplit breakdown={breakdown} scaled={scaled} />
+      <CostFigures breakdown={breakdown} scaled={scaled} />
+      <Button
+        accessibilityState={{ expanded: math }}
+        kind="plain"
+        label={math ? 'Hide the math' : 'Show the math'}
+        onPress={() => setMath((current) => !current)}
+      />
+      {math && <CostMath breakdown={breakdown} scaled={scaled} />}
+      <CountryBadge country={country} />
+    </Card>
+  );
+}
+
+export function EstimateDetails({ onClose, ...props }: EstimateResultProps & { onClose: () => void }) {
+  return (
+    <Sheet onClose={onClose} title="Behind this cost" visible>
+      <ScrollView contentContainerStyle={styles.sheet}>
+        <EstimateResult {...props} />
+      </ScrollView>
+    </Sheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  sheet: { padding: 20, paddingTop: 4 },
+  split: { gap: 6 },
+  splitWords: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' },
+  figures: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 },
+  figure: { width: '50%' },
+  figureStacked: { width: '100%' },
+  warning: { alignItems: 'flex-start', flexDirection: 'row', gap: 8 },
+  math: { gap: 8 },
+  mathLine: { alignItems: 'center', flexDirection: 'row', gap: 12 },
+});
+
+function createTotalStyles(theme: MobileTheme) {
   return StyleSheet.create({
-    resultCard: {
-      backgroundColor: theme.surface,
-      borderColor: theme.border,
-      borderRadius: 16,
-      borderWidth: 1,
-      overflow: 'hidden',
-      padding: 20,
-    },
-    eyebrow: {
-      color: theme.accent,
-      fontSize: 12,
-      fontWeight: '800',
-      letterSpacing: 1.2,
-      lineHeight: 16,
-    },
-    monthlyCost: {
+    amount: {
       color: theme.text,
-      fontSize: 42,
+      fontSize: 44,
       fontVariant: ['tabular-nums'],
-      fontWeight: '800',
+      fontWeight: '700',
       letterSpacing: -1.5,
-      lineHeight: 50,
-      marginTop: 8,
-    },
-    monthlyLabel: {
-      color: theme.mutedText,
-      fontSize: 14,
-      lineHeight: 20,
-      marginTop: 2,
-    },
-    metrics: {
-      borderTopColor: theme.border,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 12,
-      marginTop: 20,
-      paddingTop: 16,
-    },
-    metric: {
-      flexBasis: '29%',
-      flexGrow: 1,
-      gap: 3,
-      minWidth: 0,
-    },
-    metricStacked: { flexBasis: '100%' },
-    metricValue: {
-      color: theme.text,
-      fontSize: 15,
-      fontVariant: ['tabular-nums'],
-      fontWeight: '700',
-      lineHeight: 20,
-    },
-    metricLabel: {
-      color: theme.mutedText,
-      fontSize: 12,
-      lineHeight: 16,
-    },
-    warningCard: {
-      backgroundColor: theme.surfaceRaised,
-      borderColor: theme.warning,
-      borderLeftWidth: 3,
-      borderRadius: 8,
-      gap: 4,
-      marginTop: 16,
-      padding: 12,
-    },
-    warningTitle: {
-      color: theme.warning,
-      fontSize: 13,
-      fontWeight: '800',
-      lineHeight: 18,
-    },
-    warningText: {
-      color: theme.text,
-      fontSize: 13,
-      lineHeight: 19,
-    },
-    shareButton: {
-      alignItems: 'center',
-      backgroundColor: theme.accentSoft,
-      borderColor: theme.accent,
-      borderRadius: 10,
-      borderWidth: 1,
-      justifyContent: 'center',
-      marginTop: 18,
-      minHeight: 48,
-      paddingHorizontal: 16,
-      paddingVertical: 12,
-    },
-    shareButtonText: {
-      color: theme.accent,
-      fontSize: 14,
-      fontWeight: '800',
-      lineHeight: 20,
-    },
-    detailsButton: {
-      alignItems: 'center',
-      alignSelf: 'flex-start',
-      justifyContent: 'center',
-      marginLeft: -8,
-      marginTop: 12,
-      minHeight: 48,
-      paddingHorizontal: 8,
-    },
-    detailsButtonText: {
-      color: theme.accent,
-      fontSize: 14,
-      fontWeight: '700',
-    },
-    pressed: {
-      opacity: 0.65,
-    },
-    disabled: {
-      opacity: 0.5,
-    },
-    details: {
-      borderTopColor: theme.border,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      paddingTop: 8,
-    },
-    detailRow: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      minHeight: 36,
-    },
-    detailLabel: {
-      color: theme.mutedText,
-      fontSize: 13,
-    },
-    detailValue: {
-      color: theme.text,
-      fontSize: 13,
-      fontVariant: ['tabular-nums'],
-      fontWeight: '700',
-    },
-    assumptions: {
-      gap: 6,
-      paddingTop: 12,
-    },
-    assumptionsTitle: {
-      color: theme.text,
-      fontSize: 13,
-      fontWeight: '800',
-    },
-    assumptionText: {
-      color: theme.mutedText,
-      fontSize: 12,
-      lineHeight: 18,
+      lineHeight: 54,
     },
   });
 }

@@ -10,7 +10,13 @@ import {
 } from '@promptspend/core';
 
 import { workloadForModel, type PromptInputState } from '@/lib/promptInput';
-import { useLaunchState, type SavedScenario, type WorkloadState } from '@/state/useLaunchState';
+import { buildSavingsPlaybook, type SavingsLever } from '@/lib/savingsPlaybook';
+import {
+  DEFAULT_MODEL_ID,
+  useLaunchState,
+  type SavedScenario,
+  type WorkloadState,
+} from '@/state/useLaunchState';
 
 /** Midday, so the calendar day is the same wherever it is read. */
 export function pricingDate(day: string): Date {
@@ -61,6 +67,16 @@ export function priceScenario(
   );
 }
 
+/** The chosen model, or a stand-in while the chosen one is no longer sold. */
+function chooseModel(models: readonly Model[], selectedId: string): Model | null {
+  return (
+    models.find((model) => model.id === selectedId) ??
+    models.find((model) => model.id === DEFAULT_MODEL_ID) ??
+    models[0] ??
+    null
+  );
+}
+
 export function useScenarioPricing() {
   const launch = useLaunchState();
   const {
@@ -86,10 +102,13 @@ export function useScenarioPricing() {
   const settled = useDeferredValue(latest);
 
   const priceOf = useCallback(
-    (model: Model) => priceScenario(model, settled.scenario, asOf, settled.promptInputs),
+    (model: Model, on: Date = asOf) => priceScenario(model, settled.scenario, on, settled.promptInputs),
     [asOf, settled],
   );
-  const selectedModel = catalog?.get(selectedId) ?? null;
+  const selectedModel = useMemo(
+    () => (catalog ? chooseModel(catalog.selectableModels, selectedId) : null),
+    [catalog, selectedId],
+  );
   const selected = useMemo(() => selectedModel && priceOf(selectedModel), [priceOf, selectedModel]);
   const rows = useMemo<ComparisonRow[]>(
     () =>
@@ -98,7 +117,27 @@ export function useScenarioPricing() {
         : [],
     [catalog, comparisonIds, priceOf],
   );
-  return { asOf, catalog, priceOf, rows, selected, selectedModel, settling: settled !== latest };
+  return { asOf, catalog, priceOf, rows, selected, selectedModel, settled, settling: settled !== latest };
+}
+
+/** The ways to pay less for the estimate on screen. Home and Estimate show the same list. */
+export function useSavings(pricing: ReturnType<typeof useScenarioPricing>): SavingsLever[] {
+  const { asOf, catalog, priceOf, rows, selected, settled } = pricing;
+  return useMemo(
+    () =>
+      catalog && selected
+        ? buildSavingsPlaybook({
+            catalog,
+            compared: rows,
+            current: selected,
+            options: scenarioOptions(settled.scenario, asOf),
+            priceOf,
+            scale: scenarioScale(settled.scenario.workload),
+            workload: workloadForModel(selected.model, settled.promptInputs, settled.scenario.workload),
+          })
+        : [],
+    [asOf, catalog, priceOf, rows, selected, settled],
+  );
 }
 
 export function savedScenarioCost(scenario: SavedScenario, model: Model, asOf: Date): number {

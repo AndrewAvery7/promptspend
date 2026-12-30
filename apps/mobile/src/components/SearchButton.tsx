@@ -5,7 +5,7 @@ import { useGuidedTour } from '@/components/GuidedTour';
 import { SearchSheet } from '@/components/SearchSheet';
 import { IconButton } from '@/components/ui';
 import { toggleComparisonSelection } from '@/lib/comparison';
-import { APP_ROUTES, helpHref } from '@/lib/routes';
+import { APP_ROUTES, helpHref, swapModelHref } from '@/lib/routes';
 import { useLaunchState } from '@/state/useLaunchState';
 import { pricingDate } from '@/state/useScenarioPricing';
 
@@ -35,7 +35,11 @@ export function SearchButton() {
         }}
         onToggleComparison={(id) => {
           const next = toggleComparisonSelection(launch.comparisonIds, id);
-          if (next.accepted) launch.setComparisonIds(next.selectedIds);
+          if (!next.accepted) {
+            router.navigate(swapModelHref(id));
+            return;
+          }
+          launch.setComparisonIds(next.selectedIds);
           router.navigate(APP_ROUTES.compare);
         }}
         onToggleFavorite={(id) => void launch.toggleFavorite(id)}

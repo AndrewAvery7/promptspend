@@ -1,20 +1,19 @@
-import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, type ScrollViewInstance } from 'react-native';
 
-import { AboveKeyboard } from '@/components/AboveKeyboard';
 import { AppText as Text, TYPE_ROLES } from '@/components/AppText';
 import { VideoEstimator, VideoModelDetail, VideoModelList } from '@/components/VideoSection';
-import { NumericDraftScopeProvider } from '@/components/NumericDraftScope';
-import { SectionSwitcher } from '@/components/SectionSwitcher';
-import { WebDocumentHead } from '@/components/WebDocumentHead';
+import { Screen, useScreenWidth } from '@/components/Screen';
+import { SearchButton } from '@/components/SearchButton';
+import { sectionSwitch } from '@/components/SectionSwitcher';
+import { ScreenHeader } from '@/components/ui';
 import {
   loadMobileVideoCatalog,
   readSavedVideoCatalog,
   type MobileVideoCatalogResult,
 } from '@/data/videoCatalog';
-import { APP_ROUTES, videoModelHref } from '@/lib/routes';
+import { videoModelHref, pricesSectionHref, APP_ROUTES } from '@/lib/routes';
 import type { MobileTheme } from '@/theme/tokens';
 import { PRICE_RECHECK_MS, useOnReturn } from '@/lib/useOnReturn';
 import { useMobileTheme } from '@/theme/useMobileTheme';
@@ -31,10 +30,15 @@ export default function VideoScreen() {
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const router = useRouter();
-  const isFocused = useIsFocused();
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const { model: modelParam } = useLocalSearchParams<{ model?: string | string[] }>();
+  const { from: fromParam, model: modelParam } = useLocalSearchParams<{
+    from?: string;
+    model?: string | string[];
+  }>();
   const modelId = Array.isArray(modelParam) ? modelParam[0] : modelParam;
+  // Opened from Prices it leads with the prices, and Text goes back there.
+  const from = fromParam === 'prices' ? 'prices' : 'estimate';
+  const { wide } = useScreenWidth();
   const [result, setResult] = useState<MobileVideoCatalogResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -85,112 +89,64 @@ export default function VideoScreen() {
     scrollRef.current?.scrollTo?.({ y: 0, animated: false });
   }, [modelId]);
 
+  const list = (current: MobileVideoCatalogResult['catalog']) => (
+    <VideoModelList catalog={current} onOpenModel={(id) => router.navigate(videoModelHref(id, from))} />
+  );
+
+  const estimator = catalog && <VideoEstimator catalog={catalog} />;
+  const prices = catalog && list(catalog);
+  const [main, second] = from === 'prices' ? [prices, estimator] : [estimator, prices];
+  const sections = sectionSwitch(wide, 'video', from);
+
   return (
-    <NumericDraftScopeProvider active={isFocused}>
-      <WebDocumentHead
-        description="Video-generation API prices per second from every vendor's own page, with an estimator."
-        title={model ? `${model.displayName} video prices — PromptSpend` : 'AI video prices — PromptSpend'}
-      />
-      <SafeAreaView edges={['top', 'right', 'left']} role="main" style={styles.safeArea}>
-        <AboveKeyboard>
-          <ScrollView
-            contentContainerStyle={styles.content}
-            contentInsetAdjustmentBehavior="automatic"
-            keyboardDismissMode="on-drag"
-            keyboardShouldPersistTaps="handled"
-            ref={scrollRef}
-            refreshControl={
-              <RefreshControl
-                accessibilityLabel="Refresh video prices"
-                colors={[theme.accent]}
-                onRefresh={() => void refresh()}
-                refreshing={refreshing}
-                tintColor={theme.accent}
-              />
-            }
-            testID="video-scroll-view"
-          >
-            <View style={styles.brandIdentity}>
-              <View accessibilityElementsHidden style={styles.brandMark}>
-                <View style={styles.brandMarkInner} />
-              </View>
-              <Text style={styles.brandName}>PromptSpend</Text>
-            </View>
-            <SectionSwitcher current="video" />
+    <Screen
+      description="Video-generation API prices per second from every vendor's own page, with an estimator."
+      header={
+        <ScreenHeader
+          actions={<SearchButton />}
+          center={sections.center}
+          title={from === 'prices' ? 'Prices' : 'Estimate'}
+        />
+      }
+      lead={sections.lead}
+      onRefresh={() => void refresh()}
+      refreshLabel="Refresh video prices"
+      refreshing={refreshing}
+      scrollRef={scrollRef}
+      side={wide && !model ? second : undefined}
+      testID="video-scroll-view"
+      title={model ? `${model.displayName} video prices — PromptSpend` : 'AI video prices — PromptSpend'}
+    >
+      {result?.warning ? <LiveText style={styles.warning}>{result.warning}</LiveText> : null}
 
-            {!model && (
-              <View style={styles.hero}>
-                <Text style={styles.eyebrow}>VIDEO</Text>
-                <Text accessibilityRole="header" style={styles.title}>
-                  What a second of AI video costs.
-                </Text>
-                <Text style={styles.summary}>
-                  Video-generation prices per second, read from each vendor&rsquo;s own pricing page, at every
-                  resolution and with or without sound.
-                </Text>
-              </View>
-            )}
-
-            {result?.warning ? <LiveText style={styles.warning}>{result.warning}</LiveText> : null}
-
-            {!catalog ? (
-              <LiveView style={styles.gateCard}>
-                <Text accessibilityRole="header" style={styles.gateTitle}>
-                  {error ? 'Video prices paused' : 'Loading video prices…'}
-                </Text>
-                {error ? <Text style={styles.gateText}>{error} Pull down to try again.</Text> : null}
-              </LiveView>
-            ) : model ? (
-              <VideoModelDetail
-                catalog={catalog}
-                model={model}
-                onBack={() => router.navigate(APP_ROUTES.video)}
-              />
-            ) : (
-              <>
-                {modelId ? (
-                  <Text style={styles.warning}>
-                    That video model is not listed. Showing every model instead.
-                  </Text>
-                ) : null}
-                <VideoModelList catalog={catalog} onOpenModel={(id) => router.navigate(videoModelHref(id))} />
-                <VideoEstimator catalog={catalog} />
-              </>
-            )}
-          </ScrollView>
-        </AboveKeyboard>
-      </SafeAreaView>
-    </NumericDraftScopeProvider>
+      {!catalog ? (
+        <LiveView style={styles.gateCard}>
+          <Text accessibilityRole="header" style={styles.gateTitle}>
+            {error ? 'We can’t get current video prices.' : 'Checking today’s video prices…'}
+          </Text>
+          {error ? <Text style={styles.gateText}>{error} Pull down to try again.</Text> : null}
+        </LiveView>
+      ) : model ? (
+        <VideoModelDetail
+          catalog={catalog}
+          model={model}
+          onBack={() => router.navigate(from === 'prices' ? pricesSectionHref('video') : APP_ROUTES.video)}
+        />
+      ) : (
+        <>
+          {modelId ? (
+            <Text style={styles.warning}>That video model is not listed. Showing every model instead.</Text>
+          ) : null}
+          {main}
+          {!wide && second}
+        </>
+      )}
+    </Screen>
   );
 }
 
 function createStyles(theme: MobileTheme) {
   return StyleSheet.create({
-    safeArea: { backgroundColor: theme.background, flex: 1 },
-    content: {
-      alignSelf: 'center',
-      gap: 20,
-      maxWidth: 1040,
-      paddingBottom: 36,
-      paddingHorizontal: 20,
-      paddingTop: 12,
-      width: '100%',
-    },
-    brandIdentity: { alignItems: 'center', flexDirection: 'row', gap: 11 },
-    brandMark: {
-      alignItems: 'center',
-      backgroundColor: theme.accent,
-      borderRadius: 9,
-      height: 40,
-      justifyContent: 'center',
-      width: 40,
-    },
-    brandMarkInner: { borderColor: theme.onAccent, borderRadius: 3, borderWidth: 2, height: 17, width: 14 },
-    brandName: { color: theme.text, fontSize: 20, fontWeight: '900' },
-    hero: { gap: 10, paddingTop: 4 },
-    eyebrow: { color: theme.accent, ...TYPE_ROLES.caption, fontWeight: '800', letterSpacing: 1.2 },
-    title: { color: theme.text, fontSize: 28, fontWeight: '900', lineHeight: 34 },
-    summary: { color: theme.mutedText, ...TYPE_ROLES.body },
     warning: { color: theme.warning, ...TYPE_ROLES.caption, fontWeight: '600' },
     gateCard: {
       backgroundColor: theme.surface,

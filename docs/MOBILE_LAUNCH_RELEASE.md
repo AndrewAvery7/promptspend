@@ -1,5 +1,9 @@
 # PromptSpend Mobile Launch Release
 
+> Historical: this is the brief for the August 2026 launch. The screens were
+> redesigned in December 2026; `design-system/promptspend-mobile/MASTER.md` has
+> the current tabs and rules.
+
 Status: approved for implementation
 
 Approved: 2026-08-12

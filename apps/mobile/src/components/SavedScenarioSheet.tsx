@@ -145,7 +145,7 @@ export function SavedScenarioSheet({
           onPress={confirmDelete}
         />
         <Text style={ui.note}>
-          Kept on this phone, with counts and settings only. Pasted text is never saved.
+          Kept on this device, with counts and settings only. Pasted text is never saved.
         </Text>
       </ScrollView>
     </Sheet>

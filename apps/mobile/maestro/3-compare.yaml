@@ -4,11 +4,13 @@ name: Compare models
 - runFlow: steps/start-fresh.yaml
 - tapOn: 'Compare up to four models'
 - extendedWaitUntil:
-    visible: '.* per month, .*'
+    visible: '1, .* a month, cheapest'
     timeout: 30000
-- scrollUntilVisible:
-    element: 'Share comparison of .* models'
-    direction: DOWN
+- tapOn: 'Share comparison of .* models'
+- extendedWaitUntil:
+    visible: 'Share cost card'
+    timeout: 30000
+- tapOn: 'Done.*'
 - scrollUntilVisible:
     element: 'Get price alerts for these models'
     direction: DOWN

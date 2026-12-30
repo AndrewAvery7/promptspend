@@ -15,6 +15,9 @@ on their own schedule and are not releases.
 
 ### Changed
 
+- **The phone app's main screens were rebuilt** (not yet on phones: it goes out as an app update). Home opens on the
+  monthly cost, Estimate fits on one screen, Compare ranks up to four models with a bar each, Prices has its own tab, and
+  Settings opens from the gear. On an iPad the total stays beside the inputs.
 - **One license for all the data: CC BY 4.0** (2026-12-29). The price catalog and the free-tier facts were MIT while the
   price history and the API's answers were CC BY, and pages disagreed about which was which. Use any of it for anything,
   including commercially, and credit PromptSpend, for example "Prices: PromptSpend (promptspend.com)". Copies you already

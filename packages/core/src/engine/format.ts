@@ -25,6 +25,19 @@ export function formatMoney(dollars: number): string {
   return `${sign}$${value.toFixed(decimals)}`;
 }
 
+/**
+ * The gap between two figures as a reader works it out, from what is printed:
+ * $2,940 against $909 is $2,031, whatever the cents say. Two figures that print
+ * the same but are not keep their real gap.
+ */
+export function printedGap(left: number, right: number): number {
+  const printed = (dollars: number) => Number(formatMoney(dollars).replace(/[$,]/g, ''));
+  const gap = Math.abs(printed(left) - printed(right));
+  return gap > 0 ? gap : Math.abs(left - right);
+}
+
+export const formatGap = (left: number, right: number): string => formatMoney(printedGap(left, right));
+
 export function formatTokens(tokens: number): string {
   if (!Number.isFinite(tokens)) return '—';
   const value = Math.round(tokens);

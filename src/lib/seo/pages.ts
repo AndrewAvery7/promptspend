@@ -30,7 +30,7 @@ import {
   specialtyNote,
 } from '../pricing/specialty';
 import { effectivePricing, ownCacheCeiling, priceModel, type YearAhead } from '../engine/cost';
-import { formatContext, formatDay, formatMoney } from '../engine/format';
+import { formatContext, formatDay, formatMoney, printedGap } from '../engine/format';
 import { batchOffer, batchSentence } from '../pricing/batch';
 import { untilPromoEnds } from '../pricing/promo';
 import { featuredPairs, firstSeenFrom, type FeaturedRule } from './featured-pairs';
@@ -779,14 +779,6 @@ function pairRows(left: Model, right: Model, asOf: Date): ComparisonRowData[] {
       cached: bills(cachedBill(leftExample), cachedBill(rightExample)),
     };
   });
-}
-
-/** The gap between two bills as a reader works it out, from the figures printed
- *  above it: $16,110 against $12,083 is $4,027, whatever the cents say. */
-function printedGap(left: number, right: number): number {
-  const printed = (bill: number) => Number(formatMoney(bill).replace(/[$,]/g, ''));
-  const gap = Math.abs(printed(left) - printed(right));
-  return gap > 0 ? gap : Math.abs(left - right);
 }
 
 function bills(left: number, right: number): ComparisonRowData['cached'] {

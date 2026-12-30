@@ -1,14 +1,20 @@
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import { Catalog, compareModels, type PricingCatalog } from '@promptspend/core';
 import type { ReactElement } from 'react';
 
-import { CatalogExplorer } from '../CatalogExplorer';
-import { ComparisonModelPicker } from '../ComparisonModelPicker';
 import { ComparisonResult } from '../ComparisonResult';
 import { EstimateResult } from '../EstimateResult';
-import { ModelPicker } from '../ModelPicker';
+import { ModelDetails } from '../ModelDetails';
+import { ModelSheet } from '../ModelSheet';
+import { PriceList } from '../PriceList';
 import { SectionSwitcher } from '../SectionSwitcher';
 import { DEFAULT_WORKLOAD } from '@/state/useLaunchState';
+
+jest.mock('@/components/PriceHistoryBlock', () => ({ PriceHistoryBlock: () => null }));
+jest.mock('@/state/useLaunchState', () => ({
+  ...jest.requireActual('@/state/useLaunchState'),
+  useLaunchState: () => ({ comparisonIds: ['Alpha 1'], favorites: ['Alpha 1'] }),
+}));
 
 jest.mock('@expo/vector-icons/Ionicons', () => () => null);
 jest.mock('@/theme/useMobileTheme', () => {
@@ -68,55 +74,47 @@ function mismatches(node: Node | string | null): string[] {
 const parts: [string, ReactElement][] = [
   ['Estimate result', <EstimateResult {...rows[0]} key="e" />],
   ['Comparison result', <ComparisonResult catalog={catalog} key="c" rows={rows} />],
-  ...[true, false].map((watched): [string, ReactElement] => [
-    `Model picker, ${watched ? 'watched' : 'not watched'}`,
-    <ModelPicker
+  ...(
+    [
+      ['single', ['Alpha 1']],
+      ['compare', []],
+      ['compare', ['Alpha 1']],
+    ] as const
+  ).map(([kind, ids]): [string, ReactElement] => [
+    `Model list, ${kind}, ${ids.length} chosen`,
+    <ModelSheet
       asOf={asOf}
       catalog={catalog}
-      isFavorite={watched}
-      key="m"
+      key={`m${kind}${ids.length}`}
+      kind={kind}
+      monthlyCost={() => 12}
       onChange={nothing}
-      onOpenChange={nothing}
-      onToggleFavorite={nothing}
-      open={false}
-      selected={first}
-    />,
-  ]),
-  ...[[], ['Alpha 1']].map((ids): [string, ReactElement] => [
-    `Comparison picker, ${ids.length} chosen`,
-    <ComparisonModelPicker
-      asOf={asOf}
-      catalog={catalog}
-      favoriteIds={[]}
-      key="p"
-      onClear={nothing}
-      onSetModelsWatched={nothing}
-      onToggle={() => true}
+      onClose={nothing}
+      onSetWatched={nothing}
       selectedIds={ids}
     />,
   ]),
   [
-    'Catalog',
-    <CatalogExplorer
+    'Prices',
+    <PriceList
       asOf={asOf}
       catalog={catalog}
-      favoriteIds={['Alpha 1']}
       key="x"
-      onToggle={nothing}
-      onToggleFavorite={nothing}
-      selectedIds={[]}
+      onOpen={nothing}
+      onToggleWatched={nothing}
+      watchedIds={['Alpha 1']}
     />,
   ],
+  ['Model details', <ModelDetails asOf={asOf} catalog={catalog} key="d" model={first!} onClose={nothing} />],
   ['Sections', <SectionSwitcher current="text" key="s" />],
 ];
 
-// Someone using Voice Control says what they see. "Remove Alpha 1 from
-// comparison" is left out: its row shows a number, the name and "Remove".
+// Someone using Voice Control says what they see.
 test.each(parts)('%s: saying the words on a button presses it', async (_, part) => {
   const screen = await render(part);
   const tree = screen.toJSON() as unknown as Node | Node[];
   const found = [tree].flat().flatMap(mismatches);
-  expect(found.filter((line) => !line.includes('named "Remove '))).toEqual([]);
+  expect(found).toEqual([]);
 });
 
 test('each figure is read with its label, as one item', async () => {
@@ -124,6 +122,6 @@ test('each figure is read with its label, as one item', async () => {
   expect(estimate.getByLabelText(/^Per conversation, \$/).props.accessible).toBe(true);
   expect(estimate.getByLabelText(/^\$.* per month, Alpha 1$/).props.accessible).toBe(true);
   const comparison = await render(<ComparisonResult catalog={catalog} rows={rows} />);
-  expect(comparison.getAllByLabelText(/^Per year, \$/)).toHaveLength(2);
-  expect(comparison.getByRole('header', { name: 'Beta 2' })).toBeTruthy();
+  await fireEvent.press(comparison.getByLabelText(/^2, Beta 2, Test, \$.* more than the cheapest$/));
+  expect(comparison.getAllByLabelText(/^Per year, \$/)).toHaveLength(1);
 });

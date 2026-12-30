@@ -12,9 +12,9 @@ const baseProps = {
   max: 2_000_000,
   modelName: 'Test Model',
   numericValue: 800,
-  onModeChange: jest.fn(),
   onNumericChange: jest.fn(),
   onTextChange: jest.fn(),
+  pasting: true,
   placeholder: 'Paste system instructions',
   tokenEstimate: 321,
   tokensExact: false,
@@ -31,18 +31,15 @@ function renderField(overrides: Partial<typeof baseProps> = {}) {
 describe('PromptInputField accessibility and privacy guards', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  test('exposes an understandable radio group and selected input mode', async () => {
-    const screen = await renderField();
-    const radios = screen.getAllByRole('radio');
-
-    expect(radios).toHaveLength(2);
-    expect(radios[0]?.props.accessibilityState).toMatchObject({ checked: false });
-    expect(radios[1]?.props.accessibilityState).toMatchObject({ checked: true });
+  test('shows a number box until somebody asks to paste', async () => {
+    const screen = await renderField({ pasting: false });
+    expect(screen.getByLabelText('System prompt').props.value).toBe('800');
+    expect(screen.queryByLabelText('System prompt text')).toBeNull();
   });
 
   test('announces changing token estimates without exposing the prompt', async () => {
     const screen = await renderField();
-    const count = screen.getByLabelText('Approximately 321 tokens, estimated, for Test Model');
+    const count = screen.getByLabelText('About 321 tokens, estimated, for Test Model');
 
     expect(count.props.accessibilityLiveRegion).toBe('polite');
     expect(count.props.accessibilityLabel).not.toContain('Private example');
@@ -50,9 +47,9 @@ describe('PromptInputField accessibility and privacy guards', () => {
 
   test('says whether the count is exact or an estimate', async () => {
     const estimated = await renderField();
-    expect(estimated.getByText('≈ 321 tokens · estimated')).toBeTruthy();
+    expect(estimated.getByText(/^About 321 tokens · stays on this device$/)).toBeTruthy();
     const exact = await renderField({ tokensExact: true });
-    expect(exact.getByText('321 tokens · exact')).toBeTruthy();
+    expect(exact.getByText(/^321 tokens, counted exactly · stays on this device$/)).toBeTruthy();
     expect(exact.getByLabelText('321 tokens, exact, for Test Model')).toBeTruthy();
   });
 

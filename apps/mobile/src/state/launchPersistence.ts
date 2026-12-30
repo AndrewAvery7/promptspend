@@ -70,6 +70,11 @@ function parseSavedScenario(value: unknown): SavedScenario | null {
     name: value.name as string,
     savedAt:
       typeof value.savedAt === 'string' && Number.isFinite(Date.parse(value.savedAt)) ? value.savedAt : '',
+    ...(typeof value.savedMonthly === 'number' &&
+    Number.isFinite(value.savedMonthly) &&
+    value.savedMonthly >= 0
+      ? { savedMonthly: value.savedMonthly }
+      : {}),
   };
 }
 

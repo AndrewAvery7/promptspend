@@ -216,7 +216,7 @@ function ReceiptContent() {
             </Card>
 
             <Card title="2. Copy the AI’s reply, then come back">
-              <Text style={ui.body}>The reply is read on this phone. It is not uploaded or saved.</Text>
+              <Text style={ui.body}>The reply is read on this device. It is not uploaded or saved.</Text>
               <View style={styles.buttons}>
                 <Button
                   icon="clipboard-outline"
@@ -292,15 +292,15 @@ function ReceiptContent() {
               onPress={() => router.navigate(helpHref('receipt-overview'))}
             />
             <Button
-              accessibilityRole="link"
               kind="plain"
-              label="Read the full message on the website ↗"
+              label="Read the full message on the website"
               onPress={() => {
                 trackEvent({ name: 'link_open', link: 'receipt_page' });
                 void WebBrowser.openBrowserAsync(RECEIPT_PAGE_URL).catch(() =>
                   setNotice('The website could not open. Check your connection and try again.'),
                 );
               }}
+              web
             />
           </ScrollView>
         </AboveKeyboard>

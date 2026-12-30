@@ -35,7 +35,8 @@ const NEXT = new Date(Date.parse(UNTIL) + 86_400_000);
 const catalog: PricingCatalog = {
   ...published,
   models: published.models.map((model) =>
-    ['gemini-gemini-3.8-flash', 'gpt-6.1-terra'].includes(model.id)
+    // Hy4 is compared with Gemini 3.8 Flash: two promotions that end on one day.
+    ['gemini-gemini-3.8-flash', 'gpt-6.1-terra', 'tencent-hy4'].includes(model.id)
       ? {
           ...model,
           pricing: {
@@ -176,8 +177,10 @@ describe('promotional prices on published pages', () => {
         const until = formatDay(model.pricing.intro!.until);
         expect(page.verdict).toMatch(/(is at a promotional price|are at promotional prices) until/);
         expect(page.verdict).toContain(until);
-        // One change of price is told once.
-        expect(page.verdict.split(until).length - 1).toBe(1);
+        // One change of price is told once. Counted by "until", because the day one
+        // promotion ends can also be the day after another did: "from January 1 the
+        // answer changes. … is at a promotional price until January 1".
+        expect(page.verdict.split(`until ${until}`).length - 1, page.verdict).toBe(1);
         expect(answers).toContain(until);
         expect(html).toContain('After that the same three workloads cost');
       }

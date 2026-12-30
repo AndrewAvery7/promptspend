@@ -62,7 +62,7 @@ export function ScreenHeader({
   title,
 }: {
   actions?: ReactNode;
-  /** Sits between the title and the actions on a wide screen. */
+  /** Sits between the title and the actions on a wide screen, always in the same place. */
   center?: ReactNode;
   onBack?: () => void;
   title: ReactNode;
@@ -96,12 +96,15 @@ export function Button({
   kind = 'outline',
   label,
   style,
+  web = false,
   ...props
 }: Omit<PressableProps, 'children' | 'style'> & {
   icon?: IconName;
   kind?: 'danger' | 'outline' | 'plain' | 'primary';
   label: string;
   style?: StyleProp<ViewStyle>;
+  /** Opens a page outside the app. */
+  web?: boolean;
 }) {
   const { theme } = useMobileTheme();
   const ui = useUiStyles();
@@ -110,7 +113,7 @@ export function Button({
     <Pressable
       // Said outright, or some screen readers read the icon's own character first.
       accessibilityLabel={label}
-      accessibilityRole="button"
+      accessibilityRole={web ? 'link' : 'button'}
       accessibilityState={props.disabled ? { disabled: true } : undefined}
       {...props}
       style={({ pressed }) => [
@@ -124,6 +127,7 @@ export function Button({
     >
       {icon && <Icon color={ink} name={icon} size={19} />}
       <Text style={[ui.buttonText, { color: ink }]}>{label}</Text>
+      {web && <Icon color={ink} name="open-outline" size={16} />}
     </Pressable>
   );
 }
@@ -180,7 +184,10 @@ export function Row({
   title,
   trailing,
   value,
+  valueColor,
+  valueIsName = false,
   valueNote,
+  web = false,
   ...props
 }: Omit<PressableProps, 'children' | 'style'> & {
   children?: ReactNode;
@@ -192,7 +199,12 @@ export function Row({
   title: string;
   trailing?: ReactNode;
   value?: string;
+  valueColor?: string;
+  /** The value is words, not a figure. */
+  valueIsName?: boolean;
   valueNote?: string;
+  /** Opens a page outside the app. An arrow typed as text turns into an emoji on iPhone. */
+  web?: boolean;
 }) {
   const { theme } = useMobileTheme();
   const ui = useUiStyles();
@@ -208,13 +220,22 @@ export function Row({
         </View>
         {value !== undefined && (
           <View style={stacked ? null : ui.rowValue}>
-            <Text style={ui.rowNumber}>{value}</Text>
+            <Text
+              style={[
+                valueIsName ? ui.rowTitle : ui.rowNumber,
+                stacked ? null : ui.toRight,
+                valueColor ? { color: valueColor } : null,
+              ]}
+            >
+              {value}
+            </Text>
             {valueNote ? <Text style={ui.unit}>{valueNote}</Text> : null}
           </View>
         )}
       </View>
       {trailing}
       {chevron && <Icon color={theme.mutedText} name="chevron-forward" size={18} />}
+      {web && <Icon color={theme.mutedText} name="open-outline" size={18} />}
     </>
   );
   const box = [ui.row, !first && ui.rowLine];
@@ -227,7 +248,7 @@ export function Row({
   }
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={web ? 'link' : 'button'}
       {...props}
       style={({ pressed }) => [...box, pressed && ui.rowPressed]}
     >
@@ -266,6 +287,7 @@ export function QuietSwitch<T extends string>({
             accessibilityRole={role}
             accessibilityState={role === 'tab' ? { selected: active } : { checked: active }}
             aria-checked={role === 'radio' ? active : undefined}
+            hitSlop={{ bottom: 4, top: 4 }}
             key={option.id}
             onPress={() => {
               if (!active) onChange(option.id);
@@ -345,9 +367,10 @@ function createStyles(theme: MobileTheme) {
     },
     cardFlush: { overflow: 'hidden' },
     cardPadded: { gap: 12, padding: 16 },
-    note: { color: theme.mutedText, fontSize: 13, lineHeight: 18 },
+    // A tablet's full width is too long a line to read.
+    note: { color: theme.mutedText, fontSize: 13, lineHeight: 18, maxWidth: 680 },
     unit: { color: theme.mutedText, fontSize: 12, lineHeight: 16 },
-    body: { color: theme.mutedText, fontSize: 15, lineHeight: 22 },
+    body: { color: theme.mutedText, fontSize: 15, lineHeight: 22, maxWidth: 680 },
     row: {
       alignItems: 'center',
       flexDirection: 'row',
@@ -360,7 +383,8 @@ function createStyles(theme: MobileTheme) {
     rowPressed: { backgroundColor: theme.surfaceRaised },
     rowBody: { alignItems: 'center', flexDirection: 'row', gap: 12 },
     rowTitle: { color: theme.text, fontSize: 16, fontWeight: '600', lineHeight: 22 },
-    rowValue: { alignItems: 'flex-end', flexShrink: 0 },
+    rowValue: { alignItems: 'flex-end', flexShrink: 1, maxWidth: '76%' },
+    toRight: { textAlign: 'right' },
     rowNumber: {
       color: theme.text,
       fontSize: 16,
@@ -386,7 +410,7 @@ function createStyles(theme: MobileTheme) {
       flexGrow: 1,
       flexShrink: 1,
       justifyContent: 'center',
-      // 38 plus the track's own edge, and a neighbor on each side: 44 to touch.
+      // 38 to look at and 46 to touch: the track around it answers too.
       minHeight: 38,
       minWidth: 0,
       paddingHorizontal: 6,

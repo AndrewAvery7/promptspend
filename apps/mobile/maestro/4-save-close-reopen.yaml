@@ -2,24 +2,20 @@ appId: com.promptspend.app
 name: Save, close, reopen
 ---
 - runFlow: steps/start-fresh.yaml
-- scrollUntilVisible:
-    element: 'Save'
-    direction: DOWN
 - tapOn: 'Save'
 - extendedWaitUntil:
-    visible: 'Scenario saved'
+    visible: 'Saved as .*'
     timeout: 15000
-- tapOn: '(?i)ok'
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: 'THE RECEIPTS BEHIND THE RATES'
+    visible: 'Edit estimate'
     timeout: 60000
 - scrollUntilVisible:
-    element: 'More actions for Estimate .*'
+    element: 'More actions for .* estimate'
     direction: DOWN
     timeout: 60000
-- tapOn: 'Estimate · .*'
+- tapOn: '.* estimate, .* a day · .*'
 - extendedWaitUntil:
     visible: 'Live estimate\..*'
     timeout: 30000

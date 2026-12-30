@@ -4,34 +4,37 @@ name: First launch
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: 'STEP 1 OF 3'
+    visible: 'What are you building\?'
     timeout: 60000
-- tapOn: 'Continue'
-- assertVisible: 'STEP 2 OF 3'
-- tapOn: 'Continue'
-- assertVisible: 'STEP 3 OF 3'
-- tapOn: 'Start blank'
-- extendedWaitUntil:
-    visible: 'THE RECEIPTS BEHIND THE RATES'
-    timeout: 60000
-# Every tab opens.
-- tapOn: 'Estimate one model'
+# One tap from the welcome question to a cost.
+- tapOn: 'Customer support.*'
 - extendedWaitUntil:
     visible: 'Live estimate\..*'
-    timeout: 30000
+    timeout: 60000
+# Every tab opens.
 - tapOn: 'Compare up to four models'
 - extendedWaitUntil:
-    visible: '.* per month, .*'
+    visible: '1, .* a month, cheapest'
     timeout: 30000
-- tapOn: 'Alerts and pricing data'
-- assertNotVisible: 'STEP .*'
+- tapOn: 'Prices of every model'
+- extendedWaitUntil:
+    visible: 'Search prices by model, company or country'
+    timeout: 30000
 - tapOn: 'Learn about AI costs'
-- tapOn: 'Home, Cost Brief'
-- assertVisible: 'THE RECEIPTS BEHIND THE RATES'
-# The welcome cards do not come back.
+- extendedWaitUntil:
+    visible: 'Learn'
+    timeout: 30000
+# The tab, not the topic of the same name on this page.
+- tapOn:
+    text: 'Home'
+    leftOf: 'Estimate one model'
+- extendedWaitUntil:
+    visible: 'Edit estimate'
+    timeout: 30000
+# The welcome question does not come back.
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: 'THE RECEIPTS BEHIND THE RATES'
+    visible: 'Edit estimate'
     timeout: 60000
-- assertNotVisible: 'STEP 1 OF 3'
+- assertNotVisible: 'What are you building\?'

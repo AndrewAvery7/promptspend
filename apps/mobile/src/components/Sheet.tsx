@@ -11,7 +11,7 @@ import {
   useWindowDimensions,
   type HostInstance,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AboveKeyboard } from '@/components/AboveKeyboard';
 import { AppText as Text } from '@/components/AppText';
@@ -66,6 +66,7 @@ export function Sheet({
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { height } = useWindowDimensions();
+  const { top: clock } = useSafeAreaInsets();
   const reduced = useReducedMotion();
   const body = useRef<HostInstance>(null);
   const [offset] = useState(() => new Animated.Value(0));
@@ -78,7 +79,9 @@ export function Sheet({
       return;
     }
     offset.setValue(height);
-    const slide = Animated.timing(offset, { duration: 240, toValue: 0, useNativeDriver: true });
+    // Not the native driver: React would go on holding the off-screen start, and a redraw in
+    // mid-slide (the keyboard coming up) left an iPad with a dimmed page and no sheet.
+    const slide = Animated.timing(offset, { duration: 240, toValue: 0, useNativeDriver: false });
     slide.start();
     return () => slide.stop();
     // The height only sets where the slide starts: turning the phone must not replay it.
@@ -101,7 +104,7 @@ export function Sheet({
         onPanResponderMove: (_, { dy }) => offset.setValue(Math.max(0, dy)),
         onPanResponderRelease: (_, { dy, vy }) => {
           if (closesSheet(dy, vy)) onClose();
-          else Animated.spring(offset, { bounciness: 0, toValue: 0, useNativeDriver: true }).start();
+          else Animated.spring(offset, { bounciness: 0, toValue: 0, useNativeDriver: false }).start();
         },
         onPanResponderTerminate: () => offset.setValue(0),
       }),
@@ -120,7 +123,8 @@ export function Sheet({
       visible={visible}
     >
       <AboveKeyboard testID={keyboardTestID}>
-        <View style={styles.backdrop}>
+        {/* With the keyboard up a tall sheet fills what is left, so it has to stop below the clock. */}
+        <View style={[styles.backdrop, { paddingTop: clock }]} testID="sheet-backdrop">
           {/* The closing word does the same for a screen reader, so this is hidden from it. */}
           <Pressable
             accessibilityElementsHidden

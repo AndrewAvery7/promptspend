@@ -53,17 +53,6 @@ export function LearnSection({
 
   return (
     <View style={styles.section}>
-      <View style={styles.hero}>
-        <Text style={styles.eyebrow}>LEARN</Text>
-        <Text accessibilityRole="header" style={styles.title}>
-          Understand the cost. Master the app.
-        </Text>
-        <Text style={styles.summary}>
-          Find step-by-step help, test how tokenizers see the same text, and learn the ideas that move your AI
-          bill.
-        </Text>
-      </View>
-
       <HelpCenter initialEntryId={initialHelpEntryId} onNavigate={onNavigate} />
 
       <Pressable
@@ -75,29 +64,22 @@ export function LearnSection({
         }}
         style={({ pressed }) => [styles.reportCard, pressed && styles.pressed]}
       >
-        <View style={styles.reportHeading}>
-          <Text style={styles.number}>MARKET REPORT</Text>
-          <Text style={styles.reportDate}>November 2026</Text>
-        </View>
         <Text accessibilityRole="header" style={styles.cardTitle}>
-          What changed in model pricing—and what it means
+          What changed in AI prices: November 2026
         </Text>
-        <Text style={styles.body}>
-          Read the latest evidence-led movement report on the live website, where it can stay current without
-          waiting for another app binary.
-        </Text>
-        <Text style={styles.reportLink}>Read the latest report ↗</Text>
+        <Text style={styles.body}>What changed, and why.</Text>
+        <Text style={styles.reportLink}>Read the report on the website</Text>
       </Pressable>
 
       {catalog ? (
         <View style={styles.lab}>
           <TourTarget id="learn-token-lab" scrollRef={tourScrollRef} style={styles.labIntro}>
             <Text accessibilityRole="header" style={styles.cardTitle}>
-              Try it: the same text is a different token count on every model
+              See how each model counts the same text
             </Text>
             <Text style={styles.body}>
-              Paste any sample below. Everything is worked out on this device. OpenAI models are counted with
-              their own tokenizer; other companies do not publish theirs, so those are estimates and say so.
+              OpenAI models are counted with OpenAI’s own tokenizer. Other companies do not publish theirs, so
+              those are close estimates, not exact counts.
             </Text>
           </TourTarget>
           <View style={styles.labControls}>
@@ -111,7 +93,7 @@ export function LearnSection({
               maxLength={MAX_PASTE_CHARS}
               multiline
               onChangeText={setText}
-              placeholder="Paste text to compare token estimates…"
+              placeholder="Paste some text…"
               placeholderTextColor={theme.mutedText}
               spellCheck={false}
               style={styles.input}
@@ -137,7 +119,7 @@ export function LearnSection({
                   </Text>
                   <Text style={styles.tokenModel}>{model.displayName}</Text>
                   <Text style={styles.tokenMethod}>
-                    {isExactCount(field, model) ? 'exact count' : 'calibrated estimate'}
+                    {isExactCount(field, model) ? 'exact count' : 'close estimate'}
                   </Text>
                 </View>
               ))}
@@ -147,11 +129,11 @@ export function LearnSection({
       ) : (
         <LiveView style={styles.lab}>
           <Text accessibilityRole="header" style={styles.cardTitle}>
-            Token Lab is temporarily paused
+            Counting needs the model list
           </Text>
           <Text style={styles.body}>
-            Help and lessons remain available offline. Reconnect and refresh the validated pricing catalog to
-            compare tokenizer estimates.
+            The help and the lessons work without a connection. Connect and pull down to refresh to compare
+            token counts.
           </Text>
         </LiveView>
       )}
@@ -173,7 +155,7 @@ export function LearnSection({
                   {module.title}
                 </Text>
                 <Text style={styles.meta}>
-                  {module.minutes} min · {module.kind} · {expanded ? 'collapse' : 'read'}
+                  {module.minutes} min · {module.kind}
                 </Text>
               </View>
             </View>
@@ -210,17 +192,13 @@ function pickSampleModels(catalog: Catalog): Model[] {
 function createStyles(theme: MobileTheme) {
   return StyleSheet.create({
     section: { gap: 16 },
-    hero: { gap: 12, paddingBottom: 4, paddingTop: 16 },
-    eyebrow: { color: theme.accent, fontSize: 12, fontWeight: '800', letterSpacing: 1.4 },
-    title: { color: theme.text, fontSize: 34, fontWeight: '800', letterSpacing: -1, lineHeight: 41 },
-    summary: { color: theme.mutedText, fontSize: 17, lineHeight: 25 },
     lab: {
-      backgroundColor: theme.accentSoft,
-      borderColor: theme.accent,
+      backgroundColor: theme.surface,
+      borderColor: theme.border,
       borderRadius: 16,
       borderWidth: 1,
       gap: 12,
-      padding: 18,
+      padding: 16,
     },
     labIntro: { gap: 12 },
     labControls: { gap: 12 },
@@ -230,24 +208,22 @@ function createStyles(theme: MobileTheme) {
       borderRadius: 16,
       borderWidth: 1,
       gap: 12,
-      padding: 18,
+      padding: 16,
     },
     reportCard: {
       backgroundColor: theme.surface,
-      borderColor: theme.accent,
+      borderColor: theme.border,
       borderRadius: 16,
       borderWidth: 1,
       gap: 10,
-      padding: 18,
+      padding: 16,
     },
-    reportHeading: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-    reportDate: { color: theme.mutedText, fontSize: 12, fontWeight: '700' },
-    reportLink: { color: theme.accent, fontSize: 14, fontWeight: '900' },
+    reportLink: { color: theme.accent, fontSize: 14, fontWeight: '700' },
     lessonHeader: { alignItems: 'flex-start', flexDirection: 'row', gap: 12 },
     lessonHeading: { flex: 1, gap: 3 },
-    number: { color: theme.accent, fontSize: 13, fontWeight: '900', letterSpacing: 1 },
-    cardTitle: { color: theme.text, fontSize: 19, fontWeight: '800', lineHeight: 25 },
-    body: { color: theme.mutedText, fontSize: 14, lineHeight: 21 },
+    number: { color: theme.accent, fontSize: 13, fontWeight: '700', letterSpacing: 1 },
+    cardTitle: { color: theme.text, fontSize: 17, fontWeight: '700', lineHeight: 24 },
+    body: { color: theme.mutedText, fontSize: 15, lineHeight: 22 },
     meta: { color: theme.accent, fontSize: 12, fontWeight: '700' },
     lessonBody: { borderTopColor: theme.border, borderTopWidth: 1, gap: 12, paddingTop: 12 },
     input: {
@@ -271,7 +247,7 @@ function createStyles(theme: MobileTheme) {
       gap: 2,
       padding: 12,
     },
-    tokenCount: { color: theme.text, fontSize: 22, fontVariant: ['tabular-nums'], fontWeight: '900' },
+    tokenCount: { color: theme.text, fontSize: 22, fontVariant: ['tabular-nums'], fontWeight: '700' },
     tokenModel: { color: theme.text, fontSize: 13, fontWeight: '700' },
     tokenMethod: { color: theme.mutedText, fontSize: 12 },
     pressed: { opacity: 0.68 },

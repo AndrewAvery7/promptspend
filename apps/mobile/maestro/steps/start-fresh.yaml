@@ -1,12 +1,14 @@
-# A clean install, past the welcome cards, with today's prices on screen.
+# A clean install, past the welcome question, at the top of Home with today's prices on screen.
 appId: com.promptspend.app
 ---
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: 'Skip onboarding'
+    visible: 'Skip'
     timeout: 60000
-- tapOn: 'Skip onboarding'
+- tapOn: 'Skip'
+# The line above the estimate: out of sight if Home opened scrolled down.
 - extendedWaitUntil:
-    visible: 'THE RECEIPTS BEHIND THE RATES'
+    visible: 'Prices (last )?checked .*'
     timeout: 60000
+- assertVisible: 'Edit estimate'

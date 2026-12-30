@@ -166,7 +166,7 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
       'docs/ARCHITECTURE.md',
       'src/lib/seo/render.ts',
       'apps/mobile/store/metadata.en-US.json',
-      'apps/mobile/src/components/DataSection.tsx',
+      'apps/mobile/src/components/SettingsViews.tsx',
       'apps/mobile/src/lib/helpCenter.ts',
       'apps/mobile/src/app/estimate.tsx',
       'apps/mobile/README.md',
@@ -214,7 +214,7 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
       'images',
       'video',
     ]);
-    expect(policy).toContain('Home, Estimate, Compare, Data & Alerts, Learn, Receipt, Images, or Video');
+    expect(policy).toContain('Home, Estimate, Compare, Prices, Learn, PromptSpend It, Images, or Video');
     const events = [...module.matchAll(/\| \{ name: '([a-z_]+)'/g)].map((match) => match[1]);
     expect(events).toEqual([
       'share',

@@ -10,7 +10,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText as Text, TYPE_ROLES } from '@/components/AppText';
 import { CountryBadge } from '@/components/CountryBadge';
+import { CostBar } from '@/components/CostBars';
 import { NumericField } from '@/components/NumericField';
+import { Button, Card, Row } from '@/components/ui';
 import { sourceHost } from '@/lib/mediaFormat';
 import {
   DEFAULT_IMAGE_ESTIMATE,
@@ -43,7 +45,7 @@ import {
   type EstimatorSize,
 } from '@promptspend/core/images/estimate';
 import { LiveText, LiveView } from '@/components/Live';
-import { regional } from '@/lib/format';
+import { formatCount, regional } from '@/lib/format';
 
 const formatImagePrice = (usd: number): string => regional(usImagePrice(usd));
 
@@ -285,6 +287,8 @@ function Chip({
 
 export function ImageEstimator({ catalog }: { catalog: ImageCatalog }) {
   const { styles } = useStyles();
+  const [editing, setEditing] = useState(false);
+  const [picking, setPicking] = useState(false);
   const choices = useMemo(() => estimatorChoices(catalog), [catalog]);
   const [selected, setSelected] = useState<string[]>(() => defaultEstimatorIds(catalog));
   const [images, setImages] = useState(DEFAULT_IMAGE_ESTIMATE.imagesPerMonth);
@@ -304,106 +308,150 @@ export function ImageEstimator({ catalog }: { catalog: ImageCatalog }) {
     });
   }, [choices, images, quality, refs, selected, size]);
 
-  return (
-    <View style={styles.card} testID="image-estimator">
-      <Text accessibilityRole="header" style={styles.cardTitle}>
-        Estimate a month of images
-      </Text>
-      <NumericField
-        accessibilityHint="How many images you generate each month"
-        label="Images a month"
-        max={IMAGES_PER_MONTH_MAX}
-        onChange={setImages}
-        step={1}
-        suffix="images"
-        value={images}
-      />
-      <Text style={styles.fieldLabel}>Size</Text>
-      <View style={styles.chips}>
-        {ESTIMATOR_SIZES.map((s) => (
-          <Chip key={s} label={s} onPress={() => setSize(s)} selected={size === s} testID={`size-${s}`} />
-        ))}
-      </View>
-      <Text style={styles.fieldLabel}>Quality</Text>
-      <View style={styles.chips}>
-        {ESTIMATOR_QUALITIES.map((q) => (
-          <Chip
-            key={q}
-            label={QUALITY_WORDS[q]}
-            onPress={() => setQuality(q)}
-            selected={quality === q}
-            testID={`quality-${q}`}
-          />
-        ))}
-      </View>
-      <NumericField
-        accessibilityHint="Reference images sent with each generated image"
-        label="Input images per image"
-        max={INPUT_IMAGES_MAX}
-        onChange={setRefs}
-        step={1}
-        suffix="each"
-        value={refs}
-      />
-      <Text style={styles.fieldLabel}>
-        Models ({selected.length} of {IMAGE_ESTIMATOR_SLOTS})
-      </Text>
-      <View style={styles.chips}>
-        {choices.map((m) => {
-          const on = selected.includes(m.id);
-          return (
-            <Chip
-              disabled={!on && selected.length >= IMAGE_ESTIMATOR_SLOTS}
-              key={m.id}
-              label={m.displayName}
-              onPress={() => setSelected((current) => toggleEstimatorModel(current, m.id))}
-              selected={on}
-              testID={`pick-${m.id}`}
-            />
-          );
-        })}
-      </View>
+  const costs = rows.filter((row) => row.offered).map((row) => row.perMonth);
+  const cheapest = Math.min(...costs);
+  const dearest = Math.max(0, ...costs);
+  const work = `${formatCount(wholeNumber(images, IMAGES_PER_MONTH_MAX))} images a month · ${size} · ${QUALITY_WORDS[quality]}`;
 
-      <LiveView
-        announce={rows
-          .filter((row) => row.offered)
-          .map((row) => `${row.model.displayName}, ${formatImagePrice(row.perMonth)} per month`)
-          .join('. ')}
-        quiet
-        style={styles.results}
-        testID="image-estimate-results"
-      >
-        {rows.length === 0 ? <Text style={styles.muted}>Choose up to four models to compare.</Text> : null}
-        {rows.map((row) => (
-          <View key={row.model.id} style={styles.resultRow} testID={`estimate-row-${row.model.id}`}>
-            <View style={styles.priceRowHead}>
-              <Text style={styles.rowName}>{row.model.displayName}</Text>
-              <Text style={styles.price}>{row.offered ? `${formatImagePrice(row.perMonth)}/mo` : '—'}</Text>
+  return (
+    <View style={styles.stack} testID="image-estimator">
+      <Card flush>
+        <Row
+          accessibilityHint={editing ? 'Closes the settings' : 'Opens the settings behind these costs'}
+          accessibilityLabel={`${work}. ${editing ? 'Done' : 'Edit'}`}
+          accessibilityState={{ expanded: editing }}
+          first
+          onPress={() => setEditing((current) => !current)}
+          title={work}
+          trailing={<Text style={styles.link}>{editing ? 'Done' : 'Edit'}</Text>}
+        />
+        {editing && (
+          <View style={styles.settings}>
+            <NumericField
+              accessibilityHint="How many images you generate each month"
+              label="Images a month"
+              max={IMAGES_PER_MONTH_MAX}
+              onChange={setImages}
+              step={1}
+              suffix="images"
+              value={images}
+            />
+            <Text style={styles.fieldLabel}>Size</Text>
+            <View style={styles.chips}>
+              {ESTIMATOR_SIZES.map((s) => (
+                <Chip
+                  key={s}
+                  label={s}
+                  onPress={() => setSize(s)}
+                  selected={size === s}
+                  testID={`size-${s}`}
+                />
+              ))}
             </View>
-            {row.offered ? (
-              <Text style={styles.muted}>
-                {formatImagePrice(row.perImage + row.inputPerImage)} per image ·{' '}
-                {formatImagePrice(row.perYear)} a year
-              </Text>
-            ) : null}
-            {row.notes.map((note) => (
-              <Text key={note} style={styles.note}>
-                {note}
-              </Text>
-            ))}
+            <Text style={styles.fieldLabel}>Quality</Text>
+            <View style={styles.chips}>
+              {ESTIMATOR_QUALITIES.map((q) => (
+                <Chip
+                  key={q}
+                  label={QUALITY_WORDS[q]}
+                  onPress={() => setQuality(q)}
+                  selected={quality === q}
+                  testID={`quality-${q}`}
+                />
+              ))}
+            </View>
+            <NumericField
+              accessibilityHint="Reference images sent with each generated image"
+              label="Input images per image"
+              max={INPUT_IMAGES_MAX}
+              onChange={setRefs}
+              step={1}
+              suffix="each"
+              value={refs}
+            />
           </View>
-        ))}
-      </LiveView>
-      <Text style={styles.muted}>
-        Quality is matched to each vendor&rsquo;s own tiers: Low takes its cheapest, High its dearest. A size
-        a vendor lists no price for is shown as such, never guessed.
-      </Text>
+        )}
+      </Card>
+      <Card>
+        <LiveView
+          announce={rows
+            .filter((row) => row.offered)
+            .map((row) => `${row.model.displayName}, ${formatImagePrice(row.perMonth)} per month`)
+            .join('. ')}
+          quiet
+          style={styles.results}
+          testID="image-estimate-results"
+        >
+          {rows.length === 0 ? <Text style={styles.muted}>Choose up to four models to compare.</Text> : null}
+          {rows.map((row, index) => (
+            <View
+              key={row.model.id}
+              style={[styles.resultRow, index === 0 && styles.resultFirst]}
+              testID={`estimate-row-${row.model.id}`}
+            >
+              <View style={styles.priceRowHead}>
+                <Text style={styles.rowName}>{row.model.displayName}</Text>
+                <Text style={styles.price}>
+                  {row.offered ? `${formatImagePrice(row.perMonth)} a month` : '—'}
+                </Text>
+              </View>
+              {row.offered ? (
+                <CostBar best={row.perMonth === cheapest} length={dearest > 0 ? row.perMonth / dearest : 0} />
+              ) : null}
+              {row.offered ? (
+                <Text style={styles.muted}>
+                  {formatImagePrice(row.perImage + row.inputPerImage)} per image ·{' '}
+                  {formatImagePrice(row.perYear)} a year
+                </Text>
+              ) : null}
+              {row.notes.map((note) => (
+                <Text key={note} style={styles.note}>
+                  {note}
+                </Text>
+              ))}
+            </View>
+          ))}
+        </LiveView>
+        <Button
+          accessibilityState={{ expanded: picking }}
+          label={picking ? 'Done choosing' : 'Change models'}
+          onPress={() => setPicking((current) => !current)}
+        />
+        {picking && (
+          <>
+            <Text style={styles.fieldLabel}>
+              Models ({selected.length} of {IMAGE_ESTIMATOR_SLOTS})
+            </Text>
+            <View style={styles.chips}>
+              {choices.map((m) => {
+                const on = selected.includes(m.id);
+                return (
+                  <Chip
+                    disabled={!on && selected.length >= IMAGE_ESTIMATOR_SLOTS}
+                    key={m.id}
+                    label={m.displayName}
+                    onPress={() => setSelected((current) => toggleEstimatorModel(current, m.id))}
+                    selected={on}
+                    testID={`pick-${m.id}`}
+                  />
+                );
+              })}
+            </View>
+          </>
+        )}
+        <Text style={styles.muted}>
+          Low is each company&rsquo;s cheapest setting and High its most expensive. If a company lists no
+          price for a size, we say so.
+        </Text>
+      </Card>
     </View>
   );
 }
 
 function createStyles(theme: MobileTheme) {
   return StyleSheet.create({
+    stack: { gap: 16 },
+    settings: { borderTopColor: theme.border, borderTopWidth: 1, gap: 12, padding: 16 },
     card: {
       backgroundColor: theme.surface,
       borderColor: theme.border,
@@ -412,9 +460,9 @@ function createStyles(theme: MobileTheme) {
       gap: 12,
       padding: 16,
     },
-    cardTitle: { color: theme.text, fontSize: 18, fontWeight: '800', lineHeight: 24 },
-    detailTitle: { color: theme.text, fontSize: 22, fontWeight: '900', lineHeight: 28 },
-    sectionTitle: { color: theme.text, fontSize: 16, fontWeight: '800', lineHeight: 22, marginTop: 4 },
+    cardTitle: { color: theme.text, fontSize: 18, fontWeight: '700', lineHeight: 24 },
+    detailTitle: { color: theme.text, fontSize: 22, fontWeight: '700', lineHeight: 28 },
+    sectionTitle: { color: theme.text, fontSize: 16, fontWeight: '700', lineHeight: 22, marginTop: 4 },
     muted: { color: theme.mutedText, ...TYPE_ROLES.caption },
     status: { color: theme.warning, ...TYPE_ROLES.caption, fontWeight: '700' },
     error: { color: theme.danger, ...TYPE_ROLES.caption },
@@ -438,7 +486,7 @@ function createStyles(theme: MobileTheme) {
       color: theme.text,
       fontSize: 16,
       fontVariant: ['tabular-nums'],
-      fontWeight: '800',
+      fontWeight: '700',
       lineHeight: 22,
     },
     priceUnit: { color: theme.mutedText, fontSize: 12, lineHeight: 16 },
@@ -475,6 +523,7 @@ function createStyles(theme: MobileTheme) {
     chipText: { color: theme.text, fontSize: 14, fontWeight: '600', lineHeight: 18 },
     chipTextSelected: { color: theme.onAccent },
     results: { gap: 0 },
+    resultFirst: { borderTopWidth: 0, paddingTop: 0 },
     resultRow: { borderTopColor: theme.border, borderTopWidth: 1, gap: 4, paddingVertical: 10 },
     note: { color: theme.mutedText, fontSize: 12, fontStyle: 'italic', lineHeight: 16 },
   });

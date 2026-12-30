@@ -128,7 +128,7 @@ export function statusLabel(model: VideoModel): string | null {
   if (model.status === 'deprecated') return 'Retired by its vendor';
   if (model.editOnly) return 'Edits video only';
   if (model.status === 'preview') return 'Preview';
-  if (model.provenance.needsReview) return 'Flagged for review';
+  if (model.provenance.needsReview) return 'We are double-checking this price';
   return null;
 }
 

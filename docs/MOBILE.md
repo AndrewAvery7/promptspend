@@ -100,10 +100,10 @@ The SDK 58 app's current npm audit findings and risk controls are documented in 
 - No hard-coded fallback price table is shipped in the app binary.
 - The native Estimate slice includes searchable model selection, manual token counts or private pasted-text estimation for all three workload fields, conversation-history compounding, traffic inputs, optional prompt-cache assumptions, monthly/daily/annual results, impossible-scenario warnings, and calculation disclosure.
 - Native Compare supports up to four selected models and derives pasted-text token estimates separately for each model's catalog profile before ranking costs. Pasted text is held only in screen state and is excluded from shared results.
-- The interface uses the existing light/dark cobalt design tokens, safe areas, Expo Router, semantic controls, 48dp interactions, and a tablet-width reading column. iPad support is enabled in the application configuration.
+- The interface uses the existing light/dark cobalt design tokens, safe areas, Expo Router, semantic controls and 48dp interactions. From 900 points wide Estimate and Compare use two columns; narrower than that, one. iPad support is enabled in the application configuration.
 - The complete launch navigation is implemented: Home, Estimate, Compare,
-  Learn, and Data & Alerts, plus Search, Guided Tour, appearance controls,
-  ticker, saved scenarios, decision artifacts, and native sharing.
+  Prices, and Learn, plus Settings, Search, Guided Tour, appearance controls,
+  saved scenarios, decision artifacts, and native sharing.
 - Optional native email-alert subscription and management are implemented. The
   email address, cadence, scope, and selected model identifiers leave the
   device only when the user chooses that feature; prompt text never does.

@@ -18,7 +18,7 @@ the conceptual lessons without duplicating either one.
 
 - Keep the five-tab navigation. Help & FAQs is the first major section inside Learn, not a sixth tab.
 - Global Search indexes every help question, answer, and keyword.
-- Home, Estimate, Compare, and Data & Alerts provide a contextual “How to use this page” link.
+- Help opens from Settings and from Learn.
 - Search and contextual links deep-link to the matching expanded answer.
 - Answer actions navigate to the relevant native page; they do not imitate controls that remain elsewhere.
 

@@ -25,7 +25,7 @@ describe('HelpCenter', () => {
     const view = await render(<HelpCenter initialEntryId="compare-select" onNavigate={onNavigate} />);
 
     await waitFor(() => expect(view.getByText('How do I select up to four models?')).toBeTruthy());
-    expect(view.getByText(/Open the comparison model picker/)).toBeTruthy();
+    expect(view.getByText(/Tap Change models/)).toBeTruthy();
 
     fireEvent.press(view.getByText('Choose comparison models'));
     expect(onNavigate).toHaveBeenCalledWith('compare');
