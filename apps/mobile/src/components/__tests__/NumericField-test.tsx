@@ -1,8 +1,8 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { useState, type ComponentProps } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { NumericField } from '@/components/NumericField';
+import { digitsWidth, NumericField } from '@/components/NumericField';
 import { NumericDraftScopeProvider } from '@/components/NumericDraftScope';
 import {
   assertNumericDraftsValid,
@@ -238,4 +238,21 @@ describe('NumericField', () => {
     expect(input.props.value).toBe('3');
     expect(() => assertNumericDraftsValid()).not.toThrow();
   });
+});
+
+test('the box is as wide as its number, so the label beside it always has room', async () => {
+  const props = { accessibilityHint: '', label: 'Users', max: 1e9, onChange: jest.fn(), suffix: 'users' };
+  const width = async (value: number) => {
+    const view = await render(
+      <MobileThemeProvider>
+        <NumericField {...props} value={value} />
+      </MobileThemeProvider>,
+    );
+    const { width } = StyleSheet.flatten(view.getByLabelText('Users').props.style);
+    await view.unmount();
+    return width;
+  };
+  expect(await width(0)).toBe(56);
+  expect(await width(250_000_000)).toBeGreaterThanOrEqual(9 * 9.6);
+  expect(digitsWidth('250000000', 1.3)).toBeGreaterThanOrEqual(9 * 9.6 * 1.3);
 });
