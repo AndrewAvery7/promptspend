@@ -32,7 +32,17 @@ describe('SectionSwitcher', () => {
 
     const images = await render(<SectionSwitcher current="images" />);
     await fireEvent.press(images.getByTestId('section-text'));
-    expect(mockNavigate).toHaveBeenLastCalledWith('/home');
+    expect(mockNavigate).toHaveBeenLastCalledWith('/estimate');
+  });
+
+  test('on Prices, each section leads to that section of Prices', async () => {
+    const text = await render(<SectionSwitcher current="text" from="prices" />);
+    await fireEvent.press(text.getByTestId('section-video'));
+    expect(mockNavigate).toHaveBeenLastCalledWith('/video?from=prices');
+    await text.unmount();
+    const video = await render(<SectionSwitcher current="video" from="prices" />);
+    await fireEvent.press(video.getByTestId('section-text'));
+    expect(mockNavigate).toHaveBeenLastCalledWith('/data');
   });
 
   test('pressing the current section does nothing', async () => {
@@ -52,7 +62,7 @@ describe('SectionSwitcher', () => {
     await fireEvent.press(video.getByTestId('section-images'));
     expect(mockNavigate).toHaveBeenLastCalledWith('/images');
     await fireEvent.press(video.getByTestId('section-text'));
-    expect(mockNavigate).toHaveBeenLastCalledWith('/home');
+    expect(mockNavigate).toHaveBeenLastCalledWith('/estimate');
     mockNavigate.mockClear();
     await fireEvent.press(video.getByTestId('section-video'));
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -65,7 +75,7 @@ describe('SectionSwitcher', () => {
       expect(style).toMatchObject({ flexBasis: 0, flexGrow: 1, flexShrink: 1, minWidth: 0 });
       expect(style.width).toBeUndefined();
     }
-    const bar = view.getByLabelText('Pricing sections');
+    const bar = view.getByLabelText('What to price');
     expect(StyleSheet.flatten(bar.props.style).alignSelf).toBe('stretch');
   });
 });

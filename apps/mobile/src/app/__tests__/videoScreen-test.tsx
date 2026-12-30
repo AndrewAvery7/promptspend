@@ -174,6 +174,8 @@ describe('Video screen', () => {
     const view = await render(screen());
     await waitFor(() => expect(view.getByTestId('video-estimator')).toBeTruthy());
     // Defaults: 100 clips of 8 seconds at 720p with sound, no input video, one flagship per provider.
+    await fireEvent.press(view.getByText('Change models'));
+    await fireEvent.press(view.getByText('Edit'));
     expect(view.getByText('Models (3 of 4)')).toBeTruthy();
     expect(view.getByText('$80.00/mo')).toBeTruthy();
     expect(view.getByText('$112.00/mo')).toBeTruthy();
@@ -221,7 +223,7 @@ describe('Video screen', () => {
       new Error('Video prices are unavailable until PromptSpend can download a current validated catalog.'),
     );
     const view = await render(screen());
-    await waitFor(() => expect(view.getByText('Video prices paused')).toBeTruthy());
+    await waitFor(() => expect(view.getByText('We can’t get current video prices.')).toBeTruthy());
     expect(view.queryByTestId('video-model-list')).toBeNull();
   });
 });

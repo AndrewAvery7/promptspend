@@ -262,7 +262,7 @@ function Estimate({ startPasting }: { startPasting: boolean }) {
           <Card flush>
             <Row
               accessibilityHint="Opens the list of models"
-              accessibilityLabel={`${selectedModel.displayName}, selected model. Change`}
+              accessibilityLabel={`Model: ${selectedModel.displayName}. Change`}
               chevron
               first
               onPress={() => setPicking(true)}

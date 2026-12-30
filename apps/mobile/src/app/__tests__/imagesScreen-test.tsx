@@ -122,6 +122,8 @@ describe('Images screen', () => {
     const view = await render(screen());
     await waitFor(() => expect(view.getByTestId('image-estimator')).toBeTruthy());
     // Defaults: 1,000 images, 1K, standard, no input images, one flagship per provider.
+    await fireEvent.press(view.getByText('Change models'));
+    await fireEvent.press(view.getByText('Edit'));
     expect(view.getByText('Models (3 of 4)')).toBeTruthy();
     expect(view.getByTestId(`estimate-row-${GOOGLE_MODEL.id}`)).toBeTruthy();
     expect(view.getByText('$60.00/mo')).toBeTruthy();
@@ -147,7 +149,7 @@ describe('Images screen', () => {
       new Error('Image prices are unavailable until PromptSpend can download a current validated catalog.'),
     );
     const view = await render(screen());
-    await waitFor(() => expect(view.getByText('Image prices paused')).toBeTruthy());
+    await waitFor(() => expect(view.getByText('We can’t get current image prices.')).toBeTruthy());
     expect(view.queryByTestId('image-model-list')).toBeNull();
   });
 });

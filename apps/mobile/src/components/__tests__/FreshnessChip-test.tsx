@@ -1,5 +1,4 @@
 import { render } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
 
 import { FreshnessChip } from '@/components/FreshnessChip';
 
@@ -9,20 +8,24 @@ jest.mock('@/theme/useMobileTheme', () => {
 });
 
 describe('FreshnessChip', () => {
-  test('uses a compact, outlined, status label that wraps instead of being cut on narrow Android screens', async () => {
+  test('says in one line when prices were checked and last moved, and wraps instead of being cut', async () => {
     const view = await render(
       <FreshnessChip
         freshness={{ ageDays: 0, checkedOn: '2026-09-09', level: 'fresh' }}
         pricesChangedOn="2026-09-01"
       />,
     );
+    expect(view.getByText('Prices checked today · last change Sep 1').props.numberOfLines).toBeUndefined();
+  });
 
-    const chip = view.getByLabelText('Current. Sources checked Sep 9. prices changed Sep 1.');
-    const styles = StyleSheet.flatten(chip.props.style);
-    const label = view.getByText('Current · checked Sep 9 · changed Sep 1');
-
-    expect(styles).toMatchObject({ alignSelf: 'center', backgroundColor: '#EBEFF5', borderColor: '#808A98' });
-    expect(label.props.numberOfLines).toBe(2);
-    expect(label.props.ellipsizeMode).toBe('tail');
+  test('gives the day once a check is old, and says so when it is unknown', async () => {
+    const old = await render(
+      <FreshnessChip freshness={{ ageDays: 9, checkedOn: '2026-09-09', level: 'stale' }} />,
+    );
+    expect(old.getByText('Prices last checked Sep 9')).toBeTruthy();
+    const unknown = await render(
+      <FreshnessChip freshness={{ ageDays: null, checkedOn: null, level: 'stale' }} />,
+    );
+    expect(unknown.getByText('We can’t tell when prices were last checked')).toBeTruthy();
   });
 });

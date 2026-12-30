@@ -4,7 +4,7 @@ import { Alert } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import CompareScreen from '../compare';
-import DataAndAlertsScreen from '../data';
+import PricesScreen from '../data';
 import EstimateScreen from '../estimate';
 import HomeScreen from '../home';
 import LearnScreen from '../learn';
@@ -14,10 +14,11 @@ const mockNavigate = jest.fn();
 const mockSetParams = jest.fn();
 const mockLaunchState = jest.fn();
 let mockFocused = true;
+let mockParams: Record<string, string> = {};
 
 jest.mock('expo-router', () => ({
   useIsFocused: () => mockFocused,
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => mockParams,
   useRouter: () => ({ navigate: mockNavigate, setParams: mockSetParams }),
 }));
 
@@ -158,6 +159,7 @@ function launchState() {
 describe('top-level route screens', () => {
   beforeEach(() => {
     mockFocused = true;
+    mockParams = {};
     mockLaunchState.mockReturnValue(launchState());
     mockNavigate.mockClear();
     mockSetParams.mockClear();
@@ -203,72 +205,71 @@ describe('top-level route screens', () => {
     expect(view.getByLabelText('The AI’s reply').props.value).toBe('');
   });
 
+  const inApp = (Screen: () => React.ReactNode, width = 390, height = 844) => (
+    <SafeAreaProvider
+      initialMetrics={{
+        frame: { x: 0, y: 0, width, height },
+        insets: { top: 44, bottom: 34, left: 0, right: 0 },
+      }}
+    >
+      <Screen />
+    </SafeAreaProvider>
+  );
+
   test.each([
-    ['Home', HomeScreen, /Know what your AI decision costs/],
-    ['Estimate', EstimateScreen, /Know the tab before you build/],
-    ['Compare', CompareScreen, /See the price difference/],
-    ['Learn', LearnScreen, /Understand the cost. Master the app/],
-    ['Data & Alerts', DataAndAlertsScreen, /Every number shows its work/],
-    ['PromptSpend It', ReceiptScreen, /See roughly what a finished AI chat cost/],
-  ])('%s renders its defining product outcome', async (_name, Screen, heading) => {
-    const view = await render(
-      <SafeAreaProvider
-        initialMetrics={{
-          frame: { x: 0, y: 0, width: 390, height: 844 },
-          insets: { top: 44, bottom: 34, left: 0, right: 0 },
-        }}
-      >
-        <Screen />
-      </SafeAreaProvider>,
-    );
-    expect(view.getByText(heading)).toBeTruthy();
+    ['Home', HomeScreen, 'PromptSpend', /^\$[\d.,]+ a month, \$[\d.,]+ a conversation$/],
+    ['Estimate', EstimateScreen, 'Estimate', /^Live estimate\. Claude Sonnet 5, \$/],
+    ['Compare', CompareScreen, 'Compare', /^1, Claude Sonnet 5, Anthropic, \$/],
+    ['Prices', PricesScreen, 'Prices', /^Claude Sonnet 5, Anthropic · 1M context, /],
+    ['Learn', LearnScreen, 'Learn', null],
+    ['PromptSpend It', ReceiptScreen, 'PromptSpend It', null],
+  ])('%s has one title and leads with its answer', async (_name, Screen, title, answer) => {
+    const view = await render(inApp(Screen));
+    expect(view.getByRole('header', { name: title })).toBeTruthy();
+    if (answer) expect(view.getAllByLabelText(answer).length).toBeGreaterThan(0);
     if (Screen === ReceiptScreen) return;
     expect(view.getByText('Private by design · validated prices · no account required')).toBeTruthy();
   });
 
-  test('Estimate keeps optional cost assumptions behind a labeled disclosure', async () => {
-    const view = await render(
-      <SafeAreaProvider
-        initialMetrics={{
-          frame: { x: 0, y: 0, width: 390, height: 844 },
-          insets: { top: 44, bottom: 34, left: 0, right: 0 },
-        }}
-      >
-        <EstimateScreen />
-      </SafeAreaProvider>,
-    );
+  test.each([
+    ['settings', 'Settings', 'How prices are checked'],
+    ['alerts', 'Price alerts', 'Email alert controls'],
+    ['privacy', 'Privacy', 'Read the privacy policy ↗'],
+    ['checks', 'How prices are checked', 'The company’s own page'],
+    ['developers', 'For developers', 'MCP server ↗'],
+  ])('the %s settings page opens with a way back', async (name, title, words) => {
+    mockParams = { view: name };
+    const view = await render(inApp(PricesScreen));
+    expect(view.getByRole('header', { name: title })).toBeTruthy();
+    expect(view.getByText(words)).toBeTruthy();
+    await fireEvent.press(view.getByLabelText('Back'));
+    expect(mockNavigate).toHaveBeenCalledWith(name === 'settings' ? '/home' : '/data?view=settings');
+  });
 
-    const disclosure = view.getByText('Advanced assumptions');
+  test('a settings page nobody has opens Prices instead', async () => {
+    mockParams = { view: 'nothing-here' };
+    expect((await render(inApp(PricesScreen))).getByRole('header', { name: 'Prices' })).toBeTruthy();
+  });
+
+  test('Estimate keeps optional cost settings behind one line that says how they stand', async () => {
+    const view = await render(inApp(EstimateScreen));
+    const options = view.getByLabelText('Options. Caching off · Batch off');
     expect(view.queryByText('Assume prompt caching')).toBeNull();
-    expect(view.getByText(/Cache off · Batch off · Reasoning 1.0×/)).toBeTruthy();
-
-    await fireEvent.press(disclosure);
-
+    await fireEvent.press(options);
     expect(view.getByText('Assume prompt caching')).toBeTruthy();
     expect(view.getByText('Use batch API where available')).toBeTruthy();
     expect(view.getByLabelText('Reasoning token multiplier')).toBeTruthy();
   });
 
-  async function renderHome() {
-    return render(
-      <SafeAreaProvider
-        initialMetrics={{
-          frame: { x: 0, y: 0, width: 390, height: 844 },
-          insets: { top: 44, bottom: 34, left: 0, right: 0 },
-        }}
-      >
-        <HomeScreen />
-      </SafeAreaProvider>,
-    );
-  }
+  const renderHome = () => render(inApp(HomeScreen));
 
   test('Home waits for local hydration rather than claiming saved data is empty', async () => {
     mockLaunchState.mockReturnValue({ ...launchState(), hydrated: false });
     const view = await renderHome();
-    expect(view.getByText('Loading saved scenarios…')).toBeTruthy();
+    expect(view.getByText('Loading saved estimates…')).toBeTruthy();
     expect(view.getByText('Loading watched models…')).toBeTruthy();
-    expect(view.queryByText('No saved scenarios yet')).toBeNull();
-    expect(view.queryByText('Your watchlist is ready')).toBeNull();
+    expect(view.queryByText(/^Tap Save on an estimate/)).toBeNull();
+    expect(view.queryByText(/^Tap the bookmark on any model/)).toBeNull();
   });
 
   test('Home distinguishes quarantined storage from genuinely empty collections', async () => {
@@ -278,10 +279,10 @@ describe('top-level route screens', () => {
       persistenceNotice: 'Local data needs recovery. The original data has not been overwritten.',
     });
     const view = await renderHome();
-    expect(view.getByText(/Saved scenarios are protected while storage recovery is pending/)).toBeTruthy();
-    expect(view.getByText('Your watchlist is protected while storage recovery is pending.')).toBeTruthy();
-    expect(view.queryByText('No saved scenarios yet')).toBeNull();
-    expect(view.queryByText('Your watchlist is ready')).toBeNull();
+    expect(view.getByText(/^Your saved estimates are protected until storage is working again/)).toBeTruthy();
+    expect(view.getByText('The models you watch are protected until storage is working again.')).toBeTruthy();
+    expect(view.queryByText(/^Tap Save on an estimate/)).toBeNull();
+    expect(view.queryByText(/^Tap the bookmark on any model/)).toBeNull();
   });
 
   test('Home preserves watched-model count when pricing is unavailable', async () => {
@@ -292,10 +293,8 @@ describe('top-level route screens', () => {
       catalogError: 'Reconnect to validate prices.',
     });
     const view = await renderHome();
-    expect(view.getByText('2 watched models saved')).toBeTruthy();
-    expect(view.getByText(/Your choices are kept/)).toBeTruthy();
-    expect(view.queryByText('Your watchlist is ready')).toBeNull();
-    expect(view.queryByText(/Bookmark the active model or models in Compare/)).toBeNull();
+    expect(view.getByText(/^2 watched models saved\./)).toBeTruthy();
+    expect(view.queryByText(/^Tap the bookmark on any model/)).toBeNull();
   });
 
   test('Home can reveal the seventh watched model and collapse again', async () => {
@@ -314,9 +313,9 @@ describe('top-level route screens', () => {
     });
     const view = await renderHome();
     expect(view.queryByText('Watched model 7')).toBeNull();
-    await fireEvent.press(view.getByText('View all 7 watched models'));
+    await fireEvent.press(view.getByText('See all'));
     expect(view.getByText('Watched model 7')).toBeTruthy();
-    await fireEvent.press(view.getByText('Show first six'));
+    await fireEvent.press(view.getByText('Show fewer'));
     expect(view.queryByText('Watched model 7')).toBeNull();
   });
 
@@ -342,8 +341,8 @@ describe('top-level route screens', () => {
     });
     const view = await renderHome();
     expect(view.getByText('Preserved estimate')).toBeTruthy();
-    expect(view.getByText(/Date unavailable · 100\/day/)).toBeTruthy();
-    expect(view.queryByText('No saved scenarios yet')).toBeNull();
+    expect(view.getByText(/100 a day · date unknown/)).toBeTruthy();
+    expect(view.queryByText(/^Tap Save on an estimate/)).toBeNull();
   });
 
   test('Home names each saved model and marks the ones no longer sold', async () => {
@@ -367,7 +366,7 @@ describe('top-level route screens', () => {
     });
     const view = await renderHome();
     const name = state.catalogResult.catalog.get('claude-sonnet-5')!.displayName;
-    expect(view.getByText(new RegExp(`^${name} · .* · 100/day$`))).toBeTruthy();
+    expect(view.getByText(new RegExp(`^${name} · 100 a day · `))).toBeTruthy();
     expect(view.getByText(/^gpt-that-was · /)).toBeTruthy();
     expect(view.getAllByText('Model retired')).toHaveLength(1);
   });
@@ -410,8 +409,10 @@ describe('top-level route screens', () => {
 
     await fireEvent.press(view.getByText('Save'));
     await press('Replace oldest');
+    // The month's cost is kept with it, so the list can say when a price has moved.
     expect(saveScenario).toHaveBeenCalledWith(expect.any(String), expect.any(Object), {
       replaceOldest: true,
+      savedMonthly: expect.any(Number),
     });
     alert.mockRestore();
   });

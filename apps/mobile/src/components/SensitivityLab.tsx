@@ -179,7 +179,7 @@ export function SensitivityLab({
           <NumericField
             key={`traffic-${resetVersion}`}
             accessibilityHint="Tries a different number of conversations without changing your estimate"
-            label="Try conversations per day"
+            label="New conversations per day"
             max={LIMITS.conversationsPerDay[1]}
             onChange={(value) => setDraft((current) => ({ ...current, conversationsPerDay: value }))}
             suffix="a day"
@@ -193,7 +193,7 @@ export function SensitivityLab({
             <NumericField
               key={`output-${resetVersion}`}
               accessibilityHint="Tries a different answer length without changing your estimate"
-              label="Try answer length"
+              label="New answer length"
               max={LIMITS.outputTokens[1]}
               onChange={(value) => setDraft((current) => ({ ...current, outputTokens: value }))}
               suffix="tokens"
@@ -203,7 +203,7 @@ export function SensitivityLab({
           <NumericField
             key={`turns-${resetVersion}`}
             accessibilityHint="Tries a different number of turns without changing your estimate"
-            label="Try turns"
+            label="New turns"
             max={LIMITS.turns[1]}
             min={LIMITS.turns[0]}
             onChange={(value) => setDraft((current) => ({ ...current, turns: value }))}

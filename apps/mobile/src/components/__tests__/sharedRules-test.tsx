@@ -3,17 +3,31 @@ import type { ReactNode } from 'react';
 import { Catalog, compareModels, DEFAULT_SCENARIO, type PricingCatalog } from '@promptspend/core';
 import { buildInsights } from '@promptspend/core/engine/insights';
 
-import { ComparisonResult } from '../ComparisonResult';
 import { EmailAlertCenter } from '../EmailAlertCenter';
 import { ScenarioInsights } from '../ScenarioInsights';
 import { SearchSheet } from '../SearchSheet';
+import CompareScreen from '@/app/compare';
 import { DEFAULT_WORKLOAD } from '@/state/useLaunchState';
 import { setRegionForTests } from '@/lib/format';
+import { createDefaultPromptInputs } from '@/lib/promptInput';
 
 const mockNavigate = jest.fn();
-jest.mock('expo-router', () => ({ router: { navigate: (to: string) => mockNavigate(to) } }));
+jest.mock('expo-router', () => ({
+  router: { navigate: (to: string) => mockNavigate(to) },
+  useIsFocused: () => true,
+  useLocalSearchParams: () => ({}),
+  useRouter: () => ({ navigate: mockNavigate, setParams: jest.fn() }),
+}));
+const mockLaunch = jest.fn();
+jest.mock('@/state/useLaunchState', () => ({
+  ...jest.requireActual('@/state/useLaunchState'),
+  PauseLaunchState: ({ children }: { children: ReactNode }) => children,
+  useLaunchState: () => mockLaunch(),
+}));
+jest.mock('@/components/WebDocumentHead', () => ({ WebDocumentHead: () => null }));
 jest.mock('@/components/GuidedTour', () => ({
   TourTarget: ({ children }: { children: ReactNode }) => children,
+  useGuidedTour: () => ({ startTour: jest.fn() }),
 }));
 jest.mock('@expo/vector-icons/Ionicons', () => () => null);
 jest.mock('react-native-webview', () => ({ WebView: () => null }));
@@ -110,10 +124,21 @@ test('search opens Images and Video', async () => {
 });
 
 test('a comparison leads to the alert form with its models chosen', async () => {
-  const onAlerts = jest.fn();
-  const comparison = await render(<ComparisonResult catalog={catalog} onAlerts={onAlerts} rows={rows} />);
+  const requestAlertsFor = jest.fn();
+  mockLaunch.mockReturnValue({
+    catalogResult: { catalog, refreshedAt: new Date(), source: 'network', warning: null },
+    comparisonIds: ['Alpha 1', 'Beta 2'],
+    favorites: [],
+    promptInputs: createDefaultPromptInputs(),
+    reasoningMultiplier: 1,
+    requestAlertsFor,
+    selectedId: 'Alpha 1',
+    workload: DEFAULT_WORKLOAD,
+  });
+  const comparison = await render(<CompareScreen />);
   await fireEvent.press(comparison.getByRole('button', { name: 'Get price alerts for these models' }));
-  expect(onAlerts).toHaveBeenCalledTimes(1);
+  expect(requestAlertsFor).toHaveBeenCalledWith(['Alpha 1', 'Beta 2']);
+  expect(mockNavigate).toHaveBeenLastCalledWith('/data?view=alerts');
 
   const form = await render(<EmailAlertCenter catalog={catalog} />);
   await act(async () => undefined);

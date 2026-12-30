@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { Catalog, type PricingCatalog } from '@promptspend/core';
 
-import { findModels, SearchSheet } from '@/components/SearchSheet';
+import { findModels, matchesCommandSearch, SearchSheet } from '@/components/SearchSheet';
 
 jest.mock('expo-router', () => ({ router: { navigate: jest.fn() } }));
 jest.mock('@expo/vector-icons/Ionicons', () => () => null);
@@ -31,6 +31,15 @@ const catalog = new Catalog({
     provenance: { source: 'vendor', lastVerified: '2026-08-31' },
   })),
 } as PricingCatalog);
+
+test('matches a question asked in ordinary words', () => {
+  expect(
+    matchesCommandSearch(
+      'How do I select up to four models? Compare four selected models in one workload.',
+      'how do I compare four models',
+    ),
+  ).toBe(true);
+});
 
 test('finds a model by its name or its company, and lists prices from the lowest', () => {
   expect(findModels(catalog, 'middle', asOf).map(({ id }) => id)).toEqual(['Middle 3']);

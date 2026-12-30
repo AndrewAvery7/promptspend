@@ -1,7 +1,18 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { Catalog, type PricingCatalog } from '@promptspend/core';
 
-import { CatalogExplorer } from '../CatalogExplorer';
+import { ModelDetails, modelForSlug } from '../ModelDetails';
+
+const mockNavigate = jest.fn();
+const mockLaunch = {
+  comparisonIds: ['beta-2'],
+  favorites: [],
+  setComparisonIds: jest.fn(),
+  setSelectedId: jest.fn(),
+  toggleFavorite: jest.fn(),
+};
+jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: mockNavigate }) }));
+jest.mock('@/state/useLaunchState', () => ({ useLaunchState: () => mockLaunch }));
 
 jest.mock('@expo/vector-icons/Ionicons', () => () => null);
 jest.mock('@/components/PriceHistoryBlock', () => ({ PriceHistoryBlock: () => null }));
@@ -10,6 +21,7 @@ jest.mock('@/theme/useMobileTheme', () => {
   return { useMobileTheme: () => ({ isDark: false, theme: createMobileTheme(false, 'cobalt', 'cool') }) };
 });
 jest.mock('react-native-safe-area-context', () => ({
+  SafeAreaView: jest.requireActual('react-native').View,
   useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
 }));
 
@@ -30,29 +42,37 @@ const catalog = new Catalog({
   })),
 } as PricingCatalog);
 
-const explorer = (linkedModel: string | undefined, onLinkedModelClosed = jest.fn()) => (
-  <CatalogExplorer
-    asOf={new Date('2026-08-31T12:00:00.000Z')}
-    catalog={catalog}
-    favoriteIds={[]}
-    linkedModel={linkedModel}
-    onLinkedModelClosed={onLinkedModelClosed}
-    onToggle={() => true}
-    onToggleFavorite={() => undefined}
-    selectedIds={[]}
-  />
-);
+const open = (slug: string, onClose = jest.fn()) => {
+  const model = modelForSlug(catalog, slug)!;
+  return (
+    <ModelDetails
+      asOf={new Date('2026-08-31T12:00:00.000Z')}
+      catalog={catalog}
+      model={model}
+      onClose={onClose}
+    />
+  );
+};
 
 test("a link to a model's page opens that model, and closing it forgets the link", async () => {
   const closed = jest.fn();
-  const screen = await render(explorer('alpha-1-5', closed));
+  const screen = await render(open('alpha-1-5', closed));
   expect(screen.getByText(/Vendor page, verified 2026-08-31/)).toBeTruthy();
   expect(screen.getByLabelText('Model alpha-1.5 details')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Close'));
+  await fireEvent.press(screen.getByText('Done'));
   expect(closed).toHaveBeenCalledTimes(1);
 });
 
-test('a link to a model that is not in the prices opens nothing', async () => {
-  const screen = await render(explorer('gone'));
-  expect(screen.queryByText(/Vendor page, verified/)).toBeNull();
+test('a link to a model that is not in the prices opens nothing', () => {
+  expect(modelForSlug(catalog, 'gone')).toBeUndefined();
+});
+
+test('a model can be priced or added to the comparison from its details', async () => {
+  const screen = await render(open('alpha-1-5'));
+  await fireEvent.press(screen.getByText('Estimate with this model'));
+  expect(mockLaunch.setSelectedId).toHaveBeenCalledWith('alpha-1.5');
+  expect(mockNavigate).toHaveBeenLastCalledWith('/estimate');
+  await fireEvent.press(screen.getByText('Add to comparison'));
+  expect(mockLaunch.setComparisonIds).toHaveBeenCalledWith(['beta-2', 'alpha-1.5']);
+  expect(mockNavigate).toHaveBeenLastCalledWith('/compare');
 });

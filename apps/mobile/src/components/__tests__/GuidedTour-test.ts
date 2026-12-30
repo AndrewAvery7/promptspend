@@ -2,15 +2,11 @@ import { GUIDED_TOUR_STEPS, isActiveTourTarget, tourScrollOffset } from '@/lib/g
 
 describe('guided tour flow', () => {
   test('visits every top-level product destination before global tools', () => {
-    expect(GUIDED_TOUR_STEPS.map((step) => String(step.route))).toEqual([
-      '/home',
-      '/estimate',
-      '/compare',
-      '/receipt',
-      '/data',
-      '/learn',
-      '/learn',
-    ]);
+    expect(
+      GUIDED_TOUR_STEPS.map((step) =>
+        typeof step.route === 'string' ? step.route : JSON.stringify(step.route),
+      ),
+    ).toEqual(['/home', '/estimate', '/compare', '/receipt', '/data?view=alerts', '/learn', '/learn']);
   });
 
   test('gives every step a unique target and useful accessible copy', () => {

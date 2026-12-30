@@ -4,12 +4,14 @@ import { randomUUID } from 'expo-crypto';
 import * as Clipboard from 'expo-clipboard';
 import * as WebBrowser from 'expo-web-browser';
 
-import { CatalogExplorer } from '@/components/CatalogExplorer';
-import { DataSection } from '@/components/DataSection';
 import { EmailAlertCenter } from '@/components/EmailAlertCenter';
 import { LearnSection } from '@/components/LearnSection';
+import { PriceList } from '@/components/PriceList';
+import { SettingsBody } from '@/components/SettingsViews';
+import type { SettingsView } from '@/lib/routes';
 import { fetchAlertsConfig, subscribeEmailAlerts } from '@/lib/emailAlerts';
 
+jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: jest.fn() }) }));
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn() }));
 jest.mock('@/state/useLaunchState', () => ({
   useLaunchState: () => ({ favorites: [], hydrated: true, persistenceBlocked: false, savedScenarios: [] }),
@@ -44,7 +46,7 @@ const data: PricingCatalog = {
   schemaVersion: 2,
   generatedAt: '2026-08-31T12:00:00.000Z',
   providers: [{ id: 'example', name: 'Example', country: 'US', pricingUrl: 'https://example.com/pricing' }],
-  models: Array.from({ length: 25 }, (_, index) => ({
+  models: Array.from({ length: 35 }, (_, index) => ({
     id: `model-${index}`,
     providerId: 'example',
     displayName: `Model ${String(index).padStart(2, '0')}`,
@@ -126,41 +128,54 @@ test('alert model search can be cleared on either platform', async () => {
   expect(view.getByLabelText('Search models for alerts').props.value).toBe('');
 });
 
-test('catalog starts bounded, offers remaining rows, and resets after search', async () => {
+test('Prices starts with a page of models, offers the rest, and starts over after a search', async () => {
   const view = await render(
-    <CatalogExplorer
+    <PriceList
       asOf={new Date('2026-08-13T12:00:00Z')}
       catalog={catalog}
-      favoriteIds={[]}
-      selectedIds={[]}
-      onToggle={jest.fn()}
-      onToggleFavorite={jest.fn()}
+      onOpen={jest.fn()}
+      onToggleWatched={jest.fn()}
+      watchedIds={[]}
     />,
   );
-  expect(view.getByText('Showing 20 of 25 matching models')).toBeTruthy();
-  expect(view.queryByText('Model 24')).toBeNull();
-  await fireEvent.press(view.getByRole('button', { name: 'Show next 5 models' }));
-  expect(view.getByText('Model 24')).toBeTruthy();
-  await fireEvent.changeText(view.getByLabelText('Search the model catalog'), 'Model 24');
-  expect(view.getByText('Showing 1 of 1 matching models')).toBeTruthy();
+  expect(view.queryByText('Model 34')).toBeNull();
+  await fireEvent.press(view.getByRole('button', { name: 'Show 5 more of 35 models' }));
+  expect(view.getByText('Model 34')).toBeTruthy();
+  const search = view.getByLabelText('Search prices by model, company or country');
+  await fireEvent.changeText(search, 'Model 34');
+  expect(view.getByText('1 model found')).toBeTruthy();
+  await fireEvent.changeText(search, '');
+  expect(view.queryByText('Model 34')).toBeNull();
 });
 
-test('Data resources stay available without a catalog and clipboard failures are truthful', async () => {
+const settings = (view: SettingsView) => (
+  <SettingsBody
+    asOf={new Date('2026-08-13T12:00:00Z')}
+    catalog={null}
+    scrollRef={{ current: null }}
+    view={view}
+  />
+);
+
+test('settings work without prices, and a failed copy says so', async () => {
   jest.mocked(Clipboard.setStringAsync).mockRejectedValueOnce(new Error('Unavailable'));
-  const view = await render(<DataSection asOf={new Date('2026-08-13T12:00:00Z')} onOpenHelp={jest.fn()} />);
-  expect(view.getByText('Privacy & support')).toBeTruthy();
-  expect(view.getByText('Pricing data and alert setup are temporarily unavailable')).toBeTruthy();
-  expect(view.queryByText('Pipeline health')).toBeNull();
-  await fireEvent.press(view.getByText('Copy catalog commit feed ↗'));
+  const checks = await render(settings('checks'));
+  expect(checks.getByText('How we check a price')).toBeTruthy();
+  expect(checks.queryByText('Last full check')).toBeNull();
+  const alerts = await render(settings('alerts'));
+  expect(alerts.getByText('Alerts need current prices')).toBeTruthy();
+
+  const view = await render(settings('developers'));
+  await fireEvent.press(view.getByText('Copy the price-change feed address'));
   await waitFor(() =>
     expect(view.getByText('The feed address could not be copied. Please try again.')).toBeTruthy(),
   );
   expect(view.queryByText('Feed address copied.')).toBeNull();
 });
 
-test('Data link failures offer a retry message', async () => {
+test('a link that will not open says what to do', async () => {
   jest.mocked(WebBrowser.openBrowserAsync).mockRejectedValueOnce(new Error('Unavailable'));
-  const view = await render(<DataSection asOf={new Date('2026-08-13T12:00:00Z')} onOpenHelp={jest.fn()} />);
+  const view = await render(settings('privacy'));
   await fireEvent.press(view.getByText('Read the privacy policy ↗'));
   await waitFor(() =>
     expect(view.getByText('This link could not open. Check your connection and try again.')).toBeTruthy(),

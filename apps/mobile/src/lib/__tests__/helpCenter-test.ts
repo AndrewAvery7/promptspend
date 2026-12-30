@@ -33,6 +33,11 @@ describe('mobile Help and FAQ catalog', () => {
       'receipt',
       'data',
       'learn',
+      'alerts',
+      'checks',
+      'developers',
+      'privacy',
+      'settings',
     ]);
     for (const entry of HELP_ENTRIES) {
       if (entry.action) expect(destinations.has(entry.action.destination)).toBe(true);

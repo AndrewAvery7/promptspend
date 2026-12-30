@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactElement } from 'react';
 import { Alert } from 'react-native';
 import type { Model } from '@promptspend/core';
 
@@ -46,6 +46,13 @@ function Lab({ props }: { props: LabProps }) {
   );
 }
 
+/** It starts folded: open it the way a person does. */
+async function openLab(element: ReactElement) {
+  const screen = await render(element);
+  await fireEvent.press(screen.getByTestId('sensitivity-lab'));
+  return screen;
+}
+
 describe('Sensitivity preview editing', () => {
   test('retains manually edited traffic when pasted response changes, while untouched turns follow baseline', async () => {
     const promptInputs: PromptInputState = {
@@ -53,11 +60,11 @@ describe('Sensitivity preview editing', () => {
       output: { mode: 'text', text: 'abcd'.repeat(10) },
     };
     const props = { ...baseProps, promptInputs };
-    const screen = await render(<Lab props={props} />);
-    const traffic = screen.getByLabelText('Preview conversations per day');
+    const screen = await openLab(<Lab props={props} />);
+    const traffic = screen.getByLabelText('New conversations per day');
     await fireEvent(traffic, 'focus');
     await fireEvent.changeText(traffic, '2400');
-    expect(screen.getByText('10 derived tokens')).toBeTruthy();
+    expect(screen.getByText(/^Answers stay at 10 tokens/)).toBeTruthy();
 
     await screen.rerender(
       <Lab
@@ -69,15 +76,15 @@ describe('Sensitivity preview editing', () => {
       />,
     );
 
-    expect(screen.getByLabelText('Preview conversations per day').props.value).toBe('2400');
-    expect(screen.getByLabelText('Preview turns').props.value).toBe('7');
-    expect(screen.getByText('25 derived tokens')).toBeTruthy();
-    expect(screen.queryByLabelText('Preview response length')).toBeNull();
+    expect(screen.getByLabelText('New conversations per day').props.value).toBe('2400');
+    expect(screen.getByLabelText('New turns').props.value).toBe('7');
+    expect(screen.getByText(/^Answers stay at 25 tokens/)).toBeTruthy();
+    expect(screen.queryByLabelText('New answer length')).toBeNull();
   });
 
   test('untouched traffic follows the new baseline and manually edited numeric output stays independent', async () => {
-    const screen = await render(<Lab props={baseProps} />);
-    const output = screen.getByLabelText('Preview response length');
+    const screen = await openLab(<Lab props={baseProps} />);
+    const output = screen.getByLabelText('New answer length');
     await fireEvent(output, 'focus');
     await fireEvent.changeText(output, '1500');
 
@@ -90,57 +97,57 @@ describe('Sensitivity preview editing', () => {
       />,
     );
 
-    expect(screen.getByLabelText('Preview conversations per day').props.value).toBe('1700');
-    expect(screen.getByLabelText('Preview response length').props.value).toBe('1500');
+    expect(screen.getByLabelText('New conversations per day').props.value).toBe('1700');
+    expect(screen.getByLabelText('New answer length').props.value).toBe('1500');
   });
 
-  test('Apply rejects an invalid preview and uses the latest valid edit without blur', async () => {
+  test('Use these numbers rejects an invalid preview and uses the latest valid edit without blur', async () => {
     const applied = jest.fn();
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
     try {
-      const screen = await render(<Lab props={{ ...baseProps, onApply: applied }} />);
-      const traffic = screen.getByLabelText('Preview conversations per day');
+      const screen = await openLab(<Lab props={{ ...baseProps, onApply: applied }} />);
+      const traffic = screen.getByLabelText('New conversations per day');
       await fireEvent(traffic, 'focus');
       await fireEvent.changeText(traffic, '2500');
       await fireEvent.changeText(traffic, '');
-      await fireEvent.press(screen.getByText('Apply preview'));
+      await fireEvent.press(screen.getByText('Use these numbers'));
       expect(applied).not.toHaveBeenCalled();
       expect(alert).toHaveBeenCalledWith(
-        'Check this preview',
-        'Finish entering preview conversations per day before continuing.',
+        'Check these numbers',
+        'Finish entering new conversations per day before continuing.',
       );
 
       await fireEvent.changeText(traffic, '2600');
-      await fireEvent.press(screen.getByText('Apply preview'));
+      await fireEvent.press(screen.getByText('Use these numbers'));
       expect(applied).toHaveBeenCalledWith({ conversationsPerDay: 2600, outputTokens: 1000, turns: 4 });
     } finally {
       alert.mockRestore();
     }
   });
 
-  test('Baseline clears incomplete text even if the underlying preview value never changed', async () => {
-    const screen = await render(<Lab props={baseProps} />);
-    const traffic = screen.getByLabelText('Preview conversations per day');
+  test('Start over clears incomplete text even if the underlying preview value never changed', async () => {
+    const screen = await openLab(<Lab props={baseProps} />);
+    const traffic = screen.getByLabelText('New conversations per day');
     await fireEvent(traffic, 'focus');
     await fireEvent.changeText(traffic, '');
     await fireEvent(traffic, 'blur');
-    await fireEvent.press(screen.getByText('Baseline'));
-    expect(screen.getByLabelText('Preview conversations per day').props.value).toBe('1000');
-    expect(screen.queryByText('Finish entering preview conversations per day before continuing.')).toBeNull();
+    await fireEvent.press(screen.getByText('Start over'));
+    expect(screen.getByLabelText('New conversations per day').props.value).toBe('1000');
+    expect(screen.queryByText('Finish entering new conversations per day before continuing.')).toBeNull();
   });
 
-  test('Restore clears incomplete text and returns an edited preview to its baseline', async () => {
-    const screen = await render(<Lab props={baseProps} />);
-    const traffic = screen.getByLabelText('Preview conversations per day');
+  test('Start over returns an edited preview to its baseline', async () => {
+    const screen = await openLab(<Lab props={baseProps} />);
+    const traffic = screen.getByLabelText('New conversations per day');
     await fireEvent(traffic, 'focus');
     await fireEvent.changeText(traffic, '2400');
     await fireEvent.changeText(traffic, '');
-    await fireEvent.press(screen.getByText('Restore'));
-    expect(screen.getByLabelText('Preview conversations per day').props.value).toBe('1000');
+    await fireEvent.press(screen.getByText('Start over'));
+    expect(screen.getByLabelText('New conversations per day').props.value).toBe('1000');
   });
 
-  test('Restore remains usable for an invalid unchanged preview and does not discard main estimate text', async () => {
-    const screen = await render(
+  test('Start over remains usable for an invalid unchanged preview and does not discard main estimate text', async () => {
+    const screen = await openLab(
       <MobileThemeProvider>
         <NumericDraftScopeProvider active>
           <NumericField
@@ -156,9 +163,9 @@ describe('Sensitivity preview editing', () => {
       </MobileThemeProvider>,
     );
     await fireEvent.changeText(screen.getByLabelText('Main user tokens'), 'not finished');
-    await fireEvent.changeText(screen.getByLabelText('Preview conversations per day'), '');
-    await fireEvent.press(screen.getByText('Restore'));
-    expect(screen.getByLabelText('Preview conversations per day').props.value).toBe('1000');
+    await fireEvent.changeText(screen.getByLabelText('New conversations per day'), '');
+    await fireEvent.press(screen.getByText('Start over'));
+    expect(screen.getByLabelText('New conversations per day').props.value).toBe('1000');
     expect(screen.getByLabelText('Main user tokens').props.value).toBe('not finished');
   });
 });
