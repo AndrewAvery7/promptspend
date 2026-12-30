@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { allowedOrigins, requireSecret, siteUrl, type Env } from './env';
 
 const base = {
-  SITE_ORIGIN: 'https://andrewavery7.github.io',
+  SITE_ORIGIN: 'https://someone.github.io',
   SITE_BASE_PATH: '/promptspend/',
-  ALLOWED_ORIGINS: 'https://andrewavery7.github.io, http://localhost:5173 ,',
+  ALLOWED_ORIGINS: 'https://someone.github.io, http://localhost:5173 ,',
 } as unknown as Env;
 
 describe('siteUrl', () => {
@@ -14,9 +14,9 @@ describe('siteUrl', () => {
    * sends every confirmation link to a 404.
    */
   it('handles a project page served from a sub-path', () => {
-    expect(siteUrl(base)).toBe('https://andrewavery7.github.io/promptspend/');
-    expect(siteUrl(base, 'learn')).toBe('https://andrewavery7.github.io/promptspend/learn');
-    expect(siteUrl(base, '/learn')).toBe('https://andrewavery7.github.io/promptspend/learn');
+    expect(siteUrl(base)).toBe('https://someone.github.io/promptspend/');
+    expect(siteUrl(base, 'learn')).toBe('https://someone.github.io/promptspend/learn');
+    expect(siteUrl(base, '/learn')).toBe('https://someone.github.io/promptspend/learn');
   });
 
   it('handles a custom domain served from the root', () => {
@@ -33,7 +33,7 @@ describe('siteUrl', () => {
 
 describe('allowedOrigins', () => {
   it('trims entries and drops the empty ones', () => {
-    expect(allowedOrigins(base)).toEqual(['https://andrewavery7.github.io', 'http://localhost:5173']);
+    expect(allowedOrigins(base)).toEqual(['https://someone.github.io', 'http://localhost:5173']);
   });
 });
 

@@ -235,7 +235,7 @@ In `worker/wrangler.jsonc`:
 "vars": {
   "SITE_ORIGIN": "https://promptspend.com",
   "SITE_BASE_PATH": "/",
-  "ALLOWED_ORIGINS": "https://promptspend.com,https://www.promptspend.com,https://andrewavery7.github.io,http://localhost:5173",
+  "ALLOWED_ORIGINS": "https://promptspend.com,https://www.promptspend.com",
   ...
 }
 ```
@@ -291,7 +291,9 @@ Not optional once email is live — see [ALERTS.md](ALERTS.md#turn-on-turnstile)
 Every step is reversible without data loss.
 
 - **Site:** clear the `SITE_URL` and `BASE_PATH` variables and redeploy. The
-  `CNAME` file stops being emitted and Pages falls back to `github.io`.
+  `CNAME` file stops being emitted and Pages falls back to `github.io`. The
+  alerts service no longer accepts that address: add it back to `ALLOWED_ORIGINS`
+  and `TURNSTILE_HOSTNAMES` in `worker/wrangler.jsonc`, or sign-ups there fail.
 - **API:** remove `routes` from `wrangler.jsonc`, add `"workers_dev": true` and
   deploy; the `workers.dev` hostname is off while the Worker has routes (404 on
   December 29, 2026).
