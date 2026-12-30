@@ -19,6 +19,10 @@ for file in root.rglob('*.yaml'):
         text = text.replace(field, "- scrollUntilVisible:\n    element: 'System prompt text'\n    direction: DOWN\n    centerElement: true\n" + field)
         # The iPhone adds the placeholder to a field's name.
         text = text.replace("'System prompt text'", "'System prompt text.*'")
+        # Maestro cannot close the iPhone's keyboard from a text field; the
+        # count sits above the field, so it is in sight anyway.
+        text = text.replace("- hideKeyboard\n- scrollUntilVisible:\n    element: '12 tokens", "- extendedWaitUntil:\n    visible: '12 tokens")
+        text = text.replace("GPT-5\\.4'\n    direction: DOWN\n    timeout", "GPT-5\\.4'\n    timeout")
         link = "- openLink: 'promptspend://estimate?m=claude-sonnet-5&t=9&sys=1234'\n"
         text = text.replace(link, link + "- tapOn:\n    text: 'Open'\n    optional: true\n")
         if file.name[0] in '67':

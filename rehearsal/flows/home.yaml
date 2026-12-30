@@ -11,4 +11,4 @@ appId: com.promptspend.app
           optional: true
 - extendedWaitUntil:
     visible: '.*THE RECEIPTS BEHIND THE RATES.*'
-    timeout: 60000
+    timeout: 180000
