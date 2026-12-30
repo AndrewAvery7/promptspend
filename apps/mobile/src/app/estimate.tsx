@@ -123,10 +123,14 @@ export function EstimatorWorkspace(props: ComponentProps<typeof Workspace>) {
 
 function Workspace({
   helpEntryId,
+  linkedModel,
+  onLinkedModelClosed,
   onHelpEntryConsumed,
   section,
 }: {
   helpEntryId?: string;
+  linkedModel?: string;
+  onLinkedModelClosed?: () => void;
   onHelpEntryConsumed?: () => void;
   section: AppSection;
 }) {
@@ -962,6 +966,8 @@ function Workspace({
                     asOf={pricingAsOf}
                     catalog={catalog}
                     favoriteIds={favorites}
+                    linkedModel={linkedModel}
+                    onLinkedModelClosed={onLinkedModelClosed}
                     onToggleFavorite={toggleFavorite}
                     onToggle={toggleComparisonModel}
                     selectedIds={comparisonIds}
