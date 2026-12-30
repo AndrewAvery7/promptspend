@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { PRICING_SCOPE } from '@/config';
+import { PRICING_SCOPE, PRICING_SCOPE_WITH_TOOLS } from '@/config';
 import type { ComparisonRow } from '@/lib/engine/cost';
 import { renderEmphasis } from '@/lib/engine/format';
 import { buildInsights, type Insight } from '@/lib/engine/insights';
@@ -24,7 +24,10 @@ export function ResultNotes({ rows, scenario }: { rows: ComparisonRow[]; scenari
       </div>
       <WarningList rows={rows} />
       <InsightList insights={insights} />
-      <AssumptionList rows={rows} scope={PRICING_SCOPE} />
+      <AssumptionList
+        rows={rows}
+        scope={scenario.paidToolCalls > 0 ? PRICING_SCOPE_WITH_TOOLS : PRICING_SCOPE}
+      />
     </section>
   );
 }

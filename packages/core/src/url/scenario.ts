@@ -24,6 +24,14 @@ export interface Scenario {
   userTokens: number;
   outputTokens: number;
   turns: number;
+  /** Set for an agent run, and only then: what a tool sends back at each step.
+   *  The user message is then the task, a turn a step, a conversation a run. */
+  followUpTokens?: number;
+  /** Share of agent runs that finish the job (0–1). Changes no bill, only what
+   *  one finished task costs. */
+  successRate: number;
+  paidToolCalls: number;
+  toolCallPrice: number;
   conversationsPerDay: number;
   monthlyActiveUsers: number;
   revenuePerUserPerMonth: number;
@@ -48,6 +56,9 @@ export const DEFAULT_SCENARIO: Scenario = {
   userTokens: 400,
   outputTokens: 900,
   turns: 6,
+  successRate: 1,
+  paidToolCalls: 0,
+  toolCallPrice: 10,
   conversationsPerDay: 2500,
   monthlyActiveUsers: 1500,
   revenuePerUserPerMonth: 12,
@@ -68,6 +79,10 @@ export const LIMITS = {
   userTokens: [0, 200_000],
   outputTokens: [0, 200_000],
   turns: [1, 200],
+  followUpTokens: [0, 200_000],
+  successRate: [0.01, 1],
+  paidToolCalls: [0, 1000],
+  toolCallPrice: [0, 1000],
   conversationsPerDay: [0, 100_000_000],
   monthlyActiveUsers: [1, 1_000_000_000],
   revenuePerUserPerMonth: [0, 1_000_000],
@@ -80,7 +95,7 @@ export const LIMITS = {
 
 export function clampField<K extends keyof typeof LIMITS>(field: K, value: number): number {
   const [min, max] = LIMITS[field];
-  if (!Number.isFinite(value)) return DEFAULT_SCENARIO[field] as number;
+  if (!Number.isFinite(value)) return DEFAULT_SCENARIO[field] ?? min;
   return Math.min(max, Math.max(min, value));
 }
 
@@ -90,6 +105,10 @@ const KEYS = {
   userTokens: 'usr',
   outputTokens: 'out',
   turns: 't',
+  followUpTokens: 'tool',
+  successRate: 'ok',
+  paidToolCalls: 'calls',
+  toolCallPrice: 'callfee',
   conversationsPerDay: 'cpd',
   monthlyActiveUsers: 'mau',
   revenuePerUserPerMonth: 'rev',
@@ -114,6 +133,9 @@ export function encodeScenario(scenario: Scenario): string {
   params.set(KEYS.userTokens, String(Math.round(scenario.userTokens)));
   params.set(KEYS.outputTokens, String(Math.round(scenario.outputTokens)));
   params.set(KEYS.turns, String(Math.round(scenario.turns)));
+  if (scenario.followUpTokens !== undefined) {
+    params.set(KEYS.followUpTokens, String(Math.round(scenario.followUpTokens)));
+  }
   params.set(KEYS.conversationsPerDay, String(Math.round(scenario.conversationsPerDay)));
   params.set(KEYS.monthlyActiveUsers, String(Math.round(scenario.monthlyActiveUsers)));
   params.set(KEYS.revenuePerUserPerMonth, String(scenario.revenuePerUserPerMonth));
@@ -128,7 +150,15 @@ export function encodeScenario(scenario: Scenario): string {
     params.set(KEYS.reasoningMultiplier, String(scenario.reasoningMultiplier));
   }
   if (scenario.useBatchApi) params.set(KEYS.useBatchApi, '1');
-  for (const key of ['backgroundHours', 'offPeakShare', 'retryRate', 'daysPerMonth'] as const) {
+  for (const key of [
+    'backgroundHours',
+    'offPeakShare',
+    'retryRate',
+    'daysPerMonth',
+    'successRate',
+    'paidToolCalls',
+    'toolCallPrice',
+  ] as const) {
     if (scenario[key] !== DEFAULT_SCENARIO[key]) params.set(KEYS[key], String(scenario[key]));
   }
   if (scenario.pastedFields.length > 0) params.set(KEYS.pastedFields, scenario.pastedFields.join(','));
@@ -176,6 +206,12 @@ export function decodeScenario(search: string, base: Scenario = DEFAULT_SCENARIO
     userTokens: clampField('userTokens', num(KEYS.userTokens, base.userTokens)),
     outputTokens: clampField('outputTokens', num(KEYS.outputTokens, base.outputTokens)),
     turns: Math.round(clampField('turns', num(KEYS.turns, base.turns))),
+    ...(params.has(KEYS.followUpTokens) || base.followUpTokens !== undefined
+      ? { followUpTokens: clampField('followUpTokens', num(KEYS.followUpTokens, base.followUpTokens ?? 0)) }
+      : {}),
+    successRate: clampField('successRate', num(KEYS.successRate, base.successRate)),
+    paidToolCalls: clampField('paidToolCalls', num(KEYS.paidToolCalls, base.paidToolCalls)),
+    toolCallPrice: clampField('toolCallPrice', num(KEYS.toolCallPrice, base.toolCallPrice)),
     conversationsPerDay: clampField(
       'conversationsPerDay',
       num(KEYS.conversationsPerDay, base.conversationsPerDay),
