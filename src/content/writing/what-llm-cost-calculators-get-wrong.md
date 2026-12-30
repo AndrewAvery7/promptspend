@@ -185,7 +185,10 @@ clean formatting, correct arithmetic, plausible magnitude — for a scenario
 that isn't the one you asked about. Nothing about a wrong-but-plausible
 number announces itself. The only defense is being able to check where it
 came from, which is the same defense this article has been asking for from
-every calculator in the category, including — it turns out — our own.
+every calculator in the category, including — it turns out — our own. Even the
+source can be wrong: in 2026 we caught
+[three vendors whose own pages disagreed](https://promptspend.com/writing/llm-vendor-docs-disagree-2026/)
+about a model.
 
 ## Monitoring the promise, not the machinery
 
