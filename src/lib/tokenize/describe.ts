@@ -1,11 +1,6 @@
 import type { Model } from '@/lib/pricing/types';
-import {
-  characterMix,
-  estimateFromMix,
-  KIND_WORDS,
-  textKind,
-} from '../../../packages/core/src/tokenize/estimate';
 import type { TokenizerSpec } from '../../../packages/core/src/pricing/types';
+import { estimateFromMix, scriptMix } from '../../../packages/core/src/tokenize/mix';
 import type { Encoding } from './encoder';
 
 export type CountMethod = 'exact' | 'estimate';
@@ -33,19 +28,17 @@ export const FRAMING_CAVEAT =
   'Counts the text only. A real request also bills message framing, tool definitions and any images.';
 
 /**
- * An estimate for a family without a tokenizer of its own, with what was
- * assumed about the text in front of where the figures come from.
+ * How a count that cannot be exact is estimated and labeled. `./estimated` reads
+ * the text line by line; a page that never shows the estimate passes none and
+ * gets the middle figure, without carrying the reader in its first load.
  */
-function estimated(text: string, tokenizer: TokenizerSpec | undefined, fallback: string): TokenCount {
-  const mix = characterMix(text);
-  const kind = textKind(mix, tokenizer);
-  const note = (tokenizer?.kind === 'approx' && tokenizer.note) || fallback;
-  return {
-    tokens: estimateFromMix(mix, tokenizer),
-    method: 'estimate',
-    note: kind ? `Read as ${KIND_WORDS[kind]}. ${note}` : note,
-  };
-}
+export type Estimate = (text: string, tokenizer: TokenizerSpec | undefined, fallback: string) => TokenCount;
+
+const middleFigure: Estimate = (text, tokenizer, fallback) => ({
+  tokens: estimateFromMix(scriptMix(text), tokenizer),
+  method: 'estimate',
+  note: (tokenizer?.kind === 'approx' && tokenizer.note) || fallback,
+});
 
 const NO_COUNT = {
   unavailable: 'Estimate — tokenizer could not be loaded, fell back to a calibrated ratio',
@@ -60,6 +53,7 @@ export async function countWith(
   count: (text: string, encoding: Encoding) => Promise<ExactCount>,
   text: string,
   model: Model,
+  estimated: Estimate = middleFigure,
 ): Promise<TokenCount> {
   if (text.length === 0) return { tokens: 0, method: 'exact', note: 'Empty' };
 
@@ -82,11 +76,4 @@ export function exactCount(tokens: number, encoding: Encoding): TokenCount {
     method: 'exact',
     note: `Exact raw-text count — the ${encoding} tokenizer ran in your browser. ${FRAMING_CAVEAT}`,
   };
-}
-
-/** Synchronous estimate for a model, for live typing before the encoder lands. */
-export function estimateForModel(text: string, model: Model): TokenCount {
-  return model.tokenizer.kind === 'tiktoken'
-    ? estimated(text, undefined, 'Estimate — exact count loading…')
-    : estimated(text, model.tokenizer, 'Estimate — calibrated ratio for this family');
 }

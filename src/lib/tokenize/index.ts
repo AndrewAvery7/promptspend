@@ -5,6 +5,7 @@
  */
 import type { Model } from '@/lib/pricing/types';
 import { countWith, type TokenCount } from './describe';
+import { estimated } from './estimated';
 import { loadEncoder } from './encoder';
 
 export {
@@ -16,12 +17,14 @@ export {
   type CharacterMix,
   type TextKind,
 } from '../../../packages/core/src/tokenize/estimate';
-export { estimateForModel, FRAMING_CAVEAT, type CountMethod, type TokenCount } from './describe';
+export { FRAMING_CAVEAT, type CountMethod, type TokenCount } from './describe';
+export { estimateForModel } from './estimated';
 
 export function countTokens(text: string, model: Model): Promise<TokenCount> {
   return countWith(
     async (value, encoding) => (await loadEncoder(encoding))?.count(value) ?? 'unavailable',
     text,
     model,
+    estimated,
   );
 }

@@ -26,7 +26,7 @@ export type TokenizerSpec =
       kind: 'approx';
       /** Non-CJK text: the middle figure, used wherever the text itself is not read. */
       charsPerToken: number;
-      /** Plain writing, where measured. Used with `codeCharsPerToken`, never alone. */
+      /** Plain writing, where measured. Used only when `codeCharsPerToken` is given too. */
       proseCharsPerToken?: number;
       /** Source code and JSON, where measured. */
       codeCharsPerToken?: number;
@@ -413,9 +413,6 @@ function validateTokenizer(label: string, spec: unknown): string[] {
       if (typeof ratio !== 'number' || !Number.isFinite(ratio) || ratio <= 0 || ratio > 20) {
         errors.push(`${label}: tokenizer.${key} must be a plausible ratio (0–20)`);
       }
-    }
-    if ((t.proseCharsPerToken === undefined) !== (t.codeCharsPerToken === undefined)) {
-      errors.push(`${label}: tokenizer.proseCharsPerToken and codeCharsPerToken come together or not at all`);
     }
   } else {
     errors.push(`${label}: tokenizer.kind must be "tiktoken" or "approx"`);

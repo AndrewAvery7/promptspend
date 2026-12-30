@@ -14,7 +14,8 @@
 import { formatMoney } from '@/lib/engine/format';
 import type { Model, TokenizerSpec } from '@/lib/pricing/types';
 import { countTokens } from '@/lib/tokenize/background';
-import { estimateForModel, type TokenCount } from '@/lib/tokenize/describe';
+import type { TokenCount } from '@/lib/tokenize/describe';
+import { estimated, estimateForModel } from '@/lib/tokenize/estimated';
 
 /** How many characters, words and lines a piece of text has. */
 export function textStats(text: string): { characters: number; words: number; lines: number } {
@@ -124,7 +125,7 @@ export function initTokenCounter(doc: Document = document): void {
     render(counts);
 
     for (const [key, model] of models) {
-      counts.set(key, await countTokens(value, model));
+      counts.set(key, await countTokens(value, model, estimated));
       if (run !== latest) return;
     }
     render(counts);

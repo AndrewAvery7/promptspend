@@ -55,7 +55,14 @@ const CATALOG: PricingCatalog = {
       status: 'current',
       contextWindow: 163_840,
       pricing: { input: 0.28, output: 0.4 },
-      tokenizer: { kind: 'approx', charsPerToken: 3.4, cjkCharsPerToken: 1.7 },
+      // The model the page opens on. It has figures for plain text and for code, as Claude does.
+      tokenizer: {
+        kind: 'approx',
+        charsPerToken: 3.4,
+        cjkCharsPerToken: 1.7,
+        proseCharsPerToken: 4.2,
+        codeCharsPerToken: 2.7,
+      },
       capabilities: { reasoning: true, vision: false },
       capabilityIndex: 74,
       provenance: { source: 'litellm', lastVerified: '2026-08-01' },
@@ -166,6 +173,30 @@ describe('App', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/≈ \d+ tok · est/)).toBeInTheDocument();
+    });
+  });
+
+  it('says what a pasted prompt was read as, once the line reader has loaded', async () => {
+    const user = userEvent.setup();
+    await renderApp();
+
+    await user.click(screen.getAllByRole('button', { name: 'Paste text' })[0]!);
+    const textarea = screen.getByPlaceholderText(/Paste your actual system prompt/);
+    const code =
+      'export function total(items) {\n  return items.reduce((sum, item) => sum + item.price, 0);\n}\n';
+    fireEvent.change(textarea, { target: { value: code.repeat(3) } });
+    await waitFor(() => {
+      expect(screen.getByText(/≈ \d+ tok · est, read as code/)).toBeInTheDocument();
+    });
+    fireEvent.change(textarea, {
+      target: {
+        value: 'You are a careful assistant for a small accounting firm. Answer briefly and plainly. '.repeat(
+          2,
+        ),
+      },
+    });
+    await waitFor(() => {
+      expect(screen.getByText(/≈ \d+ tok · est, read as plain text/)).toBeInTheDocument();
     });
   });
 

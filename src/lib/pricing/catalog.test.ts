@@ -191,7 +191,7 @@ describe('validateCatalog', () => {
     }
   });
 
-  it('accepts figures for plain text and for code only as a pair of plausible numbers', () => {
+  it('accepts figures for plain text and for code where they were measured, and rejects implausible ones', () => {
     const withKinds = (extra: Record<string, unknown>) => ({
       ...CATALOG,
       models: CATALOG.models.map((model, at) =>
@@ -199,9 +199,9 @@ describe('validateCatalog', () => {
       ),
     });
     expect(validateCatalog(withKinds({ proseCharsPerToken: 4.45, codeCharsPerToken: 2.82 }))).toEqual([]);
-    expect(validateCatalog(withKinds({ proseCharsPerToken: 4.45 }))).toContainEqual(
-      expect.stringContaining('come together or not at all'),
-    );
+    expect(
+      validateCatalog(withKinds({ proseCharsPerToken: '4.45', codeCharsPerToken: 2.82 })),
+    ).toContainEqual(expect.stringContaining('tokenizer.proseCharsPerToken must be a plausible ratio'));
     expect(validateCatalog(withKinds({ proseCharsPerToken: 4.45, codeCharsPerToken: 0 }))).toContainEqual(
       expect.stringContaining('tokenizer.codeCharsPerToken must be a plausible ratio'),
     );

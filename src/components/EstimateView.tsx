@@ -4,7 +4,6 @@ import type { Catalog } from '@/lib/pricing/catalog';
 import { isAgentRun } from '@/lib/engine/cost';
 import { formatCount, formatTokens } from '@/lib/engine/format';
 import { LIMITS, shareUrl, type Scenario } from '@/lib/url/scenario';
-import { KIND_WORDS } from '../../packages/core/src/tokenize/estimate';
 import { MAX_PASTE_CHARS, type FieldKey, type useEstimator } from '@/state/useEstimator';
 import { BoxNote } from './BoxNote';
 import { EstimateHero } from './EstimateHero';
@@ -132,7 +131,7 @@ export function EstimateView({
               <span className={`field__value mono${estimated ? ' field__value--estimate' : ''}`}>
                 {estimated ? '≈ ' : ''}
                 {formatTokens(tokens)}
-                {estimated ? (kind ? ` · est, read as ${KIND_WORDS[kind]}` : ' · est') : ' · raw text'}
+                {estimated ? (kind ? ` · est, read as ${kind}` : ' · est') : ' · raw text'}
               </span>
             ) : (
               <NumberBox
