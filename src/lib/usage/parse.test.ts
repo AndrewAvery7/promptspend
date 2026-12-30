@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseUsage, readNumber, UsageError } from './parse';
+import { readNumber } from './number';
+import { parseUsage, UsageError } from './parse';
 
 const zero = { cacheRead: 0, cacheWrite: 0, cacheWriteLong: 0, batch: false };
 
@@ -18,6 +19,10 @@ describe('reading a usage file', () => {
       days: 10,
       billed: null,
       skipped: 0,
+      unread: [],
+      gaps: [],
+      notes: [],
+      sure: 'exact',
       lines: [
         {
           model: 'claude-sonnet-5-6',
@@ -101,6 +106,9 @@ describe('reading a usage file', () => {
     ['model,input,output\ngpt-6-luna,0,0', 'No rows'],
     ['{"daily": [', 'cut off'],
     ['{"totals": {}}', 'ccusage daily --json'],
+    ['PK\u0003\u0004\u0014\0', 'looks like an Excel file'],
+    ['m\0o\0d\0e\0l\0', 'CSV UTF-8'],
+    ['model,input,output\ngpt-6-luna,-5,1', 'No row could be read'],
   ])('says what is wrong with %j', (text, reason) => {
     expect(() => parseUsage(text)).toThrow(UsageError);
     expect(() => parseUsage(text)).toThrow(reason);
@@ -111,5 +119,117 @@ describe('reading a usage file', () => {
       1234, 1_200_000, 3000, 4.5,
     ]);
     for (const text of ['', 'none', '1.2.3', '-5']) expect(readNumber(text)).toBeNaN();
+  });
+
+  /** The input column of one row beside a plain one, or what the parser said about it. */
+  const input = (cell: string, delimiter = ',', more = ''): number | string => {
+    const row = ['m', `"${cell}"`, '1'].join(delimiter);
+    const parsed = parseUsage(
+      `model,input,output\n${row}${more}\nother,7,7`.replaceAll(/,(?=input|output|7)/g, delimiter),
+    );
+    return parsed.lines.find(({ model }) => model === 'm')?.input ?? parsed.unread[0]!.why;
+  };
+
+  it.each([
+    ['2.4E+08', ',', 240_000_000],
+    ['1.234E+06', ',', 1_234_000],
+    ['5E+09', ',', 5_000_000_000],
+    ['2,4E+08', ';', 240_000_000],
+    ['1,234,567', ',', 1_234_567],
+    ['12,34,567', ',', 1_234_567],
+    ['1.234.567', ';', 1_234_567],
+    ['1.234', ';', 1_234],
+    ['1 234 567', ',', 1_234_567],
+    ["1'234'567", ',', 1_234_567],
+    ['1.1M', ',', 1_100_000],
+    ['1,5M', ';', 1_500_000],
+    ['12.0', ',', 12],
+    ['-', ',', 0],
+    ['', ',', 0],
+  ])('reads a token count written %j between %j', (cell, delimiter, value) => {
+    expect(input(cell, delimiter)).toBe(value);
+  });
+
+  it.each([
+    // One thousand or one and a bit: nothing in this file says.
+    ['1.234', ','],
+    ['12.5', ','],
+    ['-5000000', ','],
+    ['(5000)', ','],
+    ['about 5', ','],
+    ['1,23,4', ','],
+    ['#######', ','],
+  ])('leaves out a row whose count is written %j, and says so', (cell, delimiter) => {
+    const why = input(cell, delimiter);
+    expect(why).toMatch(/“/);
+    const parsed = parseUsage(`model,input,output\nm,"${cell}",1\nother,7,7`);
+    expect(parsed.unread).toEqual([{ where: 'row 2', why }]);
+    expect(parsed.lines.map(({ model }) => model)).toEqual(['other']);
+  });
+
+  it('lets the rest of the file settle a separator that could mean two things', () => {
+    const read = (text: string) => {
+      const { lines, unread } = parseUsage(text);
+      return [lines.map((line) => line.input), unread.length];
+    };
+    // 1.000.000 shows that this file writes thousands with a full stop.
+    expect(read('model\tinput\toutput\na\t1.234\t0\nb\t1.000.000\t0')).toEqual([[1_000_000, 1_234], 0]);
+    // 0.5 in the cost column shows that it does not.
+    expect(read('model,input,output,cost\na,1.234,0,0.5\nb,5,0,0.5')).toEqual([[5], 1]);
+    // Both ways in one file: nothing ambiguous is read.
+    expect(read('model\tinput\toutput\na\t1.234\t0\nb\t1.000.000\t0\nc\t1,000,000\t0')).toEqual([
+      [1_000_000, 1_000_000],
+      1,
+    ]);
+  });
+
+  it('leaves out a row that commas inside a number have split', () => {
+    const parsed = parseUsage('model,input,output\na,2,400,000,12\nb,1,1');
+    expect(parsed.unread).toEqual([{ where: 'row 2', why: expect.stringContaining('commas') }]);
+  });
+
+  it('counts Anthropic’s cached tokens beside the input, and OpenAI’s inside it', () => {
+    const row = 'x,3000000,2000000,40000000,1500000';
+    expect(
+      parseUsage(
+        `model,input_tokens,cache_creation_input_tokens,cache_read_input_tokens,output_tokens\n${row}`,
+      ).lines[0],
+    ).toMatchObject({ input: 3e6, cacheWrite: 2e6, cacheRead: 40e6, output: 1.5e6 });
+    expect(
+      parseUsage('model,input_tokens,cached_input_tokens,output_tokens\nx,50,40,1').lines[0],
+    ).toMatchObject({ input: 10, cacheRead: 40 });
+    expect(parseUsage('model,input,cached,output\nx,10,40,1\ny,1,0,1').unread[0]!.why).toBe(
+      'more cached tokens than input tokens',
+    );
+  });
+
+  it('says when a file does not tell whether cached tokens are inside the input', () => {
+    const parsed = parseUsage('model,input,cache_read,output\nx,50,40,1');
+    expect(parsed).toMatchObject({ sure: 'at most', lines: [{ input: 50, cacheRead: 40 }] });
+    expect(parsed.notes[0]).toContain('does not say');
+    // More cached than input can only be beside it.
+    expect(parseUsage('model,input,cache_read,output\nx,50,400,1')).toMatchObject({
+      sure: 'exact',
+      notes: [],
+    });
+  });
+
+  it('leaves out a total row, and says so', () => {
+    const parsed = parseUsage('model,input,output\na,5,5\nTotal,5,5');
+    expect(parsed.lines).toHaveLength(1);
+    expect(parsed.notes).toEqual([expect.stringContaining('“Total” row')]);
+  });
+
+  it('says that it cannot read a date, and which columns it did not count', () => {
+    const parsed = parseUsage('date,model,input,output,reasoning_tokens\n12/28/2026,a,5,5,3');
+    expect(parsed.days).toBeNull();
+    expect(parsed.notes.join(' ')).toMatch(/reasoning_tokens.*“12\/28\/2026”/);
+    expect(parseUsage('model,input\na,5').gaps).toEqual([expect.stringContaining('no output column')]);
+  });
+
+  it('does not compare a cost column with holes in it', () => {
+    const parsed = parseUsage('model,input,output,cost\na,5,5,1.50\nb,5,5,free');
+    expect(parsed.billed).toBeNull();
+    expect(parsed.notes.join()).toContain('no cost we can read');
   });
 });

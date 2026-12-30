@@ -39,6 +39,17 @@ describe('the price tables other sites can show', () => {
     }
   });
 
+  it('says when a promotional price ends, and stops saying it the day after', () => {
+    const google = tables.find(({ slug }) => slug === 'google')!;
+    const flash = { ...google.models[0]!, displayName: 'Flash' };
+    flash.pricing = { input: 1.5, output: 7.5, intro: { input: 0.75, output: 3.75, until: '2026-12-31' } };
+    const on = (day: string) =>
+      embedSvg({ ...google, models: [flash] }, '2026-12-29', new Date(day), 'example.com');
+    expect(on('2026-12-31T23:00:00Z')).toMatch(/Flash<tspan[^>]*>until Dec 31<.*\$0\.75/);
+    expect(on('2027-01-01T00:00:00Z')).not.toContain('until');
+    expect(on('2027-01-01T00:00:00Z')).toContain('$1.50');
+  });
+
   it('offers a snippet for each with no script, frame or tracking in it', () => {
     const html = renderEmbedPage(tables, '/assets/copy.js', '2026-12-29', {
       siteUrl: 'https://example.com',
@@ -54,6 +65,8 @@ describe('the price tables other sites can show', () => {
       expect(snippet).toContain(`src="https://example.com/embed/${slug}.svg"`);
       expect(snippet).toContain('Prices from <a href="https://example.com/"');
       expect(snippet).not.toMatch(/<script|<iframe|\?/);
+      // Without it the picture runs off a phone's screen.
+      expect(snippet).toContain('max-width:100%');
     }
   });
 });
