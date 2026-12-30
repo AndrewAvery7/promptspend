@@ -84,6 +84,7 @@ export function ModelDetails({
     <Sheet
       label={`${model.displayName} details`}
       onClose={onClose}
+      prices
       size="tall"
       title={model.displayName}
       visible

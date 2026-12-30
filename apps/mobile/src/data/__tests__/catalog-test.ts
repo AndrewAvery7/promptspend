@@ -2,8 +2,6 @@ import { Catalog, type PricingCatalog } from '@promptspend/core';
 
 import {
   loadMobileCatalog,
-  isMobileCatalogFresh,
-  MOBILE_CATALOG_MAX_AGE_MS,
   parseCacheRecord,
   readSavedCatalog,
   type CacheEnvelope,
@@ -61,17 +59,6 @@ function cacheAt(cachedAt: string): MobileCatalogCache {
 
 describe('loadMobileCatalog resilience policy', () => {
   afterEach(() => jest.useRealTimers());
-
-  test.each([
-    ['just downloaded', NOW, true],
-    ['within ceiling', new Date(NOW.getTime() - MOBILE_CATALOG_MAX_AGE_MS + 1), true],
-    ['at ceiling', new Date(NOW.getTime() - MOBILE_CATALOG_MAX_AGE_MS), false],
-    ['future timestamp', new Date(NOW.getTime() + 1), false],
-    ['invalid timestamp', new Date('invalid'), false],
-    ['missing timestamp', null, false],
-  ])('freshness policy handles %s', (_label, refreshedAt, expected) => {
-    expect(isMobileCatalogFresh(refreshedAt, NOW)).toBe(expected);
-  });
 
   test.each([
     ['invalid JSON shape', 'corrupt'],
@@ -139,16 +126,17 @@ describe('loadMobileCatalog resilience policy', () => {
     ]);
   });
 
-  test('saved prices are offered only while they are current', async () => {
-    expect((await readSavedCatalog({ cache: cacheAt(NOW.toISOString()), now: NOW }))?.source).toBe('cache');
-    expect(await readSavedCatalog({ cache: cacheAt('2026-08-11T18:00:00.000Z'), now: NOW })).toBeNull();
+  test('saved prices are offered whatever their age, with their own date', async () => {
+    const old = await readSavedCatalog({ cache: cacheAt('2026-08-01T18:00:00.000Z') });
+    expect(old?.source).toBe('cache');
+    expect(old?.refreshedAt.toISOString()).toBe('2026-08-01T18:00:00.000Z');
     const broken: MobileCatalogCache = {
       read: async () => {
         throw new Error('unreadable cache');
       },
       write: async () => undefined,
     };
-    expect(await readSavedCatalog({ cache: broken, now: NOW })).toBeNull();
+    expect(await readSavedCatalog({ cache: broken })).toBeNull();
   });
 
   test('cache I/O failure does not discard successfully validated live prices', async () => {
@@ -165,7 +153,7 @@ describe('loadMobileCatalog resilience policy', () => {
     expect(result.catalog.get('test-model')).toBeDefined();
   });
 
-  test('uses a validated cache when refresh fails within the 24-hour ceiling', async () => {
+  test('says a refresh failed while the saved prices are under a day old', async () => {
     const cache = cacheAt('2026-08-11T18:00:00.001Z');
 
     const result = await loadMobileCatalog({ cache, fetcher: failedNetwork(), now: NOW });
@@ -178,11 +166,16 @@ describe('loadMobileCatalog resilience policy', () => {
   test.each([
     ['exactly 24 hours old', '2026-08-11T18:00:00.000Z'],
     ['older than 24 hours', '2026-08-11T17:59:59.999Z'],
-    ['dated in the future', '2026-08-12T18:00:00.001Z'],
-  ])('fails closed when cached prices are %s', async (_label, cachedAt) => {
-    await expect(
-      loadMobileCatalog({ cache: cacheAt(cachedAt), fetcher: failedNetwork(), now: NOW }),
-    ).rejects.toThrow(/current validated catalog/i);
+    ['dated in the future', '2026-08-13T18:00:00.000Z'],
+  ])('keeps prices that are %s; the dated line on screen says the rest', async (_label, cachedAt) => {
+    const result = await loadMobileCatalog({
+      cache: cacheAt(cachedAt),
+      fetcher: failedNetwork(),
+      now: NOW,
+    });
+    expect(result.source).toBe('cache');
+    expect(result.refreshedAt.toISOString()).toBe(cachedAt);
+    expect(result.warning).toBeNull();
   });
 
   test('falls back to a fresh cache when a downloaded catalog is malformed', async () => {
@@ -234,19 +227,18 @@ describe('loadMobileCatalog resilience policy', () => {
     expect(result.catalog.primaryModels).toHaveLength(1);
   });
 
-  test('rechecks cached age after a failed refresh crosses the 24-hour boundary', async () => {
+  test('judges the age of saved prices when the refresh fails, not when it began', async () => {
     let currentTime = NOW;
     const fetcher = jest.fn(async () => {
       currentTime = new Date(NOW.getTime() + 2);
-      throw new Error('network failed after cache expired');
+      throw new Error('the network failed as the prices turned a day old');
     }) as unknown as typeof fetch;
-    await expect(
-      loadMobileCatalog({
-        cache: cacheAt('2026-08-11T18:00:00.001Z'),
-        fetcher,
-        now: () => currentTime,
-      }),
-    ).rejects.toThrow(/current validated catalog/i);
+    const result = await loadMobileCatalog({
+      cache: cacheAt('2026-08-11T18:00:00.001Z'),
+      fetcher,
+      now: () => currentTime,
+    });
+    expect(result.warning).toBeNull();
   });
 
   test.each(['pricing.json', 'sync-status.json'])(

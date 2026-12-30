@@ -189,6 +189,7 @@ function OpenSearch({
         </View>
       }
       onClose={onClose}
+      prices
       ownFocus
       size="tall"
       title="Search"

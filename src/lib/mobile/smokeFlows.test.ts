@@ -15,6 +15,9 @@ const source = globSync('apps/mobile/src/**/*.{ts,tsx}')
 /** Labels put together at run time or drawn by the phone, with why each is fine. */
 const COMPOSED: Record<string, string> = {
   'Prices (last )?checked .*': 'Prices checked today',
+  'Prices last checked .*Connect to update.*':
+    '`Prices last checked ${formatPastDay(day, now)}. Connect to update.`',
+  'Prices checked .*': '`Prices checked ${formatPastDay(checked)}`',
   'What are you building\\?': 'What are you building?',
   '1, .* a month, cheapest':
     '`${index + 1}, ${model.displayName}, ${company}, ${formatMoney(scaled.perMonth)} a month, ${',

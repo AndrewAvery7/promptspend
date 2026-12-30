@@ -14,6 +14,7 @@ import {
   type MobileImageCatalogResult,
 } from '@/data/imageCatalog';
 import { imageModelHref, pricesSectionHref, APP_ROUTES } from '@/lib/routes';
+import { useOldPricesDay } from '@/state/oldPrices';
 import type { MobileTheme } from '@/theme/tokens';
 import { PRICE_RECHECK_MS, useOnReturn } from '@/lib/useOnReturn';
 import { useMobileTheme } from '@/theme/useMobileTheme';
@@ -83,6 +84,7 @@ export default function ImagesScreen() {
   };
 
   const catalog = result?.catalog ?? null;
+  const oldPricesDay = useOldPricesDay(result?.refreshedAt);
   const model = catalog && modelId ? catalog.models.find((m) => m.id === modelId) : undefined;
 
   useEffect(() => {
@@ -109,6 +111,7 @@ export default function ImagesScreen() {
         />
       }
       lead={sections.lead}
+      oldPricesDay={oldPricesDay}
       onRefresh={() => void refresh()}
       refreshLabel="Refresh image prices"
       refreshing={refreshing}
