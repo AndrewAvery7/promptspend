@@ -7,11 +7,12 @@
  * and this morning's catalog. The page cannot say how much work a plan allows,
  * because the vendors do not publish it, and it says so instead of guessing.
  */
-import { conversationCost, sessionTokens, SUGGESTED_CACHE_SHARE } from '../engine/cost';
+import { conversationCost, ownCacheCeiling, sessionTokens, SUGGESTED_CACHE_SHARE } from '../engine/cost';
 import { formatCount, formatDay, formatMoney, formatPercent } from '../engine/format';
 import type { Model, PricingCatalog } from '../pricing/types';
 import { blendedPricing } from './pages';
 import { JOBS } from './cheapest-pages';
+import { offPeak } from './figures';
 import {
   absolute,
   breadcrumbHtml,
@@ -42,7 +43,18 @@ export interface PlanVendor {
   exact: boolean;
   everyday: string;
   top: string | null;
-  plans: { name: string; usd: number; includedUsd?: number }[];
+  plans: {
+    name: string;
+    usd: number;
+    /** API use the plan itself covers, where the vendor states it. */
+    includedUsd?: number;
+    /** A separate monthly credit for the vendor's API, which does not pay for the plan's own coding tool. */
+    creditUsd?: number;
+  }[];
+  /** What the credit can be spent on, in the vendor's terms, and where that was read. */
+  credit?: { covers: string; url: string };
+  /** A cheaper level the page leaves out. */
+  cheaper?: string;
 }
 
 export function assertPlans(value: unknown): asserts value is { vendors: PlanVendor[] } {
@@ -58,6 +70,10 @@ export function assertPlans(value: unknown): asserts value is { vendors: PlanVen
       throw new Error(`${label} needs plans with a price`);
     if (vendor.exact !== vendor.plans.every((plan) => (plan.includedUsd ?? 0) > 0))
       throw new Error(`${label}: "exact" and includedUsd disagree`);
+    if (vendor.plans.some((plan) => plan.creditUsd !== undefined) !== (vendor.credit !== undefined))
+      throw new Error(`${label}: a credit needs both an amount and what it covers`);
+    if (vendor.credit && (!vendor.credit.covers || !vendor.credit.url.startsWith('https://')))
+      throw new Error(`${label}: say what the credit covers, with an https address`);
   }
 }
 
@@ -81,11 +97,16 @@ export function planWarnings(
 
 const CODING = JOBS.find((job) => job.slug === 'coding-agent')!;
 
+/** The most of a session that can come from its own cache. */
+const MOST_CACHED = ownCacheCeiling(CODING.workload);
+
 export interface SessionPrice {
   model: Model;
   path: string | undefined;
   /** One coding session with the usual share of input read from cache. */
   cached: number;
+  /** The same session when everything that repeats is read from cache. */
+  best: number;
   full: number;
 }
 
@@ -99,11 +120,45 @@ function priceSession(
   if (!model) return null;
   const cost = (cachedInputShare: number): number =>
     conversationCost(model, CODING.workload, { asOf, cachedInputShare }).total;
-  return { model, path: paths[model.id], cached: cost(SUGGESTED_CACHE_SHARE), full: cost(0) };
+  return {
+    model,
+    path: paths[model.id],
+    cached: cost(SUGGESTED_CACHE_SHARE),
+    // Everything new is written once, which is what the engine charges.
+    best: cost(MOST_CACHED),
+    full: cost(0),
+  };
 }
 
 /** Whole sessions a month at which the API bill reaches the plan's price. */
 export const breakEven = (planUsd: number, session: number): number => Math.ceil(planUsd / session);
+
+/** A plan's price as its vendor writes it: "$20", "$199.99". */
+const planPrice = (value: number): string => `$${Number.isInteger(value) ? value : value.toFixed(2)}`;
+
+const list = new Intl.ListFormat('en-US');
+
+/** How a credit changes the sums, for somebody who would spend all of it anyway. */
+export function creditWords(vendor: PlanVendor, everyday: SessionPrice | null): string {
+  const withCredit = vendor.plans.flatMap((plan) =>
+    plan.creditUsd === undefined ? [] : [{ name: plan.name, net: plan.usd - plan.creditUsd }],
+  );
+  const free = withCredit.filter((plan) => plan.net <= 0).map((plan) => plan.name);
+  const rest = everyday ? withCredit.filter((plan) => plan.net > 0) : [];
+  const when = 'If you would spend the whole credit on the API anyway,';
+  return [
+    ...(free.length > 0
+      ? [
+          `${when} ${list.format(free)} ${free.length === 1 ? 'costs' : 'cost'} you nothing extra, and coding on the plan saves money from the first session. If you would not use it, ignore it: the break-even above stands.`,
+        ]
+      : []),
+    ...(rest.length > 0
+      ? [
+          `${when} the break-even on ${everyday!.model.displayName} falls to ${list.format(rest.map((plan) => `${formatCount(breakEven(plan.net, everyday!.cached))} sessions for ${plan.name}`))}.`,
+        ]
+      : []),
+  ].join(' ');
+}
 
 export function renderPlanPage(
   vendors: readonly PlanVendor[],
@@ -138,7 +193,15 @@ export function renderPlanPage(
   const starters = priced.flatMap(({ vendor, everyday }) => {
     const plan = vendor.plans.find((entry) => entry.usd === 20);
     return plan && everyday
-      ? [{ name: `${vendor.name} ${plan.name}`, row: everyday, at: breakEven(plan.usd, everyday.cached) }]
+      ? [
+          {
+            name: `${vendor.name} ${plan.name}`,
+            row: everyday,
+            at: breakEven(plan.usd, everyday.cached),
+            low: breakEven(plan.usd, everyday.full),
+            high: breakEven(plan.usd, everyday.best),
+          },
+        ]
       : [];
   });
   const same = starters.every((s) => s.at === starters[0]!.at);
@@ -152,6 +215,12 @@ export function renderPlanPage(
         .join(', and ');
   const answer = `${starters.length > 0 ? `On ${today}, a $20 plan costs the same as ${startWords}.` : `As of ${today}, it depends on how many sessions you run.`} Do less than the break-even and the API is cheaper. Do more and the plan is cheaper, as long as you stay inside its limits, which most vendors do not publish.`;
 
+  const range = starters.map(
+    (s) =>
+      `For ${s.name} at $20, the break-even on ${s.row.model.displayName} is ${formatCount(s.low)} sessions with no caching, ${formatCount(s.at)} at ${formatPercent(SUGGESTED_CACHE_SHARE)} and ${formatCount(s.high)} at ${formatPercent(MOST_CACHED)}.`,
+  );
+  const cheaper = vendors.flatMap((vendor) => (vendor.cheaper ? [vendor.cheaper] : []));
+
   const tokens = sessionTokens(CODING.workload);
   const cell = (plan: { usd: number }, row: SessionPrice | null): string => {
     if (!row) return '<td class="num">none listed</td>';
@@ -159,25 +228,31 @@ export function renderPlanPage(
     return `<td class="num">${formatCount(at)}<br /><span class="small muted">${(at / WORK_DAYS).toFixed(1)} a workday</span></td>`;
   };
   const tables = priced
-    .map(
-      ({ vendor, everyday, top }) => `
+    .map(({ vendor, everyday, top }) => {
+      const { credit } = vendor;
+      return `
         <h3>${escapeHtml(vendor.name)}</h3>
         <p>Covers ${escapeHtml(vendor.covers)}. ${escapeHtml(vendor.limits)} <a href="${escapeHtml(vendor.url)}" rel="nofollow noopener">Source</a>, read ${formatDay(vendor.readOn)}.</p>
         <div class="tablewrap" tabindex="0">
           <table>
             <caption class="cap">${escapeHtml(vendor.name)}: break-even sessions a month, by model</caption>
-            <thead><tr><th scope="col">Plan</th><th scope="col" class="num">Price a month</th>${vendor.exact ? '<th scope="col" class="num">API use included</th>' : ''}<th scope="col" class="num">${everyday ? escapeHtml(everyday.model.displayName) : 'Everyday model'}</th>${vendor.top ? `<th scope="col" class="num">${top ? escapeHtml(top.model.displayName) : 'Top model'}</th>` : ''}</tr></thead>
+            <thead><tr><th scope="col">Plan</th><th scope="col" class="num">Price a month</th>${vendor.exact ? '<th scope="col" class="num">Use included</th>' : ''}${credit ? '<th scope="col" class="num">API credit a month</th>' : ''}<th scope="col" class="num">${everyday ? escapeHtml(everyday.model.displayName) : 'Everyday model'}</th>${vendor.top ? `<th scope="col" class="num">${top ? escapeHtml(top.model.displayName) : 'Top model'}</th>` : ''}</tr></thead>
             <tbody>
 ${vendor.plans
   .map(
     (plan) =>
-      `              <tr><td>${escapeHtml(plan.name)}</td><td class="num">${formatMoney(plan.usd)}</td>${vendor.exact ? `<td class="num">${formatMoney(plan.includedUsd!)}</td>` : ''}${cell(plan, everyday)}${vendor.top ? cell(plan, top) : ''}</tr>`,
+      `              <tr><td>${escapeHtml(plan.name)}</td><td class="num">${planPrice(plan.usd)}</td>${vendor.exact ? `<td class="num">${planPrice(plan.includedUsd!)}</td>` : ''}${credit ? `<td class="num">${plan.creditUsd === undefined ? 'none' : planPrice(plan.creditUsd)}</td>` : ''}${cell(plan, everyday)}${vendor.top ? cell(plan, top) : ''}</tr>`,
   )
   .join('\n')}
             </tbody>
           </table>
-        </div>`,
-    )
+        </div>${
+          credit
+            ? `
+        <p>${escapeHtml(credit.covers)} <a href="${escapeHtml(credit.url)}" rel="nofollow noopener">Credit terms</a>, read ${formatDay(vendor.readOn)}. ${escapeHtml(creditWords(vendor, everyday))}</p>`
+            : ''
+        }`;
+    })
     .join('\n');
 
   const sessions = [
@@ -188,8 +263,10 @@ ${vendor.plans
     ).values(),
   ].sort((a, b) => a.cached - b.cached);
   const example = catalog.models.find((m) => m.id === EXAMPLE_MODEL && m.status === 'current');
+  const cheaperHours = example ? offPeak(example.pricing) : null;
+  const billions = (perMillion: number): string => (EXAMPLE_RENT / perMillion / 1_000).toFixed(1);
   const exampleWords = example
-    ? ` For example, ${escapeHtml(example.displayName)} costs $${blendedPricing(example.pricing).toFixed(2)} per million tokens through the API, counting three tokens read for each one written. If a server for it cost you ${formatMoney(EXAMPLE_RENT)} a month (our assumption, not a quote), you would need about ${(EXAMPLE_RENT / blendedPricing(example.pricing) / 1_000).toFixed(1)} billion tokens a month to break even, before any of the work of running it.`
+    ? ` For example, ${escapeHtml(example.displayName)} costs $${blendedPricing(example.pricing).toFixed(2)} per million tokens through the API${cheaperHours ? ' at peak hours' : ''}, counting three tokens read for each one written. If a server for it cost you ${formatMoney(EXAMPLE_RENT)} a month (our assumption, not a quote), you would need about ${billions(blendedPricing(example.pricing))} billion tokens a month to break even, before any of the work of running it.${cheaperHours ? ` At other times the API costs ${cheaperHours.percentOff}% less, and you would need about ${billions(blendedPricing(example.pricing) * cheaperHours.multiplier)} billion.` : ''}`
     : '';
 
   const body = `      ${breadcrumbHtml(ctx, crumbs)}
@@ -205,7 +282,13 @@ ${vendor.plans
         <p>
           ${escapeHtml(CODING.shape)} That adds up to ${formatCount(tokens.inputTokens)} tokens read and
           ${formatCount(tokens.outputTokens)} written, because each step sends the earlier ones again. We assume
-          ${formatPercent(SUGGESTED_CACHE_SHARE)} of the reading comes from the vendor’s cache at its lower price.
+          ${formatPercent(SUGGESTED_CACHE_SHARE)} of the reading comes from the vendor’s cache at its lower price, and we add one charge
+          for writing the cache where the vendor publishes one.
+        </p>
+        <p>
+          That share is a guess. Up to ${formatPercent(MOST_CACHED)} of this session repeats earlier steps. The more your tool
+          caches, the less the API costs and the later a plan pays off. ${escapeHtml(range.join(' '))}
+          The ${formatPercent(MOST_CACHED)} figure includes writing each new token to the cache once, where the vendor charges for it.
         </p>
         <p>
           Real sessions vary a lot. One that works through a large codebase can use many times more, and then a plan
@@ -214,9 +297,9 @@ ${vendor.plans
         <div class="tablewrap" tabindex="0">
           <table>
             <caption class="cap">One coding session, paid through the API</caption>
-            <thead><tr><th scope="col">Model</th><th scope="col" class="num">With caching</th><th scope="col" class="num">Without</th></tr></thead>
+            <thead><tr><th scope="col">Model</th><th scope="col" class="num">No caching</th><th scope="col" class="num">${formatPercent(SUGGESTED_CACHE_SHARE)} cached</th><th scope="col" class="num">${formatPercent(MOST_CACHED)} cached</th></tr></thead>
             <tbody>
-${sessions.map((row) => `              <tr><td>${link(row)}</td><td class="num">${formatMoney(row.cached)}</td><td class="num">${formatMoney(row.full)}</td></tr>`).join('\n')}
+${sessions.map((row) => `              <tr><td>${link(row)}</td><td class="num">${formatMoney(row.full)}</td><td class="num">${formatMoney(row.cached)}</td><td class="num">${formatMoney(row.best)}</td></tr>`).join('\n')}
             </tbody>
           </table>
         </div>
@@ -226,6 +309,11 @@ ${sessions.map((row) => `              <tr><td>${link(row)}</td><td class="num">
         <p>
           Each number is how many sessions a month would cost as much through the API as the plan costs. It is not how
           many sessions the plan lets you run, which most vendors describe only in words or wide ranges. “A workday” divides by ${WORK_DAYS} days.
+        </p>
+        <p>
+          Some plans also come with a separate monthly credit for the vendor’s API. It is meant for software you
+          build, not for coding on the plan, so these numbers leave it out. It matters if you would have paid for
+          that API use anyway.${cheaper.length > 0 ? ` We leave out the cheapest paid levels: ${escapeHtml(list.format(cheaper))}.` : ''}
         </p>
 ${tables}
 

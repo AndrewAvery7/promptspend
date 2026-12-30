@@ -1,5 +1,5 @@
 {
-  "note": "Coding plans compared with API prices on /subscription-or-api/. Every price and limit here was read on the vendor's own page on the day in readOn. Reread them all together: the build warns when the oldest is more than 45 days old.",
+  "note": "Coding plans compared with API prices on /subscription-or-api/. Every price, limit and credit here was read on the vendor's own page on the day in readOn. Reread them all together: the build warns when the oldest is more than 45 days old.",
   "vendors": [
     {
       "name": "Claude",
@@ -12,9 +12,13 @@
       "top": "claude-opus-5-6",
       "plans": [
         { "name": "Pro", "usd": 20 },
-        { "name": "Max", "usd": 100 },
-        { "name": "Ultra", "usd": 200 }
-      ]
+        { "name": "Max", "usd": 100, "creditUsd": 100 },
+        { "name": "Ultra", "usd": 200, "creditUsd": 200 }
+      ],
+      "credit": {
+        "covers": "The credit pays for the Claude API, including agents you build with the Claude Agent SDK. Anthropic says it does not pay for Claude Code or for use beyond the plan’s limits. You claim it after seven days on the plan, and what you do not use expires each month.",
+        "url": "https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans"
+      }
     },
     {
       "name": "ChatGPT",
@@ -27,17 +31,22 @@
       "top": "gpt-6.3-astra",
       "plans": [
         { "name": "Plus", "usd": 20 },
-        { "name": "Pro, first level", "usd": 100 },
-        { "name": "Pro, second level", "usd": 200 },
-        { "name": "Pro, third level", "usd": 500 }
-      ]
+        { "name": "Pro (first level)", "usd": 100, "creditUsd": 100 },
+        { "name": "Pro (second level)", "usd": 200, "creditUsd": 200 },
+        { "name": "Pro (third level)", "usd": 500, "creditUsd": 500 }
+      ],
+      "credit": {
+        "covers": "The credit pays for OpenAI’s API in your own apps. OpenAI says it does not pay for Codex through an API key and does not raise Codex limits. You claim it after seven days on the plan, and what you do not use expires each month.",
+        "url": "https://developers.openai.com/api/docs/guides/chatgpt-api-credits"
+      },
+      "cheaper": "ChatGPT Go"
     },
     {
       "name": "GitHub Copilot",
       "covers": "Copilot in your editor and on GitHub",
       "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
       "readOn": "2026-12-29",
-      "limits": "The exception: each plan includes a stated number of credits, one credit is one cent, and models are charged at their API rates. So the plan wins once you use more than its price, up to the amount included. Unused credits do not carry over, and GitHub says part of the amount can change.",
+      "limits": "Each plan includes a stated number of credits. One credit is one cent, and models are charged at their API rates. The plan saves you money once a month’s use passes its price. Past the included amount, you stop or pay for more. Unused credits do not carry over, and GitHub says part of the amount can change.",
       "exact": true,
       "everyday": "claude-sonnet-5-6",
       "top": "claude-opus-5-6",
@@ -57,17 +66,22 @@
       "everyday": "gemini-gemini-4-helium-eap",
       "top": "gemini-gemini-4-neon",
       "plans": [
-        { "name": "Pro", "usd": 19.99 },
-        { "name": "Ultra, first level", "usd": 99.99 },
-        { "name": "Ultra, second level", "usd": 199.99 }
-      ]
+        { "name": "Pro", "usd": 19.99, "creditUsd": 10 },
+        { "name": "Ultra (first level)", "usd": 99.99, "creditUsd": 40 },
+        { "name": "Ultra (second level)", "usd": 199.99, "creditUsd": 100 }
+      ],
+      "credit": {
+        "covers": "The credit is for Google Cloud, and Google says it can go toward AI Studio and the Gemini API. You must join the Google Developer Program to get it. The pages we read do not say whether it can pay for Antigravity.",
+        "url": "https://developers.google.com/program/plans-and-pricing"
+      },
+      "cheaper": "Google AI Plus"
     },
     {
       "name": "Grok",
       "covers": "Grok Build and the Grok apps",
       "url": "https://grok.com/pricing",
       "readOn": "2026-12-29",
-      "limits": "No exact limit is published. Levels are described as multiples of one another. Models from other companies are charged separately.",
+      "limits": "No exact limit is published. Levels are described as multiples of one another. Models from other companies are charged separately. Paid plans can use the Grok API, but that use is billed on top at the standard rates, so no API credit is included.",
       "exact": false,
       "everyday": "xai-grok-4.7",
       "top": null,
@@ -75,7 +89,8 @@
         { "name": "Premium", "usd": 30 },
         { "name": "Super", "usd": 100 },
         { "name": "Ultra", "usd": 200 }
-      ]
+      ],
+      "cheaper": "Grok Plus"
     }
   ]
 }
