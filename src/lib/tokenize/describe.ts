@@ -1,5 +1,11 @@
 import type { Model } from '@/lib/pricing/types';
-import { estimateTokens } from '../../../packages/core/src/tokenize/estimate';
+import {
+  characterMix,
+  estimateFromMix,
+  KIND_WORDS,
+  textKind,
+} from '../../../packages/core/src/tokenize/estimate';
+import type { TokenizerSpec } from '../../../packages/core/src/pricing/types';
 import type { Encoding } from './encoder';
 
 export type CountMethod = 'exact' | 'estimate';
@@ -26,6 +32,21 @@ export type ExactCount = number | 'unavailable' | 'too-slow';
 export const FRAMING_CAVEAT =
   'Counts the text only. A real request also bills message framing, tool definitions and any images.';
 
+/**
+ * An estimate for a family without a tokenizer of its own, with what was
+ * assumed about the text in front of where the figures come from.
+ */
+function estimated(text: string, tokenizer: TokenizerSpec | undefined, fallback: string): TokenCount {
+  const mix = characterMix(text);
+  const kind = textKind(mix, tokenizer);
+  const note = (tokenizer?.kind === 'approx' && tokenizer.note) || fallback;
+  return {
+    tokens: estimateFromMix(mix, tokenizer),
+    method: 'estimate',
+    note: kind ? `Read as ${KIND_WORDS[kind]}. ${note}` : note,
+  };
+}
+
 const NO_COUNT = {
   unavailable: 'Estimate — tokenizer could not be loaded, fell back to a calibrated ratio',
   'too-slow': 'Estimate — this text took too long to count exactly, fell back to a calibrated ratio',
@@ -44,16 +65,12 @@ export async function countWith(
 
   const { tokenizer } = model;
   if (tokenizer.kind !== 'tiktoken') {
-    return {
-      tokens: estimateTokens(text, tokenizer),
-      method: 'estimate',
-      note: tokenizer.note ?? 'Estimate — calibrated characters-per-token ratio for this family',
-    };
+    return estimated(text, tokenizer, 'Estimate — calibrated characters-per-token ratio for this family');
   }
 
   const exact = await count(text, tokenizer.encoding);
   if (typeof exact !== 'number') {
-    return { tokens: estimateTokens(text), method: 'estimate', note: NO_COUNT[exact] };
+    return estimated(text, undefined, NO_COUNT[exact]);
   }
   return exactCount(exact, tokenizer.encoding);
 }
@@ -69,12 +86,7 @@ export function exactCount(tokens: number, encoding: Encoding): TokenCount {
 
 /** Synchronous estimate for a model, for live typing before the encoder lands. */
 export function estimateForModel(text: string, model: Model): TokenCount {
-  return {
-    tokens: estimateTokens(text, model.tokenizer),
-    method: 'estimate',
-    note:
-      model.tokenizer.kind === 'tiktoken'
-        ? 'Estimate — exact count loading…'
-        : (model.tokenizer.note ?? 'Estimate — calibrated ratio for this family'),
-  };
+  return model.tokenizer.kind === 'tiktoken'
+    ? estimated(text, undefined, 'Estimate — exact count loading…')
+    : estimated(text, model.tokenizer, 'Estimate — calibrated ratio for this family');
 }

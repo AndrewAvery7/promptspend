@@ -10,11 +10,12 @@
  *
  * Anthropic's tokenizer is not public, so the calculator estimates Claude tokens
  * from the number of characters: one pair of ratios up to Claude 4.6, a denser
- * pair from 4.7. The ordinary-text ratio is a middle figure for mixed text and the
- * Chinese and Japanese ones were set from the measurement of 2026-12-30. This
- * measures them on the texts taken together: prose, code and JSON for the first,
- * the texts of each language for the others. It changes no ratio, no price and no page: what to do about a
- * difference is a person's decision.
+ * pair from 4.7. Since the measurement of 2026-12-30 each family has a figure for
+ * plain English, one for code and JSON, one for Chinese and one for Japanese, and
+ * a middle figure for text the calculator cannot read (a typed count). This judges
+ * each of the four on its own texts taken together and shows the mix of plain
+ * English, code and JSON for information. It changes no ratio, no price and no
+ * page: what to do about a difference is a person's decision.
  *
  * Run by .github/workflows/check-claude-token-ratio.yml.
  */
@@ -49,8 +50,11 @@ export const MODELS = [
  */
 export const TOLERANCE = 0.05;
 
-/** The totals: what a mix of everyday text comes to, and what each language comes to. */
-export const ORDINARY_TOGETHER = 'Ordinary text together (prose, code, JSON)';
+/** The totals that are judged: one per figure the calculator uses on pasted text. */
+export const PROSE_TOGETHER = 'Plain English together';
+export const CODE_TOGETHER = 'Code and JSON together';
+/** Shown, not judged: the mix the middle figure stands for when no text is read. */
+export const ORDINARY_TOGETHER = 'Plain English, code and JSON together';
 export const CHINESE_TOGETHER = 'Chinese together';
 export const JAPANESE_TOGETHER = 'Japanese together';
 /** Shown, not judged: the calculator has no figure of its own for Korean. */
@@ -68,7 +72,7 @@ export interface Row {
   /** Tokens the calculator's own function gives for the same text. */
   estimated: number;
   /** The calculator number this row tests; null when the row is only shown. */
-  judges: 'charsPerToken' | 'cjkCharsPerToken' | 'japaneseCharsPerToken' | null;
+  judges: 'proseCharsPerToken' | 'codeCharsPerToken' | 'cjkCharsPerToken' | 'japaneseCharsPerToken' | null;
 }
 
 /** +0.10: the calculator says 10% more tokens than Anthropic counts. Equally, how far
@@ -132,14 +136,17 @@ export async function measure(client: Anthropic, catalog: Pick<PricingCatalog, '
         judges,
       };
     };
-    const pool = (name: TokenSample['pool']) => own.filter((_row, at) => TOKEN_SAMPLES[at]!.pool === name);
+    const pool = (...names: TokenSample['pool'][]) =>
+      own.filter((_row, at) => names.includes(TOKEN_SAMPLES[at]!.pool));
     rows.push(
       ...own,
-      total(ORDINARY_TOGETHER, pool('ordinary'), 'charsPerToken'),
+      total(PROSE_TOGETHER, pool('prose'), 'proseCharsPerToken'),
+      total(CODE_TOGETHER, pool('code'), 'codeCharsPerToken'),
+      total(ORDINARY_TOGETHER, pool('prose', 'code'), null),
       total(CHINESE_TOGETHER, pool('chinese'), 'cjkCharsPerToken'),
       total(JAPANESE_TOGETHER, pool('japanese'), 'japaneseCharsPerToken'),
       total(KOREAN_TOGETHER, pool('korean'), null),
-      total('Every text together', own, null),
+      total('Every text together', pool('prose', 'code', 'chinese', 'japanese', 'korean', null), null),
     );
   }
   return rows;
@@ -189,7 +196,7 @@ export function toIssue(rows: readonly Row[], today: string): RollingIssue {
     outro:
       `<details><summary>Every measurement</summary>\n\n${HEADER}\n${rows.map(line).join('\n')}\n\n${denser(rows)}\n\n</details>\n\n` +
       'To correct a ratio, change `tokenizer` on the two Anthropic families in `data/models-allowlist.json` ' +
-      '(`charsPerToken` for ordinary text, `cjkCharsPerToken` for Chinese, `japaneseCharsPerToken` for Japanese) and the wording that says where it comes from. ' +
+      '(`proseCharsPerToken` for plain English, `codeCharsPerToken` for code and JSON, `cjkCharsPerToken` for Chinese, `japaneseCharsPerToken` for Japanese) and the wording that says where it comes from. ' +
       'Every Claude estimate on the site and in the app moves with it. The issue closes itself when a ' +
       'measurement is back within the limit.',
     resolved: `Every judged ratio is within ${TOLERANCE * 100}% of the count again (measured ${today}).`,
@@ -226,9 +233,10 @@ export async function run(options: RunOptions): Promise<Row[] | 'skipped'> {
   console.log(report);
   await options.summarize(
     `### Claude tokens: measured against the calculator (${options.today})\n\n${report}\n\n` +
-      `The verdict allows ${TOLERANCE * 100}%. One average cannot fit every kind of text, so the ordinary-text ratio is judged ` +
-      'on prose, code and JSON taken together, which is what the site says it describes, and the Chinese and Japanese ' +
-      'ratios on the texts of each language taken together. Each single text, and Korean, is shown for information.\n',
+      `The verdict allows ${TOLERANCE * 100}%. Each figure the calculator uses on pasted text is judged on its own texts taken ` +
+      "together: plain English, code and JSON, Chinese, Japanese. The estimate is the calculator's own, so it includes its " +
+      'reading of which lines are code. The mix of plain English, code and JSON (what the middle figure stands for when ' +
+      'only a count is typed), each single text, the hold-out texts and Korean are shown for information.\n',
   );
   options.file(toIssue(rows, options.today));
   return rows;

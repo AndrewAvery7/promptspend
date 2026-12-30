@@ -1384,7 +1384,9 @@ ${page.alternatives
       'Token counting',
       model.tokenizer.kind === 'tiktoken'
         ? `Exact, via <code>${escapeHtml(model.tokenizer.encoding)}</code>`
-        : `Estimated at ~${escapeHtml(String(model.tokenizer.charsPerToken))} characters per token${model.tokenizer.note ? ` (${escapeHtml(model.tokenizer.note)})` : ''}`,
+        : model.tokenizer.proseCharsPerToken && model.tokenizer.note
+          ? escapeHtml(model.tokenizer.note)
+          : `Estimated at ~${escapeHtml(String(model.tokenizer.charsPerToken))} characters per token${model.tokenizer.note ? ` (${escapeHtml(model.tokenizer.note)})` : ''}`,
     ],
     ['Batch API', batchFact(model)],
     ...(page.aliases.length > 0
@@ -2975,8 +2977,10 @@ ${rows}
           For OpenAI-family models this page runs the real tokenizer in your browser, so the count is exact
           for the text. For other families the vendor&rsquo;s tokenizer is not available in a browser, so
           the count is an estimate from a calibrated characters-per-token ratio, and it is labeled as one.
-          For Claude that ratio is a middle figure for mixed text: plain English usually uses fewer tokens
-          than the estimate, and code and JSON more.
+          For Claude the page reads the text line by line and uses a measured figure for plain English and
+          another for code and JSON, because code uses more tokens for the same number of characters. It says
+          next to the count what the text was read as. Other languages written in Latin letters are counted
+          with the plain-English figure, which was not measured for them.
         </p>
 
         <h2>What the count leaves out</h2>
@@ -3166,14 +3170,17 @@ ${longNotes}
 
         <h2>How close is the token count?</h2>
         <p>
-          A count made from pasted text here is an estimate, from an average number of characters per token:
-          3.6 for Claude up to 4.6 and 2.8 for Claude 4.7 and later. Those two numbers are a middle figure
-          for mixed text, not a measurement of yours. On December 30, 2026 we had Anthropic&rsquo;s own
-          counter count 16 texts written for the purpose. Plain English came to 3.9 to 4.9 characters per
-          token on the older models and 2.9 to 3.5 on the newer ones, so it usually uses fewer tokens than
-          the estimate. Code and JSON came to 2.5 to 3.1 and 1.9 to 2.5, so they use more. All of those texts
-          together used about 10% more tokens than the estimate. Chinese came to 0.88 characters per token
-          on both and Japanese to 1.07, and the estimate uses those figures. Anthropic calls its counter an estimate too. For a
+          A count made from pasted text here is an estimate, from the number of characters. On December 30,
+          2026 we had Anthropic&rsquo;s own counter count texts written for the purpose, and the estimate uses
+          what it found. Plain English came to 4.45 characters per token on Claude up to 4.6 and 3.30 on
+          Claude 4.7 and later (single texts ran from 3.9 to 4.9 and from 2.9 to 3.5). Code and JSON came to
+          2.82 and 2.21 (2.5 to 3.1 and 1.9 to 2.5). Chinese came to 0.88 on both and Japanese to 1.07. The
+          page reads your text line by line, counts lines dense with symbols as code and the rest as plain
+          text, and says next to the count what it read. On eight more texts the rule had never seen, the
+          estimate missed Anthropic&rsquo;s count by 7% to 8% on average and by 21% at worst; one figure for
+          everything missed by 15% to 17% on average. A text too short to tell uses a middle figure, 3.6 or
+          2.8. Languages other than English, Chinese and Japanese were not measured. Anthropic calls its
+          counter an estimate too. For a
           closer number, Anthropic&rsquo;s
           <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting" rel="nofollow noopener">token counting endpoint</a>
           is free with an API key. What you are billed is the <code>usage</code> in the response.

@@ -24,7 +24,12 @@ export type TokenizerSpec =
   | { kind: 'tiktoken'; encoding: 'o200k_base' | 'cl100k_base' }
   | {
       kind: 'approx';
+      /** Non-CJK text: the middle figure, used wherever the text itself is not read. */
       charsPerToken: number;
+      /** Plain writing, where measured. Used with `codeCharsPerToken`, never alone. */
+      proseCharsPerToken?: number;
+      /** Source code and JSON, where measured. */
+      codeCharsPerToken?: number;
       /** Chinese, and Japanese too unless `japaneseCharsPerToken` is given. */
       cjkCharsPerToken: number;
       /** CJK characters of a text that has kana in it, where that was measured. */
@@ -386,6 +391,8 @@ function validateTokenizer(label: string, spec: unknown): string[] {
     charsPerToken?: unknown;
     cjkCharsPerToken?: unknown;
     japaneseCharsPerToken?: unknown;
+    proseCharsPerToken?: unknown;
+    codeCharsPerToken?: unknown;
   };
 
   if (t.kind === 'tiktoken') {
@@ -393,12 +400,22 @@ function validateTokenizer(label: string, spec: unknown): string[] {
       errors.push(`${label}: tokenizer.encoding must be one of ${ENCODINGS.join(', ')}`);
     }
   } else if (t.kind === 'approx') {
-    for (const key of ['charsPerToken', 'cjkCharsPerToken', 'japaneseCharsPerToken'] as const) {
+    const required: readonly string[] = ['charsPerToken', 'cjkCharsPerToken'];
+    for (const key of [
+      'charsPerToken',
+      'cjkCharsPerToken',
+      'japaneseCharsPerToken',
+      'proseCharsPerToken',
+      'codeCharsPerToken',
+    ] as const) {
       const ratio = t[key];
-      if (key === 'japaneseCharsPerToken' && ratio === undefined) continue;
+      if (!required.includes(key) && ratio === undefined) continue;
       if (typeof ratio !== 'number' || !Number.isFinite(ratio) || ratio <= 0 || ratio > 20) {
         errors.push(`${label}: tokenizer.${key} must be a plausible ratio (0–20)`);
       }
+    }
+    if ((t.proseCharsPerToken === undefined) !== (t.codeCharsPerToken === undefined)) {
+      errors.push(`${label}: tokenizer.proseCharsPerToken and codeCharsPerToken come together or not at all`);
     }
   } else {
     errors.push(`${label}: tokenizer.kind must be "tiktoken" or "approx"`);

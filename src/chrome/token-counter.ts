@@ -48,6 +48,9 @@ export function tokenizerOf(el: HTMLElement): TokenizerSpec {
     charsPerToken: Number(el.dataset.cpt) || 3.8,
     cjkCharsPerToken: Number(el.dataset.cjk) || 1.5,
     ...(Number(el.dataset.ja) ? { japaneseCharsPerToken: Number(el.dataset.ja) } : {}),
+    ...(Number(el.dataset.pr) && Number(el.dataset.co)
+      ? { proseCharsPerToken: Number(el.dataset.pr), codeCharsPerToken: Number(el.dataset.co) }
+      : {}),
     ...(el.dataset.note ? { note: el.dataset.note } : {}),
   };
 }
@@ -55,7 +58,7 @@ export function tokenizerOf(el: HTMLElement): TokenizerSpec {
 /** Rows and options that share a tokenizer share one count. */
 function tokenizerKey(el: HTMLElement): string {
   return el.dataset.tk === 'approx'
-    ? `approx:${el.dataset.cpt}:${el.dataset.cjk}:${el.dataset.ja ?? ''}`
+    ? `approx:${el.dataset.cpt}:${el.dataset.cjk}:${el.dataset.ja ?? ''}:${el.dataset.pr ?? ''}:${el.dataset.co ?? ''}`
     : (el.dataset.tk ?? '');
 }
 

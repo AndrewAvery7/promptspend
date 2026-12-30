@@ -191,6 +191,22 @@ describe('validateCatalog', () => {
     }
   });
 
+  it('accepts figures for plain text and for code only as a pair of plausible numbers', () => {
+    const withKinds = (extra: Record<string, unknown>) => ({
+      ...CATALOG,
+      models: CATALOG.models.map((model, at) =>
+        at === 0 ? { ...model, tokenizer: { ...model.tokenizer, ...extra } } : model,
+      ),
+    });
+    expect(validateCatalog(withKinds({ proseCharsPerToken: 4.45, codeCharsPerToken: 2.82 }))).toEqual([]);
+    expect(validateCatalog(withKinds({ proseCharsPerToken: 4.45 }))).toContainEqual(
+      expect.stringContaining('come together or not at all'),
+    );
+    expect(validateCatalog(withKinds({ proseCharsPerToken: 4.45, codeCharsPerToken: 0 }))).toContainEqual(
+      expect.stringContaining('tokenizer.codeCharsPerToken must be a plausible ratio'),
+    );
+  });
+
   it('rejects an alias pointing at a model that is not in the catalog', () => {
     const broken = {
       ...CATALOG,

@@ -17,14 +17,15 @@ export interface TokenSample {
   id: string;
   name: string;
   /**
-   * The group whose total is judged: `ordinary` is English prose, source code and
-   * JSON together, which is what the calculator's `charsPerToken` claims to be (a
-   * middle figure for mixed text); `chinese` is text that is all Chinese, for
-   * `cjkCharsPerToken`. Null for a text that belongs to neither (Chinese with Latin
-   * terms in it, Japanese). No single text is judged: one average cannot fit both
-   * prose and code.
+   * The group whose total is judged, each against the calculator's figure for it:
+   * `prose` is plain English (`proseCharsPerToken`), `code` is source code and
+   * JSON (`codeCharsPerToken`), `chinese` is text that is all Chinese
+   * (`cjkCharsPerToken`), `japanese` all Japanese (`japaneseCharsPerToken`).
+   * `korean` and `holdout` are shown and judge nothing. Null for a text that
+   * belongs to no group (Chinese or Japanese with Latin terms in it). No single
+   * text is judged: one average cannot fit every text of a kind.
    */
-  pool: 'ordinary' | 'chinese' | 'japanese' | 'korean' | 'holdout' | null;
+  pool: 'prose' | 'code' | 'chinese' | 'japanese' | 'korean' | 'holdout' | null;
   text: string;
 }
 
@@ -821,36 +822,36 @@ More detail on every option is in docs/configuration.md, and the answers to comm
 `;
 
 export const TOKEN_SAMPLES: readonly TokenSample[] = [
-  { id: 'prose', name: 'English prose', pool: 'ordinary', text: PROSE.trim() },
-  { id: 'code', name: 'Source code', pool: 'ordinary', text: CODE.trim() },
+  { id: 'prose', name: 'English prose', pool: 'prose', text: PROSE.trim() },
+  { id: 'code', name: 'Source code', pool: 'code', text: CODE.trim() },
   { id: 'chinese', name: 'Chinese', pool: 'chinese', text: CHINESE },
-  { id: 'json', name: 'JSON', pool: 'ordinary', text: JSON_MIXED.trim() },
+  { id: 'json', name: 'JSON', pool: 'code', text: JSON_MIXED.trim() },
   {
     id: 'prose-technical',
     name: 'English prose, explaining',
-    pool: 'ordinary',
+    pool: 'prose',
     text: PROSE_TECHNICAL.trim(),
   },
   {
     id: 'prose-conversation',
     name: 'English prose, conversation',
-    pool: 'ordinary',
+    pool: 'prose',
     text: PROSE_CONVERSATION.trim(),
   },
   {
     id: 'code-go-shell',
     name: 'Source code, Go and shell',
-    pool: 'ordinary',
+    pool: 'code',
     text: CODE_GO_SHELL.trim(),
   },
   {
     id: 'code-web-java',
     name: 'Source code, HTML, CSS and Java',
-    pool: 'ordinary',
+    pool: 'code',
     text: CODE_WEB_JAVA.trim(),
   },
-  { id: 'json-compact', name: 'JSON, one line', pool: 'ordinary', text: JSON_COMPACT },
-  { id: 'json-config', name: 'JSON, settings', pool: 'ordinary', text: JSON_CONFIG.trim() },
+  { id: 'json-compact', name: 'JSON, one line', pool: 'code', text: JSON_COMPACT },
+  { id: 'json-config', name: 'JSON, settings', pool: 'code', text: JSON_CONFIG.trim() },
   { id: 'chinese-news', name: 'Chinese, news', pool: 'chinese', text: CHINESE_NEWS },
   {
     id: 'chinese-conversation',

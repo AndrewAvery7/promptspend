@@ -13,7 +13,13 @@ import {
 } from '@/lib/engine/cost';
 import { defaultSelection, isSelectableId } from '@/lib/select/default-models';
 import { exampleModels, type ExampleTier } from '@/lib/select/example-models';
-import { characterMix, estimateFromMix, type CharacterMix } from '../../packages/core/src/tokenize/estimate';
+import {
+  characterMix,
+  estimateFromMix,
+  textKind,
+  type CharacterMix,
+  type TextKind,
+} from '../../packages/core/src/tokenize/estimate';
 import { countTokens } from '@/lib/tokenize/background';
 import { modelsFromLink } from '@/lib/url/link-models';
 import {
@@ -43,6 +49,8 @@ export interface ModelTokens {
   user: number;
   output: number;
   method: 'exact' | 'estimate';
+  /** What each estimated paste was read as, where the model's family tells plain text from code. */
+  kinds: Partial<Record<FieldKey, TextKind>>;
 }
 
 /**
@@ -240,6 +248,7 @@ export function useEstimator(catalog: Catalog) {
   const tokensForModel = useCallback(
     (model: Model): ModelTokens => {
       let method: ModelTokens['method'] = 'exact';
+      const kinds: ModelTokens['kinds'] = {};
       const read = (field: FieldKey, sliderValue: number): number => {
         const state = fields[field];
         if (state.mode !== 'paste') return sliderValue;
@@ -248,6 +257,8 @@ export function useEstimator(catalog: Catalog) {
         const exact = key === null ? undefined : exactCounts.get(key);
         if (exact !== undefined) return exact;
         method = 'estimate';
+        const kind = textKind(measured[field].mix, model.tokenizer);
+        if (kind) kinds[field] = kind;
         return estimateFromMix(measured[field].mix, model.tokenizer);
       };
       return {
@@ -255,6 +266,7 @@ export function useEstimator(catalog: Catalog) {
         user: read('user', scenario.userTokens),
         output: read('output', scenario.outputTokens),
         method,
+        kinds,
       };
     },
     [fields, measured, exactCounts, scenario.systemTokens, scenario.userTokens, scenario.outputTokens],

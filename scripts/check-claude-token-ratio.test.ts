@@ -6,10 +6,13 @@ import { characterMix, estimateTokens } from '../packages/core/src/tokenize/esti
 import type { PricingCatalog } from '../src/lib/pricing/types';
 import {
   CHINESE_TOGETHER,
+  CODE_TOGETHER,
+  isOff,
   JAPANESE_TOGETHER,
   KOREAN_TOGETHER,
   MODELS,
   ORDINARY_TOGETHER,
+  PROSE_TOGETHER,
   ratiosOf,
   run,
   safeMessage,
@@ -80,21 +83,31 @@ describe('the Claude token ratio check', () => {
     expect(summary).not.toContain('**off**');
   });
 
-  it('adds up each group of texts and judges the two totals, never a single text', async () => {
+  it('adds up each group of texts and judges the four totals, never a single text', async () => {
     const { outcome, filed } = await check(counter(() => 1));
     const rows = (outcome as Row[]).filter((row) => row.model === MODELS[0].id);
     const own = rows.slice(0, TOKEN_SAMPLES.length);
-    const counted = (pool: 'ordinary' | 'chinese' | 'japanese' | 'korean') =>
-      own.filter((_row, at) => TOKEN_SAMPLES[at]!.pool === pool).reduce((sum, row) => sum + row.counted, 0);
+    const counted = (...pools: (typeof TOKEN_SAMPLES)[number]['pool'][]) =>
+      own
+        .filter((_row, at) => pools.includes(TOKEN_SAMPLES[at]!.pool))
+        .reduce((sum, row) => sum + row.counted, 0);
     const total = (name: string) => rows.find((row) => row.sample === name)!;
-    expect(total(ORDINARY_TOGETHER).counted).toBe(counted('ordinary'));
+    expect(total(PROSE_TOGETHER).counted).toBe(counted('prose'));
+    expect(total(CODE_TOGETHER).counted).toBe(counted('code'));
+    expect(total(ORDINARY_TOGETHER).counted).toBe(counted('prose', 'code'));
     expect(total(CHINESE_TOGETHER).counted).toBe(counted('chinese'));
     expect(total(JAPANESE_TOGETHER).counted).toBe(counted('japanese'));
     expect(total(KOREAN_TOGETHER).counted).toBe(counted('korean'));
-    expect(total('Every text together').counted).toBe(own.reduce((sum, row) => sum + row.counted, 0));
+    // The hold-out texts test the rule that reads a text; they are in no total.
+    expect(total('Every text together').counted).toBe(
+      own.reduce((sum, row) => sum + row.counted, 0) - counted('holdout'),
+    );
     expect(own.every((row) => row.judges === null)).toBe(true);
     expect(rows.slice(TOKEN_SAMPLES.length).map((row) => row.judges)).toEqual([
-      'charsPerToken',
+      'proseCharsPerToken',
+      'codeCharsPerToken',
+      // The mix is what the middle figure stands for; it is shown, not judged.
+      null,
       'cjkCharsPerToken',
       'japaneseCharsPerToken',
       // Korean has no figure of its own to judge, and neither has everything together.
@@ -106,44 +119,63 @@ describe('the Claude token ratio check', () => {
 
   it('files only the ratio that is off, with its size and direction', async () => {
     const newer = MODELS[1].id;
-    const ordinary = TOKEN_SAMPLES.filter((sample) => sample.pool === 'ordinary').map(
-      (sample) => sample.text,
-    );
+    const code = TOKEN_SAMPLES.filter((sample) => sample.pool === 'code').map((sample) => sample.text);
     const { filed, summary } = await check(
-      counter((model, text) => (model === newer && ordinary.includes(text) ? 1.25 : 1)),
+      counter((model, text) => (model === newer && code.includes(text) ? 1.25 : 1)),
     );
     expect(filed[0]!.title).toBe(TITLE);
-    expect(filed[0]!.items.map((item) => item.key)).toEqual(['4.7 and later:charsPerToken']);
+    expect(filed[0]!.items.map((item) => item.key)).toEqual(['4.7 and later:codeCharsPerToken']);
     // A quarter more tokens than estimated: the estimate is a fifth too low.
-    expect(filed[0]!.items[0]!.line).toContain(ORDINARY_TOGETHER);
+    expect(filed[0]!.items[0]!.line).toContain(CODE_TOGETHER);
     expect(filed[0]!.items[0]!.line).toContain('| -20.0% | **off** |');
     expect(summary).toContain('**off**');
   });
 
   it('notices a gap in either direction, and ignores the texts that belong to neither total', async () => {
-    // Three judged ratios on each of the two models.
-    expect((await check(counter(() => 0.9))).filed[0]!.items).toHaveLength(6);
-    expect((await check(counter(() => 1.1))).filed[0]!.items).toHaveLength(6);
-    const neither = TOKEN_SAMPLES.filter((sample) => sample.pool === null || sample.pool === 'korean').map(
-      (sample) => sample.text,
-    );
+    // Four judged ratios on each of the two models.
+    expect((await check(counter(() => 0.9))).filed[0]!.items).toHaveLength(8);
+    expect((await check(counter(() => 1.1))).filed[0]!.items).toHaveLength(8);
+    const neither = TOKEN_SAMPLES.filter(
+      (sample) => sample.pool === null || sample.pool === 'korean' || sample.pool === 'holdout',
+    ).map((sample) => sample.text);
     expect(neither.length).toBeGreaterThan(0);
     const { filed } = await check(counter((_model, text) => (neither.includes(text) ? 2 : 1)));
     expect(filed[0]!.items).toEqual([]);
   });
 
-  it('lets kinds of text differ widely as long as the mix agrees with the site', async () => {
-    // What was measured: prose well under the estimate, code and JSON well over.
-    const prose = TOKEN_SAMPLES.filter((sample) => sample.id.startsWith('prose')).map(
-      (sample) => sample.text,
-    );
-    const others = TOKEN_SAMPLES.filter((sample) => /^(code|json)/.test(sample.id)).map(
-      (sample) => sample.text,
-    );
-    const skew = (text: string) => (prose.includes(text) ? 0.8 : others.includes(text) ? 1.15 : 1);
-    const lean = await check(counter((_model, text) => skew(text)));
-    expect(lean.filed[0]!.items).toEqual([]);
-    expect(lean.summary).not.toContain('**off**');
+  it('judges plain English and code each on its own, so a mix that agrees hides neither', async () => {
+    // Plain English well under the estimate and code well over: together they can cancel.
+    const prose = TOKEN_SAMPLES.filter((sample) => sample.pool === 'prose').map((sample) => sample.text);
+    const code = TOKEN_SAMPLES.filter((sample) => sample.pool === 'code').map((sample) => sample.text);
+    const skew = (text: string) => (prose.includes(text) ? 0.8 : code.includes(text) ? 1.15 : 1);
+    const { outcome, filed } = await check(counter((_model, text) => skew(text)));
+    expect(filed[0]!.items.map((item) => item.key)).toEqual([
+      '4.6 and earlier:proseCharsPerToken',
+      '4.6 and earlier:codeCharsPerToken',
+      '4.7 and later:proseCharsPerToken',
+      '4.7 and later:codeCharsPerToken',
+    ]);
+    const mix = (outcome as Row[]).filter((row) => row.sample === ORDINARY_TOGETHER);
+    expect(mix.map((row) => row.judges)).toEqual([null, null]);
+  });
+
+  it('finds every published figure within the limit on the counts of 2026-12-30', async () => {
+    // What Anthropic answered that day, older model then newer, in the order of the texts.
+    const fetch = vi.fn(async (_url: unknown, init?: { body?: unknown }) => {
+      const { model, messages } = JSON.parse(String(init?.body)) as {
+        model: string;
+        messages: { content: string }[];
+      };
+      const text = messages[0]!.content;
+      const at = TOKEN_SAMPLES.findIndex((sample) => sample.text === text);
+      const tokens = text === 'a' ? 1 : COUNTED_2026_12_30[at]![model === MODELS[0].id ? 0 : 1]!;
+      return Response.json({ input_tokens: tokens + WRAPPER });
+    });
+    const { outcome, filed } = await check(fetch);
+    expect(filed[0]!.items).toEqual([]);
+    const rows = outcome as Row[];
+    expect(rows.filter((row) => row.judges !== null)).toHaveLength(8);
+    expect(rows.some(isOff)).toBe(false);
   });
 
   it.each([undefined, ''])('says it was skipped without a key (%j) and asks nobody', async (key) => {
@@ -189,6 +221,40 @@ describe('the Claude token ratio check', () => {
   });
 });
 
+/** Tokens counted on 2026-12-30: [4.6 and earlier, 4.7 and later], one pair per text, in order. */
+const COUNTED_2026_12_30: readonly (readonly [number, number])[] = [
+  [575, 764],
+  [726, 967],
+  [792, 791],
+  [409, 485],
+  [465, 653],
+  [554, 731],
+  [731, 983],
+  [971, 1181],
+  [760, 1013],
+  [524, 627],
+  [554, 553],
+  [578, 577],
+  [1174, 1173],
+  [621, 620],
+  [586, 656],
+  [584, 583],
+  [521, 521],
+  [499, 498],
+  [498, 497],
+  [365, 426],
+  [577, 576],
+  [590, 589],
+  [316, 416],
+  [274, 396],
+  [701, 877],
+  [465, 636],
+  [667, 794],
+  [406, 510],
+  [348, 448],
+  [369, 472],
+];
+
 /** The first 12 characters of each text's SHA-256. */
 const PRINTS: Record<string, string> = {
   prose: '22ee105a7255',
@@ -213,13 +279,23 @@ const PRINTS: Record<string, string> = {
   'japanese-technical': '7c2c2a9b5c8f',
   korean: '564e1ac596f0',
   'korean-news': '5e15fa4864e5',
+  'holdout-essay': '5d7b7bc1172b',
+  'holdout-email': '273b41df56a2',
+  'holdout-rust': '87167f885419',
+  'holdout-csharp': '2c7ab6613d8e',
+  'holdout-json': '538b5d224bb7',
+  'holdout-prompt-code': '4115d9a372ce',
+  'holdout-prompt-json': '077f4dbe9c3c',
+  'holdout-docs': 'e44aeed0c58d',
 };
 
 describe('what the catalog says about its own Claude ratios', () => {
-  it('names in its note the figures it uses, and uses one Chinese and one Japanese figure for both groups', () => {
+  it('names in its note every figure it uses, and uses one Chinese and one Japanese figure for both groups', () => {
     const [older, newer] = MODELS.map(({ id }) => ratiosOf(catalog, id));
     for (const spec of [older!, newer!]) {
       expect(spec.note).toContain(`${spec.charsPerToken} is a middle figure for mixed text`);
+      expect(spec.note).toContain(`plain English ${spec.proseCharsPerToken!.toFixed(2)}`);
+      expect(spec.note).toContain(`code and JSON ${spec.codeCharsPerToken}`);
       expect(spec.note).toContain(`Chinese ${spec.cjkCharsPerToken}`);
       expect(spec.note).toContain(`Japanese ${spec.japaneseCharsPerToken}`);
     }
@@ -243,7 +319,7 @@ describe('the fixed texts', () => {
     for (const { text, pool } of TOKEN_SAMPLES) {
       const { cjk, other, kana = 0 } = characterMix(text);
       if (pool === 'chinese') expect([other, kana]).toEqual([0, 0]);
-      if (pool === 'ordinary' || pool === 'korean') expect(cjk).toBe(0);
+      if (pool === 'prose' || pool === 'code' || pool === 'korean' || pool === 'holdout') expect(cjk).toBe(0);
       if (pool === 'korean') expect(text).toMatch(/[\uac00-\ud7af]/);
       // All Japanese, and by a wide margin over the share of kana that decides it.
       if (pool === 'japanese') expect([other, kana > cjk * 0.25]).toEqual([0, true]);
@@ -255,12 +331,12 @@ describe('the fixed texts', () => {
   });
 
   it('give each total several texts of different kinds, so no figure rests on one', () => {
-    const names = (pool: 'ordinary' | 'chinese' | 'japanese') =>
+    const names = (pool: 'prose' | 'code' | 'chinese' | 'japanese' | 'holdout') =>
       TOKEN_SAMPLES.filter((sample) => sample.pool === pool).map((sample) => sample.id);
     expect(names('chinese').length).toBeGreaterThanOrEqual(5);
     expect(names('japanese').length).toBeGreaterThanOrEqual(4);
     for (const kind of ['prose', 'code', 'json']) {
-      expect(names('ordinary').filter((id) => id.startsWith(kind))).toHaveLength(3);
+      expect(names(kind === 'prose' ? 'prose' : 'code').filter((id) => id.startsWith(kind))).toHaveLength(3);
     }
     // Simplified and Traditional are different characters for the same words.
     const text = (id: string) => TOKEN_SAMPLES.find((sample) => sample.id === id)!.text;

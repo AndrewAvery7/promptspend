@@ -101,6 +101,8 @@ const METADATA_FIELDS = [
   'tokenizer.charsPerToken',
   'tokenizer.cjkCharsPerToken',
   'tokenizer.japaneseCharsPerToken',
+  'tokenizer.proseCharsPerToken',
+  'tokenizer.codeCharsPerToken',
 ] as const;
 
 /** Trust state. A new flag here must always reach a human. */

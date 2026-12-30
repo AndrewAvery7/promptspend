@@ -12,7 +12,9 @@ export {
   DEFAULT_RATIO,
   estimateFromMix,
   estimateTokens,
+  textKind,
   type CharacterMix,
+  type TextKind,
 } from '../../../packages/core/src/tokenize/estimate';
 export { estimateForModel, FRAMING_CAVEAT, type CountMethod, type TokenCount } from './describe';
 

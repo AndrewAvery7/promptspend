@@ -57,6 +57,14 @@ on their own schedule and are not releases.
   and 1.9 to 2.5). Those two are unchanged, and the model pages and the Claude cost page now say so. The monthly check
   judges what the site claims: the ordinary figure on prose, code and JSON together, the Chinese figure on the Chinese
   texts together.
+- **Claude estimates tell plain English from code.** One figure for everything (3.6 characters per token up to Claude
+  4.6, 2.8 from 4.7) was 18% to 24% too high for plain English and about 21% too low for code and JSON. A pasted text is
+  now read line by line and each part counted with its own measured figure: plain English 4.45 and 3.30, code and JSON
+  2.82 and 2.21. The count says what the text was read as ("read as code"). On eight texts the rule had never seen, the
+  average miss fell from about 16% to about 7.5%; a C# file with deep indentation and a prompt with a code block came
+  out worse (up to 21% too high). A text too short to tell, and a typed count, keep the middle figure. The two new
+  numbers are optional fields in the price file (`proseCharsPerToken`, `codeCharsPerToken`); the app and the MCP server
+  pick them up with their next release. The monthly check now judges each figure on its own texts.
 - **Japanese on Claude has its own figure.** It shared the Chinese one, which would now have priced it about 20% too
   high. Four Japanese texts (mostly hiragana, mostly kanji, many loanwords, general) gave 1.05 to 1.13 characters per
   token on both groups, and 1.07 together. A text where more than one CJK character in twenty is kana is now counted at
