@@ -1,14 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { conversationCost } from '../engine/cost';
+import { conversationCost, sessionTokens } from '../engine/cost';
 import { decodeScenario } from '../url/scenario';
-import { assertCatalog, type PricingCatalog } from '../pricing/types';
+import { assertCatalog, type Model, type PricingCatalog } from '../pricing/types';
 import {
   answers,
   answerText,
   buildJobPages,
   HIGH_SCORE,
+  introWinner,
   renderCheapestIndex,
   renderJobPage,
 } from './cheapest-pages';
@@ -31,9 +32,12 @@ const ctx: RenderContext = {
   hashInline: () => 'hash',
 };
 
+/** A model priced as it will be once any introductory offer is over. */
+const regular = (m: Model): Model => ({ ...m, pricing: { ...m.pricing, intro: undefined } });
+
 describe('the cheapest-by-job pages', () => {
   it.each(pages.map((page) => [page.job.slug, page] as const))(
-    '%s ranks by the calculator’s own cost, and both answers are really the cheapest',
+    '%s ranks by the calculator’s own cost at regular prices, and both answers are really the cheapest',
     (_, page) => {
       const { overall, scored } = answers(page);
       const usable = catalog.models.filter(
@@ -41,10 +45,10 @@ describe('the cheapest-by-job pages', () => {
           m.status === 'current' &&
           !m.specialty &&
           !m.aliasOf &&
-          conversationCost(m, page.job.workload, { asOf }).warnings.length === 0,
+          conversationCost(regular(m), page.job.workload, { asOf }).warnings.length === 0,
       );
       const cost = (list: typeof usable): number =>
-        Math.min(...list.map((m) => conversationCost(m, page.job.workload, { asOf }).total));
+        Math.min(...list.map((m) => conversationCost(regular(m), page.job.workload, { asOf }).total));
       expect(page.rows).toHaveLength(usable.length);
       expect(overall!.each).toBe(cost(usable));
       expect(scored!.each).toBe(cost(usable.filter((m) => (m.capabilityIndex ?? 0) >= HIGH_SCORE)));
@@ -93,8 +97,115 @@ describe('the cheapest-by-job pages', () => {
     expect(renderJobPage(unscored, pages, ctx)).toContain('<td class="num">not scored</td>');
   });
 
+  // The numbers a reader can see have to add up to the figure beside them.
+  it.each(pages.map((page) => [page.job.slug, page] as const))(
+    '%s states every token it charges for',
+    (_, { job, rows }) => {
+      const { systemTokens, userTokens, outputTokens, turns } = job.workload;
+      for (const count of [systemTokens, userTokens, outputTokens])
+        expect(job.shape).toContain(count.toLocaleString('en-US'));
+      const flat = rows.find((row) => !row.model.pricing.longContext && !row.model.pricing.scheduled)!;
+      const read = sessionTokens(job.workload).inputTokens;
+      if (turns === 1) expect(read).toBe(systemTokens + userTokens);
+      const { input, output } = flat.model.pricing;
+      expect(flat.each).toBeCloseTo((read * input + outputTokens * turns * output) / 1_000_000, 9);
+    },
+  );
+
+  it('prices a summary as 12,200 tokens read and 800 written', () => {
+    const { job, rows } = pages.find((page) => page.job.slug === 'long-document-summarizing')!;
+    expect(job.shape).toContain('200 tokens of instructions');
+    const row = rows.find((r) => !r.model.pricing.longContext && !r.model.pricing.scheduled)!;
+    const { input, output } = row.model.pricing;
+    expect(row.each * 1_000).toBeCloseTo((12_200 * input + 800 * output) / 1_000, 9);
+  });
+
+  it('says how many current models it leaves out, and why', () => {
+    const current = catalog.models.filter((m) => m.status === 'current');
+    for (const page of pages) {
+      const { specialized, duplicates } = page.leftOut;
+      expect(page.rows.length + page.unable + specialized + duplicates).toBe(current.length);
+    }
+    const html = renderCheapestIndex(pages, ctx);
+    expect(html).not.toContain('every current model');
+    if (pages[0]!.leftOut.specialized > 0)
+      expect(html).toContain(`${pages[0]!.leftOut.specialized} models made for one field`);
+  });
+
   it('links every job from the list', () => {
     const html = renderCheapestIndex(pages, ctx);
     for (const page of pages) expect(html).toContain(`href="${page.path}"`);
+  });
+});
+
+describe('a model that wins only on an introductory price', () => {
+  // A made-up model with a dear regular price and an offer that ends on January 6.
+  const base = pages[0]!.rows.find((row) => !row.intro)!;
+  const LAST_DAY = '2027-01-06';
+  const offered: PricingCatalog = {
+    ...catalog,
+    models: catalog.models.map(regular),
+  };
+  offered.models.push({
+    ...base.model,
+    id: 'promo-model',
+    displayName: 'Promo Model',
+    capabilityIndex: 50,
+    pricing: {
+      input: base.model.pricing.input * 1.5,
+      output: base.model.pricing.output * 1.5,
+      intro: {
+        input: base.model.pricing.input / 4,
+        output: base.model.pricing.output / 4,
+        until: LAST_DAY,
+      },
+    },
+  });
+  const on = (time: string) => {
+    const at = new Date(time);
+    return buildJobPages(offered, buildPages(offered, { asOf: at }), at);
+  };
+  const during = on('2027-01-06T12:00:00Z');
+  const after = on('2027-01-07T00:00:00Z');
+
+  it('is named beside the regular-price answer, with its last day', () => {
+    for (const page of during) {
+      expect(answers(page).overall!.model.id).not.toBe('promo-model');
+      expect(introWinner(page)!.model.id).toBe('promo-model');
+      expect(answerText(page)).toContain('Until Jan 6, 2027, Promo Model');
+      expect(renderJobPage(page, during, ctx)).toContain('on an intro price until Jan 6, 2027');
+    }
+    expect(renderCheapestIndex(during, ctx)).toMatch(/Until Jan 6, 2027, .*Promo Model/);
+  });
+
+  it('is gone the morning after, and nothing else on the page has changed', () => {
+    for (const [i, page] of after.entries()) {
+      expect(introWinner(page)).toBeUndefined();
+      expect(answerText(page)).not.toContain('Promo Model');
+      expect(answers(page).overall!.model.id).toBe(answers(during[i]!).overall!.model.id);
+      expect(answers(page).scored!.model.id).toBe(answers(during[i]!).scored!.model.id);
+      expect(page.rows.map((row) => [row.model.id, row.each, row.perMonth, row.perMonthSaved])).toEqual(
+        during[i]!.rows.map((row) => [row.model.id, row.each, row.perMonth, row.perMonthSaved]),
+      );
+    }
+    expect(renderCheapestIndex(after, ctx)).not.toContain('Promo Model');
+  });
+
+  // The page as built today, read after every offer now on record has ended.
+  it('gives the live catalog the same answers once its own offers are over', () => {
+    const last = catalog.models
+      .flatMap((m) => m.pricing.intro?.until ?? [])
+      .sort()
+      .at(-1);
+    if (!last) return;
+    const at = new Date(Date.parse(`${last}T00:00:00Z`) + 86_400_000);
+    const settled = { ...catalog, models: catalog.models.filter((m) => !m.pricing.scheduled) };
+    const build = (time: Date) => buildJobPages(settled, buildPages(settled, { asOf: time }), time);
+    const later = build(at);
+    for (const [i, page] of build(asOf).entries()) {
+      expect(introWinner(later[i]!)).toBeUndefined();
+      expect(answers(later[i]!).overall!.each).toBe(answers(page).overall!.each);
+      expect(answers(later[i]!).scored!.each).toBe(answers(page).scored!.each);
+    }
   });
 });

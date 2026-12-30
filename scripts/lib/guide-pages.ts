@@ -14,6 +14,7 @@ import {
   renderCheapestIndex,
   renderJobPage,
 } from '@/lib/seo/cheapest-pages';
+import { offPeak } from '@/lib/seo/figures';
 import { buildPriceIndex, median, priceIndexCsv, type DatedCatalog } from '@/lib/seo/price-index';
 import {
   indexChartSvg,
@@ -29,6 +30,7 @@ import {
 import { PLAN_PAGE_PATH, renderPlanPage, type PlanVendor } from '@/lib/seo/plan-page';
 import {
   CHECKED_ON,
+  ownFigures,
   PRICE_SITES_PATH,
   PUBLISH_PRICE_SITES,
   renderPriceSitesPage,
@@ -75,6 +77,12 @@ export function indexExtras(catalog: PricingCatalog, set: PageSet): IndexExtras 
     outputRatio: median(current.map((m) => m.pricing.output / m.pricing.input)),
     models: current.length,
     modelPaths,
+    offPeak: Object.fromEntries(
+      current.flatMap((m) => {
+        const hours = offPeak(m.pricing);
+        return hours ? [[m.id, hours.percentOff]] : [];
+      }),
+    ),
   };
 }
 
@@ -112,14 +120,7 @@ export function guidePages(
         ? [
             {
               path: page(PRICE_SITES_PATH),
-              contents: renderPriceSitesPage(
-                {
-                  models: catalog.models.length,
-                  providers: catalog.providers.length,
-                  historyFrom: history.firstDate,
-                },
-                ctx,
-              ),
+              contents: renderPriceSitesPage(ownFigures(catalog, history.firstDate), ctx),
             },
           ]
         : []),

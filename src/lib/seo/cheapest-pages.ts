@@ -6,6 +6,10 @@
  * cheapest with a capability score of 90 or more, because the first is rarely
  * what somebody ends up using and the second alone would hide it.
  *
+ * Models are ranked at their regular price. An introductory price ends on a set
+ * day, so a model that wins only because of one is named beside the answer, with
+ * that day, and the answer stays true the morning after.
+ *
  * What a page must never say is that a cheap model finishes the job. It prices
  * one attempt; a model that needs three attempts costs three times as much.
  */
@@ -13,6 +17,7 @@ import { conversationCost, costAtScale, SUGGESTED_CACHE_SHARE, type Workload } f
 import { formatCount, formatDay, formatMoney } from '../engine/format';
 import { DEFAULT_SCENARIO, encodeScenario } from '../url/scenario';
 import type { Model, PricingCatalog } from '../pricing/types';
+import { offPeak } from './figures';
 import { WORKLOAD_PROFILES } from './workloads';
 import type { PageSet } from './pages';
 import {
@@ -130,7 +135,7 @@ export const JOBS: readonly Job[] = [
     per: 1_000,
     saving: 'batch',
     shape:
-      'One document is about 12,000 tokens (roughly 9,000 words) and its summary is about 800. There is no back-and-forth.',
+      'One document is about 12,000 tokens (roughly 9,000 words), sent with 200 tokens of instructions. Its summary is about 800 tokens. There is no back-and-forth.',
     advice: [
       {
         heading: 'The input price decides this one',
@@ -212,13 +217,13 @@ export interface JobRow {
   provider: string;
   path: string | undefined;
   score: number | null;
-  /** One run of the job. */
+  /** One run of the job, at the regular price. */
   each: number;
   perMonth: number;
   /** With this job's usual discount; null when no rate for it is on file. */
   perMonthSaved: number | null;
-  /** Last day of the introductory price this row uses. */
-  introUntil: string | null;
+  /** What one run costs on an introductory price still in force, and its last day. */
+  intro: { each: number; until: string } | null;
 }
 
 export interface JobPage {
@@ -228,8 +233,17 @@ export interface JobPage {
   rows: readonly JobRow[];
   /** Models that could not take the job: a request too large, an answer too long. */
   unable: number;
+  /** Current models no job page ranks: made for one field, or a second name for another. */
+  leftOut: { specialized: number; duplicates: number };
   asOf: string;
   lastmod: string;
+}
+
+/** The model as it is priced once any introductory price has ended. */
+function atRegularPrice(model: Model): Model {
+  const pricing = { ...model.pricing };
+  delete pricing.intro;
+  return { ...model, pricing };
 }
 
 export const jobPath = (job: Pick<Job, 'slug'>): string => `${CHEAPEST_PATH}${job.slug}/`;
@@ -259,13 +273,15 @@ export function buildJobPages(catalog: PricingCatalog, set: PageSet, asOf: Date)
   const providers = new Map(catalog.providers.map((provider) => [provider.id, provider.name]));
   const paths = new Map(set.models.map((page) => [page.id, page.path]));
   const today = asOf.toISOString().slice(0, 10);
-  const models = catalog.models.filter(
-    (model) => model.status === 'current' && model.specialty === undefined && model.aliasOf === undefined,
-  );
+  const current = catalog.models.filter((model) => model.status === 'current');
+  const specialized = current.filter((model) => model.specialty !== undefined).length;
+  const models = current.filter((model) => model.specialty === undefined && model.aliasOf === undefined);
+  const leftOut = { specialized, duplicates: current.length - specialized - models.length };
   return JOBS.map((job) => {
     let unable = 0;
     const rows = models.flatMap((model): JobRow[] => {
-      const cost = conversationCost(model, job.workload, { asOf });
+      const regular = atRegularPrice(model);
+      const cost = conversationCost(regular, job.workload, { asOf });
       if (cost.warnings.length > 0) {
         unable += 1;
         return [];
@@ -279,19 +295,22 @@ export function buildJobPages(catalog: PricingCatalog, set: PageSet, asOf: Date)
           score: model.capabilityIndex ?? null,
           each: cost.total,
           perMonth: monthly(cost.total, job),
-          perMonthSaved: savedPerMonth(model, job, asOf),
-          introUntil: intro && intro.until >= today ? intro.until : null,
+          perMonthSaved: savedPerMonth(regular, job, asOf),
+          intro:
+            intro && intro.until >= today
+              ? { each: conversationCost(model, job.workload, { asOf }).total, until: intro.until }
+              : null,
         },
       ];
     });
     rows.sort(
       (a, b) => a.each - b.each || (b.score ?? 0) - (a.score ?? 0) || a.model.id.localeCompare(b.model.id),
     );
-    return { job, path: jobPath(job), rows, unable, asOf: today, lastmod: set.modelsIndex.lastmod };
+    return { job, path: jobPath(job), rows, unable, leftOut, asOf: today, lastmod: set.modelsIndex.lastmod };
   });
 }
 
-/** The two answers, as rows. Either can be missing on a very thin catalog. */
+/** The two answers, as rows, at regular prices. Either can be missing on a very thin catalog. */
 export function answers(page: JobPage): { overall: JobRow | undefined; scored: JobRow | undefined } {
   return {
     overall: page.rows[0],
@@ -299,11 +318,22 @@ export function answers(page: JobPage): { overall: JobRow | undefined; scored: J
   };
 }
 
+/** The model an introductory price puts below the regular-price answer for now, if one does. */
+export function introWinner(
+  page: JobPage,
+): (JobRow & { intro: { each: number; until: string } }) | undefined {
+  const { overall } = answers(page);
+  return page.rows
+    .flatMap((row) => (row.intro ? [{ ...row, intro: row.intro }] : []))
+    .filter((row) => overall !== undefined && row.intro.each < overall.each)
+    .sort((a, b) => a.intro.each - b.intro.each || a.model.id.localeCompare(b.model.id))[0];
+}
+
 /** "$0.35 a session", "$1.20 per 1,000 questions". */
-function unitPrice(row: JobRow, job: Job): string {
+function unitPrice(each: number, job: Job): string {
   return job.per === 1
-    ? `${formatMoney(row.each)} a ${job.unit}`
-    : `${formatMoney(row.each * job.per)} per ${formatCount(job.per)} ${job.units}`;
+    ? `${formatMoney(each)} a ${job.unit}`
+    : `${formatMoney(each * job.per)} per ${formatCount(job.per)} ${job.units}`;
 }
 
 function scoreWords(row: JobRow): string {
@@ -318,11 +348,15 @@ export function answerText(page: JobPage): string {
   const when = formatDay(page.asOf);
   const volume = `${formatCount(job.perDay)} ${job.units} a day`;
   const describe = (row: JobRow): string =>
-    `${row.model.displayName} from ${row.provider}, at ${unitPrice(row, job)}, or ${formatMoney(row.perMonth)} a month for ${volume}`;
+    `${row.model.displayName} from ${row.provider}, at ${unitPrice(row.each, job)}, or ${formatMoney(row.perMonth)} a month for ${volume}`;
+  const promo = introWinner(page);
+  const forNow = promo
+    ? ` Until ${formatDay(promo.intro.until)}, ${promo.model.displayName} from ${promo.provider} costs less on an introductory price: ${unitPrice(promo.intro.each, job)}.`
+    : '';
   if (scored && scored.model.id === overall.model.id) {
-    return `On ${when}, the cheapest model for ${job.name} is ${describe(overall)}. It is also the cheapest with a capability score of ${HIGH_SCORE} or more.`;
+    return `On ${when}, the cheapest model for ${job.name} at its regular price is ${describe(overall)}. It is also the cheapest with a capability score of ${HIGH_SCORE} or more.${forNow}`;
   }
-  const first = `On ${when}, the cheapest model for ${job.name} is ${describe(overall)} (${scoreWords(overall)}).`;
+  const first = `On ${when}, the cheapest model for ${job.name} at its regular price is ${describe(overall)} (${scoreWords(overall)}).${forNow}`;
   return scored
     ? `${first} The cheapest with a capability score of ${HIGH_SCORE} or more is ${describe(scored)} (${scoreWords(scored)}).`
     : first;
@@ -355,6 +389,25 @@ function calculator(ctx: RenderContext, page: JobPage): string {
   return `${href(ctx, '/')}?${query}`;
 }
 
+/** "We leave out 16 models made for one field, ...", or nothing when none are. */
+function leftOutWords({ specialized, duplicates }: JobPage['leftOut']): string {
+  const parts = [
+    ...(specialized > 0
+      ? [
+          `${specialized} ${specialized === 1 ? 'model' : 'models'} made for one field (such as health care or security)`,
+        ]
+      : []),
+    ...(duplicates > 0
+      ? [
+          duplicates === 1
+            ? '1 name that points to a model already listed'
+            : `${duplicates} names that point to models already listed`,
+        ]
+      : []),
+  ];
+  return parts.length > 0 ? `We leave out ${parts.join(' and ')}.` : '';
+}
+
 function modelLink(ctx: RenderContext, row: JobRow): string {
   const name = escapeHtml(row.model.displayName);
   return row.path ? `<a href="${escapeHtml(href(ctx, row.path))}">${name}</a>` : name;
@@ -371,9 +424,12 @@ function table(ctx: RenderContext, page: JobPage, rows: readonly JobRow[], capti
             <tbody>
 ${rows
   .map((row) => {
-    const intro = row.introUntil
-      ? `<br /><span class="small muted">intro price until ${formatDay(row.introUntil)}</span>`
-      : '';
+    const cheaperHours = offPeak(row.model.pricing);
+    const intro = `${
+      row.intro
+        ? `<br /><span class="small muted">${escapeHtml(unitPrice(row.intro.each, job))} on an intro price until ${formatDay(row.intro.until)}</span>`
+        : ''
+    }${cheaperHours ? `<br /><span class="small muted">peak-hour price; ${cheaperHours.percentOff}% less at other times</span>` : ''}`;
     const saved =
       job.saving === null
         ? ''
@@ -417,7 +473,7 @@ export function renderJobPage(page: JobPage, pages: readonly JobPage[], ctx: Ren
   const volume = `${formatCount(job.perDay)} ${job.units} a day, 30 days a month`;
   const savingLine =
     job.saving === 'cache'
-      ? `The last column assumes ${Math.round(SUGGESTED_CACHE_SHARE * 100)}% of the input is read from the vendor’s cache. ${job.savingNote}`
+      ? `The last column assumes ${Math.round(SUGGESTED_CACHE_SHARE * 100)}% of the input is read from the vendor’s cache, and adds one charge for writing the cache where the vendor publishes one. ${job.savingNote}`
       : job.savingNote;
   const others = pages.filter((other) => other.job.slug !== job.slug);
 
@@ -436,7 +492,7 @@ export function renderJobPage(page: JobPage, pages: readonly JobPage[], ctx: Ren
 
         <h2 id="all">All models, cheapest first</h2>
         ${table(ctx, page, shown, `The ${shown.length} cheapest of ${rows.length} current models for ${job.name}`)}
-        <p class="note">${savingLine ? `${escapeHtml(savingLine)} ` : ''}${page.unable > 0 ? `${page.unable} more ${page.unable === 1 ? 'model is' : 'models are'} left out because one request would not fit. ` : ''}Every price is on <a href="${escapeHtml(href(ctx, '/models/'))}">the full model list</a>.</p>
+        <p class="note">${savingLine ? `${escapeHtml(savingLine)} ` : ''}Prices are the regular ones; an introductory price is shown under the model’s name. ${leftOutWords(page.leftOut)} ${page.unable > 0 ? `${page.unable} more ${page.unable === 1 ? 'model is' : 'models are'} left out because one request would not fit. ` : ''}Every price is on <a href="${escapeHtml(href(ctx, '/models/'))}">the full model list</a>.</p>
 
         <h2 id="scored-90">Models scored ${HIGH_SCORE} or more</h2>
         ${scored.length > 0 ? table(ctx, page, scored, `Current models with a capability score of ${HIGH_SCORE} or more, cheapest first`) : `<p>No current model has a score of ${HIGH_SCORE} or more.</p>`}
@@ -500,33 +556,41 @@ export function renderCheapestIndex(
   const heading = 'The cheapest LLM for each job';
   const answer = (row: JobRow | undefined, job: Job): string =>
     row
-      ? `${modelLink(ctx, row)}<br /><span class="small muted">${escapeHtml(unitPrice(row, job))}</span>`
+      ? `${modelLink(ctx, row)}<br /><span class="small muted">${escapeHtml(unitPrice(row.each, job))}</span>`
       : 'none';
+  const forNow = (page: JobPage): string => {
+    const promo = introWinner(page);
+    return promo
+      ? `<br /><span class="small muted">Until ${formatDay(promo.intro.until)}, ${modelLink(ctx, promo)} is cheaper on an intro price: ${escapeHtml(unitPrice(promo.intro.each, page.job))}</span>`
+      : '';
+  };
   const all = pages.flatMap((page) => page.rows);
+  const ranked = Math.max(0, ...pages.map((page) => page.rows.length));
   const body = `      ${breadcrumbHtml(ctx, crumbs)}
       <main id="main">
         <h1>${heading}</h1>
         <p class="lede">
-          Pick the job closest to yours. Each page ranks every current model by what the job costs, and lets you
-          swap in your own numbers. ${checkedSpan(all)}.
+          Pick the job closest to yours. We rank up to ${ranked} current models by what the job costs at their
+          regular prices, and you can swap in your own numbers. ${checkedSpan(all)}.
         </p>
         <div class="tablewrap" tabindex="0">
           <table>
-            <caption class="cap">The cheapest model for each job today, and the cheapest scored ${HIGH_SCORE} or more</caption>
+            <caption class="cap">The cheapest model for each job at regular prices, and the cheapest scored ${HIGH_SCORE} or more</caption>
             <thead><tr><th scope="col">Job</th><th scope="col">Cheapest of all</th><th scope="col">Cheapest scored ${HIGH_SCORE} or more</th></tr></thead>
             <tbody>
 ${pages
   .map((page) => {
     const { overall, scored } = answers(page);
-    return `              <tr><td><a href="${escapeHtml(href(ctx, page.path))}">${escapeHtml(page.job.label)}</a></td><td>${answer(overall, page.job)}</td><td>${answer(scored, page.job)}</td></tr>`;
+    return `              <tr><td><a href="${escapeHtml(href(ctx, page.path))}">${escapeHtml(page.job.label)}</a></td><td>${answer(overall, page.job)}${forNow(page)}</td><td>${answer(scored, page.job)}</td></tr>`;
   })
   .join('\n')}
             </tbody>
           </table>
         </div>
         <p class="note">
-          These are list prices for one attempt. They do not say whether a model does the job well, and retries are
-          not included. The score is our rough estimate of capability, not a benchmark.
+          These are regular list prices for one attempt. They do not say whether a model does the job well, and
+          retries are not included. The score is our rough estimate of capability, not a benchmark. Each job page
+          lists the ${ROWS_SHOWN} cheapest models and every one scored ${HIGH_SCORE} or more. ${pages[0] ? leftOutWords(pages[0].leftOut) : ''}
         </p>
         <h2>Is your job not here?</h2>
         <p>
@@ -540,7 +604,7 @@ ${pages
         }
       </main>`;
   const description =
-    'The cheapest LLM API for a coding agent, a support chatbot, summarizing, document search and classification, ranked from today’s list prices.';
+    'The cheapest LLM API for a coding agent, a support chatbot, summarizing, document search and classification, ranked by regular list price.';
   return layout(ctx, {
     pageType: 'hub',
     path: CHEAPEST_PATH,
