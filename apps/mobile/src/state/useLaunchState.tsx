@@ -647,7 +647,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
     setPromptInputs(createDefaultPromptInputs());
     setCacheEnabled(scenario.cachedInputShare > 0);
     setCacheSharePercent(scenario.cachedInputShare * 100);
-    setReasoningMultiplier(Math.min(5, scenario.reasoningMultiplier));
+    setReasoningMultiplier(scenario.reasoningMultiplier);
     setBatchEnabled(scenario.useBatchApi);
     setRestoredPasteFields([...scenario.pastedFields]);
   }, []);

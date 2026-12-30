@@ -1,4 +1,5 @@
 import {
+  MAX_SAVED_SCENARIOS,
   createPersistedLaunchState,
   parsePersistedLaunchState,
   type PersistedLaunchState,
@@ -95,7 +96,12 @@ export class DurableLaunchStore {
       );
     const task = this.queue.then(async () => {
       if (this.blocked) throw new Error('Saving is paused to protect unreadable data.');
-      const next = createPersistedLaunchState(change(this.state));
+      const wanted = change(this.state);
+      const next = createPersistedLaunchState(wanted);
+      // A value the reader would refuse is dropped above. Never write that and call it saved.
+      if (next.savedScenarios.length < Math.min(wanted.savedScenarios.length, MAX_SAVED_SCENARIOS)) {
+        throw new Error('this scenario has a number the app cannot store. Lower it and save again.');
+      }
       await this.storage.setItem(this.key, JSON.stringify(next));
       this.state = next;
       return next;

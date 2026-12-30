@@ -2,7 +2,7 @@ import { useMemo, useState, useEffect, useRef } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '@/components/AppText';
-import { LIMITS, type Model, type Scale } from '@promptspend/core';
+import { LIMITS, clampField, type Model, type Scale } from '@promptspend/core';
 
 import { NumericField } from '@/components/NumericField';
 import { assertNumericDraftsValid } from '@/lib/numericDrafts';
@@ -112,7 +112,13 @@ export function SensitivityLab({
     setResetVersion((value) => value + 1);
     if (preset === 'baseline') setDraft(baselineDraft);
     if (preset === 'launch') {
-      setDraft({ ...baselineDraft, conversationsPerDay: Math.round(baselineDraft.conversationsPerDay * 2) });
+      setDraft({
+        ...baselineDraft,
+        conversationsPerDay: clampField(
+          'conversationsPerDay',
+          Math.round(baselineDraft.conversationsPerDay * 2),
+        ),
+      });
     }
     if (preset === 'lean') {
       setDraft({
@@ -127,8 +133,8 @@ export function SensitivityLab({
         ...baselineDraft,
         outputTokens: outputIsPasted
           ? baselineDraft.outputTokens
-          : Math.round(baselineDraft.outputTokens * 1.25),
-        turns: baselineDraft.turns + 2,
+          : clampField('outputTokens', Math.round(baselineDraft.outputTokens * 1.25)),
+        turns: clampField('turns', baselineDraft.turns + 2),
       });
     }
   };
