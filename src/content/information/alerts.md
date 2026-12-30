@@ -3,7 +3,7 @@ slug: alerts
 title: Get alerts when OpenAI or Anthropic change API prices | PromptSpend
 description: Free alerts when an LLM API price changes, by email, browser notification, Atom feed or a failing CI check. Re-checked every morning, no account.
 heading: Get notified when an LLM API price changes
-updated: 2026-12-02
+updated: 2026-12-30
 ---
 
 PromptSpend re-checks the list prices of every vendor it tracks (OpenAI, Anthropic, Google and the [rest](/providers/)) every morning, and can tell you when one moves. Pick a channel below: an email or browser notification, a feed, or a check that fails your build. All of them are free and none needs an account.

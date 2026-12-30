@@ -3,7 +3,7 @@ slug: privacy
 title: Privacy Policy | PromptSpend
 description: What PromptSpend's website, apps, price alerts and API collect, which companies receive it, how long it is kept, and what you can do about it.
 heading: Privacy Policy
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 PromptSpend is a product of Crestwood Holdings Management LLC. In this policy, "we" means that company. The policy covers the website (promptspend.com), the iPhone and Android apps, the developer site (promptspend.dev) and price alerts.
