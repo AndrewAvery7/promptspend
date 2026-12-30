@@ -10,15 +10,15 @@ PromptSpend is a free calculator and reference for what large language model (LL
 
 ## Where the prices come from
 
-Every price names its source, the page that was read, and the date it was last confirmed. The sources are ranked, and a lower source can never overrule a higher one:
+Every price names its source and its date. Prices read from a vendor also link to the page. The sources are ranked, and a lower source can never overrule a higher one:
 
-1. **Hand-verified rates**, read from the vendor's own pricing page. These win over everything else.
+1. **The vendor's own price**, read from its pricing page. This wins over everything else.
 2. **The LiteLLM community price list**, used for models a vendor does not list on a page we can read. Those rows stay labeled as feed-sourced.
 3. **OpenRouter**, used only as a cross-check. It can raise a flag but never changes a number, because a reseller's price can legitimately differ from the vendor's list price.
 
 ## How it is checked
 
-A scheduled job re-reads the sources every morning. If a source goes missing, or the catalog would suddenly shrink, the job publishes nothing and fails loudly rather than shipping a partial list. A separate daily check re-reads each vendor's pricing page. When two sources disagree, the price is marked as disputed on the site rather than quietly resolved. The [accuracy scoreboard](/accuracy/) shows how many prices were found, vendor by vendor.
+A scheduled job re-reads the sources every morning. If a source is missing, or the list would suddenly shrink, the job stops and publishes nothing, so a partial list never goes out. A separate daily check opens each vendor's pricing page. A program looks for our prices there, and an AI reader reads them. When two sources disagree, the site marks the price as disputed. The [accuracy scoreboard](/accuracy/) shows how many prices were found, vendor by vendor. You can also check the arithmetic with our free [cost math tests](/cost-math/).
 
 ## What the comparisons assume
 
@@ -38,7 +38,7 @@ PromptSpend is a product of Crestwood Holdings Management LLC. It is free to use
 
 ## Corrections
 
-Mistakes are logged in public on the [corrections page](/corrections/), and every price correction is labeled apart from real vendor price changes on the [price changes page](/changes/) and in the [feed](/feed.xml).
+The bigger mistakes are logged in public on the [corrections page](/corrections/), with what went wrong. When we find that a price change was our own mistake, or its fix, we label it as ours on the [price changes page](/changes/) and in the [feed](/feed.xml), apart from real vendor price changes.
 
 ## Contact
 
