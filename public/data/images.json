@@ -377,6 +377,7 @@
       "providerId": "alibaba",
       "displayName": "Qwen Image 3.5",
       "status": "current",
+      "releaseDate": "2026-12-29",
       "billing": "per-image",
       "prices": [
         {

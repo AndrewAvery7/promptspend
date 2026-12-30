@@ -1,28 +1,31 @@
 /**
- * Tell IndexNow about the articles a deploy just published or revised.
+ * Tell IndexNow about the articles, image pages and video pages a deploy just
+ * published or revised.
  *
- * `ping-indexnow.ts` runs when prices move and reads the page ledger, which
- * holds no articles, so an article used to reach Bing only when its crawler
- * next read the sitemap. This closes that gap: deploy.yml saves the live
- * `sitemap-writing.xml` before it publishes, and once the new build is
- * confirmed live this submits every article that is new, or whose `lastmod`
- * moved, plus the article index.
+ * `ping-indexnow.ts` runs when text prices move. It never hears about an
+ * article, and an image or video price can change without it, so those pages
+ * used to reach Bing only when its crawler next read the sitemap. This closes
+ * that gap: deploy.yml saves the live sitemaps below before it publishes, and
+ * once the new build is confirmed live this submits every page that is new, or
+ * whose `lastmod` moved.
  *
  * Comparing with what the site was serving, not with the previous commit, is
  * deliberate. Queued deploys collapse to the newest, so a commit diff would
- * miss an article whose own deploy was skipped.
+ * miss a page whose own deploy was skipped.
  *
- *   npx tsx scripts/ping-indexnow-articles.ts <sitemap saved before the deploy> [--dry-run]
+ *   npx tsx scripts/ping-indexnow-articles.ts <folder of sitemaps saved before the deploy> [--dry-run]
  *
  * Bing, Yandex, Seznam and Naver read IndexNow. Google does not.
  */
 
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { submitUrls } from './lib/indexnow';
 
 const SITE = 'https://promptspend.com';
-const SITEMAP = `${SITE}/sitemap-writing.xml`;
+/** The sitemaps this step answers for. deploy.yml saves the same three. */
+export const SITEMAPS = ['sitemap-writing.xml', 'sitemap-images.xml', 'sitemap-video.xml'] as const;
 
 /** Each page in a sitemap with its `lastmod` ('' when it has none). */
 export function sitemapEntries(xml: string): Map<string, string> {
@@ -35,34 +38,43 @@ export function sitemapEntries(xml: string): Map<string, string> {
 }
 
 /**
- * New and revised articles, plus the index that lists them. An unreadable
- * "before" returns nothing: treating it as empty would resubmit every article.
+ * New and revised pages. An unreadable "before" returns nothing: treating it as
+ * empty would resubmit every page.
  */
-export function changedArticles(before: string, after: string): string[] {
+export function changedPages(before: string, after: string): string[] {
   const previous = sitemapEntries(before);
   if (previous.size === 0) return [];
-  const changed = [...sitemapEntries(after)]
+  return [...sitemapEntries(after)]
     .filter(([url, lastmod]) => previous.get(url) !== lastmod)
     .map(([url]) => url);
+}
+
+/** The same for articles, plus the index that lists them, which is in another sitemap. */
+export function changedArticles(before: string, after: string): string[] {
+  const changed = changedPages(before, after);
   return changed.length === 0 ? [] : [`${SITE}/writing/`, ...changed];
 }
 
 async function main(): Promise<void> {
-  const file = process.argv.slice(2).find((argument) => !argument.startsWith('--'));
-  if (!file) throw new Error('Pass the sitemap saved before the deploy.');
-  const before = readFileSync(file, 'utf8');
-  if (sitemapEntries(before).size === 0) {
-    console.log(
-      '::warning::IndexNow: the sitemap saved before the deploy lists no articles; nothing submitted.',
-    );
-    return;
-  }
+  const folder = process.argv.slice(2).find((argument) => !argument.startsWith('--'));
+  if (!folder) throw new Error('Pass the folder of sitemaps saved before the deploy.');
 
-  const response = await fetch(`${SITEMAP}?t=${Date.now()}`);
-  if (!response.ok) throw new Error(`${SITEMAP} answered HTTP ${response.status}`);
-  const urls = changedArticles(before, await response.text());
+  const urls: string[] = [];
+  for (const name of SITEMAPS) {
+    const before = readFileSync(join(folder, name), 'utf8');
+    if (sitemapEntries(before).size === 0) {
+      console.log(
+        `::warning::IndexNow: the ${name} saved before the deploy lists no pages; nothing submitted from it.`,
+      );
+      continue;
+    }
+    const response = await fetch(`${SITE}/${name}?t=${Date.now()}`);
+    if (!response.ok) throw new Error(`${name} answered HTTP ${response.status}`);
+    const changed = name === 'sitemap-writing.xml' ? changedArticles : changedPages;
+    urls.push(...changed(before, await response.text()));
+  }
   if (urls.length === 0) {
-    console.log('No article was added or revised in this deploy. Nothing to submit.');
+    console.log('No article, image page or video page changed in this deploy. Nothing to submit.');
     return;
   }
   for (const url of urls) console.log(`  ${url}`);

@@ -92,7 +92,14 @@ describe('changesPageInput', () => {
   });
 
   it('counts what the intro sentence says', () => {
-    expect(input.totals).toEqual({ repricingDays: 1, repriced: 2, corrected: 1, added: 1, removed: 1 });
+    expect(input.totals).toEqual({
+      repricingDays: 1,
+      repriced: 2,
+      corrected: 1,
+      added: 1,
+      addedMedia: 0,
+      removed: 1,
+    });
   });
 
   it('treats the first day as the starting catalog, never as models added', () => {

@@ -13,6 +13,7 @@
  */
 import type { PriceHistory } from '../pricing/history';
 import { newsworthyDays, type FeedDay } from './feed';
+import type { MediaAddition } from './media-additions';
 
 export interface ChangeRow {
   modelId: string;
@@ -31,6 +32,8 @@ export interface ChangesDay {
   repriced: ChangeRow[];
   corrected: ChangeRow[];
   added: { id: string; name: string; input?: string; output?: string }[];
+  /** Image and video models, kept apart: their prices are per image or per second. */
+  addedMedia: Omit<MediaAddition, 'date' | 'retired'>[];
   removed: { id: string; name: string }[];
   /**
    * Set on the first day of tracking: the catalog that day is the starting
@@ -52,6 +55,7 @@ export interface ChangesPageInput {
     repriced: number;
     corrected: number;
     added: number;
+    addedMedia: number;
     removed: number;
   };
   /** Model id to the path of its page, for the models that have one. */
@@ -82,8 +86,9 @@ function row(source: FeedDay['repriced'][number]): ChangeRow {
 export function changesPageInput(
   history: PriceHistory,
   modelPaths: Record<string, string>,
+  media: readonly MediaAddition[] = [],
 ): ChangesPageInput {
-  const days: ChangesDay[] = newsworthyDays(history)
+  const days: ChangesDay[] = newsworthyDays(history, media)
     .map((day) => {
       const starting = day.date === history.firstDate;
       return {
@@ -98,6 +103,17 @@ export function changesPageInput(
               ...(model.input ? { input: model.input } : {}),
               ...(model.output ? { output: model.output } : {}),
             })),
+        addedMedia: day.addedMedia.map(({ kind, id, name, vendor, path, usd, unit, price, releaseDate }) => ({
+          kind,
+          id,
+          name,
+          vendor,
+          path,
+          usd,
+          unit,
+          price,
+          releaseDate,
+        })),
         removed: day.removed.map((model) => ({ id: model.id, name: model.name })),
         ...(starting && day.added.length > 0 ? { startedWith: day.added.length } : {}),
       };
@@ -114,6 +130,7 @@ export function changesPageInput(
       repriced: sum((day) => day.repriced.length),
       corrected: sum((day) => day.corrected.length),
       added: sum((day) => day.added.length),
+      addedMedia: sum((day) => day.addedMedia.length),
       removed: sum((day) => day.removed.length),
     },
     modelPaths,

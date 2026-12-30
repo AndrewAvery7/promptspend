@@ -342,6 +342,25 @@ export const BUILDLIST_BADGE_LIGHT = `${import.meta.env.BASE_URL}buildlist-badge
 export const BUILDLIST_BADGE_DARK = `${import.meta.env.BASE_URL}buildlist-badge-dark.svg`;
 
 /**
+ * The Evershipped listing, and its badge, after the Buildlist one (owner
+ * request 2026-12-30). Evershipped links to the site nofollow on the free plan
+ * and turns that link dofollow while it finds this badge on the home page. It
+ * looks every few hours, so removing the badge flips the link back. The link is
+ * kept exactly as their embed gives it, and must not be nofollow, sponsored or
+ * ugc. It is also in `index.html`, in case their checker does not run this code.
+ *
+ * Local copies of `evershipped.com/badge/<product>.svg?variant=compact`, which
+ * their embed hot-links and `img-src 'self'` would block. Their live file for
+ * PromptSpend adds "Shipped 4w ago", which a copy would freeze and make untrue,
+ * so these are their card with its standing line, "Momentum ranking for SaaS".
+ * 228x48 artwork shown at 190x40: no scripts or outside references.
+ */
+export const EVERSHIPPED_URL =
+  'https://evershipped.com/p/promptspend?utm_source=evershipped_badge&utm_medium=badge&utm_campaign=light&utm_content=compact';
+export const EVERSHIPPED_BADGE_LIGHT = `${import.meta.env.BASE_URL}evershipped-badge-light.svg`;
+export const EVERSHIPPED_BADGE_DARK = `${import.meta.env.BASE_URL}evershipped-badge-dark.svg`;
+
+/**
  * The mcpservers.org listing of the MCP server, and its badge, after the
  * Product Hunt one.
  *

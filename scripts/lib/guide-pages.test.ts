@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { assertCatalog, type PricingCatalog } from '@/lib/pricing/types';
 import { buildPages } from '@/lib/seo/pages';
 import { assertPlans } from '@/lib/seo/plan-page';
+import { assertSpeechAndReranking } from '@/lib/unit-prices';
 import { guidePages, type GuideInput } from './guide-pages';
 
 const read = (path: string): unknown => JSON.parse(readFileSync(resolve(__dirname, '../..', path), 'utf8'));
@@ -11,6 +12,8 @@ const catalog = read('public/data/pricing.json') as PricingCatalog;
 assertCatalog(catalog);
 const plans = read('data/plans.json');
 assertPlans(plans);
+const speech = read('data/speech-and-reranking.json');
+assertSpeechAndReranking(speech);
 const day = catalog.generatedAt.slice(0, 10);
 const input: GuideInput = {
   catalog,
@@ -20,6 +23,7 @@ const input: GuideInput = {
   history: { schemaVersion: 1, firstDate: day, lastDate: day, rows: [] },
   plans: plans.vendors,
   copyScript: undefined,
+  speech,
 };
 const ctx = {
   siteUrl: 'https://promptspend.com',
