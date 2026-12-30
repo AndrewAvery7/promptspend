@@ -31,7 +31,16 @@ if an indexable page has no link pointing to it from another page.
 - `/cheapest/` and `/cheapest/<job>/`: every current model ranked by what one job costs. The jobs are in `JOBS` in `src/lib/seo/cheapest-pages.ts`.
 - `/price-index/`: the middle price of a flagship and a budget model at the end of each month, for a fixed set of labs. The method is in `src/lib/seo/price-index.ts`. The same numbers are in `/data/price-index.json` and `.csv`.
 - `/subscription-or-api/`: the coding sessions a month at which each main plan costs as much as the API. Plan prices are in `data/plans.json`. Read each vendor's page again when the build warns that a reading is over 45 days old, then change `readOn`.
+- `/check-a-bill/`: prices the usage file a vendor exports, or a typed table, and says what cheaper models would have charged. The reading and the sums run in a web worker (`src/lib/usage/`), so nothing is uploaded. `src/lib/usage/parse.ts` lists the file formats it knows.
+- `/embed/`: price tables other sites can show, each one SVG file (`/embed/<name>.svg`) with no script and no cookies. The tables are chosen by rule in `src/lib/seo/embed-page.ts`.
 - `/llm-price-sites-compared/`: **not published.** It waits for the owner's approval. `PUBLISH_PRICE_SITES` in `src/lib/seo/price-sites-page.ts` turns it on, with its sitemap entry and a link from `/cheapest/`. Until then `check:seo` fails if any built file names it. To read it: `npx tsx scripts/preview-price-sites.ts <file outside the repository>`.
+
+Two lists are read by hand and shown on other pages, and the build warns when a reading is over 45 days old. After 90 days they are hidden:
+
+- `data/hosts.json`: what the same model costs at Amazon Bedrock, Google Cloud, Azure, Groq and Together AI, on the model pages ("Where to buy it"). A model's table also hides when our own price for it has moved since.
+- `data/embeddings.json`: embedding prices, on `/cheapest/document-search/`.
+
+Quality and speed beside the price is written but **not published**: `PUBLISH_QUALITY` in `src/lib/seo/quality.ts`. It needs Artificial Analysis's written permission first, and `data/quality.sample.json` holds invented figures only.
 
 Articles can ask for figures too: see the comment at the top of `src/lib/seo/article-prices.ts`.
 

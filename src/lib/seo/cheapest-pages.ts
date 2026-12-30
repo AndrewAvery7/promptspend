@@ -27,6 +27,7 @@ import {
   type RenderContext,
 } from './render';
 import type { Faq } from './faq';
+import { embeddingsHtml } from './other-prices';
 
 export const CHEAPEST_PATH = '/cheapest/';
 /** The score a model needs for the second answer. */
@@ -167,7 +168,7 @@ export const JOBS: readonly Job[] = [
       },
       {
         heading: 'Search has its own costs',
-        text: 'Turning your documents into a searchable index, storing it and ranking the results are charged separately. This table covers only the model that writes the answer.',
+        text: 'Turning your documents into a searchable index, storing it and ranking the results are charged separately. The tables above cover only the model that writes the answer. Indexing prices are below.',
       },
       {
         heading: 'Caching helps less here',
@@ -446,7 +447,7 @@ export function renderJobPage(page: JobPage, pages: readonly JobPage[], ctx: Ren
 ${job.advice
   .map((item) => `        <h3>${escapeHtml(item.heading)}</h3>\n        <p>${escapeHtml(item.text)}</p>`)
   .join('\n')}
-${faqSection(faqs)}
+${job.slug === 'document-search' ? embeddingsHtml(ctx.embeddings, new Date(ctx.generatedAt)) : ''}${faqSection(faqs)}
         <h2 id="other-jobs">Other jobs</h2>
         <ul>
 ${others.map((other) => `          <li><a href="${escapeHtml(href(ctx, other.path))}">Cheapest LLM for ${escapeHtml(other.job.name)}</a></li>`).join('\n')}
@@ -492,6 +493,8 @@ export function renderCheapestIndex(
   ctx: RenderContext,
   /** The page comparing price sites, once it is published. */
   priceSites: string | null = null,
+  /** Quality and speed beside the price: empty until it may be published. */
+  quality = '',
 ): string {
   const crumbs = [
     { label: 'PromptSpend', path: '/' },
@@ -527,7 +530,7 @@ ${pages
         <p class="note">
           These are list prices for one attempt. They do not say whether a model does the job well, and retries are
           not included. The score is our rough estimate of capability, not a benchmark.
-        </p>
+        </p>${quality}
         <h2>Is your job not here?</h2>
         <p>
           Put your own token counts in <a href="${escapeHtml(href(ctx, '/'))}">the calculator</a>, or see

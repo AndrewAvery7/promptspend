@@ -106,7 +106,9 @@ import { loadCatalogVersions } from './price-history-git';
 import type { PriceHistory } from '../src/lib/pricing/history';
 import { siteDate } from './lib/site-date';
 import { guidePages } from './lib/guide-pages';
+import { assertEmbeddings, assertHosts, otherPriceWarnings } from '@/lib/seo/other-prices';
 import { assertPlans, planWarnings } from '@/lib/seo/plan-page';
+import type { QualityList } from '@/lib/seo/quality';
 import { EARLY_CLICKS_SCRIPT } from '@/lib/early-clicks';
 import { assertImageCatalog } from '@/lib/images/types';
 import { assertVideoCatalog } from '@/lib/video/types';
@@ -465,6 +467,15 @@ async function main(): Promise<void> {
   // The day the daily check last found each price on its vendor's page. A model
   // it holds nothing for falls back to the date on its own row.
   const evidence = JSON.parse(await readFile(PRICE_EVIDENCE, 'utf8')) as PriceEvidence;
+  const hosts: unknown = JSON.parse(await readFile(resolve(ROOT, 'data/hosts.json'), 'utf8'));
+  assertHosts(hosts);
+  const embeddings: unknown = JSON.parse(await readFile(resolve(ROOT, 'data/embeddings.json'), 'utf8'));
+  assertEmbeddings(embeddings);
+  const quality = JSON.parse(
+    await readFile(resolve(ROOT, 'data/quality.sample.json'), 'utf8'),
+  ) as QualityList;
+  for (const warning of otherPriceWarnings(hosts, embeddings, catalog, asOf))
+    console.log(`::warning file=data/hosts.json::${warning}`);
 
   const pathById = new Map(set.models.map((page) => [page.id, page.path]));
   const priced = catalog.models.map((model) => ({
@@ -536,6 +547,8 @@ async function main(): Promise<void> {
     shareImages: share.images,
     featured: set.featured,
     benchmarks,
+    hosts,
+    embeddings,
     evidence,
     siteUrl,
     basePath,
@@ -679,6 +692,7 @@ async function main(): Promise<void> {
       history,
       plans: plans.vendors,
       copyScript,
+      quality,
       billCheckScript,
     },
     ctx,

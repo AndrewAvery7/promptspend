@@ -1,0 +1,107 @@
+{
+  "note": "What a model costs through other companies that sell it, shown on its page as \"Where to buy it\". US dollars per 1M tokens, on demand, for prompts below any long-prompt price. Every figure was read on the host's own page on the day in readOn; reread them all at least every 45 days. `maker` is our own price for the model on that day: when it moves, the page hides the table until somebody reads the hosts again.",
+  "hosts": [
+    {
+      "name": "Amazon Bedrock",
+      "url": "https://aws.amazon.com/bedrock/pricing/",
+      "readOn": "2026-12-29",
+      "rows": [
+        { "modelId": "claude-opus-5-6", "region": "Global", "input": 4, "output": 20 },
+        { "modelId": "claude-opus-5-6", "region": "One region or area", "input": 4.4, "output": 22 },
+        { "modelId": "claude-sonnet-5-6", "region": "Global", "input": 2, "output": 10 },
+        { "modelId": "claude-sonnet-5-6", "region": "One region or area", "input": 2.2, "output": 11 },
+        { "modelId": "claude-haiku-5-5", "region": "Global", "input": 0.1, "output": 0.5 },
+        { "modelId": "claude-haiku-5-5", "region": "One region or area", "input": 0.11, "output": 0.55 }
+      ]
+    },
+    {
+      "name": "Google Cloud",
+      "url": "https://cloud.google.com/model-garden/partner-models/pricing",
+      "readOn": "2026-12-29",
+      "rows": [
+        { "modelId": "claude-opus-5-6", "region": "Global", "input": 4, "output": 20 },
+        { "modelId": "claude-opus-5-6", "region": "US or EU", "input": 4.4, "output": 22 },
+        { "modelId": "claude-sonnet-5-6", "region": "Global", "input": 2, "output": 10 },
+        { "modelId": "claude-sonnet-5-6", "region": "US or EU", "input": 2.2, "output": 11 },
+        { "modelId": "claude-haiku-5-5", "region": "Global", "input": 0.1, "output": 0.5 },
+        { "modelId": "claude-haiku-5-5", "region": "US or EU", "input": 0.11, "output": 0.55 },
+        { "modelId": "deepseek-deepseek-v4-flash", "region": "Not stated", "input": 0.3, "output": 1.2 }
+      ]
+    },
+    {
+      "name": "Google Cloud",
+      "url": "https://cloud.google.com/vertex-ai/generative-ai/pricing",
+      "readOn": "2026-12-29",
+      "rows": [
+        { "modelId": "gemini-gemini-4-neon", "region": "Global", "input": 3, "output": 15 },
+        { "modelId": "gemini-gemini-4-neon", "region": "One region or area", "input": 3.3, "output": 16.5 },
+        { "modelId": "gemini-gemini-4-carbon", "region": "Global", "input": 4, "output": 20 },
+        { "modelId": "gemini-gemini-4-carbon", "region": "One region or area", "input": 4.4, "output": 22 },
+        { "modelId": "gemini-gemini-4-hydrogen", "region": "Global", "input": 1.5, "output": 7.5 },
+        {
+          "modelId": "gemini-gemini-4-hydrogen",
+          "region": "One region or area",
+          "input": 1.65,
+          "output": 8.25
+        },
+        { "modelId": "gemini-gemini-3.5-flash-lite", "region": "Global", "input": 0.3, "output": 2.5 },
+        {
+          "modelId": "gemini-gemini-3.5-flash-lite",
+          "region": "One region or area",
+          "input": 0.33,
+          "output": 2.75
+        }
+      ]
+    },
+    {
+      "name": "Microsoft Azure",
+      "url": "https://azure.microsoft.com/en-us/pricing/details/azure-openai/",
+      "readOn": "2026-12-29",
+      "rows": [
+        { "modelId": "gpt-6.2-sol", "region": "Global", "input": 2, "output": 10 },
+        { "modelId": "gpt-6.2-sol", "region": "Data Zone", "input": 2.2, "output": 11 },
+        { "modelId": "gpt-6-luna", "region": "Global", "input": 0.1, "output": 0.5 },
+        { "modelId": "gpt-6-luna", "region": "Data Zone", "input": 0.11, "output": 0.55 },
+        { "modelId": "gpt-5.4", "region": "Global", "input": 2.5, "output": 15 },
+        { "modelId": "gpt-5.4", "region": "Data Zone", "input": 2.75, "output": 16.5 }
+      ]
+    },
+    {
+      "name": "Groq",
+      "url": "https://console.groq.com/docs/models",
+      "readOn": "2026-12-29",
+      "rows": [
+        { "modelId": "dashscope-qwen3.8-27b", "region": "Preview, not stated", "input": 0.8, "output": 4 }
+      ]
+    },
+    {
+      "name": "Together AI",
+      "url": "https://www.together.ai/pricing",
+      "readOn": "2026-12-29",
+      "rows": [
+        { "modelId": "deepseek-deepseek-v4-flash", "region": "Not stated", "input": 0.3, "output": 1.2 },
+        { "modelId": "deepseek-deepseek-v4-flash", "region": "US only", "input": 0.375, "output": 1.5 },
+        { "modelId": "moonshot-kimi-k3", "region": "Not stated", "input": 3, "output": 15 },
+        { "modelId": "moonshot-kimi-k3", "region": "US only", "input": 3.75, "output": 18.75 },
+        { "modelId": "zai-glm-5.3", "region": "Not stated", "input": 1.26, "output": 3.96 },
+        { "modelId": "zai-glm-5.3", "region": "US only", "input": 1.575, "output": 4.95 }
+      ]
+    }
+  ],
+  "maker": {
+    "claude-opus-5-6": [4, 20],
+    "claude-sonnet-5-6": [2, 10],
+    "claude-haiku-5-5": [0.1, 0.5],
+    "gemini-gemini-4-neon": [3, 15],
+    "gemini-gemini-4-carbon": [4, 20],
+    "gemini-gemini-4-hydrogen": [1.5, 7.5],
+    "gemini-gemini-3.5-flash-lite": [0.3, 2.5],
+    "gpt-6.2-sol": [2, 10],
+    "gpt-6-luna": [0.1, 0.5],
+    "gpt-5.4": [2.5, 15],
+    "dashscope-qwen3.8-27b": [0.5, 3],
+    "deepseek-deepseek-v4-flash": [0.3, 1.2],
+    "moonshot-kimi-k3": [3, 15],
+    "zai-glm-5.3": [1.4, 4.4]
+  }
+}

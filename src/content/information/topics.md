@@ -42,6 +42,7 @@ PromptSpend answers a handful of questions about what LLM APIs cost. Each sectio
 
 - [Open data](/data/): the catalog, the full price history and the free-tier facts as JSON and CSV, all CC BY 4.0: credit PromptSpend.
 - [Pricing API](/api/): current prices as JSON or CSV, no key.
+- [Embed a price table](/embed/): a self-updating picture for a blog, docs page or README.
 - [MCP server](/mcp/): the same prices, with sources and dates, inside Claude Code, Cursor and other coding agents.
 
 ## How do I hear when a price changes?

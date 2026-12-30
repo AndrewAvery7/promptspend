@@ -27,6 +27,8 @@ import {
   type IndexExtras,
 } from '@/lib/seo/price-index-page';
 import { BILL_CHECK_PATH, renderBillCheckPage } from '@/lib/seo/bill-check-page';
+import { qualityHtml, type QualityList } from '@/lib/seo/quality';
+import { EMBED_PATH, embedFile, embedSvg, embedTables, renderEmbedPage } from '@/lib/seo/embed-page';
 import { PLAN_PAGE_PATH, renderPlanPage, type PlanVendor } from '@/lib/seo/plan-page';
 import {
   CHECKED_ON,
@@ -47,6 +49,8 @@ export interface GuideInput {
   copyScript: string | undefined;
   /** Address of the bill checker's script. */
   billCheckScript?: string | undefined;
+  /** Quality and speed by model: a sample file until the real one may be used. */
+  quality?: QualityList;
 }
 
 export interface GuideOutput {
@@ -87,20 +91,27 @@ export function guidePages(
   ctx: RenderContext,
   publishPriceSites = PUBLISH_PRICE_SITES,
 ): GuideOutput {
-  const { catalog, set, asOf, catalogs, history, plans, copyScript, billCheckScript } = input;
+  const { catalog, set, asOf, catalogs, history, plans, copyScript, billCheckScript, quality } = input;
   const page = (path: string): string => `${path.replace(/^\//, '')}index.html`;
 
   const jobs = buildJobPages(catalog, set, asOf);
   const index = buildPriceIndex(catalogs, history.rows);
   const extras = indexExtras(catalog, set);
   const lastmod = set.modelsIndex.lastmod;
+  const embeds = embedTables(catalog, asOf);
+  const checkedOn = ctx.generatedAt.slice(0, 10);
   const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
 
   return {
     files: [
       {
         path: page(CHEAPEST_PATH),
-        contents: renderCheapestIndex(jobs, ctx, publishPriceSites ? PRICE_SITES_PATH : null),
+        contents: renderCheapestIndex(
+          jobs,
+          ctx,
+          publishPriceSites ? PRICE_SITES_PATH : null,
+          quality ? qualityHtml(quality, catalog, asOf) : '',
+        ),
       },
       ...jobs.map((job) => ({ path: page(job.path), contents: renderJobPage(job, jobs, ctx) })),
       {
@@ -127,6 +138,11 @@ export function guidePages(
             },
           ]
         : []),
+      { path: page(EMBED_PATH), contents: renderEmbedPage(embeds, copyScript, lastmod, ctx) },
+      ...embeds.map((table) => ({
+        path: embedFile(table),
+        contents: embedSvg(table, checkedOn, asOf, new URL(ctx.siteUrl).host),
+      })),
       { path: PRICE_INDEX_CHART, contents: indexChartSvg(index.points, 'file') },
       { path: PRICE_INDEX_CSV, contents: priceIndexCsv(index) },
       { path: PRICE_INDEX_JSON, contents: json(publishedPriceIndex(index, extras, ctx.siteUrl)) },
@@ -138,6 +154,7 @@ export function guidePages(
         PRICE_INDEX_PATH,
         PLAN_PAGE_PATH,
         BILL_CHECK_PATH,
+        EMBED_PATH,
       ].map((path) => ({
         path,
         lastmod,
@@ -167,6 +184,11 @@ export function guidePages(
         path: BILL_CHECK_PATH,
         title: 'Check an AI bill',
         text: 'paste a usage export from OpenAI, the Claude Console or ccusage to see what each model should have cost at list prices; runs in the browser, nothing uploaded',
+      },
+      {
+        path: EMBED_PATH,
+        title: 'Embed a live price table',
+        text: 'price tables for a blog, docs page or README, as one self-updating SVG picture with no script and no cookies',
       },
     ],
   };

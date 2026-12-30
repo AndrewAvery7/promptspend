@@ -59,6 +59,7 @@ const GENERATED = [
   { path: '/price-index/', name: 'the price index' },
   { path: '/subscription-or-api/', name: 'the plan-or-API page' },
   { path: '/check-a-bill/', name: 'the bill checker' },
+  { path: '/embed/', name: 'the embed page' },
   { path: '/privacy/', name: 'the privacy page' },
   { path: '/terms/', name: 'the terms page' },
   { path: '/accuracy/', name: 'the accuracy page' },

@@ -444,6 +444,7 @@ td.when { white-space: nowrap; }
 .tc-stats dt { color: var(--muted); font-size: 0.8rem; }
 .tc-stats dd { margin: 0; font-size: 1.35rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .tc .note { margin: 0.75rem 0 1rem; }
+.embed-preview { max-width: 100%; height: auto; }
 /* The bill checker borrows the token counter's box and the estimators' fields. */
 .bc-file { display: block; width: 100%; min-height: 44px; margin: 0 0 1rem; font: inherit; color: var(--ink); }
 .bc-file::file-selector-button {
