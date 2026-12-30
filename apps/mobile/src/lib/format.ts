@@ -23,14 +23,18 @@ function locale(): string | undefined {
   return /posix/i.test(new Intl.NumberFormat().resolvedOptions().locale) ? 'en-US' : undefined;
 }
 
+/**
+ * The separator in a number written only with ones: the first character that is
+ * not a one, in any script. `formatToParts` would say it directly, but React
+ * Native does not have it on the iPhone.
+ */
+function mark(ones: number): string | undefined {
+  const [one, ...rest] = new Intl.NumberFormat(locale()).format(ones);
+  return rest.find((character) => character !== one);
+}
+
 function marks(): { decimal: string; group: string } {
-  if (!separators) {
-    const parts = new Intl.NumberFormat(locale()).formatToParts(1234567.5);
-    separators = {
-      decimal: parts.find((part) => part.type === 'decimal')?.value ?? '.',
-      group: parts.find((part) => part.type === 'group')?.value ?? ',',
-    };
-  }
+  separators ??= { decimal: mark(1.1) ?? '.', group: mark(1111111) ?? ',' };
   return separators;
 }
 
