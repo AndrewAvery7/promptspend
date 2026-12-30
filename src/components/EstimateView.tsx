@@ -1,22 +1,21 @@
 import { lazy, useCallback, useState, type ReactNode } from 'react';
 import type { Catalog } from '@/lib/pricing/catalog';
-import { PRICING_SCOPE, PRIVACY_URL } from '@/config';
+import { PRIVACY_URL } from '@/config';
 import { formatCount, formatTokens } from '@/lib/engine/format';
 import { reusesHistory, reusesPrompt } from '@/lib/pricing/caching';
 import { LIMITS, shareUrl, type Scenario } from '@/lib/url/scenario';
 import { MAX_PASTE_CHARS, type FieldKey, type useEstimator } from '@/state/useEstimator';
 import { EstimateHero } from './EstimateHero';
-import { AssumptionList, CostCards, InsightList, WarningList } from './CostCards';
+import { MobileCostBar, ResultNotes, SavingsCallout } from './BelowTheFold';
+import { CostCards } from './CostCards';
 import { HelpTip } from './Disclosure';
 import { HomeBelowLater } from './HomeBelowLater';
 import { ModelPicker } from './ModelPicker';
 import { NumberBox } from './NumberBox';
 import { SyncChip } from './SyncChip';
 import { useAsOf } from './PromoRate';
-import { SavingsCallout } from './SavingsCallout';
 import { LazyView } from './LazyView';
 import { StarterPicker, activeStarter } from './StarterPicker';
-import { MobileCostBar } from './MobileCostBar';
 
 type Estimator = ReturnType<typeof useEstimator>;
 
@@ -77,7 +76,7 @@ export function EstimateView({
   onOpenData,
   onFollowAlerts,
 }: EstimateViewProps) {
-  const { scenario, fields, rows, insights } = estimator;
+  const { scenario, fields, rows } = estimator;
   const primaryModel = catalog.get(scenario.modelIds[0] ?? '');
   const primaryTokens = primaryModel ? estimator.tokensForModel(primaryModel) : null;
   /** A size as it is priced: counted from pasted text, or set by the slider. */
@@ -401,19 +400,7 @@ export function EstimateView({
             {rows.length > 1 && <SavingsCallout rows={rows} />}
           </section>
 
-          <section className="panel" aria-labelledby="insights-title">
-            <div className="panel__head">
-              <h2 className="panel__title" id="insights-title">
-                Why these numbers
-                <HelpTip label="Why these numbers">
-                  Live diagnosis of your scenario — which dial is actually driving the bill.
-                </HelpTip>
-              </h2>
-            </div>
-            <WarningList rows={rows} />
-            <InsightList insights={insights} />
-            <AssumptionList rows={rows} scope={PRICING_SCOPE} />
-          </section>
+          <ResultNotes rows={rows} scenario={scenario} />
 
           {/* The comparison is the moment someone knows which models they care
               about, so the way to hear when those prices move sits under it. */}

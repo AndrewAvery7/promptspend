@@ -68,6 +68,7 @@ const CATALOG: PricingCatalog = {
 beforeAll(() =>
   Promise.all([
     import('@/components/HomeBelow'),
+    import('@/components/result-blocks'),
     import('@/components/CompareView'),
     import('@/components/LearnView'),
     import('@/components/DataView'),
