@@ -7,7 +7,7 @@
  * This site also refuses to be framed, on purpose, so nobody can put its
  * buttons under their own.
  */
-import { formatDay, formatListPrice } from '../engine/format';
+import { formatDay, formatListPrice, formatShortDay } from '../engine/format';
 import { effectivePricing } from '../engine/cost';
 import { isSpecialized } from '../pricing/specialty';
 import type { Model, PricingCatalog } from '../pricing/types';
@@ -87,6 +87,12 @@ const HEAD = 78;
 const FOOT = 44;
 export const embedHeight = (table: EmbedTable): number => HEAD + table.models.length * ROW + FOOT;
 
+/** When a promotional price is shown, the day it ends; otherwise nothing. */
+const promoEnd = (model: Model, asOf: Date, say: (day: string) => string): string =>
+  model.pricing.intro && effectivePricing(model.pricing, asOf) !== model.pricing
+    ? say(formatShortDay(model.pricing.intro.until))
+    : '';
+
 export function embedSvg(table: EmbedTable, checkedOn: string, asOf: Date, host: string): string {
   const height = embedHeight(table);
   const text = (x: number, y: number, style: string, value: string, end = false): string =>
@@ -96,14 +102,14 @@ export function embedSvg(table: EmbedTable, checkedOn: string, asOf: Date, host:
     const y = HEAD + i * ROW;
     return (
       `<line x1="16" x2="${WIDTH - 16}" y1="${y}" y2="${y}"/>` +
-      text(16, y + 22, 'name', model.displayName) +
+      `<text x="16" y="${y + 22}" class="name">${escapeHtml(model.displayName)}${promoEnd(model, asOf, (day) => `<tspan class="unit" dx="8">until ${day}</tspan>`)}</text>` +
       text(372, y + 22, 'price', formatListPrice(input), true) +
       text(WIDTH - 16, y + 22, 'price', formatListPrice(output), true)
     );
   });
   const said = table.models.map((model) => {
     const { input, output } = effectivePricing(model.pricing, asOf);
-    return `${model.displayName}: ${formatListPrice(input)} input, ${formatListPrice(output)} output`;
+    return `${model.displayName}: ${formatListPrice(input)} input, ${formatListPrice(output)} output${promoEnd(model, asOf, (day) => `, until ${day}`)}`;
   });
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}" role="img" aria-labelledby="t d">` +
@@ -142,7 +148,7 @@ export function renderEmbedPage(
       const image = url(`/${embedFile(table)}`);
       const page = url(table.path);
       const size = `width="${WIDTH}" height="${embedHeight(table)}"`;
-      const html = `<a href="${page}" rel="nofollow"><img src="${image}" alt="${escapeHtml(table.title)}, dollars per million tokens" ${size}></a>
+      const html = `<a href="${page}" rel="nofollow"><img src="${image}" alt="${escapeHtml(table.title)}, dollars per million tokens" ${size} style="max-width:100%;height:auto"></a>
 <p>Prices from <a href="${url('/')}" rel="nofollow">PromptSpend</a></p>`;
       const markdown = `[![${table.title}](${image})](${page})
 

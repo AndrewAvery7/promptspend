@@ -59,7 +59,7 @@ function CachingQuestions({
           <p className="field__note">
             {oneTurn
               ? `One ${agent ? 'step' : 'turn'} has nothing to reuse yet.`
-              : `Each ${agent ? 'step' : 'turn'} reads the earlier ones at the lower cached price. A developer may have to turn this on.`}
+              : 'AI companies charge less for text they just read. A developer may have to turn this on.'}
           </p>
         </div>
       </div>
@@ -72,13 +72,10 @@ function CachingQuestions({
         />
         <div>
           <label htmlFor="cache-prompt">
-            {agent
-              ? 'Are the instructions and tools shared across runs?'
-              : 'Is the system prompt shared across conversations?'}
+            {`Does every ${agent ? 'run' : 'conversation'} start with the same instructions?`}
           </label>
           <p className="field__note">
-            {agent ? 'Then they are' : 'Then it is'} already cached when a new one starts, if one starts every
-            few minutes.
+            Then they are already cached when a new one starts, if one starts every few minutes.
           </p>
         </div>
       </div>
