@@ -15,7 +15,7 @@ export function TrafficAndRevenue({ estimator }: { estimator: ReturnType<typeof 
         label={agent ? 'Runs per day' : 'Conversations per day'}
         field="conversationsPerDay"
         estimator={estimator}
-        range={agent ? [1, 5000] : [10, 50000]}
+        range={agent ? [1, 5000] : [10, 100000]}
         step={agent ? 1 : 10}
         unit="a day"
         say={(amount) => `${amount} ${agent ? 'runs' : 'conversations'} a day`}

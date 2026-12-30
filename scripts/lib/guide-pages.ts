@@ -31,13 +31,6 @@ import { BILL_CHECK_PATH, renderBillCheckPage } from '@/lib/seo/bill-check-page'
 import { qualityHtml, type QualityList } from '@/lib/seo/quality';
 import { EMBED_PATH, embedFile, embedSvg, embedTables, renderEmbedPage } from '@/lib/seo/embed-page';
 import { PLAN_PAGE_PATH, renderPlanPage, type PlanVendor } from '@/lib/seo/plan-page';
-import {
-  CHECKED_ON,
-  ownFigures,
-  PRICE_SITES_PATH,
-  PUBLISH_PRICE_SITES,
-  renderPriceSitesPage,
-} from '@/lib/seo/price-sites-page';
 import type { RenderContext } from '@/lib/seo/render';
 import { renderSpeechPage, SPEECH_PAGES, speechLastmod } from '@/lib/seo/speech-pages';
 import type { SpeechAndReranking } from '@/lib/unit-prices';
@@ -99,12 +92,7 @@ export function indexExtras(catalog: PricingCatalog, set: PageSet): IndexExtras 
   };
 }
 
-/** `publishPriceSites` is only passed by the test; the build uses the switch. */
-export function guidePages(
-  input: GuideInput,
-  ctx: RenderContext,
-  publishPriceSites = PUBLISH_PRICE_SITES,
-): GuideOutput {
+export function guidePages(input: GuideInput, ctx: RenderContext): GuideOutput {
   const { catalog, set, asOf, catalogs, history, plans, copyScript, billCheckScript, quality, speech } =
     input;
   const page = (path: string): string => `${path.replace(/^\//, '')}index.html`;
@@ -121,12 +109,7 @@ export function guidePages(
     files: [
       {
         path: page(CHEAPEST_PATH),
-        contents: renderCheapestIndex(
-          jobs,
-          ctx,
-          publishPriceSites ? PRICE_SITES_PATH : null,
-          quality ? qualityHtml(quality, catalog, asOf) : '',
-        ),
+        contents: renderCheapestIndex(jobs, ctx, quality ? qualityHtml(quality, catalog, asOf) : ''),
       },
       ...jobs.map((job) => ({ path: page(job.path), contents: renderJobPage(job, jobs, ctx) })),
       {
@@ -138,14 +121,6 @@ export function guidePages(
         contents: renderPlanPage(plans, catalog, extras.modelPaths, asOf, lastmod, ctx),
       },
       { path: page(BILL_CHECK_PATH), contents: renderBillCheckPage(billCheckScript, lastmod, ctx) },
-      ...(publishPriceSites
-        ? [
-            {
-              path: page(PRICE_SITES_PATH),
-              contents: renderPriceSitesPage(ownFigures(catalog, history.firstDate), ctx),
-            },
-          ]
-        : []),
       { path: page(EMBED_PATH), contents: renderEmbedPage(embeds, copyScript, lastmod, ctx) },
       ...SPEECH_PAGES.map((entry) => ({
         path: page(entry.path),
@@ -172,7 +147,6 @@ export function guidePages(
         lastmod,
       })),
       ...SPEECH_PAGES.map((entry) => ({ path: entry.path, lastmod: speechLastmod(entry, speech) })),
-      ...(publishPriceSites ? [{ path: PRICE_SITES_PATH, lastmod: CHECKED_ON }] : []),
     ],
     llms: [
       ...jobs.map((job) => ({
