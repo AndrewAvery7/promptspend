@@ -47,6 +47,12 @@ export interface IndexPoint {
   budget: number;
   flagships: IndexMember[];
   budgets: IndexMember[];
+  /** Set when a later correction moved this month's figures: what they were first recorded as, and why. */
+  restated?: {
+    flagship: number;
+    budget: number;
+    because: { model: string; correctedOn: string }[];
+  };
 }
 
 export interface IndexMove {
@@ -89,6 +95,38 @@ function corrected(rows: readonly HistoryRow[], field: string, value: number, da
     else if (row.change === 'price') break;
   }
   return rate;
+}
+
+/** The latest day a correction reached back past `date` for this model, if one did. */
+function correctedOn(rows: readonly HistoryRow[], date: string): string | undefined {
+  return rows
+    .filter((row) => row.date > date && row.change === 'correction' && /^(in|out)put$/.test(row.field))
+    .map((row) => row.date)
+    .sort()
+    .at(-1);
+}
+
+/** Whether two figures differ once printed in dollars and cents. */
+const printsDifferently = (a: number, b: number): boolean => a.toFixed(2) !== b.toFixed(2);
+
+/** A month's figures beside what they were before corrections, when that changes what the page prints. */
+function withRestatement(now: IndexPoint, recorded: IndexPoint, rows: readonly HistoryRow[]): IndexPoint {
+  if (!printsDifferently(now.flagship, recorded.flagship) && !printsDifferently(now.budget, recorded.budget))
+    return now;
+  const before = new Map([...recorded.flagships, ...recorded.budgets].map((m) => [m.modelId, m.blended]));
+  const because = new Map<string, { model: string; correctedOn: string }>();
+  for (const member of [...now.flagships, ...now.budgets]) {
+    if (before.get(member.modelId) === member.blended) continue;
+    const on = correctedOn(
+      rows.filter((row) => row.model_id === member.modelId),
+      now.asOf,
+    );
+    if (on) because.set(member.modelId, { model: member.model, correctedOn: on });
+  }
+  return {
+    ...now,
+    restated: { flagship: recorded.flagship, budget: recorded.budget, because: [...because.values()] },
+  };
 }
 
 type Blend = (model: Model, date: string) => number;
@@ -222,9 +260,12 @@ export function buildPriceIndex(catalogs: readonly DatedCatalog[], rows: readonl
     break;
   }
   const all = movesBetween(start, newest, blend);
+  const asRecorded = blender([]);
   return {
     panel,
-    points: ends.map((entry) => point(entry, panel, blend)),
+    points: ends.map((entry) =>
+      withRestatement(point(entry, panel, blend), point(entry, panel, asRecorded), rows),
+    ),
     moves,
     sinceStart: {
       from: start.date,

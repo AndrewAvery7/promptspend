@@ -64,6 +64,62 @@ export interface IndexExtras {
   /** Current models counted for `outputRatio`. */
   models: number;
   modelPaths: Readonly<Record<string, string>>;
+  /** Models priced by the time of day, by id: how much less they cost outside peak hours, in percent. */
+  offPeak: Readonly<Record<string, number>>;
+}
+
+/**
+ * Why the flagship figure moved since the month before: other models leading, or
+ * the same models repriced. Without it a fall reads as a round of price cuts.
+ */
+export function whyItMoved(index: PriceIndex): string {
+  const now = index.points.at(-1)!;
+  const before = index.points.at(-2);
+  if (!before || usd(before.flagship) === usd(now.flagship)) return '';
+  const previous = new Map(before.flagships.map((member) => [member.providerId, member]));
+  const pairs = now.flagships.flatMap((member) => {
+    const old = previous.get(member.providerId);
+    return old ? [{ old, member }] : [];
+  });
+  const swapped = pairs.filter(({ old, member }) => old.modelId !== member.modelId);
+  const repriced = pairs.filter(
+    ({ old, member }) => old.modelId === member.modelId && usd(old.blended) !== usd(member.blended),
+  );
+  if (swapped.length === 0) return '';
+  const falling = now.flagship < before.flagship;
+  const [example] = [...swapped]
+    .filter(({ old, member }) => member.blended < old.blended === falling)
+    .sort((a, b) => Math.abs(b.member.blended - b.old.blended) - Math.abs(a.member.blended - a.old.blended));
+  const count = `${swapped.length} of the ${now.flagships.length} labs ${swapped.length === 1 ? 'has' : 'have'} a different flagship than at the end of ${monthName(before.month)}`;
+  const same =
+    repriced.length === 0
+      ? `, and no lab changed the price of a flagship it kept. So the ${falling ? 'fall' : 'rise'} comes from labs leading with different models, not from price ${falling ? 'cuts' : 'rises'}`
+      : `, and ${repriced.length} changed the price of the one ${repriced.length === 1 ? 'it' : 'they'} kept`;
+  return `${count}${same}.${
+    example
+      ? ` For example, the flagship from ${example.member.provider} was ${example.old.model} at ${usd(example.old.blended)} and is now ${example.member.model} at ${usd(example.member.blended)}.`
+      : ''
+  }`;
+}
+
+/** "August and September 2026 were first recorded...", one sentence for each set of months that share a story. */
+export function restatements(points: readonly IndexPoint[]): string[] {
+  const groups = new Map<string, string[]>();
+  for (const point of points) {
+    const { restated } = point;
+    if (!restated) continue;
+    const moved = (['flagship', 'budget'] as const)
+      .filter((key) => usd(restated[key]) !== usd(point[key]))
+      .map((key) => `the ${key} figure from ${usd(restated[key])} to ${usd(point[key])}`);
+    const why = restated.because
+      .map(({ model, correctedOn }) => `${model} (corrected ${formatDay(correctedOn)})`)
+      .join(', ');
+    const story = `${moved.join(' and ')}${why ? `, because we had recorded a wrong price for ${why}` : ''}.`;
+    groups.set(story, [...(groups.get(story) ?? []), monthName(point.month)]);
+  }
+  return [...groups].map(
+    ([story, months]) => `We have restated ${new Intl.ListFormat('en-US').format(months)}: ${story}`,
+  );
 }
 
 export interface IndexFact {
@@ -229,6 +285,16 @@ export function renderPriceIndexPage(
     ? `${changeWords(before.flagship, now.flagship)} from ${usd(before.flagship)} at the end of ${monthName(before.month)}`
     : 'the first month on record';
   const facts = indexFacts(index, extras);
+  const why = whyItMoved(index);
+  const restated = restatements(index.points);
+  const peakPriced = [
+    ...new Map([...now.flagships, ...now.budgets].map((member) => [member.modelId, member])).values(),
+  ].flatMap((member) => {
+    const off = extras.offPeak[member.modelId];
+    return off === undefined
+      ? []
+      : [`${member.model} is shown at its peak-hour price. It costs ${off}% less at other times.`];
+  });
 
   const moveRows = (moves: readonly IndexMove[]): string =>
     moves
@@ -278,7 +344,12 @@ ${[moveRows(moves.increases), moveRows(moves.cuts)].filter(Boolean).join('\n')}
           </p>
           <p class="answer-next"><a href="#cite">Cite this</a><a href="#facts">Facts to quote</a><a href="#data">Download the data</a></p>
         </section>
-        <p class="note">As of ${formatDay(now.asOf)}. The newest month is still open, so its figure can move until the month ends.</p>
+        <p class="note">As of ${formatDay(now.asOf)}. The newest month is still open, so its figure can move until the month ends.</p>${
+          why
+            ? `
+        <p id="why">${escapeHtml(why)}</p>`
+            : ''
+        }
 
         <h2 id="chart">Month by month</h2>
         <div class="card chart-card">${indexChartSvg(index.points, 'page')}</div>
@@ -296,7 +367,12 @@ ${[...index.points]
   .join('\n')}
             </tbody>
           </table>
-        </div>
+        </div>${
+          restated.length > 0
+            ? `
+        <p class="note" id="restated">${escapeHtml(restated.join(' '))}</p>`
+            : ''
+        }
 
         <h2 id="facts">Facts to quote</h2>
         <p>Each fact has its own address and is worked out again every morning. Quote the date with the number.</p>
@@ -319,11 +395,12 @@ ${facts
           <li>Each lab’s flagship is its current model with the highest capability score. Its budget model is its cheapest current model that has a score.</li>
           <li>Each price blends three parts input with one part output, at the standard list price. Short-term intro prices, batch and caching discounts are not used.</li>
           <li>The index is the median: half the labs charge more and half charge less.</li>
-          <li>If we find that we recorded a price wrongly, we correct the past months too.</li>
+          <li>If we find that we recorded a price wrongly, we correct the past months too, and say so under the table of months.</li>
         </ul>
         <p>
           Two limits to know. The score is our rough estimate, not a benchmark, and we have changed how we score models
-          since August, which can change which model stands for a lab. And ${index.panel.length} labs is a small group, so one new
+          since August, which can change which model stands for a lab. A lab whose cheaper models had no score yet can
+          also look dear in the budget line for a month or two. And ${index.panel.length} labs is a small group, so one new
           model can move the middle.
         </p>
         <div class="tablewrap" tabindex="0">
@@ -334,7 +411,12 @@ ${facts
 ${members}
             </tbody>
           </table>
-        </div>
+        </div>${
+          peakPriced.length > 0
+            ? `
+        <p class="note">${escapeHtml(peakPriced.join(' '))}</p>`
+            : ''
+        }
 
         <h2 id="cite">Cite this</h2>
         <p>
