@@ -13,6 +13,7 @@
  * estimator's default figures are drawn here, and `src/chrome/video-estimator.ts`
  * only recomputes them as a visitor changes the inputs.
  */
+import { PRIVATE_BOX_HTML } from '../analytics/private-box';
 import {
   ESTIMATOR_RESOLUTIONS,
   ESTIMATOR_SOUND,
@@ -511,11 +512,11 @@ export function videoEstimator(
           <div class="ve-inputs">
             <label class="ve-field">
               <span>Clips a month</span>
-              <input class="ve-clips" type="number" inputmode="numeric" min="0" step="10" value="${d.clipsPerMonth}" />
+              <input ${PRIVATE_BOX_HTML} class="ve-clips" type="number" inputmode="numeric" min="0" step="10" value="${d.clipsPerMonth}" />
             </label>
             <label class="ve-field">
               <span>Seconds per clip</span>
-              <input class="ve-seconds" type="number" inputmode="numeric" min="1" max="600" step="1" value="${d.secondsPerClip}" />
+              <input ${PRIVATE_BOX_HTML} class="ve-seconds" type="number" inputmode="numeric" min="1" max="600" step="1" value="${d.secondsPerClip}" />
             </label>
             <label class="ve-field">
               <span>Resolution</span>
@@ -527,7 +528,7 @@ export function videoEstimator(
             </label>
             <label class="ve-field">
               <span>Input video, seconds per clip</span>
-              <input class="ve-input" type="number" inputmode="numeric" min="0" max="600" step="1" value="${d.inputSecondsPerClip}" />
+              <input ${PRIVATE_BOX_HTML} class="ve-input" type="number" inputmode="numeric" min="0" max="600" step="1" value="${d.inputSecondsPerClip}" />
             </label>
           </div>
           <div class="ve-models">

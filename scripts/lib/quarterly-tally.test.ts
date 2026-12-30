@@ -224,7 +224,7 @@ describe('the quarterly tally', () => {
     // Only what prose.ts renders: no tables, no blockquotes, no list item spread over two lines.
     const html = renderMarkdown(body);
     expect(html).not.toMatch(/<p>[|>]/);
-    expect(html).toContain('<h2>The quarter in numbers</h2>');
+    expect(html).toContain('<h2 id="the-quarter-in-numbers">The quarter in numbers</h2>');
     const complete = formatReportDraft(tallyQuarter(LOG, CATALOG, '2026-Q3'), tally, '2026-10-01');
     expect(complete).not.toContain('PARTIAL QUARTER');
   });
