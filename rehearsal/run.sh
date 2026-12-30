@@ -4,15 +4,45 @@
 set -euo pipefail
 platform=$1
 here=$(cd "$(dirname "$0")" && pwd)
-export FAKE_R2=$W/r2 LOG=$W/out/server.log PROMPTSPEND_UPDATES_KEY=$W/key/private-key.pem
+export GROUP_FILE=$W/group FAKE_R2=$W/r2 LOG=$W/out/server.log PROMPTSPEND_UPDATES_KEY=$W/key/private-key.pem
 mkdir -p "$FAKE_R2" "$W/out"; touch "$LOG"
 WORKER=$W/update/updates/src/index.ts nohup node "$here/server.mjs" > "$W/out/server.err" 2>&1 &
 sleep 3
 failed=''
 said() { echo "### $*" | tee -a "$LOG"; }
-publish() { (cd "$W/update/apps/mobile" && node scripts/publish-update.mjs --platform "$platform" "$@"); }
+from=update # which checkout publishes
+publish() { (cd "$W/$from/apps/mobile" && node scripts/publish-update.mjs --platform "$platform" "$@"); }
 flow() { SHOT=$1; shift; said "$SHOT"; (cd "$W/out" && maestro test --test-output-dir "$W/out/$SHOT" -e SHOT="$SHOT" "$@") || { said "FAILED $SHOT"; failed="$failed $SHOT"; }; sleep 25; }
-if [ "${2:-all}" != seven ]; then
+mode=${2:-all}
+if [ "$mode" = second ]; then
+  # The second update on top of the first: 10%, back, 10% again, everyone.
+  flow s01-store-first-use "$here/flows/1-store-first-use.yaml"
+  said PUBLISH-FIRST; publish --not-on-main rehearsal --message first
+  flow s02-download-first -e SAVED=1 "$here/flows/launch-store.yaml"
+  flow s03-first-update -e SAVED=1 "$here/flows/launch-update.yaml"
+  flow s04-save-in-first "$here/flows/save-again.yaml"
+  from=second
+  said 'SECOND AT 10%'; publish --not-on-main rehearsal --rollout 10 --message second
+  echo 7 > "$GROUP_FILE"
+  flow s05-outside-the-share "$here/flows/home.yaml"
+  flow s06-outside-again -e SAVED=2 "$here/flows/launch-update.yaml"
+  echo 1 > "$GROUP_FILE"
+  flow s07-inside-the-share "$here/flows/home.yaml"
+  flow s08-second-update -e SAVED=2 "$here/flows/launch-second.yaml"
+  flow s09-save-in-second "$here/flows/save-second.yaml"
+  said 'BACK TO THE FIRST UPDATE'; publish --rollback-to-previous --message back
+  flow s10-told-to-go-back "$here/flows/home-second.yaml"
+  flow s11-first-update-again -e SAVED=3 "$here/flows/launch-update.yaml"
+  rm "$GROUP_FILE"
+  said 'WIDENING NOW MUST BE REFUSED'
+  if publish --set-rollout 100; then said 'FAILED it was not refused'; failed="$failed widen"; fi
+  said 'SECOND AT 10% AGAIN'; publish --not-on-main rehearsal --rollout 10 --message second-again
+  said 'SECOND AT 100%'; publish --set-rollout 100
+  flow s12-download-second "$here/flows/home.yaml"
+  flow s13-second-update-for-all -e SAVED=3 "$here/flows/launch-second.yaml"
+  [ -z "$failed" ] || { echo "failed:$failed"; exit 1; }
+  exit 0
+elif [ "$mode" = all ]; then
   flow 1-store-first-use "$here/flows/1-store-first-use.yaml"
   said PUBLISH; publish --not-on-main rehearsal --message rehearsal
   flow 2-launch-after-publish -e SAVED=1 "$here/flows/launch-store.yaml"
@@ -27,24 +57,26 @@ if [ "${2:-all}" != seven ]; then
   [ -z "$failed" ] || { echo "failed:$failed"; exit 1; }
   exit 0
 else
+  rm -f "$GROUP_FILE"
+  if [ "$mode" = second-seven ]; then from=second; publish --not-on-main rehearsal --message second-for-everyone; fi
   # The seven maintained flows, on the downloaded update. $W/waits.* waits for
   # the update at launch, so a flow that starts from an empty phone runs it.
   [ -d "$FAKE_R2/releases" ] || publish --not-on-main rehearsal --message rehearsal
-  cp -R "$W/update/apps/mobile/maestro" "$W/maestro"
+  cp -R "$W/$from/apps/mobile/maestro" "$W/maestro"
   python3 "$here/adapt-flows.py" "$W/maestro" "$platform"
   for file in "$W"/maestro/${FLOWS:-[1-7]}*.yaml; do flow "seven-$(basename "$file" .yaml)" "$file"; done
 fi
 # Last: the same update plus a probe of the phone's engine, screen by screen.
 said PROBE
-cp "$here/probe.ts" "$W/update/apps/mobile/src/lib/otaProbe.ts"
-cp "$here/inventory.js" "$W/update/apps/mobile/src/lib/otaInventory.js"
-layout="$W/update/apps/mobile/src/app/_layout.tsx"
+cp "$here/probe.ts" "$W/$from/apps/mobile/src/lib/otaProbe.ts"
+cp "$here/inventory.js" "$W/$from/apps/mobile/src/lib/otaInventory.js"
+layout="$W/$from/apps/mobile/src/app/_layout.tsx"
 grep -q otaProbe "$layout" || { printf "import '@/lib/otaProbe';\n" | cat - "$layout" > "$W/layout" && cp "$W/layout" "$layout"; }
-git -C "$W/update" add -A apps/mobile/src
-git -C "$W/update" -c user.name=ci -c user.email=ci@localhost commit -qm probe || true
+git -C "$W/$from" add -A apps/mobile/src
+git -C "$W/$from" -c user.name=ci -c user.email=ci@localhost commit -qm probe || true
 publish --not-on-main rehearsal --message probe
 export TAG_FILE=$W/tag; pkill -f server.mjs || true; sleep 1
-WORKER=$W/update/updates/src/index.ts nohup node "$here/server.mjs" >> "$W/out/server.err" 2>&1 &
+WORKER=$W/$from/updates/src/index.ts nohup node "$here/server.mjs" >> "$W/out/server.err" 2>&1 &
 sleep 3
 tour() { # <tag> <launch arguments, iPhone only>
   tag=$1; shift; echo "$tag" > "$TAG_FILE"; said "PROBE$tag"; mkdir -p "$W/out/tour$tag"

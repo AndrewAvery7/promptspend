@@ -1,31 +1,36 @@
 """The maintained flows, changed only where a rehearsal must differ.
 
-After the first launch from an empty phone the app is opened once more, as a
-person would. Apple's tracking question is answered. The iPhone reads a whole
-card as one label, and its simulator has no airplane mode or Tab key.
+The same text runs on both phones. After the first launch from an empty phone
+the app is opened once more, as a person would. Apple's two questions are
+answered when they appear. The iPhone reads a whole card as one label and adds
+the example text to a field's name, so those labels are matched loosely.
+Two flows need Android: the simulator has no airplane mode and no Tab key.
 """
 import pathlib, sys
 root, ios = pathlib.Path(sys.argv[1]), sys.argv[2] == 'ios'
-ask = "- tapOn:\n    text: 'Ask App Not to Track'\n    optional: true\n" if ios else ''
-again = ("- extendedWaitUntil:\n    visible: '.*(STEP 1 OF 3|Skip onboarding|Ask App Not to Track).*'\n    timeout: 90000\n" + ask
+ask = "- tapOn:\n    text: 'Ask App Not to Track'\n    optional: true\n"
+again = ("- extendedWaitUntil:\n    visible: '.*(STEP 1 OF 3|Skip onboarding|What are you building|Ask App Not to Track).*'\n    timeout: 90000\n" + ask
          + "- stopApp\n- launchApp\n" + ask)
 fresh = "- launchApp:\n    clearState: true\n"
+def swap(text, old, new):
+    assert old in text, old
+    return text.replace(old, new)
 for file in root.rglob('*.yaml'):
+    if ios and file.name[0] in '67':
+        file.unlink()
+        continue
     text = file.read_text(encoding='utf8').replace(fresh, fresh + again)
-    if ios:
-        text = text.replace("'THE RECEIPTS BEHIND THE RATES'", "'.*THE RECEIPTS BEHIND THE RATES.*'")
-        # Less fits on its screen, and iOS asks before it hands a link to an app.
-        field = "- tapOn: 'System prompt text'\n"
-        text = text.replace(field, "- scrollUntilVisible:\n    element: 'System prompt text'\n    direction: DOWN\n    centerElement: true\n" + field)
-        # The iPhone adds the placeholder to a field's name.
+    text = text.replace("'THE RECEIPTS BEHIND THE RATES'", "'.*THE RECEIPTS BEHIND THE RATES.*'")
+    if file.name.startswith('2-'):
         text = text.replace("'System prompt text'", "'System prompt text.*'")
-        # Maestro cannot close the iPhone's keyboard from a text field; the
-        # count sits above the field, so it is in sight anyway.
-        text = text.replace("- hideKeyboard\n- scrollUntilVisible:\n    element: '12 tokens", "- extendedWaitUntil:\n    visible: '12 tokens")
-        text = text.replace("GPT-5\\.4'\n    direction: DOWN\n    timeout", "GPT-5\\.4'\n    timeout")
+        tap = "- tapOn: 'System prompt text.*'\n"
+        # The page can come to rest with the field below the screen.
+        if 'centerElement' not in text:
+            text = swap(text, tap, "- scrollUntilVisible:\n    element: 'System prompt text.*'\n    direction: DOWN\n    centerElement: true\n" + tap)
+        # Maestro cannot close the iPhone's keyboard from a text field. The count
+        # is found by scrolling with the keyboard open, on both phones.
+        text = swap(text, "- hideKeyboard\n- scrollUntilVisible:\n    element: '12 tokens", "- scrollUntilVisible:\n    element: '12 tokens")
+    if file.name.startswith('5-'):
         link = "- openLink: 'promptspend://estimate?m=claude-sonnet-5&t=9&sys=1234'\n"
-        text = text.replace(link, link + "- tapOn:\n    text: 'Open'\n    optional: true\n")
-        if file.name[0] in '67':
-            file.unlink()
-            continue
+        text = swap(text, link, link + "- tapOn:\n    text: 'Open'\n    optional: true\n")
     file.write_text(text, encoding='utf8')

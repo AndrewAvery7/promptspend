@@ -1,0 +1,8 @@
+appId: com.promptspend.app
+---
+- runFlow: home-second.yaml
+- tapOn: 'Save'
+- extendedWaitUntil:
+    visible: 'Saved as .*'
+    timeout: 15000
+- takeScreenshot: ${SHOT}-saved

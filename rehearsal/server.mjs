@@ -26,8 +26,15 @@ createServer(async (request, response) => {
     response.end('ok');
     return;
   }
+  // Stands in for a phone of another group: the number this phone drew is
+  // swapped on the way to the Worker. A phone that sends none still sends none.
+  const drew = request.headers['expo-extra-params'];
+  const group = process.env.GROUP_FILE && existsSync(process.env.GROUP_FILE) ? readFileSync(process.env.GROUP_FILE, 'utf8').trim() : '';
+  // The publish script asks as group 0, without a running update; leave it alone.
+  const asked = group && drew && request.headers['expo-current-update-id'] ? drew.replace(/rollout-group="\d+"/, `rollout-group="${group}"`) : drew;
+  const headers = { ...request.headers, ...(asked ? { 'expo-extra-params': asked } : {}) };
   const reply = await worker.fetch(
-    new Request(`http://127.0.0.1:8787${request.url}`, { method: request.method, headers: request.headers }),
+    new Request(`http://127.0.0.1:8787${request.url}`, { method: request.method, headers }),
     { UPDATES },
   );
   const body = Buffer.from(await reply.arrayBuffer());
@@ -37,6 +44,6 @@ createServer(async (request, response) => {
   const said = body.includes('rollBackToEmbedded') ? 'rollback' : /"id":"([^"]+)"/.exec(body.subarray(0, 2000))?.[1];
   appendFileSync(
     process.env.LOG,
-    `${JSON.stringify({ at: new Date().toISOString(), url: request.url.slice(0, 24), status: reply.status, said: request.url === '/manifest' ? said : undefined, running: h['expo-current-update-id'], embedded: h['expo-embedded-update-id'], extra: h['expo-extra-params'], failed: h['expo-recent-failed-update-ids'], bytes: body.length })}\n`,
+    `${JSON.stringify({ at: new Date().toISOString(), url: request.url.slice(0, 24), status: reply.status, said: request.url === '/manifest' ? said : undefined, running: h['expo-current-update-id'], embedded: h['expo-embedded-update-id'], extra: asked === h['expo-extra-params'] ? asked : `${asked} (drew ${h['expo-extra-params']})`, failed: h['expo-recent-failed-update-ids'], bytes: body.length })}\n`,
   );
 }).listen(8787, '127.0.0.1');

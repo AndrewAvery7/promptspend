@@ -1,0 +1,16 @@
+appId: com.promptspend.app
+---
+- stopApp
+- launchApp
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: 'Ask App Not to Track'
+          optional: true
+- extendedWaitUntil:
+    visible: 'Edit estimate'
+    timeout: 180000
+# Somebody who has used the app is not asked the welcome question again.
+- assertNotVisible: 'What are you building\?'

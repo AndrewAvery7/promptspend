@@ -1,0 +1,10 @@
+appId: com.promptspend.app
+---
+- runFlow: home-second.yaml
+- takeScreenshot: ${SHOT}-home
+- runFlow: saved.yaml
+- tapOn: 'Estimate one model'
+- extendedWaitUntil:
+    visible: 'Live estimate\..*'
+    timeout: 30000
+- takeScreenshot: ${SHOT}-estimate

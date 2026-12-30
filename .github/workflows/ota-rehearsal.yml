@@ -5,7 +5,8 @@ on:
 permissions:
   contents: read
 env:
-  UPDATE_COMMIT: 53df7a0b9c06690b40c85af02f3d5bf1abe99481
+  UPDATE_COMMIT: bea6f9573fce28c9dab394c8d650b955c2717743
+  SECOND_COMMIT: SECONDCOMMIT
   MAESTRO_VERSION: 2.14.0
   MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
   MAESTRO_CLI_NO_ANALYTICS: '1'
@@ -13,6 +14,10 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix: { part: [first] }
+    env: { PART: '${{ matrix.part }}' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { fetch-depth: 0 }
@@ -74,7 +79,7 @@ jobs:
         run: |
           adb install "$W/store.apk"
           adb logcat -c && (nohup adb logcat > "$W/out/logcat-steps.txt" 2>&1 &)
-          bash rehearsal/run.sh android
+          if [ "$PART" = second ]; then bash rehearsal/run.sh android second; else bash rehearsal/run.sh android; fi
       - name: The seven flows and the probe, on the downloaded update
         if: success() || failure()
         run: |
@@ -82,16 +87,20 @@ jobs:
           adb uninstall com.promptspend.app || true
           adb install "$W/waits.apk"
           echo '### SEVEN FLOWS' >> "$W/out/server.log"
-          bash rehearsal/run.sh android seven
+          if [ "$PART" = second ]; then bash rehearsal/run.sh android second-seven; else bash rehearsal/run.sh android seven; fi
       - name: What the phone asked and was told
         if: always()
         run: cat "$W/out/server.log"; cat "$W/out/server.err" || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
-        with: { name: android, path: '${{ runner.temp }}/w/out', retention-days: 3 }
+        with: { name: 'android-${{ matrix.part }}', path: '${{ runner.temp }}/w/out', retention-days: 3 }
   ios:
     runs-on: macos-latest
     timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix: { part: [first] }
+    env: { PART: '${{ matrix.part }}' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { fetch-depth: 0 }
@@ -128,7 +137,7 @@ jobs:
           id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r in json.load(sys.stdin)['devices'].values() for d in r if d['name'].startswith('iPhone')][-1])")
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
           xcrun simctl install "$id" "$W/store.app"
-          bash rehearsal/run.sh ios
+          if [ "$PART" = second ]; then bash rehearsal/run.sh ios second; else bash rehearsal/run.sh ios; fi
       - name: The maintained flows and the probe, on the downloaded update
         if: success() || failure()
         run: |
@@ -136,10 +145,10 @@ jobs:
           xcrun simctl uninstall booted com.promptspend.app || true
           xcrun simctl install booted "$W/waits.app"
           echo '### SEVEN FLOWS' >> "$W/out/server.log"
-          bash rehearsal/run.sh ios seven
+          if [ "$PART" = second ]; then bash rehearsal/run.sh ios second-seven; else bash rehearsal/run.sh ios seven; fi
       - name: What the phone asked and was told
         if: always()
         run: cat "$W/out/server.log"; cat "$W/out/server.err" || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
-        with: { name: ios, path: '${{ runner.temp }}/w/out', retention-days: 3 }
+        with: { name: 'ios-${{ matrix.part }}', path: '${{ runner.temp }}/w/out', retention-days: 3 }
