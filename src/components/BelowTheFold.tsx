@@ -36,3 +36,4 @@ function fetched<Props extends object>(pick: (from: Blocks) => ComponentType<Pro
 export const HomeBelow = fetched((from) => from.HomeBelow);
 export const HomeGuides = fetched((from) => from.HomeGuides);
 export const ResultNotes = fetched((from) => from.ResultNotes);
+export const SavingsCallout = fetched((from) => from.SavingsCallout);

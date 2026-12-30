@@ -9,12 +9,11 @@ import { MAX_PASTE_CHARS, type FieldKey, type useEstimator } from '@/state/useEs
 import { EstimateHero } from './EstimateHero';
 import { CostCards } from './CostCards';
 import { HelpTip } from './Disclosure';
-import { HomeBelow, ResultNotes } from './BelowTheFold';
+import { HomeBelow, ResultNotes, SavingsCallout } from './BelowTheFold';
 import { ModelPicker } from './ModelPicker';
 import { NumberBox } from './NumberBox';
 import { SyncChip } from './SyncChip';
 import { useAsOf } from './PromoRate';
-import { SavingsCallout } from './SavingsCallout';
 import { LazyView } from './LazyView';
 import { SliderField } from './SliderField';
 import { StarterPicker, activeStarter } from './StarterPicker';
