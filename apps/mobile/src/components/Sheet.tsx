@@ -79,7 +79,9 @@ export function Sheet({
       return;
     }
     offset.setValue(height);
-    const slide = Animated.timing(offset, { duration: 240, toValue: 0, useNativeDriver: true });
+    // Not the native driver: React would go on holding the off-screen start, and a redraw in
+    // mid-slide (the keyboard coming up) left an iPad with a dimmed page and no sheet.
+    const slide = Animated.timing(offset, { duration: 240, toValue: 0, useNativeDriver: false });
     slide.start();
     return () => slide.stop();
     // The height only sets where the slide starts: turning the phone must not replay it.
@@ -102,7 +104,7 @@ export function Sheet({
         onPanResponderMove: (_, { dy }) => offset.setValue(Math.max(0, dy)),
         onPanResponderRelease: (_, { dy, vy }) => {
           if (closesSheet(dy, vy)) onClose();
-          else Animated.spring(offset, { bounciness: 0, toValue: 0, useNativeDriver: true }).start();
+          else Animated.spring(offset, { bounciness: 0, toValue: 0, useNativeDriver: false }).start();
         },
         onPanResponderTerminate: () => offset.setValue(0),
       }),
