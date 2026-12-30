@@ -1,7 +1,7 @@
 # PromptSpend Store Release Package
 
 Status: both apps are live in the stores. The privacy answers below are the
-**correct answers for the app as it is today** (version 0.2.6), checked against
+**correct answers for the app as it is today** (version 0.2.7), checked against
 the app's code and both stores' own rules on 2026-12-29. Where a live store form
 says something else, the form is what needs correcting. Review every answer
 against the privacy policy before any resubmission.
@@ -27,7 +27,7 @@ presence of every release document.
 | Field                 | Value                                  | Status                                                |
 | --------------------- | -------------------------------------- | ----------------------------------------------------- |
 | Name                  | PromptSpend                            | Ready                                                 |
-| Version               | 0.2.6                                  | Ready; build numbers remain remotely auto-incremented |
+| Version               | 0.2.7                                  | Ready; build numbers remain remotely auto-incremented |
 | iOS bundle ID         | `com.promptspend.app`                  | Locked by uploaded builds                             |
 | Android package       | `com.promptspend.app`                  | Locked before first Play release                      |
 | App Store Connect app | `6800386428`                           | Active                                                |
