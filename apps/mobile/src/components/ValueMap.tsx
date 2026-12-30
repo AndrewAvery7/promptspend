@@ -23,17 +23,20 @@ export function ValueMap({
   asOf,
   catalog,
   onOpen,
+  startOpen = false,
   selectedIds,
 }: {
   asOf: Date;
   catalog: Catalog;
   onOpen: (model: Model) => void;
+  /** Where it has a column to itself. */
+  startOpen?: boolean;
   selectedIds: readonly string[];
 }) {
   const { theme } = useMobileTheme();
   const ui = useUiStyles();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const [width, setWidth] = useState(0);
   const points = useMemo(() => {
     // Specialized models are not compared with general-purpose ones.
@@ -93,7 +96,7 @@ export function ValueMap({
                   </Pressable>
                 );
               })}
-            <Text style={[ui.unit, styles.bottom]}>Cheaper ← price → dearer</Text>
+            <Text style={[ui.unit, styles.bottom]}>Cheaper ← price → more expensive</Text>
           </View>
           <Text style={ui.note}>
             {points.length} models have a score. It is our own rough guide, not a test result. The models you

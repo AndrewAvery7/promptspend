@@ -41,7 +41,14 @@ function Prices() {
   const asOf = pricingDate(pricingDay);
   const sections = sectionSwitch(wide, 'text', 'prices');
   const map = catalog && (
-    <ValueMap asOf={asOf} catalog={catalog} onOpen={setDetails} selectedIds={comparisonIds} />
+    <ValueMap
+      asOf={asOf}
+      catalog={catalog}
+      key={String(wide)}
+      onOpen={setDetails}
+      selectedIds={comparisonIds}
+      startOpen={wide}
+    />
   );
   return (
     <Screen
