@@ -458,13 +458,13 @@ export function useEstimator(catalog: Catalog) {
    * Every field is put back on its slider (the pasted text is kept, just not
    * used). Otherwise a field left in Paste mode would win: the mirror effect
    * above would copy the pasted text's count straight back over the example's
-   * number, and the visitor would pick "Coding assistant" and see nothing move.
+   * number, and the visitor would pick "Coding agent" and see nothing move.
    *
    * Models change only when at least two of the suggestions are still sold:
    * swapping a four-model comparison for a single card is a worse starting
-   * point than keeping what the visitor already had. An example brings its own
-   * caching, retries and working days, and says so beside them; anything it does
-   * not name goes back to the plain setting. The reasoning multiplier stays: it
+   * point than keeping what the visitor already had. Caching, retries,
+   * batch prices and working days go back to plain, so the bill is the one the
+   * price pages show for the same example. The reasoning multiplier stays: it
    * describes the visitor's models, not the kind of app.
    */
   const applyStarter = useCallback(

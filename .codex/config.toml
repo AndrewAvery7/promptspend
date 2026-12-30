@@ -2,5 +2,5 @@
 command = "npx"
 args = [
     "-y",
-    "@promptspend/mcp@0.1.11",
+    "@promptspend/mcp@0.1.12",
 ]
