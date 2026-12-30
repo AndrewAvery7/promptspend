@@ -839,6 +839,12 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
               <img src="${escapeHtml(href(ctx, '/buildlist-badge-light.svg'))}" alt="Featured on Buildlist" width="80" height="40" loading="lazy" decoding="async" />
             </picture>
           </a>
+          <a href="https://evershipped.com/p/promptspend?utm_source=evershipped_badge&amp;utm_medium=badge&amp;utm_campaign=light&amp;utm_content=compact" target="_blank" rel="noopener noreferrer">
+            <picture>
+              <source srcset="${escapeHtml(href(ctx, '/evershipped-badge-dark.svg'))}" media="(prefers-color-scheme: dark)" />
+              <img src="${escapeHtml(href(ctx, '/evershipped-badge-light.svg'))}" alt="PromptSpend on Evershipped" width="190" height="40" loading="lazy" decoding="async" />
+            </picture>
+          </a>
           <span class="footer__badge-break" aria-hidden="true"></span>
           <a href="https://mcpservers.org/servers/andrewavery7/promptspend" target="_blank" rel="noopener noreferrer">
             <img class="footer__badge-strip" src="${escapeHtml(href(ctx, '/mcpservers-badge.svg'))}" alt="PromptSpend listed on mcpservers.org" width="228" height="28" loading="lazy" decoding="async" />
@@ -2762,6 +2768,21 @@ ${day.added
           </div>`,
         );
       }
+      if (day.addedMedia.length > 0) {
+        parts.push(
+          `          <div class="change-kind change-kind--added">
+          <h3>Image and video models added</h3>
+          <ul class="plain">
+${day.addedMedia
+  .map(
+    (m) =>
+      `            <li><a href="${escapeHtml(href(ctx, m.path))}">${escapeHtml(m.name)}</a> (${m.kind}) &mdash; ${escapeHtml(m.price)}</li>`,
+  )
+  .join('\n')}
+          </ul>
+          </div>`,
+        );
+      }
       if (day.removed.length > 0) {
         parts.push(
           `          <div class="change-kind">
@@ -2772,7 +2793,7 @@ ${day.removed.map((m) => `            <li>${modelLink(m.id, m.name)}</li>`).join
           </div>`,
         );
       }
-      return `        <section id="${escapeHtml(day.date)}" class="change-day${day.added.length > 0 ? ' change-day--added' : ''}">
+      return `        <section id="${escapeHtml(day.date)}" class="change-day${day.added.length + day.addedMedia.length > 0 ? ' change-day--added' : ''}">
           <h2><a href="#${escapeHtml(day.date)}">${escapeHtml(day.date)}</a></h2>
 ${parts.join('\n')}
         </section>`;
@@ -2787,7 +2808,7 @@ ${parts.join('\n')}
           Every model PromptSpend has added and every change it has recorded to an LLM API price, newest first. Since tracking began on
           ${escapeHtml(input.firstDate)}, vendors have changed a published rate ${t.repriced} ${t.repriced === 1 ? 'time' : 'times'}
           on ${t.repricingDays} ${t.repricingDays === 1 ? 'day' : 'days'}, ${t.added} ${t.added === 1 ? 'model was' : 'models were'} added and
-          ${t.removed} ${t.removed === 1 ? 'was' : 'were'} removed.
+          ${t.removed} ${t.removed === 1 ? 'was' : 'were'} removed.${t.addedMedia > 0 ? ` New <a href="${escapeHtml(href(ctx, '/images/'))}">image</a> and <a href="${escapeHtml(href(ctx, '/video/'))}">video</a> models are listed too: ${t.addedMedia} so far.` : ''}
         </p>
         <div class="card">
           <p>
@@ -2811,7 +2832,7 @@ ${parts.join('\n')}
         <nav class="change-filter" aria-label="Filter the list">
           <span class="muted small">Show:</span>
           <a class="change-filter__all" href="#all">Everything</a>
-          <a class="change-filter__new" href="#${NEW_MODELS_ANCHOR}">New models only (${t.added})</a>
+          <a class="change-filter__new" href="#${NEW_MODELS_ANCHOR}">New models only (${t.added + t.addedMedia})</a>
         </nav>
         <p class="change-filter-note muted small">Showing only the days a model was added. <a href="#all">Show everything</a>.</p>
 

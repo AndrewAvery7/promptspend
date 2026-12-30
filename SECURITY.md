@@ -260,8 +260,9 @@ If — and only if — you subscribe to price alerts, the alerts database holds:
   The browser also keeps that URL in a cache of its own, so that it can say which
   one is being replaced when it issues a new one.
 - **Email:** your address, the models you follow, your cadence, and the date you
-  subscribed. Consent is recorded as a salted hash of the IP (for IPv6, of its
-  `/64` network), never the address itself. No name, no opens, no clicks.
+  subscribed. Until you confirm, a salted hash of the IP (for IPv6, of its
+  `/64` network) is kept as evidence of the sign-up, never the address itself;
+  confirming deletes it from your record. No name, no opens, no clicks.
   Cloudflare hosts the database and
   sends the mail; no other company receives the record.
 
