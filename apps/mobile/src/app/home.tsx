@@ -68,12 +68,25 @@ export default function HomeScreen() {
   const [allSaved, setAllSaved] = useState(false);
 
   // Estimate sends people here with ?saved=all when its own save finds the list full.
-  const { saved: savedParam } = useLocalSearchParams<{ saved?: string }>();
+  const { estimate: estimateParam, saved: savedParam } = useLocalSearchParams<{
+    estimate?: string;
+    saved?: string;
+  }>();
   const showAllSaved = allSaved || savedParam === 'all';
   const showSavedList = () => scrollRef.current?.scrollTo?.({ animated: false, y: savedTop.current });
   useEffect(() => {
     if (savedParam === 'all') showSavedList();
   }, [savedParam]);
+  // The home-screen widget opens the saved estimate it shows. One deleted since leaves people on Home.
+  const { hydrated, restoreScenario, savedScenarios } = launch;
+  useEffect(() => {
+    if (!hydrated || !estimateParam) return;
+    router.setParams({ estimate: undefined });
+    const wanted = savedScenarios.find(({ id }) => id === estimateParam);
+    if (!wanted) return;
+    restoreScenario(wanted);
+    router.navigate(APP_ROUTES.estimate);
+  }, [estimateParam, hydrated, restoreScenario, router, savedScenarios]);
   const chooseWhatToRemove = () => {
     setManaged(null);
     setAllSaved(true);

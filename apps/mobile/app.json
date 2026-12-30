@@ -25,6 +25,14 @@
       "supportsTablet": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1", "1C8F.1"]
+          }
+        ]
       }
     },
     "android": {
@@ -74,6 +82,7 @@
     "plugins": [
       "expo-router",
       "./plugins/with-android-data-protection",
+      "./plugins/with-home-widget",
       [
         "expo-splash-screen",
         {
@@ -176,7 +185,22 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "9671ef3e-be90-49ba-aebe-56b6982af806"
+        "projectId": "9671ef3e-be90-49ba-aebe-56b6982af806",
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "targetName": "HomeWidgets",
+                  "bundleIdentifier": "com.promptspend.app.widgets",
+                  "entitlements": {
+                    "com.apple.security.application-groups": ["group.com.promptspend.app"]
+                  }
+                }
+              ]
+            }
+          }
+        }
       }
     },
     "owner": "crestwood-holdings"
