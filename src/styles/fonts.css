@@ -10,7 +10,8 @@
  * Security Policy with no external font or style origins at all.
  *
  * Only the latin subsets and only the weights actually used are imported —
- * eight files rather than the several dozen the full families ship.
+ * six files rather than the several dozen the full families ship. The two sans
+ * faces have no 500: text a shade heavier than its neighbor did not earn 24 KB.
  *
  * Space Grotesk, IBM Plex Sans and JetBrains Mono are all SIL Open Font
  * License 1.1; the licenses travel with the packages in node_modules and are
@@ -18,12 +19,10 @@
  */
 
 /* Display — headlines and the wordmark. */
-@import '@fontsource/space-grotesk/latin-500.css';
 @import '@fontsource/space-grotesk/latin-700.css';
 
 /* Body. */
 @import '@fontsource/ibm-plex-sans/latin-400.css';
-@import '@fontsource/ibm-plex-sans/latin-500.css';
 @import '@fontsource/ibm-plex-sans/latin-600.css';
 
 /* Numbers, rates and anything that has to line up in a column. */
@@ -49,14 +48,6 @@
   font-family: 'Space Grotesk Shell';
   font-style: normal;
   font-display: block;
-  font-weight: 500;
-  src: url('../../node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2')
-    format('woff2');
-}
-@font-face {
-  font-family: 'Space Grotesk Shell';
-  font-style: normal;
-  font-display: block;
   font-weight: 700;
   src: url('../../node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2')
     format('woff2');
@@ -67,14 +58,6 @@
   font-display: block;
   font-weight: 400;
   src: url('../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2')
-    format('woff2');
-}
-@font-face {
-  font-family: 'IBM Plex Sans Shell';
-  font-style: normal;
-  font-display: block;
-  font-weight: 500;
-  src: url('../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2')
     format('woff2');
 }
 @font-face {

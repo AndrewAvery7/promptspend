@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { SiteHeader, type SiteHeaderProps } from '@/components/SiteHeader';
 import { useAppearance } from '@/state/useAppearance';
 import { replayEarlyClick } from '@/lib/early-clicks';
+import { wireTicker } from '@/lib/ticker-pause';
 import { startAnalytics } from '@/lib/analytics/notice';
 import { startAhrefsAnalytics } from '@/lib/analytics/ahrefs';
 import { startAdPixels } from '@/lib/analytics/ad-pixels';
@@ -76,6 +77,7 @@ export function mountSiteHeader(mount: HTMLElement): void {
 
 const mount = document.getElementById('site-header');
 if (mount) mountSiteHeader(mount);
+wireTicker(document.querySelector<HTMLElement>('.ticker'));
 
 // Every generated page loads this script, so it is also where those pages
 // start Google Analytics and its notice (promptspend.com only, and nothing while it is paused; src/lib/analytics).

@@ -19,3 +19,4 @@ export * from './receipt/spec';
 export * from './tokenize/estimate';
 export * from './content/learn';
 export * from './url/scenario';
+export * from './url/slug';

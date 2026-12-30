@@ -212,6 +212,14 @@ test('the value map never prints one model label through another', async ({ page
     const hits = (a: ReturnType<typeof measure>, b: ReturnType<typeof measure>) =>
       a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
+    const points = [...document.querySelectorAll('.value-map__point')];
+    const nameOf = (point: Element) => (point.getAttribute('aria-label') ?? '').split(', $')[0]!;
+    const dots = points.map((point) => ({
+      ...measure(point.querySelector('circle:last-of-type')!),
+      name: nameOf(point),
+    }));
+    const chosen = new Set(points.filter((p) => p.getAttribute('aria-pressed') === 'true').map(nameOf));
+
     const clashes: string[] = [];
     for (let i = 0; i < labels.length; i += 1) {
       const a = labels[i]!;
@@ -221,6 +229,10 @@ test('the value map never prints one model label through another', async ({ page
       }
       for (let j = i + 1; j < labels.length; j += 1) {
         if (hits(a, labels[j]!)) clashes.push(`${a.name} over ${labels[j]!.name}`);
+      }
+      // Nor over another model's dot, unless the reader chose the model named.
+      if (!chosen.has(a.name)) {
+        for (const dot of dots) if (dot.name !== a.name && hits(a, dot)) clashes.push(`${a.name} over a dot`);
       }
       for (const f of furniture) {
         if (f.name.trim() && hits(a, f)) clashes.push(`${a.name} over axis text "${f.name}"`);
@@ -581,4 +593,17 @@ test('no separator is left at the end of a line of facts, and a source fits on o
   });
   const first = await cells.first().locator('> a').first().boundingBox();
   expect(Math.abs(title - first!.x)).toBeLessThan(2);
+});
+
+test('the home page needs six font files, not eight', async ({ page }) => {
+  const fonts = new Set<string>();
+  page.on('request', (request) => {
+    if (request.url().endsWith('.woff2')) fonts.add(request.url());
+  });
+  await page.goto('/');
+  await expect(page.locator('.home-shell')).toHaveCount(0);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  expect(fonts.size).toBeGreaterThan(0);
+  expect([...fonts].filter((url) => /(plex-sans|grotesk).*-500-/.test(url))).toEqual([]);
+  expect(fonts.size).toBeLessThanOrEqual(6);
 });

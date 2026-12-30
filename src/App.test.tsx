@@ -67,6 +67,8 @@ const CATALOG: PricingCatalog = {
 // spends that time before the tests and not inside one's one-second wait.
 beforeAll(() =>
   Promise.all([
+    import('@/components/HomeBelow'),
+    import('@/components/result-blocks'),
     import('@/components/CompareView'),
     import('@/components/LearnView'),
     import('@/components/DataView'),
@@ -280,7 +282,7 @@ describe('App', () => {
     await renderApp();
     await user.click(within(document.querySelector('header')!).getByRole('button', { name: 'Guided tour' }));
 
-    const tour = await screen.findByRole('status');
+    const tour = await screen.findByRole('dialog');
     expect(within(tour).getByText('STEP 1 / 6')).toBeInTheDocument();
     expect(document.body.classList.contains('tour-active')).toBe(true);
 
@@ -294,7 +296,7 @@ describe('App', () => {
     window.history.replaceState(null, '', '/#tour');
     await renderApp();
 
-    const tour = await screen.findByRole('status');
+    const tour = await screen.findByRole('dialog');
     expect(within(tour).getByText('STEP 1 / 6')).toBeInTheDocument();
     expect(window.location.hash).toBe('');
   });
@@ -437,7 +439,7 @@ describe('honesty of the default estimate', () => {
 
     await user.click(screen.getByLabelText(REUSE));
     expect(await screen.findByText(/reads the conversation so far from the cache/)).toBeInTheDocument();
-    expect(window.location.search).toMatch(/cache=0\.71&reuse=history/);
+    await waitFor(() => expect(window.location.search).toMatch(/cache=0\.71&reuse=history/));
     // DeepSeek in the fixture publishes no cached rate; the estimate says so
     // rather than inventing a discount for it.
     expect(screen.getByText(/publishes no cached-input rate/)).toBeInTheDocument();
@@ -558,7 +560,7 @@ describe('the caching questions', () => {
 
     fireEvent.click(screen.getByLabelText(SHARED));
     // The prompt is under this model's smallest cache entry, so it adds nothing.
-    expect(window.location.search).toMatch(/reuse=both/);
+    await waitFor(() => expect(window.location.search).toMatch(/reuse=both/));
   });
 
   it('warns that a shared prompt needs steady traffic', async () => {
@@ -572,13 +574,13 @@ describe('the assumptions line', () => {
   it('names what the bill assumes and opens the settings behind it', async () => {
     window.history.replaceState(null, '', '/?m=claude-sonnet-5&days=22&retry=0.05');
     await renderApp();
-    const line = screen.getByText(/Assuming 5% retries · 22 days a month · answers right away/);
+    const line = screen.getByText(/Assuming 5% of requests repeated · 22 days a month · answers right away/);
     fireEvent.click(line);
     const days = await screen.findByLabelText('Days used in a month', undefined, { timeout: 5000 });
     expect(days).toHaveValue('22');
     fireEvent.change(screen.getByLabelText(/How soon do you need/), { target: { value: '24' } });
     expect(await screen.findByText(/22 days a month · batch prices/)).toBeInTheDocument();
-    expect(window.location.search).toMatch(/batch=1/);
+    await waitFor(() => expect(window.location.search).toMatch(/batch=1/));
   });
 });
 
@@ -597,21 +599,29 @@ describe('pricing an agent run', () => {
     // The fixture's $3 and $15 are half as much again: $0.50028 x 1.5 a run.
     await waitFor(async () => expect(await sonnetCard()).toHaveTextContent('$4,503/mo'));
     expect(await sonnetCard()).toHaveTextContent('$0.750/run · $0.938/finished task');
-    expect(window.location.search).toMatch(/&tool=1500&/);
+    await waitFor(() => expect(window.location.search).toMatch(/&tool=1500&/));
     expect(await screen.findByText('Where the cost builds up')).toBeInTheDocument();
-    expect(screen.getByText('Suggested limits: 18 steps or $1.50 a run.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Suggested limits for Claude Sonnet 5: 18 steps or $1.50 a run.'),
+    ).toBeInTheDocument();
 
     // A search is billed by the call: 3 a run at $10 per 1,000, 200 runs, 30 days.
     const calls = await screen.findByLabelText('Paid tool calls per run');
     await user.clear(calls);
     await user.type(calls, '3');
     expect(await screen.findByText('Paid tools $180')).toBeInTheDocument();
+    // They are in the chart too: 18 steps are 1.5 x $0.97614 of tokens, and at 3
+    // calls in 12 steps they make 4.5 calls, $0.045.
+    expect(screen.getByText('$1.51')).toBeInTheDocument();
+    expect(
+      screen.getByText('Suggested limits for Claude Sonnet 5: 18 steps or $2.00 a run.'),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Chat' }));
     await waitFor(async () =>
       expect((await sonnetCard()).querySelector('.cost-card__total')!.textContent).toBe(before),
     );
-    expect(window.location.search).not.toMatch(/tool=|ok=|calls=/);
+    await waitFor(() => expect(window.location.search).not.toMatch(/tool=|ok=|calls=/));
     expect(screen.queryByText('Where the cost builds up')).not.toBeInTheDocument();
   });
 

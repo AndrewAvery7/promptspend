@@ -36,6 +36,7 @@ const INTERFACE_KEYS = new Set([
   'ps.theme', // light or dark
   'ps.accent', // the accent color
   'ps.canvas', // the page background
+  'ps.ticker', // the moving price strip was paused
   'ps.welcomeDismissed', // the welcome banner was closed
   'ps.appsLiveBannerDismissed', // the apps banner was closed
   'ps.analyticsChoice', // the answer to the Google Analytics notice

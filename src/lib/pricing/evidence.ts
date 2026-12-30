@@ -62,6 +62,53 @@ export function storedFigures(pricing: Pricing): { field: string; value: number 
   return all.flatMap(([field, value]) => (typeof value === 'number' ? [{ field, value }] : []));
 }
 
+/** The ways a vendor page may print one dollar figure: 0.02 as "0.02" or "0.020". */
+export function priceSpellings(usd: number): string[] {
+  const exact = String(Number(usd.toPrecision(6)));
+  const spellings = new Set([exact]);
+  const [, decimals = ''] = exact.split('.');
+  for (let width = decimals.length + 1; width <= 4; width += 1) spellings.add(usd.toFixed(width));
+  return [...spellings];
+}
+
+/** What stands before a number that is a price in dollars: a dollar sign, the
+ *  word USD, or a data field that says so (`"input_usd_per_mtok":0.1`). */
+const PRICE_BEFORE = String.raw`(?:\$[^\S\n]*|\bUSD[^\S\n]*|"[\w-]*(?:usd|price|cost)[\w-]*"\s*:\s*"?)`;
+/** Not part of a longer number, a share or a count: `$0.55`, `50%`, `1M`, `2K`. */
+const NUMBER_ENDS = String.raw`(?![0-9]|[.,][0-9]|\s?%|[kmb]\b)`;
+
+/**
+ * Where this text prints the value as a price, or -1.
+ *
+ * The digits alone are not enough. "$0.50 per 1M input tokens" holds a 1, and
+ * `gemini-4-carbon` holds a 4, and both were once taken as proof of a $1 and a
+ * $4 price. A price has a dollar sign or the word USD beside it, or stands in
+ * a data field named for one. A decimal alone in a table cell also counts,
+ * because some vendors print the currency once, in the heading; a whole number
+ * alone in a cell does not, because it could be a count of anything.
+ */
+export function priceAt(text: string, value: number): number {
+  for (const spelling of priceSpellings(value)) {
+    const number = spelling.replace('.', '\\.');
+    const forms = [
+      `(${PRICE_BEFORE})${number}${NUMBER_ENDS}`,
+      `((?:^|[^0-9.,\\p{L}-]))${number}(?=\\s*USD\\b)`,
+      ...(spelling.includes('.') ? [`(\\|[^\\S\\n]*\\**)${number}(?=\\**[^\\S\\n]*(?:\\||$))`] : []),
+    ];
+    for (const form of forms) {
+      const match = new RegExp(form, 'imu').exec(text);
+      if (match) return match.index + match[1]!.length;
+    }
+  }
+  return -1;
+}
+
+/** Whether a stored finding still proves its price. One with no line rests on
+ *  the AI reading, and is counted apart from the ones with a line. */
+export function provesPrice({ line, value }: FigureEvidence): boolean {
+  return line === undefined || priceAt(line, value) !== -1;
+}
+
 export interface FigureCheck {
   field: string;
   value: number;
@@ -79,7 +126,7 @@ export function figureChecks(
 ): FigureCheck[] {
   const seen = evidence?.models[model.id] ?? [];
   return storedFigures(model.pricing).map(({ field, value }) => {
-    const proof = seen.find((entry) => entry.field === field && entry.value === value);
+    const proof = seen.find((entry) => entry.field === field && entry.value === value && provesPrice(entry));
     return {
       field,
       value,

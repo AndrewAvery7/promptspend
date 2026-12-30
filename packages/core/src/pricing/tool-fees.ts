@@ -17,7 +17,7 @@ export const SEARCH_FEES: readonly SearchFee[] = [
   {
     vendor: 'OpenAI',
     perThousand: 10,
-    note: 'The results are billed as input tokens too.',
+    note: 'The results are billed as input tokens too. The older preview search costs $25 on models that do not reason.',
     url: 'https://developers.openai.com/api/docs/pricing',
   },
   {
@@ -29,13 +29,13 @@ export const SEARCH_FEES: readonly SearchFee[] = [
   {
     vendor: 'Google',
     perThousand: 14,
-    note: 'Gemini 3 and newer. The first 5,000 a month are free, and one request can search more than once.',
-    url: 'https://ai.google.dev/gemini-api/docs/pricing',
+    note: 'Gemini 3 and newer. One request can make several searches and each is charged, so count searches. The first 5,000 a month are free, which is not taken off here.',
+    url: 'https://aistudio.google.com/docs/pricing',
   },
   {
     vendor: 'xAI',
     perThousand: 5,
     note: 'Web search. Searching posts and profiles on X has its own prices.',
-    url: 'https://docs.x.ai/developers/pricing',
+    url: 'https://docs.grok.com/developers/pricing',
   },
 ];

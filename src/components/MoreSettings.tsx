@@ -35,7 +35,10 @@ export default function MoreSettings({ estimator }: { estimator: ReturnType<type
                 onChange={(value) => updateNumber('retryRate', value / 100)}
               />
             </div>
-            <p className="field__note">A failed request is billed, and so is the one that replaces it.</p>
+            <p className="field__note">
+              Counts a request that gave a bad answer and was sent again: you pay for both. One that ends in
+              an error is often free.
+            </p>
           </div>
           <ToolCallFields estimator={estimator} per="conversation" />
         </>

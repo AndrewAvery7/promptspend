@@ -30,25 +30,27 @@ The review was done with AI tools, not by an outside accessibility firm. This is
 - Price charts have a table with the same figures.
 - In the apps, text grows with your phone's text size, and the moving price bar has a pause button.
 
-## Problems we know about
+## The main problems we know about
 
 On the website:
 
 - When you change a number, the new cost is not announced to a screen reader.
-- On the Estimate screen, a keyboard user must pass a long list of models to reach the workload. Typing in the model search shortens it.
+- On the Estimate screen, a keyboard user must pass a long list of models to reach the workload. Typing in the model search shortens it. The home page's "Change these numbers" link goes to that list, not past it.
+- Each lesson on the Learn screen is one large button with its heading inside, so a screen reader may read it all as one long name.
 - The search window does not tell a screen reader which result is highlighted.
 - The moving price bar has no pause button. It does stop with reduced motion.
 - When you move between screens or start the guided tour, keyboard focus does not always follow.
-- Some input borders are faint. In a few color choices, some buttons on price pages are hard to read.
+- Some input borders are faint, and so is the gray hint text in the search box. In a few color choices, some buttons on price pages are hard to read.
 - With Windows high contrast on, some selected choices are hard to see.
-- The bar at the bottom of the screen can cover the control in focus.
+- The bar at the bottom of the screen can cover the control in focus. In the model list, a company's heading can cover it too.
+- On Compare, the small box that shows a model's price on the chart does not close with the Escape key.
 
 In the apps:
 
 - At very large text sizes, the labels on the bottom tabs stay small. Your phone limits them.
 - The labels inside a receipt picture do not grow. The same facts can be shared as text.
 
-We are fixing these. This page changes as they are fixed.
+We aim to fix these. This page changes as they are fixed.
 
 ## If something blocks you
 

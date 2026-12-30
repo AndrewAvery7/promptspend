@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { figureChecks, storedFigures } from '../../src/lib/pricing/evidence';
+import { figureChecks, priceAt, storedFigures, type PriceEvidence } from '../../src/lib/pricing/evidence';
 import type { Pricing } from '../../src/lib/pricing/types';
 import {
+  bearsOut,
   isPrinted,
   isStatedDiscount,
   mergeEvidence,
@@ -175,5 +178,81 @@ describe('what the AI reading may add', () => {
     expect(isStatedDiscount(page, 1.7, 2.501)).toBe(false);
     expect(isStatedDiscount('list price 2.501', 1.2505, 2.501)).toBe(false);
     expect(isStatedDiscount(page, 1.2505, undefined)).toBe(false);
+  });
+});
+
+describe('what counts as seeing a price', () => {
+  it('needs the price itself: matching digits prove nothing', () => {
+    // Every one of these lines was once stored as proof of the price beside it.
+    for (const [line, price] of [
+      ['Input: $0.50 per 1M tokens', 1],
+      ['$1M tokens', 1],
+      ['Gemma 4 is free. gemini-4-carbon', 4],
+      ['and $0.24 per 4K image', 4],
+      ['$0.134 per 1K/2K image', 2],
+      ['Kimi K3', 3],
+      ['MiniMax-M3.1', 3.1],
+      ['Phi-3-small-8k-instruct |', 8],
+      ['Save $3% today', 3],
+      ['| 8 |', 8],
+      ['\u00a53', 3],
+    ] as const)
+      expect(priceAt(line, price), line).toBe(-1);
+  });
+
+  it('knows a price however the vendor writes it', () => {
+    for (const [line, price] of [
+      ['Input: $1.00 per 1M tokens', 1],
+      ['Input price (text) $ 1', 1],
+      ['US$3.00', 3],
+      ['USD 3', 3],
+      ['3 USD per million', 3],
+      ['| 0.834', 0.834],
+      ['| **0.132** |', 0.132],
+      ['"input_usd_per_mtok":0.1,', 0.1],
+      ['now $2.', 2],
+    ] as const)
+      expect(priceAt(line, price), line).toBeGreaterThan(-1);
+  });
+
+  it('passes over the 1 in "per 1M tokens" and quotes the price that is there', () => {
+    const row: PageRow = { id: 'm', names: ['Model M'], pricing: { input: 1, output: 9 } };
+    const page = 'Model M\nCached $0.10 per 1M tokens\nInput $1.00 per 1M tokens\n';
+    expect(prove([row], page).get('m')).toEqual([
+      { field: 'input', value: 1, verifiedOn: DAY, url: URL_, line: 'Input $1.00 per 1M tokens' },
+    ]);
+    expect(prove([row], 'Model M\nCached $0.10 per 1M tokens\n').get('m') ?? []).toEqual([]);
+  });
+
+  it('holds an AI reading to the page too', () => {
+    expect(bearsOut('Price (USD)\n| 2\n| Per million tokens', 2)).toBe(true);
+    expect(bearsOut('Prices: 0.834 in', 0.834)).toBe(true);
+    expect(bearsOut('83.4 cents', 0.834)).toBe(true);
+    for (const [page, price] of [
+      ['$0.50 per 1M tokens', 1],
+      ['qwen3.5-27b', 3.5],
+      ['settled at 50% of the list price', 0.5],
+      ['up to 2 images', 2],
+    ] as const)
+      expect(bearsOut(page, price), page).toBe(false);
+  });
+
+  it('drops stored proof whose line does not show the price', () => {
+    const wrong = { field: 'input', value: 1, verifiedOn: DAY, url: URL_, line: '$0.50 per 1M tokens' };
+    const stored = { schemaVersion: 1 as const, checkedAt: `${DAY}T00:00:00Z`, models: { m: [wrong] } };
+    const pricing = { input: 1, output: 9 };
+    expect(figureChecks({ id: 'm', pricing }, stored)[0]).toEqual({ field: 'input', value: 1 });
+    expect(mergeEvidence(stored, new Map(), new Map([['m', pricing]]), new Date()).models).toEqual({});
+  });
+
+  it('holds for every line in the published file', () => {
+    const file = JSON.parse(
+      readFileSync(resolve(__dirname, '../../public/data/price-evidence.json'), 'utf8'),
+    ) as PriceEvidence;
+    const quoted = Object.values(file.models)
+      .flat()
+      .filter((entry) => entry.line !== undefined);
+    expect(quoted.length).toBeGreaterThan(400);
+    expect(quoted.filter((entry) => priceAt(entry.line!, entry.value) === -1)).toEqual([]);
   });
 });

@@ -1,4 +1,6 @@
+import { useEffect, useRef } from 'react';
 import type { Catalog } from '@/lib/pricing/catalog';
+import { wireTicker } from '@/lib/ticker-pause';
 import { Rate, useAsOf } from './PromoRate';
 import { effectivePricing } from '@/lib/engine/cost';
 import { isSpecialized } from '@/lib/pricing/specialty';
@@ -14,17 +16,28 @@ export function Ticker({ catalog, asOf: fixedAsOf }: { catalog: Catalog; asOf?: 
   const asOf = fixedAsOf ?? now;
   const items = buildItems(catalog, asOf);
   const lane = [...items, ...items];
+  const strip = useRef<HTMLElement>(null);
+  useEffect(() => wireTicker(strip.current), []);
 
   return (
-    <div className="ticker" aria-label="Recent pricing highlights">
-      <div className="ticker__lane">
-        {lane.map((item, index) => (
-          <span className="ticker__item" key={`${item.key}-${index}`} aria-hidden={index >= items.length}>
-            {item.node}
-          </span>
-        ))}
+    <section className="ticker" aria-label="Recent pricing highlights" ref={strip}>
+      <div className="ticker__track">
+        <div className="ticker__lane">
+          {lane.map((item, index) => (
+            <span className="ticker__item" key={`${item.key}-${index}`} aria-hidden={index >= items.length}>
+              {item.node}
+            </span>
+          ))}
+        </div>
       </div>
-    </div>
+      {/* Shown and named by `wireTicker`, on this page and on the pre-built ones. */}
+      <button type="button" className="ticker__pause" aria-label="Pause the price ticker" hidden>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path className="ticker__bars" d="M5 3.5v9M11 3.5v9" />
+          <path className="ticker__play" d="M5 3l8 5-8 5z" />
+        </svg>
+      </button>
+    </section>
   );
 }
 

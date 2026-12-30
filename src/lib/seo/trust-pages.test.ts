@@ -59,8 +59,8 @@ describe('the footer', () => {
     generated: read('src/lib/seo/render.ts'),
   };
 
-  it('links the terms, the accuracy scoreboard and the accessibility page', () => {
-    for (const name of ['TERMS', 'ACCURACY', 'ACCESSIBILITY']) {
+  it('links the terms, the accuracy scoreboard, the cost math tests and the accessibility page', () => {
+    for (const name of ['TERMS', 'ACCURACY', 'COST_MATH', 'ACCESSIBILITY']) {
       expect(footers.calculator).toContain(`href={${name}_URL}`);
       expect(footers.generated).toContain(`href(ctx, ${name}_PATH)`);
     }
@@ -108,7 +108,7 @@ describe('the privacy page', () => {
       ).toBe(true);
   });
 
-  it('says first that the numbers you enter reach five companies, and that nothing asks first', () => {
+  it('says first which companies get the numbers you enter, and that nothing asks first', () => {
     const summary = policy.slice(
       policy.indexOf('## The short version'),
       policy.indexOf('## Who receives what'),
@@ -118,6 +118,45 @@ describe('the privacy page', () => {
     expect(summary).toContain(
       'It does not ask first, it has no off switch, and it ignores Global Privacy Control.',
     );
+    // Hidden text boxes do not hide the numbers: they are in the address too.
+    expect(summary).toContain('The numbers you type still reach Microsoft');
+  });
+
+  it('never says a switch stops everything while the Facebook SDK still loads', () => {
+    expect(read('apps/mobile/src/lib/adTools.ts')).toContain('may fetch its settings from Meta');
+    expect(policy).not.toMatch(/stops all of it|stops everything/i);
+    for (const text of [policy, page('support')]) {
+      expect(text).toMatch(/does not stop Meta's code from loading|not stop Meta's code from loading/);
+      expect(text).toContain("Meta your phone's IP address");
+    }
+  });
+
+  it('says Ahrefs gets the address without the numbers, except the page you came from', () => {
+    const row = rows.find((line) => line.startsWith('| Ahrefs Web Analytics '));
+    expect(row).toContain('Page address without your numbers');
+    expect(row).toContain('the address you came from');
+  });
+
+  it('names every cookie and stored item the live site was seen to set', () => {
+    // Read in a clean browser on 2026-12-29: home, the model list, this page.
+    const table = policy.slice(
+      policy.indexOf('## Cookies and browser storage'),
+      policy.indexOf('## How to block'),
+    );
+    for (const name of [
+      ...['_ga', '_ga_P27XJ53BH9', '_clck', '_clsk', '_cltk', '_fbp', 'li_adsId'],
+      ...['lastExternalReferrer', 'lastExternalReferrerTime', 'CLID', 'MUID', 'ANONCHK', 'MR', 'SM', 'SRM_B'],
+      ...['li_sugr', 'bcookie', 'lidc', 'UserMatchHistory', 'AnalyticsSyncHistory'],
+    ])
+      expect(table, name).toContain(`\`${name}\``);
+  });
+
+  it('owns up to the log of alerts sent, for as long as the alert service keeps one', () => {
+    const days = /pruneDeliveryLog\(db: D1Database, keepDays = (\d+)\)/.exec(
+      read('worker/src/db/outbox.ts'),
+    )?.[1];
+    expect(days).toBe('365');
+    expect(policy).toContain('kept for up to a year, even after you unsubscribe');
   });
 });
 

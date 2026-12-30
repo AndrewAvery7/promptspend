@@ -823,12 +823,19 @@ describe('the writing index', () => {
     const feature = html.slice(html.indexOf('class="art-feature"'), html.indexOf('class="art-list"'));
     expect(feature).toContain('href="/writing/newer/"');
     expect(feature).toContain(
-      '<img src="/writing/newer/cover.png" alt="A chart" width="1200" height="630" />',
+      '<img src="/writing/newer/cover.png" alt="A chart" width="1200" height="630" fetchpriority="high" />',
     );
     expect(feature).toContain('<span class="art-chip" data-category="cost-guide">Cost guide</span>');
     expect(feature).toContain('<time datetime="2026-09-01">Sep 1, 2026</time>');
     expect(feature).toContain('<h2>Newer report</h2>');
     expect(feature).not.toContain('/writing/older/');
+  });
+
+  it('shows the small copy of a cover where there is one', () => {
+    const [older, newer] = articles;
+    const image = { ...newer!.image!, small: '/writing/newer/cover.webp' };
+    const html = renderWritingIndex([older!, { ...newer!, image }], recordingContext());
+    expect(html).toContain('<img src="/writing/newer/cover.webp"');
   });
 
   it('lists every other article as a row with its date and a Read cue', () => {

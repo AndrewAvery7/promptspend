@@ -1,17 +1,20 @@
-import { memo, useRef, useState, type ReactNode } from 'react';
+import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Catalog } from '@/lib/pricing/catalog';
 import type { Model } from '@/lib/pricing/types';
 import { rateOn } from '@/lib/pricing/promo';
+import { formatRateColumn } from '@/lib/engine/format';
+import { announce } from '@/lib/announce';
 import { popularModels } from '@/lib/select/popular-models';
 import { MAX_MODELS } from '@/lib/url/scenario';
-import { CountryFilter, emptyReason } from './CountryFilter';
+import { ModelFilters } from './BelowTheFold';
 import { ReviewBadge } from './Disclosure';
+import { emptyReason } from './emptyReason';
 import { FiltersButton } from './FiltersButton';
 import { CountryTag } from './Flag';
 import { ModelChips } from './ModelChips';
+import { SkipLink } from './SkipLink';
 import { Rate } from './PromoRate';
 import { SpecialtyBadge } from './SpecialtyBadge';
-import { SpecializedFilter } from './SpecializedFilter';
 
 interface ModelPickerProps {
   catalog: Catalog;
@@ -58,6 +61,18 @@ export function ModelPicker({
   const popular = searching || countries.length > 0 ? [] : popularModels(catalog);
   const chosen = catalog.getAll([...selectedIds]);
   const full = selectedIds.length >= MAX_MODELS;
+  const found = groups.reduce((total, group) => total + group.models.length, 0);
+  const foundSentence = searching
+    ? found === 0
+      ? emptyReason(search, countries)
+      : `${found} ${found === 1 ? 'model matches' : 'models match'} “${search.trim()}”.`
+    : '';
+  // Said once typing pauses, not once a letter.
+  useEffect(() => {
+    if (!foundSentence) return;
+    const timer = window.setTimeout(() => announce(foundSentence), 700);
+    return () => window.clearTimeout(timer);
+  }, [foundSentence]);
   const filterCount = countries.length + (showSpecialized ? 0 : 1);
 
   const row = (model: Model) => (
@@ -66,6 +81,7 @@ export function ModelPicker({
       model={model}
       checked={selectedIds.includes(model.id)}
       asOf={asOf}
+      provider={catalog.providerName(model)}
       pricingUrl={catalog.provider(model)?.pricingUrl}
       onToggle={onToggle}
     />
@@ -124,20 +140,20 @@ export function ModelPicker({
           />
         </div>
         <div id="model-filters" hidden={!filtersOpen}>
-          <CountryFilter
-            countries={catalog.countries()}
-            selected={countries}
-            onChange={setCountries}
-            label="Show models from these countries"
-          />
-          <SpecializedFilter
-            catalog={catalog}
-            checked={showSpecialized}
-            onChange={setShowSpecialized}
-            searching={searching}
-          />
+          {filtersOpen && (
+            <ModelFilters
+              country={{
+                countries: catalog.countries(),
+                selected: countries,
+                onChange: setCountries,
+                label: 'Show models from these countries',
+              }}
+              specialized={{ catalog, checked: showSpecialized, onChange: setShowSpecialized, searching }}
+            />
+          )}
         </div>
         {full && <p className="picker__hint">Remove one to add another.</p>}
+        <SkipLink to="workload-title">Skip to workload</SkipLink>
         <div className="model-list" role="group" aria-label="Available models">
           {popular.length > 0 && (
             <ModelGroup id="popular" name="Popular and new">
@@ -187,20 +203,27 @@ const ModelRow = memo(function ModelRow({
   model,
   checked,
   asOf,
+  provider,
   pricingUrl,
   onToggle,
 }: {
   model: Model;
   checked: boolean;
   asOf: Date;
+  provider: string;
   pricingUrl?: string;
   onToggle: (id: string) => void;
 }) {
+  const rate = (field: 'input' | 'output') =>
+    formatRateColumn(rateOn(model, field, asOf).value ?? model.pricing[field]);
   return (
     <div className={`model-row${checked ? ' is-checked' : ''}`}>
       <label className="model-row__main">
         <input type="checkbox" checked={checked} onChange={() => onToggle(model.id)} />
         <span className="model-row__name">{model.displayName}</span>
+        <span className="visually-hidden">
+          , {provider}, {rate('input')} in, {rate('output')} out per million tokens
+        </span>
       </label>
       <span className="model-row__tags">
         <SpecialtyBadge model={model} />

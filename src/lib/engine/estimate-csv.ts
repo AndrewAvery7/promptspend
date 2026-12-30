@@ -40,23 +40,23 @@ export function estimateCsv({ rows, catalog, scenario, tokensFor, pageUrl, now }
     ['prices last changed', catalog.pricesLastChanged() ?? 'none recorded'],
     ['sources last checked', catalog.sourcesLastChecked() ?? 'unknown'],
     ['scope', scenario.paidToolCalls > 0 ? PRICING_SCOPE_WITH_TOOLS : PRICING_SCOPE],
-    ['priced as', agent ? 'an agent run: a turn is a step, a conversation is a run' : 'a conversation'],
-    ['turns per conversation', scenario.turns],
+    ['priced as', agent ? 'an agent run' : 'a conversation'],
+    [agent ? 'steps per run' : 'turns per conversation', scenario.turns],
     ...(agent
       ? [
           ['new input at each later step', scenario.followUpTokens],
           ['runs that succeed', `${Math.round(scenario.successRate * 100)}%`],
         ]
       : []),
-    ['paid tool calls per conversation', scenario.paidToolCalls],
+    [`paid tool calls per ${agent ? 'run' : 'conversation'}`, scenario.paidToolCalls],
     ['US dollars per 1,000 paid tool calls', scenario.toolCallPrice],
-    ['conversations per day', scenario.conversationsPerDay],
+    [agent ? 'runs per day' : 'conversations per day', scenario.conversationsPerDay],
     ['days per month', scenario.daysPerMonth],
     ['monthly active users', scenario.monthlyActiveUsers],
     ['revenue per user per month', scenario.revenuePerUserPerMonth],
     ['cache-hit share assumed', `${Math.round(scenario.cachedInputShare * 100)}%`],
     ['cache reuse', reuseInWords(scenario)],
-    ['requests sent again', `${Math.round(scenario.retryRate * 100)}%`],
+    [agent ? 'steps run again' : 'requests sent again', `${Math.round(scenario.retryRate * 100)}%`],
     ['reasoning-token multiplier', scenario.reasoningMultiplier],
     ['batch API', scenario.useBatchApi ? 'yes' : 'no'],
     ['rates', 'US dollars per 1M tokens, before rate_multiplier and cached_input_multiplier'],
@@ -90,6 +90,16 @@ export function estimateCsv({ rows, catalog, scenario, tokensFor, pageUrl, now }
     listedRate === undefined || multipliers.cacheWrite === null
       ? undefined
       : Number(((listedRate * multipliers.cacheWrite) / multipliers.rates).toPrecision(12));
+
+  /** A run is counted in steps, so its file says so. */
+  const inSteps = (name: string) =>
+    agent
+      ? name
+          .replace('user_tokens_per_turn', 'task_tokens')
+          .replace('per_turn', 'per_step')
+          .replace('_turns', '_steps')
+          .replace('per_conversation', 'per_run')
+      : name;
 
   const columns: [string, (row: ComparisonRow) => unknown][] = [
     ['model', ({ model }) => model.displayName],
@@ -159,15 +169,22 @@ export function estimateCsv({ rows, catalog, scenario, tokensFor, pageUrl, now }
 
   return csvDocument([
     ...preamble,
-    columns.map(([name]) => name),
+    columns.map(([name]) => inSteps(name)),
     ...rows.map((row) => columns.map(([, read]) => read(row))),
   ]);
 }
 
-function reuseInWords({ cacheReuse }: Scenario): string {
+function reuseInWords(scenario: Scenario): string {
+  const { cacheReuse } = scenario;
   const parts = [
-    ...(reusesHistory(cacheReuse) ? ['the conversation so far'] : []),
-    ...(reusesPrompt(cacheReuse) ? ['a system prompt shared across conversations'] : []),
+    ...(reusesHistory(cacheReuse) ? [`the ${isAgentRun(scenario) ? 'run' : 'conversation'} so far`] : []),
+    ...(reusesPrompt(cacheReuse)
+      ? [
+          isAgentRun(scenario)
+            ? 'instructions and tools shared across runs'
+            : 'a system prompt shared across conversations',
+        ]
+      : []),
   ];
   return parts.join(' and ') || 'none';
 }

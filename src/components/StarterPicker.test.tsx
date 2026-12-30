@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, renderHook, screen } from '@testing-library/react';
+import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Catalog } from '@/lib/pricing/catalog';
 import { SCHEMA_VERSION, type Model, type PricingCatalog } from '@/lib/pricing/types';
@@ -141,7 +141,7 @@ describe('useEstimator.applyStarter', () => {
       models,
     } as PricingCatalog);
 
-  it('fills the workload and swaps in the models its vendors sell now, skipping the rest', () => {
+  it('fills the workload and swaps in the models its vendors sell now, skipping the rest', async () => {
     const [first, second, third] = support.vendors;
     const small = { input: 0.2, output: 1 };
     const catalog = catalogWith([
@@ -169,7 +169,8 @@ describe('useEstimator.applyStarter', () => {
     expect(scenario).toMatchObject({ cacheReuse: 'both', retryRate: 0.02, daysPerMonth: 30 });
     // The fourth vendor has nothing in this catalog; the second's is shut down.
     expect(scenario.modelIds).toEqual(['first', 'third']);
-    expect(window.location.search).toMatch(`sys=${support.set.systemTokens}`);
+    // The page's first write was a moment ago, so this one waits its turn.
+    await waitFor(() => expect(window.location.search).toMatch(`sys=${support.set.systemTokens}`));
     expect(window.location.search).toMatch(`cpd=${support.set.conversationsPerDay}`);
   });
 

@@ -46,7 +46,13 @@ const evidence: PriceEvidence = {
   checkedAt: '2026-12-29T14:00:00Z',
   models: {
     one: [
-      { field: 'input', value: 1, verifiedOn: '2026-12-29', url: 'https://acme.example/pricing' },
+      {
+        field: 'input',
+        value: 1,
+        verifiedOn: '2026-12-29',
+        url: 'https://acme.example/pricing',
+        line: 'Input $1.00',
+      },
       { field: 'output', value: 5, verifiedOn: '2026-12-20', url: 'https://acme.example/pricing' },
       // Seen, but at a price that is no longer the one on file: proof of nothing.
       { field: 'cachedInput', value: 0.5, verifiedOn: '2026-12-29', url: 'https://acme.example/pricing' },
@@ -84,6 +90,9 @@ describe('the accuracy report', () => {
     expect(report.main).toEqual({ figures: 4, seen: 2 });
     expect(report.other).toEqual({ figures: 1, seen: 0 });
     expect(report.seenSameDay).toBe(1);
+    // One with the line it stood in, one on the AI reader's word; two more, and
+    // no page to look on, belong to the model from a public list.
+    expect(report).toMatchObject({ quoted: 1, aiRead: 1, listedNotSeen: 2 });
     expect(report.vendors).toEqual([
       { name: 'Acme', path: '/providers/acme/', figures: 5, seen: 2, oldest: '2026-12-20' },
     ]);
@@ -93,6 +102,40 @@ describe('the accuracy report', () => {
     expect(report.history).toMatchObject({ repriced: 1, corrected: 3, since: '2026-08-01' });
     expect(report.vendorRead).toBe(1);
     expect(report.fromFeed).toBe(1);
+  });
+
+  it('follows the labels: a change relabeled as ours leaves the vendor count', () => {
+    const relabeled = {
+      ...history,
+      rows: history.rows.map((r) => ({ ...r, change: 'correction' as const })),
+    };
+    const after = accuracyReport({
+      models: [],
+      evidence,
+      history: relabeled,
+      providerName: () => '',
+      providerPath: () => undefined,
+      modelPath: () => undefined,
+    });
+    expect(after.history).toMatchObject({ repriced: 0, corrected: 5 });
+  });
+
+  it('does not count a price whose stored line shows only matching digits', () => {
+    const url = 'https://acme.example/pricing';
+    const line = '$0.50 per 1M tokens';
+    const digits = {
+      ...evidence,
+      models: { one: [{ field: 'input', value: 1, verifiedOn: '2026-12-29', url, line }] },
+    };
+    const after = accuracyReport({
+      models: [model('one', 'vendor', { input: 1, output: 5 })],
+      evidence: digits,
+      history,
+      providerName: () => 'Acme',
+      providerPath: () => undefined,
+      modelPath: () => undefined,
+    });
+    expect(after.main).toEqual({ figures: 2, seen: 0 });
   });
 
   it('never rounds up to a perfect score', () => {
