@@ -20,6 +20,8 @@ on their own schedule and are not releases.
   Settings opens from the gear. On an iPad the total stays beside the inputs.
 - **The phone app asks the website's two caching questions** (goes out with the same app update) and gives the same bill
   for the same answers. A link shared from the website opens in the app with every setting it was priced with.
+- **The phone app keeps showing the last prices after a day without internet** (same app update), with the day they were
+  checked on every screen that shows a price and on shared cards. Before, it hid them.
 - **One license for all the data: CC BY 4.0** (2026-12-29). The price catalog and the free-tier facts were MIT while the
   price history and the API's answers were CC BY, and pages disagreed about which was which. Use any of it for anything,
   including commercially, and credit PromptSpend, for example "Prices: PromptSpend (promptspend.com)". Copies you already
@@ -29,6 +31,10 @@ on their own schedule and are not releases.
 
 ### Fixed
 
+- **The bill checker reads OpenAI's activity export in full**: the total split by service tier, a plain line when OpenAI
+  marks rows as its free data-sharing tier, 12-hour cache writes at their own price, and no more listing of columns that
+  are part of another. It suggests another model only when that is cheaper at its standard price, and says when a
+  promotional price ends and what follows.
 - **The open-data page explains why the price file has one more row than the site counts models** (2026-12-29).
   `gpt-5.6` is a second name for GPT-5.6 Sol, so the file has a row for it and the pages count the model once. The page
   used to say the file held 222 models; the accuracy page and `llms.txt` now carry the same note.

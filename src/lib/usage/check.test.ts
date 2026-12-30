@@ -4,6 +4,7 @@ import { Catalog } from '@/lib/pricing/catalog';
 import type { Model, PricingCatalog } from '@/lib/pricing/types';
 import { BILL_SAMPLE } from '@/lib/usage/sample';
 import { checkUsage, modelNamed } from './check';
+import { OPENAI_ACTIVITY } from './openai-activity.fixture';
 import { parseUsage } from './parse';
 import { billReport } from './report';
 
@@ -180,5 +181,109 @@ describe('what the page says about a bill', () => {
     expect(report('model,input,output\ngpt-6-luna,1M,1M', 'about ten').facts.join(' ')).toContain(
       'could not read “about ten”',
     );
+  });
+});
+
+describe('usage on another OpenAI service tier', () => {
+  const real = new Catalog(live);
+  const report = (billed = '') => billReport(real, parseUsage(OPENAI_ACTIVITY), { billed, days: '' }, asOf);
+
+  // GPT-6.2 Sol: 6M x $2 + 2M x $0.10 + 750K x $2.50 + 250K x $5 + 1M x $10 = $25.325.
+  // Its batch row: half of 1M x $2 + 200K x $10 = $2.
+  // GPT-6 Luna: 5M x $0.10 + 2M x $0.50 = $1.50, of which the free tier's
+  // rows are 4M x $0.10 + 1.5M x $0.50 = $1.15. In all $28.825.
+  it('keeps every row in the total at list price, and shows the split', () => {
+    const { heading, tables, facts } = report();
+    expect(heading).toContain('comes to $28.82');
+    expect(tables.find(({ caption }) => caption.includes('service tier'))!.rows).toEqual([
+      ['default', '$25.68'],
+      ['batch', '$2.00'],
+      ['incentivized-tier', '$1.15'],
+    ]);
+    expect(facts[0]).toContain('$1.15 of the $28.82 is on rows OpenAI marks “incentivized-tier”');
+  });
+
+  it('gives it as the likely reason when less was charged', () => {
+    const { verdict, facts } = report('27.68');
+    expect(verdict).toContain('$1.14 less than that. $1.15 of the $28.82 is on rows OpenAI marks');
+    expect(verdict).toContain('Without those rows the total is $27.67');
+    expect(facts.join()).not.toContain('incentivized');
+    // Within two percent, so nothing to explain, but still worth saying.
+    expect(report('28.70').verdict).toContain('The two agree.');
+    expect(report('28.70').facts[0]).toContain('incentivized-tier');
+  });
+
+  it('claims nothing about a tier it has no price for, and is silent with only the default', () => {
+    const text = (tier: string): string =>
+      `num_model_requests,model,service_tier,input_tokens,output_tokens\n1,gpt-6-luna,${tier},1000000,1000000`;
+    const said = (tier: string) => billReport(real, parseUsage(text(tier)), { billed: '', days: '' }, asOf);
+    expect(said('priority').facts[0]).toContain('We priced them at standard rates');
+    expect(said('default').facts.join()).not.toContain('OpenAI marks');
+    expect(
+      said('default')
+        .tables.map(({ caption }) => caption)
+        .join(),
+    ).not.toContain('tier');
+  });
+});
+
+describe('recommending a model on a promotional price', () => {
+  // The bill: 1M x $4 + 1M x $20 = $24.
+  const text = 'model,input,output\nx-used,1M,1M';
+  const said = (until: string, standard: [number, number], intro: [number, number]) =>
+    billReport(
+      new Catalog({
+        ...live,
+        models: [
+          entry('x-used', 60, 4, 20),
+          entry('p-promo', 70, standard[0], standard[1], {
+            intro: { input: intro[0], output: intro[1], until },
+          }),
+          entry('s-steady', 70, 3, 12),
+        ],
+      }),
+      parseUsage(text),
+      { billed: '', days: '' },
+      asOf,
+    );
+  const alternative = (result: ReturnType<typeof said>): string => result.tables[0]!.rows[0]![3]!;
+
+  it('says when the price ends and what it goes to', () => {
+    // On promotion 1 + 5 = $6, then 2 + 10 = $12, still the least of the two.
+    const result = said('2027-01-15', [2, 10], [1, 5]);
+    expect(alternative(result)).toBe('P-PROMO, $6.00 (promotional price until Jan 15, 2027; then $12.00)');
+    expect(result.tables.at(-1)!.rows[0]).toEqual([
+      'P-PROMO',
+      '$6.00 (promotional price until Jan 15, 2027; then $12.00)',
+      '$18.00 less, then $12.00 less',
+    ]);
+    expect(result.facts.join()).toContain('come to $6.00 today, and $12.00 once the promotional prices');
+  });
+
+  it('does not recommend one whose saving ends with the promotion', () => {
+    // SubQ Savant 1.5 against GPT-6 Luna on December 30: half the price until January 3, then the same.
+    const result = said('2027-01-03', [4, 20], [2, 10]);
+    expect(alternative(result)).toBe('S-STEADY, $15.00');
+    expect(result.tables.at(-1)!.rows.map(([name]) => name)).toEqual(['S-STEADY']);
+  });
+
+  it('treats a promotion that has ended as the standard price', () => {
+    const result = said('2026-12-20', [2, 10], [1, 5]);
+    expect(alternative(result)).toBe('P-PROMO, $12.00');
+    expect(result.facts).toEqual([
+      'With each model swapped for its cheapest alternative below, the same tokens come to $12.00.',
+    ]);
+  });
+
+  it('prints a difference that is the difference of the two printed figures', () => {
+    // $1,000.60 prints as $1,001 and $500.40 as $500: the gap printed is $501, not $500.
+    const result = billReport(
+      new Catalog({ ...live, models: [entry('x-used', 60, 1000.6, 1), entry('s-steady', 70, 500.4, 1)] }),
+      parseUsage('model,input,output\nx-used,1M,0'),
+      { billed: '', days: '' },
+      asOf,
+    );
+    expect(result.heading).toContain('$1,001');
+    expect(result.tables[1]!.rows[0]).toEqual(['S-STEADY', '$500', '$501 less']);
   });
 });
