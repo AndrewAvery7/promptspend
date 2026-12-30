@@ -19,7 +19,12 @@ name: Paste a prompt and read the estimate
     element: 'Paste text'
     direction: DOWN
 - tapOn: 'Paste text'
+# The page can come to rest with the field below the screen.
 # iPhone adds the example text to the field's name.
+- scrollUntilVisible:
+    element: 'System prompt text.*'
+    direction: DOWN
+    centerElement: true
 - tapOn: 'System prompt text.*'
 - inputText: 'You are a support agent. Answer in two short sentences.'
 # The field stays in sight above the keyboard, and the count is under it.

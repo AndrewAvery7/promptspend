@@ -23,6 +23,8 @@ export function useSaveEstimate(model: Model | null, onChooseWhatToRemove: () =>
 
   const save = async () => {
     if (!model) return;
+    // The last save's message must not stand beside a save that fails.
+    setSaved(null);
     const room = await confirmRoom(launch.savedScenarios, onChooseWhatToRemove);
     if (room === 'stop') return;
     const scenario = await launch.saveScenario(

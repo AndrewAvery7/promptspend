@@ -3,6 +3,8 @@ import { LIMITS } from '@promptspend/core';
 import { readAssumptions } from '@/lib/costAssumptions';
 import type { ActiveDraft, SavedScenario } from '@/state/useLaunchState';
 
+export const MAX_SAVED_SCENARIOS = 50;
+
 export interface PersistedLaunchState {
   activeDraft: ActiveDraft | null;
   favorites: string[];
@@ -31,7 +33,7 @@ export function createPersistedLaunchState({
     savedScenarios: savedScenarios
       .map(parseSavedScenario)
       .filter((scenario): scenario is SavedScenario => scenario !== null)
-      .slice(0, 50),
+      .slice(0, MAX_SAVED_SCENARIOS),
     version: 3,
   };
 }
@@ -47,7 +49,7 @@ export function parsePersistedLaunchState(value: unknown): PersistedLaunchState 
     ? value.savedScenarios
         .map(parseSavedScenario)
         .filter((scenario): scenario is SavedScenario => scenario !== null)
-        .slice(0, 50)
+        .slice(0, MAX_SAVED_SCENARIOS)
     : [];
   return {
     activeDraft: value.version === 3 ? parseActiveDraft(value.activeDraft) : null,
@@ -93,10 +95,7 @@ function parseActiveDraft(value: unknown): ActiveDraft | null {
     Number.isFinite(value.cacheSharePercent) &&
     value.cacheSharePercent >= 0 &&
     value.cacheSharePercent <= 100 &&
-    typeof value.reasoningMultiplier === 'number' &&
-    Number.isFinite(value.reasoningMultiplier) &&
-    value.reasoningMultiplier >= 1 &&
-    value.reasoningMultiplier <= LIMITS.reasoningMultiplier[1];
+    isWithinLimits('reasoningMultiplier', value.reasoningMultiplier);
   if (!valid) return null;
   const pastedFields = Array.isArray(value.pastedFields)
     ? value.pastedFields.filter(
@@ -129,17 +128,19 @@ function parseActiveDraft(value: unknown): ActiveDraft | null {
 function isWorkload(value: unknown): boolean {
   if (!isRecord(value)) return false;
   return (
-    isBoundedNumber(value.conversationsPerDay, 0, 100_000_000) &&
-    isBoundedNumber(value.monthlyActiveUsers, 1, 1_000_000_000) &&
-    isBoundedNumber(value.outputTokens, 0, 200_000) &&
-    isBoundedNumber(value.revenuePerUserPerMonth, 0, 1_000_000) &&
-    isBoundedNumber(value.systemTokens, 0, 200_000) &&
-    isBoundedNumber(value.turns, 1, 200) &&
-    isBoundedNumber(value.userTokens, 0, 200_000)
+    isWithinLimits('conversationsPerDay', value.conversationsPerDay) &&
+    isWithinLimits('monthlyActiveUsers', value.monthlyActiveUsers) &&
+    isWithinLimits('outputTokens', value.outputTokens) &&
+    isWithinLimits('revenuePerUserPerMonth', value.revenuePerUserPerMonth) &&
+    isWithinLimits('systemTokens', value.systemTokens) &&
+    isWithinLimits('turns', value.turns) &&
+    isWithinLimits('userTokens', value.userTokens)
   );
 }
 
-function isBoundedNumber(value: unknown, min: number, max: number): value is number {
+/** The limits the fields on screen use, so nothing that can be typed is thrown away here. */
+function isWithinLimits(field: keyof typeof LIMITS, value: unknown): value is number {
+  const [min, max] = LIMITS[field];
   return typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
 }
 
