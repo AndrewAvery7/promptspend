@@ -6,8 +6,8 @@ import { renderBillCheckPage } from '@/lib/seo/bill-check-page';
 import type { RenderContext } from '@/lib/seo/render';
 import { parseUsage } from '@/lib/usage/parse';
 import { billReport } from '@/lib/usage/report';
-import { answer } from '@/lib/usage/worker';
-import { initBillCheck } from './bill-check';
+import { FRAME_SANDBOX, frameDocument, initBillCheck } from './bill-check';
+import { initBillFrame } from './bill-frame';
 
 const catalog = new Catalog(pricing as PricingCatalog);
 const now = new Date('2026-12-29T12:00:00Z');
@@ -37,24 +37,71 @@ describe('the result of a bill check', () => {
   });
 });
 
-describe('the bill checker page', () => {
+const ctx: RenderContext = {
+  siteUrl: 'https://example.com',
+  basePath: '/',
+  cssPath: '/assets/pages.test.css',
+  generatedAt: '2026-12-29T00:00:00Z',
+  apiUrl: 'https://api.example.com',
+  hashInline: () => 'stub',
+};
+const pageHtml = () => renderBillCheckPage('/assets/bill.js', '2026-12-29', ctx);
+
+describe('the page around the frame', () => {
+  it('holds nothing that takes or shows what a visitor types', () => {
+    const page = pageHtml().slice(pageHtml().indexOf('<main'), pageHtml().indexOf('</main>'));
+    expect(page).toContain('id="bc-frame"');
+    expect(page).not.toMatch(/<(input|textarea|select|form)\b|bc-result/);
+  });
+
+  it('seals the frame, and lets it connect to nothing', () => {
+    // Clarity records inside any frame it can open. `allow-same-origin` would open this one.
+    expect(FRAME_SANDBOX.split(' ').sort()).toEqual(['allow-forms', 'allow-scripts']);
+    document.head.innerHTML =
+      '<link rel="stylesheet" href="https://example.com/assets/pages.css"><link rel="stylesheet" href="https://elsewhere.example/x.css">';
+    document.documentElement.dataset.theme = 'dark';
+    const html = frameDocument(document, 'https://example.com', '/', '/assets/frame.js');
+    const inner = new DOMParser().parseFromString(html, 'text/html');
+    const policy = inner.querySelector('meta[http-equiv]')!.getAttribute('content')!;
+    expect(policy).toContain("default-src 'none'");
+    expect(policy).toContain("form-action 'none'");
+    expect(policy).not.toMatch(/connect-src|img-src|frame-src|unsafe|\*/);
+    expect(
+      [...inner.querySelectorAll('script, link')].map(
+        (el) => el.getAttribute('src') ?? el.getAttribute('href'),
+      ),
+    ).toEqual(['https://example.com/assets/pages.css', 'https://example.com/assets/frame.js']);
+    expect(inner.documentElement.dataset.theme).toBe('dark');
+    document.head.innerHTML = '';
+    delete document.documentElement.dataset.theme;
+  });
+
+  it('listens to its own frame alone, and takes nothing from it but a height', async () => {
+    document.body.innerHTML = /<main[\s\S]*<\/main>/.exec(pageHtml())![0];
+    const prices = vi.fn(async () => new Response('{}'));
+    vi.stubGlobal('fetch', prices);
+    initBillCheck();
+    const frame = document.querySelector('iframe')!;
+    expect(frame.title).toBe('Bill checker');
+    const from = (source: Window | null, data: unknown) =>
+      window.dispatchEvent(new MessageEvent('message', { source, data }));
+    from(window, { bill: 'height', height: 900 });
+    expect(frame.style.height).toBe('');
+    from(frame.contentWindow, { bill: 'height', height: 900 });
+    expect(frame.style.height).toBe('900px');
+    from(frame.contentWindow, { bill: 'prices?' });
+    expect(document.getElementById('bc-needs-js')).toBeNull();
+    expect(prices.mock.calls).toEqual([['/data/pricing.json', { cache: 'no-cache' }]]);
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('the bill checker in its frame', () => {
+  const prices = vi.fn(async () => catalog);
   beforeEach(() => {
-    const ctx: RenderContext = {
-      siteUrl: 'https://example.com',
-      basePath: '/',
-      cssPath: '/assets/pages.test.css',
-      generatedAt: '2026-12-29T00:00:00Z',
-      apiUrl: 'https://api.example.com',
-      hashInline: () => 'stub',
-    };
-    document.body.innerHTML = /<main[\s\S]*<\/main>/.exec(
-      renderBillCheckPage('/assets/bill.js', '2026-12-29', ctx),
-    )![0];
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response(JSON.stringify(pricing))),
-    );
-    initBillCheck(document, answer);
+    prices.mockClear();
+    vi.stubGlobal('fetch', vi.fn());
+    initBillFrame(document, prices);
   });
   afterEach(() => vi.unstubAllGlobals());
 
@@ -64,18 +111,16 @@ describe('the bill checker page', () => {
     document.getElementById('bc-form')!.dispatchEvent(new Event('submit', { cancelable: true }));
   };
 
-  it('says what is wrong with a file it cannot read, before fetching anything', async () => {
+  it('says what is wrong with a file it cannot read, before asking for the prices', async () => {
     submit('day,cost\n2026-12-01,4');
     await vi.waitFor(() => expect(result().textContent).toContain('No model column found'));
-    expect(fetch).not.toHaveBeenCalled();
+    expect(prices).not.toHaveBeenCalled();
   });
 
-  it('checks the example, and fetches the prices alone', async () => {
-    expect(document.getElementById('bc-form')!.hidden).toBe(false);
-    expect(document.getElementById('bc-needs-js')).toBeNull();
+  it('checks the example, and fetches nothing', async () => {
     document.getElementById('bc-example')!.click();
     await vi.waitFor(() => expect(result().textContent).toContain('At today’s list prices'));
-    expect(vi.mocked(fetch).mock.calls.map(([url]) => String(url))).toEqual(['/data/pricing.json']);
+    expect(fetch).not.toHaveBeenCalled();
     expect(location.search).toBe('');
   });
 
@@ -95,5 +140,13 @@ describe('the bill checker page', () => {
     submit(`${usage}\n<img src=x onerror=alert(1)>,1M,0,1M`);
     await vi.waitFor(() => expect(result().textContent).toContain('<img src=x onerror=alert(1)>'));
     expect(result().querySelector('img')).toBeNull();
+  });
+
+  it('says so when the prices could not be loaded, and tries again next time', async () => {
+    prices.mockRejectedValueOnce(new Error('offline'));
+    submit(usage);
+    await vi.waitFor(() => expect(result().textContent).toContain('The prices could not be loaded'));
+    submit(usage);
+    await vi.waitFor(() => expect(result().textContent).toContain('this comes to $16'));
   });
 });
