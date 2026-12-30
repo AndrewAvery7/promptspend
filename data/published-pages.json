@@ -2312,8 +2312,8 @@
     },
     "/models/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0983245adf1621"
+      "lastmod": "2026-12-30",
+      "fingerprint": "12cdf671ce8174"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -3037,8 +3037,8 @@
     },
     "/models/minimax-m4-highspeed/": {
       "published": "2026-12-29",
-      "lastmod": "2026-12-29",
-      "fingerprint": "14e168a251f622"
+      "lastmod": "2026-12-30",
+      "fingerprint": "0d24f49031bfcf"
     },
     "/models/minimax-m4/": {
       "published": "2026-12-03",
@@ -3427,8 +3427,8 @@
     },
     "/providers/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0de1dc555f3a7f"
+      "lastmod": "2026-12-30",
+      "fingerprint": "137b471a52abe0"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -3482,8 +3482,8 @@
     },
     "/providers/minimax/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "03d3be7d954c40"
+      "lastmod": "2026-12-30",
+      "fingerprint": "1d714c2d7407b9"
     },
     "/providers/mistral/": {
       "published": "2026-08-02",

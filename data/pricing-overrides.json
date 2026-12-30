@@ -3832,10 +3832,11 @@
       }
     },
     {
-      "$note": "Added 2026-12-29 from the vendor's own page: MiniMax's pricing page (platform.minimax.io/docs/guides/pricing, read that day) prints \"MiniMax-M4-Highspeed $1.60 $6.20 $0.10\" (input, output, prompt-caching read), beside a dearer US-hosted row that is not recorded. A faster version sold under its own model name, which is in scope since 2026-12-03. MiniMax's model list calls it a \"High-speed version of MiniMax-M4 with the same performance and ~2-3x output speed\", so context, output limit and capabilities follow the MiniMax M4 row; no release date is printed, so none is recorded, and no capability score is given, as for Kimi K3.1 Pro Highspeed.",
+      "$note": "Added 2026-12-29 from the vendor's own page: MiniMax's pricing page (platform.minimax.io/docs/guides/pricing, read that day) prints \"MiniMax-M4-Highspeed $1.60 $6.20 $0.10\" (input, output, prompt-caching read), beside a dearer US-hosted row that is not recorded. A faster version sold under its own model name, which is in scope since 2026-12-03. MiniMax's model list calls it a \"High-speed version of MiniMax-M4 with the same performance and ~2-3x output speed\", so context, output limit and capabilities follow the MiniMax M4 row; no capability score is given, as for Kimi K3.1 Pro Highspeed. Release date 2026-12-14 from https://x.com/MiniMax__AI/status/2132492682094133596 (MiniMax's official X account, the one minimax.io links to; read 2026-12-30): \"MiniMax M4 Highspeed is now live! ... API now open.\", stamped \"9:07 AM · Dec 14, 2026\" (US Central; also December 14 in UTC and Beijing). MiniMax's own release notes do not list this launch.",
       "id": "minimax-minimax-m4-highspeed",
       "providerId": "minimax",
       "displayName": "MiniMax M4 Highspeed",
+      "releaseDate": "2026-12-14",
       "contextWindow": 1000000,
       "maxOutput": 128000,
       "capabilities": {
