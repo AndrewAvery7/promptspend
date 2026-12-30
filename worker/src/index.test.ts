@@ -8,7 +8,7 @@ import { signPayload } from './lib/signature';
 import type { ChangeSet } from './changes';
 
 const API = 'https://alerts.example.com';
-const ORIGIN = 'https://andrewavery7.github.io';
+const ORIGIN = 'https://promptspend.com';
 
 beforeEach(clearDatabase);
 
@@ -231,6 +231,22 @@ describe('CORS', () => {
   it('refuses an origin that is not on the allowlist', async () => {
     const response = await SELF.fetch(`${API}/v1/config`, { headers: { Origin: 'https://evil.example' } });
     expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  });
+
+  /** Read from wrangler.jsonc, so this is what the live service is deployed with. */
+  it('trusts both current site addresses and not the retired github.io one', async () => {
+    const answer = async (origin: string) =>
+      (await SELF.fetch(`${API}/v1/config`, { headers: { Origin: origin } })).headers.get(
+        'Access-Control-Allow-Origin',
+      );
+    expect(await answer('https://promptspend.com')).toBe('https://promptspend.com');
+    expect(await answer('https://www.promptspend.com')).toBe('https://www.promptspend.com');
+    expect(await answer('https://andrewavery7.github.io')).toBeNull();
+    expect(env.TURNSTILE_HOSTNAMES.split(',')).toEqual([
+      'api.promptspend.dev',
+      'promptspend.com',
+      'www.promptspend.com',
+    ]);
   });
 });
 
