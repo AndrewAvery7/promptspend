@@ -94,8 +94,10 @@ if (APP.ios?.infoPlist?.ITSAppUsesNonExemptEncryption !== false) {
   fail('export-compliance declaration is missing or changed');
 }
 if (APP.android?.allowBackup !== false) fail('Android backup must remain disabled for local scenario data');
-if (APP.android?.predictiveBackGestureEnabled !== true) {
-  fail('Android predictive back must remain enabled for the public candidate');
+// React Native 0.88 only listens for the preview gesture on Android 16. With it
+// on, Back on Android 13 to 15 never reaches the app and closes it.
+if (APP.android?.predictiveBackGestureEnabled !== false) {
+  fail('Android predictive back must stay off until React Native handles it on Android 13 to 15');
 }
 if (!APP.ios?.associatedDomains?.includes('applinks:promptspend.com')) {
   fail('iOS Associated Domains must include applinks:promptspend.com');

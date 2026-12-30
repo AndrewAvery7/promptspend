@@ -48,7 +48,7 @@ actual result, and a redacted screenshot or trace for failures.
 | Sheets and alerts            | Rename, detail, and verification sheets stay scrollable above the keyboard; loading is visible; email errors are adjacent and actionable           | Not run        |
 | Accessibility and sharing    | Largest text, VoiceOver/TalkBack, Reduce Motion, landscape, Mail/Messages/Files targets, cancel/failure, and privacy sentinel checks pass          | Not run        |
 | Estimate disclosure          | Compact result remains legible while scrolling; Advanced assumptions opens/closes without hiding current values or trapping focus                  | Not run        |
-| Android predictive back      | Back preview/gesture dismisses sheets and nested routes before leaving the app; tab state and numeric drafts remain intact                         | Not run        |
+| Android Back                 | Back dismisses sheets and nested routes before leaving the app, on Android 13 to 16; tab state and numeric drafts remain intact                    | Not run        |
 
 For simulated clock/storage/network failures, use a controlled test harness or
 debug fixture; do not change the user's real saved data or mislabel a debug
@@ -68,7 +68,9 @@ in `MOBILE_BETA_QA.md` remains required after this focused pass.
   association files require the exact Apple Team ID and Play App Signing SHA-256
   fingerprint. They must be reviewed and deployed separately before links can be
   claimed as verified Universal Links or App Links.
-- **Predictive back and the bounded Estimate redesign are included in source.**
+- **Android's preview of where Back leads is off.** React Native 0.88 listens for it
+  only on Android 16; with it on, Back on Android 13 to 15 closed the app.
+- **The bounded Estimate redesign is included in source.**
   Their rows above remain Not run until the exact replacement binaries pass on
   the physical devices; source checks alone do not convert them to passes.
 
