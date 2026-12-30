@@ -67,6 +67,7 @@ const CATALOG: PricingCatalog = {
 // spends that time before the tests and not inside one's one-second wait.
 beforeAll(() =>
   Promise.all([
+    import('@/components/HomeBelow'),
     import('@/components/CompareView'),
     import('@/components/LearnView'),
     import('@/components/DataView'),
@@ -280,7 +281,7 @@ describe('App', () => {
     await renderApp();
     await user.click(within(document.querySelector('header')!).getByRole('button', { name: 'Guided tour' }));
 
-    const tour = await screen.findByRole('status');
+    const tour = await screen.findByRole('dialog');
     expect(within(tour).getByText('STEP 1 / 6')).toBeInTheDocument();
     expect(document.body.classList.contains('tour-active')).toBe(true);
 
@@ -294,7 +295,7 @@ describe('App', () => {
     window.history.replaceState(null, '', '/#tour');
     await renderApp();
 
-    const tour = await screen.findByRole('status');
+    const tour = await screen.findByRole('dialog');
     expect(within(tour).getByText('STEP 1 / 6')).toBeInTheDocument();
     expect(window.location.hash).toBe('');
   });
@@ -437,7 +438,7 @@ describe('honesty of the default estimate', () => {
 
     await user.click(screen.getByLabelText(REUSE));
     expect(await screen.findByText(/reads the conversation so far from the cache/)).toBeInTheDocument();
-    expect(window.location.search).toMatch(/cache=0\.71&reuse=history/);
+    await waitFor(() => expect(window.location.search).toMatch(/cache=0\.71&reuse=history/));
     // DeepSeek in the fixture publishes no cached rate; the estimate says so
     // rather than inventing a discount for it.
     expect(screen.getByText(/publishes no cached-input rate/)).toBeInTheDocument();
@@ -558,7 +559,7 @@ describe('the caching questions', () => {
 
     fireEvent.click(screen.getByLabelText(SHARED));
     // The prompt is under this model's smallest cache entry, so it adds nothing.
-    expect(window.location.search).toMatch(/reuse=both/);
+    await waitFor(() => expect(window.location.search).toMatch(/reuse=both/));
   });
 
   it('warns that a shared prompt needs steady traffic', async () => {
@@ -578,7 +579,7 @@ describe('the assumptions line', () => {
     expect(days).toHaveValue('22');
     fireEvent.change(screen.getByLabelText(/How soon do you need/), { target: { value: '24' } });
     expect(await screen.findByText(/22 days a month · batch prices/)).toBeInTheDocument();
-    expect(window.location.search).toMatch(/batch=1/);
+    await waitFor(() => expect(window.location.search).toMatch(/batch=1/));
   });
 });
 

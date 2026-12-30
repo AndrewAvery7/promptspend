@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { trackKeyEvent } from '@/lib/analytics/events';
 import type { Catalog } from '@/lib/pricing/catalog';
 import { cacheReuse, reusesHistory, reusesPrompt } from '@/lib/pricing/caching';
@@ -94,6 +94,17 @@ const measureText = (text: string): MeasuredText => ({ hash: hashText(text), mix
 const exactKey = (tokenizer: TokenizerSpec, text: MeasuredText): string | null =>
   tokenizer.kind === 'tiktoken' ? `${tokenizer.encoding}|${text.hash}` : null;
 
+/** At most two and a half address-bar writes a second. */
+const ADDRESS_EVERY_MS = 400;
+
+/** This page's address with the estimate in it, and everything else that was there. */
+function scenarioAddress(scenario: Scenario): string {
+  const preserved = new URLSearchParams(window.location.search);
+  for (const key of SCENARIO_PARAM_KEYS) preserved.delete(key);
+  const extra = preserved.toString();
+  return `${window.location.pathname}?${encodeScenario(scenario)}${extra ? `&${extra}` : ''}`;
+}
+
 export function useEstimator(catalog: Catalog) {
   // A shared link can name a model that has been retired since it was made. It
   // is not priced as if still sold, and `linkRemovals` says it was left out.
@@ -129,13 +140,23 @@ export function useEstimator(catalog: Catalog) {
   // query string was destroying anything else that happened to be there — which
   // is how an emailed `?alerts=` preferences link arrived at a page that had
   // already thrown the token away.
+  //
+  // A single change is written at once. A slider being dragged is a change per
+  // step, and Safari refuses more than 100 writes in 30 seconds, so those are
+  // spaced out, with the last one always written.
+  const lastWrite = useRef(-Infinity);
   useEffect(() => {
-    const preserved = new URLSearchParams(window.location.search);
-    for (const key of SCENARIO_PARAM_KEYS) preserved.delete(key);
-
-    const extra = preserved.toString();
-    const query = `${encodeScenario(scenario)}${extra ? `&${extra}` : ''}`;
-    window.history.replaceState(null, '', `${window.location.pathname}?${query}`);
+    const write = () => {
+      lastWrite.current = performance.now();
+      window.history.replaceState(null, '', scenarioAddress(scenario));
+    };
+    const wait = lastWrite.current + ADDRESS_EVERY_MS - performance.now();
+    if (wait <= 0) {
+      write();
+      return;
+    }
+    const timer = window.setTimeout(write, wait);
+    return () => window.clearTimeout(timer);
   }, [scenario]);
 
   const systemText = useMemo(() => measureText(fields.system.text), [fields.system.text]);

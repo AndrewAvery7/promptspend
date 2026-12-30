@@ -52,13 +52,18 @@
  * live catalog, so it cannot drift from the data under it; the generated pages
  * carry it as static HTML drawn at build time, and the animation is CSS alone. */
 .ticker {
+  position: relative;
+  /* The Pause button's place. */
+  padding-right: 44px;
   background: var(--ink);
   color: var(--bg);
-  overflow: hidden;
   white-space: nowrap;
   font-family: var(--font-mono);
   /* Nothing under 12px: the browser suite fails on any text smaller. */
   font-size: max(0.75rem, 12px);
+}
+.ticker__track {
+  overflow: hidden;
 }
 .ticker__lane {
   display: inline-block;
@@ -66,6 +71,57 @@
      and against the header below it. */
   padding: 12px 0;
   animation: ticker-scroll 60s linear infinite;
+}
+/* Stopped (`ticker-pause.ts`): one copy of the items, scrolled by hand. */
+.ticker--paused .ticker__track {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ticker--paused .ticker__track:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: -3px;
+}
+.ticker--paused .ticker__lane {
+  animation: none;
+}
+.ticker--paused .ticker__item[aria-hidden='true'] {
+  display: none;
+}
+.ticker__pause {
+  /* Out of the flow, so it never sets the strip's height. */
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.ticker__pause[hidden] {
+  display: none;
+}
+.ticker__pause:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: -4px;
+}
+.ticker__pause svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+.ticker__play,
+.ticker--paused .ticker__bars {
+  display: none;
+}
+.ticker--paused .ticker__play {
+  display: inline;
+  fill: currentcolor;
+  stroke: none;
 }
 /* Holds the strip's height while the catalog loads. */
 .ticker__lane--idle {
@@ -295,7 +351,7 @@ a.tour-toggle:hover {
    one more pill only if something gives: the search button reads "Search"
    (was "Search & commands") and this link reads "Apps". Both keep their full
    names for screen readers via `.visually-hidden`. Under 1020px this pill hides
-   with the tour button and the footer carries the link. */
+   and the footer carries the link. */
 .get-app {
   padding-right: 12px;
 }
@@ -305,7 +361,7 @@ a.tour-toggle:hover {
   inset: -4px;
   border: 2px solid var(--accent);
   border-radius: 99px;
-  animation: ring-pulse 2s ease-out infinite;
+  animation: ring-pulse 2s ease-out 2 forwards;
   pointer-events: none;
 }
 @keyframes ring-pulse {
@@ -351,7 +407,7 @@ a.tour-toggle:hover {
   height: 7px;
   border-radius: 50%;
   background: var(--save);
-  animation: soft-pulse 2.5s infinite;
+  animation: soft-pulse 2.5s 3;
 }
 @keyframes soft-pulse {
   0%,
@@ -484,12 +540,76 @@ a.tour-toggle:hover {
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
-.cmdk__item .marker {
-  color: var(--accent);
+.cmdk__model {
+  flex: 1;
+  min-width: 0;
+}
+.cmdk__model b {
+  font-weight: 600;
+}
+.cmdk__model span,
+.cmdk__price,
+.cmdk__foot {
+  color: var(--muted);
+}
+.cmdk__price {
   font-family: var(--font-mono);
-  font-size: 0.8rem;
-  width: 18px;
-  text-align: center;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.cmdk__add {
+  padding: 4px 12px;
+  border: 1px solid var(--control-border);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cmdk__empty {
+  padding: 14px 18px;
+}
+.cmdk__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  padding: 9px 18px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .cmdk__box {
+    margin: 12px 12px 0;
+  }
+  .cmdk__item {
+    flex-wrap: wrap;
+    gap: 0 10px;
+    padding: 8px 14px;
+  }
+  /* Name and provider on the first line with Add at its end, price under them. */
+  .cmdk__model {
+    flex-basis: calc(100% - 100px);
+  }
+  .cmdk__price {
+    order: 3;
+    flex-basis: 100%;
+    white-space: normal;
+  }
+}
+/* A touch screen has no Enter, Ctrl or Esc to be told about. */
+@media (pointer: coarse) {
+  .cmdk__keys {
+    display: none;
+  }
+  .cmdk__item,
+  .cmdk__add {
+    min-height: 44px;
+  }
+  .cmdk__add {
+    display: inline-flex;
+    align-items: center;
+  }
 }
 
 .freshness__text b {
@@ -622,6 +742,9 @@ a.tour-toggle:hover {
     white-space: nowrap;
   }
   .tour-toggle {
+    order: 2;
+  }
+  a.get-app {
     display: none;
   }
   .freshness {
@@ -648,6 +771,10 @@ a.tour-toggle:hover {
    * third of the screen for the whole read (270 of 812px, 2026-12-28). */
   .header {
     position: static;
+  }
+  /* In the Menu instead. */
+  .tour-toggle {
+    display: none;
   }
   /* One row: the logo, search, and a Menu button that holds everything else.
    * It was five rows, and the headline started 370px down an 844px screen. */
@@ -758,7 +885,7 @@ a.tour-toggle:hover {
     background: none;
     color: var(--ink);
     font-size: 17px;
-    font-weight: 500;
+    font-weight: 600;
     text-align: left;
     text-decoration: none;
   }
@@ -878,7 +1005,8 @@ a.tour-toggle:hover {
   }
   .logo,
   .nav a,
-  .get-app {
+  .get-app,
+  .ticker {
     min-height: 44px;
   }
   .nav a {
@@ -900,5 +1028,16 @@ a.tour-toggle:hover {
 @media (prefers-reduced-motion: reduce) {
   .ticker__lane {
     animation: none;
+  }
+}
+
+/* Windows contrast themes drop every background, which is how the header says
+ * where you are and which search result Enter will open. */
+@media (forced-colors: active) {
+  .header [aria-current],
+  .header [aria-pressed='true'],
+  .cmdk__item[aria-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }

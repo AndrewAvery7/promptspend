@@ -3,6 +3,7 @@ import { EstimateHero } from './EstimateHero';
 import { HomeBelow } from './HomeBelow';
 import { HomeGuides } from './HomeGuides';
 import { Header } from './Header';
+import { SkipLink } from './SkipLink';
 import { Ticker } from './Ticker';
 import type { NewestModel } from '@/lib/seo/newest-models';
 
@@ -40,6 +41,7 @@ export function HomeShell({
   const none = () => undefined;
   return (
     <>
+      <SkipLink to="main">Skip to content</SkipLink>
       <Ticker catalog={catalog} asOf={asOf} />
       <Header
         base={base}
@@ -59,7 +61,7 @@ export function HomeShell({
         onAccent={none}
         onCanvas={none}
       />
-      <main className="main">
+      <main className="main" id="main" tabIndex={-1}>
         <section aria-labelledby="estimate-heading">
           <EstimateHero base={base} catalog={catalog} asOf={asOf} />
           {/* The hero's links point at #panel-models, so they work here too. */}

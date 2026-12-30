@@ -4,6 +4,13 @@
 @import '../styles/header.css';
 @import '../styles/promo-rate.css';
 
+/* The pre-drawn top (ReceiptShell.tsx) and the live page beside it: neither
+ * adds a box, so nothing moves when one takes the other's place. */
+.home-shell,
+.app-mount {
+  display: contents;
+}
+
 *,
 *::before,
 *::after {
@@ -215,6 +222,22 @@ main {
   background: var(--accent);
 }
 
+/* A sample has to be read as one before its total is. */
+.receipt-object__example {
+  position: absolute;
+  top: 22px;
+  right: 18px;
+  margin: 0;
+  padding: 2px 9px;
+  border-radius: 6px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
 .receipt-object__brand {
   display: flex;
   align-items: center;
@@ -265,9 +288,10 @@ main {
 
 .receipt-object__rows div {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 18px;
-  padding: 3px 0;
+  gap: 2px 18px;
+  padding: 4px 0;
   font-family: var(--font-mono);
   font-size: 0.82rem;
 }
@@ -280,6 +304,14 @@ main {
   margin: 0;
   text-align: right;
   font-weight: 700;
+}
+
+.receipt-object__rows .receipt-object__work {
+  flex-basis: 100%;
+  color: var(--muted);
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 400;
 }
 
 .receipt-object__total {
@@ -297,26 +329,8 @@ main {
 }
 
 .receipt-object__total strong {
-  font-size: 1rem;
-}
-
-.receipt-object__trust {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin-bottom: 16px;
-}
-
-.receipt-object__trust span {
-  padding: 5px 7px;
-  background: var(--surface-2);
-  color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1;
 }
 
 .receipt-object__copy {

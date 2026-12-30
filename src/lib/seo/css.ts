@@ -278,6 +278,10 @@ td.num.bills__gap { font-family: var(--page-body); }
   .rows .r-sub2 { grid-column: 2; }
   .rows .r-sub, .rows .r-sub2 { font-family: var(--page-body); font-size: 13px; }
   .rows .r-sub a { color: inherit; text-decoration: none; }
+  /* The vendor's link and the source link under it: 24px each to press, without
+   * touching, and without making the row any taller. */
+  .rows .r-sub a { padding-block: 5px 2px; }
+  .rows .r-note a, .rows .r-note2 a { padding-block: 3px 6px; }
   .rows .r-sub2::before { content: '\\00a0·\\00a0'; }
   .rows .r-context::after { content: ' context'; }
   .rows .r-in, .rows .r-was { grid-column: 3; }

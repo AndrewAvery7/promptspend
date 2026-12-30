@@ -30,7 +30,7 @@ export function LearnView({ catalog }: { catalog: Catalog }) {
   return (
     <section aria-labelledby="learn-heading">
       <p className="eyebrow">Learn</p>
-      <h1 className="headline" id="learn-heading">
+      <h1 className="headline" id="learn-heading" tabIndex={-1}>
         Seven lessons that pay for themselves.
       </h1>
       <p className="subhead">
@@ -43,18 +43,23 @@ export function LearnView({ catalog }: { catalog: Catalog }) {
         {LEARN_MODULES.map((module) => {
           const expanded = open === module.id;
           return (
-            <button
-              type="button"
-              className="learn-card"
-              key={module.id}
-              aria-expanded={expanded}
-              onClick={() => setOpen(expanded ? null : module.id)}
-            >
+            <article className="learn-card" key={module.id} aria-labelledby={`lesson-${module.id}`}>
               <span className="learn-card__num">{module.number}</span>
-              <h3>{module.title}</h3>
+              {/* Only the title is the button, so it stays a heading to jump to;
+                  its click area is the whole closed card (app.css). */}
+              <h2 id={`lesson-${module.id}`}>
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-controls={`lesson-${module.id}-body`}
+                  onClick={() => setOpen(expanded ? null : module.id)}
+                >
+                  {module.title}
+                </button>
+              </h2>
               <p>{module.teaser}</p>
               {expanded && (
-                <div className="learn-card__body">
+                <div className="learn-card__body" id={`lesson-${module.id}-body`}>
                   {module.body.map((paragraph) => (
                     <p key={paragraph.slice(0, 24)}>{paragraph}</p>
                   ))}
@@ -63,9 +68,9 @@ export function LearnView({ catalog }: { catalog: Catalog }) {
               <div className="learn-card__meta">
                 <span>{module.minutes} min</span>
                 <span>{module.kind}</span>
-                <span>{expanded ? 'click to collapse' : 'click to read'}</span>
+                <span aria-hidden="true">{expanded ? 'select to close' : 'select to read'}</span>
               </div>
-            </button>
+            </article>
           );
         })}
       </div>
@@ -142,7 +147,7 @@ function TokenLab({ catalog }: { catalog: Catalog }) {
 
   return (
     <div className="token-lab">
-      <h3>Try it: the same text is a different token count on every model</h3>
+      <h2>Try it: the same text is a different token count on every model</h2>
       <p className="token-lab__sub">
         Type or paste below. Tokenizers split text differently, so the “same” prompt is a different size — and
         a different price — before the rates even come into it. Try a sentence of Chinese.

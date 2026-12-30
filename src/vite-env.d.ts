@@ -25,4 +25,6 @@ declare const __PS_FRESHNESS__: {
 } | null;
 declare const __PS_TICKER_HTML__: string | null;
 /** The newest models when the site was built, for the home page's list; null in a build without them. */
+/** The example receipt, priced at build time (src/receipt/exampleReceipt.ts), or null in dev and tests. */
+declare const __PS_RECEIPT_EXAMPLE__: import('@/receipt/exampleReceipt').ExampleReceipt | null;
 declare const __PS_NEWEST_MODELS__: import('@/lib/seo/newest-models').NewestModel[] | null;
