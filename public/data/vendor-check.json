@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-30T07:18:02.207Z",
+  "checkedAt": "2026-12-30T09:18:10.167Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -2469,10 +2469,10 @@
       "calls": 49,
       "failures": 0,
       "inputTokens": 434107,
-      "cachedInputTokens": 316797,
+      "cachedInputTokens": 424573,
       "cacheWriteTokens": 0,
-      "outputTokens": 9628,
-      "costUsd": 0.048647
+      "outputTokens": 9792,
+      "costUsd": 0.017158
     }
   ]
 }

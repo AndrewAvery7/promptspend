@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "attemptedAt": "2026-12-30T07:23:15.714Z",
-  "succeededAt": "2026-12-30T07:23:15.714Z",
+  "attemptedAt": "2026-12-30T09:23:06.391Z",
+  "succeededAt": "2026-12-30T09:23:06.391Z",
   "outcome": "ok",
   "problems": [],
   "sources": [
@@ -23,7 +23,7 @@
   "catalogHash": "8d6c08f8c8fd6c7d",
   "pricesLastChanged": "2026-12-01",
   "vendorCheck": {
-    "checkedAt": "2026-12-30T07:18:02.207Z",
+    "checkedAt": "2026-12-30T09:18:10.167Z",
     "confirmed": 177,
     "mismatched": 0,
     "unconfirmed": 2
