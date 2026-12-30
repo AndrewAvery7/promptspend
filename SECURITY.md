@@ -82,7 +82,11 @@ in spare time, so please allow a reasonable window before disclosing publicly.
   bug this project has, even though it is not a "vulnerability" in the usual
   sense.
 - **Anything that could transmit a pasted prompt.** Prompt text is the only
-  sensitive data the page ever holds. It is never sent anywhere. The Content
+  sensitive data the page ever holds, apart from the bill checker's figures. The
+  text is never sent anywhere, but Microsoft Clarity sends Microsoft a 28-bit
+  code worked out from any box of five characters or more, masked or not (found
+  2026-12-29). The bill checker's boxes are in a sandboxed frame Clarity cannot
+  open (`src/chrome/bill-check.ts`). The Content
   Security Policy is generated at build time (`vite.config.ts`) and opens
   `connect-src` only for named hosts: the alerts API, Turnstile, and the
   measurement and advertising services listed under [Data handling](#data-handling).

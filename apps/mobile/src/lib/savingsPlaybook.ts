@@ -67,13 +67,12 @@ export function buildSavingsPlaybook({
   if (cheapestAlternative) {
     addLever(
       {
-        basis: `${cheapestAlternative.model.displayName} prices the same modeled workload at ${formatCompactMoney(cheapestAlternative.scaled.perMonth)} per month.`,
-        caution:
-          'Price does not establish equivalent quality, latency, safety, context handling, or tool support. Validate the workload before switching.',
+        basis: `The same work costs ${formatCompactMoney(cheapestAlternative.scaled.perMonth)} a month on ${cheapestAlternative.model.displayName}.`,
+        caution: 'Cheaper models can be weaker. Try your own prompts before switching.',
         id: `model-${cheapestAlternative.model.id}`,
         kind: 'model',
         proposedModelId: cheapestAlternative.model.id,
-        title: `Evaluate ${cheapestAlternative.model.displayName}`,
+        title: `Switch to ${cheapestAlternative.model.displayName}`,
       },
       cheapestAlternative.scaled,
     );
@@ -84,13 +83,12 @@ export function buildSavingsPlaybook({
     const after = priceScenario(model, { ...workload, outputTokens: proposed }, scale, options);
     addLever(
       {
-        basis: `Previews a 20% reduction from ${formatCount(workload.outputTokens)} to ${formatCount(proposed)} output tokens per turn.`,
-        caution:
-          'Use a representative response sample; aggressive length limits can reduce usefulness or omit required detail.',
+        basis: `Each answer goes from ${formatCount(workload.outputTokens)} to ${formatCount(proposed)} tokens.`,
+        caution: 'Read a few real answers first. One that is too short can leave out what people need.',
         id: 'output-20',
         kind: 'output',
         proposedValue: proposed,
-        title: 'Tighten response length by 20%',
+        title: 'Make answers 20% shorter',
       },
       after,
     );
@@ -101,13 +99,12 @@ export function buildSavingsPlaybook({
     const after = priceScenario(model, { ...workload, turns: proposed }, scale, options);
     addLever(
       {
-        basis: `Previews ${proposed} turns instead of ${Math.floor(workload.turns)}; this also removes one layer of re-sent conversation history.`,
-        caution:
-          'Shorter sessions may require better routing, summarization, or handoff design rather than simply ending a useful conversation.',
+        basis: `${proposed} ${proposed === 1 ? 'turn' : 'turns'} instead of ${Math.floor(workload.turns)}. Every turn sends the earlier ones again, so the last one costs the most.`,
+        caution: 'Get people to their answer sooner. Do not cut a useful conversation off.',
         id: 'turns-minus-one',
         kind: 'turns',
         proposedValue: proposed,
-        title: 'Remove one history-bearing turn',
+        title: 'Save one turn in each conversation',
       },
       after,
     );
@@ -134,12 +131,11 @@ export function buildSavingsPlaybook({
     const after = priceScenario(model, workload, scale, { ...options, useBatchApi: true });
     addLever(
       {
-        basis: `Uses the provider's published ${Math.round((1 - model.pricing.batchDiscount) * 100)}% batch discount for this model.`,
-        caution:
-          'Batch processing is suitable only when the workload can tolerate asynchronous completion and provider-specific limits.',
+        basis: `This model costs ${Math.round((1 - model.pricing.batchDiscount) * 100)}% less for work that can wait.`,
+        caution: 'The answers come back later, often within a day, so it does not suit a live chat.',
         id: 'batch-api',
         kind: 'batch',
-        title: 'Move eligible work to batch',
+        title: 'Use batch for work that can wait',
       },
       after,
     );

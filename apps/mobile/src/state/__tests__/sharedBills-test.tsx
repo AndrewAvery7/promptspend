@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render, waitFor } from '@testing-library/react-native';
+import { useEffect } from 'react';
 import { Catalog, type Model } from '@promptspend/core';
 
 import worked from '../../../../../packages/core/src/engine/worked-bills.json';
@@ -26,9 +27,12 @@ jest.mocked(loadMobileCatalog).mockResolvedValue({
   warning: null,
 });
 
-let launch: ReturnType<typeof useLaunchState>;
+let app: { readonly launch: ReturnType<typeof useLaunchState> };
 function Probe() {
-  launch = useLaunchState();
+  const launch = useLaunchState();
+  useEffect(() => {
+    app = { launch };
+  });
   return null;
 }
 const open = async () => {
@@ -37,7 +41,7 @@ const open = async () => {
       <Probe />
     </LaunchStateProvider>,
   );
-  await waitFor(() => expect(launch.hydrated && launch.catalogResult).toBeTruthy());
+  await waitFor(() => expect(app.launch.hydrated && app.launch.catalogResult).toBeTruthy());
   return screen;
 };
 const asOf = new Date(worked.asOf);
@@ -49,19 +53,19 @@ beforeEach(() => AsyncStorage.clear());
 /** The website's side of the same three examples is src/lib/mobile/sameResults.test.ts. */
 test.each(worked.examples)('the app gives the website bill: $name', async ({ link, perMonth }) => {
   const screen = await open();
-  await act(async () => launch.applySharedScenario(read(link)));
-  const model = worked.models.find(({ id }) => id === launch.selectedId) as Model;
-  const bill = () => priceScenario(model, launch, asOf).scaled.perMonth;
+  await act(async () => app.launch.applySharedScenario(read(link)));
+  const model = worked.models.find(({ id }) => id === app.launch.selectedId) as Model;
+  const bill = () => priceScenario(model, app.launch, asOf).scaled.perMonth;
   expect(bill()).toBeCloseTo(perMonth, 6);
 
   // Saved, and still there after the app is closed and opened again.
-  let saved: Awaited<ReturnType<typeof launch.saveScenario>>;
+  let saved: Awaited<ReturnType<typeof app.launch.saveScenario>>;
   await act(async () => {
-    saved = await launch.saveScenario('Worked example', launch.workload);
+    saved = await app.launch.saveScenario('Worked example', app.launch.workload);
   });
   expect(savedScenarioCost(saved!, model, asOf)).toBeCloseTo(perMonth, 6);
   await waitFor(async () => expect(await AsyncStorage.getItem(STORAGE_KEY)).toContain('Worked example'));
   await screen.unmount();
   await open();
-  expect(savedScenarioCost(launch.savedScenarios[0]!, model, asOf)).toBeCloseTo(perMonth, 6);
+  expect(savedScenarioCost(app.launch.savedScenarios[0]!, model, asOf)).toBeCloseTo(perMonth, 6);
 });

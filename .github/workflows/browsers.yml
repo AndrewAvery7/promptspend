@@ -39,7 +39,7 @@ jobs:
           npm rebuild esbuild
 
       - name: Install the browsers
-        run: npx playwright install webkit firefox
+        run: npx playwright install webkit firefox chromium
 
       - name: Safari and Firefox checks
         run: npm run test:browsers
