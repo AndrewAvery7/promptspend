@@ -262,7 +262,7 @@ describe('the footer', () => {
       expect(pictures.length).toBeGreaterThanOrEqual(24);
       expect(pictures.filter((img) => img.getAttribute('loading') !== 'lazy')).toEqual([]);
       // The directories that check their link read the page as it was sent.
-      expect(footer.querySelectorAll('.footer__badge a[href] img')).toHaveLength(20);
+      expect(footer.querySelectorAll('.footer__badge a[href] img')).toHaveLength(21);
     }
   });
 

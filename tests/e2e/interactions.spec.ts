@@ -42,7 +42,7 @@ test('the CHECK popover opens fully on screen, at any width', async ({ page }) =
   });
 });
 
-test('the LaunchNest, Fazier, PeerPush and Makerora badges are in the HTML, and on screen exactly once', async ({
+test('the LaunchNest, Fazier, PeerPush, Makerora and Evershipped badges are in the HTML, and on screen exactly once', async ({
   page,
   request,
 }) => {
@@ -53,6 +53,7 @@ test('the LaunchNest, Fazier, PeerPush and Makerora badges are in the HTML, and 
   expect(html).toContain('href="https://fazier.com/launches/promptspend"');
   expect(html).toContain('href="https://peerpush.com/p/promptspend"');
   expect(html).toContain('href="https://themakerora.com/product/promptspend"');
+  expect(html).toContain('href="https://evershipped.com/p/promptspend?');
 
   // React replaces those copies on mount and the footer draws its own: one, not two.
   await page.goto('/');
@@ -72,6 +73,9 @@ test('the LaunchNest, Fazier, PeerPush and Makerora badges are in the HTML, and 
   const makerora = page.locator('a[href="https://themakerora.com/product/promptspend"]');
   await expect(makerora).toHaveCount(1);
   await expect(makerora.locator('img')).toHaveAttribute('src', /\/makerora-badge\.svg$/);
+  const evershipped = page.locator('a[href^="https://evershipped.com/p/promptspend"]');
+  await expect(evershipped).toHaveCount(1);
+  await expect(evershipped.locator('img')).toHaveAttribute('src', /\/evershipped-badge-(light|dark)\.svg$/);
 });
 
 test('Clear all empties the selection and leaves the workload alone', async ({ page }) => {

@@ -73,6 +73,9 @@ import {
   BUILDLIST_BADGE_DARK,
   BUILDLIST_BADGE_LIGHT,
   BUILDLIST_URL,
+  EVERSHIPPED_BADGE_DARK,
+  EVERSHIPPED_BADGE_LIGHT,
+  EVERSHIPPED_URL,
   SWB_BADGE_DARK,
   SWB_BADGE_LIGHT,
   SUPPORT_URL,
@@ -422,6 +425,16 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               src={theme === 'dark' ? BUILDLIST_BADGE_DARK : BUILDLIST_BADGE_LIGHT}
               alt="Featured on Buildlist"
               width={80}
+              height={40}
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+          <a href={EVERSHIPPED_URL} target="_blank" rel="noopener noreferrer">
+            <img
+              src={theme === 'dark' ? EVERSHIPPED_BADGE_DARK : EVERSHIPPED_BADGE_LIGHT}
+              alt="PromptSpend on Evershipped"
+              width={190}
               height={40}
               loading="lazy"
               decoding="async"
