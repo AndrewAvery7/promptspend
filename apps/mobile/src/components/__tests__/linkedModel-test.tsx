@@ -35,7 +35,7 @@ const catalog = new Catalog({
     displayName: `Model ${id}`,
     status: 'current',
     contextWindow: 200_000,
-    pricing: { input: 1, output: 2 },
+    pricing: { input: 1, output: 2, cachedInput: 0.2 },
     tokenizer: { kind: 'approx', charsPerToken: 4, cjkCharsPerToken: 1.5 },
     capabilities: { reasoning: false, vision: false },
     provenance: { source: 'vendor', lastVerified: '2026-08-31' },
@@ -59,6 +59,8 @@ test("a link to a model's page opens that model, and closing it forgets the link
   const screen = await render(open('alpha-1-5', closed));
   expect(screen.getByText(/Vendor page, verified 2026-08-31/)).toBeTruthy();
   expect(screen.getByLabelText('Model alpha-1.5 details')).toBeTruthy();
+  // The same two decimals as every price beside it.
+  expect(screen.getByText('$0.20')).toBeTruthy();
   await fireEvent.press(screen.getByText('Done'));
   expect(closed).toHaveBeenCalledTimes(1);
 });

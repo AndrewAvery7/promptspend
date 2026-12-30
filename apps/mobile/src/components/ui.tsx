@@ -223,7 +223,7 @@ export function Row({
             <Text
               style={[
                 valueIsName ? ui.rowTitle : ui.rowNumber,
-                ui.toRight,
+                stacked ? null : ui.toRight,
                 valueColor ? { color: valueColor } : null,
               ]}
             >
