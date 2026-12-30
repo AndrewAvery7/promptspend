@@ -155,9 +155,7 @@ export function ModelDetails({
           {provenance.reviewNote && (
             <Text style={[ui.body, { color: theme.warning }]}>{provenance.reviewNote}</Text>
           )}
-          {sourceUrl && (
-            <Button accessibilityRole="link" label="Open published pricing source ↗" onPress={openSource} />
-          )}
+          {sourceUrl && <Button label="Open published pricing source" onPress={openSource} web />}
           {sourceError && (
             <LiveText accessibilityRole="alert" style={[ui.body, { color: theme.warning }]}>
               The pricing source could not open. Please try again.

@@ -158,7 +158,7 @@ function SettingsMenu({ open, said, setNotice }: LinkProps) {
       {said}
       <Card flush title="About">
         <Row first title="Version" value={Constants.expoConfig?.version ?? 'Unknown'} />
-        <Row chevron onPress={() => open(SUPPORT_URL)} title="Support and troubleshooting ↗" />
+        <Row onPress={() => open(SUPPORT_URL)} title="Support and troubleshooting" web />
         <Row
           chevron
           detail={SUPPORT_EMAIL}
@@ -174,9 +174,9 @@ function SettingsMenu({ open, said, setNotice }: LinkProps) {
           title="Email support"
         />
         <Row
-          chevron
           onPress={() => open(`${REPO_URL}/issues/new?template=model-request.yml`)}
-          title="Ask for a missing model ↗"
+          title="Ask for a missing model"
+          web
         />
       </Card>
       <AppearanceSheet onClose={() => setChoosing(false)} visible={choosing} />
@@ -272,7 +272,7 @@ function Privacy({ open, said }: LinkProps) {
         <SavedDataTransfer />
       </Card>
       {said}
-      <Button label="Read the privacy policy ↗" onPress={() => open(PRIVACY_URL)} />
+      <Button label="Read the privacy policy" onPress={() => open(PRIVACY_URL)} web />
     </>
   );
 }
@@ -367,7 +367,7 @@ function Checks({ asOf, catalog, open, said }: LinkProps & { asOf: Date; catalog
         </Card>
       )}
       {said}
-      <Button label="Open the public record of price checks ↗" onPress={() => open(HEALTH_URL)} />
+      <Button label="Open the public record of price checks" onPress={() => open(HEALTH_URL)} web />
     </>
   );
 }
@@ -387,31 +387,31 @@ function Developers({ open, said, setNotice }: LinkProps) {
     <>
       <Card flush>
         <Row
-          chevron
           detail="Free, no key. JSON, CSV and OpenAPI."
           first
           onPress={() => open(DEVELOPER_HUB_URL)}
-          title="Pricing API and developer site ↗"
+          title="Pricing API and developer site"
+          web
         />
         <Row
-          chevron
           detail="The same estimates inside Claude Code, Grok Build and Windsurf."
           onPress={() => open(MCP_URL)}
-          title="MCP server ↗"
+          title="MCP server"
+          web
         />
         <Row
-          chevron
           detail="Model prices and response costs beside your code."
           onPress={() => open(VSCODE_URL)}
-          title="VS Code extension ↗"
+          title="VS Code extension"
+          web
         />
         <Row
-          chevron
           detail="For Grok Build, Windsurf and VSCodium."
           onPress={() => open(OPEN_VSX_URL)}
-          title="Get the extension (Open VSX) ↗"
+          title="Get the extension (Open VSX)"
+          web
         />
-        <Row chevron onPress={() => open(REPO_URL)} title="Source code on GitHub ↗" />
+        <Row onPress={() => open(REPO_URL)} title="Source code on GitHub" web />
         <Row
           detail="A feed of every change to the price file."
           onPress={() => {

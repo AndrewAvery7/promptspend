@@ -176,7 +176,7 @@ test('settings work without prices, and a failed copy says so', async () => {
 test('a link that will not open says what to do', async () => {
   jest.mocked(WebBrowser.openBrowserAsync).mockRejectedValueOnce(new Error('Unavailable'));
   const view = await render(settings('privacy'));
-  await fireEvent.press(view.getByText('Read the privacy policy ↗'));
+  await fireEvent.press(view.getByText('Read the privacy policy'));
   await waitFor(() =>
     expect(view.getByText('This link could not open. Check your connection and try again.')).toBeTruthy(),
   );

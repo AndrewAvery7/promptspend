@@ -96,12 +96,15 @@ export function Button({
   kind = 'outline',
   label,
   style,
+  web = false,
   ...props
 }: Omit<PressableProps, 'children' | 'style'> & {
   icon?: IconName;
   kind?: 'danger' | 'outline' | 'plain' | 'primary';
   label: string;
   style?: StyleProp<ViewStyle>;
+  /** Opens a page outside the app. */
+  web?: boolean;
 }) {
   const { theme } = useMobileTheme();
   const ui = useUiStyles();
@@ -110,7 +113,7 @@ export function Button({
     <Pressable
       // Said outright, or some screen readers read the icon's own character first.
       accessibilityLabel={label}
-      accessibilityRole="button"
+      accessibilityRole={web ? 'link' : 'button'}
       accessibilityState={props.disabled ? { disabled: true } : undefined}
       {...props}
       style={({ pressed }) => [
@@ -124,6 +127,7 @@ export function Button({
     >
       {icon && <Icon color={ink} name={icon} size={19} />}
       <Text style={[ui.buttonText, { color: ink }]}>{label}</Text>
+      {web && <Icon color={ink} name="open-outline" size={16} />}
     </Pressable>
   );
 }
@@ -183,6 +187,7 @@ export function Row({
   valueColor,
   valueIsName = false,
   valueNote,
+  web = false,
   ...props
 }: Omit<PressableProps, 'children' | 'style'> & {
   children?: ReactNode;
@@ -198,6 +203,8 @@ export function Row({
   /** The value is words, not a figure. */
   valueIsName?: boolean;
   valueNote?: string;
+  /** Opens a page outside the app. An arrow typed as text turns into an emoji on iPhone. */
+  web?: boolean;
 }) {
   const { theme } = useMobileTheme();
   const ui = useUiStyles();
@@ -228,6 +235,7 @@ export function Row({
       </View>
       {trailing}
       {chevron && <Icon color={theme.mutedText} name="chevron-forward" size={18} />}
+      {web && <Icon color={theme.mutedText} name="open-outline" size={18} />}
     </>
   );
   const box = [ui.row, !first && ui.rowLine];
@@ -240,7 +248,7 @@ export function Row({
   }
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={web ? 'link' : 'button'}
       {...props}
       style={({ pressed }) => [...box, pressed && ui.rowPressed]}
     >
