@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-30T09:23:06.391Z",
+  "generatedAt": "2026-12-30T15:24:50.228Z",
   "providers": [
     {
       "id": "anthropic",
@@ -5002,6 +5002,7 @@
         "lastVerified": "2026-12-30",
         "verifiedUrl": "https://platform.minimax.io/docs/guides/pricing"
       },
+      "releaseDate": "2026-12-14",
       "maxOutput": 128000
     },
     {
