@@ -66,7 +66,7 @@ export function renderBillCheckPage(script: string | undefined, lastmod: string,
           <li><strong>Claude Code and other coding tools:</strong> run <code>ccusage daily --json</code> and paste what it prints.</li>
           <li><strong>Google and everyone else:</strong> type one line per model from your bill, like the example below. Numbers such as <code>1.2M</code> work.</li>
         </ul>
-        <pre id="bc-sample">${escapeHtml(BILL_SAMPLE)}</pre>
+        <pre id="bc-sample" tabindex="0">${escapeHtml(BILL_SAMPLE)}</pre>
 
         <h2 id="how">How it is worked out</h2>
         <p>
