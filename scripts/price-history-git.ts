@@ -8,6 +8,7 @@
 import { execFileSync } from 'node:child_process';
 import type { PricingCatalog } from '../src/lib/pricing/types';
 import type { CatalogVersion } from './lib/price-history';
+import type { MediaVersion } from '../src/lib/seo/media-changes';
 
 export const CATALOG_PATH = 'public/data/pricing.json';
 
@@ -23,6 +24,19 @@ export class ShallowHistoryError extends Error {
 }
 
 export function loadCatalogVersions(root: string, ref: string): CatalogVersion[] {
+  return loadVersions<PricingCatalog>(root, ref, CATALOG_PATH);
+}
+
+/** The same for one of the media price files, whose path the caller gives. */
+export function loadMediaVersions<C>(root: string, ref: string, path: string): MediaVersion<C>[] {
+  return loadVersions<C>(root, ref, path);
+}
+
+function loadVersions<C>(
+  root: string,
+  ref: string,
+  path: string,
+): { commit: string; committedAt: string; catalog: C }[] {
   const git = (...args: string[]): string =>
     execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
 
@@ -30,7 +44,7 @@ export function loadCatalogVersions(root: string, ref: string): CatalogVersion[]
   // which would publish a "history" that starts yesterday. Refuse instead.
   if (git('rev-parse', '--is-shallow-repository').trim() === 'true') throw new ShallowHistoryError();
 
-  return git('log', '--first-parent', '--reverse', '--format=%H%x09%cI', ref, '--', CATALOG_PATH)
+  return git('log', '--first-parent', '--reverse', '--format=%H%x09%cI', ref, '--', path)
     .trim()
     .split('\n')
     .filter(Boolean)
@@ -39,7 +53,7 @@ export function loadCatalogVersions(root: string, ref: string): CatalogVersion[]
       return {
         commit,
         committedAt,
-        catalog: JSON.parse(git('show', `${commit}:${CATALOG_PATH}`)) as PricingCatalog,
+        catalog: JSON.parse(git('show', `${commit}:${path}`)) as C,
       };
     });
 }

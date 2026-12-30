@@ -15,7 +15,7 @@ to publish past it.
 
 ## What the suite covers
 
-**5102 tests in all**: 2667 unit and integration tests in this package, 570 in
+**5111 tests in all**: 2676 unit and integration tests in this package, 570 in
 `apps/mobile/`, 277 in `worker/`, 107 in `api/`, 91 in `mcp/`, 17 in `updates/`, 145 in `vscode/`,
 and 1228 browser tests across four viewports. Those eight figures are the whole suite and they sum to the
 total. Two earlier revisions did not: one claimed 533, which was neither the sum
@@ -224,7 +224,8 @@ anyone adding them up.
 | `src/lib/pricing/options.test.ts` | 7 | Announced price changes, applied from midnight UTC on their day and counted in the next 12 months, and the vendor's other published rates (off-peak, longer cache writes) worked out from the standard ones. |
 | `src/lib/seo/claims.test.ts` | 26 | What the generated pages say about price, read from the published catalog: no batch discount denied without the vendor's word, every promotion dated with the price after it, the standard price the day after with nobody touching the catalog, no retired model called cheapest, the rate that decides each bill, and "seen" rather than "verified" for a price off a feed. |
 | `src/lib/seo/written-style.test.ts` | 11 | One way of writing on every generated page: days as "Dec 28, 2026", no price with one decimal, the right article before a vendor name, no brackets inside brackets. Also the page that answers for a model family (every member listed, kept when one is retired, never taking a model's address) and that every image, video and free-tier page has a share card of its own saying what the page says. |
-| `src/lib/seo/media-additions.test.ts` | 4 | New image and video models announced like text ones: dated by the page ledger, nothing from a section's opening day, on the changes page and in the feed, each with its own unit |
+| `src/lib/seo/media-additions.test.ts` | 5 | New image and video models announced like text ones: dated by the page ledger, nothing from a section's opening day, on the changes page and in the feed, each with its own unit |
+| `src/lib/seo/media-changes.test.ts` | 8 | Image and video price changes, corrections, retirements and removals: whose move it was, one change told once, nothing from the opening day, on the changes page and in the feed, each with its own unit |
 | `src/lib/seo/figures.test.ts` | 5 | The functions behind that: a price in a sentence and in a column, a day in U.S. order, left alone inside an id, a file name, a timestamp or an impossible date, and changed only in the words of a page, never in its attributes, code or a vendor's quote. |
 | `src/lib/seo/price-cards.test.ts` | 31 | The answer at the top of a page: the price card's figures, bill, link and source, no tick on a feed price, no bill a model cannot run, the older of two check dates; the caching and batch bills and what is said when a vendor publishes neither; a comparison's verdict, its size, a split and a retired side; whether an image or video verdict flips at another size; every row of a folded list still in the page, table roles, button color from the chosen theme, and no text under 12px. |
 | `src/chrome/model-menus.test.ts` | 1 | That an estimator page prints its full model list once and the script gives every menu the same choices. |

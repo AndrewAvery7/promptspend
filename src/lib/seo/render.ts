@@ -81,7 +81,8 @@ import { CLAUDE_DEFAULTS, type ClaudeCalculatorInput } from './claude-calculator
 import type { NewestModel } from './newest-models';
 import { tokenizerAttributes, type TokenCounterInput } from './token-counter-page';
 import { FRAMING_CAVEAT } from '../tokenize';
-import type { ChangeRow, ChangesPageInput } from './changes-page';
+import type { ChangeRow, ChangesDay, ChangesPageInput } from './changes-page';
+import { departurePhrase } from './media-change';
 import { rateFigure, ratePhrase, writeDays, writeDaysInHtml } from './figures';
 import {
   BEFORE_DISCOUNTS,
@@ -2697,6 +2698,56 @@ ${body}
           </div>`;
 }
 
+/** Image and video prices: the same table, with each row's unit in its Rate cell. */
+function mediaChangesTable(
+  ctx: RenderContext,
+  rows: ChangesDay['repricedMedia'],
+  caption: string,
+  withPercent: boolean,
+): string {
+  const body = rows
+    .map((row) => {
+      const percent =
+        row.change === null
+          ? '<td class="num r-main"></td>'
+          : `<td class="num r-main ${row.change < 0 ? 'save' : 'cost'}">${escapeHtml(`${row.change < 0 ? '−' : '+'}${formatPercent(Math.abs(row.change))}`)} <span class="unit">${row.change < 0 ? 'cut' : 'rise'}</span></td>`;
+      return `              <tr>
+                <td class="r-name">${mediaLink(ctx, row)}</td>
+                <td class="r-sub">${escapeHtml(row.rate)}</td>
+                <td class="num r-was">${escapeHtml(row.fromText)}</td>
+                <td class="num r-now">${escapeHtml(row.toText)}</td>${withPercent ? `\n                ${percent}` : ''}
+              </tr>`;
+    })
+    .join('\n');
+  return `          <div class="card tablewrap" tabindex="0">
+            <table class="rows">
+              <caption class="unit cap">${escapeHtml(caption)}</caption>
+              <thead><tr><th>Model</th><th>Price</th><th class="num">Was</th><th class="num">Now</th>${withPercent ? '<th class="num">Change</th>' : ''}</tr></thead>
+              <tbody>
+${body}
+              </tbody>
+            </table>
+          </div>`;
+}
+
+/** "Image and video prices have changed 3 times and 1 model was retired or removed.", or nothing yet. */
+function mediaNews(t: ChangesPageInput['totals']): string {
+  const parts: string[] = [];
+  if (t.repricedMedia > 0)
+    parts.push(
+      `image and video prices have changed ${t.repricedMedia} ${t.repricedMedia === 1 ? 'time' : 'times'}`,
+    );
+  if (t.removedMedia > 0)
+    parts.push(
+      `${t.removedMedia} image or video ${t.removedMedia === 1 ? 'model was' : 'models were'} retired or removed`,
+    );
+  return parts.length > 0 ? ` Since those sections opened, ${parts.join(' and ')}.` : '';
+}
+
+function mediaLink(ctx: RenderContext, m: { name: string; path: string | null }): string {
+  return m.path ? `<a href="${escapeHtml(href(ctx, m.path))}">${escapeHtml(m.name)}</a>` : escapeHtml(m.name);
+}
+
 /** The address that shows only the days a model was added, by CSS alone. */
 export const NEW_MODELS_ANCHOR = 'new-models';
 
@@ -2783,6 +2834,38 @@ ${day.addedMedia
           </div>`,
         );
       }
+      if (day.repricedMedia.length > 0) {
+        parts.push(
+          `          <div class="change-kind">
+          <h3>Image and video price changes</h3>
+          <p class="muted small">The vendor changed a published price.</p>
+${mediaChangesTable(ctx, day.repricedMedia, `Image and video price changes on ${day.date}. USD, in the unit each row names.`, true)}
+          </div>`,
+        );
+      }
+      if (day.correctedMedia.length > 0) {
+        parts.push(
+          `          <div class="change-kind">
+          <h3>Image and video corrections</h3>
+          <p class="muted small">PromptSpend&rsquo;s own record was wrong. The vendor&rsquo;s price did not move.</p>
+${mediaChangesTable(ctx, day.correctedMedia, `Image and video corrections on ${day.date}. USD, in the unit each row names.`, false)}
+          </div>`,
+        );
+      }
+      if (day.removedMedia.length > 0) {
+        parts.push(
+          `          <div class="change-kind">
+          <h3>Image and video models retired or removed</h3>
+          <ul class="plain">
+${day.removedMedia
+  .map(
+    (m) => `            <li>${mediaLink(ctx, m)} (${m.kind}) &mdash; ${escapeHtml(departurePhrase(m))}</li>`,
+  )
+  .join('\n')}
+          </ul>
+          </div>`,
+        );
+      }
       if (day.removed.length > 0) {
         parts.push(
           `          <div class="change-kind">
@@ -2808,7 +2891,7 @@ ${parts.join('\n')}
           Every model PromptSpend has added and every change it has recorded to an LLM API price, newest first. Since tracking began on
           ${escapeHtml(input.firstDate)}, vendors have changed a published rate ${t.repriced} ${t.repriced === 1 ? 'time' : 'times'}
           on ${t.repricingDays} ${t.repricingDays === 1 ? 'day' : 'days'}, ${t.added} ${t.added === 1 ? 'model was' : 'models were'} added and
-          ${t.removed} ${t.removed === 1 ? 'was' : 'were'} removed.${t.addedMedia > 0 ? ` New <a href="${escapeHtml(href(ctx, '/images/'))}">image</a> and <a href="${escapeHtml(href(ctx, '/video/'))}">video</a> models are listed too: ${t.addedMedia} so far.` : ''}
+          ${t.removed} ${t.removed === 1 ? 'was' : 'were'} removed.${t.addedMedia > 0 ? ` New <a href="${escapeHtml(href(ctx, '/images/'))}">image</a> and <a href="${escapeHtml(href(ctx, '/video/'))}">video</a> models are listed too: ${t.addedMedia} so far.` : ''}${mediaNews(t)}
         </p>
         <div class="card">
           <p>
