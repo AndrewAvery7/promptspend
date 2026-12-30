@@ -33,7 +33,8 @@ if an indexable page has no link pointing to it from another page.
 - `/subscription-or-api/`: the coding sessions a month at which each main plan costs as much as the API. Plan prices, and any monthly API credit with what it covers, are in `data/plans.json`. Read each vendor's page again when the build warns that a reading is over 45 days old, then change `readOn`.
 - `/check-a-bill/`: prices the usage file a vendor exports, or a typed table, and says what cheaper models would have charged. The boxes, the reading and the sums (`src/lib/usage/`) are in a sandboxed frame that the page's own scripts, and so the measuring tags, cannot open (`src/chrome/bill-check.ts`); `tests/browsers/real-tags.spec.ts` holds that with the real tags running. `src/lib/usage/parse.ts` lists the file formats it knows.
 - `/embed/`: price tables other sites can show, each one SVG file (`/embed/<name>.svg`) with no script and no cookies. The tables are chosen by rule in `src/lib/seo/embed-page.ts`.
-- `/llm-price-sites-compared/`: **not published.** It waits for the owner's approval. `PUBLISH_PRICE_SITES` in `src/lib/seo/price-sites-page.ts` turns it on, with its sitemap entry and a link from `/cheapest/`. Until then `check:seo` fails if any built file names it. To read it: `npx tsx scripts/preview-price-sites.ts <file outside the repository>`.
+
+A page comparing price sites was written in December 2026 and withdrawn before publication at the owner's decision. `check:seo` fails if anything at that address is built or listed.
 
 Two lists are read by hand and shown on other pages, and the build warns when a reading is over 45 days old. After 90 days they are hidden:
 
