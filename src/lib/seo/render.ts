@@ -3181,6 +3181,8 @@ export interface DataPageInput {
   /** Models and providers in the catalog this build was made from. */
   models: number;
   providers: number;
+  /** Why the file has more rows than that, when it does (see `second-names.ts`). */
+  rowsNote?: string;
   history: {
     firstDate: string;
     /** Rows in the published table. */
@@ -3234,7 +3236,7 @@ export function renderDataPage(input: DataPageInput, ctx: RenderContext): string
 
         <h2>The price catalog</h2>
         <p>
-          ${file('/data/pricing.json', 'pricing.json')} holds ${input.models} models from ${input.providers} providers.
+          ${file('/data/pricing.json', 'pricing.json')} holds ${input.models} models from ${input.providers} providers.${input.rowsNote ? ` ${escapeHtml(input.rowsNote)}` : ''}
           Every price carries the vendor page it came from and the date it was last confirmed, and the file is
           rebuilt every morning. Notes on reading a price correctly are in ${file('/llms.txt', 'llms.txt')}.
         </p>

@@ -24,6 +24,11 @@ on their own schedule and are not releases.
 
 ### Fixed
 
+- **The open-data page explains why the price file has one more row than the site counts models** (2026-12-29).
+  `gpt-5.6` is a second name for GPT-5.6 Sol, so the file has a row for it and the pages count the model once. The page
+  used to say the file held 222 models; the accuracy page and `llms.txt` now carry the same note.
+- **The evidence file quotes the model's own line first.** For the last model in a vendor's table, the check could quote
+  a matching price from the row below. It did for MAI Code 2 Flash's standard output price.
 - **Our own corrections are no longer counted as vendor price changes** (2026-12-29). The price history marked 19 rows
   as the vendor's that were ours: Claude Sonnet 5 on August 16 and 22, three retired Grok models on August 30 and Amazon
   Nova 2 Pro on October 3. Six rows for Mistral Large 4 on October 21 had the opposite fault. Labels only: no date or

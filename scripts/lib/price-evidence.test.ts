@@ -78,6 +78,25 @@ describe('finding every stored price on the vendor’s page', () => {
     ).toEqual(['output']);
   });
 
+  it('quotes the line that names the model before a row below its own', () => {
+    // GitHub's page: the row under MAI Code 2 Flash is a model we do not check there.
+    const page = `
+| MAI Code 2 Flash[^promo] | GA | $0.05 | $0.005 | $0.25 |
+| Grok 4.5 | GA | $2.00 | $0.50 | $6.00 |
+
+[^promo]: MAI Code 2 Flash is available at the promotional pricing of $0.05 per 1M input tokens and $0.25 per 1M output tokens until May 17, 2027. Starting May 17, 2027, pricing is $0.10 per 1M input tokens and $0.50 per 1M output tokens.
+`;
+    const row: PageRow = {
+      id: 'flash',
+      names: ['MAI Code 2 Flash'],
+      pricing: { input: 0.1, output: 0.5, intro: { input: 0.05, output: 0.25, until: '2027-05-16' } },
+    };
+    const found = prove([row], page).get('flash')!;
+    expect(found.map((entry) => entry.field)).toEqual(['input', 'output', 'intro.input', 'intro.output']);
+    expect(found.find((entry) => entry.field === 'output')!.line).toContain('$0.50 per 1M output tokens');
+    expect(found.find((entry) => entry.field === 'intro.output')!.line).toContain('| MAI Code 2 Flash');
+  });
+
   it('does not accept a cached price the page prints as a dash', () => {
     const page = '| Ministral 3 8B | $0.15 | - | $0.15 |';
     const row: PageRow = {
