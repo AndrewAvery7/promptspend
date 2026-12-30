@@ -331,7 +331,7 @@ ${[moveRows(moves.increases), moveRows(moves.cuts)].filter(Boolean).join('\n')}
     .join('\n');
 
   const cite = `PromptSpend, "${NAME}", ${formatDay(now.asOf)}, ${page} (${DATA_LICENSE.name})`;
-  const embed = `<a href="${page}" rel="nofollow"><img src="${absolute(ctx, `/${PRICE_INDEX_CHART}`)}" alt="${NAME} by PromptSpend" width="630" height="435"></a>`;
+  const embed = `<a href="${page}" rel="nofollow"><img src="${absolute(ctx, `/${PRICE_INDEX_CHART}`)}" alt="${NAME} by PromptSpend" width="630" height="435" style="max-width:100%;height:auto"></a>`;
 
   const body = `      ${breadcrumbHtml(ctx, crumbs)}
       <main id="main">

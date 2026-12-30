@@ -1,8 +1,10 @@
 /** What a bill check says, as text and tables ready to be drawn. */
 import { formatMoney, formatTokens } from '../engine/format';
+import { effectivePricing, promoAssumption } from '../engine/cost';
 import type { Catalog } from '../pricing/catalog';
 import { checkUsage } from './check';
-import { readNumber, type ParsedUsage } from './parse';
+import { readNumber } from './number';
+import type { ParsedUsage } from './parse';
 
 export interface BillAnswers {
   /** As typed: both are optional. */
@@ -27,6 +29,8 @@ export interface BillReport {
 
 /** Within this much of each other, two bills agree. */
 const CLOSE = 0.02;
+/** Rows named one by one before the rest are only counted. */
+const NAMED = 5;
 
 export function billReport(
   catalog: Catalog,
@@ -39,7 +43,11 @@ export function billReport(
     return {
       heading: 'Nothing could be priced',
       verdict: null,
-      facts: [`None of these models are in our price list: ${bill.unknown.join(', ')}.`],
+      facts: [
+        `None of these models are in our price list: ${bill.unknown.join(', ')}.`,
+        ...leftOut(usage),
+        ...usage.notes,
+      ],
       tables: [],
       notes: [],
     };
@@ -48,17 +56,22 @@ export function billReport(
   const typedDays = readNumber(answers.days);
   const billed = Number.isFinite(typedBill) ? typedBill : usage.billed;
   const days = typedDays >= 1 ? typedDays : usage.days;
-  const facts: string[] = [];
+  const incomplete = usage.unread.length > 0 || usage.gaps.length > 0 || bill.unknown.length > 0;
+  const facts = [...leftOut(usage), ...usage.gaps, ...usage.notes];
+  for (const [text, value] of [
+    [answers.billed, typedBill],
+    [answers.days, typedDays],
+  ] as const)
+    if (text.trim() && !(value > 0))
+      facts.push(`We could not read “${text.trim().slice(0, 20)}” as a number.`);
   if (days !== null) {
     const span = days === 1 ? 'one day' : `${Math.round(days)} days`;
     facts.push(
-      `This covers ${span}. At this rate, 30 days come to ${formatMoney((bill.expected / days) * 30)}.`,
+      `This covers ${span}. At this rate, 30 days come to ${incomplete ? 'at least ' : ''}${formatMoney((bill.expected / days) * 30)}.`,
     );
   }
   if (bill.unknown.length > 0)
-    facts.push(
-      `Not in the total, because we do not list them: ${bill.unknown.join(', ')}.${billed === null ? '' : ' That alone can make the two bills differ.'}`,
-    );
+    facts.push(`Not in the total, because we do not list them: ${bill.unknown.join(', ')}.`);
 
   const swapped = bill.lines.reduce((sum, { expected, cheapest }) => sum + (cheapest?.cost ?? expected), 0);
   if (swapped < bill.expected)
@@ -90,12 +103,25 @@ export function billReport(
     });
 
   return {
-    heading: `At today’s list prices this comes to ${formatMoney(bill.expected)}`,
-    verdict: billed === null ? null : compared(billed, bill.expected, usage.source === 'ccusage'),
+    heading: incomplete
+      ? `Incomplete total: ${formatMoney(bill.expected)} for the part we could price`
+      : `At today’s list prices this comes to ${usage.sure === 'exact' ? '' : `${usage.sure} `}${formatMoney(bill.expected)}`,
+    verdict:
+      billed === null
+        ? null
+        : incomplete
+          ? `${charged(billed, usage)}. We cannot compare the two, because this total leaves some usage out.`
+          : compared(billed, bill.expected, usage),
     facts,
     tables,
     notes: [
       'An alternative is a current model we score at least as capable. That score is a rough estimate, not a test of your work, and another model may count the same text as more or fewer tokens.',
+      ...bill.lines
+        .filter(({ model }) => effectivePricing(model.pricing, now) !== model.pricing)
+        .map(
+          ({ model }) =>
+            `${promoAssumption(model)} Usage from before the promotion was billed at another price.`,
+        ),
       ...bill.lines
         .filter((line) => line.notes.length > 0)
         .map(({ model, notes }) => `${model.displayName}: ${notes.join('; ')}.`),
@@ -103,9 +129,22 @@ export function billReport(
   };
 }
 
-function compared(billed: number, expected: number, estimated: boolean): string {
+/** The rows the total does not have, and what was wrong with each. */
+function leftOut({ unread }: ParsedUsage): string[] {
+  if (unread.length === 0) return [];
+  const named = unread.slice(0, NAMED).map(({ where, why }) => `${where} (${why})`);
+  const more = unread.length - named.length;
+  return [
+    `${unread.length === 1 ? 'One row' : `${unread.length} rows`} could not be read with certainty and ${unread.length === 1 ? 'is' : 'are'} not in the total: ${named.join('; ')}${more > 0 ? `; and ${more} more` : ''}. Correct ${unread.length === 1 ? 'it' : 'them'} and check again.`,
+  ];
+}
+
+const charged = (billed: number, { source }: ParsedUsage): string =>
+  `${source === 'ccusage' ? 'ccusage worked out' : 'You were charged'} ${formatMoney(billed)}`;
+
+function compared(billed: number, expected: number, usage: ParsedUsage): string {
   const gap = billed - expected;
-  const said = `${estimated ? 'ccusage worked out' : 'You were charged'} ${formatMoney(billed)}`;
+  const said = charged(billed, usage);
   if (Math.abs(gap) <= Math.max(expected * CLOSE, 0.01)) return `${said}. The two agree.`;
   return gap > 0
     ? `${said}, ${formatMoney(gap)} more than that. Common reasons: tax, web searches and other tools, a faster or regional service, long prompts at a higher price, or a price that has dropped since.`

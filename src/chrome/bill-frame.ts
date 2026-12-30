@@ -16,7 +16,7 @@ import { BILL_SAMPLE } from '@/lib/usage/sample';
 export const BILL_FORM = `<form id="bc-form" class="card tc bc" data-clarity-mask="true">
   <label for="bc-text" class="tc-label">Your usage</label>
   <textarea id="bc-text" class="tc-text" data-clarity-mask="true" rows="8" spellcheck="false" autocomplete="off" aria-describedby="bc-help" placeholder="Paste the export here, or drop the file on this box"></textarea>
-  <p id="bc-help" class="muted small">Reads the CSV from OpenAI or the Claude Console, the JSON from ccusage, or a table with the columns model, input, cached and output.</p>
+  <p id="bc-help" class="muted small">Reads the CSV from OpenAI or the Claude Console, the JSON from ccusage, or a table with the columns model, input, cached and output. From Excel, save the sheet as CSV first.</p>
   <label for="bc-file" class="tc-label">Or choose the file</label>
   <input id="bc-file" class="bc-file" type="file" accept=".csv,.tsv,.txt,.json,text/csv,application/json" />
   <div class="ie-inputs">
@@ -73,17 +73,24 @@ export function initBillFrame(doc: Document, prices: () => Promise<Catalog>): vo
     event.preventDefault();
     void check();
   });
-  text.addEventListener('input', () => setSource(null, null));
-  // Emptied, so choosing the same file again checks it again.
-  file.addEventListener('change', () => void read(file.files?.[0]).then(() => (file.value = '')));
+  text.addEventListener('input', () => {
+    setSource(null, null);
+    file.value = '';
+  });
+  file.addEventListener('change', () => void read(file.files?.[0]));
+  // Emptied when it is opened again, so choosing the same file checks it again
+  // and the box goes on naming the file until then.
+  file.addEventListener('click', () => (file.value = ''));
   form.addEventListener('dragover', (event) => event.preventDefault());
   form.addEventListener('drop', (event) => {
     if (!event.dataTransfer?.files.length) return;
     event.preventDefault();
+    file.files = event.dataTransfer.files;
     void read(event.dataTransfer.files[0]);
   });
   doc.getElementById('bc-example')!.addEventListener('click', () => {
     setSource(null, null);
+    file.value = '';
     text.value = BILL_SAMPLE;
     void check();
   });

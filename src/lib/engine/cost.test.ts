@@ -144,6 +144,23 @@ describe('conversationCost', () => {
     const noWriteRate = conversationCost(SONNET, WORKLOAD, { cachedInputShare: 0.6 });
     expect(noWriteRate.cacheWriteCost).toBe(0);
     expect(noWriteRate.assumptions.join(' ')).toMatch(/No charge for writing the cache is on file/);
+
+    // Free for now is not the same as unknown: the vendor has said when it starts.
+    const freeForNow = model({
+      id: 'free-writes',
+      pricing: {
+        input: 3,
+        output: 15,
+        cachedInput: 0.15,
+        scheduled: { from: '2027-01-12', cacheWrite: 3.75 },
+      },
+    });
+    const said = conversationCost(freeForNow, WORKLOAD, {
+      cachedInputShare: 0.6,
+      asOf: new Date('2026-12-30T00:00:00Z'),
+    }).assumptions.join(' ');
+    expect(said).toMatch(/is free on .* until Jan 12, 2027, then \$3\.75\/1M/);
+    expect(said).not.toMatch(/on file/);
   });
 
   it('reports cache savings net of the write, not gross of it', () => {
