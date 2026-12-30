@@ -482,6 +482,9 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },
+    // The live site sends this header on every file, and the bill checker's sealed frame
+    // needs it: a frame with no origin of its own loads our script as an outsider would.
+    preview: { cors: { origin: '*' } },
     build: {
       target: 'es2022',
       // Source maps are ~4 MB and publishing them ships the whole codebase twice
@@ -512,12 +515,13 @@ export default defineConfig(({ mode }) => {
           videoEstimator: resolve(projectRoot, 'src/chrome/video-estimator.ts'),
           // Copy buttons beside citations and snippets, loaded by /price-index/.
           copyButton: resolve(projectRoot, 'src/chrome/copy-button.ts'),
-          // The bill checker's boxes, loaded by /check-a-bill/.
+          // The bill checker's page script, loaded by /check-a-bill/.
           billCheck: resolve(projectRoot, 'src/chrome/bill-check.ts'),
         },
       },
     },
-    // The workers: token counting, and the bill check. Each vocabulary is a file of its own, fetched
+    // The worker that counts tokens, and the script inside the bill checker's sealed
+    // frame, built apart so it shares no file with the calculator. Each vocabulary is a file of its own, fetched
     // only when a model needs it. The names say what they are, because the size
     // check (scripts/check-bundle-budget.ts) sorts files by name.
     worker: {
@@ -525,7 +529,9 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         output: {
           entryFileNames: ({ facadeModuleId }) =>
-            `assets/${facadeModuleId?.includes('/usage/') ? 'bill' : 'tokenizer'}-worker-[hash].js`,
+            facadeModuleId?.includes('bill-frame')
+              ? 'assets/bill-frame-[hash].js'
+              : 'assets/tokenizer-worker-[hash].js',
           chunkFileNames: 'assets/tokenizer-[name]-[hash].js',
         },
       },
