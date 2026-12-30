@@ -885,7 +885,7 @@ describe('keyboard and screen-reader access', () => {
     await renderApp();
     const help = screen.getByRole('button', { name: /What does .Models. mean/ });
     await user.click(help);
-    expect(await screen.findByRole('note')).toHaveTextContent(/highest-leverage cost decision/);
+    expect(await screen.findByRole('note')).toHaveTextContent(/Compare before you build/);
   });
 });
 

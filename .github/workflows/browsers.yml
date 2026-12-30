@@ -42,4 +42,7 @@ jobs:
         run: npx playwright install webkit firefox chromium
 
       - name: Safari and Firefox checks
+        env:
+          # With the price-alert form, so its email box is typed into too.
+          VITE_ALERTS_API: ${{ vars.ALERTS_API }}
         run: npm run test:browsers

@@ -1,3 +1,4 @@
+import { PRIVATE_BOX } from '@/lib/analytics/private-box';
 import { startTransition, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { checkedPhrase, isVendorChecked } from '@/lib/pricing/provenance';
 import { Catalog } from '@/lib/pricing/catalog';
@@ -847,6 +848,7 @@ function CatalogTable({
     <>
       <div className="table-controls table-filters">
         <input
+          {...PRIVATE_BOX}
           id="catalog-search"
           className="search-input table-filters__search"
           type="search"

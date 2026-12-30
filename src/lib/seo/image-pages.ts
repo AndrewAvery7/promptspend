@@ -12,6 +12,7 @@
  * estimator's default figures are drawn here, and `src/chrome/image-estimator.ts`
  * only recomputes them as a visitor changes the inputs.
  */
+import { PRIVATE_BOX_HTML } from '../analytics/private-box';
 import {
   ESTIMATOR_QUALITIES,
   ESTIMATOR_SIZES,
@@ -477,7 +478,7 @@ export function imageEstimator(
           <div class="ie-inputs">
             <label class="ie-field">
               <span>Images a month</span>
-              <input class="ie-count" type="number" inputmode="numeric" min="0" step="100" value="${DEFAULT_ESTIMATE.imagesPerMonth}" />
+              <input ${PRIVATE_BOX_HTML} class="ie-count" type="number" inputmode="numeric" min="0" step="100" value="${DEFAULT_ESTIMATE.imagesPerMonth}" />
             </label>
             <label class="ie-field">
               <span>Size</span>
@@ -489,7 +490,7 @@ export function imageEstimator(
             </label>
             <label class="ie-field">
               <span>Input images per image</span>
-              <input class="ie-refs" type="number" inputmode="numeric" min="0" max="16" step="1" value="${DEFAULT_ESTIMATE.inputImagesPerImage}" />
+              <input ${PRIVATE_BOX_HTML} class="ie-refs" type="number" inputmode="numeric" min="0" max="16" step="1" value="${DEFAULT_ESTIMATE.inputImagesPerImage}" />
             </label>
           </div>
           <div class="ie-models">

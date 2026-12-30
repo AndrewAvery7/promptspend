@@ -1,5 +1,7 @@
+import { PRIVATE_BOX } from '@/lib/analytics/private-box';
 import { useEffect, useMemo, useState } from 'react';
 import type { Catalog } from '@/lib/pricing/catalog';
+import { BoxNote } from './BoxNote';
 import type { Model } from '@/lib/pricing/types';
 import { LEARN_MODULES } from '@/content/learn';
 import { countTokens } from '@/lib/tokenize/background';
@@ -156,12 +158,14 @@ function TokenLab({ catalog }: { catalog: Catalog }) {
         Sample text to tokenize
       </label>
       <textarea
+        {...PRIVATE_BOX}
         id="token-lab-input"
         data-clarity-mask="true"
         value={text}
         maxLength={MAX_PASTE_CHARS}
         onChange={(event) => setText(event.target.value)}
       />
+      <BoxNote />
       <div className="token-grid">
         {samples.map((model) => {
           const count =

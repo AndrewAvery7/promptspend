@@ -14,7 +14,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/models-222-2456E6.svg" alt="222 models tracked">
   <img src="https://img.shields.io/badge/providers-24-2456E6.svg" alt="24 providers">
-  <img src="https://img.shields.io/badge/tests-4877-blue.svg" alt="4877 tests">
+  <img src="https://img.shields.io/badge/tests-4880-blue.svg" alt="4880 tests">
   <img src="https://img.shields.io/badge/initial%20payload-91%20KB%20gzip-blue.svg" alt="91 KB gzip initial payload">
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml/badge.svg" alt="Sync pricing"></a>
@@ -436,7 +436,7 @@ there is a `Ctrl`/`Cmd`+`K` command palette.
 | Document                                               | What is in it                                                                                                                       |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)           | How the pipeline, the engine and the state layer work, and **why** each is shaped that way                                          |
-| [docs/TESTING.md](docs/TESTING.md)                     | What the 4877 tests cover, the uneven coverage thresholds, and what the suite deliberately does not cover                           |
+| [docs/TESTING.md](docs/TESTING.md)                     | What the 4880 tests cover, the uneven coverage thresholds, and what the suite deliberately does not cover                           |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)     | "The estimate does not match my bill", flagged prices, missing models, running it locally                                           |
 | [docs/PAGES.md](docs/PAGES.md)                         | The 517 generated pages: what is built, why the comparison set is curated, and the IndexNow pipeline                                |
 | [docs/SEO_PROGRAM.md](docs/SEO_PROGRAM.md)             | The search baseline, the 90-day plan written before the results, and the dated change log                                           |
@@ -503,7 +503,7 @@ just a confident guess.
 
 ## Privacy, precisely
 
-**Nothing you paste leaves your browser.** No accounts, and no ads on the site (it does carry Meta and LinkedIn ad-measurement tags, described below). Fonts are
+**The text you paste is never sent.** Every text box carries an attribute that keeps Microsoft Clarity from sending a code computed from it, which a test with the real tags checks on each change and daily on the live site; the bill checker is sealed off altogether. No accounts, and no ads on the site (it does carry Meta and LinkedIn ad-measurement tags, described below). Fonts are
 self-hosted. Two images are not: the footer's LaunchNest listing badge loads from launchnest.io (their
 directory requires it) and its live MCP server status badge from wellknown.network, both with no
 referrer, so those servers see a visitor's IP address but not which page they were on.
@@ -589,7 +589,7 @@ request logs (kept up to seven days), and the apps' update server has its loggin
   No name, no raw IP (consent is recorded as a salted hash), no opens, no clicks. Cloudflare hosts the
   database and sends the mail; no other company receives it. Double opt-in, one-click unsubscribe, and unconfirmed addresses are deleted within a week.
 - The alerts form never sees anything you paste into the estimator. Those are different parts of the page
-  and the prompt text never leaves the browser.
+  and the prompt text is never sent.
 
 A deployment with no API configured — which is what this repository builds by default — leaves the alerts
 API and Turnstile out of its policy (the analytics and badge origins above stay) and says on screen that

@@ -1,3 +1,4 @@
+import { PRIVATE_BOX } from '@/lib/analytics/private-box';
 import { useState } from 'react';
 import { fitAmount, readAmount, showAmount } from '@/lib/amount';
 
@@ -88,6 +89,7 @@ export function NumberBox({
   return (
     <span className={`number-box${wide ? ' number-box--wide' : ''}`}>
       <input
+        {...PRIVATE_BOX}
         id={id}
         className="number-input"
         type="text"

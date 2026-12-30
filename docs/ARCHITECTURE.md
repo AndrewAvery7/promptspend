@@ -379,7 +379,7 @@ views; each of those would be ceremony. Styling is plain CSS custom properties o
 
 ## Deliberate non-goals
 
-No accounts, no ads on the site, and nothing a visitor pastes ever leaves the device. Those hold, and they
+No accounts, no ads on the site, and the text a visitor pastes is never sent (`src/lib/analytics/private-box.ts` keeps Microsoft Clarity from sending a code computed from it; `SECURITY.md`). Those hold, and they
 are the ones that matter. "No cookies" and "no analytics" used to sit here too and no longer do: since
 2026-10-05 the website (only) counts visits in aggregate with Cloudflare Web Analytics, a cookieless beacon,
 and since 2026-10-29 (owner decision 2026-10-06; first live 2026-10-24, paused that week until a new property existed) it also runs Google Analytics 4, which sets cookies. GA

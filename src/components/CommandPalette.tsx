@@ -1,3 +1,4 @@
+import { PRIVATE_BOX } from '@/lib/analytics/private-box';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadCatalog, type Catalog } from '@/lib/pricing/catalog';
 import { encodeScenario, DEFAULT_SCENARIO } from '@/lib/url/scenario';
@@ -133,6 +134,7 @@ export function CommandPalette({
     >
       <div className="cmdk__box">
         <input
+          {...PRIVATE_BOX}
           ref={inputRef}
           type="text"
           role="combobox"
