@@ -17,6 +17,8 @@ on their own schedule and are not releases.
 - **The GitHub Action says what a pull request does to the AI bill.** Commit a list of workloads and each pull request
   that changes it gets one comment, "AI cost change: +$420/month (+38%)", with before and after per workload, and can
   fail above a budget (`github-action/cost.mjs`).
+- **The two Claude token ratios are measured once a month** with Anthropic's own counter, on fixed texts. A gap of more
+  than 5% opens an issue; no ratio or price changes by itself (`check-claude-token-ratio.yml`).
 - **`@promptspend/mcp` 0.1.12** brings the installed MCP server level with the site. No tool was removed or renamed, and
   nothing new is required.
   - `estimate_cost` can price an agent run step by step (`tool_result_tokens`, `success_rate`), caching from two plain
