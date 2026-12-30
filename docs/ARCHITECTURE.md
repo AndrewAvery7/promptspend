@@ -198,14 +198,14 @@ site to show the new prices is a separate, read-only job, and the Healthchecks p
 The Worker needs the secret `GITHUB_DISPATCH_TOKEN` (a fine-grained token for this repository only, with
 Actions and Issues read/write); without it every firing logs a warning and does nothing, and
 `api.promptspend.dev/health` reports `syncWatch: false`. The 20-hour warning is separate from the two-day
-freshness alert below and from the apps' 24-hour cache limit.
+freshness alert below and from the apps' warning on prices they downloaded over 24 hours ago.
 
 The Healthchecks schedules and graces in the table were set by hand and have not been re-read since; with
 the Worker starting the sync near 07:17, `promptspend-sync-pricing` should ping by about 07:30 UTC on a
 normal day.
 
-The two-day budget is measured on the build, and it is deliberately not 24 hours. The apps' 24-hour cache
-limit is measured from when a device last downloaded the catalog, not from `generatedAt`, so a build that
+The two-day budget is measured on the build, and it is deliberately not 24 hours. The apps' 24-hour
+warning is measured from when a device last downloaded the catalog, not from `generatedAt`, so a build that
 is 27 hours old because a run started late breaks no promise. Late starts make gaps of more than 24 hours
 between builds routine, and an alarm at 24 hours would fire on them.
 

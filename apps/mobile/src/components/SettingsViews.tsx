@@ -202,7 +202,7 @@ function Alerts({
       {catalog ? (
         <EmailAlertCenter catalog={catalog} request={alertRequest} tourScrollRef={scrollRef} />
       ) : (
-        <Card title="Alerts need current prices">
+        <Card title="Alerts need prices">
           <Text style={ui.body}>
             Connect to the internet and pull down to try again. Everything else in Settings still works.
           </Text>

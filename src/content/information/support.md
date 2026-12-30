@@ -16,7 +16,7 @@ To report a problem, tell us your device, its system version, the app version an
 
 ## Pricing will not load
 
-Check that your device is online and try again. If the app cannot get new prices, it uses the last list it saved, for up to 24 hours. After that it shows no estimate, because the prices could be out of date. You can see today's price list and the result of our last check at [promptspend.com/data/pricing.json](https://promptspend.com/data/pricing.json) and [promptspend.com/data/sync-status.json](https://promptspend.com/data/sync-status.json).
+Check that your device is online and try again. If the app cannot get new prices, it keeps using the last list it saved. If that list is more than a day old, the app shows the date it was last checked. Older versions of the app show no estimate after a day without a connection. You can see today's price list and the result of our last check at [promptspend.com/data/pricing.json](https://promptspend.com/data/pricing.json) and [promptspend.com/data/sync-status.json](https://promptspend.com/data/sync-status.json).
 
 ## A token count looks different
 

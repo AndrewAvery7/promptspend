@@ -13,6 +13,8 @@ name: Reopen in airplane mode
 - extendedWaitUntil:
     visible: 'Live estimate\..*'
     timeout: 20000
+# The clock says these prices are new, so there is no warning about their age.
+- assertNotVisible: 'Prices last checked .*Connect to update.*'
 - setAirplaneMode: disabled
 # The phone needs a moment to be online again. A clean install without a
 # connection has no prices, so the next flow would fail on its first step.

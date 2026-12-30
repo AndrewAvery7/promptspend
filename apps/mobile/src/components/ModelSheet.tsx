@@ -105,6 +105,7 @@ export function ModelSheet({
       <Sheet
         closeLabel="Cancel"
         onClose={() => (swapInId ? onClose() : setIncomingId(undefined))}
+        prices
         title="Replace which model?"
         visible
       >
@@ -212,6 +213,7 @@ export function ModelSheet({
   return (
     <Sheet
       onClose={onClose}
+      prices
       size="tall"
       testID="model-sheet"
       title={comparing ? 'Compare models' : 'Choose a model'}

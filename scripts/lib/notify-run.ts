@@ -70,6 +70,52 @@ export function chooseBaseline(
   return { kind: 'run', runId: last.id, sha: last.head_sha, at: new Date(last.created_at) };
 }
 
+/** GitHub's largest page, and how many of them it will serve for one search. */
+export const RUNS_PER_PAGE = 100;
+const MAX_PAGES = 10;
+/** Two and a half minutes in all, well inside the job's own time limit. */
+const RETRY_WAITS_MS = [10_000, 20_000, 40_000, 80_000];
+
+/**
+ * Read the run history and choose the starting point, doubting an empty answer.
+ *
+ * On 2026-12-30 GitHub answered run 253 with a list holding no earlier success,
+ * although 252 were on record, and no error to go with it. So
+ * "none" is believed at once only from the very first run. Any other asks again
+ * a few times, and reads on when a full page holds no success. If the answer
+ * never changes it is still `none`, which the caller must treat as a failure.
+ */
+export async function findBaseline(
+  current: Pick<WorkflowRunRecord, 'id' | 'run_number'>,
+  readPage: (page: number) => Promise<readonly WorkflowRunRecord[]>,
+  sleep: (ms: number) => Promise<unknown>,
+  log: (line: string) => void,
+): Promise<{ baseline: Baseline; runs: WorkflowRunRecord[] }> {
+  for (let attempt = 0; ; attempt += 1) {
+    const runs: WorkflowRunRecord[] = [];
+    let baseline: Baseline = { kind: 'none' };
+    let pages = 0;
+    let full = true;
+    while (baseline.kind === 'none' && full && pages < MAX_PAGES) {
+      pages += 1;
+      const page = await readPage(pages);
+      runs.push(...page);
+      full = page.length >= RUNS_PER_PAGE;
+      baseline = chooseBaseline(runs, current);
+    }
+    const succeeded = runs.filter((run) => run.conclusion === 'success').length;
+    const listed = runs.some((run) => run.id === current.id) ? 'included' : 'missing';
+    log(
+      `Run history, attempt ${attempt + 1}: ${runs.length} run(s) on ${pages} page(s), ` +
+        `${succeeded} successful, this run ${listed}.`,
+    );
+    const wait = RETRY_WAITS_MS[attempt];
+    if (baseline.kind !== 'none' || current.run_number <= 1 || wait === undefined) return { baseline, runs };
+    log(`No earlier success in that list; asking GitHub again in ${wait / 1000} seconds.`);
+    await sleep(wait);
+  }
+}
+
 /**
  * The successful runs up to and including the starting point, since a moment.
  *

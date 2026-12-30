@@ -15,6 +15,7 @@ import { AboveKeyboard } from '@/components/AboveKeyboard';
 import { AppText as Text } from '@/components/AppText';
 import { LiveView } from '@/components/Live';
 import { NumericDraftScopeProvider } from '@/components/NumericDraftScope';
+import { OldPricesBar } from '@/components/OldPrices';
 import { PersistenceStatus } from '@/components/PersistenceStatus';
 import { Button, Card, useUiStyles } from '@/components/ui';
 import { WebDocumentHead } from '@/components/WebDocumentHead';
@@ -41,6 +42,8 @@ interface ScreenProps {
   pinned?: ReactNode;
   /** Scrolls away, above `pinned`. */
   lead?: ReactNode;
+  /** For a page with prices of its own: the day they were checked, if that is over a day ago. */
+  oldPricesDay?: string | null;
   onRefresh?: () => void;
   refreshing?: boolean;
   refreshLabel?: string;
@@ -62,6 +65,7 @@ export function Screen({
   description,
   header,
   lead,
+  oldPricesDay,
   onRefresh,
   pinned,
   refreshing,
@@ -76,6 +80,8 @@ export function Screen({
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { margin } = useScreenWidth();
+  const refresh = onRefresh ?? (() => void launch.refreshCatalog());
+  const retrying = refreshing ?? launch.refreshing;
   const page = (
     <ScrollView
       contentContainerStyle={[styles.content, { paddingLeft: margin, paddingRight: side ? 24 : margin }]}
@@ -87,8 +93,8 @@ export function Screen({
         <RefreshControl
           accessibilityLabel={refreshLabel}
           colors={[theme.accent]}
-          onRefresh={onRefresh ?? (() => void launch.refreshCatalog())}
-          refreshing={refreshing ?? launch.refreshing}
+          onRefresh={refresh}
+          refreshing={retrying}
           tintColor={theme.accent}
         />
       }
@@ -115,6 +121,7 @@ export function Screen({
           <View style={[styles.header, { paddingBottom: margin > 16 ? 8 : 0, paddingHorizontal: margin }]}>
             {header}
           </View>
+          <OldPricesBar day={oldPricesDay} margin={margin} onRetry={refresh} retrying={retrying} />
           {side ? (
             <View style={styles.columns}>
               <View style={styles.main}>{page}</View>
@@ -160,7 +167,7 @@ export function PriceGate() {
           We can’t get current prices.
         </Text>
         <Text style={ui.body}>
-          Check your connection and try again. We won’t show a cost from old prices.
+          Check your connection and try again. After the first download, prices stay on this device.
         </Text>
         <Button
           disabled={refreshing}

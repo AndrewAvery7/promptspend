@@ -74,7 +74,8 @@ behavior before submission:
 > counts or representative pasted text; pasted text is processed in app memory
 > and is never sent to PromptSpend or saved. Compare supports up to four models.
 > The app downloads public pricing and sync-status JSON from promptspend.com and
-> may use a validated device cache for less than 24 hours when offline. Test
+> keeps the last validated download when offline; from 24 hours old, a fixed
+> line on every price screen gives the date it was last checked. Test
 > sharing from an estimate or comparison; the preview contains derived counts,
 > assumptions, and costs but never pasted text. In Settings > Price alerts, email alerts
 > are optional: enter an address, complete the Cloudflare human-verification

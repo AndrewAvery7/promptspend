@@ -228,6 +228,12 @@ describe('Video screen', () => {
     expect(scroll.props.horizontal).toBeFalsy();
   });
 
+  test('keeps video prices from days ago, with the day they were downloaded', async () => {
+    const view = await render(screen());
+    await waitFor(() => expect(view.getByTestId('video-model-list')).toBeTruthy());
+    expect(view.getByText(/^Prices last checked Dec 19.*\. Connect to update\.$/)).toBeTruthy();
+  });
+
   test('fails closed with a clear message when video prices cannot load', async () => {
     mockLoad.mockRejectedValue(
       new Error('Video prices are unavailable until PromptSpend can download a current validated catalog.'),

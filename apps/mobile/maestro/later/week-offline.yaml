@@ -1,0 +1,35 @@
+# Run after the others, in airplane mode, with the phone's clock a week ahead.
+# The workflow sets both: Maestro cannot move a clock.
+appId: com.promptspend.app
+name: A week without internet
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'Edit estimate'
+    timeout: 60000
+- assertVisible: 'Prices last checked .*Connect to update.*'
+- takeScreenshot: week-offline-home
+- tapOn: 'Estimate one model'
+- extendedWaitUntil:
+    visible: 'Live estimate\..*'
+    timeout: 20000
+# The line is not part of what scrolls.
+- scrollUntilVisible:
+    element: 'Paste text'
+    direction: DOWN
+- assertVisible: 'Prices last checked .*Connect to update.*'
+- takeScreenshot: week-offline-estimate
+- tapOn: 'Compare up to four models'
+- extendedWaitUntil:
+    visible: '1, .* a month, cheapest'
+    timeout: 30000
+- assertVisible: 'Prices last checked .*Connect to update.*'
+- tapOn: 'Share comparison of .* models'
+- extendedWaitUntil:
+    visible: 'Share cost card'
+    timeout: 30000
+# On the card itself, not only on the sheet around it.
+- assertVisible: 'Prices checked .*'
+- takeScreenshot: week-offline-card
+- tapOn: 'Done.*'

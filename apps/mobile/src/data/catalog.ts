@@ -1,13 +1,12 @@
 import { Catalog, isSyncStatus, readPricingCatalog, type SyncStatus } from '@promptspend/core';
 
-import { readPriceFile, skippedNotice, writePriceFile } from './priceFiles';
+import { readPriceFile, savedPricesNotice, skippedNotice, writePriceFile } from './priceFiles';
 
 // The numbered address: a later format gets its own number, so an app that
 // cannot read it is never handed it. See scripts/build-pages.ts.
 const PRICING_URL = 'https://promptspend.com/data/v2/pricing.json';
 const HEALTH_URL = 'https://promptspend.com/data/v2/sync-status.json';
 const CACHE_FILE = 'promptspend-pricing-v2.json';
-export const MOBILE_CATALOG_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export const MOBILE_CATALOG_TIMEOUT_MS = 8_000;
 
 type CatalogSource = 'network' | 'cache';
@@ -42,12 +41,6 @@ interface LoadCatalogOptions {
   /** A clock, rather than a request-start snapshot, lets fallback recheck age. */
   now?: Date | (() => Date);
   timeoutMs?: number;
-}
-
-export function isMobileCatalogFresh(refreshedAt: Date | null | undefined, now = new Date()): boolean {
-  if (!refreshedAt) return false;
-  const age = now.getTime() - refreshedAt.getTime();
-  return Number.isFinite(age) && age >= 0 && age < MOBILE_CATALOG_MAX_AGE_MS;
 }
 
 interface ReadCatalog {
@@ -114,20 +107,20 @@ async function fetchJson(url: string, fetcher: typeof fetch, timeoutMs: number):
 }
 
 /**
- * The prices saved on this device, if they are still inside the 24-hour
- * ceiling. Shown at once on opening, while a new download is on its way.
+ * The prices saved on this device, however old: the screen says how old.
+ * Shown at once on opening, while a new download is on its way.
  */
 export async function readSavedCatalog(
-  options: Pick<LoadCatalogOptions, 'cache'> & { now?: Date } = {},
+  options: Pick<LoadCatalogOptions, 'cache'> = {},
 ): Promise<MobileCatalogResult | null> {
   // An unreadable copy is the same as no copy.
   const cached = await (options.cache ?? DEVICE_CACHE).read().catch(() => null);
   const refreshedAt = cached && new Date(cached.envelope.cachedAt);
-  if (!cached || !isMobileCatalogFresh(refreshedAt, options.now)) return null;
+  if (!cached || !refreshedAt) return null;
   return {
     catalog: cached.catalog,
     source: 'cache',
-    refreshedAt: refreshedAt!,
+    refreshedAt,
     warning: skippedNotice(cached.skipped ?? []),
   };
 }
@@ -135,8 +128,9 @@ export async function readSavedCatalog(
 /**
  * Load a validated catalog without making startup depend on the network.
  *
- * A successful download is reused for up to 24 hours. If refresh fails, only a
- * still-current validated cache remains usable. Older prices fail closed.
+ * If the download fails, the last validated one is used, whatever its age
+ * (owner decision 2026-12-30). From a day old, every screen that shows a price
+ * says when it was last checked.
  */
 export async function loadMobileCatalog(options: LoadCatalogOptions = {}): Promise<MobileCatalogResult> {
   const configuredNow = options.now;
@@ -165,15 +159,14 @@ export async function loadMobileCatalog(options: LoadCatalogOptions = {}): Promi
     const warning = [skippedNotice(skipped), freshnessWarning].filter(Boolean).join(' ') || null;
     return { catalog, source: 'network', refreshedAt: now, warning };
   } catch {
-    const saved = await readSavedCatalog({ cache, now: clock() });
+    const saved = await readSavedCatalog({ cache });
     if (!saved) {
       throw new Error('Pricing is unavailable until PromptSpend can download a current validated catalog.');
     }
     return {
       ...saved,
-      warning: ['Live prices could not be refreshed. Showing the last validated download.', saved.warning]
-        .filter(Boolean)
-        .join(' '),
+      warning:
+        [savedPricesNotice('', saved.refreshedAt, clock()), saved.warning].filter(Boolean).join(' ') || null,
     };
   }
 }

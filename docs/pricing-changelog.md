@@ -2483,3 +2483,7 @@ value that moves in the same run as its source URL is a correction.
 - **Review** `mistral-ministral-3-3b-2512` — provenance.verifiedUrl: https://docs.mistral.ai/models/ministral-3-3b-25-12 → https://docs.mistral.ai/inference/pricing
 - **Review** `mistral-ministral-3-8b-2512` — provenance.verifiedUrl: https://docs.mistral.ai/models/ministral-3-8b-25-12 → https://docs.mistral.ai/inference/pricing
 - **Review** `mistral-mistral-small-2603` — provenance.verifiedUrl: https://docs.mistral.ai/models/model-cards/mistral-small-4-0-26-03 → https://docs.mistral.ai/inference/pricing
+
+## 2026-12-30
+
+- **Metadata** `minimax-minimax-m4-highspeed` — releaseDate: — → 2026-12-14

@@ -149,7 +149,9 @@ describe('numeric edits through real pricing and action components', () => {
 
     await fireEvent.press(screen.getByText('Open comparison share'));
     await fireEvent.press(screen.getByText('Share comparison of 2 models as text'));
-    await waitFor(() => expect(sent()).toBe(buildComparisonShareText(rows)));
+    await waitFor(() => expect(sent()).toMatch(/\r\n• (Prices checked .+|Price check date unavailable)$/));
+
+    expect(sent()).toContain(buildComparisonShareText(rows));
 
     await fireEvent.press(screen.getByText('Share a link that opens it'));
     await waitFor(() => expect(sent()).toContain('usr=900'));
