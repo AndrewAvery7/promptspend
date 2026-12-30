@@ -30,6 +30,10 @@ const plain = (name: string): string =>
     .toLowerCase()
     .replace(/[\s_]+/g, '-');
 
+/** "us.anthropic.claude-opus-5-6-v1:0", as Amazon Bedrock writes it, without what Bedrock adds. */
+const BEDROCK = /^(?:(?:us|eu|apac|jp|au|global|us-gov)\.)?[a-z]+\.(?=[a-z])(.+?)(?:-v\d+(?::\d+)?)?$/;
+const bedrockName = (name: string): string => BEDROCK.exec(name)?.[1] ?? name;
+
 /**
  * The model a bill names, or undefined. A vendor adds a date or a path to the
  * name ("models/gemini-3.8-flash", "claude-sonnet-5-6-20260928"); those come
@@ -39,7 +43,8 @@ const plain = (name: string): string =>
 export function modelNamed(catalog: Catalog, name: string): Model | undefined {
   const whole = plain(name);
   const bare = whole.slice(whole.lastIndexOf('/') + 1);
-  for (const id of [whole, bare, bare.replace(/-(20\d{6}|20\d\d-\d\d-\d\d|latest)$/, '')]) {
+  const undated = (id: string): string => id.replace(/[-@](20\d{6}|20\d\d-\d\d-\d\d|latest)$/, '');
+  for (const id of [whole, bare, undated(bare), undated(bedrockName(bare))]) {
     const found =
       catalog.get(id) ??
       // Catalog ids carry the vendor in front: "gemini-gemini-3.8-flash".
@@ -74,6 +79,9 @@ export function checkUsage(catalog: Catalog, { lines }: ParsedUsage, asOf = new 
       expected: cost,
       notes: [
         ...fallbacks,
+        ...(BEDROCK.test(plain(line.model))
+          ? ['priced at the model maker’s own rates; Amazon can charge more for one region or area']
+          : []),
         ...(model.pricing.longContext
           ? ['long prompts cost more, and totals do not show which were long']
           : []),

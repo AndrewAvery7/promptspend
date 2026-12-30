@@ -447,14 +447,11 @@ export function conversationCost(
         `${model.displayName} charges its published ${longWrite ? 'long-lived ' : ''}write rate, instead of the input rate, for new input saved to the cache.`,
       );
     } else if (writesUnpriced) {
+      const later = pricing.scheduled;
       assumptions.push(
-        `No charge for writing the cache is on file for ${model.displayName}, so new input is billed at the input rate.`,
-      );
-    }
-    const change = pricing.scheduled;
-    if (change?.cacheWrite !== undefined && writesUnpriced && !opts.useBatchApi) {
-      assumptions.push(
-        `From ${formatDay(change.from)} ${model.displayName} charges $${change.cacheWrite}/1M to write the cache. The figure for the next 12 months includes it.`,
+        later?.cacheWrite !== undefined && !opts.useBatchApi
+          ? `Writing the cache is free on ${model.displayName} until ${formatDay(later.from)}, then $${later.cacheWrite}/1M. The next 12 months include it.`
+          : `No charge for writing the cache is on file for ${model.displayName}, so new input is billed at the input rate.`,
       );
     }
     if (tooShort) {

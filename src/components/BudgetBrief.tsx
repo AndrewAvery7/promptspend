@@ -2,8 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PRICING_SCOPE, PRICING_SCOPE_WITH_TOOLS } from '@/config';
 import { effectivePricing, isAgentRun, type ComparisonRow } from '@/lib/engine/cost';
-import { formatCount, formatDay, formatListPrice, formatMoney, formatPercent } from '@/lib/engine/format';
-import { costRange } from '@/lib/engine/range';
+import {
+  formatCount,
+  formatDay,
+  formatListPrice,
+  formatMoney,
+  formatPercent,
+  formatShortDay,
+} from '@/lib/engine/format';
+import { costRange, highTurns } from '@/lib/engine/range';
 import type { Catalog } from '@/lib/pricing/catalog';
 import { withScheduled } from '@/lib/pricing/options';
 import { reusesHistory, reusesPrompt } from '@/lib/pricing/caching';
@@ -31,7 +38,7 @@ export default function BudgetBrief({ estimator, catalog, onClose }: BudgetBrief
   const chosen = rows.find(({ model }) => model.id === picked) ?? rows.find((r) => r.isCheapestOverYear);
   if (!chosen) return null;
   const agent = isAgentRun(scenario);
-  const priced = [chosen, ...rows.filter((row) => row !== chosen).slice(0, 2)].map((row) => {
+  const priced = [chosen, ...rows.filter((row) => row !== chosen)].map((row) => {
     const { system, user, output } = tokensForModel(row.model);
     const workload = {
       systemTokens: system,
@@ -43,6 +50,8 @@ export default function BudgetBrief({ estimator, catalog, onClose }: BudgetBrief
     return { row, range: costRange(row.model, workload, scenario, { ...scenario, asOf: now }) };
   });
   const { range } = priced[0]!;
+  const { rise } = range;
+  const step = agent ? 'step' : 'turn';
   const name = chosen.model.displayName;
   const at = (dollars: number) => `${range.high > 0 ? ((dollars / range.high) * 100).toFixed(1) : 0}%`;
   const notes = [...new Set(priced.flatMap(({ row }) => row.breakdown.assumptions))];
@@ -68,10 +77,16 @@ export default function BudgetBrief({ estimator, catalog, onClose }: BudgetBrief
       </div>
       <article className="brief__page">
         <h2 id="brief-title">AI budget brief: {name}</h2>
-        <p className="brief__date">{formatDay(now.toISOString().slice(0, 10))}</p>
+        <p className="brief__date">{formatDay(localDay(now))}</p>
         <p className="brief__answer">
-          Likely <b>{formatMoney(range.likely)} a month</b>. Plan for anything from {formatMoney(range.low)}{' '}
-          to {formatMoney(range.high)}.
+          Likely <b>{formatMoney(range.likely)} a month</b>
+          {rise && (
+            <>
+              {' '}
+              now, and <b>{formatMoney(rise.likely)}</b> from {formatDay(rise.from)}, when the price goes up
+            </>
+          )}
+          . Plan for anything from {formatMoney(range.low)} to {formatMoney(range.high)}.
         </p>
         <div className="brief__range" aria-hidden="true">
           <i style={{ left: at(range.low) }} />
@@ -83,6 +98,10 @@ export default function BudgetBrief({ estimator, catalog, onClose }: BudgetBrief
             ? `, counting the higher price after the promotion ends on ${formatDay(chosen.yearAhead.promo.until)}`
             : ''}
           .{range.alertAt > 0 && ` Set a spending alert at ${formatMoney(range.alertAt)} a month.`}
+          {rise &&
+            rise.alertUntil > 0 &&
+            rise.alertUntil < range.alertAt &&
+            ` That allows for the higher price. Until ${formatDay(rise.from)}, ${formatMoney(rise.alertUntil)} is enough.`}
         </p>
 
         <h3>The work</h3>
@@ -108,7 +127,14 @@ export default function BudgetBrief({ estimator, catalog, onClose }: BudgetBrief
               <tr key={row.model.id}>
                 <th scope="row">{row.model.displayName}</th>
                 <td>{formatMoney(r.low)}</td>
-                <td>{formatMoney(r.likely)}</td>
+                <td>
+                  {formatMoney(r.likely)}
+                  {r.rise && (
+                    <small>
+                      {formatMoney(r.rise.likely)} from {formatShortDay(r.rise.from).replace(' ', '\u00a0')}
+                    </small>
+                  )}
+                </td>
                 <td>{formatMoney(r.high)}</td>
                 <td>{formatMoney(row.yearAhead.total)}</td>
               </tr>
@@ -116,10 +142,12 @@ export default function BudgetBrief({ estimator, catalog, onClose }: BudgetBrief
           </tbody>
         </table>
         <p>
-          Low: replies 25% shorter. High: replies 50% longer, 50% more {agent ? 'steps' : 'turns'} and nothing
-          read from a cache. Both use the lowest or highest price already announced for the next 12 months.
-          They are what-ifs, not a forecast.
-          {priced.length < 3 && ' Add models to the calculator to list alternatives here.'}
+          Low: replies 25% shorter. High: replies 50% longer, {highTurns(scenario.turns)} {step}s instead of{' '}
+          {scenario.turns}
+          {scenario.paidToolCalls > 0 && ', more paid tool calls to match'} and nothing read from a cache.
+          Both use the lowest or highest price already announced for the next 12 months. They are what-ifs,
+          not a forecast.
+          {priced.length < 2 && ' Add models to the calculator to list alternatives here.'}
         </p>
 
         <h3>Prices used</h3>
@@ -142,12 +170,19 @@ export default function BudgetBrief({ estimator, catalog, onClose }: BudgetBrief
             Open this estimate
           </a>{' '}
           to check or change it.
+          <span className="brief__address">{link}</span>
         </p>
       </article>
     </dialog>,
     document.body,
   );
 }
+
+/** The reader's own date: late in the evening in Chicago, UTC is already tomorrow. */
+const localDay = (date: Date): string =>
+  [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, '0'))
+    .join('-');
 
 function theWork(
   scenario: Scenario,
