@@ -1,5 +1,12 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Platform, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
+import {
+  Platform,
+  StyleSheet,
+  TextInput,
+  useWindowDimensions,
+  View,
+  type TextInputInstance,
+} from 'react-native';
 
 import { AppText as Text, fontFace } from '@/components/AppText';
 import { NumberKeyboardBar } from '@/components/NumberKeyboardBar';
@@ -24,6 +31,18 @@ interface NumericFieldProps {
   value: number;
 }
 
+/**
+ * How wide the box for a number has to be. Every digit of its font is 0.6 em.
+ *
+ * Worked out rather than left to the phone: iPhone sometimes gives a text box the
+ * whole row, which pushes the label beside it out of sight.
+ */
+export function digitsWidth(text: string, fontScale: number): number {
+  return Math.max(56, Math.ceil(text.length * DIGIT_SIZE * 0.6 * fontScale) + 6);
+}
+
+const DIGIT_SIZE = 16;
+
 export function NumericField({
   accessibilityHint,
   label,
@@ -38,6 +57,7 @@ export function NumericField({
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const largeText = useLargeText();
+  const { fontScale } = useWindowDimensions();
   const [draft, setDraft] = useState(String(value));
   const [editing, setEditing] = useState(false);
   const [validationMessage, setValidationMessage] = useState<string | null>(null);
@@ -164,7 +184,7 @@ export function NumericField({
             onSubmitEditing={finishEditing}
             returnKeyType="done"
             selectTextOnFocus
-            style={styles.input}
+            style={[styles.input, { width: digitsWidth(draft, fontScale) }]}
             value={draft}
           />
           <Text style={styles.suffix}>{suffix}</Text>
@@ -202,14 +222,11 @@ function createStyles(theme: MobileTheme) {
       flexGrow: 1,
       flexShrink: 1,
       ...fontFace('numeric', 700),
-      fontSize: 16,
+      fontSize: DIGIT_SIZE,
       fontVariant: ['tabular-nums'],
       minHeight: 42,
-      minWidth: 56,
       padding: 0,
       textAlign: 'right',
-      // A browser gives a text box twenty characters unless told otherwise; a phone fits it to the number.
-      width: Platform.OS === 'web' ? 64 : undefined,
     },
     suffix: { color: theme.mutedText, fontSize: 13, lineHeight: 18 },
     validationMessage: { color: theme.danger, fontSize: 13, lineHeight: 18 },
