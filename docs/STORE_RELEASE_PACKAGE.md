@@ -91,7 +91,8 @@ behavior before submission:
 > Home), and only while Share usage statistics is on. It reads the IDFA and
 > grants Google's ad consent only if the person taps Allow. Meta's
 > Facebook SDK follows the same switch; on iPhone it sends Meta nothing until
-> Allow.
+> Allow. From version 0.2.7 crash reports go to Google through Firebase
+> Crashlytics behind the same switch, without typed or pasted text.
 > Native push notifications, accounts, ads, and in-app purchases are not
 > present in this version.
 
@@ -109,8 +110,8 @@ without an app update.
 | Product Interaction   | Analytics; Third-Party Advertising; Developer's Advertising or Marketing | Yes                | Yes               |
 | Device ID             | Analytics; Third-Party Advertising; Developer's Advertising or Marketing | Yes                | Yes               |
 | Coarse Location       | Analytics; Third-Party Advertising; Developer's Advertising or Marketing | Yes                | Yes               |
-| Crash Data            | Analytics                                                                | Yes                | No                |
-| Other Diagnostic Data | Analytics                                                                | Yes                | No                |
+| Crash Data            | Analytics; App Functionality (from 0.2.7)                                | Yes                | No                |
+| Other Diagnostic Data | Analytics; App Functionality (from 0.2.7)                                | Yes                | No                |
 
 On 2026-12-28 the public label showed Product Interaction, Device ID and Coarse
 Location as not linked to the user. That is wrong: Apple counts data tied to a
@@ -176,6 +177,20 @@ own crash and diagnostic reports; the other four types were already right.
   to PromptSpend and to build ad audiences. Neither ever receives anything you
   type or paste."
 
+From 0.2.7 (owner decision 2026-12-30: Firebase Crashlytics, behind the same
+switch, in `apps/mobile/src/lib/crashReports.ts`). **To change when 0.2.7 is
+submitted, not before:** tick **App Functionality** as a second purpose for
+Diagnostics → **Crash Data** and **Other Diagnostic Data**. Google's own privacy
+file for Crashlytics declares those two types, that purpose, not linked, not
+used for tracking, and Apple lists "minimize app crashes" under App
+Functionality. Nothing else changes:
+
+- **Linked to the user stays Yes.** Crashlytics alone would be No (no account,
+  no user ID set, its random ID is not tied to the advertising identifier), but
+  Apple takes one answer per type for the whole app, and the Facebook SDK's own
+  reports of the same two types are declared as linked.
+- Used for tracking stays No for both. No new data type, no new permission.
+
 ### App usage statistics
 
 From the release that adds the **Share usage statistics** switch, the app
@@ -232,8 +247,11 @@ line below.
 
 Evidence for those answers:
 
-- No account or crash-reporting SDK is declared in the mobile dependency
-  graph. The app reports errors in its own JavaScript to PromptSpend's alert
+- No account SDK is declared in the mobile dependency graph. From 0.2.7 the
+  crash-reporting SDK is Firebase Crashlytics: off until the saved switch is
+  read, no user ID, custom value or log line, JavaScript error messages kept out,
+  and on Android neither of the reports that copy the app's memory
+  (`apps/mobile/plugins/with-crash-report-limits.js`). The app also reports errors in its own JavaScript to PromptSpend's alert
   service (`src/lib/errorReports.ts`): version, platform, update, screen, kind
   of error and position in the code, behind the same switch. That fits the
   **Crash Data** and **Crash logs** types already declared below, so no store
@@ -316,6 +334,12 @@ Product Interaction, Device ID and Coarse Location as "Used to Track You".
   data-sharing setting. **Declared 2026-11-29:** App info and performance →
   **Crash logs** and **Diagnostics** (collected and shared, not ephemeral,
   optional, purpose Analytics), for the Facebook SDK's own reports.
+- From 0.2.7 (Firebase Crashlytics): **no answer changes.** Crash logs,
+  Diagnostics and Device or other IDs are already declared as collected, and
+  Google Play's purpose "Analytics" already covers finding and fixing crashes.
+  Data Crashlytics sends to PromptSpend's own Firebase project is a service
+  provider's, which the form does not count as sharing; "shared: Yes" stays for
+  the Facebook SDK's reports. Confirm the three entries at submission.
 - Do you provide a way for users to request that their data is deleted? **Yes**,
   with the address `https://promptspend.com/support/`, whose "Delete your data"
   section says how. Alert data is deleted by the person, in the app or from any

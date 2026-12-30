@@ -7,6 +7,7 @@ import {
   reportCrashes,
   reportError,
   resetErrorReportsForTests,
+  withoutMessage,
 } from '../errorReports';
 import * as usageStats from '../usageStats';
 
@@ -104,8 +105,26 @@ test('reports a crash, then lets the app close as before', async () => {
     handler(error, true);
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(before).toHaveBeenLastCalledWith(error, true);
+    const [closing, fatal] = before.mock.lastCall!;
+    expect(fatal).toBe(true);
+    expect(String(closing)).toBe('TypeError: on home at 1:48213');
   } finally {
     holder.ErrorUtils = original;
   }
+});
+
+test('the error that closes the app names the place in the code, never what was typed', () => {
+  noteScreen('/estimate');
+  const lines = `${SECRET}\n    at secret (address at pasted.txt:9:9)`;
+  const typed = Object.assign(new SyntaxError(lines), {
+    cause: new Error(SECRET),
+    stack: `SyntaxError: ${lines}\n    at parse (native)\n    at render (address at /data/user/0/app/files/1f.bundle:1:48213)\n    at anonymous (address at index.android.bundle:1:77)`,
+  });
+  const safe = withoutMessage(typed);
+  expect(safe.stack).toBe(
+    'SyntaxError: on estimate at 9:9\n    at render (address at bundle:1:48213)\n    at anonymous (address at bundle:1:77)',
+  );
+  expect(safe.cause).toBeUndefined();
+  expect(JSON.stringify([safe.name, safe.message, safe.stack])).not.toMatch(/secret|private|pasted/);
+  expect(withoutMessage(SECRET).message).toBe('on estimate at unknown');
 });

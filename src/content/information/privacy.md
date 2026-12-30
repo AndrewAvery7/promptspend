@@ -37,12 +37,13 @@ On the website:
 
 In the apps:
 
-| Company or service          | What it receives                                                                                                                    | How long it is kept           | How you can stop it                                                                        |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------ |
-| Google Analytics (Firebase) | Screens you open, a short list of actions, device, rough location, random IDs, advertising identifier                               | 14 months after your last use | Turn off Share usage statistics                                                            |
-| Meta (Facebook SDK)         | Installs, app opens and time in use, the fact that an alert sign-up was sent, device, IP address, random ID, advertising identifier | Meta decides                  | Turn off Share usage statistics. Meta's code still loads and may show Meta your IP address |
-| PromptSpend's error counter | App version, screen, and where in our code a failure happened. Nothing about you                                                    | As a count                    | Turn off Share usage statistics                                                            |
-| PromptSpend's update server | iPhone or Android, app version, a random number from 0 to 19                                                                        | Not kept                      | Not possible                                                                               |
+| Company or service            | What it receives                                                                                                                    | How long it is kept           | How you can stop it                                                                        |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------ |
+| Google Analytics (Firebase)   | Screens you open, a short list of actions, device, rough location, random IDs, advertising identifier                               | 14 months after your last use | Turn off Share usage statistics                                                            |
+| Meta (Facebook SDK)           | Installs, app opens and time in use, the fact that an alert sign-up was sent, device, IP address, random ID, advertising identifier | Meta decides                  | Turn off Share usage statistics. Meta's code still loads and may show Meta your IP address |
+| Google (Firebase Crashlytics) | What the app was doing when it crashed, device, app version, random ID                                                              | 90 days                       | Turn off Share usage statistics, then reopen the app                                       |
+| PromptSpend's error counter   | App version, screen, and where in our code a failure happened. Nothing about you                                                    | As a count                    | Turn off Share usage statistics                                                            |
+| PromptSpend's update server   | iPhone or Android, app version, a random number from 0 to 19                                                                        | Not kept                      | Not possible                                                                               |
 
 If you ask for price alerts, our alert service keeps your email address and your choices until you unsubscribe. See Price alerts below.
 
@@ -185,7 +186,9 @@ It tells Meta that the app was installed, each time it is opened and how long it
 
 The app has no Facebook sign-in. Meta's automatic matching and automatic event setup are switched off, so the SDK does not read what you type. The SDK's code loads whenever the app starts, whatever your settings, and may fetch its own settings from Meta. That shows Meta your IP address and the SDK's version, but sends no events and no advertising identifier unless the conditions above are met. The same Meta terms and ad preferences as on the website apply.
 
-**What turning it off does.** With Share usage statistics off, the app sends nothing more to Google, stops the Facebook SDK's events and its use of the advertising identifier, and sends no error reports. It deletes the Google Analytics ID and data kept on your phone and remembers your choice.
+**Crash reports (since version 0.2.7).** If the app crashes, Google's Firebase Crashlytics receives a report with the part of the code that failed, your device model, system and app version, the screens and actions listed above that came just before, and a random ID for this copy of the app, never what you typed or pasted. It also learns that the app was opened, so we can see how often it opens without crashing. Google keeps these reports for 90 days.
+
+**What turning it off does.** With Share usage statistics off, the app sends no more statistics to Google, stops the Facebook SDK's events and its use of the advertising identifier, and sends no error reports. Crash reports stop the next time the app opens. It deletes the Google Analytics ID and data kept on your phone and remembers your choice.
 
 It does not stop everything. Meta's code still loads when the app starts and may fetch its settings from Meta, which shows Meta your phone's IP address. The Facebook SDK's own random ID (and Clarity's, if an old version recorded) stays on the phone until you uninstall the app.
 
@@ -265,6 +268,7 @@ Data travels over encrypted connections (HTTPS). No system is perfectly secure. 
 
 When something important changes, we change this page and its review date.
 
+- With app version 0.2.7: crash reports to Google (Firebase Crashlytics) added to the apps.
 - December 29, 2026: rewritten to be easier to read, with a table of who receives what. The company behind PromptSpend is named. What is collected did not change.
 - December 29, 2026, later the same day: corrected after an independent check. The page now says what the app's switch does not stop, that Microsoft and sometimes Ahrefs receive the numbers you type, and that we keep a log of alerts sent. It lists every cookie and stored item by name. What is collected did not change.
 - December 26, 2026: Microsoft Clarity removed from the apps.

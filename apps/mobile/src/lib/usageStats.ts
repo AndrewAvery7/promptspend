@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 import { logAlertSignupConversion, resetAdToolsForTests, syncAdTools } from './adTools';
+import { syncCrashReports } from './crashReports';
 
 /**
  * App usage statistics, reported to the PromptSpend Google Analytics property
@@ -25,7 +26,7 @@ import { logAlertSignupConversion, resetAdToolsForTests, syncAdTools } from './a
  * without Allow. The prompt is asked once, after onboarding.
  *
  * The same switch and the same advertising answer drive the Facebook SDK
- * (`adTools.ts`).
+ * (`adTools.ts`). The switch alone drives crash reports (`crashReports.ts`).
  */
 
 export const USAGE_STATS_STORAGE_KEY = 'promptspend.usageStats.v1';
@@ -199,6 +200,7 @@ export function initUsageStats(): Promise<void> {
 
 async function apply(on: boolean) {
   enabled = on;
+  await syncCrashReports(on);
   const fb = analytics();
   try {
     if (on) await applyConsent(fb);

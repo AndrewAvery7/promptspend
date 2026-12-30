@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -119,6 +120,8 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
     expect(tracking.sort()).toEqual([
       '@react-native-firebase/analytics',
       '@react-native-firebase/app',
+      // Crash reports, from 0.2.7 (owner decision 2026-12-30), in crashReports.ts.
+      '@react-native-firebase/crashlytics',
       'react-native-fbsdk-next',
     ]);
     // The one permission library: Apple's App Tracking Transparency prompt (2026-11-29).
@@ -198,6 +201,52 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
     expect(policy).toContain('**Microsoft Clarity (no longer used in the app).**');
     expect(policy).toContain('**Facebook SDK (since version 0.2.2).**');
     expect(policy).toContain('never your email address or the alert choices you made');
+  });
+
+  // Owner decision 2026-12-30: Google's crash reports in the apps from 0.2.7,
+  // behind the same switch, with no user ID and nothing a person typed.
+  it('sends crash reports only from crashReports.ts, off until the switch is read, without text', () => {
+    const settings = (
+      JSON.parse(read('apps/mobile/firebase.json')) as { 'react-native': Record<string, boolean> }
+    )['react-native'];
+    expect(settings).toMatchObject({
+      crashlytics_auto_collection_enabled: false,
+      crashlytics_debug_enabled: false,
+      // JavaScript errors go to our own service, without their message.
+      crashlytics_is_error_generation_on_js_crash_enabled: false,
+      crashlytics_javascript_exception_handler_chaining_enabled: true,
+    });
+    const code = sources('apps/mobile/src').filter((file) => !file.includes('/__tests__/'));
+    // The package's own JavaScript sends error messages, so nothing may load it.
+    for (const file of code) expect(read(file), file).not.toMatch(/react-native-firebase\/crashlytics/);
+    expect(code.filter((file) => read(file).includes('NativeRNFBTurboCrashlytics'))).toEqual([
+      'apps/mobile/src/lib/crashReports.ts',
+    ]);
+    const module = read('apps/mobile/src/lib/crashReports.ts');
+    expect(module).not.toMatch(/setUserId|setAttribute|recordError|\.log\(|sendUnsentReports/);
+    expect(read('apps/mobile/src/lib/usageStats.ts')).toMatch(
+      /enabled = on;\s*await syncCrashReports\(on\);/,
+    );
+    expect(read('apps/mobile/src/lib/errorReports.ts')).toContain('previous(withoutMessage(error), isFatal)');
+    const policy = read('src/content/information/privacy.md');
+    expect(policy).toContain('**Crash reports (since version 0.2.7).**');
+    expect(policy).toContain('never what you typed or pasted');
+    const switchText = read('apps/mobile/src/components/SettingsViews.tsx').replace(/\s+/g, ' ');
+    expect(switchText).toContain('Google also receives a report when the app crashes');
+  });
+
+  // A native crash file (minidump) and a heap dump are copies of the app's
+  // memory, where a pasted prompt could be.
+  it('keeps the two kinds of Android crash report that copy memory out of the app', () => {
+    const { plugins } = (JSON.parse(read('apps/mobile/app.json')) as { expo: { plugins: unknown[] } }).expo;
+    expect(plugins).toContain('./plugins/with-crash-report-limits');
+    const { limitCrashReports } = createRequire(import.meta.url)(
+      '../../apps/mobile/plugins/with-crash-report-limits.js',
+    ) as { limitCrashReports: (gradle: string) => string };
+    const once = limitCrashReports('buildscript {}\n');
+    expect(once).toContain("module: 'firebase-crashlytics-ndk'");
+    expect(once).toContain("force 'com.google.firebase:firebase-crashlytics:20.0.6'");
+    expect(limitCrashReports(once)).toBe(once);
   });
 
   it('names every screen and event the apps report on the privacy page', () => {

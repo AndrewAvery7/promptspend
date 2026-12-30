@@ -157,6 +157,8 @@
       "expo-sharing",
       "@react-native-firebase/app",
       "@react-native-firebase/analytics",
+      "@react-native-firebase/crashlytics",
+      "./plugins/with-crash-report-limits",
       [
         "expo-tracking-transparency",
         {

@@ -26,6 +26,13 @@ Re-derived December 29, 2026 from `npm audit --package-lock-only` against lockfi
 Kept outside the generated section on purpose: these are judgements, not
 readings, and they stay until the finding they describe leaves the audit.
 
+- `@react-native-firebase/crashlytics` 27.2.0 was read before it was added
+  (December 30, 2026): no advisory for it, for Google's Android or Apple
+  Crashlytics libraries, or for the packages it brings; no install script; its
+  config plugin only adds Google's Gradle plugin; it asks for no permission. Two
+  things in it conflicted with the app's promises and are switched off, see
+  README.md: error messages, and Android reports that copy memory. A store build
+  sends the app's debug symbols (function names, no user data) to Firebase.
 - `decode-uri-component` via `expo-router > query-string` (moderate,
   GHSA-vcc3-ghjq-m6fr) was recorded on September 5, 2026 and retired on October
   29, 2026 by the Expo SDK 58 upgrade. `expo-router` 58.0.28 no longer depends

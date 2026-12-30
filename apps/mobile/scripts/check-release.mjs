@@ -279,6 +279,28 @@ if (PACKAGE.dependencies?.['react-native-fbsdk-next']) {
   }
 }
 
+// Crash reports (owner decision 2026-12-30, app 0.2.7): the same Firebase
+// version as the rest, nothing collected before the saved switch is read, and
+// no Android report that copies the app's memory.
+if (PACKAGE.dependencies?.['@react-native-firebase/crashlytics']) {
+  const settings = JSON.parse(requireFile('firebase.json')?.toString('utf8') ?? '{}')['react-native'] ?? {};
+  if (
+    PACKAGE.dependencies['@react-native-firebase/crashlytics'] !==
+    PACKAGE.dependencies['@react-native-firebase/app']
+  ) {
+    fail('@react-native-firebase/crashlytics must be the same exact version as @react-native-firebase/app');
+  }
+  if (
+    settings.crashlytics_auto_collection_enabled !== false ||
+    settings.crashlytics_is_error_generation_on_js_crash_enabled !== false
+  ) {
+    fail('firebase.json must start with crash reports off and JavaScript error messages out of them');
+  }
+  for (const plugin of ['@react-native-firebase/crashlytics', './plugins/with-crash-report-limits']) {
+    if (!APP.plugins?.includes(plugin)) fail(`${plugin} is missing from the app.json plugins`);
+  }
+}
+
 for (const path of sourceFiles('src')) {
   if (!/\.[cm]?[jt]sx?$/.test(path) || /\.web\.[cm]?[jt]sx?$/.test(path)) continue;
   const source = requireFile(path)?.toString('utf8') ?? '';
