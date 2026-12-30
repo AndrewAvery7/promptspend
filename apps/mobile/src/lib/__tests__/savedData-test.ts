@@ -58,7 +58,8 @@ describe('the saved-data file', () => {
   });
 
   test('from an older version comes back with the settings that version priced with', () => {
-    const { assumptions: _, ...older } = scenario('a');
+    const older = scenario('a');
+    delete older.assumptions;
     const file = savedDataFile({ favorites: [], savedScenarios: [older] });
     expect(readSavedDataFile(file).savedScenarios).toEqual([scenario('a')]);
   });
