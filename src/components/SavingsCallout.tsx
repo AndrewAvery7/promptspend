@@ -1,5 +1,5 @@
 import { yearVerdict, type ComparisonRow } from '@/lib/engine/cost';
-import { formatDay, formatMoney } from '@/lib/engine/format';
+import { formatDay, formatGap } from '@/lib/engine/format';
 
 /**
  * What switching is worth, over the next twelve months.
@@ -21,7 +21,7 @@ export function SavingsCallout({ rows, agent }: { rows: readonly ComparisonRow[]
           <b>{cheapestOnlyToday.model.displayName}</b> is cheaper only until its promotion ends on{' '}
           {formatDay(cheapestOnlyToday.yearAhead.promo?.until ?? '')}. Over the next 12 months,{' '}
           <b>{winner.model.displayName}</b> costs{' '}
-          <b>{formatMoney(cheapestOnlyToday.yearAhead.total - winner.yearAhead.total)} less</b> for this
+          <b>{formatGap(cheapestOnlyToday.yearAhead.total, winner.yearAhead.total)} less</b> for this
           workload.
         </span>
       </div>
@@ -29,14 +29,13 @@ export function SavingsCallout({ rows, agent }: { rows: readonly ComparisonRow[]
   }
 
   const priciest = rows.reduce((worst, row) => (row.yearAhead.total > worst.yearAhead.total ? row : worst));
-  const saving = priciest.yearAhead.total - winner.yearAhead.total;
-  if (saving <= 0) return null;
+  if (priciest.yearAhead.total <= winner.yearAhead.total) return null;
   return (
     <div className="callout">
       <Glyph color="var(--save)" path="M12 22V2M7 7l5-5 5 5" />
       <span>
         Switching this {agent ? 'agent' : 'workload'} from <b>{priciest.model.displayName}</b> to{' '}
-        <b>{winner.model.displayName}</b> saves <b>{formatMoney(saving)} over the next 12 months</b>.{' '}
+        <b>{winner.model.displayName}</b> saves <b>{formatGap(priciest.yearAhead.total, winner.yearAhead.total)} over the next 12 months</b>.{' '}
         {agent
           ? 'Check first that it finishes as many tasks.'
           : 'Testing whether the cheaper model clears your quality bar costs pennies.'}

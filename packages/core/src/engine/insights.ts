@@ -41,18 +41,18 @@ export function buildInsights(
       toolShare > Math.max(inputShare, outputShare)
         ? {
             id: 'tool-share',
-            text: `Paid tool calls are **${write.percent(toolShare)}** of the bill on ${cheapest.model.displayName} — how many you make is your biggest lever.`,
+            text: `Paid tool calls are **${write.percent(toolShare)}** of the bill on ${cheapest.model.displayName}, so making fewer saves the most.`,
           }
         : outputShare >= inputShare
           ? {
               id: 'output-share',
               learnId: 'output-costs-more',
-              text: `Output is **${write.percent(outputShare)}** of the bill on ${cheapest.model.displayName} — response length is your biggest lever.`,
+              text: `Output is **${write.percent(outputShare)}** of the bill on ${cheapest.model.displayName}, so shorter answers save the most.`,
             }
           : {
               id: 'input-share',
               learnId: workload.turns > 1 ? 'history-compounds' : 'output-costs-more',
-              text: `Input is **${write.percent(inputShare)}** of the bill on ${cheapest.model.displayName} — how much you send is your biggest lever.`,
+              text: `Input is **${write.percent(inputShare)}** of the bill on ${cheapest.model.displayName}, so sending less saves the most.`,
             },
     );
   }
@@ -62,7 +62,7 @@ export function buildInsights(
     insights.push({
       id: 'history-share',
       learnId: 'history-compounds',
-      text: `Re-sent history is **${write.percent(historyShare)}** of input tokens at ${workload.turns} ${isAgentRun(workload) ? 'steps — long runs' : 'turns — long conversations'} compound.`,
+      text: `Re-sent history is **${write.percent(historyShare)}** of input tokens at ${workload.turns} ${isAgentRun(workload) ? 'steps. Long runs cost more with every step' : 'turns. Long conversations cost more with every turn'}.`,
     });
   }
 

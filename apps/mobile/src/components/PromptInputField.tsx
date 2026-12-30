@@ -87,7 +87,7 @@ export function PromptInputField({
         </View>
         {counted ? (
           <Button
-            accessibilityHint={`Removes the pasted ${name} from this phone`}
+            accessibilityHint={`Removes the pasted ${name} from this device`}
             kind="plain"
             label="Clear text"
             onPress={() => onTextChange('')}
@@ -142,10 +142,10 @@ export function PromptInputField({
             style={[ui.note, ui.flex]}
           >
             {tokensExact ? `${tokens} tokens, counted exactly` : `About ${tokens} tokens`} · stays on this
-            phone
+            device
           </LiveText>
         ) : (
-          <Text style={[ui.note, ui.flex]}>Using {tokens} tokens · text stays on this phone</Text>
+          <Text style={[ui.note, ui.flex]}>Using {tokens} tokens · text stays on this device</Text>
         )}
       </View>
       {input.text.length === MAX_PASTE_CHARS && (

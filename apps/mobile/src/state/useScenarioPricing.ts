@@ -10,6 +10,7 @@ import {
 } from '@promptspend/core';
 
 import { workloadForModel, type PromptInputState } from '@/lib/promptInput';
+import { buildSavingsPlaybook, type SavingsLever } from '@/lib/savingsPlaybook';
 import {
   DEFAULT_MODEL_ID,
   useLaunchState,
@@ -116,7 +117,27 @@ export function useScenarioPricing() {
         : [],
     [catalog, comparisonIds, priceOf],
   );
-  return { asOf, catalog, priceOf, rows, selected, selectedModel, settling: settled !== latest };
+  return { asOf, catalog, priceOf, rows, selected, selectedModel, settled, settling: settled !== latest };
+}
+
+/** The ways to pay less for the estimate on screen. Home and Estimate show the same list. */
+export function useSavings(pricing: ReturnType<typeof useScenarioPricing>): SavingsLever[] {
+  const { asOf, catalog, priceOf, rows, selected, settled } = pricing;
+  return useMemo(
+    () =>
+      catalog && selected
+        ? buildSavingsPlaybook({
+            catalog,
+            compared: rows,
+            current: selected,
+            options: scenarioOptions(settled.scenario, asOf),
+            priceOf,
+            scale: scenarioScale(settled.scenario.workload),
+            workload: workloadForModel(selected.model, settled.promptInputs, settled.scenario.workload),
+          })
+        : [],
+    [asOf, catalog, priceOf, rows, selected, settled],
+  );
 }
 
 export function savedScenarioCost(scenario: SavedScenario, model: Model, asOf: Date): number {

@@ -97,7 +97,7 @@ describe('Sensitivity preview editing', () => {
       />,
     );
 
-    expect(screen.getByLabelText('New conversations per day').props.value).toBe('1700');
+    expect(screen.getByLabelText('New conversations per day').props.value).toBe('1,700');
     expect(screen.getByLabelText('New answer length').props.value).toBe('1500');
   });
 
@@ -132,7 +132,7 @@ describe('Sensitivity preview editing', () => {
     await fireEvent.changeText(traffic, '');
     await fireEvent(traffic, 'blur');
     await fireEvent.press(screen.getByText('Start over'));
-    expect(screen.getByLabelText('New conversations per day').props.value).toBe('1000');
+    expect(screen.getByLabelText('New conversations per day').props.value).toBe('1,000');
     expect(screen.queryByText('Finish entering new conversations per day before continuing.')).toBeNull();
   });
 
@@ -143,7 +143,7 @@ describe('Sensitivity preview editing', () => {
     await fireEvent.changeText(traffic, '2400');
     await fireEvent.changeText(traffic, '');
     await fireEvent.press(screen.getByText('Start over'));
-    expect(screen.getByLabelText('New conversations per day').props.value).toBe('1000');
+    expect(screen.getByLabelText('New conversations per day').props.value).toBe('1,000');
   });
 
   test('Start over remains usable for an invalid unchanged preview and does not discard main estimate text', async () => {
@@ -165,7 +165,7 @@ describe('Sensitivity preview editing', () => {
     await fireEvent.changeText(screen.getByLabelText('Main user tokens'), 'not finished');
     await fireEvent.changeText(screen.getByLabelText('New conversations per day'), '');
     await fireEvent.press(screen.getByText('Start over'));
-    expect(screen.getByLabelText('New conversations per day').props.value).toBe('1000');
+    expect(screen.getByLabelText('New conversations per day').props.value).toBe('1,000');
     expect(screen.getByLabelText('Main user tokens').props.value).toBe('not finished');
   });
 });

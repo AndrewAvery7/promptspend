@@ -1,23 +1,31 @@
 import {
   SUGGESTED_CACHE_SHARE,
   priceModel,
+  printedGap,
+  specialtyInfo,
+  type Catalog,
   type ComparisonRow,
   type EngineOptions,
   type Model,
   type Scale,
-  type ScaledCost,
   type Workload,
 } from '@promptspend/core';
-import { formatMoney, formatCount } from './format';
+
+import { formatCount, formatMoney } from './format';
 
 export type SavingsLeverKind = 'batch' | 'cache' | 'model' | 'output' | 'turns';
 
+type Priced = ReturnType<typeof priceModel>;
+
 export interface SavingsLever {
   annualSavings: number;
-  basis: string;
+  /** What to check before doing it. */
   caution: string;
+  /** What changes, in one line. */
+  detail: string;
   id: string;
   kind: SavingsLeverKind;
+  /** The gap between the two bills as printed, so it adds up on screen. */
   monthlySavings: number;
   percentSavings: number;
   proposedModelId?: string;
@@ -26,139 +34,144 @@ export interface SavingsLever {
 }
 
 interface SavingsPlaybookInput {
-  comparisonRows: readonly ComparisonRow[];
-  model: Model;
+  catalog: Catalog;
+  /** The compared models, cheapest first. */
+  compared: readonly ComparisonRow[];
+  current: Priced;
   options: Partial<EngineOptions>;
+  priceOf: (model: Model) => Priced;
   scale: Scale;
+  /** As counted for the current model. */
   workload: Workload;
 }
 
+/** Said wherever a cheaper model is offered: price is not quality. */
+export const QUALITY_CAUTION = 'Cheaper models can be weaker. Try your own prompts before switching.';
+
+/**
+ * Every way to pay less, biggest saving first. Home and Estimate both read
+ * this one list, so "the most you could save" is the same amount on each.
+ */
 export function buildSavingsPlaybook({
-  comparisonRows,
-  model,
+  catalog,
+  compared,
+  current,
   options,
+  priceOf,
   scale,
   workload,
 }: SavingsPlaybookInput): SavingsLever[] {
-  const now = priceScenario(model, workload, scale, options);
-  const baseline = now.perMonth;
-  if (baseline <= 0) return [];
+  const { model } = current;
+  const now = current.scaled;
+  if (now.perMonth <= 0) return [];
 
+  // Both must hold: an intro price can be cheaper this month and dearer over the year.
+  const less = ({ scaled }: Pick<Priced, 'scaled'>) =>
+    now.perMonth - scaled.perMonth >= 0.01 && scaled.perYear < now.perYear;
   const levers: SavingsLever[] = [];
-  const addLever = (
+  const add = (
     lever: Omit<SavingsLever, 'annualSavings' | 'monthlySavings' | 'percentSavings'>,
-    then: ScaledCost,
+    then: Priced,
   ) => {
-    const monthlySavings = baseline - then.perMonth;
-    // Both must hold: a promotion can be cheaper this month and dearer over the year.
-    const annualSavings = now.perYear - then.perYear;
-    if (!Number.isFinite(monthlySavings) || monthlySavings < 0.01 || annualSavings <= 0) return;
+    if (!less(then)) return;
     levers.push({
       ...lever,
-      annualSavings,
-      monthlySavings,
-      percentSavings: Math.min(1, monthlySavings / baseline),
+      annualSavings: printedGap(now.perYear, then.scaled.perYear),
+      monthlySavings: printedGap(now.perMonth, then.scaled.perMonth),
+      percentSavings: Math.min(1, 1 - then.scaled.perMonth / now.perMonth),
     });
   };
-
-  const cheapestAlternative = comparisonRows.find(
-    (row) =>
-      row.model.id !== model.id && row.scaled.perMonth + 0.01 < baseline && row.scaled.perYear < now.perYear,
-  );
-  if (cheapestAlternative) {
-    addLever(
+  const addModel = (row: Priced, why: string) =>
+    add(
       {
-        basis: `The same work costs ${formatCompactMoney(cheapestAlternative.scaled.perMonth)} a month on ${cheapestAlternative.model.displayName}.`,
-        caution: 'Cheaper models can be weaker. Try your own prompts before switching.',
-        id: `model-${cheapestAlternative.model.id}`,
+        caution: QUALITY_CAUTION,
+        detail: `${why} The same work costs ${formatMoney(row.scaled.perMonth)} a month.`,
+        id: `model-${row.model.id}`,
         kind: 'model',
-        proposedModelId: cheapestAlternative.model.id,
-        title: `Switch to ${cheapestAlternative.model.displayName}`,
+        proposedModelId: row.model.id,
+        title: `Switch to ${row.model.displayName}`,
       },
-      cheapestAlternative.scaled,
+      row,
+    );
+
+  // One that warns, for example about too small a context, cannot do the same work.
+  const able = (row: Priced) => row.model.id !== model.id && less(row) && row.breakdown.warnings.length === 0;
+  const sibling = catalog.selectableModels
+    .filter(
+      (candidate) => candidate.providerId === model.providerId && specialtyInfo(candidate) === undefined,
+    )
+    .map((candidate) => priceOf(candidate))
+    .filter(able)
+    .sort((left, right) => left.scaled.perMonth - right.scaled.perMonth)[0];
+  const rival = compared.find(able);
+  if (sibling) addModel(sibling, `Also from ${catalog.providerName(model)}.`);
+  if (rival && rival.model.id !== sibling?.model.id) {
+    addModel(
+      rival,
+      `${rival.isCheapest ? 'Cheapest' : 'One'} of the ${compared.length} models you compared.`,
     );
   }
 
   if (workload.outputTokens >= 50) {
     const proposed = Math.max(1, Math.round(workload.outputTokens * 0.8));
-    const after = priceScenario(model, { ...workload, outputTokens: proposed }, scale, options);
-    addLever(
+    add(
       {
-        basis: `Each answer goes from ${formatCount(workload.outputTokens)} to ${formatCount(proposed)} tokens.`,
-        caution: 'Read a few real answers first. One that is too short can leave out what people need.',
+        caution: 'Check that nothing important is cut.',
+        detail: `Each answer goes from ${formatCount(workload.outputTokens)} to ${formatCount(proposed)} tokens.`,
         id: 'output-20',
         kind: 'output',
         proposedValue: proposed,
-        title: 'Make answers 20% shorter',
+        title: 'Answers 20% shorter',
       },
-      after,
+      priceModel(model, { ...workload, outputTokens: proposed }, scale, options),
     );
   }
 
   if (workload.turns > 1) {
-    const proposed = Math.max(1, Math.floor(workload.turns) - 1);
-    const after = priceScenario(model, { ...workload, turns: proposed }, scale, options);
-    addLever(
+    const turns = Math.floor(workload.turns);
+    const proposed = turns - 1;
+    add(
       {
-        basis: `${proposed} ${proposed === 1 ? 'turn' : 'turns'} instead of ${Math.floor(workload.turns)}. Every turn sends the earlier ones again, so the last one costs the most.`,
-        caution: 'Get people to their answer sooner. Do not cut a useful conversation off.',
+        caution: 'Only if people still get their answer.',
+        detail: `${proposed} ${proposed === 1 ? 'turn' : 'turns'} instead of ${turns}, so less is sent again.`,
         id: 'turns-minus-one',
         kind: 'turns',
         proposedValue: proposed,
-        title: 'Save one turn in each conversation',
+        title: 'One fewer back-and-forth',
       },
-      after,
+      priceModel(model, { ...workload, turns: proposed }, scale, options),
     );
   }
 
-  const cachedShare = options.cachedInputShare ?? 0;
-  if (cachedShare <= 0 && model.pricing.cachedInput !== undefined) {
-    const after = priceScenario(model, workload, scale, {
-      ...options,
-      cachedInputShare: SUGGESTED_CACHE_SHARE,
-    });
-    addLever(
+  if ((options.cachedInputShare ?? 0) <= 0 && model.pricing.cachedInput !== undefined) {
+    const percent = Math.round(SUGGESTED_CACHE_SHARE * 100);
+    add(
       {
-        basis: `Counts ${Math.round(SUGGESTED_CACHE_SHARE * 100)}% of your input at the lower cached price, and what this model charges to save it.`,
-        caution:
-          'Works only when the start of each request stays the same and the next one comes within minutes.',
+        caution: 'Only works if each message starts with the same text. Not guaranteed.',
+        detail: `If ${percent}% of what you send is reused, that part is billed at the lower cached price.`,
         id: 'cache-suggested',
         kind: 'cache',
-        proposedValue: SUGGESTED_CACHE_SHARE * 100,
-        title: 'Turn on prompt caching',
+        proposedValue: percent,
+        title: 'Reuse the instructions with caching',
       },
-      after,
+      priceModel(model, workload, scale, { ...options, cachedInputShare: SUGGESTED_CACHE_SHARE }),
     );
   }
 
   if (!options.useBatchApi && model.pricing.batchDiscount !== undefined) {
-    const after = priceScenario(model, workload, scale, { ...options, useBatchApi: true });
-    addLever(
+    add(
       {
-        basis: `This model costs ${Math.round((1 - model.pricing.batchDiscount) * 100)}% less for work that can wait.`,
-        caution: 'The answers come back later, often within a day, so it does not suit a live chat.',
+        caution: 'Not for live chat.',
+        detail: `${Math.round((1 - model.pricing.batchDiscount) * 100)}% off, but answers arrive later, often within a day.`,
         id: 'batch-api',
         kind: 'batch',
-        title: 'Use batch for work that can wait',
+        title: 'Send work in batches',
       },
-      after,
+      priceModel(model, workload, scale, { ...options, useBatchApi: true }),
     );
   }
 
-  return levers
-    .sort((left, right) => right.monthlySavings - left.monthlySavings || left.id.localeCompare(right.id))
-    .slice(0, 5);
-}
-
-function priceScenario(
-  model: Model,
-  workload: Workload,
-  scale: Scale,
-  options: Partial<EngineOptions>,
-): ScaledCost {
-  return priceModel(model, workload, scale, options).scaled;
-}
-
-function formatCompactMoney(value: number): string {
-  return formatMoney(value);
+  return levers.sort(
+    (left, right) => right.monthlySavings - left.monthlySavings || left.id.localeCompare(right.id),
+  );
 }

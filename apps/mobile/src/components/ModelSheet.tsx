@@ -22,11 +22,15 @@ interface ModelSheetProps {
   /** A month of the current workload on this model, on a given day. */
   monthlyCost: (model: Model, on?: Date) => number;
   onClose: () => void;
+  /** After a replacement asked for with `swapInId`. */
+  onSwapped?: () => void;
   /** One id when picking a single model, up to four when comparing. */
   onChange: (ids: string[]) => void;
   kind: 'compare' | 'single';
   onSetWatched?: (ids: readonly string[], watched: boolean) => void;
   selectedIds: readonly string[];
+  /** Never offered for replacement, because they are what somebody asked to see. */
+  keepIds?: readonly string[];
   /** Opens on "Replace which model?" for this one. */
   swapInId?: string;
   watchedIds?: readonly string[];
@@ -42,11 +46,13 @@ const ORDERS: readonly { id: ModelOrder; label: string }[] = [
 export function ModelSheet({
   asOf,
   catalog,
+  keepIds = [],
   kind,
   monthlyCost,
   onChange,
   onClose,
   onSetWatched,
+  onSwapped = onClose,
   selectedIds,
   swapInId,
   watchedIds = [],
@@ -94,6 +100,7 @@ export function ModelSheet({
   };
 
   if (incoming && full) {
+    const replaceable = selected.filter((model) => !keepIds.includes(model.id));
     return (
       <Sheet
         closeLabel="Cancel"
@@ -107,7 +114,7 @@ export function ModelSheet({
             {formatMoney(costOf(incoming))} a month.
           </Text>
           <Card flush>
-            {selected.map((model, index) => (
+            {replaceable.map((model, index) => (
               <Row
                 accessibilityHint={`Puts ${incoming.displayName} in its place`}
                 first={index === 0}
@@ -116,7 +123,7 @@ export function ModelSheet({
                 onPress={() => {
                   onChange(selectedIds.map((id) => (id === model.id ? incoming.id : id)));
                   setIncomingId(undefined);
-                  if (swapInId) onClose();
+                  if (swapInId) onSwapped();
                 }}
                 title={model.displayName}
                 value={formatMoney(costOf(model))}

@@ -264,8 +264,8 @@ function OptionsSheet({ onClose }: { onClose: () => void }) {
       <ScrollView contentContainerStyle={sheet.content} keyboardShouldPersistTaps="handled">
         <FieldCard>
           <SwitchRow
-            label="Assume prompt caching"
-            note={`Repeated input is billed at the lower cached price. Starts at ${Math.round(SUGGESTED_CACHE_SHARE * 100)}% of input.`}
+            label="Reuse repeated text (caching)"
+            note={`Repeated text is billed at the lower cached price. We start by assuming ${Math.round(SUGGESTED_CACHE_SHARE * 100)}% of what you send is repeated.`}
             onChange={launch.setCacheEnabled}
             value={launch.cacheEnabled}
           />
@@ -280,24 +280,26 @@ function OptionsSheet({ onClose }: { onClose: () => void }) {
             />
           ) : null}
           <SwitchRow
-            label="Use batch API where available"
+            label="Send work in batches, where offered"
             note="Cheaper answers that arrive later. Models without a batch price stay at full price."
             onChange={launch.setBatchEnabled}
             value={launch.batchEnabled}
           />
           <NumericField
             accessibilityHint="Multiplier for hidden reasoning tokens billed at the output rate"
-            label="Reasoning token multiplier"
+            label="Extra for hidden thinking"
             max={LIMITS.reasoningMultiplier[1]}
             min={LIMITS.reasoningMultiplier[0]}
-            note="Leave at 1 unless your bill shows hidden reasoning tokens"
+            note="Leave at 1 unless your bill shows thinking tokens"
             onChange={launch.setReasoningMultiplier}
             step={0.1}
             suffix="times"
             value={launch.reasoningMultiplier}
           />
         </FieldCard>
-        <Text style={ui.note}>Prices are before caching or batch discounts until you turn them on here.</Text>
+        <Text style={ui.note}>
+          Prices are before caching or batch discounts. Nothing here is counted until you turn it on.
+        </Text>
       </ScrollView>
     </Sheet>
   );

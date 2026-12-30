@@ -14,7 +14,7 @@ import { workloadForModel } from '@/lib/promptInput';
 import { evaluateSensitivity, type SensitivityDraft } from '@/lib/sensitivity';
 import type { WorkloadState } from '@/state/useLaunchState';
 import { useMobileTheme } from '@/theme/useMobileTheme';
-import { formatMoney, formatPercent, formatCount } from '@/lib/format';
+import { formatCount, formatGap, formatMoney, formatPercent } from '@/lib/format';
 
 interface SensitivityLabProps {
   batchEnabled: boolean;
@@ -239,7 +239,7 @@ export function SensitivityLab({
           >
             {result.monthlyDelta === 0
               ? 'Same cost as your estimate.'
-              : `${formatMoney(Math.abs(result.monthlyDelta))} ${result.monthlyDelta > 0 ? 'more' : 'less'} a month${
+              : `${formatGap(result.preview.perMonth, result.baseline.perMonth)} ${result.monthlyDelta > 0 ? 'more' : 'less'} a month${
                   result.percentDelta === null ? '' : ` (${formatPercent(Math.abs(result.percentDelta), 1)})`
                 }`}
           </LiveText>

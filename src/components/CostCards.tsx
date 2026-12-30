@@ -1,6 +1,6 @@
 import { costPerSuccess, type ComparisonRow } from '@/lib/engine/cost';
 import type { Catalog } from '@/lib/pricing/catalog';
-import { formatDay, formatMoney, formatPercent } from '@/lib/engine/format';
+import { formatDay, formatGap, formatMoney, formatPercent } from '@/lib/engine/format';
 import { PromoTag, Rate } from './PromoRate';
 
 interface CostCardsProps {
@@ -67,7 +67,7 @@ export function CostCards({
             ) : (
               <div className="cost-card__delta">
                 <span className="visually-hidden">Extra spend versus the cheapest option: </span>+
-                {formatMoney(row.deltaPerMonth)}/mo
+                {formatGap(row.scaled.perMonth, rows[0]!.scaled.perMonth)}/mo
               </div>
             )}
             <div className="cost-card__head">

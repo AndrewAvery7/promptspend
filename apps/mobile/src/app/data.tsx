@@ -1,6 +1,6 @@
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { BackHandler, type ScrollViewInstance } from 'react-native';
 
 import type { Model } from '@promptspend/core';
 
@@ -10,7 +10,7 @@ import { ModelDetails } from '@/components/ModelDetails';
 import { PriceList } from '@/components/PriceList';
 import { PriceGate, PriceNotice, Screen, useScreenWidth } from '@/components/Screen';
 import { SearchButton } from '@/components/SearchButton';
-import { SectionSwitcher } from '@/components/SectionSwitcher';
+import { sectionSwitch } from '@/components/SectionSwitcher';
 import { SETTINGS_TITLES, SettingsBody } from '@/components/SettingsViews';
 import { IconButton, ScreenHeader, useUiStyles } from '@/components/ui';
 import { ValueMap } from '@/components/ValueMap';
@@ -39,6 +39,10 @@ function Prices() {
   const [details, setDetails] = useState<Model | null>(null);
   const catalog = catalogResult?.catalog;
   const asOf = pricingDate(pricingDay);
+  const sections = sectionSwitch(wide, 'text', 'prices');
+  const map = catalog && (
+    <ValueMap asOf={asOf} catalog={catalog} onOpen={setDetails} selectedIds={comparisonIds} />
+  );
   return (
     <Screen
       after={
@@ -60,17 +64,12 @@ function Prices() {
               <SearchButton />
             </>
           }
-          center={
-            wide ? (
-              <View style={styles.switch}>
-                <SectionSwitcher current="text" from="prices" />
-              </View>
-            ) : undefined
-          }
+          center={sections.center}
           title="Prices"
         />
       }
-      lead={wide ? null : <SectionSwitcher current="text" from="prices" />}
+      lead={sections.lead}
+      side={wide ? map : undefined}
       testID="prices-scroll-view"
       title="AI model prices — PromptSpend"
     >
@@ -79,7 +78,8 @@ function Prices() {
       {catalog && (
         <>
           <Text style={ui.note}>
-            {catalog.primaryModels.length} models · {checkedWords(catalog)} · dollars per million tokens
+            {catalog.primaryModels.length} models, {catalog.selectableModels.length} still sold ·{' '}
+            {checkedWords(catalog)} · dollars per million tokens
           </Text>
           <PriceList
             asOf={asOf}
@@ -88,10 +88,9 @@ function Prices() {
             onToggleWatched={(id) => void toggleFavorite(id)}
             watchedIds={favorites}
           />
-          <ValueMap asOf={asOf} catalog={catalog} onOpen={setDetails} selectedIds={comparisonIds} />
+          {!wide && map}
         </>
       )}
-      <AppFooter />
     </Screen>
   );
 }
@@ -139,5 +138,3 @@ function Settings({ view }: { view: SettingsView }) {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({ switch: { width: 320 } });

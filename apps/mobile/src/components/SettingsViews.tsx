@@ -208,7 +208,7 @@ function Alerts({
           </Text>
         </Card>
       )}
-      <Card title="Price alerts on this phone">
+      <Card title="Price alerts on this device">
         <Text style={ui.body}>
           Phone notifications aren’t available in the app yet. Email alerts cover the same changes.
         </Text>
@@ -312,7 +312,7 @@ function Checks({ asOf, catalog, open, said }: LinkProps & { asOf: Date; catalog
               title={`Company pages read ${formatDay(health.vendorCheck.checkedAt.slice(0, 10))}`}
             />
           )}
-          {priceCheck && <Row detail={priceCheck} title="On this phone" />}
+          {priceCheck && <Row detail={priceCheck} title="On this device" />}
         </Card>
       )}
       {health?.outcome === 'degraded' && (
