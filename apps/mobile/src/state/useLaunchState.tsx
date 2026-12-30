@@ -169,6 +169,8 @@ export interface SavedScenario extends ActiveDraft {
   id: string;
   name: string;
   savedAt: string;
+  /** What it came to a month when it was saved. Older saves do not have it. */
+  savedMonthly?: number;
 }
 
 interface LaunchStateValue {
@@ -238,6 +240,7 @@ interface LaunchStateValue {
 
 interface SaveOptions {
   replaceOldest?: boolean;
+  savedMonthly?: number;
 }
 
 /** Where the current model choice came from, when nobody picked it on screen just now. */
@@ -678,7 +681,11 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
   }, []);
 
   const saveScenario = useCallback(
-    async (name: string, workloadOverride = workload, { replaceOldest = false } = {}) => {
+    async (
+      name: string,
+      workloadOverride = workload,
+      { replaceOldest = false, savedMonthly }: SaveOptions = {},
+    ) => {
       if (savingScenario.current) return null;
       savingScenario.current = true;
       try {
@@ -696,6 +703,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
           ),
           reasoningMultiplier,
           savedAt: new Date().toISOString(),
+          ...(savedMonthly === undefined ? {} : { savedMonthly }),
           selectedId,
           workload: { ...workloadOverride },
         };

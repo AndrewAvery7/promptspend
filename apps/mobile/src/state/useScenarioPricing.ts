@@ -10,7 +10,12 @@ import {
 } from '@promptspend/core';
 
 import { workloadForModel, type PromptInputState } from '@/lib/promptInput';
-import { useLaunchState, type SavedScenario, type WorkloadState } from '@/state/useLaunchState';
+import {
+  DEFAULT_MODEL_ID,
+  useLaunchState,
+  type SavedScenario,
+  type WorkloadState,
+} from '@/state/useLaunchState';
 
 /** Midday, so the calendar day is the same wherever it is read. */
 export function pricingDate(day: string): Date {
@@ -61,6 +66,16 @@ export function priceScenario(
   );
 }
 
+/** The chosen model, or a stand-in while the chosen one is no longer sold. */
+function chooseModel(models: readonly Model[], selectedId: string): Model | null {
+  return (
+    models.find((model) => model.id === selectedId) ??
+    models.find((model) => model.id === DEFAULT_MODEL_ID) ??
+    models[0] ??
+    null
+  );
+}
+
 export function useScenarioPricing() {
   const launch = useLaunchState();
   const {
@@ -86,10 +101,14 @@ export function useScenarioPricing() {
   const settled = useDeferredValue(latest);
 
   const priceOf = useCallback(
-    (model: Model) => priceScenario(model, settled.scenario, asOf, settled.promptInputs),
+    (model: Model, on: Date = asOf) =>
+      priceScenario(model, settled.scenario, on, settled.promptInputs),
     [asOf, settled],
   );
-  const selectedModel = catalog?.get(selectedId) ?? null;
+  const selectedModel = useMemo(
+    () => (catalog ? chooseModel(catalog.selectableModels, selectedId) : null),
+    [catalog, selectedId],
+  );
   const selected = useMemo(() => selectedModel && priceOf(selectedModel), [priceOf, selectedModel]);
   const rows = useMemo<ComparisonRow[]>(
     () =>

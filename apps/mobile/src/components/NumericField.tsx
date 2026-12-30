@@ -1,11 +1,12 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 
-import { AppText as Text } from '@/components/AppText';
+import { AppText as Text, fontFace } from '@/components/AppText';
 import { NumberKeyboardBar } from '@/components/NumberKeyboardBar';
 import { useNumericDraftScopeActive } from '@/components/NumericDraftScope';
 import { moveToField, registerField } from '@/lib/fieldOrder';
 import { labeledMessage, parseNumericDraft, registerNumericDraft } from '@/lib/numericDrafts';
+import { useLargeText } from '@/components/ui';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import { LiveText } from '@/components/Live';
@@ -15,6 +16,8 @@ interface NumericFieldProps {
   label: string;
   max: number;
   min?: number;
+  /** A second, quieter line under the label. */
+  note?: string;
   onChange: (value: number) => void;
   step?: number;
   suffix: string;
@@ -26,6 +29,7 @@ export function NumericField({
   label,
   max,
   min = 0,
+  note,
   onChange,
   step = 1,
   suffix,
@@ -33,6 +37,7 @@ export function NumericField({
 }: NumericFieldProps) {
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const largeText = useLargeText();
   const [draft, setDraft] = useState(String(value));
   const [editing, setEditing] = useState(false);
   const [validationMessage, setValidationMessage] = useState<string | null>(null);
@@ -136,29 +141,34 @@ export function NumericField({
 
   return (
     <View style={styles.field}>
-      <Text nativeID={`${label}-label`} style={styles.label}>
-        {label}
-      </Text>
-      <View style={styles.inputRow}>
-        <TextInput
-          ref={inputRef}
-          accessibilityHint={accessibilityHint}
-          accessibilityLabel={label}
-          inputAccessoryViewID={Platform.OS === 'ios' ? barId : undefined}
-          inputMode={step < 1 ? 'decimal' : 'numeric'}
-          keyboardType={step < 1 ? 'decimal-pad' : 'number-pad'}
-          onBlur={finishEditing}
-          onChangeText={updateDraft}
-          onFocus={() => {
-            setEditing(true);
-          }}
-          onSubmitEditing={finishEditing}
-          returnKeyType="done"
-          selectTextOnFocus
-          style={styles.input}
-          value={draft}
-        />
-        <Text style={styles.suffix}>{suffix}</Text>
+      <View style={[styles.row, largeText && styles.rowStacked]}>
+        <View style={largeText ? undefined : styles.words}>
+          <Text nativeID={`${label}-label`} style={styles.label}>
+            {label}
+          </Text>
+          {note ? <Text style={styles.note}>{note}</Text> : null}
+        </View>
+        <View style={[styles.box, editing && styles.boxEditing]}>
+          <TextInput
+            ref={inputRef}
+            accessibilityHint={accessibilityHint}
+            accessibilityLabel={label}
+            inputAccessoryViewID={Platform.OS === 'ios' ? barId : undefined}
+            inputMode={step < 1 ? 'decimal' : 'numeric'}
+            keyboardType={step < 1 ? 'decimal-pad' : 'number-pad'}
+            onBlur={finishEditing}
+            onChangeText={updateDraft}
+            onFocus={() => {
+              setEditing(true);
+            }}
+            onSubmitEditing={finishEditing}
+            returnKeyType="done"
+            selectTextOnFocus
+            style={styles.input}
+            value={draft}
+          />
+          <Text style={styles.suffix}>{suffix}</Text>
+        </View>
       </View>
       <NumberKeyboardBar id={barId} onMove={(direction) => void moveToField(place.current, direction)} />
       {validationMessage ? <LiveText style={styles.validationMessage}>{validationMessage}</LiveText> : null}
@@ -168,43 +178,38 @@ export function NumericField({
 
 function createStyles(theme: MobileTheme) {
   return StyleSheet.create({
-    field: {
-      gap: 8,
-    },
-    label: {
-      color: theme.text,
-      fontSize: 15,
-      fontWeight: '600',
-      lineHeight: 20,
-    },
-    inputRow: {
+    field: { gap: 4 },
+    row: { alignItems: 'center', flexDirection: 'row', gap: 12, minHeight: 52 },
+    rowStacked: { alignItems: 'stretch', flexDirection: 'column', gap: 6, paddingVertical: 6 },
+    words: { flex: 1, minWidth: 0 },
+    label: { color: theme.text, fontSize: 16, lineHeight: 21 },
+    note: { color: theme.mutedText, fontSize: 13, lineHeight: 17 },
+    box: {
       alignItems: 'center',
       backgroundColor: theme.surfaceRaised,
       borderColor: theme.borderStrong,
-      borderRadius: 12,
+      borderRadius: 10,
       borderWidth: 1,
       flexDirection: 'row',
-      minHeight: 52,
-      overflow: 'hidden',
+      gap: 6,
+      minHeight: 44,
+      minWidth: 124,
+      paddingHorizontal: 12,
     },
+    boxEditing: { borderColor: theme.accent, borderWidth: 2, paddingHorizontal: 11 },
     input: {
       color: theme.text,
-      flex: 1,
-      fontSize: 17,
+      flexGrow: 1,
+      flexShrink: 1,
+      ...fontFace('numeric', 700),
+      fontSize: 16,
       fontVariant: ['tabular-nums'],
-      minHeight: 50,
-      paddingHorizontal: 14,
-      paddingVertical: 12,
+      minHeight: 42,
+      minWidth: 56,
+      padding: 0,
+      textAlign: 'right',
     },
-    suffix: {
-      color: theme.mutedText,
-      fontSize: 13,
-      paddingHorizontal: 14,
-    },
-    validationMessage: {
-      color: theme.danger,
-      fontSize: 13,
-      lineHeight: 18,
-    },
+    suffix: { color: theme.mutedText, fontSize: 13, lineHeight: 18 },
+    validationMessage: { color: theme.danger, fontSize: 13, lineHeight: 18 },
   });
 }

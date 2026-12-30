@@ -45,7 +45,28 @@ export function promptFieldTokens(
   model: Model,
 ): number {
   if (state.mode !== 'text') return fallbackTokens;
-  return isExactCount(state, model) ? state.openAiTokens! : estimateTokens(state.text, model.tokenizer);
+  return isExactCount(state, model) ? state.openAiTokens! : estimateOnce(state.text, model);
+}
+
+/**
+ * A list priced for one workload asks for the same text hundreds of times, and
+ * most models count alike. Only the last few texts are kept, and only in memory.
+ */
+const estimates = new Map<string, Map<string, number>>();
+
+function estimateOnce(text: string, model: Model): number {
+  let counts = estimates.get(text);
+  if (!counts) {
+    if (estimates.size >= 3) estimates.delete(estimates.keys().next().value!);
+    counts = new Map();
+    estimates.set(text, counts);
+  }
+  const key = JSON.stringify(model.tokenizer);
+  const known = counts.get(key);
+  if (known !== undefined) return known;
+  const count = estimateTokens(text, model.tokenizer);
+  counts.set(key, count);
+  return count;
 }
 
 /** Whether `promptFieldTokens` counts this field's text rather than estimating it. */

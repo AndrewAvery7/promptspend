@@ -180,6 +180,7 @@ export function Row({
   title,
   trailing,
   value,
+  valueColor,
   valueNote,
   ...props
 }: Omit<PressableProps, 'children' | 'style'> & {
@@ -192,6 +193,7 @@ export function Row({
   title: string;
   trailing?: ReactNode;
   value?: string;
+  valueColor?: string;
   valueNote?: string;
 }) {
   const { theme } = useMobileTheme();
@@ -208,7 +210,7 @@ export function Row({
         </View>
         {value !== undefined && (
           <View style={stacked ? null : ui.rowValue}>
-            <Text style={ui.rowNumber}>{value}</Text>
+            <Text style={[ui.rowNumber, valueColor ? { color: valueColor } : null]}>{value}</Text>
             {valueNote ? <Text style={ui.unit}>{valueNote}</Text> : null}
           </View>
         )}

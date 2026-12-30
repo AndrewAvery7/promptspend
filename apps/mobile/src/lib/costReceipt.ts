@@ -7,12 +7,15 @@ import {
   type ComparisonRow,
 } from '@promptspend/core';
 
+import { formatDay } from '@/lib/format';
 import type { PromptFieldKey } from '@/lib/promptInput';
 
 export interface CostReceiptInput {
   batchEnabled: boolean;
   cacheShare: number;
   catalog: Catalog;
+  /** The cheapest of the compared models and how many there were, for a card about one model. */
+  cheapest?: { of: number; row: ComparisonRow };
   conversationsPerDay: number;
   outputTokens: number;
   pastedFields: readonly PromptFieldKey[];
@@ -27,6 +30,8 @@ export interface CostReceiptInput {
 export interface CostReceiptRow {
   deltaLabel: string | null;
   isLowest: boolean;
+  /** Of the most expensive model's monthly cost, 0 to 1: how long its bar is. */
+  length: number;
   modelName: string;
   monthly: string;
   perConversation: string;
@@ -44,6 +49,14 @@ export interface CostReceiptData {
   rows: CostReceiptRow[];
   savingsLabel: string | null;
   shareText: string;
+  /** For one model: what the month's cost is made of, and what else it could cost. */
+  single: {
+    alternative: string | null;
+    input: string;
+    inputShare: number;
+    output: string;
+    year: string;
+  } | null;
   title: string;
 }
 
@@ -66,21 +79,22 @@ export function buildCostReceiptData(input: CostReceiptInput): CostReceiptData |
     .sort()
     .at(-1);
   const receiptRows = rows.map((row, index): CostReceiptRow => ({
-    deltaLabel: index === 0 ? null : `+${formatMoney(row.scaled.perMonth - lowest.scaled.perMonth)}/mo`,
+    deltaLabel: index === 0 ? null : `+${formatMoney(row.scaled.perMonth - lowest.scaled.perMonth)}`,
     isLowest: index === 0,
+    length: highest.scaled.perMonth > 0 ? row.scaled.perMonth / highest.scaled.perMonth : 0,
     modelName: row.model.displayName,
-    monthly: `${formatMoney(row.scaled.perMonth)}/mo`,
-    perConversation: `${formatMoney(row.breakdown.total)}/conversation`,
+    monthly: formatMoney(row.scaled.perMonth),
+    perConversation: `${formatMoney(row.breakdown.total)} a conversation`,
     providerName: input.catalog.providerName(row.model),
     promotional: effectivePricing(row.model.pricing, input.pricingAsOf) !== row.model.pricing,
-    yearly: `${formatMoney(row.scaled.perYear)}/year`,
+    yearly: `${formatMoney(row.scaled.perYear)} a year`,
   }));
 
   const assumptionLines = [
     isComparison && input.pastedFields.length > 0
-      ? 'Pasted fields were tokenized separately for every model; each row uses that model’s derived counts.'
-      : `Base prompt counts: ${Math.round(input.systemTokens + input.userTokens).toLocaleString('en-US')} input + ${Math.round(input.outputTokens).toLocaleString('en-US')} response tokens`,
-    `${input.turns.toLocaleString('en-US')} ${input.turns === 1 ? 'turn' : 'turns'} · ${Math.round(input.conversationsPerDay).toLocaleString('en-US')} conversations/day`,
+      ? 'Pasted text was counted for each model on its own'
+      : `${Math.round(input.systemTokens + input.userTokens).toLocaleString('en-US')} tokens in, ${Math.round(input.outputTokens).toLocaleString('en-US')} out`,
+    `${input.turns.toLocaleString('en-US')} ${input.turns === 1 ? 'turn' : 'turns'} · ${Math.round(input.conversationsPerDay).toLocaleString('en-US')} conversations a day`,
   ];
   if (input.cacheShare > 0)
     assumptionLines.push(`${Math.round(input.cacheShare * 100)}% prompt-cache hit share`);
@@ -96,21 +110,27 @@ export function buildCostReceiptData(input: CostReceiptInput): CostReceiptData |
   ];
   assumptionLines.push(...promotionalAssumptions);
 
+  const checked = input.catalog.sourcesLastChecked() ?? lastVerified;
+  const perMonth = (cost: number) =>
+    formatMoney(lowest.breakdown.total > 0 ? (cost / lowest.breakdown.total) * lowest.scaled.perMonth : 0);
+  const inputCost = lowest.breakdown.inputCost + lowest.breakdown.cacheWriteCost;
+  const { cheapest } = input;
+
   return {
     assumptionLines,
-    freshnessLabel: `Prices checked ${input.catalog.sourcesLastChecked() ?? lastVerified ?? 'date unavailable'}`,
+    freshnessLabel: checked ? `Prices checked ${formatDay(checked)}` : 'Price check date unavailable',
     headline: isComparison
-      ? `${formatMoney(lowest.scaled.perMonth)}/mo lowest`
+      ? `${formatMoney(lowest.scaled.perMonth)} a month`
       : formatMoney(lowest.scaled.perMonth),
     isComparison,
     privacyLine:
       input.pastedFields.length > 0
-        ? 'Private pasted text stayed on-device; only derived counts are shown.'
-        : 'Built from derived counts and assumptions—never private prompt text.',
+        ? 'The pasted text stayed on-device. Only its counts are on this card.'
+        : 'Made from counts and settings. No prompt text is on this card.',
     rows: receiptRows,
     savingsLabel:
       isComparison && highest.scaled.perMonth > lowest.scaled.perMonth
-        ? `${formatMoney(highest.scaled.perYear - lowest.scaled.perYear)} annual spread across this shortlist`
+        ? `${formatMoney(highest.scaled.perYear - lowest.scaled.perYear)} a year between the cheapest and the most expensive`
         : null,
     shareText: isComparison
       ? buildComparisonShareText(rows)
@@ -119,13 +139,25 @@ export function buildCostReceiptData(input: CostReceiptInput): CostReceiptData |
           model: lowest.model,
           scaled: lowest.scaled,
         }),
-    title: isComparison ? 'AI cost comparison' : `${lowest.model.displayName} estimate`,
+    single: isComparison
+      ? null
+      : {
+          alternative:
+            cheapest && cheapest.row.model.id !== lowest.model.id && cheapest.of > 1
+              ? `Same work on the cheapest of ${cheapest.of}, ${cheapest.row.model.displayName}: ${formatMoney(cheapest.row.scaled.perMonth)}`
+              : null,
+          input: perMonth(inputCost),
+          inputShare: lowest.breakdown.total > 0 ? inputCost / lowest.breakdown.total : 0,
+          output: perMonth(lowest.breakdown.outputCost),
+          year: `${formatMoney(lowest.scaled.perYear)} a year`,
+        },
+    title: isComparison ? `${lowest.model.displayName} is cheapest` : lowest.model.displayName,
   };
 }
 
 export function costReceiptAccessibilityLabel(receipt: CostReceiptData): string {
   const rows = receipt.rows
-    .map((row) => `${row.modelName}, ${row.monthly}, ${row.perConversation}, ${row.yearly}`)
+    .map((row) => `${row.modelName}, ${row.monthly} a month, ${row.perConversation}, ${row.yearly}`)
     .join('. ');
   return `PromptSpend ${receipt.title}. ${receipt.headline}. ${rows}. ${receipt.freshnessLabel}. ${receipt.privacyLine}`;
 }
