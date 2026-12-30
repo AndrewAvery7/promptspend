@@ -237,8 +237,18 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     answer: [
       'Paste text when you have a real prompt or reply. The tokens are counted on this device for the model you chose, as you type.',
       'Type counts when a usage report already gives you the numbers. The switch on the conversation card changes all three boxes at once.',
+      'In another app, select some text, tap Share and choose PromptSpend. It opens here as the user message. Like pasted text, it is counted on this device, never sent and never saved.',
     ],
-    keywords: ['paste', 'prompt', 'token count', 'characters', 'input mode', 'measured'],
+    keywords: [
+      'paste',
+      'share',
+      'another app',
+      'prompt',
+      'token count',
+      'characters',
+      'input mode',
+      'measured',
+    ],
     action: { destination: 'estimate', label: 'Open Estimate' },
   },
   {

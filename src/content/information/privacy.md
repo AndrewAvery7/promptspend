@@ -51,6 +51,8 @@ If you ask for price alerts, our alert service keeps your email address and your
 
 **Pasted text.** The estimator and the token counter work on your device. Pasted text is never sent to us, never put in a link and never kept in browser storage. See [text boxes](/privacy/#text-boxes).
 
+**Text shared to the app (since version 0.2.7).** When you share text to PromptSpend from another app, your phone hands it over and the app treats it like pasted text. On an iPhone it waits in the app's own storage until the app opens, which then deletes that copy.
+
 **In the app.** The app keeps your appearance choices, saved scenarios, watched models, whether you finished the welcome tour, and a short-lived copy of the public price list. A saved scenario holds model choices and numbers, never pasted text. You can delete saved scenarios in the app. You can also save them and your watched models to a file, which goes only where you send it. Uninstalling the app removes its data, though your phone's own backups may keep a copy for a while.
 
 **In your browser.** Our own code stores only small preferences: your theme and colors, and which banners you closed. If you used the analytics control this page had until November 29, 2026, that old choice is still stored too, and the website ignores it. Google, Microsoft, Meta and LinkedIn also keep cookies and other data in your browser. The table under Cookies and browser storage names each one.
@@ -268,7 +270,7 @@ Data travels over encrypted connections (HTTPS). No system is perfectly secure. 
 
 When something important changes, we change this page and its review date.
 
-- With app version 0.2.7: crash reports to Google (Firebase Crashlytics) added to the apps.
+- With app version 0.2.7: crash reports to Google (Firebase Crashlytics) added to the apps, and what happens to text you share to them.
 - December 29, 2026: rewritten to be easier to read, with a table of who receives what. The company behind PromptSpend is named. What is collected did not change.
 - December 29, 2026, later the same day: corrected after an independent check. The page now says what the app's switch does not stop, that Microsoft and sometimes Ahrefs receive the numbers you type, and that we keep a log of alerts sent. It lists every cookie and stored item by name. What is collected did not change.
 - December 26, 2026: Microsoft Clarity removed from the apps.
