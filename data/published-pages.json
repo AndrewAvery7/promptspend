@@ -18,8 +18,8 @@
     },
     "/alerts/": {
       "published": "2026-12-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0482e95955af52"
+      "lastmod": "2026-12-30",
+      "fingerprint": "17288033414780"
     },
     "/api/": {
       "published": "2026-12-02",
@@ -3504,7 +3504,7 @@
     "/privacy/": {
       "published": "2026-08-12",
       "lastmod": "2026-12-30",
-      "fingerprint": "06c18952675669"
+      "fingerprint": "186e37210f7cb2"
     },
     "/providers/": {
       "published": "2026-08-02",
@@ -3639,7 +3639,7 @@
     "/support/": {
       "published": "2026-08-12",
       "lastmod": "2026-12-30",
-      "fingerprint": "0fe825bf607f87"
+      "fingerprint": "0a0a92f5a4a08a"
     },
     "/terms/": {
       "published": "2026-12-29",
@@ -3649,7 +3649,7 @@
     "/topics/": {
       "published": "2026-10-30",
       "lastmod": "2026-12-30",
-      "fingerprint": "0bcee48964afba"
+      "fingerprint": "1bd311b49c1c9d"
     },
     "/video/": {
       "published": "2026-12-19",
