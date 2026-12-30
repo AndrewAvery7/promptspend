@@ -1,0 +1,134 @@
+name: Update rehearsal (temporary)
+on:
+  push:
+    branches: [wc/ota-rehearsal]
+permissions:
+  contents: read
+env:
+  UPDATE_COMMIT: 5b81ffad79d56628a183e759618e35a1e73e0536
+  MAESTRO_VERSION: 2.14.0
+  MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+  MAESTRO_CLI_NO_ANALYTICS: '1'
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 24 }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 17 }
+      - run: echo "W=$RUNNER_TEMP/w" >> "$GITHUB_ENV"
+      - run: mkdir -p "$W" && bash rehearsal/prepare.sh
+      - name: Build the 0.2.6 app, twice
+        run: |
+          cd "$W/phone/apps/mobile"
+          npx expo prebuild --platform android --no-install
+          mkdir -p ~/.gradle
+          echo 'org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=2g' >> ~/.gradle/gradle.properties
+          cd android
+          grep -n 'EXPO_UPDATES' app/src/main/AndroidManifest.xml | cut -c1-200
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+          cp app/build/outputs/apk/release/app-release.apk "$W/store.apk"
+          # The same app, but it waits for the update, so a flow that starts
+          # from an empty phone still runs the downloaded code.
+          sed -i -E 's#(EXPO_UPDATES_LAUNCH_WAIT_MS" android:value=")0"#\160000"#' app/src/main/AndroidManifest.xml
+          grep -q 'LAUNCH_WAIT_MS" android:value="60000"' app/src/main/AndroidManifest.xml
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+          cp app/build/outputs/apk/release/app-release.apk "$W/waits.apk"
+          ! cmp -s "$W/store.apk" "$W/waits.apk"
+      - name: Install Maestro
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip"
+          echo "${MAESTRO_SHA256}  $RUNNER_TEMP/maestro.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Start an Android phone
+        env:
+          ANDROID_AVD_HOME: ${{ runner.temp }}/avd
+        run: |
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image='system-images;android-35;google_apis;x86_64'
+          yes | "$tools/sdkmanager" --licenses > /dev/null || true
+          "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
+          echo no | "$tools/avdmanager" create avd --name smoke --package "$image" --device pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$W/out/emulator.log" 2>&1 &
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          for _ in $(seq 120); do
+            [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break
+            sleep 5
+          done
+          [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]
+          for scale in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global "$scale" 0; done
+          adb reverse tcp:8787 tcp:8787
+          # The live service must be out of reach before the app ever starts.
+          adb shell ping -c 1 -W 5 api.promptspend.dev | tee "$W/out/ping.txt" || true
+          grep -q '(127.0.0.1)' "$W/out/ping.txt"
+      - name: Update, roll back, update again
+        run: |
+          adb install "$W/store.apk"
+          adb logcat -c && (nohup adb logcat > "$W/out/logcat-steps.txt" 2>&1 &)
+          bash rehearsal/run.sh android
+      - name: The seven flows, on the downloaded update
+        if: success() || failure()
+        run: |
+          pkill -f server.mjs || true
+          adb uninstall com.promptspend.app || true
+          adb install "$W/waits.apk"
+          echo '### SEVEN FLOWS' >> "$W/out/server.log"
+          bash rehearsal/run.sh android seven
+          maestro test --test-output-dir "$W/out/seven" "$W/update/apps/mobile/maestro"
+      - name: What the phone asked and was told
+        if: always()
+        run: cat "$W/out/server.log"; cat "$W/out/server.err" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with: { name: android, path: '${{ runner.temp }}/w/out', retention-days: 3 }
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 24 }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 17 }
+      - run: echo "W=$RUNNER_TEMP/w" >> "$GITHUB_ENV"
+      - run: mkdir -p "$W" && bash rehearsal/prepare.sh
+      - name: Build the 0.2.6 app for the iPhone simulator
+        run: |
+          xcodebuild -version; xcrun simctl list devices available | grep iPhone | head -5
+          cd "$W/phone/apps/mobile"
+          npx expo prebuild --platform ios --no-install
+          cd ios && pod install
+          name=$(basename ./*.xcworkspace .xcworkspace)
+          xcodebuild -workspace "$name.xcworkspace" -scheme "$name" -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$W/dd" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO build > "$W/out/xcodebuild.log" 2>&1 || { grep -E 'error:' "$W/out/xcodebuild.log" | head -30; exit 1; }
+          cp -R "$W/dd/Build/Products/Release-iphonesimulator/"*.app "$W/store.app"
+          plutil -p "$W/store.app/Expo.plist" | grep -v Certificate
+      - name: Install Maestro
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip"
+          echo "${MAESTRO_SHA256}  $RUNNER_TEMP/maestro.zip" | shasum -a 256 --check
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Update, roll back, update again
+        run: |
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r in json.load(sys.stdin)['devices'].values() for d in r if d['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" "$W/store.app"
+          bash rehearsal/run.sh ios
+      - name: What the phone asked and was told
+        if: always()
+        run: cat "$W/out/server.log"; cat "$W/out/server.err" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with: { name: ios, path: '${{ runner.temp }}/w/out', retention-days: 3 }

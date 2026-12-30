@@ -1,0 +1,10 @@
+appId: com.promptspend.app
+---
+- scrollUntilVisible:
+    element: 'Save'
+    direction: DOWN
+- tapOn: 'Save'
+- extendedWaitUntil:
+    visible: 'Scenario saved'
+    timeout: 15000
+- tapOn: '(?i)ok'

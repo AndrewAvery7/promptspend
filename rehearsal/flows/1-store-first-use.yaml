@@ -1,0 +1,12 @@
+appId: com.promptspend.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Skip onboarding'
+    timeout: 60000
+- tapOn: 'Skip onboarding'
+- extendedWaitUntil:
+    visible: 'THE RECEIPTS BEHIND THE RATES'
+    timeout: 60000
+- runFlow: save.yaml

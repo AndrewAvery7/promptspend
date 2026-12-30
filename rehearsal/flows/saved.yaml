@@ -1,0 +1,9 @@
+appId: com.promptspend.app
+---
+- scrollUntilVisible:
+    element:
+      text: 'More actions for .*'
+      index: ${SAVED - 1}
+    direction: DOWN
+    timeout: 60000
+- takeScreenshot: ${SHOT}-saved
