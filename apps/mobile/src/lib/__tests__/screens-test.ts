@@ -17,3 +17,7 @@ test.each([...screens, '_layout'])('%s has an error screen of its own', (screen)
     /export \{ \w+ErrorBoundary as ErrorBoundary \} from '@\/components\/ErrorScreen';/,
   );
 });
+
+test('the root layout listens for errors outside any screen', () => {
+  expect(readFileSync(join(APP, '_layout.tsx'), 'utf8')).toMatch(/<SafeAreaProvider>\s*<LateErrors \/>/);
+});
