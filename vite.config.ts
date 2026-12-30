@@ -513,6 +513,8 @@ export default defineConfig(({ mode }) => {
           imageEstimator: resolve(projectRoot, 'src/chrome/image-estimator.ts'),
           // The video estimator's recalculation, loaded by the /video/ pages.
           videoEstimator: resolve(projectRoot, 'src/chrome/video-estimator.ts'),
+          // The monthly bills on /speech-to-text/, /text-to-speech/ and /reranking/.
+          unitPriceCalculator: resolve(projectRoot, 'src/chrome/unit-price-calculator.ts'),
           // Copy buttons beside citations and snippets, loaded by /price-index/.
           copyButton: resolve(projectRoot, 'src/chrome/copy-button.ts'),
           // The bill checker's page script, loaded by /check-a-bill/.
