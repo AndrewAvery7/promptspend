@@ -142,9 +142,12 @@ export function billReport(
           ({ model }) =>
             `${promoAssumption(model)} Usage from before the promotion was billed at another price.`,
         ),
-      ...bill.lines
-        .filter((line) => line.notes.length > 0)
-        .map(({ model, notes }) => `${model.displayName}: ${notes.join('; ')}.`),
+      // Once each: a model billed at two tiers has two lines.
+      ...new Set(
+        bill.lines
+          .filter((line) => line.notes.length > 0)
+          .map(({ model, notes }) => `${model.displayName}: ${notes.join('; ')}.`),
+      ),
     ],
   };
 }

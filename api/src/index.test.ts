@@ -1,6 +1,7 @@
 import { SELF, env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PricingCatalog } from '../../src/lib/pricing/types';
+import { frameable } from '../../src/lib/embed/frameable';
 import { badgeContent } from './badge';
 import { CACHE_KEY, HISTORY_CACHE_KEY, SYNC_CACHE_KEY, priceRows, type PriceRow } from './catalog';
 import { INDEXNOW_KEY } from './indexnow';
@@ -1072,5 +1073,104 @@ describe('the hosted MCP server', () => {
     expect(preflight.status).toBe(204);
     expect(preflight.headers.get('Access-Control-Allow-Methods')).toContain('POST');
     expect(preflight.headers.get('Access-Control-Allow-Headers')).toContain('Mcp-Protocol-Version');
+  });
+});
+
+describe('the calculator other sites may frame', () => {
+  const EMBED = '/embed/calculator/';
+
+  it('may be framed by anybody, and may do nothing but run its own script', async () => {
+    serveCatalog();
+    const response = await get(`${EMBED}?model=gpt-5&input=2000`);
+    const body = await response.text();
+    const policy = response.headers.get('Content-Security-Policy') ?? '';
+
+    expect(response.status).toBe(200);
+    expect(policy).toContain('frame-ancestors *');
+    expect(response.headers.get('X-Frame-Options')).toBeNull();
+    expect(policy).toContain("default-src 'none'");
+    expect(policy).toContain("form-action 'none'");
+    expect(policy).toContain('sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox');
+    expect(policy).not.toMatch(/unsafe|connect-src|allow-same-origin|https?:/);
+    expect(response.headers.get('Set-Cookie')).toBeNull();
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
+    expect(response.headers.get('Cache-Control')).toContain('no-transform');
+    // No measuring tag, and no script from anywhere else. `data-no-clarity` keeps Clarity out of a box.
+    expect(body).not.toMatch(
+      /<script[^>]+src=|googletagmanager|(?<!data-no-)clarity|facebook|licdn|ahrefs|cloudflareinsights/,
+    );
+
+    // The policy names exactly the script and style in the page, or a browser runs neither.
+    for (const [tag, directive] of [
+      ['<script>', 'script-src'],
+      ['<style>', 'style-src'],
+    ] as const) {
+      const source = body.split(tag)[1]!.split('</')[0]!;
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source));
+      const hash = btoa(String.fromCharCode(...new Uint8Array(digest)));
+      expect(policy).toContain(`${directive} 'sha256-${hash}'`);
+    }
+  });
+
+  it('is the same document whatever the address says', async () => {
+    serveCatalog();
+    const plain = await (await get(EMBED)).text();
+    const loaded = await (await get(`${EMBED}?model="><script>alert(1)</script>&input=9`)).text();
+    expect(loaded).toBe(plain);
+  });
+
+  it('is the only address that may be framed', async () => {
+    serveCatalog();
+    const others = [
+      '/',
+      '/status',
+      '/embed',
+      '/embed/',
+      '/embed/calculator/x',
+      '/embed/calculators',
+      '/embed/%63alculator',
+      '/EMBED/CALCULATOR',
+      '//embed/calculator',
+      '/v1/health',
+      '/v1/models',
+      '/v1/models/gpt-5',
+      '/v1/models/embed/calculator',
+      '/v1/providers',
+      '/v1/prices',
+      '/v1/prices.csv',
+      '/v1/changes',
+      '/badge/gpt-5.svg',
+      '/badge/gpt-5.json',
+      '/llms.txt',
+      '/openapi.json',
+      '/robots.txt',
+      '/sitemap.xml',
+      '/style.css',
+      '/t.js',
+    ];
+    for (const path of others) {
+      const response = await get(path);
+      const policy = response.headers.get('Content-Security-Policy') ?? '';
+      expect(frameable(response.headers), path).toBe(false);
+      expect(response.headers.get('X-Frame-Options'), path).toBe('DENY');
+      expect(policy, path).not.toContain('frame-ancestors *');
+      if (response.headers.get('Content-Type')?.includes('text/html'))
+        expect(policy, path).toContain("frame-ancestors 'none'");
+    }
+    const post = await SELF.fetch(`${API}${EMBED}`, { method: 'POST' });
+    expect(post.status).toBe(405);
+    expect(frameable(post.headers)).toBe(false);
+    expect(frameable((await get(EMBED)).headers)).toBe(true);
+  });
+
+  it('shows a sentence and the way to the site when the prices cannot be read', async () => {
+    originUnreachable();
+    const response = await get(EMBED);
+    const body = await response.text();
+    expect(response.status).toBe(503);
+    expect(response.headers.get('Cache-Control')).toContain('no-store');
+    expect(response.headers.get('Content-Security-Policy')).toContain('frame-ancestors *');
+    expect(body).toContain('Prices are not available right now');
+    expect(body).not.toContain('$');
   });
 });
