@@ -1,134 +1,87 @@
 /**
  * The bill checker's page script: `/check-a-bill/`.
  *
- * Everything happens in this browser. The file is read here and checked in a
- * worker (`src/lib/usage/worker.ts`); nothing about the bill is sent, stored
- * or put in the address.
+ * It puts the checker in a sealed frame and never sees the bill itself.
+ *
+ * Why a frame: the measuring tags run on this page as on every other, and
+ * hiding a box from Microsoft Clarity's recording is not enough. Clarity still
+ * sends a short code worked out from what is in the box, and an amount can be
+ * worked back from that code in seconds (found 2026-12-29).
+ *
+ * Why this frame: Clarity also records inside any frame it can open, so one of
+ * our own pages in a frame would leak the same way. `sandbox` without
+ * `allow-same-origin` gives the frame an origin of its own, and the browser then
+ * refuses every script outside it. The frame's own policy lets it load our
+ * script, styles and fonts and connect to nothing at all, so nothing inside can
+ * send the bill either. It is written with `srcdoc` because the site tells
+ * browsers never to frame a page of ours (`X-Frame-Options: DENY`).
+ *
+ * `tests/e2e/bill-privacy.spec.ts` holds the frame shut, and
+ * `tests/browsers/real-tags.spec.ts` checks it with the real tags running.
  */
-import type { BillReport, BillTable } from '@/lib/usage/report';
-import type { BillReply, BillRequest } from '@/lib/usage/worker';
+import frameScript from './bill-frame?worker&url';
+import type { FromFrame, ToFrame } from '@/lib/usage/frame-messages';
 
-let worker: Worker | undefined;
+/** Never add `allow-same-origin`. `allow-forms` is for Enter in a box: the policy stops a real submit. */
+export const FRAME_SANDBOX = 'allow-scripts allow-forms';
 
-function inWorker(request: BillRequest): Promise<BillReply> {
-  worker ??= new Worker(new URL('../lib/usage/worker.ts', import.meta.url), {
-    type: 'module',
-    name: 'bill-check',
-  });
-  return new Promise((resolve, reject) => {
-    worker!.onmessage = (event: MessageEvent<BillReply>) => resolve(event.data);
-    worker!.onerror = () => {
-      worker = undefined;
-      reject(new Error('worker'));
-    };
-    worker!.postMessage(request);
-  });
+const escaped = (text: string): string => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+
+/** The settings the page's colors hang on: `data-theme`, `data-accent` and `data-canvas`. */
+const lookOf = (doc: Document): Record<string, string> =>
+  ({ ...doc.documentElement.dataset }) as Record<string, string>;
+
+/** The frame's whole document. Its own script draws the form. */
+export function frameDocument(doc: Document, origin: string, base: string, script: string): string {
+  const assets = `${origin}${base}assets/`;
+  const policy = `default-src 'none'; script-src ${assets}; style-src ${assets}; font-src ${assets}; base-uri 'none'; form-action 'none'`;
+  const styles = [...doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')]
+    .map((link) => link.href)
+    .filter((href) => href.startsWith(assets))
+    .map((href) => `<link rel="stylesheet" href="${escaped(href)}">`);
+  const look = Object.entries(lookOf(doc)).map(([name, value]) => ` data-${name}="${escaped(value)}"`);
+  return `<!doctype html><html lang="en"${look.join('')}><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${escaped(policy)}"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bill checker</title>${styles.join('')}<script type="module" src="${escaped(origin + script)}"></script></head><body class="bc-doc" data-page="${escaped(origin)}"></body></html>`;
 }
 
-export function initBillCheck(doc: Document = document, ask = inWorker): void {
-  const text = doc.getElementById('bc-text') as HTMLTextAreaElement | null;
-  const form = doc.getElementById('bc-form') as HTMLFormElement | null;
-  const file = doc.getElementById('bc-file') as HTMLInputElement | null;
-  const out = doc.getElementById('bc-result');
-  if (!text || !form || !file || !out) return;
-  doc.getElementById('bc-needs-js')?.remove();
-  form.hidden = false;
+export function initBillCheck(doc: Document = document, win: Window = window): void {
+  const place = doc.getElementById('bc-frame');
+  const base = place?.dataset.base;
+  if (!place || !base) return;
 
-  const prompt = text.placeholder;
-  const typed = (id: string): string => (doc.getElementById(id) as HTMLInputElement | null)?.value ?? '';
-  const say = (message: string): void => {
-    out.replaceChildren(element(doc, 'p', message));
-  };
+  const frame = doc.createElement('iframe');
+  frame.setAttribute('sandbox', FRAME_SANDBOX);
+  frame.title = 'Bill checker';
+  frame.srcdoc = frameDocument(doc, win.location.origin, base, frameScript);
 
-  /** A big export would freeze a text box, so a chosen file is kept beside it. */
-  let chosen: string | null = null;
+  // `*`, because a sealed frame has no address to name. Only public prices and colors are sent.
+  const send = (message: ToFrame): void => frame.contentWindow?.postMessage(message, '*');
 
-  async function check(): Promise<void> {
-    say('Checking…');
+  const sendPrices = async (): Promise<void> => {
+    let prices: string | null = null;
     try {
-      const reply = await ask({
-        usage: chosen ?? text!.value,
-        billed: typed('bc-billed'),
-        days: typed('bc-days'),
-        prices: `${form!.dataset.base}data/pricing.json`,
-      });
-      if ('problem' in reply) say(reply.problem);
-      else out!.replaceChildren(...drawn(doc, reply.report));
+      const response = await fetch(`${base}data/pricing.json`, { cache: 'no-cache' });
+      if (response.ok) prices = await response.text();
     } catch {
-      say('The check could not start in this browser. Reload the page and try again.');
+      // Offline, or blocked: the frame says so when somebody checks a bill.
     }
-  }
-
-  function setSource(name: string | null, content: string | null): void {
-    chosen = content;
-    text!.placeholder = name === null ? prompt : `Using ${name}. Type here to use pasted text instead.`;
-  }
-
-  async function read(picked: File | undefined): Promise<void> {
-    if (!picked) return;
-    const content = await picked.text();
-    text!.value = '';
-    setSource(picked.name, content);
-    await check();
-  }
-
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    void check();
-  });
-  text.addEventListener('input', () => setSource(null, null));
-  // Emptied, so choosing the same file again checks it again.
-  file.addEventListener('change', () => void read(file.files?.[0]).then(() => (file.value = '')));
-  form.addEventListener('dragover', (event) => event.preventDefault());
-  form.addEventListener('drop', (event) => {
-    if (!event.dataTransfer?.files.length) return;
-    event.preventDefault();
-    void read(event.dataTransfer.files[0]);
-  });
-  doc.getElementById('bc-example')?.addEventListener('click', () => {
-    setSource(null, null);
-    text.value = doc.getElementById('bc-sample')?.textContent ?? '';
-    void check();
-  });
-}
-
-/** Text only: a model's name comes from somebody's file and is never markup. */
-function element(doc: Document, tag: string, text: string, className = ''): HTMLElement {
-  const el = doc.createElement(tag);
-  el.textContent = text;
-  if (className) el.className = className;
-  return el;
-}
-
-function drawn(doc: Document, report: BillReport): HTMLElement[] {
-  return [
-    element(doc, 'h2', report.heading),
-    ...(report.verdict === null ? [] : [element(doc, 'p', report.verdict, 'bc-verdict')]),
-    ...report.facts.map((fact) => element(doc, 'p', fact)),
-    ...report.tables.map((table) => drawnTable(doc, table)),
-    ...report.notes.map((note) => element(doc, 'p', note, 'muted small')),
-  ];
-}
-
-function drawnTable(doc: Document, { caption, head, rows }: BillTable): HTMLElement {
-  const wrap = element(doc, 'div', '', 'card tablewrap');
-  wrap.tabIndex = 0;
-  const table = doc.createElement('table');
-  table.append(element(doc, 'caption', caption, 'cap'));
-  // Amounts line up on the right, as on the other tables; anything in words wraps.
-  const amount = (at: number): boolean => rows.every((cells) => /^[$\d]/.test(cells[at]!));
-  const row = (tag: string, cells: string[]): HTMLElement => {
-    const tr = doc.createElement('tr');
-    tr.append(...cells.map((text, at) => element(doc, tag, text, amount(at) ? 'num' : '')));
-    if (tag === 'th') for (const cell of tr.children) cell.setAttribute('scope', 'col');
-    return tr;
+    send({ bill: 'prices', prices });
   };
-  const [thead, tbody] = [doc.createElement('thead'), doc.createElement('tbody')];
-  thead.append(row('th', head));
-  tbody.append(...rows.map((cells) => row('td', cells)));
-  table.append(thead, tbody);
-  wrap.append(table);
-  return wrap;
+
+  win.addEventListener('message', (event: MessageEvent<FromFrame>) => {
+    if (event.source !== frame.contentWindow) return;
+    const message = event.data;
+    if (message.bill === 'prices?') {
+      doc.getElementById('bc-needs-js')?.remove();
+      send({ bill: 'look', look: lookOf(doc) });
+      void sendPrices();
+    } else if (message.bill === 'height' && Number.isFinite(message.height)) {
+      frame.style.height = `${message.height}px`;
+    }
+  });
+  new MutationObserver(() => send({ bill: 'look', look: lookOf(doc) })).observe(doc.documentElement, {
+    attributes: true,
+  });
+  place.append(frame);
 }
 
 if (typeof document !== 'undefined') initBillCheck();

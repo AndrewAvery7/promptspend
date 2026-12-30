@@ -49,3 +49,19 @@ test('a generated page and its calculator work', async ({ page }) => {
   await expect(page.locator('#tc-method')).toHaveText('Exact', { timeout: 20_000 });
   await expect(page.locator('#tc-tokens')).toHaveText('401');
 });
+
+test('a bill is checked in its sealed frame', async ({ page }) => {
+  await page.goto('/check-a-bill/');
+  const frame = page.frameLocator('iframe[title="Bill checker"]');
+  await frame.getByLabel('Your usage').fill('model,input,cached,output\ngpt-6-luna,900M,300M,60M');
+  await frame.getByRole('button', { name: 'Check the bill' }).click();
+  await expect(frame.locator('#bc-result h2')).toContainText('this comes to $');
+  await frame.getByLabel('Or choose the file').setInputFiles({
+    name: 'usage.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('model,input,cached,output\nno-such-model,1M,0,1M'),
+  });
+  await expect(frame.locator('#bc-result')).toContainText('Nothing could be priced');
+  // Only a sealed frame keeps the measuring tags out: see tests/e2e/bill-privacy.spec.ts.
+  expect(await page.evaluate(() => document.querySelector('iframe')!.contentDocument)).toBeNull();
+});

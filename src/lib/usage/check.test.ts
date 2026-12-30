@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import pricing from '../../../public/data/pricing.json';
 import { Catalog } from '@/lib/pricing/catalog';
 import type { Model, PricingCatalog } from '@/lib/pricing/types';
-import { BILL_SAMPLE } from '@/lib/seo/bill-check-page';
+import { BILL_SAMPLE } from '@/lib/usage/sample';
 import { checkUsage, modelNamed } from './check';
 import { parseUsage } from './parse';
 

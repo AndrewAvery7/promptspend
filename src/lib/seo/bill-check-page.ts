@@ -2,9 +2,11 @@
  * `/check-a-bill/`: paste a usage export and see what it should have cost.
  *
  * The page is complete without its script except for the check itself: how to
- * get the file, what is compared and what a gap usually means. The script,
- * `src/chrome/bill-check.ts`, reads the file in the visitor's browser.
+ * get the file, what is compared and what a gap usually means. The boxes and the
+ * result are in a sealed frame the page's own scripts cannot open, so that the
+ * measuring tags cannot either: `src/chrome/bill-check.ts` says how and why.
  */
+import { BILL_SAMPLE } from '../usage/sample';
 import {
   absolute,
   breadcrumbHtml,
@@ -17,12 +19,6 @@ import {
 
 export const BILL_CHECK_PATH = '/check-a-bill/';
 
-/** What "Try an example" fills in: a month on three vendors' models. */
-export const BILL_SAMPLE = `model,input,cached,output
-claude-sonnet-5-6,240M,180M,12M
-gpt-6-luna,900M,300M,60M
-gemini-3.8-flash,150M,0,20M`;
-
 export function renderBillCheckPage(script: string | undefined, lastmod: string, ctx: RenderContext): string {
   const crumbs = [
     { label: 'PromptSpend', path: '/' },
@@ -30,7 +26,7 @@ export function renderBillCheckPage(script: string | undefined, lastmod: string,
   ];
   const heading = 'Check an AI bill';
   const description =
-    'Paste an OpenAI, Claude or ccusage export to see what each model should have cost, and what other models would. Your file stays in your browser.';
+    'Paste an OpenAI, Claude or ccusage export to see what each model should have cost, and what other models would. Your file and figures stay in your browser.';
   const link = (path: string, text: string): string => `<a href="${escapeHtml(href(ctx, path))}">${text}</a>`;
 
   const body = `      ${breadcrumbHtml(ctx, crumbs)}
@@ -38,26 +34,12 @@ export function renderBillCheckPage(script: string | undefined, lastmod: string,
         <h1>${heading}</h1>
         <p class="lede">
           Paste a usage export to see what each model should have cost, and what the same tokens would cost on
-          another one. Your file never leaves this browser.
+          another one. Your file, your figures and the result stay in this browser: they are kept in a sealed part
+          of the page that our visit statistics cannot read. ${link('/privacy/', 'What the site does collect')}.
         </p>
 
-        <form id="bc-form" class="card tc bc" data-base="${escapeHtml(href(ctx, '/'))}" hidden>
-          <label for="bc-text" class="tc-label">Your usage</label>
-          <textarea id="bc-text" class="tc-text" data-clarity-mask="true" rows="8" spellcheck="false" autocomplete="off" aria-describedby="bc-help" placeholder="Paste the export here, or drop the file on this box"></textarea>
-          <p id="bc-help" class="muted small">Reads the CSV from OpenAI or the Claude Console, the JSON from ccusage, or a table with the columns model, input, cached and output.</p>
-          <label for="bc-file" class="tc-label">Or choose the file</label>
-          <input id="bc-file" class="bc-file" type="file" accept=".csv,.tsv,.txt,.json,text/csv,application/json" />
-          <div class="ie-inputs">
-            <label class="ie-field"><span>What you were charged (optional)</span><input id="bc-billed" data-clarity-mask="true" inputmode="decimal" autocomplete="off" placeholder="$" /></label>
-            <label class="ie-field"><span>Days it covers (optional)</span><input id="bc-days" inputmode="numeric" autocomplete="off" placeholder="Read from the file if it has dates" /></label>
-          </div>
-          <p class="bc-actions">
-            <button type="submit" class="copy-btn bc-check">Check the bill</button>
-            <button type="button" id="bc-example" class="copy-btn">Try an example</button>
-          </p>
-        </form>
-        <p id="bc-needs-js" class="note">The check needs JavaScript, because it runs on your computer and not on ours.</p>
-        <div id="bc-result" data-clarity-mask="true" aria-live="polite"></div>
+        <div id="bc-frame" class="bc-frame" data-base="${escapeHtml(href(ctx, '/'))}"></div>
+        <p id="bc-needs-js" class="note">The check needs JavaScript, because it runs on your computer and not on ours. If the boxes do not appear, reload the page.</p>
 
         <h2 id="get-the-file">Where to get the file</h2>
         <ul>
