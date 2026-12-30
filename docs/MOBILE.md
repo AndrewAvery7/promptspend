@@ -57,7 +57,7 @@ considered live until the website deployment containing them is verified.
 
 1. Pasted prompt text stays on the device and is never included in telemetry, alerts, logs, crash metadata, or shared links.
 2. Prices are displayed only after schema validation and freshness checks.
-3. A network failure may use the last validated catalog for no more than the documented 24-hour grace period and must show a visible warning.
+3. A network failure may use the last validated catalog. Once it is 24 hours old, every screen that shows a price or a bill must say when prices were last checked, in a line that cannot be dismissed or scrolled away (owner decision 2026-12-30).
 4. No client secret, store credential, signing key, recovery code, D-U-N-S record, or private account detail is committed to Git.
 5. Token counts are labeled exact only after the tokenizer is proven against shared golden fixtures on the target runtime.
 6. Store privacy declarations must describe actual behavior, including optional push tokens and alert preferences.
@@ -76,7 +76,7 @@ considered live until the website deployment containing them is verified.
 ### Phase 1 exit
 
 - Signed development builds run on physical iOS and Android devices.
-- Catalog validation and the 24-hour stale-data boundary are proven.
+- Catalog validation and the warning on prices over 24 hours old are proven.
 - The shared cost engine matches website golden fixtures.
 - `js-tiktoken/lite` is either proven under Metro/Hermes or rejected with an explicitly labeled fallback.
 - Startup, catalog parsing, tokenization time, and representative memory use are recorded.
@@ -96,7 +96,7 @@ The SDK 58 app's current npm audit findings and risk controls are documented in 
 - The mobile catalog adapter fetches the live pricing and sync manifests on cold start, validates before use, and keeps a bounded native file cache.
 - The app reads `/data/v2/`, a copy the website build makes of the four data files. When a file changes in a way released apps cannot read, publish the new shape under the next number and keep `v2` as it was. `npm run validate:catalog`, which the daily sync runs before it publishes, reads every file with the validator each released app was built with (`apps/mobile/store/validators/`) and stops when one refuses it.
 - A model the app cannot read is left out and counted on screen; when more than one in ten is unreadable the file is refused.
-- Prices saved on the device are shown at once while the new file downloads, and checked again when the app comes back to the front after an hour or more. A failed refresh can use a validated cache only while it is under 24 hours old. At 24 hours or without any valid source, the app displays a retry state and withholds all calculated prices.
+- Prices saved on the device are shown at once while the new file downloads, and checked again when the app comes back to the front after an hour or more. A failed refresh keeps the last validated download. From 24 hours old it carries a fixed line with the day prices were last checked. Without any valid source the app displays a retry state and no calculated prices.
 - No hard-coded fallback price table is shipped in the app binary.
 - The native Estimate slice includes searchable model selection, manual token counts or private pasted-text estimation for all three workload fields, conversation-history compounding, traffic inputs, optional prompt-cache assumptions, monthly/daily/annual results, impossible-scenario warnings, and calculation disclosure.
 - Native Compare supports up to four selected models and derives pasted-text token estimates separately for each model's catalog profile before ranking costs. Pasted text is held only in screen state and is excluded from shared results.

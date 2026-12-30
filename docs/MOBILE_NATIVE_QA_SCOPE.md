@@ -40,7 +40,7 @@ actual result, and a redacted screenshot or trace for failures.
 | Corrupt storage recovery     | Notice appears; original corrupt data is not overwritten silently; recovery/retry is deliberate; malformed dates do not crash                      | Not run        |
 | Launch hydration/watchlist   | No false empty state while local data loads; unavailable pricing does not hide the fact watched models exist; View all reaches them                | Not run        |
 | Catalog network deadline     | Header success followed by a hung body times out; health failure does not block valid pricing indefinitely; malformed/alias-only data fails closed | Not run        |
-| Catalog expiry               | Foreground and background/return across the 24-hour ceiling immediately withhold expired calculations and exports; valid refresh recovers          | Not run        |
+| Catalog expiry               | Foreground and background/return across 24 hours keep prices, with the dated line on every price screen and on exports; valid refresh removes it   | Not run        |
 | Pricing parity               | Estimate/Compare use the same accepted workload, model-specific pasted-text estimates, and current-date promotional rules                          | Not run        |
 | Active draft recovery        | Cold restart restores model choices, derived counts, scale, and assumptions; raw pasted text never returns or appears in device storage            | Not run        |
 | Shared estimate links        | Valid `/estimate` links ask before replacing the draft and restore safe assumptions; cancelled, malformed, and unrelated links make no change      | Not run        |

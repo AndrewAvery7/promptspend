@@ -12,11 +12,10 @@
 import { readVideoCatalog, type VideoCatalog } from '@promptspend/core';
 import { looksLikeVideoCatalog } from '@promptspend/core/video/estimate';
 
-import { readPriceFile, skippedNotice, writePriceFile } from './priceFiles';
+import { readPriceFile, savedPricesNotice, skippedNotice, writePriceFile } from './priceFiles';
 
 const VIDEO_URL = 'https://promptspend.com/data/v2/video.json';
 const CACHE_FILE = 'promptspend-video-v1.json';
-export const VIDEO_CATALOG_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export const VIDEO_CATALOG_TIMEOUT_MS = 8_000;
 
 export interface VideoCacheEnvelope {
@@ -71,12 +70,6 @@ export function parseVideoCacheRecord(value: unknown): CachedVideoCatalog | null
   }
 }
 
-export function isVideoCatalogFresh(refreshedAt: Date | null | undefined, now = new Date()): boolean {
-  if (!refreshedAt) return false;
-  const age = now.getTime() - refreshedAt.getTime();
-  return Number.isFinite(age) && age >= 0 && age < VIDEO_CATALOG_MAX_AGE_MS;
-}
-
 const DEVICE_CACHE: MobileVideoCatalogCache = {
   read: async () => parseVideoCacheRecord(await readPriceFile(CACHE_FILE)),
   write: (envelope) => writePriceFile(CACHE_FILE, envelope),
@@ -105,17 +98,17 @@ async function fetchJson(url: string, fetcher: typeof fetch, timeoutMs: number):
   }
 }
 
-/** The video prices saved on this device, if still inside the 24-hour ceiling. */
+/** The video prices saved on this device, however old: the screen says how old. */
 export async function readSavedVideoCatalog(
-  options: Pick<LoadVideoCatalogOptions, 'cache'> & { now?: Date } = {},
+  options: Pick<LoadVideoCatalogOptions, 'cache'> = {},
 ): Promise<MobileVideoCatalogResult | null> {
   const cached = await (options.cache ?? DEVICE_CACHE).read().catch(() => null);
   const refreshedAt = cached && new Date(cached.envelope.cachedAt);
-  if (!cached || !isVideoCatalogFresh(refreshedAt, options.now)) return null;
+  if (!cached || !refreshedAt) return null;
   return {
     catalog: cached.catalog,
     source: 'cache',
-    refreshedAt: refreshedAt!,
+    refreshedAt,
     warning: skippedNotice(cached.skipped ?? []),
   };
 }
@@ -142,7 +135,7 @@ export async function loadMobileVideoCatalog(
     await cache.write({ cachedAt: now.toISOString(), video }).catch(() => undefined);
     return { catalog, source: 'network', refreshedAt: now, warning: skippedNotice(skipped) };
   } catch {
-    const saved = await readSavedVideoCatalog({ cache, now: clock() });
+    const saved = await readSavedVideoCatalog({ cache });
     if (!saved) {
       throw new Error(
         'Video prices are unavailable until PromptSpend can download a current validated catalog.',
@@ -150,12 +143,9 @@ export async function loadMobileVideoCatalog(
     }
     return {
       ...saved,
-      warning: [
-        'Live video prices could not be refreshed. Showing the last validated download.',
-        saved.warning,
-      ]
-        .filter(Boolean)
-        .join(' '),
+      warning:
+        [savedPricesNotice('video ', saved.refreshedAt, clock()), saved.warning].filter(Boolean).join(' ') ||
+        null,
     };
   }
 }

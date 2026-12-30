@@ -1,11 +1,10 @@
 import {
-  VIDEO_CATALOG_MAX_AGE_MS,
-  isVideoCatalogFresh,
   loadMobileVideoCatalog,
   parseVideoCacheRecord,
   validatedVideoCatalog,
   type MobileVideoCatalogCache,
 } from '@/data/videoCatalog';
+import { PRICES_OLD_AFTER_MS } from '@/lib/priceCheck';
 import { videoCatalogFixture } from '@/lib/testing/videoCatalogFixture';
 
 const NOW = new Date('2026-12-19T18:00:00.000Z');
@@ -126,14 +125,17 @@ describe('mobile video catalog', () => {
     expect(result.warning).toMatch(/could not be refreshed/);
   });
 
-  test('fails closed when the only copy is older than a day', async () => {
-    await expect(
-      loadMobileVideoCatalog({
-        cache: cacheAt(new Date(NOW.getTime() - VIDEO_CATALOG_MAX_AGE_MS - 1).toISOString()),
-        fetcher: failedNetwork(),
-        now: NOW,
-      }),
-    ).rejects.toThrow('Video prices are unavailable');
+  test('keeps a copy older than a day, with its own date', async () => {
+    const cachedAt = new Date(NOW.getTime() - 3 * PRICES_OLD_AFTER_MS);
+    const result = await loadMobileVideoCatalog({
+      cache: cacheAt(cachedAt.toISOString()),
+      fetcher: failedNetwork(),
+      now: NOW,
+    });
+    expect(result.source).toBe('cache');
+    expect(result.refreshedAt).toEqual(cachedAt);
+    // The line that stays on screen says the rest.
+    expect(result.warning).toBeNull();
   });
 
   test('fails closed on an HTTP error with no cached copy', async () => {
@@ -153,11 +155,5 @@ describe('mobile video catalog', () => {
     expect(parseVideoCacheRecord({ cachedAt: 'nope', video: VIDEO })).toBeNull();
     expect(parseVideoCacheRecord({ cachedAt: NOW.toISOString(), video: { section: 'text' } })).toBeNull();
     expect(parseVideoCacheRecord(null)).toBeNull();
-  });
-
-  test('freshness is under a day and never in the future', () => {
-    expect(isVideoCatalogFresh(new Date(NOW.getTime() - 1000), NOW)).toBe(true);
-    expect(isVideoCatalogFresh(new Date(NOW.getTime() + 1000), NOW)).toBe(false);
-    expect(isVideoCatalogFresh(null, NOW)).toBe(false);
   });
 });

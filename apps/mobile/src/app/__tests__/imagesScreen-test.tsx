@@ -154,6 +154,12 @@ describe('Images screen', () => {
     expect(view.getByText('Models (2 of 4)')).toBeTruthy();
   });
 
+  test('keeps image prices from days ago, with the day they were downloaded', async () => {
+    const view = await render(screen());
+    await waitFor(() => expect(view.getByTestId('image-model-list')).toBeTruthy());
+    expect(view.getByText(/^Prices last checked Dec 19.*\. Connect to update\.$/)).toBeTruthy();
+  });
+
   test('fails closed with a clear message when image prices cannot load', async () => {
     mockLoad.mockRejectedValue(
       new Error('Image prices are unavailable until PromptSpend can download a current validated catalog.'),

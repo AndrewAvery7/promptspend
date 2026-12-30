@@ -1,5 +1,7 @@
 import { Platform } from 'react-native';
 
+import { arePricesOld } from '@/lib/priceCheck';
+
 /**
  * Where the last good price downloads are kept: the app's own documents
  * folder. Until 0.2.6 they were in the cache folder, which the phone may empty
@@ -21,6 +23,21 @@ export async function writePriceFile(name: string, value: unknown): Promise<void
   new File(Paths.document, name).write(JSON.stringify(value));
   const old = new File(Paths.cache, name);
   if (old.exists) old.delete();
+}
+
+/**
+ * What goes with saved prices when the download failed. Prices over a day old
+ * have their own line that stays on screen (`components/OldPrices.tsx`), so
+ * this is only for newer ones.
+ */
+export function savedPricesNotice(
+  kind: '' | 'image ' | 'video ',
+  refreshedAt: Date,
+  now: Date,
+): string | null {
+  return arePricesOld(refreshedAt, now)
+    ? null
+    : `Live ${kind}prices could not be refreshed. Showing the last validated download.`;
 }
 
 /** Said whenever a price file held models this version of the app cannot read. */

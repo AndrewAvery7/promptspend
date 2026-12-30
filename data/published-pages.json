@@ -1884,8 +1884,8 @@
     },
     "/images/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "094e58e3e9d048"
+      "lastmod": "2026-12-30",
+      "fingerprint": "182ba6b9253d06"
     },
     "/images/alibaba-qwen-image-2-0-pro/": {
       "published": "2026-12-19",
@@ -1916,6 +1916,11 @@
       "published": "2026-12-19",
       "lastmod": "2026-12-19",
       "fingerprint": "0a82e1a5dd9773"
+    },
+    "/images/alibaba-qwen-image-3-5/": {
+      "published": "2026-12-30",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0ed7ed4812bbad"
     },
     "/images/alibaba-wan-2-7-image-pro/": {
       "published": "2026-12-19",
@@ -1964,8 +1969,8 @@
     },
     "/images/compare/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-19",
-      "fingerprint": "0532dd8807eb59"
+      "lastmod": "2026-12-30",
+      "fingerprint": "0ae202c47120c7"
     },
     "/images/compare/alibaba-qwen-image-2-0-pro-vs-google-nano-banana-2/": {
       "published": "2026-12-19",
@@ -2127,6 +2132,27 @@
       "fingerprint": "1d9d697f92226c",
       "left": "alibaba-qwen-image-3-0",
       "right": "google-nano-banana-2-1"
+    },
+    "/images/compare/alibaba-qwen-image-3-5-vs-microsoft-mai-image-2-7-flash/": {
+      "published": "2026-12-30",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0992ff548675de",
+      "left": "alibaba-qwen-image-3-5",
+      "right": "microsoft-mai-image-2-7-flash"
+    },
+    "/images/compare/alibaba-qwen-image-3-5-vs-openai-gpt-image-2-5-flare/": {
+      "published": "2026-12-30",
+      "lastmod": "2026-12-30",
+      "fingerprint": "15ce359488738c",
+      "left": "alibaba-qwen-image-3-5",
+      "right": "openai-gpt-image-2-5-flare"
+    },
+    "/images/compare/alibaba-qwen-image-3-5-vs-openai-gpt-image-2-5-sunburst/": {
+      "published": "2026-12-30",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0bf98ba9fcfcd7",
+      "left": "alibaba-qwen-image-3-5",
+      "right": "openai-gpt-image-2-5-sunburst"
     },
     "/images/compare/alibaba-wan-2-7-image-pro-vs-google-nano-banana-2/": {
       "published": "2026-12-19",

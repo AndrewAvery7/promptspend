@@ -1,10 +1,7 @@
 import { Catalog, type PricingCatalog } from '@promptspend/core';
-
-import type { MobileCatalogResult } from '@/data/catalog';
 import { modelNoticeText } from '@/components/ModelNoticeCard';
 import {
   describeModelChange,
-  isCatalogResultUsable,
   reconcileComparisonSelection,
   resolveSelectedModelId,
 } from '@/state/useLaunchState';
@@ -67,22 +64,5 @@ describe('launch catalog reconciliation', () => {
 
   test('uses one consistent fallback when a restored model no longer exists', () => {
     expect(resolveSelectedModelId(catalog, 'removed-model')).toBe('claude-sonnet-5');
-  });
-
-  test('treats a catalog as usable only inside the 24-hour window', () => {
-    const result: MobileCatalogResult = {
-      catalog,
-      refreshedAt: new Date('2026-08-15T12:00:00.001Z'),
-      source: 'cache',
-      warning: null,
-    };
-
-    expect(isCatalogResultUsable(result, new Date('2026-08-16T12:00:00.000Z'))).toBe(true);
-    expect(
-      isCatalogResultUsable(
-        { ...result, refreshedAt: new Date('2026-08-15T12:00:00.000Z') },
-        new Date('2026-08-16T12:00:00.000Z'),
-      ),
-    ).toBe(false);
   });
 });
