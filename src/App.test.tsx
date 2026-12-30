@@ -574,13 +574,66 @@ describe('the assumptions line', () => {
   it('names what the bill assumes and opens the settings behind it', async () => {
     window.history.replaceState(null, '', '/?m=claude-sonnet-5&days=22&retry=0.05');
     await renderApp();
-    const line = screen.getByText(/Assuming 5% retries · 22 days a month · answers right away/);
+    const line = screen.getByText(/Assuming 5% of requests repeated · 22 days a month · answers right away/);
     fireEvent.click(line);
     const days = await screen.findByLabelText('Days used in a month', undefined, { timeout: 5000 });
     expect(days).toHaveValue('22');
     fireEvent.change(screen.getByLabelText(/How soon do you need/), { target: { value: '24' } });
     expect(await screen.findByText(/22 days a month · batch prices/)).toBeInTheDocument();
     await waitFor(() => expect(window.location.search).toMatch(/batch=1/));
+  });
+});
+
+describe('pricing an agent run', () => {
+  const sonnetCard = async () =>
+    (await screen.findByText('Claude Sonnet 5', { selector: 'h3' })).closest('article')!;
+
+  it('shows a run and a finished task, where the cost builds up, and keeps the chat for later', async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, '', '/?m=claude-sonnet-5&sys=1000&usr=300&out=200&t=4&cpd=100');
+    await renderApp();
+    const before = (await sonnetCard()).querySelector('.cost-card__total')!.textContent;
+
+    await user.click(screen.getByRole('button', { name: 'Agent run' }));
+    // Worked by hand in src/lib/engine/agent-run.test.ts at $2 and $10 a million.
+    // The fixture's $3 and $15 are half as much again: $0.50028 x 1.5 a run.
+    await waitFor(async () => expect(await sonnetCard()).toHaveTextContent('$4,503/mo'));
+    expect(await sonnetCard()).toHaveTextContent('$0.750/run · $0.938/finished task');
+    await waitFor(() => expect(window.location.search).toMatch(/&tool=1500&/));
+    expect(await screen.findByText('Where the cost builds up')).toBeInTheDocument();
+    expect(
+      screen.getByText('Suggested limits for Claude Sonnet 5: 18 steps or $1.50 a run.'),
+    ).toBeInTheDocument();
+
+    // A search is billed by the call: 3 a run at $10 per 1,000, 200 runs, 30 days.
+    const calls = await screen.findByLabelText('Paid tool calls per run');
+    await user.clear(calls);
+    await user.type(calls, '3');
+    expect(await screen.findByText('Paid tools $180')).toBeInTheDocument();
+    // They are in the chart too: 18 steps are 1.5 x $0.97614 of tokens, and at 3
+    // calls in 12 steps they make 4.5 calls, $0.045.
+    expect(screen.getByText('$1.51')).toBeInTheDocument();
+    expect(
+      screen.getByText('Suggested limits for Claude Sonnet 5: 18 steps or $2.00 a run.'),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Chat' }));
+    await waitFor(async () =>
+      expect((await sonnetCard()).querySelector('.cost-card__total')!.textContent).toBe(before),
+    );
+    await waitFor(() => expect(window.location.search).not.toMatch(/tool=|ok=|calls=/));
+    expect(screen.queryByText('Where the cost builds up')).not.toBeInTheDocument();
+  });
+
+  it('opens a shared agent run as one', async () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/?m=claude-sonnet-5&sys=6000&usr=500&out=400&t=12&tool=1500&ok=0.8&retry=0.1&cpd=200',
+    );
+    await renderApp();
+    expect(screen.getByRole('button', { name: 'Agent run' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await sonnetCard()).toHaveTextContent('$4,503/mo');
   });
 });
 

@@ -27,7 +27,7 @@ export const menuSheet = (page: Page): Locator => page.getByRole('navigation', {
 /** Unfold the workload and traffic steps, which are summaries on a phone. */
 export async function openSteps(page: Page): Promise<void> {
   if (!isPhoneHeader(page)) return;
-  await page.getByRole('button', { name: 'Edit One conversation' }).click();
+  await page.getByRole('button', { name: 'Edit One chat or agent run' }).click();
   await page.getByRole('button', { name: 'Edit Traffic and revenue' }).click();
 }
 

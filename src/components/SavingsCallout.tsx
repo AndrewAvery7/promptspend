@@ -8,7 +8,7 @@ import { formatDay, formatMoney } from '@/lib/engine/format';
  * ends. Twelve times this month's gap once told readers to switch to a model
  * whose price was due to double four days later.
  */
-export function SavingsCallout({ rows }: { rows: readonly ComparisonRow[] }) {
+export function SavingsCallout({ rows, agent }: { rows: readonly ComparisonRow[]; agent?: boolean }) {
   const verdict = yearVerdict(rows);
   if (!verdict) return null;
   const { winner, cheapestOnlyToday } = verdict;
@@ -35,9 +35,11 @@ export function SavingsCallout({ rows }: { rows: readonly ComparisonRow[] }) {
     <div className="callout">
       <Glyph color="var(--save)" path="M12 22V2M7 7l5-5 5 5" />
       <span>
-        Switching this workload from <b>{priciest.model.displayName}</b> to <b>{winner.model.displayName}</b>{' '}
-        saves <b>{formatMoney(saving)} over the next 12 months</b>. Testing whether the cheaper model clears
-        your quality bar costs pennies.
+        Switching this {agent ? 'agent' : 'workload'} from <b>{priciest.model.displayName}</b> to{' '}
+        <b>{winner.model.displayName}</b> saves <b>{formatMoney(saving)} over the next 12 months</b>.{' '}
+        {agent
+          ? 'Check first that it finishes as many tasks.'
+          : 'Testing whether the cheaper model clears your quality bar costs pennies.'}
       </span>
     </div>
   );

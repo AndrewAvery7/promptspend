@@ -3,7 +3,14 @@ import { trackKeyEvent } from '@/lib/analytics/events';
 import type { Catalog } from '@/lib/pricing/catalog';
 import { cacheReuse, reusesHistory, reusesPrompt } from '@/lib/pricing/caching';
 import type { Model, TokenizerSpec } from '@/lib/pricing/types';
-import { priceModel, rankRows, type ComparisonRow, type PricedRow, type Workload } from '@/lib/engine/cost';
+import {
+  isAgentRun,
+  priceModel,
+  rankRows,
+  type ComparisonRow,
+  type PricedRow,
+  type Workload,
+} from '@/lib/engine/cost';
 import { defaultSelection, isSelectableId } from '@/lib/select/default-models';
 import { exampleModels, type ExampleTier } from '@/lib/select/example-models';
 import { characterMix, estimateFromMix, type CharacterMix } from '../../packages/core/src/tokenize/estimate';
@@ -93,6 +100,36 @@ const measureText = (text: string): MeasuredText => ({ hash: hashText(text), mix
 const exactKey = (tokenizer: TokenizerSpec, text: MeasuredText): string | null =>
   tokenizer.kind === 'tiktoken' ? `${tokenizer.encoding}|${text.hash}` : null;
 
+/** What describes the job itself, as opposed to its models, users and prices. */
+const SHAPE = [
+  'systemTokens',
+  'userTokens',
+  'outputTokens',
+  'turns',
+  'followUpTokens',
+  'retryRate',
+  'successRate',
+  'paidToolCalls',
+  'conversationsPerDay',
+] as const;
+type Shape = Pick<Scenario, (typeof SHAPE)[number]>;
+
+const shapeOf = (scenario: Scenario): Shape =>
+  Object.fromEntries(SHAPE.map((key) => [key, scenario[key]])) as unknown as Shape;
+
+/** A middling agent to start from. Round numbers, not measurements. */
+const AGENT_EXAMPLE: Shape = {
+  systemTokens: 6000,
+  userTokens: 500,
+  outputTokens: 400,
+  turns: 12,
+  followUpTokens: 1500,
+  retryRate: 0.1,
+  successRate: 0.8,
+  paidToolCalls: 0,
+  conversationsPerDay: 200,
+};
+
 /** At most two and a half address-bar writes a second. */
 const ADDRESS_EVERY_MS = 400;
 
@@ -115,6 +152,11 @@ export function useEstimator(catalog: Catalog) {
     ...fromLink.decoded,
     modelIds: fromLink.modelIds.length > 0 ? fromLink.modelIds : defaultSelection(catalog),
   }));
+
+  /** The chat to go back to from an agent run, or the run to go back to. */
+  const [parked, setParked] = useState<Shape>(() =>
+    isAgentRun(scenario) ? shapeOf(DEFAULT_SCENARIO) : AGENT_EXAMPLE,
+  );
 
   const [fields, setFields] = useState<Record<FieldKey, FieldState>>({
     system: { mode: 'slider', text: '' },
@@ -279,6 +321,7 @@ export function useEstimator(catalog: Catalog) {
         userTokens: tokens.user,
         outputTokens: tokens.output,
         turns: scenario.turns,
+        followUpTokens: scenario.followUpTokens,
       };
       return priceModel(model, workload, scenario, scenario);
     },
@@ -308,6 +351,26 @@ export function useEstimator(catalog: Catalog) {
       ),
     }));
   }, []);
+
+  /**
+   * Switch between a chat and an agent run. They are different jobs, so each
+   * keeps its own sizes: going back brings back what was there. A field in
+   * Paste mode goes back to its slider, or the pasted text would overwrite the
+   * sizes just brought back.
+   */
+  const setAgentRun = useCallback(
+    (on: boolean) => {
+      if (on === isAgentRun(scenario)) return;
+      setParked(shapeOf(scenario));
+      setScenario({ ...scenario, ...parked });
+      setFields((prev) => ({
+        system: { ...prev.system, mode: 'slider' },
+        user: { ...prev.user, mode: 'slider' },
+        output: { ...prev.output, mode: 'slider' },
+      }));
+    },
+    [scenario, parked],
+  );
 
   const toggleModel = useCallback(
     (id: string): { ok: boolean; reason?: string } => {
@@ -417,6 +480,7 @@ export function useEstimator(catalog: Catalog) {
 
   const reset = useCallback(() => {
     setScenario({ ...DEFAULT_SCENARIO, modelIds: defaultSelection(catalog) });
+    setParked(AGENT_EXAMPLE);
     setFields({
       system: { mode: 'slider', text: '' },
       user: { mode: 'slider', text: '' },
@@ -448,6 +512,7 @@ export function useEstimator(catalog: Catalog) {
     update,
     updateNumber,
     answerCaching,
+    setAgentRun,
     toggleModel,
     clearModels,
     applyStarter,

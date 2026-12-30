@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { openAgentRun } from './lib/agent-run';
 import { expect, test } from './lib/test';
 import { isPhoneHeader, menuSheet, openView } from './lib/nav';
 
@@ -110,6 +111,18 @@ test.describe('the app', () => {
       await expect(page.locator('main')).toBeVisible();
       // The catalog arrives over the network and most of the page is rendered
       // from it. Auditing before it lands would audit an empty shell and pass.
+      await page.waitForLoadState('networkidle');
+      await audit(page);
+    });
+  }
+});
+
+/** An agent run adds its own fields, a chart and a table that `VIEWS` never opens. */
+test.describe('an agent run', () => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`has no accessibility violations in ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await openAgentRun(page, { paidToolCalls: 2 });
       await page.waitForLoadState('networkidle');
       await audit(page);
     });

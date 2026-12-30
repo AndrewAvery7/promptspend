@@ -24,7 +24,14 @@
  * conversation history compounding quadratically - to whoever asked. Those are
  * exactly the things this project documents everyone getting wrong.
  */
-import { compareModels, effectivePricing, type Workload, type Scale } from '@/lib/engine/cost';
+import {
+  compareModels,
+  costPerSuccess,
+  effectivePricing,
+  isAgentRun,
+  type Workload,
+  type Scale,
+} from '@/lib/engine/cost';
 import { optionRates, type OptionRates } from '@/lib/pricing/options';
 import { cacheReuse } from '@/lib/pricing/caching';
 import { batchMultipliers, batchOffer } from '@/lib/pricing/batch';
@@ -370,6 +377,9 @@ export interface EstimateInput {
   shared_system_prompt?: boolean;
   off_peak_share?: number;
   retry_rate?: number;
+  /** Set for an agent run: what a tool sends back at each step after the first. */
+  tool_result_tokens?: number;
+  success_rate?: number;
   usage?: Usage;
 }
 
@@ -439,7 +449,9 @@ export function estimateCost(catalog: Catalog, generatedAt: string, input: Estim
     userTokens: input.user_tokens ?? DEFAULT_WORKLOAD.userTokens,
     outputTokens: input.output_tokens ?? DEFAULT_WORKLOAD.outputTokens,
     turns: input.turns ?? DEFAULT_WORKLOAD.turns,
+    followUpTokens: input.tool_result_tokens,
   };
+  const agent = isAgentRun(workload);
   const scale: Scale = {
     ...DEFAULT_SCALE,
     conversationsPerDay: input.conversations_per_day ?? DEFAULT_SCALE.conversationsPerDay,
@@ -463,16 +475,26 @@ export function estimateCost(catalog: Catalog, generatedAt: string, input: Estim
       output_tokens: workload.outputTokens,
       turns: workload.turns,
       conversations_per_day: scale.conversationsPerDay,
-      note:
-        `Turn N re-sends turns 1..N-1 as input, so a ${workload.turns}-turn conversation ` +
-        `bills far more input than ${workload.userTokens} tokens. This is the single most ` +
-        `common mistake in hand-rolled estimates.`,
+      ...(agent ? { tool_result_tokens: workload.followUpTokens } : {}),
+      note: agent
+        ? `An agent run: ${workload.turns} steps, each re-sending every step before it, so the last ` +
+          'costs several times the first. A conversation here is one run.'
+        : `Turn N re-sends turns 1..N-1 as input, so a ${workload.turns}-turn conversation ` +
+          `bills far more input than ${workload.userTokens} tokens. This is the single most ` +
+          `common mistake in hand-rolled estimates.`,
     },
     results: rows.map((r) => ({
       model: r.model.id,
       display_name: r.model.displayName,
       provider: catalog.providerName(r.model),
       cost_per_conversation_usd: Number(r.breakdown.total.toFixed(6)),
+      ...(agent && input.success_rate
+        ? {
+            cost_per_finished_run_usd: Number(
+              costPerSuccess(r.breakdown.total, input.success_rate)!.toFixed(6),
+            ),
+          }
+        : {}),
       cost_per_month_usd: Number(r.scaled.perMonth.toFixed(2)),
       // The next twelve months, not this month times twelve: a promotion is
       // counted only until it ends.
@@ -702,6 +724,8 @@ function validateNumbers(input: EstimateInput | CheaperInput): string | null {
     | 'reasoning_multiplier'
     | 'off_peak_share'
     | 'retry_rate'
+    | 'tool_result_tokens'
+    | 'success_rate'
     | 'min_capability';
   const fields: Array<[NumericField, number, number]> = [
     ['system_tokens', 0, 200_000],
@@ -713,6 +737,8 @@ function validateNumbers(input: EstimateInput | CheaperInput): string | null {
     ['reasoning_multiplier', 1, 5],
     ['off_peak_share', 0, 1],
     ['retry_rate', 0, 1],
+    ['tool_result_tokens', 0, 200_000],
+    ['success_rate', 0.01, 1],
     ['min_capability', 0, 100],
   ];
   for (const [field, min, max] of fields) {
