@@ -19,6 +19,8 @@ export interface ParsedUsage {
   source: 'OpenAI' | 'Claude' | 'ccusage' | 'table';
   /** One line per model and batch setting, largest first. */
   lines: UsageLine[];
+  /** The same usage split by OpenAI's service tier. Empty unless a row is on another tier than the default. */
+  tiers: UsageTier[];
   /** Days from the first dated row to the last, both included. Null without dates. */
   days: number | null;
   /** What the file says was charged, when it says. */
@@ -35,6 +37,12 @@ export interface ParsedUsage {
   sure: 'exact' | 'about' | 'at most';
 }
 
+export interface UsageTier {
+  /** As the file writes it: "default", "incentivized-tier", "batch". */
+  name: string;
+  lines: UsageLine[];
+}
+
 export interface UnreadRow {
   /** "row 5", counting the line of column names, as a spreadsheet does. */
   where: string;
@@ -46,6 +54,7 @@ export class UsageError extends Error {}
 
 /** One row before it is added up. */
 interface Row extends UsageLine {
+  tier: string;
   /** Milliseconds; the text itself when it is not a date we can read; null when there is none. */
   date: number | string | null;
   /** NaN when the file has a cost here that cannot be read; null when it has none. */
@@ -137,7 +146,7 @@ const COLUMNS = {
     'cache_creation',
     'cache_create',
   ],
-  cacheWriteLong: ['usage_input_tokens_cache_write_1h', 'cache_write_1h'],
+  cacheWriteLong: ['usage_input_tokens_cache_write_1h', 'cache_write_1h', 'input_cache_write_12h_tokens'],
   batch: ['batch'],
   tier: ['service_tier', 'usage_type'],
   date: ['usage_date_utc', 'start_time_iso', 'start_time', 'date', 'day'],
@@ -162,6 +171,15 @@ const UNSAID = new Set([
   'cache_creation',
   'cache_create',
 ]);
+
+/** Columns that split another column again, and the one each belongs to. */
+const PART_OF: Readonly<Record<string, string>> = {
+  input_text_tokens: 'input_tokens',
+  output_text_tokens: 'output_tokens',
+  input_cached_text_tokens: 'input_cached_tokens',
+  input_cache_write_30m_tokens: 'input_cache_write_tokens',
+};
+const DEFAULT_TIER = 'default';
 
 const TOTAL_ROW = /^(grand |sub-?)?totals?:?$/i;
 
@@ -235,6 +253,7 @@ function fromTable(text: string): ParsedUsage {
   const unread: UnreadRow[] = [];
   let skipped = 0;
   let nameless = 0;
+  let uneven = 0;
   let totals = 0;
   body.forEach((row, index) => {
     const leaveOut = (why: string): void => void unread.push({ where: `row ${index + 2}`, why });
@@ -248,8 +267,13 @@ function fromTable(text: string): ParsedUsage {
     const values = counts.map((column) => count(row, column));
     const wrong = values.find((value) => typeof value === 'string');
     if (wrong !== undefined) return leaveOut(String(wrong));
-    const [input, output, cacheRead, cacheWrite, cacheWriteLong] = values as number[];
+    const [input, output, cacheRead, written, cacheWriteLong] = values as number[];
     if (values.every((value) => value === 0)) return void (skipped += 1);
+    // OpenAI's count of writes has its 12-hour ones inside it; Claude's two counts are apart.
+    const longInside =
+      cacheWriteLong! > 0 && names[columns.cacheWrite] === 'input_cache_write_tokens' ? cacheWriteLong! : 0;
+    if (longInside > written!) return leaveOut('more 12-hour cache writes than cache writes');
+    const cacheWrite = written! - longInside;
 
     const cell = (column: keyof typeof COLUMNS): string | undefined => row[columns[column]];
     const model = cell('model') ?? '';
@@ -257,8 +281,15 @@ function fromTable(text: string): ParsedUsage {
       nameless += 1;
       return leaveOut('no model name');
     }
-    const cached = cacheRead! + cacheWrite! + cacheWriteLong!;
+    const cached = cacheRead! + cacheWrite + cacheWriteLong!;
     if (!beside && !unsaid && cached > input!) return leaveOut('more cached tokens than input tokens');
+    // OpenAI's own total, where the file also splits it: the split is what gets priced.
+    if (names[columns.input] === 'input_uncached_tokens' && columns.inputWithCached >= 0) {
+      const whole = count(row, 'inputWithCached');
+      if (typeof whole === 'number' && whole !== input! + cached) uneven += 1;
+    }
+    const batch = /^(true|1|yes)$/i.test(cell('batch') ?? '');
+    const tier = names[columns.tier] === 'service_tier' ? (cell('tier') ?? '').toLowerCase() : '';
     const cost = cell('cost') ?? '';
     const read = reading(cost);
     rows.push({
@@ -267,9 +298,10 @@ function fromTable(text: string): ParsedUsage {
       input: beside || unsaid ? input! : input! - cached,
       output: output!,
       cacheRead: cacheRead!,
-      cacheWrite: cacheWrite!,
+      cacheWrite,
       cacheWriteLong: cacheWriteLong!,
-      batch: /^(true|1|yes)$/i.test(cell('batch') ?? '') || /batch|flex/i.test(cell('tier') ?? ''),
+      batch: batch || /batch|flex/i.test(cell('tier') ?? ''),
+      tier: batch ? 'batch' : tier || DEFAULT_TIER,
       date: readDate(cell('date')),
       cost: isBlank(cost) ? null : read ? amount(read, mark, semicolons) : NaN,
     });
@@ -281,6 +313,7 @@ function fromTable(text: string): ParsedUsage {
   const others = names.flatMap((name, at) =>
     /(^|_)tokens(_|$)/.test(name) &&
     !used.has(at) &&
+    !names.includes(PART_OF[name] ?? '') &&
     !(COLUMNS.inputWithCached as readonly string[]).includes(name) &&
     !/total|max|limit|price|cost|per_/.test(name) &&
     body.some((row) => (reading(row[at] ?? '')?.value ?? 0) > 0)
@@ -319,6 +352,11 @@ function fromTable(text: string): ParsedUsage {
       ...(totals > 0
         ? [
             `${totals === 1 ? 'A “Total” row was' : `${totals} “Total” rows were`} left out, so nothing is counted twice.`,
+          ]
+        : []),
+      ...(uneven > 0
+        ? [
+            `In ${uneven === 1 ? 'one row' : `${uneven} rows`} the new, cached and written input do not add up to “${header![columns.inputWithCached]}”. We priced the three parts.`,
           ]
         : []),
       ...(others.length > 0
@@ -371,6 +409,7 @@ function fromJson(text: string): ParsedUsage {
       cacheWrite: cacheWrite!,
       cacheWriteLong: 0,
       batch: false,
+      tier: DEFAULT_TIER,
       date,
       cost: entry.cost == null ? null : typeof entry.cost === 'number' ? entry.cost : NaN,
     });
@@ -390,12 +429,13 @@ function total(
         : 'No rows with a model and a token count were found.',
     );
   const lines = new Map<string, UsageLine>();
+  const tiers = new Map<string, Map<string, UsageLine>>();
   const dates: number[] = [];
   let badDate: string | null = null;
   let billed = 0;
   let costs = 0;
   let badCosts = 0;
-  for (const { date, cost, ...row } of rows) {
+  for (const { date, cost, tier, ...row } of rows) {
     if (typeof date === 'number') dates.push(date);
     else badDate ??= date;
     if (Number.isNaN(cost)) badCosts += 1;
@@ -403,16 +443,22 @@ function total(
       billed += cost;
       costs += 1;
     }
-    const key = `${row.model} ${row.batch}`;
-    const line = lines.get(key);
-    if (!line) lines.set(key, row);
-    else for (const kind of KINDS) line[kind] += row[kind];
+    if (!tiers.has(tier)) tiers.set(tier, new Map());
+    for (const group of [lines, tiers.get(tier)!]) {
+      const key = `${row.model} ${row.batch}`;
+      const line = group.get(key);
+      if (!line) group.set(key, { ...row });
+      else for (const kind of KINDS) line[kind] += row[kind];
+    }
   }
   const DAY = 86_400_000;
   const day = (time: number): number => Math.floor(time / DAY);
   return {
     source,
     lines: [...lines.values()].sort((a, b) => tokensIn(b) - tokensIn(a)),
+    tiers: [...tiers.keys()].every((name) => name === DEFAULT_TIER)
+      ? []
+      : [...tiers].map(([name, group]) => ({ name, lines: [...group.values()] })),
     // A loop, not `Math.min(...dates)`: a year by the minute is half a million rows.
     days:
       dates.length > 0 && badDate === null

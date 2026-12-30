@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { OPENAI_ACTIVITY } from './openai-activity.fixture';
 import { readNumber } from './number';
 import { parseUsage, UsageError } from './parse';
 
@@ -23,6 +24,7 @@ describe('reading a usage file', () => {
       gaps: [],
       notes: [],
       sure: 'exact',
+      tiers: [],
       lines: [
         {
           model: 'claude-sonnet-5-6',
@@ -231,5 +233,50 @@ describe('reading a usage file', () => {
     const parsed = parseUsage('model,input,output,cost\na,5,5,1.50\nb,5,5,free');
     expect(parsed.billed).toBeNull();
     expect(parsed.notes.join()).toContain('no cost we can read');
+  });
+
+  it('reads OpenAI’s activity export: every tier, and no column twice', () => {
+    const parsed = parseUsage(OPENAI_ACTIVITY);
+    expect(parsed).toMatchObject({ source: 'OpenAI', days: 3, unread: [], notes: [], sure: 'exact' });
+    expect(parsed.lines).toEqual([
+      // 9M tokens in: 6M new, 2M cached, 1M written, a quarter of that for 12 hours.
+      {
+        model: 'gpt-6.2-sol',
+        input: 6_000_000,
+        output: 1_000_000,
+        cacheRead: 2_000_000,
+        cacheWrite: 750_000,
+        cacheWriteLong: 250_000,
+        batch: false,
+      },
+      { ...zero, model: 'gpt-6-luna-2026-09-01', input: 5_000_000, output: 2_000_000 },
+      { ...zero, model: 'gpt-6.2-sol', input: 1_000_000, output: 200_000, batch: true },
+    ]);
+    expect(parsed.tiers.map(({ name, lines }) => [name, lines.length])).toEqual([
+      ['default', 2],
+      ['incentivized-tier', 1],
+      ['batch', 1],
+    ]);
+  });
+
+  it('says when OpenAI’s parts do not add up to its total, and still names a column it cannot price', () => {
+    const rows = OPENAI_ACTIVITY.split('\n').slice(0, 2);
+    const at = rows[0]!.split(',').indexOf('input_tokens');
+    const audio = rows[0]!.split(',').indexOf('input_audio_tokens');
+    const cells = rows[1]!.split(',');
+    cells[at] = '9000001';
+    cells[audio] = '40';
+    const said = parseUsage([rows[0], cells.join(',')].join('\n')).notes.join(' ');
+    expect(said).toContain('In one row the new, cached and written input do not add up to “input_tokens”');
+    expect(said).toContain('Not counted: input_audio_tokens.');
+  });
+
+  it('leaves out a row with more 12-hour writes than writes', () => {
+    const text =
+      'model,input_uncached_tokens,output_tokens,input_cache_write_tokens,input_cache_write_12h_tokens\na,5,5,2,3\nb,5,5,3,2';
+    expect(parseUsage(text)).toMatchObject({
+      unread: [{ where: 'row 2', why: 'more 12-hour cache writes than cache writes' }],
+      lines: [{ model: 'b', cacheWrite: 1, cacheWriteLong: 2 }],
+    });
   });
 });

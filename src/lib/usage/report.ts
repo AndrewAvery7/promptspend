@@ -1,8 +1,8 @@
 /** What a bill check says, as text and tables ready to be drawn. */
-import { formatMoney, formatTokens } from '../engine/format';
+import { formatDay, formatGap, formatMoney, formatTokens } from '../engine/format';
 import { effectivePricing, promoAssumption } from '../engine/cost';
 import type { Catalog } from '../pricing/catalog';
-import { checkUsage } from './check';
+import { checkUsage, type Alternative, type CheckedBill } from './check';
 import { readNumber } from './number';
 import type { ParsedUsage } from './parse';
 
@@ -74,10 +74,27 @@ export function billReport(
     facts.push(`Not in the total, because we do not list them: ${bill.unknown.join(', ')}.`);
 
   const swapped = bill.lines.reduce((sum, { expected, cheapest }) => sum + (cheapest?.cost ?? expected), 0);
+  const swappedAfter = bill.lines.reduce(
+    (sum, { expected, cheapest }) => sum + (cheapest?.promo?.after ?? cheapest?.cost ?? expected),
+    0,
+  );
   if (swapped < bill.expected)
     facts.push(
-      `With each model swapped for its cheapest alternative below, the same tokens come to ${formatMoney(swapped)}.`,
+      `With each model swapped for its cheapest alternative below, the same tokens come to ${formatMoney(swapped)}${
+        swappedAfter > swapped
+          ? ` today, and ${formatMoney(swappedAfter)} once the promotional prices marked there end`
+          : ''
+      }.`,
     );
+  const tier = tierNote(bill);
+  const verdict =
+    billed === null
+      ? null
+      : incomplete
+        ? `${charged(billed, usage)}. We cannot compare the two, because this total leaves some usage out.`
+        : compared(billed, bill.expected, usage, tier);
+  // In the comparison when less was charged, since it is the likeliest reason; otherwise on its own.
+  if (tier && !verdict?.includes(tier)) facts.unshift(tier);
 
   const tables: BillTable[] = [
     {
@@ -87,18 +104,26 @@ export function billReport(
         `${model.displayName}${line.batch ? ' (batch)' : ''}`,
         formatTokens(tokens).replace(' tok', ''),
         formatMoney(expected),
-        cheapest ? `${cheapest.model.displayName}, ${formatMoney(cheapest.cost)}` : 'None cheaper',
+        cheapest ? `${cheapest.model.displayName}, ${priceOf(cheapest)}` : 'None cheaper',
       ]),
     },
   ];
+  if (bill.tiers.length > 0)
+    tables.push({
+      caption: 'The same total, by OpenAI service tier',
+      head: ['Service tier', 'At list price'],
+      rows: bill.tiers.map(({ name, expected }) => [name, formatMoney(expected)]),
+    });
   if (bill.alternatives.length > 0)
     tables.push({
       caption: 'The same tokens, all on one other model',
       head: ['Model', 'Cost', 'Difference'],
-      rows: bill.alternatives.map(({ model, cost }) => [
-        model.displayName,
-        formatMoney(cost),
-        `${formatMoney(bill.expected - cost)} less`,
+      rows: bill.alternatives.map((other) => [
+        other.model.displayName,
+        priceOf(other),
+        `${formatGap(bill.expected, other.cost)} less${
+          other.promo ? `, then ${formatGap(bill.expected, other.promo.after)} less` : ''
+        }`,
       ]),
     });
 
@@ -106,12 +131,7 @@ export function billReport(
     heading: incomplete
       ? `Incomplete total: ${formatMoney(bill.expected)} for the part we could price`
       : `At today’s list prices this comes to ${usage.sure === 'exact' ? '' : `${usage.sure} `}${formatMoney(bill.expected)}`,
-    verdict:
-      billed === null
-        ? null
-        : incomplete
-          ? `${charged(billed, usage)}. We cannot compare the two, because this total leaves some usage out.`
-          : compared(billed, bill.expected, usage),
+    verdict,
     facts,
     tables,
     notes: [
@@ -129,6 +149,35 @@ export function billReport(
   };
 }
 
+/** What an alternative costs, and what it goes to when a promotional price ends. */
+const priceOf = ({ cost, promo }: Alternative): string =>
+  `${formatMoney(cost)}${
+    promo ? ` (promotional price until ${formatDay(promo.until)}; then ${formatMoney(promo.after)})` : ''
+  }`;
+
+/** Tiers priced here as they are billed: standard rates, or the batch rates we hold. */
+const PRICED_TIERS = new Set(['default', 'standard', 'batch', 'flex']);
+
+/**
+ * What rows on another service tier mean for the total, which stays at list
+ * price: OpenAI's own page (help.openai.com, article 10306912, read 2026-12-30)
+ * says tokens it gives free for shared data show under a "data sharing
+ * incentive tier" in the usage and not as a cost. It does not name the value
+ * the export writes, so this says what the page says and lets the reader judge.
+ */
+function tierNote({ tiers, expected }: CheckedBill): string | null {
+  const said: string[] = [];
+  for (const { name, expected: cost } of tiers) {
+    if (PRICED_TIERS.has(name) || cost === 0) continue;
+    said.push(
+      name === 'incentivized-tier'
+        ? `${formatMoney(cost)} of the ${formatMoney(expected)} is on rows OpenAI marks “${name}”. OpenAI’s help pages say the free daily tokens it gives for sharing data are listed under an incentive tier and are not charged. Without those rows the total is ${formatGap(expected, cost)}.`
+        : `${formatMoney(cost)} of the ${formatMoney(expected)} is on rows OpenAI marks “${name}”. We priced them at standard rates, and OpenAI may charge another price for that tier.`,
+    );
+  }
+  return said.length > 0 ? said.join(' ') : null;
+}
+
 /** The rows the total does not have, and what was wrong with each. */
 function leftOut({ unread }: ParsedUsage): string[] {
   if (unread.length === 0) return [];
@@ -142,11 +191,11 @@ function leftOut({ unread }: ParsedUsage): string[] {
 const charged = (billed: number, { source }: ParsedUsage): string =>
   `${source === 'ccusage' ? 'ccusage worked out' : 'You were charged'} ${formatMoney(billed)}`;
 
-function compared(billed: number, expected: number, usage: ParsedUsage): string {
+function compared(billed: number, expected: number, usage: ParsedUsage, tier: string | null): string {
   const gap = billed - expected;
   const said = charged(billed, usage);
   if (Math.abs(gap) <= Math.max(expected * CLOSE, 0.01)) return `${said}. The two agree.`;
   return gap > 0
-    ? `${said}, ${formatMoney(gap)} more than that. Common reasons: tax, web searches and other tools, a faster or regional service, long prompts at a higher price, or a price that has dropped since.`
-    : `${said}, ${formatMoney(-gap)} less than that. Common reasons: credits, a negotiated discount, a free allowance, or a price that has gone up since.`;
+    ? `${said}, ${formatGap(billed, expected)} more than that. Common reasons: tax, web searches and other tools, a faster or regional service, long prompts at a higher price, or a price that has dropped since.`
+    : `${said}, ${formatGap(billed, expected)} less than that. ${tier ? `${tier} Other common reasons` : 'Common reasons'}: credits, a negotiated discount, a free allowance, or a price that has gone up since.`;
 }
