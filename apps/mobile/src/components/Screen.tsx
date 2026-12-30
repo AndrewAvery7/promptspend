@@ -112,7 +112,15 @@ export function Screen({
       <WebDocumentHead description={description} title={title} />
       <SafeAreaView edges={['top', 'right', 'left']} role="main" style={styles.safeArea}>
         <AboveKeyboard>
-          <View style={[styles.header, !side && styles.single, { paddingHorizontal: margin }]}>{header}</View>
+          <View
+            style={[
+              styles.header,
+              !side && styles.single,
+              { paddingBottom: margin > 16 ? 8 : 0, paddingHorizontal: margin },
+            ]}
+          >
+            {header}
+          </View>
           {side ? (
             <View style={styles.columns}>
               <View style={styles.main}>{page}</View>
