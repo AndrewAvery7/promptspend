@@ -1,3 +1,4 @@
+import { PLAIN_ASSUMPTIONS } from '@/lib/costAssumptions';
 import {
   addScenario,
   MAX_SAVED_SCENARIOS,
@@ -9,6 +10,7 @@ import {
 import type { SavedScenario } from '@/state/useLaunchState';
 
 const scenario = (id: string): SavedScenario => ({
+  assumptions: PLAIN_ASSUMPTIONS,
   batchEnabled: false,
   cacheEnabled: false,
   cacheSharePercent: 0,
@@ -53,6 +55,12 @@ describe('the saved-data file', () => {
 
   test('comes back exactly as it left', () => {
     expect(readSavedDataFile(savedDataFile(data))).toEqual(data);
+  });
+
+  test('from an older version comes back with the settings that version priced with', () => {
+    const { assumptions: _, ...older } = scenario('a');
+    const file = savedDataFile({ favorites: [], savedScenarios: [older] });
+    expect(readSavedDataFile(file).savedScenarios).toEqual([scenario('a')]);
   });
 
   test('carries no pasted text, even if a scenario object holds some', () => {
