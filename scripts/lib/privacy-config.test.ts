@@ -266,7 +266,9 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
     expect(kotlin).toMatch(
       /attachBaseContext\(base\)\n {4}if \(!.+\) \{\n {6}deleteDatabase\("com\.google\.android\.datatransport\.events"\)/,
     );
-    expect(swift.indexOf('google-sdks-events')).toBeGreaterThan(-1);
+    expect(swift).toMatch(
+      /moveItem\(at: caches\.appendingPathComponent\("google-sdks-events"\), to: aside\)/,
+    );
     expect(swift.indexOf('google-sdks-events')).toBeLessThan(swift.indexOf('let delegate'));
     for (const [change, once] of [
       [stopAtOnceOnAndroid, kotlin],

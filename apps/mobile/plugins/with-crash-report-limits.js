@@ -67,9 +67,13 @@ const KOTLIN = `
   }
 `;
 
+// Moved aside first, in one step: Google's code may be writing in that folder
+// already, and a delete that meets a new file stops halfway.
 const SWIFT_START = `    if UserDefaults(suiteName: "${NOTES}")?.object(forKey: "${CHOICE}") as? Bool == false,
       let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first {
-      try? FileManager.default.removeItem(at: caches.appendingPathComponent("google-sdks-events"))
+      let aside = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+      try? FileManager.default.moveItem(at: caches.appendingPathComponent("google-sdks-events"), to: aside)
+      try? FileManager.default.removeItem(at: aside)
     }
 `;
 
