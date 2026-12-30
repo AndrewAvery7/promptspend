@@ -56,6 +56,44 @@ describe('encode/decode', () => {
   });
 });
 
+describe('caching answers and timing', () => {
+  const set = {
+    ...DEFAULT_SCENARIO,
+    modelIds: ['claude-sonnet-5'],
+    cacheReuse: 'both' as const,
+    longCache: true,
+    backgroundHours: 8,
+    offPeakShare: 0.79,
+    retryRate: 0.05,
+    daysPerMonth: 22,
+  };
+
+  it('round-trips every one of them, and leaves them out of a link that uses none', () => {
+    expect(decodeScenario(encodeScenario(set))).toEqual(set);
+    expect(encodeScenario(DEFAULT_SCENARIO)).not.toMatch(/reuse|hold|wait|offpeak|retry|days/);
+  });
+
+  // The phone app of an earlier release reads `cache` and has never heard of `reuse`.
+  it('gives an older reader the nearest hit rate, and this one the exact answer', () => {
+    const query = new URLSearchParams(encodeScenario(set));
+    expect(Number(query.get('cache'))).toBeGreaterThan(0.5);
+    expect(decodeScenario(query.toString()).cachedInputShare).toBe(0);
+    query.delete('reuse');
+    expect(decodeScenario(query.toString())).toMatchObject({ cacheReuse: 'none' });
+    expect(decodeScenario(query.toString()).cachedInputShare).toBeGreaterThan(0.5);
+  });
+
+  it('ignores answers it does not know and holds the numbers in range', () => {
+    expect(decodeScenario('reuse=everything&wait=5&days=99&retry=7&offpeak=-1')).toMatchObject({
+      cacheReuse: 'none',
+      backgroundHours: 0,
+      daysPerMonth: 31,
+      retryRate: 1,
+      offPeakShare: 0,
+    });
+  });
+});
+
 describe('pasted fields', () => {
   it('records which counts came from text, and round-trips the marker', () => {
     // Without this the shared link restored slider mode at whatever the slider

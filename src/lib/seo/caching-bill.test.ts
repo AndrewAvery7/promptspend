@@ -44,7 +44,7 @@ afterEach(() => vi.useRealTimers());
 
 const set = buildPages(fixed, { asOf: NOW });
 
-function calculatorBill(modelId: string, exampleIndex: number, share: number): number {
+function calculatorBill(modelId: string, exampleIndex: number): number {
   const { profile } = set.models.find((page) => page.id === modelId)!.examples[exampleIndex]!;
   const { result } = renderHook(() => useEstimator(new Catalog(fixed)));
   act(() => {
@@ -54,31 +54,32 @@ function calculatorBill(modelId: string, exampleIndex: number, share: number): n
     result.current.updateNumber('outputTokens', profile.workload.outputTokens);
     result.current.updateNumber('turns', profile.workload.turns);
     result.current.updateNumber('conversationsPerDay', profile.scale.conversationsPerDay);
-    result.current.updateNumber('cachedInputShare', share);
+    result.current.answerCaching('history', true);
   });
   return result.current.rows[0]!.scaled.perMonth;
 }
 
 describe('the "with caching" bill', () => {
-  it('is the calculator’s bill at the share the page names, and the sum the page describes', () => {
+  it('is the calculator’s bill for the question the page names, and the sum the page describes', () => {
     const page = set.models.find((entry) => entry.id === PINNED_ID)!;
     const [chatbot, , agent] = page.examples;
     expect([cachedShare(chatbot!.profile), cachedShare(agent!.profile)]).toEqual([0.71, 0.85]);
 
-    // By hand, for one chat: 26,700 input tokens over six turns. 18,957 of them
-    // (71% of each request) are read at $0.20, 7,743 sent at $4, 852 (71% of the
-    // first request) written once at $5, and 5,400 tokens of output at $20.
-    const oneChat = (18_957 * 0.2 + 7_743 * 4 + 852 * 5 + 5_400 * 20) / 1e6;
+    // By hand, for one chat: 26,700 input tokens over six turns, in requests of
+    // 1,200, 2,500, 3,800, 5,100, 6,400 and 7,700. Each reads the one before it:
+    // 1,200 + 2,500 + 3,800 + 5,100 + 6,400 = 19,000 at $0.20. The other 7,700
+    // are new once each and written at $5, and 5,400 tokens of output cost $20.
+    const oneChat = (19_000 * 0.2 + 7_700 * 5 + 5_400 * 20) / 1e6;
     const shown = (example: typeof chatbot) => (example!.cached as { perMonth: number }).perMonth;
     expect(shown(chatbot)).toBeCloseTo(oneChat * 2_500 * 30, 6);
-    expect(shown(chatbot)).toBeCloseTo(calculatorBill(PINNED_ID, 0, 0.71), 6);
-    expect(shown(agent)).toBeCloseTo(calculatorBill(PINNED_ID, 2, 0.85), 6);
+    expect(shown(chatbot)).toBeCloseTo(calculatorBill(PINNED_ID, 0), 6);
+    expect(shown(agent)).toBeCloseTo(calculatorBill(PINNED_ID, 2), 6);
 
     const html = renderModelPage(page, CTX);
     expect(html).toContain(`With caching about <strong>${formatMoney(shown(chatbot))}</strong>`);
     expect(html).toContain('71% of the support chatbot’s input tokens and 85% of the coding agent’s');
     expect(html).toContain(
-      'One cache write per conversation is counted, for the same share of the first request.',
+      'New text on each turn is saved to the cache and billed at the write price instead of the input price.',
     );
     expect(html).not.toMatch(/whole earlier conversation/);
   });
@@ -93,7 +94,7 @@ describe('the "with caching" bill', () => {
     expect(picks.length).toBeGreaterThan(0);
     for (const page of picks) {
       const bill = page.examples[0]!.cached as { perMonth: number };
-      expect(bill.perMonth, page.path).toBeCloseTo(calculatorBill(page.id, 0, 0.71), 6);
+      expect(bill.perMonth, page.path).toBeCloseTo(calculatorBill(page.id, 0), 6);
     }
   });
 });

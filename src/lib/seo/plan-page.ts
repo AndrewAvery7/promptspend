@@ -7,13 +7,7 @@
  * and this morning's catalog. The page cannot say how much work a plan allows,
  * because the vendors do not publish it, and it says so instead of guessing.
  */
-import {
-  conversationCost,
-  effectivePricing,
-  ownCacheCeiling,
-  sessionTokens,
-  SUGGESTED_CACHE_SHARE,
-} from '../engine/cost';
+import { conversationCost, ownCacheCeiling, sessionTokens, SUGGESTED_CACHE_SHARE } from '../engine/cost';
 import { formatCount, formatDay, formatMoney, formatPercent } from '../engine/format';
 import type { Model, PricingCatalog } from '../pricing/types';
 import { blendedPricing } from './pages';
@@ -106,18 +100,6 @@ const CODING = JOBS.find((job) => job.slug === 'coding-agent')!;
 /** The most of a session that can come from its own cache. */
 const MOST_CACHED = ownCacheCeiling(CODING.workload);
 
-/**
- * A session when everything that repeats is read from cache. The engine charges
- * one write a conversation; to repeat this much, each new token has to be
- * written once, so that is what this charges.
- */
-function bestCase(model: Model, asOf: Date): number {
-  const cost = conversationCost(model, CODING.workload, { asOf, cachedInputShare: MOST_CACHED });
-  const { input, cacheWrite } = effectivePricing(model.pricing, asOf);
-  const extra = cacheWrite === undefined ? 0 : (cacheWrite - input) * cost.peakRequestTokens;
-  return cost.total - cost.cacheWriteCost + extra / 1_000_000;
-}
-
 export interface SessionPrice {
   model: Model;
   path: string | undefined;
@@ -142,7 +124,8 @@ function priceSession(
     model,
     path: paths[model.id],
     cached: cost(SUGGESTED_CACHE_SHARE),
-    best: bestCase(model, asOf),
+    // Everything new is written once, which is what the engine charges.
+    best: cost(MOST_CACHED),
     full: cost(0),
   };
 }

@@ -48,9 +48,22 @@ export const TOOLS = [
         output_tokens: { type: 'number', description: 'Typical reply. Default 350.' },
         turns: { type: 'number', description: 'Turns per conversation. Default 4.' },
         conversations_per_day: { type: 'number', description: 'Default 1000.' },
-        cached_input_share: { type: 'number', description: '0-1. Default 0.' },
+        reuse_history: { type: 'boolean', description: 'Cache earlier turns.' },
+        shared_system_prompt: { type: 'boolean', description: 'Cached across conversations.' },
+        cached_input_share: {
+          type: 'number',
+          description: 'Measured hit rate 0-1, instead of those two.',
+        },
         reasoning_multiplier: { type: 'number', description: 'Bill output at this multiple. Default 1.' },
         use_batch_api: { type: 'boolean', description: 'Apply batch discounts.' },
+        off_peak_share: { type: 'number', description: '0-1.' },
+        retry_rate: { type: 'number', description: '0-1.' },
+        tool_result_tokens: {
+          type: 'number',
+          description:
+            'Makes it an agent run: user_tokens is the task, turns are steps, and each later step adds this much tool output.',
+        },
+        success_rate: { type: 'number', description: 'Agent runs that finish, 0-1.' },
         usage: {
           type: 'object',
           description:

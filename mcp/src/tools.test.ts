@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { Catalog } from '@/lib/pricing/catalog';
 import { SERVER_INFO } from './schema';
-import { compareModels } from '@/lib/engine/cost';
+import { compareModels, type EngineOptions, type Scale } from '@/lib/engine/cost';
 import type { Model, PricingCatalog } from '@/lib/pricing/types';
 import { estimateCost, findCheaper, getPrice, getPriceOn, resolveModel } from './tools';
 import type { HistoryRow, PriceHistory } from '@/lib/pricing/history';
@@ -206,6 +206,52 @@ describe('estimate_cost — the thing a price lookup cannot answer', () => {
     }
   });
 
+  it('answers the two caching questions and counts retries as the calculator does', () => {
+    const workload = { systemTokens: 2000, userTokens: 150, outputTokens: 350, turns: 4 };
+    const cost = (input: object) =>
+      (
+        estimateCost(catalog, AT, { models: ['gpt-test-pro'], system_tokens: 2000, ...input }) as {
+          results: { cost_per_month_usd: number }[];
+        }
+      ).results[0]!.cost_per_month_usd;
+    const engine = (options: Partial<EngineOptions>) =>
+      compareModels(
+        [catalog.get('gpt-test-pro')!],
+        workload,
+        { conversationsPerDay: 1000 } as Scale,
+        options,
+      )[0]!.scaled.perMonth;
+
+    expect(cost({ reuse_history: true })).toBeCloseTo(engine({ cacheReuse: 'history' }), 2);
+    expect(cost({ reuse_history: true, shared_system_prompt: true })).toBeCloseTo(
+      engine({ cacheReuse: 'both' }),
+      2,
+    );
+    expect(cost({ retry_rate: 0.1 })).toBeCloseTo(cost({}) * 1.1, 1);
+    // A measured hit rate is a better answer than either question.
+    expect(cost({ cached_input_share: 0.4, reuse_history: true })).toBe(cost({ cached_input_share: 0.4 }));
+  });
+
+  it('prices an agent run, and what a finished one costs', () => {
+    const run = {
+      models: ['deepseek-test-v9'],
+      system_tokens: 6000,
+      user_tokens: 500,
+      output_tokens: 400,
+      turns: 12,
+      tool_result_tokens: 1500,
+      success_rate: 0.8,
+    };
+    const { input, output } = catalog.get('deepseek-test-v9')!.pricing;
+    // 12 x 6,500 + 1,900 x 66 = 203,400 tokens in, and 12 x 400 = 4,800 out.
+    const byHand = (203_400 * input + 4_800 * output) / 1e6;
+    const { results } = estimateCost(catalog, AT, run) as {
+      results: { cost_per_conversation_usd: number; cost_per_finished_run_usd: number }[];
+    };
+    expect(results[0]!.cost_per_conversation_usd).toBeCloseTo(byHand, 5);
+    expect(results[0]!.cost_per_finished_run_usd).toBeCloseTo(byHand / 0.8, 5);
+  });
+
   it('ranks cheapest first and reports the multiple', () => {
     const r = estimateCost(catalog, AT, {
       models: ['gpt-test-pro', 'deepseek-test-v9'],
@@ -315,6 +361,7 @@ describe('tool argument validation', () => {
     { models: ['gpt-test-pro'], conversations_per_day: -1 },
     { models: ['gpt-test-pro'], cached_input_share: 1.1 },
     { models: ['gpt-test-pro'], reasoning_multiplier: 6 },
+    { models: ['gpt-test-pro'], retry_rate: 2 },
   ])('rejects unsafe numeric input %#', (input) => {
     expect(estimateCost(catalog, AT, input)).toHaveProperty('error');
   });

@@ -1,7 +1,8 @@
-import type { Model, Pricing } from '../pricing/types';
+import type { Model, Pricing, RateOption } from '../pricing/types';
 import { effectivePricing } from '../pricing/effective';
 import { withScheduled } from '../pricing/options';
 import { batchMultipliers, batchOffer, type BatchMultipliers } from '../pricing/batch';
+import { cacheMinimumTokens, reusesHistory, reusesPrompt, type CacheReuse } from '../pricing/caching';
 import { formatDay } from './format';
 import { costPico, isExactCost, picoToDollars } from './money';
 
@@ -14,15 +15,38 @@ export interface Workload {
   outputTokens: number;
   /** Turns in a single conversation; turn N re-sends turns 1..N-1 as input. */
   turns: number;
+  /** New input at each turn after the first, where that is not another user
+   *  message. Set, it makes this an agent run: the user message is the task,
+   *  a turn is a step, and this is what a tool sends back at each one. */
+  followUpTokens?: number;
 }
 
+/** An agent run rather than a conversation. */
+export const isAgentRun = (w: Workload): boolean => w.followUpTokens !== undefined;
+
 export interface EngineOptions {
-  /** Fraction of input tokens (0–1) assumed to be served from prompt cache. */
+  /** Fraction of every request (0–1) read from the prompt cache: a hit rate
+   *  somebody measured. The rest is what gets written. */
   cachedInputShare: number;
+  /** What the cache is used for, worked out turn by turn. Used instead of
+   *  `cachedInputShare` unless it is 'none'. */
+  cacheReuse: CacheReuse;
+  /** Pay the vendor's higher write price to keep the cache for hours. */
+  longCache: boolean;
   /** Bill output at this multiple to account for hidden reasoning tokens. */
   reasoningMultiplier: number;
   /** Apply the provider's batch-API discount where one is published. */
   useBatchApi: boolean;
+  /** Hours an answer can wait, for a vendor that sells a background rate. */
+  backgroundHours: number;
+  /** Fraction of the work (0–1) done in a vendor's off-peak hours. */
+  offPeakShare: number;
+  /** Fraction of requests (0–1) that fail and are sent, and billed, again. */
+  retryRate: number;
+  /** Tool calls in one conversation or run that a vendor bills by the call. */
+  paidToolCalls: number;
+  /** What those calls cost, in US dollars per 1,000. */
+  toolCallPrice: number;
   /** Date used to decide whether promotional pricing is still in effect. */
   asOf: Date;
 }
@@ -38,8 +62,15 @@ export interface EngineOptions {
  */
 export const DEFAULT_OPTIONS: Omit<EngineOptions, 'asOf'> = {
   cachedInputShare: 0,
+  cacheReuse: 'none',
+  longCache: false,
   reasoningMultiplier: 1,
   useBatchApi: false,
+  backgroundHours: 0,
+  offPeakShare: 0,
+  retryRate: 0,
+  paidToolCalls: 0,
+  toolCallPrice: 10,
 };
 
 /** The cache share applied when the visitor switches caching on. */
@@ -67,6 +98,9 @@ export interface SessionTokens {
  *   input  = T·(system + user) + (user + output)·T·(T−1)/2
  *   output = T·output
  *
+ * In an agent run the user message is sent once and each later turn brings a
+ * tool result instead, so `user` in the second term is that result.
+ *
  * The second term is why long conversations get expensive faster than people
  * expect: it grows with the square of the turn count.
  */
@@ -76,15 +110,19 @@ export function sessionTokens(w: Workload): SessionTokens {
   const user = Math.max(0, w.userTokens);
   const output = Math.max(0, w.outputTokens);
 
-  const historyPairs = (turns * (turns - 1)) / 2;
-  const historyTokens = historyPairs * (user + output);
+  const added = followUp(w) + output;
+
+  const inputTokens = turns * (system + user) + ((turns * (turns - 1)) / 2) * added;
   return {
-    inputTokens: turns * (system + user) + historyTokens,
+    inputTokens,
     outputTokens: turns * output,
-    historyTokens,
-    peakRequestTokens: system + user + (turns - 1) * (user + output),
+    // All of it except the instructions and what each turn sends for the first time.
+    historyTokens: inputTokens - turns * system - user - (turns - 1) * followUp(w),
+    peakRequestTokens: system + user + (turns - 1) * added,
   };
 }
+
+const followUp = (w: Workload): number => Math.max(0, w.followUpTokens ?? w.userTokens);
 
 /**
  * The most of a conversation's input that can come from its own cache.
@@ -98,6 +136,21 @@ export function ownCacheCeiling(w: Workload): number {
   const { inputTokens, peakRequestTokens } = sessionTokens(w);
   // Every token in the last request was sent fresh exactly once.
   return inputTokens > 0 ? 1 - peakRequestTokens / inputTokens : 0;
+}
+
+/**
+ * The share of a conversation's input that `reuse` reads from the cache, as one
+ * number, for software that only takes a hit rate. `minimum` is left out, so on
+ * a vendor that will not cache short requests the true share is lower.
+ */
+export function reuseShare(w: Workload, reuse: CacheReuse): number {
+  const { inputTokens } = sessionTokens(w);
+  if (inputTokens <= 0) return 0;
+  const systemReads = reusesHistory(reuse) ? 1 : Math.max(1, Math.floor(w.turns));
+  return (
+    (reusesHistory(reuse) ? ownCacheCeiling(w) : 0) +
+    (reusesPrompt(reuse) ? (Math.max(0, w.systemTokens) * systemReads) / inputTokens : 0)
+  );
 }
 
 /** Whether one request is billed at the model's long-context rates. */
@@ -146,6 +199,27 @@ function longContextRates(pricing: Pricing): RateSet | null {
   };
 }
 
+/** The write price for a cache kept for hours, as a multiple of the usual one. */
+function longCacheMultiple(pricing: Pricing): number | undefined {
+  if (pricing.cacheWrite1h !== undefined && pricing.cacheWrite) {
+    return pricing.cacheWrite1h / pricing.cacheWrite;
+  }
+  return pricing.rateOptions?.find((option) => option.applies === 'cacheWrite')?.multiplier;
+}
+
+/** The cheapest background rate whose wait fits inside `hours`. */
+function backgroundRate(pricing: Pricing, hours: number): RateOption | undefined {
+  return pricing.rateOptions
+    ?.filter((option) => Number(/^Background, (\d+)-hour/.exec(option.label)?.[1] ?? Infinity) <= hours)
+    .sort((a, b) => a.multiplier - b.multiplier)[0];
+}
+
+const offPeakRate = (pricing: Pricing): RateOption | undefined =>
+  pricing.rateOptions?.find((option) => option.label === 'Off-peak');
+
+/** 5 × 1.6 and the like: a multiplied price, without the binary tail. */
+const tidy = (value: number): number => Number(value.toPrecision(12));
+
 function discounted(rates: RateSet, multipliers: BatchMultipliers): RateSet {
   const { rates: multiplier, cachedInput } = multipliers;
   return {
@@ -159,16 +233,27 @@ function discounted(rates: RateSet, multipliers: BatchMultipliers): RateSet {
 export interface CostBreakdown extends SessionTokens {
   /** Output tokens actually billed after a reasoning multiplier is applied. */
   billedOutputTokens: number;
+  /** Input tokens read from the prompt cache across the whole conversation. */
+  cachedTokens: number;
   /** What input would have cost with no caching. */
   inputCostUncached: number;
-  /** What input actually costs after the cache assumption. */
+  /** What input costs after the cache assumption, apart from the tokens written
+   *  to the cache, which are in `cacheWriteCost`. */
   inputCost: number;
-  /** What it costs to *write* the cached prefix, where a rate is published. */
+  /** Input tokens written to the cache, at the write price. That price replaces
+   *  the input price for them; it is not added to it. */
   cacheWriteCost: number;
   /** Net saving from caching: uncached input minus (cached input + writes). */
   cacheSavings: number;
   outputCost: number;
+  /** Tools the vendor bills by the call, web search for one. */
+  toolCost: number;
+  /** What each turn costs on its own, in order, before those tools. */
+  turnCosts: number[];
   total: number;
+  /** What the published rates were multiplied by: batch, a background or an
+   *  off-peak price. `cacheWrite` is null where writing is not charged for. */
+  multipliers: { rates: number; cachedInput: number; cacheWrite: number | null };
   /** Requests in this conversation billed at the long-context tier. */
   longContextTurns: number;
   /** Human-readable notes about every non-published number used. */
@@ -201,23 +286,37 @@ export function conversationCost(
   if (pricing !== listed) {
     assumptions.push(promoAssumption(model));
   }
+  const caching = opts.cacheReuse !== 'none' || opts.cachedInputShare > 0;
+  let batch: BatchMultipliers = { rates: 1, cachedInput: 1 };
   if (pricing.ratesApply !== undefined) {
-    const cheaper = (pricing.rateOptions ?? []).find((option) => option.applies === 'all');
+    const cheaper = offPeakRate(pricing);
+    const quiet = cheaper ? clamp01(opts.offPeakShare) : 0;
+    if (cheaper && quiet > 0) {
+      const blended = tidy(1 - quiet * (1 - cheaper.multiplier));
+      batch = { rates: blended, cachedInput: blended };
+    }
     assumptions.push(
       `Priced at ${model.displayName}’s ${lowerFirst(pricing.ratesApply)}.` +
         (cheaper
-          ? ` ${cheaper.label} costs ${Math.round((1 - cheaper.multiplier) * 100)}% less and is not assumed.`
+          ? ` ${cheaper.label} costs ${percentOff(cheaper)}% less and is ${quiet > 0 ? `used for ${Math.round(quiet * 100)}% of the work` : 'not assumed'}.`
           : ''),
     );
   }
-
-  let batch: BatchMultipliers = { rates: 1, cachedInput: 1 };
+  if (opts.backgroundHours > 0 && !opts.useBatchApi) {
+    const slower = backgroundRate(pricing, opts.backgroundHours);
+    if (slower) batch = { rates: slower.multiplier, cachedInput: slower.multiplier };
+    assumptions.push(
+      slower
+        ? `${slower.label}: ${percentOff(slower)}% off ${model.displayName}.`
+        : `No price for waiting ${opts.backgroundHours} hours on file for ${model.displayName}, so its full rates are used.`,
+    );
+  }
   if (opts.useBatchApi) {
     const offer = batchOffer(pricing);
     if (offer.state === 'offered') {
       batch = batchMultipliers(pricing);
       assumptions.push(`Batch API discount of ${offer.percentOff}% applied to ${model.displayName}.`);
-      if (opts.cachedInputShare > 0 && pricing.cachedInput !== undefined && batch.cachedInput === 1) {
+      if (caching && pricing.cachedInput !== undefined && batch.cachedInput === 1) {
         assumptions.push(`No further batch discount is assumed on cached input for ${model.displayName}.`);
       }
     } else if (offer.state === 'none') {
@@ -229,23 +328,46 @@ export function conversationCost(
     }
   }
 
-  const standard = discounted(baseRates(pricing), batch);
+  // A cache write is priced for the short life unless the longer one is asked
+  // for. Google's write price does not apply to batch work.
+  const longWrite = opts.longCache ? longCacheMultiple(pricing) : undefined;
+  const freeWrite = opts.useBatchApi && model.providerId === 'google';
+  const written = (rates: RateSet): RateSet => ({
+    ...rates,
+    cacheWrite:
+      rates.cacheWrite === undefined || freeWrite ? undefined : tidy(rates.cacheWrite * (longWrite ?? 1)),
+  });
+  const standard = discounted(written(baseRates(pricing)), batch);
   const longTier = longContextRates(pricing);
-  const long = longTier ? discounted(longTier, batch) : null;
+  const long = longTier ? discounted(written(longTier), batch) : null;
 
   const cachedShare = clamp01(opts.cachedInputShare);
+  const shareOnly = opts.cacheReuse === 'none';
+  // One turn has no conversation so far, so nobody would pay to save it.
+  const history = reusesHistory(opts.cacheReuse) && Math.floor(workload.turns) > 1;
+  const canCache = caching && pricing.cachedInput !== undefined;
+  const minimum = shareOnly ? 0 : cacheMinimumTokens(model);
   const reasoningMultiplier = Math.max(1, opts.reasoningMultiplier);
 
   const turns = Math.max(1, Math.floor(workload.turns));
   const system = Math.max(0, workload.systemTokens);
   const user = Math.max(0, workload.userTokens);
   const output = Math.max(0, workload.outputTokens);
+  const added = followUp(workload) + output;
+  const agent = isAgentRun(workload);
+  const [unit, turnWord] = agent ? ['run', 'step'] : ['conversation', 'turn'];
+  const turnPico: number[] = [];
 
   let inputPico = 0;
   let inputUncachedPico = 0;
+  let cacheWritePico = 0;
   let outputPico = 0;
+  let cachedTokens = 0;
   let billedOutputTokens = 0;
   let longContextTurns = 0;
+  let tooShort = false;
+  let writesPriced = false;
+  let writesUnpriced = false;
   let exact = true;
 
   const charge = (count: number, rate: number): number => {
@@ -257,52 +379,101 @@ export function conversationCost(
   // Per turn rather than in aggregate: the long-context tier is a property of a
   // single request, so a conversation can start on the standard rate and cross
   // over partway through. Aggregating first would price every turn wrong.
+  let lastCached = 0;
   for (let turn = 1; turn <= turns; turn += 1) {
-    const requestInput = system + user + (turn - 1) * (user + output);
+    const requestInput = system + user + (turn - 1) * added;
+    const before = inputPico + cacheWritePico + outputPico;
     const useLong = long !== null && usesLongContextTier(pricing, requestInput);
     if (useLong) longContextTurns += 1;
     const rates = useLong ? long : standard;
 
-    const cachedTokens = Math.round(requestInput * cachedShare);
-    const freshTokens = requestInput - cachedTokens;
-    const cachedRate = rates.cachedInput ?? rates.input;
+    // Every token is billed once: read from the cache, written to it, or
+    // neither. Anthropic, OpenAI (from GPT-5.6) and, from January 12, 2027,
+    // Google charge the write price in place of the input price, on every turn:
+    // "System through User(2) read from cache; Asst(2) + User(3) written to
+    // cache" (Anthropic); "cache-write pricing is not an additive fee" (OpenAI).
+    let read = 0;
+    let write = 0;
+    if (canCache && shareOnly) {
+      read = Math.round(requestInput * cachedShare);
+      write = requestInput - read;
+    } else if (canCache) {
+      if (reusesPrompt(opts.cacheReuse) && system >= minimum) read = system;
+      if (history) {
+        read = Math.max(read, lastCached);
+        if (requestInput >= minimum) {
+          write = requestInput - read;
+          lastCached = requestInput;
+        }
+      }
+      if (requestInput < minimum || (!history && system < minimum)) tooShort = true;
+    }
+    cachedTokens += read;
 
     inputUncachedPico += charge(requestInput, rates.input);
-    inputPico += charge(freshTokens, rates.input) + charge(cachedTokens, cachedRate);
+    inputPico +=
+      charge(requestInput - read - write, rates.input) + charge(read, rates.cachedInput ?? rates.input);
+    if (rates.cacheWrite === undefined) {
+      writesUnpriced ||= write > 0;
+      inputPico += charge(write, rates.input);
+    } else {
+      writesPriced ||= write > 0;
+      cacheWritePico += charge(write, rates.cacheWrite);
+    }
     const billedOutput = Math.round(output * reasoningMultiplier);
     billedOutputTokens += billedOutput;
     outputPico += charge(billedOutput, rates.output);
+    turnPico.push(inputPico + cacheWritePico + outputPico - before);
   }
 
-  // The cached prefix has to be written before it can be read. Both OpenAI and
-  // Anthropic charge 1.25x base input for that write. Modelled as one write per
-  // conversation: the prefix is stable within a session, which is the case the
-  // cache assumption is about.
-  let cacheWritePico = 0;
-  if (cachedShare > 0) {
-    const prefix = Math.round((system + user) * cachedShare);
-    const prefixUsesLongTier = long !== null && usesLongContextTier(pricing, system + user);
-    const writeRates = prefixUsesLongTier ? long : standard;
-    if (writeRates.cacheWrite !== undefined) {
-      cacheWritePico = charge(prefix, writeRates.cacheWrite);
+  // OpenAI (from GPT-5.6) and Google (from January 12, 2027) save every request
+  // long enough to be worth it unless told not to, so a bill without caching is
+  // one somebody has to ask for.
+  const writeRate = standard.cacheWrite;
+  if (
+    !writesPriced &&
+    writeRate !== undefined &&
+    (model.providerId === 'openai' || model.providerId === 'google') &&
+    tokens.peakRequestTokens >= cacheMinimumTokens(model)
+  ) {
+    assumptions.push(
+      `${model.displayName} saves requests to its cache unless told not to, at $${writeRate}/1M in place of $${standard.input}. This estimate assumes that is turned off.`,
+    );
+  }
+
+  if (caching) {
+    if (writesPriced) {
       assumptions.push(
-        `One cache write per conversation, at the provider’s published ${prefixUsesLongTier ? 'long-context ' : ''}write rate.`,
+        `${model.displayName} charges its published ${longWrite ? 'long-lived ' : ''}write rate, instead of the input rate, for new input saved to the cache.`,
       );
-    } else if (prefix > 0) {
+    } else if (writesUnpriced) {
       assumptions.push(
-        'Cache writes are not modelled for this model — no published write rate, so the real bill is a little higher.',
+        `No charge for writing the cache is on file for ${model.displayName}, so new input is billed at the input rate.`,
       );
     }
     const change = pricing.scheduled;
-    if (change?.cacheWrite !== undefined && prefix > 0) {
+    if (change?.cacheWrite !== undefined && writesUnpriced && !opts.useBatchApi) {
       assumptions.push(
         `From ${formatDay(change.from)} ${model.displayName} charges $${change.cacheWrite}/1M to write the cache. The figure for the next 12 months includes it.`,
       );
     }
-  }
-
-  if (cachedShare > 0) {
-    assumptions.push(`${Math.round(cachedShare * 100)}% of input tokens assumed to hit the cache.`);
+    if (tooShort) {
+      assumptions.push(
+        `${model.displayName} caches nothing shorter than ${minimum.toLocaleString('en-US')} tokens, so anything shorter is billed in full.`,
+      );
+    }
+    if (shareOnly) {
+      assumptions.push(`${Math.round(cachedShare * 100)}% of input tokens assumed to hit the cache.`);
+    } else {
+      if (history) {
+        assumptions.push(`Each ${turnWord} reads the ${unit} so far from the cache.`);
+      }
+      if (reusesPrompt(opts.cacheReuse)) {
+        assumptions.push(
+          `The ${agent ? 'instructions and tool list are' : 'system prompt is'} always in the cache already. Saving ${agent ? 'them' : 'it'} again after a quiet spell is not counted.`,
+        );
+      }
+    }
     if (pricing.cachedInput === undefined) {
       // Inventing a discount here is what makes a calculator flattering rather
       // than useful. If the provider does not publish a cached rate, the honest
@@ -322,7 +493,7 @@ export function conversationCost(
   }
   if (longContextTurns > 0 && pricing.longContext) {
     assumptions.push(
-      `${longContextTurns} of ${turns} turns ${pricing.longContext.thresholdInclusive ? 'reach' : 'exceed'} ${formatTokens(pricing.longContext.thresholdTokens)} input tokens and are billed at this model’s long-context rates.`,
+      `${longContextTurns} of ${turns} ${turnWord}s ${pricing.longContext.thresholdInclusive ? 'reach' : 'exceed'} ${formatTokens(pricing.longContext.thresholdTokens)} input tokens and are billed at this model’s long-context rates.`,
     );
   } else if (long === null && tokens.peakRequestTokens > 272_000) {
     assumptions.push(
@@ -339,12 +510,12 @@ export function conversationCost(
 
   if (tokens.peakRequestTokens + generated > model.contextWindow) {
     warnings.push(
-      `The largest turn needs ${formatTokens(tokens.peakRequestTokens + generated)} tokens${withReasoning}, past ${model.displayName}’s ${formatTokens(model.contextWindow)} context window — this conversation could not actually run.`,
+      `The largest ${turnWord} needs ${formatTokens(tokens.peakRequestTokens + generated)} tokens${withReasoning}, past ${model.displayName}’s ${formatTokens(model.contextWindow)} context window — this ${agent ? 'run could not finish' : 'conversation could not actually run'}.`,
     );
   }
   if (model.maxInput !== undefined && tokens.peakRequestTokens > model.maxInput) {
     warnings.push(
-      `The largest turn needs ${formatTokens(tokens.peakRequestTokens)} input tokens, past ${model.displayName}’s ${formatTokens(model.maxInput)} input ceiling.`,
+      `The largest ${turnWord} needs ${formatTokens(tokens.peakRequestTokens)} input tokens, past ${model.displayName}’s ${formatTokens(model.maxInput)} input ceiling.`,
     );
   }
   if (model.maxOutput !== undefined && generated > model.maxOutput) {
@@ -353,6 +524,24 @@ export function conversationCost(
     );
   }
 
+  const retryRate = clamp01(opts.retryRate);
+  if (retryRate > 0) {
+    assumptions.push(
+      `${Math.round(retryRate * 100)}% of ${agent ? 'steps' : 'requests'} are run again, and both attempts are paid for.`,
+    );
+    const again = (pico: number) => Math.round(pico * (1 + retryRate));
+    inputUncachedPico = again(inputUncachedPico);
+    inputPico = again(inputPico);
+    cacheWritePico = again(cacheWritePico);
+    outputPico = again(outputPico);
+  }
+  // A tool that is paid by the call has its own price, which no token discount
+  // touches. A step sent again is assumed to reuse the answer it already has.
+  const toolCalls = Math.max(0, opts.paidToolCalls);
+  const toolPico = Math.round(toolCalls * Math.max(0, opts.toolCallPrice) * 1e9);
+  if (toolPico > 0) {
+    assumptions.push(`${toolCalls} paid tool calls a ${unit} at $${opts.toolCallPrice} per 1,000.`);
+  }
   const inputCostUncached = picoToDollars(inputUncachedPico);
   const inputCost = picoToDollars(inputPico);
   const cacheWriteCost = picoToDollars(cacheWritePico);
@@ -360,13 +549,21 @@ export function conversationCost(
 
   return {
     ...tokens,
+    cachedTokens,
     inputCostUncached,
     inputCost,
     cacheWriteCost,
     cacheSavings: picoToDollars(inputUncachedPico - inputPico - cacheWritePico),
     outputCost,
     billedOutputTokens,
-    total: picoToDollars(inputPico + cacheWritePico + outputPico),
+    toolCost: picoToDollars(toolPico),
+    turnCosts: turnPico.map((pico) => picoToDollars(Math.round(pico * (1 + retryRate)))),
+    total: picoToDollars(inputPico + cacheWritePico + outputPico + toolPico),
+    multipliers: {
+      rates: batch.rates,
+      cachedInput: batch.cachedInput,
+      cacheWrite: freeWrite ? null : tidy(batch.rates * (longWrite ?? 1)),
+    },
     longContextTurns,
     assumptions,
     warnings,
@@ -396,6 +593,14 @@ export interface ScaledCost {
   margin: number | null;
   /** Conversations/day at which AI cost consumes all revenue. Null if never. */
   breakEvenConversationsPerDay: number | null;
+}
+
+/**
+ * What one finished task costs when only some runs finish it. The failed runs
+ * are paid for too, so they land on the ones that worked. Null when none do.
+ */
+export function costPerSuccess(perRun: number, successRate: number): number | null {
+  return successRate > 0 ? perRun / Math.min(1, successRate) : null;
 }
 
 export function costAtScale(perConversation: number, scale: Scale): ScaledCost {
@@ -470,7 +675,8 @@ export function yearAhead(
     costAtScale(conversationCost(model, workload, { ...options, asOf: date }).total, scale);
   const today = at(asOf);
   const startOfToday = Math.floor(asOf.getTime() / DAY_MS) * DAY_MS;
-  const yearDays = (scale.daysPerMonth ?? 30) * MONTHS_AHEAD;
+  const daysPerMonth = scale.daysPerMonth ?? 30;
+  const yearDays = daysPerMonth * MONTHS_AHEAD;
   const { intro, scheduled } = model.pricing;
   const promoted = intro !== undefined && effectivePricing(model.pricing, asOf) !== model.pricing;
   const promoEnds = promoted ? Date.parse(`${intro.until}T00:00:00Z`) + DAY_MS : null;
@@ -486,7 +692,8 @@ export function yearAhead(
   let begins = 0;
   let perDay = today.perDay;
   for (const day of moves) {
-    const ends = Math.min(Math.round((day - startOfToday) / DAY_MS), yearDays);
+    // A month with fewer working days has fewer billed days before the change.
+    const ends = Math.min((Math.round((day - startOfToday) / DAY_MS) * daysPerMonth) / 30, yearDays);
     total += perDay * (ends - begins);
     begins = ends;
     perDay = at(new Date(day)).perDay;
@@ -607,6 +814,8 @@ function formatTokens(count: number): string {
   if (count >= 1_000) return `${Math.round(count / 1_000)}K`;
   return String(Math.round(count));
 }
+
+const percentOff = (option: RateOption): number => Math.round((1 - option.multiplier) * 100);
 
 function lowerFirst(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);

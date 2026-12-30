@@ -1,4 +1,5 @@
 import { answerOutsideBadgesLocally, expect, test } from './lib/test';
+import { openAgentRun } from './lib/agent-run';
 import { APP_STORE_URL, GOOGLE_PLAY_URL } from '../../src/lib/links';
 import { isPhoneHeader, menuSheet, openSteps, openView } from './lib/nav';
 import { horizontalOverflow, report, smallTouchTargets, tinyText } from './lib/audit';
@@ -44,6 +45,61 @@ test.describe('the app', () => {
 
       const offenders = await horizontalOverflow(page);
       expect(offenders, report('elements push the page sideways', offenders)).toEqual([]);
+    });
+  }
+
+  test('the page ends at its footer', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.cost-card').first()).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    const below = await page.evaluate(() => {
+      const footer = document.querySelector('footer')!.getBoundingClientRect().bottom + window.scrollY;
+      return Math.round(document.documentElement.scrollHeight - footer);
+    });
+    // The phone's cost bar needs a little room of its own.
+    expect(below, 'pixels of empty page below the footer').toBeLessThan(150);
+  });
+
+  // 24 is the most that get a bar each, 50 the slider's end, 200 the most a link can ask for.
+  for (const turns of [12, 16, 50, 200]) {
+    test(`an agent run of ${turns} steps can be read on a 320px screen`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await openAgentRun(page, { turns, paidToolCalls: 2 });
+      const wide = await horizontalOverflow(page);
+      expect(wide, report('elements push the page sideways', wide)).toEqual([]);
+
+      const chart = (await page.locator('.run-chart').boundingBox())!;
+      const stop = (await page.locator('.run-chart__stop').boundingBox())!;
+      const marks = page.locator('.run-chart__column i, .run-chart__shape polygon');
+      for (const mark of await marks.all()) {
+        const box = (await mark.boundingBox())!;
+        expect(box.width, 'wide enough to see').toBeGreaterThanOrEqual(4);
+        expect(box.x).toBeGreaterThanOrEqual(chart.x - 1);
+        expect(box.x + box.width, 'clear of the stop line').toBeLessThanOrEqual(stop.x + 1);
+      }
+      // The plan reads as solid and the rest as an outline, never the reverse.
+      const fill = (name: string) =>
+        page
+          .locator(name)
+          .first()
+          .evaluate((mark) => {
+            const style = getComputedStyle(mark);
+            return mark.tagName === 'I' ? style.backgroundColor : style.fill;
+          });
+      const planned = await fill('.run-chart__planned, .run-chart__step:not(.is-extra) i');
+      expect(planned).not.toBe(await fill('.run-chart__extra, .run-chart__step.is-extra i'));
+
+      const labels = await page.locator('.run-chart .run-chart__cost').all();
+      const boxes = await Promise.all(labels.map(async (label) => (await label.boundingBox())!));
+      boxes.sort((a, b) => a.x - b.x);
+      for (const [index, box] of boxes.slice(1).entries()) {
+        const before = boxes[index]!;
+        const apart =
+          before.x + before.width <= box.x ||
+          before.y >= box.y + box.height ||
+          box.y >= before.y + before.height;
+        expect(apart, 'the costs do not print over each other').toBe(true);
+      }
     });
   }
 

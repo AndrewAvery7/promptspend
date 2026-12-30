@@ -63,11 +63,12 @@ describe('a price change announced for a later day', () => {
   it('is in the next twelve months, for the days it covers', () => {
     const workload = { systemTokens: 1000, userTokens: 0, outputTokens: 0, turns: 1 };
     const scale = { conversationsPerDay: 1000, monthlyActiveUsers: 0, revenuePerUserPerMonth: 0 };
-    const options = { asOf: new Date('2026-12-29T12:00:00Z'), cachedInputShare: 1 };
-    // 1M cached tokens a day: $0.20 to read, and $5 to write from January 12,
-    // which is 14 days from December 29. 14 x 0.2 + 346 x 5.2.
+    const options = { asOf: new Date('2026-12-29T12:00:00Z'), cachedInputShare: 0.5 };
+    // 1M tokens a day, half read at $0.20. The new half costs $4 until January
+    // 12, 14 days from December 29, and the $5 write price after it: $2.10 a
+    // day, then $2.60.
     const year = yearAhead(model(pricing), workload, scale, options);
-    expect(year.total).toBeCloseTo(14 * 0.2 + 346 * 5.2, 6);
+    expect(year.total).toBeCloseTo(14 * 2.1 + 346 * 2.6, 6);
     expect(year.promo).toBeNull();
     // Nothing cached, nothing written: the change does not touch this bill.
     const uncached = yearAhead(model(pricing), workload, scale, { ...options, cachedInputShare: 0 });
@@ -83,10 +84,10 @@ describe('a price change announced for a later day', () => {
     const scale = { conversationsPerDay: 1000, monthlyActiveUsers: 0, revenuePerUserPerMonth: 0 };
     const year = yearAhead(model(both), workload, scale, {
       asOf: new Date('2026-12-29T12:00:00Z'),
-      cachedInputShare: 1,
+      cachedInputShare: 0.5,
     });
     // Three days promoted, eleven at the standard rate, the rest with paid writes.
-    expect(year.total).toBeCloseTo(3 * 0.1 + 11 * 0.2 + 346 * 5.2, 6);
+    expect(year.total).toBeCloseTo(3 * 1.05 + 11 * 2.1 + 346 * 2.6, 6);
     expect(year.promo).toMatchObject({ until: '2026-12-31', daysLeft: 3 });
   });
 });

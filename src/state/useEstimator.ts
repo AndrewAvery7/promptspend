@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { trackKeyEvent } from '@/lib/analytics/events';
 import type { Catalog } from '@/lib/pricing/catalog';
+import { cacheReuse, reusesHistory, reusesPrompt } from '@/lib/pricing/caching';
 import type { Model, TokenizerSpec } from '@/lib/pricing/types';
-import { priceModel, rankRows, type ComparisonRow, type PricedRow, type Workload } from '@/lib/engine/cost';
-import { buildInsights } from '@/lib/engine/insights';
-import { defaultSelection, isSelectableId, scenarioScale } from '@/lib/select/default-models';
+import {
+  isAgentRun,
+  priceModel,
+  rankRows,
+  type ComparisonRow,
+  type PricedRow,
+  type Workload,
+} from '@/lib/engine/cost';
+import { defaultSelection, isSelectableId } from '@/lib/select/default-models';
 import { exampleModels, type ExampleTier } from '@/lib/select/example-models';
 import { characterMix, estimateFromMix, type CharacterMix } from '../../packages/core/src/tokenize/estimate';
 import { countTokens } from '@/lib/tokenize/background';
@@ -12,6 +19,7 @@ import { modelsFromLink } from '@/lib/url/link-models';
 import {
   DEFAULT_SCENARIO,
   FIELD_KEYS,
+  LIMITS,
   MAX_MODELS,
   SCENARIO_PARAM_KEYS,
   clampField,
@@ -92,6 +100,36 @@ const measureText = (text: string): MeasuredText => ({ hash: hashText(text), mix
 const exactKey = (tokenizer: TokenizerSpec, text: MeasuredText): string | null =>
   tokenizer.kind === 'tiktoken' ? `${tokenizer.encoding}|${text.hash}` : null;
 
+/** What describes the job itself, as opposed to its models, users and prices. */
+const SHAPE = [
+  'systemTokens',
+  'userTokens',
+  'outputTokens',
+  'turns',
+  'followUpTokens',
+  'retryRate',
+  'successRate',
+  'paidToolCalls',
+  'conversationsPerDay',
+] as const;
+type Shape = Pick<Scenario, (typeof SHAPE)[number]>;
+
+const shapeOf = (scenario: Scenario): Shape =>
+  Object.fromEntries(SHAPE.map((key) => [key, scenario[key]])) as unknown as Shape;
+
+/** A middling agent to start from. Round numbers, not measurements. */
+const AGENT_EXAMPLE: Shape = {
+  systemTokens: 6000,
+  userTokens: 500,
+  outputTokens: 400,
+  turns: 12,
+  followUpTokens: 1500,
+  retryRate: 0.1,
+  successRate: 0.8,
+  paidToolCalls: 0,
+  conversationsPerDay: 200,
+};
+
 /** At most two and a half address-bar writes a second. */
 const ADDRESS_EVERY_MS = 400;
 
@@ -114,6 +152,11 @@ export function useEstimator(catalog: Catalog) {
     ...fromLink.decoded,
     modelIds: fromLink.modelIds.length > 0 ? fromLink.modelIds : defaultSelection(catalog),
   }));
+
+  /** The chat to go back to from an agent run, or the run to go back to. */
+  const [parked, setParked] = useState<Shape>(() =>
+    isAgentRun(scenario) ? shapeOf(DEFAULT_SCENARIO) : AGENT_EXAMPLE,
+  );
 
   const [fields, setFields] = useState<Record<FieldKey, FieldState>>({
     system: { mode: 'slider', text: '' },
@@ -278,12 +321,9 @@ export function useEstimator(catalog: Catalog) {
         userTokens: tokens.user,
         outputTokens: tokens.output,
         turns: scenario.turns,
+        followUpTokens: scenario.followUpTokens,
       };
-      return priceModel(model, workload, scenarioScale(scenario), {
-        cachedInputShare: scenario.cachedInputShare,
-        reasoningMultiplier: scenario.reasoningMultiplier,
-        useBatchApi: scenario.useBatchApi,
-      });
+      return priceModel(model, workload, scenario, scenario);
     },
     [scenario, tokensForModel],
   );
@@ -292,41 +332,44 @@ export function useEstimator(catalog: Catalog) {
     return rankRows(models.map(costFor));
   }, [models, costFor]);
 
-  const insights = useMemo(
-    () =>
-      buildInsights(
-        rows,
-        {
-          systemTokens: scenario.systemTokens,
-          userTokens: scenario.userTokens,
-          outputTokens: scenario.outputTokens,
-          turns: scenario.turns,
-        },
-        scenario.revenuePerUserPerMonth,
-      ),
-    [rows, scenario],
-  );
-
   const update = useCallback(<K extends keyof Scenario>(key: K, value: Scenario[K]) => {
     setScenario((prev) => ({ ...prev, [key]: value }));
   }, []);
 
-  const updateNumber = useCallback(
-    (
-      key:
-        | 'systemTokens'
-        | 'userTokens'
-        | 'outputTokens'
-        | 'turns'
-        | 'conversationsPerDay'
-        | 'monthlyActiveUsers'
-        | 'revenuePerUserPerMonth'
-        | 'cachedInputShare',
-      value: number,
-    ) => {
-      setScenario((prev) => ({ ...prev, [key]: clampField(key, value) }));
+  const updateNumber = useCallback((key: keyof typeof LIMITS, value: number) => {
+    setScenario((prev) => ({ ...prev, [key]: clampField(key, value) }));
+  }, []);
+
+  /** Answer one of the two caching questions. A typed hit rate gives way to it. */
+  const answerCaching = useCallback((which: 'history' | 'prompt', on: boolean) => {
+    setScenario((prev) => ({
+      ...prev,
+      cachedInputShare: 0,
+      cacheReuse: cacheReuse(
+        which === 'history' ? on : reusesHistory(prev.cacheReuse),
+        which === 'prompt' ? on : reusesPrompt(prev.cacheReuse),
+      ),
+    }));
+  }, []);
+
+  /**
+   * Switch between a chat and an agent run. They are different jobs, so each
+   * keeps its own sizes: going back brings back what was there. A field in
+   * Paste mode goes back to its slider, or the pasted text would overwrite the
+   * sizes just brought back.
+   */
+  const setAgentRun = useCallback(
+    (on: boolean) => {
+      if (on === isAgentRun(scenario)) return;
+      setParked(shapeOf(scenario));
+      setScenario({ ...scenario, ...parked });
+      setFields((prev) => ({
+        system: { ...prev.system, mode: 'slider' },
+        user: { ...prev.user, mode: 'slider' },
+        output: { ...prev.output, mode: 'slider' },
+      }));
     },
-    [],
+    [scenario, parked],
   );
 
   const toggleModel = useCallback(
@@ -378,9 +421,8 @@ export function useEstimator(catalog: Catalog) {
   /**
    * Load an example workload ("Start from an example") in one step.
    *
-   * One state update rather than five `updateNumber` calls, so the address bar
-   * and the cards move once, together. Every number goes through `clampField`
-   * like any other input — an example is not trusted more than a slider.
+   * One state update rather than several, so the address bar and the cards move
+   * once, together.
    *
    * Every field is put back on its slider (the pasted text is kept, just not
    * used). Otherwise a field left in Paste mode would win: the mirror effect
@@ -389,28 +431,20 @@ export function useEstimator(catalog: Catalog) {
    *
    * Models change only when at least two of the suggestions are still sold:
    * swapping a four-model comparison for a single card is a worse starting
-   * point than keeping what the visitor already had. The caching, batch and
-   * reasoning assumptions are left alone — those describe the visitor's
-   * traffic, not the kind of app it is.
+   * point than keeping what the visitor already had. An example brings its own
+   * caching, retries and working days, and says so beside them; anything it does
+   * not name goes back to the plain setting. The reasoning multiplier stays: it
+   * describes the visitor's models, not the kind of app.
    */
   const applyStarter = useCallback(
-    (starter: {
-      systemTokens: number;
-      userTokens: number;
-      outputTokens: number;
-      turns: number;
-      conversationsPerDay: number;
-      vendors: readonly string[];
-      tier: ExampleTier;
-    }) => {
+    (starter: { set: Partial<Scenario>; vendors: readonly string[]; tier: ExampleTier }) => {
       const suggested = exampleModels(catalog, starter.vendors, starter.tier).slice(0, MAX_MODELS);
       setScenario((prev) => ({
-        ...prev,
-        systemTokens: clampField('systemTokens', starter.systemTokens),
-        userTokens: clampField('userTokens', starter.userTokens),
-        outputTokens: clampField('outputTokens', starter.outputTokens),
-        turns: clampField('turns', starter.turns),
-        conversationsPerDay: clampField('conversationsPerDay', starter.conversationsPerDay),
+        ...DEFAULT_SCENARIO,
+        monthlyActiveUsers: prev.monthlyActiveUsers,
+        revenuePerUserPerMonth: prev.revenuePerUserPerMonth,
+        reasoningMultiplier: prev.reasoningMultiplier,
+        ...starter.set,
         modelIds: suggested.length >= 2 ? suggested : prev.modelIds,
       }));
       setFields((prev) =>
@@ -446,6 +480,7 @@ export function useEstimator(catalog: Catalog) {
 
   const reset = useCallback(() => {
     setScenario({ ...DEFAULT_SCENARIO, modelIds: defaultSelection(catalog) });
+    setParked(AGENT_EXAMPLE);
     setFields({
       system: { mode: 'slider', text: '' },
       user: { mode: 'slider', text: '' },
@@ -468,7 +503,6 @@ export function useEstimator(catalog: Catalog) {
     fields,
     models,
     rows,
-    insights,
     oversized,
     isExample,
     /** A shared link brought counts from someone else's prompt, not the text. */
@@ -477,6 +511,8 @@ export function useEstimator(catalog: Catalog) {
     linkRemovals: fromLink.removed,
     update,
     updateNumber,
+    answerCaching,
+    setAgentRun,
     toggleModel,
     clearModels,
     applyStarter,

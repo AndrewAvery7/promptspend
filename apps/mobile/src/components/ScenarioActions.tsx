@@ -5,7 +5,13 @@ import { useMemo, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '@/components/AppText';
-import { effectivePricing, shareUrl, type Catalog, type ComparisonRow } from '@promptspend/core';
+import {
+  DEFAULT_SCENARIO,
+  effectivePricing,
+  shareUrl,
+  type Catalog,
+  type ComparisonRow,
+} from '@promptspend/core';
 import { hasExactTokenizer } from '@promptspend/core/tokenize/exact';
 
 import type { PromptFieldKey } from '@/lib/promptInput';
@@ -224,6 +230,7 @@ export function ScenarioActions(props: ScenarioActionsProps) {
 
 export function buildScenarioUrl(props: ScenarioActionsProps): string {
   return shareUrl({
+    ...DEFAULT_SCENARIO,
     cachedInputShare: props.cacheShare,
     conversationsPerDay: props.conversationsPerDay,
     modelIds: [...props.modelIds].slice(0, 4),
