@@ -20,6 +20,8 @@ on their own schedule and are not releases.
   Settings opens from the gear. On an iPad the total stays beside the inputs.
 - **The phone app asks the website's two caching questions** (goes out with the same app update) and gives the same bill
   for the same answers. A link shared from the website opens in the app with every setting it was priced with.
+- **The phone app keeps showing the last prices after a day without internet** (same app update), with the day they were
+  checked on every screen that shows a price and on shared cards. Before, it hid them.
 - **One license for all the data: CC BY 4.0** (2026-12-29). The price catalog and the free-tier facts were MIT while the
   price history and the API's answers were CC BY, and pages disagreed about which was which. Use any of it for anything,
   including commercially, and credit PromptSpend, for example "Prices: PromptSpend (promptspend.com)". Copies you already
