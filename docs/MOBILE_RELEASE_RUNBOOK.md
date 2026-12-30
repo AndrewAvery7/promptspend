@@ -73,12 +73,18 @@ After the website release containing the policy pages deploys, confirm:
 
 Do not enter reserved but non-live URLs into a store submission.
 
-### 3a. Publish association files for shared Estimate links
+### 3a. Publish association files for links to the website
 
 The native app is limited to verified links under
-`https://promptspend.com/estimate`. The URL contains model IDs, derived token
-counts, scale, and visible pricing assumptions only; it never contains pasted
-prompt or response text.
+`https://promptspend.com/estimate`, `/models/`, `/images/` and `/video/`. A
+shared estimate contains model IDs, derived token counts, scale, and visible
+pricing assumptions only; it never contains pasted prompt or response text. A
+page link carries only the page's name, looked up in the prices.
+
+The iPhone list is read from the live website, so widening it reaches apps that
+are already installed. Do that only after the update that knows the new
+addresses (`src/lib/websiteLinks.ts`) is on phones. Android keeps its list in
+the store build.
 
 Obtain the exact Apple Team ID from the Apple Developer membership record and
 the final SHA-256 certificate fingerprint from **Play App Signing** in Play

@@ -3,7 +3,7 @@
     "name": "PromptSpend",
     "slug": "promptspend-app",
     "description": "Estimate, compare, and understand LLM API costs with pricing provenance and freshness evidence.",
-    "version": "0.2.6",
+    "version": "0.2.7",
     "runtimeVersion": { "policy": "appVersion" },
     "updates": {
       "url": "https://updates.promptspend.dev/manifest",
@@ -46,6 +46,21 @@
               "scheme": "https",
               "host": "promptspend.com",
               "pathPrefix": "/estimate"
+            },
+            {
+              "scheme": "https",
+              "host": "promptspend.com",
+              "pathPrefix": "/models/"
+            },
+            {
+              "scheme": "https",
+              "host": "promptspend.com",
+              "pathPrefix": "/images/"
+            },
+            {
+              "scheme": "https",
+              "host": "promptspend.com",
+              "pathPrefix": "/video/"
             }
           ]
         }

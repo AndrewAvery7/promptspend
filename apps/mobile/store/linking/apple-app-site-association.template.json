@@ -7,7 +7,20 @@
           {
             "/": "/estimate*",
             "comment": "Open shared PromptSpend estimates in the installed app."
-          }
+          },
+          {
+            "/": "/images/compare/*",
+            "exclude": true,
+            "comment": "Comparisons of image models have no screen in the app."
+          },
+          {
+            "/": "/video/compare/*",
+            "exclude": true,
+            "comment": "Comparisons of video models have no screen in the app."
+          },
+          { "/": "/models/*", "comment": "One model, with its price and history." },
+          { "/": "/images/*", "comment": "One image model." },
+          { "/": "/video/*", "comment": "One video model." }
         ]
       }
     ]
