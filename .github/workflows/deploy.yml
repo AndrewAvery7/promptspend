@@ -98,18 +98,20 @@ jobs:
           sparse-checkout-cone-mode: false
 
       # What the site lists right now, so `announce-articles` can tell which
-      # articles this deploy added or revised. A failed download leaves an empty
-      # file, which that job reports and skips.
-      - name: Save the article sitemap being replaced
+      # articles, image pages and video pages this deploy added or revised. A
+      # failed download leaves an empty file, which that job reports and skips.
+      - name: Save the sitemaps being replaced
         run: |
           mkdir -p "$RUNNER_TEMP/before"
-          curl -fsS --max-time 20 "https://promptspend.com/sitemap-writing.xml?t=$GITHUB_RUN_ID" \
-            -o "$RUNNER_TEMP/before/sitemap-writing.xml" || : > "$RUNNER_TEMP/before/sitemap-writing.xml"
+          for name in sitemap-writing.xml sitemap-images.xml sitemap-video.xml; do
+            curl -fsS --max-time 20 "https://promptspend.com/$name?t=$GITHUB_RUN_ID" \
+              -o "$RUNNER_TEMP/before/$name" || : > "$RUNNER_TEMP/before/$name"
+          done
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: sitemap-before
-          path: ${{ runner.temp }}/before/sitemap-writing.xml
+          path: ${{ runner.temp }}/before/
           retention-days: 1
           overwrite: true
 
@@ -200,8 +202,9 @@ jobs:
         if: steps.api-parity.outcome == 'failure'
         run: exit 1
 
-  # Bing, Yandex, Seznam and Naver hear about a new or revised article once it
-  # is live. notify-alerts.yml only covers pages whose prices moved. Its own
+  # Bing, Yandex, Seznam and Naver hear about a new or revised article, image
+  # page or video page once it is live. notify-alerts.yml only covers the text
+  # models, comparisons and providers, on the days a text price moved. Its own
   # job, after `deploy`, so it can never hold up or fail the publication.
   announce-articles:
     needs: deploy
@@ -223,5 +226,5 @@ jobs:
         with:
           name: sitemap-before
           path: before
-      - name: Submit new and revised articles to IndexNow
-        run: npx tsx scripts/ping-indexnow-articles.ts before/sitemap-writing.xml
+      - name: Submit new and revised articles, image and video pages to IndexNow
+        run: npx tsx scripts/ping-indexnow-articles.ts before

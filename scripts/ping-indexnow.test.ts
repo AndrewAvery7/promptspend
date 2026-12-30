@@ -26,6 +26,15 @@ describe('ledgerPaths', () => {
     expect(ledgerPaths(previous, next)).toEqual(['/compare/c-vs-d/']);
   });
 
+  it('leaves image and video pages to the step after the deploy', () => {
+    const next: PageLedger = {
+      ...previous,
+      '/images/a/': entry('2026-12-30'),
+      '/video/b/': entry('2026-12-30'),
+    };
+    expect(ledgerPaths(previous, next)).toEqual([]);
+  });
+
   it('submits nothing on a morning that re-verified prices without moving one', () => {
     expect(ledgerPaths(previous, { ...previous })).toEqual([]);
   });

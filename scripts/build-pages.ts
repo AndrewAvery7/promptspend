@@ -45,6 +45,7 @@ import { parseFrontmatter, renderMarkdown } from '@/lib/seo/prose';
 import { siteFaq } from '@/lib/seo/faq';
 import { receiptSpec } from '@/receipt/receiptSpec';
 import { changesPageInput } from '@/lib/seo/changes-page';
+import { mediaAdditions } from '@/lib/seo/media-additions';
 import { claudeCalculatorInput } from '@/lib/seo/claude-calculator-page';
 import { newestModels } from '@/lib/seo/newest-models';
 import { tokenCounterInput } from '@/lib/seo/token-counter-page';
@@ -441,6 +442,8 @@ async function main(): Promise<void> {
   const videoRaw: unknown = JSON.parse(await readFile(VIDEO_CATALOG, 'utf8'));
   assertVideoCatalog(videoRaw);
   const video = buildVideoPages(videoRaw, { ledger: await readLedger() });
+  // Announced beside the new text models: the changes page, the feed and the Monday post.
+  const newMedia = mediaAdditions(images, video, ledger);
 
   // The price history, replayed from every committed catalog up to the commit
   // being built: the same table as the archived CSV dataset. It feeds the
@@ -533,6 +536,7 @@ async function main(): Promise<void> {
     today: catalog.generatedAt.slice(0, 10),
     changelog: await readFile(resolve(ROOT, 'docs/pricing-changelog.md'), 'utf8'),
     catalog,
+    media: newMedia,
   });
   const weeklyDir = resolve(DIST, 'social/weekly-additions');
   await mkdir(weeklyDir, { recursive: true });
@@ -651,7 +655,7 @@ async function main(): Promise<void> {
   await writeFileAt('data/price-history.csv', toCsv(rows));
 
   // Price news as Atom, with corrections labeled apart from repricing. See src/lib/seo/feed.ts.
-  await writeFileAt('feed.xml', renderFeed(history, siteUrl));
+  await writeFileAt('feed.xml', renderFeed(history, siteUrl, newMedia));
 
   // The pages that are neither catalog-driven nor prose from a file: the list
   // of articles, the open-data page, and the page GitHub Pages serves for an
@@ -676,6 +680,7 @@ async function main(): Promise<void> {
   const changes = changesPageInput(
     history,
     Object.fromEntries(set.models.map((page) => [page.id, page.path])),
+    newMedia,
   );
   await writeFileAt(fileFor(CHANGES_PATH), renderChangesPage(changes, ctx));
   // The same list as data, so a script can read what changed without parsing the page.

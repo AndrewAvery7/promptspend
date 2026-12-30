@@ -62,9 +62,12 @@ function readAtRevision(revision: string, path: string): PricingCatalog | undefi
  * The pages whose `lastmod` moved between two ledgers, plus the calculator
  * when the model table did — it shows the same prices, and its sitemap entry
  * carries the newest of their dates.
+ *
+ * Image and video pages are left to the step that runs after every deploy
+ * (`ping-indexnow-articles.ts`), which also sees the days no text price moved.
  */
 export function ledgerPaths(previous: PageLedger, next: PageLedger): string[] {
-  const paths = changedPaths(previous, next);
+  const paths = changedPaths(previous, next).filter((path) => !/^\/(images|video)\//.test(path));
   return paths.includes('/models/') ? ['/', ...paths] : paths;
 }
 
