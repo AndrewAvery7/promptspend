@@ -47,6 +47,8 @@ on their own schedule and are not releases.
   the pages' examples, before caching, batch prices or repeats. Links and estimates made earlier keep their own numbers.
 - **A calmer "Listed on" wall in the footer** (2026-12-30). The same 21 directory badges, on the same pages and in their
   own colors, now share one height and one gap under a plain heading.
+- **Text, Images and Video appear once on the home page** (2026-12-30), as the header's buttons. The three cards under
+  them said the same thing, and the first answer now sits higher on a computer.
 - **The phone app's main screens were rebuilt** (not yet on phones: it goes out as an app update). Home opens on the
   monthly cost, Estimate fits on one screen, Compare ranks up to four models with a bar each, Prices has its own tab, and
   Settings opens from the gear. On an iPad the total stays beside the inputs.
