@@ -96,6 +96,7 @@ import {
   withTableRoles,
 } from './price-cards';
 import type { PriceEvidence } from '../pricing/evidence';
+import { whereToBuyHtml, type EmbeddingList, type HostList } from './other-prices';
 import { WORKLOAD_PROFILES } from './workloads';
 import { priceChartSvg } from './price-chart';
 import {
@@ -228,6 +229,10 @@ export interface RenderContext {
   evidence?: PriceEvidence;
   /** Sourced benchmark figures by model id, from `data/benchmarks.json`. */
   benchmarks?: ReadonlyMap<string, BenchmarkEntry>;
+  /** Other companies that sell the same models, from `data/hosts.json`. */
+  hosts?: HostList;
+  /** Embedding prices for the document-search page, from `data/embeddings.json`. */
+  embeddings?: EmbeddingList;
   /** The token counter's own script, as a site path; the page has no counting without it. */
   tokenCounterScript?: string;
   /** The Claude calculator's own script, as a site path; without it the page shows its opening figures. */
@@ -709,6 +714,7 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
               <li><a href="${escapeHtml(href(ctx, '/compare/'))}">Comparisons</a></li>
               <li><a href="${escapeHtml(href(ctx, TOKEN_COUNTER_PATH))}">Token counter</a></li>
               <li><a href="${escapeHtml(href(ctx, CLAUDE_CALCULATOR_PATH))}">Claude cost calculator</a></li>
+              <li><a href="${escapeHtml(href(ctx, '/check-a-bill/'))}">Check a bill</a></li>
               <li><a href="${escapeHtml(href(ctx, '/api/'))}">Pricing API</a></li>
               <li><a href="${escapeHtml(href(ctx, DATA_PAGE_PATH))}">Open data</a></li>
             </ul>
@@ -1423,7 +1429,7 @@ ${rateRows(model, effective)}
           </table>
         </div>
 ${otherWaysToPay(model, effective)}
-        <h2>What that means in practice</h2>
+${whereToBuyHtml(model, page.providerName, ctx.hosts, new Date(ctx.generatedAt))}        <h2>What that means in practice</h2>
         <p class="muted">The same three workloads are costed on every model page, so these numbers are directly comparable across the catalog. The large figure is the bill at ${page.promotional ? 'today&rsquo;s promotional price' : 'the published price'}, ${BEFORE_DISCOUNTS}.${effective.cachedInput === undefined ? '' : ` ${escapeHtml(cachingBasis([effective]))}`}</p>
         <div class="grid">
 ${examples}

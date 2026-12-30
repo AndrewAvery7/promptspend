@@ -1,0 +1,54 @@
+{
+  "note": "What turning documents into a searchable index costs, shown on /cheapest/document-search/. US dollars per 1M tokens of text, standard rate, each read on the vendor's own page on the day in readOn. Reread at least every 45 days. Cohere publishes no per-token price for its current Embed models, so it is not here.",
+  "readOn": "2026-12-29",
+  "models": [
+    {
+      "name": "text-embedding-3-small",
+      "vendor": "OpenAI",
+      "input": 0.02,
+      "url": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "name": "voyage-4-lite",
+      "vendor": "Voyage AI",
+      "input": 0.02,
+      "url": "https://docs.voyageai.com/docs/pricing"
+    },
+    {
+      "name": "voyage-4",
+      "vendor": "Voyage AI",
+      "input": 0.06,
+      "url": "https://docs.voyageai.com/docs/pricing"
+    },
+    {
+      "name": "Mistral Embed",
+      "vendor": "Mistral",
+      "input": 0.1,
+      "url": "https://docs.mistral.ai/inference/pricing"
+    },
+    {
+      "name": "voyage-4-large",
+      "vendor": "Voyage AI",
+      "input": 0.12,
+      "url": "https://docs.voyageai.com/docs/pricing"
+    },
+    {
+      "name": "text-embedding-3-large",
+      "vendor": "OpenAI",
+      "input": 0.13,
+      "url": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "name": "gemini-embedding-001",
+      "vendor": "Google",
+      "input": 0.15,
+      "url": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
+    {
+      "name": "gemini-embedding-2",
+      "vendor": "Google",
+      "input": 0.2,
+      "url": "https://ai.google.dev/gemini-api/docs/pricing"
+    }
+  ]
+}
