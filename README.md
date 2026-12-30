@@ -269,7 +269,8 @@ see [skills/](skills/README.md).
 
 A GitHub Action that fails the build when a model your code calls changes price or is retired. It
 records the rates in force in a committed `promptspend.lock.json`, like a package lockfile, and
-compares on every run:
+compares on every run. With a committed list of workloads it also comments what a pull request does
+to the monthly bill:
 
 ```yaml
 - uses: AndrewAvery7/promptspend/github-action@action-v1

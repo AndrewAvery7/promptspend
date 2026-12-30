@@ -3407,6 +3407,8 @@ export interface InformationPage {
   heading: string;
   /** ISO date (`YYYY-MM-DD`) the information was last reviewed. */
   updatedDate: string;
+  /** ISO date its words last changed, from the page ledger. */
+  modifiedDate?: string;
   bodyHtml: string;
   /** Questions shown after the body and described as FAQPage markup (the `/faq/` page). */
   faqs?: Faq[];
@@ -3439,7 +3441,7 @@ ${page.bodyHtml}${faqSection(page.faqs ?? [])}
         name: page.heading,
         description: page.description,
         url: absolute(ctx, page.path),
-        dateModified: page.updatedDate,
+        dateModified: page.modifiedDate ?? page.updatedDate,
       },
       ...faqLd(page.faqs ?? []),
     ],

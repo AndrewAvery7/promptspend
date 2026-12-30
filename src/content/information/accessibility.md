@@ -14,7 +14,7 @@ Nobody who uses a screen reader every day has tested PromptSpend for us yet. We 
 
 ## How we test
 
-- **Automated checks on the website.** Every change is checked with axe, a standard accessibility tool, against WCAG 2.1 levels A and AA. It runs on the calculator's screens and on at least one page of every kind, at four screen widths, in light and dark colors.
+- **Automated checks on the website.** Every change is checked with axe, a standard accessibility tool, against WCAG 2.1 levels A and AA and the level AA rules WCAG 2.2 adds. It runs on the calculator's screens and on at least one page of every kind, at four screen widths, in light and dark colors.
 - **Keyboard and code review.** In December 2026 the live website was used by keyboard alone, at 200% and 400% zoom, with reduced motion and with high contrast colors forced on. The code of the website and the apps was read against WCAG 2.2.
 - **Automated checks on the apps.** Tests cover text contrast in all 16 color choices, the names of controls, and the messages the app speaks.
 
@@ -26,18 +26,16 @@ The review was done with AI tools, not by an outside accessibility firm. This is
 - The website fits a narrow window or 400% zoom without sideways scrolling of the page. Wide tables scroll on their own.
 - Every number box can be cleared and typed into. You do not have to use a slider.
 - Color is not the only signal: labels such as "Cheapest" and "Retired" are words.
-- Animation stops when your device asks for reduced motion.
+- Animation stops when your device asks for reduced motion, and the moving price bar has a pause button.
+- When you change a number, the new cheapest cost is written where a screen reader announces it. Search marks the highlighted result the same way.
+- When you change screens, or start or leave the guided tour, keyboard focus goes with you.
 - Price charts have a table with the same figures.
-- In the apps, text grows with your phone's text size, and the moving price bar has a pause button.
+- In the apps, text grows with your phone's text size, and the moving price bar has a pause button too.
 
 ## The main problems we know about
 
 On the website:
 
-- When you change a number, the new cost is not announced to a screen reader.
-- The search window does not tell a screen reader which result is highlighted.
-- The moving price bar has no pause button. It does stop with reduced motion.
-- When you move between screens or start the guided tour, keyboard focus does not always follow.
 - Some input borders are faint, and so is the gray hint text in the search box. In a few color choices, some buttons on price pages are hard to read.
 - With Windows high contrast on, some selected choices are hard to see.
 - The bar at the bottom of the screen can cover the control in focus. In the model list, a company's heading can cover it too.
