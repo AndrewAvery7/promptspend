@@ -1,0 +1,51 @@
+name: Check the Claude token ratios
+# The calculator estimates Claude tokens from the number of characters, with one
+# pair of ratios up to Claude 4.6 and a denser pair from 4.7. Once a month this has
+# Anthropic count four fixed texts on a model from each group and compares.
+#
+# Counting is free. A ratio more than 5% off goes into one issue, "Claude token
+# ratios differ from a measurement", which closes itself when the ratios are back
+# inside the limit. The table is in the job summary either way. Nothing here changes
+# a ratio, a price or a page. If the counting itself fails, the run is red and the
+# issue is left as it was. Rules: scripts/check-claude-token-ratio.ts.
+#
+# Actions are pinned to commit SHAs, not tags, like every other workflow here.
+on:
+  schedule:
+    # The 4th of each month, 13:37 UTC: away from the hour and the morning's jobs.
+    - cron: '37 13 4 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: check-claude-token-ratio
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install reviewed dependencies only
+        run: |
+          npm ci --ignore-scripts
+          npm rebuild esbuild
+
+      - name: Count, compare, and open, refresh or close the issue
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: npx tsx scripts/check-claude-token-ratio.ts
