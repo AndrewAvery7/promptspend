@@ -256,12 +256,18 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
     const kotlin = stopAtOnceOnAndroid(
       'class A {\n\n  override fun onCreate() {\n    super.onCreate()\n  }\n}\n',
     );
-    expect(kotlin).toMatch(/super\.onCreate\(\)\n    getSharedPreferences\("io\.invertase\.firebase"/);
+    expect(kotlin).toMatch(/super\.onCreate\(\)\n {4}getSharedPreferences\("io\.invertase\.firebase"/);
     expect(kotlin).toContain('getInstance().setCrashlyticsCollectionEnabled(false)');
     const swift = stopAtOnceOnIphone(
-      '    return super.application(application, didFinishLaunchingWithOptions: launchOptions)\n',
+      '    let delegate = ReactNativeDelegate()\n    return super.application(application, didFinishLaunchingWithOptions: launchOptions)\n',
     );
     expect(swift).toContain('reporter.setValue(false, forKey: "crashlyticsCollectionEnabled")');
+    // What Google's code still had waiting to send goes before that code starts.
+    expect(kotlin).toMatch(
+      /attachBaseContext\(base\)\n {4}if \(!.+\) \{\n {6}deleteDatabase\("com\.google\.android\.datatransport\.events"\)/,
+    );
+    expect(swift.indexOf('google-sdks-events')).toBeGreaterThan(-1);
+    expect(swift.indexOf('google-sdks-events')).toBeLessThan(swift.indexOf('let delegate'));
     for (const [change, once] of [
       [stopAtOnceOnAndroid, kotlin],
       [stopAtOnceOnIphone, swift],

@@ -40,6 +40,11 @@ function limitCrashReports(buildGradle) {
  * library alone only notes the choice and hands it to Google's code at the next
  * start, after that code has already asked Google for its settings one more
  * time. So the app passes an "off" on as soon as the library has noted it.
+ *
+ * With Crashlytics comes a note to Google that the app was opened. It waits on
+ * the phone and is sent at the next start, even if the switch went off in
+ * between. So with the switch off, the waiting notes are deleted at each start,
+ * before Google's code can read them.
  */
 const SWITCH = "// PromptSpend: 'Share usage statistics' off stops crash reports at once.";
 const NOTES = 'io.invertase.firebase';
@@ -52,6 +57,19 @@ const KOTLIN = `
       if (key == "${CHOICE}" && !saved.getBoolean(key, false)) {
         com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(false)
       }
+    }
+
+  override fun attachBaseContext(base: android.content.Context) {
+    super.attachBaseContext(base)
+    if (!getSharedPreferences("${NOTES}", MODE_PRIVATE).getBoolean("${CHOICE}", true)) {
+      deleteDatabase("com.google.android.datatransport.events")
+    }
+  }
+`;
+
+const SWIFT_START = `    if UserDefaults(suiteName: "${NOTES}")?.object(forKey: "${CHOICE}") as? Bool == false,
+      let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first {
+      try? FileManager.default.removeItem(at: caches.appendingPathComponent("google-sdks-events"))
     }
 `;
 
@@ -92,11 +110,12 @@ function stopAtOnceOnAndroid(kotlin) {
 
 function stopAtOnceOnIphone(swift) {
   if (swift.includes(SWITCH)) return swift;
-  return insert(
+  const listening = insert(
     swift,
     '    return super.application(application, didFinishLaunchingWithOptions: launchOptions)',
     SWIFT,
   );
+  return insert(listening, '    let delegate = ReactNativeDelegate()\n', SWIFT_START);
 }
 
 function linkCrashReports(appGradle) {
