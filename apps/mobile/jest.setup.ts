@@ -50,3 +50,8 @@ jest.mock('expo-tracking-transparency', () => {
     ),
   };
 });
+
+// React Native's engine on the iPhone has no Intl.NumberFormat.formatToParts
+// (github.com/facebook/hermes/issues/1188). Node and Android do, so without this
+// a call to it passes every test here and breaks the screen on an iPhone.
+delete (Intl.NumberFormat.prototype as Partial<Intl.NumberFormat>).formatToParts;
