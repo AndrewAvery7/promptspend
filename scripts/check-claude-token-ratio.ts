@@ -47,6 +47,10 @@ export const MODELS = [
  */
 export const TOLERANCE = 0.05;
 
+/** The two totals: what a mix of everyday text comes to, and what Chinese comes to. */
+export const ORDINARY_TOGETHER = 'Ordinary text together (prose, code, JSON)';
+export const CHINESE_TOGETHER = 'Chinese together';
+
 type ApproxSpec = Extract<TokenizerSpec, { kind: 'approx' }>;
 
 export interface Row {
@@ -111,17 +115,25 @@ export async function measure(client: Anthropic, catalog: Pick<PricingCatalog, '
         judges: sample.judges,
       });
     }
-    const sum = (key: 'characters' | 'counted' | 'estimated') =>
-      own.reduce((total, row) => total + row[key], 0);
-    rows.push(...own, {
-      model: id,
-      group,
-      sample: 'All four together',
-      characters: sum('characters'),
-      counted: sum('counted'),
-      estimated: sum('estimated'),
-      judges: null,
-    });
+    const total = (sample: string, of: readonly Row[]): Row => {
+      const sum = (key: 'characters' | 'counted' | 'estimated') => of.reduce((all, row) => all + row[key], 0);
+      return {
+        model: id,
+        group,
+        sample,
+        characters: sum('characters'),
+        counted: sum('counted'),
+        estimated: sum('estimated'),
+        judges: null,
+      };
+    };
+    const pool = (name: TokenSample['pool']) => own.filter((_row, at) => TOKEN_SAMPLES[at]!.pool === name);
+    rows.push(
+      ...own,
+      total(ORDINARY_TOGETHER, pool('ordinary')),
+      total(CHINESE_TOGETHER, pool('chinese')),
+      total('Every text together', own),
+    );
   }
   return rows;
 }

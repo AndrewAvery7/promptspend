@@ -4,7 +4,16 @@ import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { characterMix, estimateTokens } from '../packages/core/src/tokenize/estimate';
 import type { PricingCatalog } from '../src/lib/pricing/types';
-import { MODELS, ratiosOf, run, safeMessage, TITLE, type Row } from './check-claude-token-ratio';
+import {
+  CHINESE_TOGETHER,
+  MODELS,
+  ORDINARY_TOGETHER,
+  ratiosOf,
+  run,
+  safeMessage,
+  TITLE,
+  type Row,
+} from './check-claude-token-ratio';
 import { TOKEN_SAMPLES } from './lib/claude-token-samples';
 import type { RollingIssue } from './lib/rolling-issue';
 
@@ -58,7 +67,7 @@ describe('the Claude token ratio check', () => {
   it('has nothing to file when both models are inside the tolerance, so an open issue closes', async () => {
     const fetch = counter(() => 1.04);
     const { outcome, filed, summary } = await check(fetch);
-    // Four texts, plus the letter that measures the message wrapper, on each model.
+    // Every text, plus the letter that measures the message wrapper, on each model.
     expect(fetch).toHaveBeenCalledTimes(MODELS.length * (TOKEN_SAMPLES.length + 1));
     expect(filed).toHaveLength(1);
     expect(filed[0]!.items).toEqual([]);
@@ -67,6 +76,20 @@ describe('the Claude token ratio check', () => {
     expect(prose.counted).toBe(Math.round(prose.estimated * 1.04));
     expect(summary).toContain('| ok |');
     expect(summary).not.toContain('**off**');
+  });
+
+  it('adds up each group of texts, and shows the totals without judging them', async () => {
+    const { outcome, filed } = await check(counter(() => 1));
+    const rows = (outcome as Row[]).filter((row) => row.model === MODELS[0].id);
+    const own = rows.slice(0, TOKEN_SAMPLES.length);
+    const counted = (pool: 'ordinary' | 'chinese') =>
+      own.filter((_row, at) => TOKEN_SAMPLES[at]!.pool === pool).reduce((sum, row) => sum + row.counted, 0);
+    const total = (name: string) => rows.find((row) => row.sample === name)!;
+    expect(total(ORDINARY_TOGETHER).counted).toBe(counted('ordinary'));
+    expect(total(CHINESE_TOGETHER).counted).toBe(counted('chinese'));
+    expect(total('Every text together').counted).toBe(own.reduce((sum, row) => sum + row.counted, 0));
+    expect(rows.slice(TOKEN_SAMPLES.length).every((row) => row.judges === null)).toBe(true);
+    expect(filed[0]!.items).toEqual([]);
   });
 
   it('files only the ratio that is off, with its size and direction', async () => {
@@ -132,23 +155,54 @@ describe('the Claude token ratio check', () => {
   });
 });
 
+/** The first 12 characters of each text's SHA-256. */
+const PRINTS: Record<string, string> = {
+  prose: '22ee105a7255',
+  code: '0f3ccbf16c82',
+  chinese: '7c709590f0ce',
+  json: '17e25baaf7fb',
+  'prose-technical': 'f9c2861f455b',
+  'prose-conversation': 'd041aade1f0b',
+  'code-go-shell': 'd188127cb511',
+  'code-web-java': 'c9b9a5c7f510',
+  'json-compact': 'a5c094393893',
+  'json-config': '709128cc9d05',
+  'chinese-news': '5daff6484429',
+  'chinese-conversation': 'f7f4620e55c7',
+  'chinese-long': '14f9ab223c1c',
+  'chinese-traditional': '073c51e188ac',
+  'chinese-technical': '41005e49e5fa',
+  japanese: '8c6e4f950df9',
+};
+
 describe('the fixed texts', () => {
   it('are the ones every earlier month counted', () => {
     const print = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 12);
-    expect(Object.fromEntries(TOKEN_SAMPLES.map(({ id, text }) => [id, print(text)]))).toEqual({
-      prose: '22ee105a7255',
-      code: '0f3ccbf16c82',
-      chinese: '7c709590f0ce',
-      json: '17e25baaf7fb',
-    });
+    expect(Object.fromEntries(TOKEN_SAMPLES.map(({ id, text }) => [id, print(text)]))).toEqual(PRINTS);
   });
 
-  it('test one ratio each: no Chinese in the English, nothing else in the Chinese', () => {
-    for (const { text, judges } of TOKEN_SAMPLES) {
+  it('test one ratio each: no Chinese in the ordinary texts, nothing else in the Chinese', () => {
+    for (const { text, pool } of TOKEN_SAMPLES) {
       const { cjk, other } = characterMix(text);
-      expect(judges === 'cjkCharsPerToken' ? other : cjk).toBe(0);
+      if (pool === 'chinese') expect(other).toBe(0);
+      if (pool === 'ordinary') expect(cjk).toBe(0);
+      // A text in neither group really is a mixture, or it would belong in one.
+      if (pool === null) expect(Math.min(cjk, other) > 0 || /[\u3040-\u30ff]/.test(text)).toBe(true);
       // Long enough that one token more or less is well under 1%.
       expect(text.length).toBeGreaterThan(500);
     }
+  });
+
+  it('give each total several texts of different kinds, so no figure rests on one', () => {
+    const names = (pool: 'ordinary' | 'chinese') =>
+      TOKEN_SAMPLES.filter((sample) => sample.pool === pool).map((sample) => sample.id);
+    expect(names('chinese').length).toBeGreaterThanOrEqual(5);
+    for (const kind of ['prose', 'code', 'json']) {
+      expect(names('ordinary').filter((id) => id.startsWith(kind))).toHaveLength(3);
+    }
+    // Simplified and Traditional are different characters for the same words.
+    const text = (id: string) => TOKEN_SAMPLES.find((sample) => sample.id === id)!.text;
+    expect(text('chinese-traditional')).toMatch(/[\u98b1\u9ebc\u9019\u500b]/);
+    expect(text('chinese-news')).not.toMatch(/[\u98b1\u9ebc\u9019\u500b]/);
   });
 });

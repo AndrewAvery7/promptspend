@@ -5,12 +5,23 @@
  * comparable with the next. A test holds their fingerprint. All were written for
  * this file, so nothing here belongs to anybody else.
  *
+ * The first four are the texts of the first measurement (2026-12-30). The rest
+ * were added the same day so that no figure rests on one text: more kinds and
+ * lengths of Chinese (Simplified and Traditional), and two more each of English
+ * prose, source code and JSON.
+ *
  * Template strings, not text files: JavaScript reads every line break in one as a
  * single character, so a Windows checkout sends exactly what Linux does.
  */
 export interface TokenSample {
-  id: 'prose' | 'code' | 'chinese' | 'json';
+  id: string;
   name: string;
+  /**
+   * The group whose total is worked out and shown: `ordinary` is English prose,
+   * source code and JSON together, `chinese` is text that is all Chinese. Null for
+   * a text that belongs to neither (Chinese with Latin terms in it, Japanese).
+   */
+  pool: 'ordinary' | 'chinese' | null;
   /**
    * The calculator number this text tests, or null when it is only shown. The
    * catalog says `charsPerToken` is an average for English prose, so prose is what
@@ -148,9 +159,400 @@ const JSON_MIXED = `
 }
 `;
 
+/** Explaining and instructing: product notes, meeting minutes, a how-to. */
+const PROSE_TECHNICAL = `
+Version 4.2 changes how the application stores drafts. Until now a draft was saved only when you pressed the save button, which meant that closing the window by accident could lose an afternoon of work. Drafts are now written to disk every thirty seconds, and again whenever the window loses focus. The previous ten copies are kept, so you can go back to an earlier state from the History menu. If you work on a shared drive, turn on the option called "Lock while editing" to stop two people from overwriting each other.
+
+Minutes of the operations meeting, second week of the quarter. Present: the heads of logistics, finance and customer support, and two regional managers by video. The warehouse move is on schedule, although the racking supplier has warned of a possible delay of up to nine working days. Finance reported that shipping costs rose by about six percent compared with the same period last year, mostly because of fuel surcharges. Support asked for two temporary staff during the move, since late deliveries always produce more calls. It was agreed to review the request once the supplier confirms a date. Next meeting in two weeks.
+
+To calibrate the sensor, place it on a flat surface away from direct sunlight and leave it switched on for at least fifteen minutes. Open the settings panel, choose Calibration, and follow the three steps shown on the screen. The first step measures the background level, so nothing should move near the device while it runs. The second asks you to hold the reference card about twenty centimeters from the lens. The third saves the result and restarts the device. If the status light stays orange after the restart, repeat the procedure in a darker room, and check that the reference card is clean and not bent.
+
+Most households underestimate how much they spend on small recurring payments. A streaming service here, a storage plan there, an app that renewed itself after a free trial: none of them is large, and that is exactly why they survive. A practical habit is to read through one full bank statement every three months and to ask of each line whether you would sign up for it again today. Whatever fails that test can usually be canceled in a few minutes, and the saving repeats every month without any further effort.
+`;
+
+/** People talking: short turns, questions, contractions. */
+const PROSE_CONVERSATION = `
+"Did you ever hear back from the landlord?"
+
+"Finally, yes. He called this morning. He says the plumber can come on Friday, but only between eight and noon, so one of us has to be home."
+
+"I can't do Friday. I've got that training thing all day, remember? Could your brother let him in?"
+
+"Maybe. I'll ask him tonight. Honestly, I'm just glad somebody's coming. I'm tired of putting a bucket under the sink."
+
+"Same. Oh, and while you've got him on the phone, mention the window in the hallway. It doesn't close all the way, and it's only going to get colder."
+
+"Good point. Anything else? I'd rather give him one long list than call him five times."
+
+"The light on the stairs. It's been flickering for weeks. I thought it was the bulb, so I changed it, and it still does it."
+
+"Okay. Sink, window, stair light. I'm writing it down so I don't forget."
+
+Hey! Are you still coming on Saturday? We're thinking of meeting at the lake around ten, before it gets crowded. Bring a jacket, it was freezing last time. Sam is bringing the grill and I've got drinks, so if you could pick up bread and something sweet that would be perfect. No pressure if you can't make it, just let me know by Thursday so I know how much food to buy. Also, do you still have my blue cooler? I can't find it anywhere and I'm starting to think I left it at your place in the summer.
+
+So what did you think of the film? I liked the first half a lot, but I felt it lost its way after they left the city. My friend loved the ending. I didn't really get it, to be honest. Why would she go back, after everything that happened? Maybe I missed something. Anyway, the music was great, and I'd watch it again just for the scenes on the train. What about you? Would you recommend it, or should I tell my sister to wait until she can watch it at home?
+
+I'm sorry, could you say that again? The line is really bad. You're breaking up. No, I can hear you now. Yes. Yes, that's right, the appointment is for the fourteenth. Oh, I see. Is there anything earlier in the week? Tuesday would be fine. Half past three? That works. Thank you so much, I really appreciate it. Have a nice day. Bye!
+`;
+
+const CODE_GO_SHELL = `
+package inventory
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"strconv"
+	"sync"
+)
+
+type Item struct {
+	ID       int    \`json:"id"\`
+	Name     string \`json:"name"\`
+	Quantity int    \`json:"quantity"\`
+}
+
+var ErrNotFound = errors.New("inventory: no such item")
+
+type Store struct {
+	mu    sync.RWMutex
+	items map[int]Item
+}
+
+func NewStore() *Store {
+	return &Store{items: make(map[int]Item)}
+}
+
+func (s *Store) Get(id int) (Item, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	item, ok := s.items[id]
+	if !ok {
+		return Item{}, ErrNotFound
+	}
+	return item, nil
+}
+
+func (s *Store) Adjust(id, delta int) (Item, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	item, ok := s.items[id]
+	if !ok {
+		return Item{}, ErrNotFound
+	}
+	if item.Quantity+delta < 0 {
+		return Item{}, errors.New("inventory: quantity would go below zero")
+	}
+	item.Quantity += delta
+	s.items[id] = item
+	return item, nil
+}
+
+func (s *Store) HandleGet(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "id must be a number", http.StatusBadRequest)
+		return
+	}
+	item, err := s.Get(id)
+	if errors.Is(err, ErrNotFound) {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(item)
+}
+
+#!/usr/bin/env bash
+# ---- backup.sh ----
+set -euo pipefail
+
+SOURCE_DIR="\${1:?usage: backup.sh <source> <target>}"
+TARGET_DIR="\${2:?usage: backup.sh <source> <target>}"
+STAMP="$(date +%Y-%m-%d_%H%M)"
+ARCHIVE="$TARGET_DIR/backup_$STAMP.tar.gz"
+
+mkdir -p "$TARGET_DIR"
+tar --exclude='*.tmp' --exclude='node_modules' -czf "$ARCHIVE" -C "$SOURCE_DIR" .
+echo "wrote $ARCHIVE ($(du -h "$ARCHIVE" | cut -f1))"
+
+# Keep the fourteen newest archives.
+ls -1t "$TARGET_DIR"/backup_*.tar.gz | tail -n +15 | while read -r old; do
+  rm -- "$old"
+  echo "removed $old"
+done
+`;
+
+const CODE_WEB_JAVA = `
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Opening hours</title>
+    <link rel="stylesheet" href="/styles/main.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="logo" href="/">Corner Bakery</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/menu">Menu</a></li>
+          <li><a href="/hours" aria-current="page">Hours</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main>
+      <h1>Opening hours</h1>
+      <table class="hours">
+        <tbody>
+          <tr><th scope="row">Monday to Friday</th><td>7:00 to 18:00</td></tr>
+          <tr><th scope="row">Saturday</th><td>8:00 to 14:00</td></tr>
+          <tr><th scope="row">Sunday</th><td>Closed</td></tr>
+        </tbody>
+      </table>
+      <button type="button" id="notify" disabled>Tell me when you open</button>
+    </main>
+    <script type="module" src="/scripts/hours.js"></script>
+  </body>
+</html>
+
+/* ---- main.css ---- */
+:root {
+  --ink: #1d1b19;
+  --paper: #fbf8f3;
+  --accent: #b4532a;
+  --gap: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--gap);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+}
+
+.hours th {
+  text-align: left;
+  padding-right: 2rem;
+  font-weight: 600;
+}
+
+@media (max-width: 40rem) {
+  .site-header { flex-direction: column; gap: 0.5rem; }
+  .hours th, .hours td { display: block; padding: 0.125rem 0; }
+}
+
+// ---- RateLimiter.java ----
+package com.example.gateway;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+public final class RateLimiter {
+    private final int capacity;
+    private final Duration window;
+    private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
+
+    public RateLimiter(int capacity, Duration window) {
+        if (capacity <= 0) {
+            throw new IllegalArgumentException("capacity must be positive");
+        }
+        this.capacity = capacity;
+        this.window = window;
+    }
+
+    public boolean tryAcquire(String clientId) {
+        Instant now = Instant.now();
+        Bucket bucket = buckets.compute(clientId, (key, current) -> {
+            if (current == null || current.start.plus(window).isBefore(now)) {
+                return new Bucket(now, 1);
+            }
+            return new Bucket(current.start, current.count + 1);
+        });
+        return bucket.count <= capacity;
+    }
+
+    private record Bucket(Instant start, int count) {}
+}
+`;
+
+/** One line with no spaces, as an API sends it: ids, numbers, dates, short strings. */
+const JSON_COMPACT =
+  '{"object":"list","has_more":true,"next_cursor":"b3JkXzAwMDAxOTg0","data":[' +
+  '{"id":"ord_00001971","created":1767312000,"status":"shipped","currency":"EUR","total":128.4,"tax":20.5,"items":[{"sku":"KB-104-ISO","qty":1,"price":89.9},{"sku":"CBL-USBC-2M","qty":2,"price":9.0}],"shipping":{"method":"standard","carrier":"postal","tracking":"RR482915530DE","eta":"2026-01-08"},"customer":{"id":"cus_8841","country":"DE","returning":true}},' +
+  '{"id":"ord_00001972","created":1767315642,"status":"processing","currency":"USD","total":54.0,"tax":0,"items":[{"sku":"MUG-CER-350","qty":4,"price":13.5}],"shipping":{"method":"express","carrier":"courier","tracking":null,"eta":"2026-01-04"},"customer":{"id":"cus_9120","country":"US","returning":false}},' +
+  '{"id":"ord_00001973","created":1767319207,"status":"refunded","currency":"GBP","total":312.75,"tax":52.13,"items":[{"sku":"CHAIR-ERG-BLK","qty":1,"price":249.0},{"sku":"MAT-FLOOR-120","qty":1,"price":11.62}],"shipping":{"method":"freight","carrier":"pallet","tracking":"PX-00719-442","eta":null},"customer":{"id":"cus_7315","country":"GB","returning":true},"refund":{"amount":312.75,"reason":"damaged_in_transit","at":1767851002}},' +
+  '{"id":"ord_00001974","created":1767320011,"status":"shipped","currency":"JPY","total":18400,"tax":1672,"items":[{"sku":"LAMP-DSK-WHT","qty":2,"price":6200},{"sku":"BULB-E26-9W","qty":6,"price":721.33}],"shipping":{"method":"standard","carrier":"postal","tracking":"EJ118300492JP","eta":"2026-01-09"},"customer":{"id":"cus_6008","country":"JP","returning":false}},' +
+  '{"id":"ord_00001975","created":1767323890,"status":"canceled","currency":"USD","total":0,"tax":0,"items":[],"shipping":null,"customer":{"id":"cus_9120","country":"US","returning":true},"canceled_at":1767324102,"note":"duplicate of ord_00001972"}' +
+  '],"summary":{"count":5,"shipped":2,"processing":1,"refunded":1,"canceled":1,"gross_by_currency":{"EUR":128.4,"USD":54.0,"GBP":312.75,"JPY":18400},"generated_at":"2026-01-02T03:58:10.221Z","request_id":"req_5f0c2e9a71d34b6f","took_ms":37}}';
+
+/** Settings a person edits: indented, long sentences inside the values. */
+const JSON_CONFIG = `
+{
+  "name": "newsletter-service",
+  "version": "2.7.1",
+  "private": true,
+  "description": "Collects sign-ups, sends a weekly digest and removes addresses that bounce.",
+  "schedule": {
+    "digest": { "cron": "0 7 * * MON", "timezone": "America/Chicago", "enabled": true },
+    "cleanup": { "cron": "30 2 1 * *", "timezone": "UTC", "enabled": true }
+  },
+  "mail": {
+    "from_name": "The Garden Club",
+    "reply_to": "hello@example.org",
+    "subject_template": "This week in the garden: {{headline}}",
+    "max_per_minute": 240,
+    "retry": { "attempts": 4, "backoff_seconds": [30, 120, 600, 3600] }
+  },
+  "templates": {
+    "welcome": {
+      "subject": "Welcome, and thank you for joining",
+      "body": "You are now on the list. Every Monday morning we send one short message with what to plant, what to prune and what to leave alone. You can leave at any time with the link at the bottom of each message."
+    },
+    "goodbye": {
+      "subject": "You have been removed",
+      "body": "We have taken your address off the list and will not write again. If this was a mistake, you can sign up again on the website in less than a minute."
+    }
+  },
+  "features": { "double_opt_in": true, "track_opens": false, "track_clicks": false, "archive_public": true },
+  "limits": { "subscribers": 25000, "message_kb": 180, "images_per_message": 6 },
+  "locales": ["en-US", "es-MX", "fr-CA"],
+  "maintainers": [
+    { "role": "editor", "since": "2023-04-11", "can_publish": true },
+    { "role": "reviewer", "since": "2024-09-02", "can_publish": false }
+  ]
+}
+`;
+
+/** News writing, Simplified. Chinese characters and Chinese punctuation only. */
+const CHINESE_NEWS = [
+  '本市交通部门昨天宣布，连接东西两岸的新跨江大桥将于下月初正式通车。这座大桥全长约三公里，双向六车道，历时四年建成，总投资超过二十亿元。通车以后，从老城区到新区的行车时间预计将从五十分钟缩短到十五分钟左右。',
+  '负责人在发布会上表示，大桥在设计阶段充分考虑了防洪和抗风的要求，桥面还专门设置了人行道和自行车道，方便市民步行和骑车过江。为了减少对周边居民的影响，靠近住宅区的路段全部安装了隔音屏障。',
+  '与此同时，公交公司将新开三条经过大桥的线路，早晚高峰每五分钟一班，并与地铁二号线实现换乘。部分市民担心通车初期会出现拥堵，交通部门回应说，已经制定了分流方案，并将在主要路口增派人员疏导。',
+  '经济学者认为，这座大桥不仅会改善居民出行，也会带动沿线的商业和住房市场。不过也有专家提醒，新区的学校、医院等公共设施还需要同步建设，否则人口增加以后，服务的压力会明显上升。市政府表示，相关规划已经列入明年的重点工作。',
+  '另据气象部门预报，本周后期将有一次明显的降温和降雨过程，最低气温可能下降八度左右。有关部门提醒市民及时添加衣物，驾车出行时注意路面湿滑，并关注最新发布的天气预警信息。学校和幼儿园是否停课，将由教育部门在前一天晚上八点以前另行通知。',
+].join('');
+
+/** Everyday talk, Simplified: short turns, particles, questions. */
+const CHINESE_CONVERSATION = [
+  '你到哪儿了？我已经在地铁站门口等了十分钟了。哎呀不好意思，我刚下公交车，马上就到，你再等我两分钟好吗？行吧，那你快点儿，电影七点半开始，咱们还得先去取票呢。知道啦知道啦，对了，你吃晚饭了没有？还没呢，下班就直接过来了，饿死我了。那看完电影咱们去吃火锅怎么样？我知道附近新开了一家，听说味道特别好，就是得排队。排队就排队呗，反正明天是周末，不用早起。',
+  '哈哈，说得也是。哦对了，上次你借我的那本书我看完了，真的太好看了，结尾我都看哭了。是吧是吧，我就说你肯定会喜欢的！那个作者还写了另外一本，我回头找出来给你。太好了，谢谢你啊。跟我还客气什么。哎，我看见你了，你是不是穿着一件红色的外套？对对对，就是我，你在哪儿呢？你往左边看，我在便利店门口朝你挥手呢。看见了看见了，我这就过去！',
+  '话说回来，你最近工作怎么样，还是天天加班吗？别提了，这个月就没有哪天是准时走的，老板说下个月会好一点儿，谁知道呢。唉，辛苦你了，今天就什么都别想，好好放松一下吧。嗯，听你的，走吧走吧，再不进去真的要迟到了。',
+  '等一下，我的手机好像快没电了，你带充电宝了吗？带了带了，在我包里，一会儿坐下了给你。你可真是我的救星。少来，下次记得自己带。好好好，下次一定。',
+].join('');
+
+/** A longer passage, Simplified: an essay that narrates, describes and argues. */
+const CHINESE_LONG = [
+  '我的外公在山脚下有一个小小的菜园。说是菜园，其实不过是屋子后面的一块空地，用竹篱笆围了起来。小时候每年暑假我都要去那里住上一个月，那块地也就成了我对夏天最早的记忆。',
+  '外公每天天不亮就起床，先烧一壶水，泡一杯很浓的茶，然后戴上草帽走进菜园。他做事很慢，从来不着急。浇水的时候，他用一个旧木瓢，一瓢一瓢地浇在每一棵菜的根部，而不是像邻居那样拿着水管到处乱喷。我问他为什么不用水管，那样不是快得多吗？他说，快有什么用，水要到根上才算数，浇在叶子上，太阳一晒就没了。',
+  '那时候我听不懂这句话，只觉得外公固执。我更喜欢做的事情是抓虫子和摘西红柿。西红柿要挑那种红得发亮、摸上去有一点软的，直接在衣服上擦一擦就可以吃，又酸又甜，汁水会顺着手腕一直流到胳膊上。外婆看见了总要说我两句，外公却在旁边笑，说孩子嘛，吃得高兴最要紧。',
+  '菜园的角落里有一棵柿子树，是外公年轻的时候种下的。夏天它只是一棵普通的树，叶子很密，可以在下面乘凉。外公在树下放了一张竹椅，中午太热的时候，他就坐在那里听收音机，听着听着就睡着了。我常常趁他睡着，偷偷把收音机的声音调小，再把他的草帽盖在他的脸上，挡住从树叶中间漏下来的阳光。',
+  '后来我上了中学，功课越来越多，暑假也不再去乡下了。再后来我到很远的城市读大学、工作，一年只能回去一两次。每次回去，外公都要带我去看他的菜园，告诉我今年种了什么，哪一样长得好，哪一样被虫子吃了。他的背越来越弯，浇水的时候要歇好几次，但是那个旧木瓢他一直没有换。',
+  '前年秋天，外公去世了。办完事情以后，我一个人走到屋后。菜园里的菜已经没有人管，长得乱七八糟，只有那棵柿子树上挂满了橙红色的果子，像一盏一盏的小灯笼。我在竹椅上坐了很久，忽然想起他说过的那句话，水要到根上才算数。',
+  '这些年我在城市里学会了很多让事情变快的办法，快速地读书，快速地回复消息，快速地做决定。可是真正留下来的东西，好像都是慢慢得到的。一门手艺，一段友谊，对一个地方的感情，没有哪一样可以用水管去喷。它们都需要有人一瓢一瓢地，把水送到根上去。',
+  '现在我在自己家的阳台上也种了几盆菜，有小葱，有辣椒，还有一棵总是不肯结果的西红柿。每天早上出门以前，我会用一个杯子给它们浇水，浇得很慢。邻居的孩子有一次趴在栏杆上问我，叔叔，你为什么不买一个喷壶呢？我想了想，把外公的那句话原样告诉了他。他显然没有听懂，眨了眨眼睛就跑开了。没有关系，我想，等他长大了，也许有一天会自己想起来的。',
+].join('');
+
+/** Traditional characters: a notice and a description, as written in Taiwan. */
+const CHINESE_TRADITIONAL = [
+  '颱風即將接近，氣象單位預估明天下午到晚上風雨最為明顯，請各位住戶提前做好準備。陽臺上的花盆、曬衣架和其他容易被風吹落的物品，請務必收進室內。地下停車場的防水閘門將在明天中午關閉，需要用車的住戶請在此之前把車輛移到地面。',
+  '管理委員會已經檢查過大樓的排水系統和緊急發電機，目前運作正常。如果發生停電，電梯將暫停使用，請改走樓梯，並留意家中長輩和孩童的安全。建議每戶準備手電筒、飲用水以及兩到三天的乾糧。如有任何緊急狀況，請立即聯絡一樓的管理員，我們會盡快協助處理。',
+  '這條老街的夜市每逢週末才開張，傍晚五點以後，攤販陸續把推車推到固定的位置，點亮招牌。最受歡迎的是街口那家賣蚵仔煎的，老闆娘做了三十多年，動作俐落，從不多話。再往裡面走，有現烤的玉米、冰涼的仙草，還有一攤專門替人修理雨傘和鑰匙的老師傅。',
+  '許多遊客是為了美食而來，當地人卻更在意這裡的氣氛。鄰居們在攤位之間互相打招呼，孩子們拿著零用錢跑來跑去，老人家坐在廟前的長椅上聊天。有人說，夜市的存在讓這個社區保留了一點從前的樣子。近年來租金上漲，年輕人不太願意接手，幾個老攤位已經悄悄收了起來，不知道這樣的熱鬧還能持續多久。區公所最近開始補助願意學習傳統手藝的年輕人，希望能把這些味道留下來。',
+].join('');
+
+/**
+ * Technical writing as it is really written: Chinese sentences with product
+ * names, commands, numbers and spaces in Latin script. The calculator prices the
+ * Chinese characters with one ratio and the rest with the other.
+ */
+const CHINESE_TECHNICAL = `
+在 Kubernetes 集群中部署 Redis 7.2 时，建议把 maxmemory 设置为容器内存上限的 75% 左右，例如容器限制为 4GB，就设置为 3GB，并把淘汰策略 maxmemory-policy 设为 allkeys-lru。如果使用 Helm 安装，可以在 values.yaml 中修改 master.resources.limits.memory，然后执行 helm upgrade --install cache bitnami/redis -f values.yaml 使配置生效。
+
+升级到 Node.js 22 以后，原来基于 CommonJS 的模块可能会出现 ERR_REQUIRE_ESM 错误。解决办法有两种：一是在 package.json 里加上 "type": "module"，并把 require() 改成 import；二是继续使用 CommonJS，但通过 await import() 动态加载只提供 ESM 的依赖。建议先运行 npm outdated 查看哪些包需要更新，再逐个处理。
+
+本次接口的平均响应时间从 320ms 降到了 85ms，P99 从 1.8s 降到 410ms。主要的改动有三项：第一，给 orders 表的 customer_id 和 created_at 两列加了联合索引；第二，把原来的 N+1 查询合并成一条 JOIN 语句；第三，对商品详情增加了 60 秒的缓存。压测使用 k6，并发 200，持续 10 分钟，错误率低于 0.01%。
+
+如果在 macOS 上遇到 Docker Desktop 占用 CPU 过高的问题，可以先打开 Settings，在 Resources 里把 CPUs 调到 4、Memory 调到 6GB，然后重启。还不行的话，执行 docker system prune -a 清理不用的镜像，通常可以释放 10GB 以上的磁盘空间。注意这个命令会删除所有没有被容器使用的镜像，执行前请确认。
+`;
+
+/** Japanese, for comparison: the calculator prices kana and kanji with the Chinese ratio. */
+const JAPANESE = [
+  '朝六時を少し過ぎたころ、フェリーは港を出た。桟橋の街灯はまだついていた。乗客のほとんどは毎日この船で通勤している人たちで、もう海を眺めることもない。本を読んだり、眠ったり、コーヒーの列に並んで、十月の終わりにしては暖かすぎる天気の話をしたりしていた。',
+  'お問い合わせいただき、ありがとうございます。お届けした商品に破損があったとのこと、大変申し訳ございません。本日、新しい商品を速達でお送りいたしましたので、木曜日までには届く予定です。破損した商品をご返送いただく必要はございません。新しい商品に何か問題がございましたら、このメールにそのままご返信ください。',
+  'パンづくりでいちばん大切なのは、待つことだ。小麦粉、水、塩、イーストを粉っぽさがなくなるまで混ぜ、ボウルにふたをして一時間そのままにしておく。生地は最初ざらざらしているが、やがてひとりでになめらかになる。何度か折りたたんでもう一度休ませ、空気を逃がさないようにやさしく形を整える。とても熱いオーブンで、思っているよりも濃い色になるまで焼き、完全に冷めてから切ること。',
+  '委員会は古い図書館の建物について三つの案を検討した。一つ目は集合住宅に改装する案、二つ目は一階だけを市民に開放して残りを事務所として貸し出す案、三つ目は開館時間を延ばし蔵書を減らしたうえで図書館として復元する案である。どの案を選ぶにしても、冬が来る前に屋根を修理しなければならないという点で、委員の意見は一致した。',
+].join('');
+
 export const TOKEN_SAMPLES: readonly TokenSample[] = [
-  { id: 'prose', name: 'English prose', judges: 'charsPerToken', text: PROSE.trim() },
-  { id: 'code', name: 'Source code', judges: null, text: CODE.trim() },
-  { id: 'chinese', name: 'Chinese', judges: 'cjkCharsPerToken', text: CHINESE },
-  { id: 'json', name: 'JSON', judges: null, text: JSON_MIXED.trim() },
+  { id: 'prose', name: 'English prose', pool: 'ordinary', judges: 'charsPerToken', text: PROSE.trim() },
+  { id: 'code', name: 'Source code', pool: 'ordinary', judges: null, text: CODE.trim() },
+  { id: 'chinese', name: 'Chinese', pool: 'chinese', judges: 'cjkCharsPerToken', text: CHINESE },
+  { id: 'json', name: 'JSON', pool: 'ordinary', judges: null, text: JSON_MIXED.trim() },
+  {
+    id: 'prose-technical',
+    name: 'English prose, explaining',
+    pool: 'ordinary',
+    judges: null,
+    text: PROSE_TECHNICAL.trim(),
+  },
+  {
+    id: 'prose-conversation',
+    name: 'English prose, conversation',
+    pool: 'ordinary',
+    judges: null,
+    text: PROSE_CONVERSATION.trim(),
+  },
+  {
+    id: 'code-go-shell',
+    name: 'Source code, Go and shell',
+    pool: 'ordinary',
+    judges: null,
+    text: CODE_GO_SHELL.trim(),
+  },
+  {
+    id: 'code-web-java',
+    name: 'Source code, HTML, CSS and Java',
+    pool: 'ordinary',
+    judges: null,
+    text: CODE_WEB_JAVA.trim(),
+  },
+  { id: 'json-compact', name: 'JSON, one line', pool: 'ordinary', judges: null, text: JSON_COMPACT },
+  { id: 'json-config', name: 'JSON, settings', pool: 'ordinary', judges: null, text: JSON_CONFIG.trim() },
+  { id: 'chinese-news', name: 'Chinese, news', pool: 'chinese', judges: null, text: CHINESE_NEWS },
+  {
+    id: 'chinese-conversation',
+    name: 'Chinese, conversation',
+    pool: 'chinese',
+    judges: null,
+    text: CHINESE_CONVERSATION,
+  },
+  { id: 'chinese-long', name: 'Chinese, long essay', pool: 'chinese', judges: null, text: CHINESE_LONG },
+  {
+    id: 'chinese-traditional',
+    name: 'Chinese, Traditional',
+    pool: 'chinese',
+    judges: null,
+    text: CHINESE_TRADITIONAL,
+  },
+  {
+    id: 'chinese-technical',
+    name: 'Chinese with Latin terms',
+    pool: null,
+    judges: null,
+    text: CHINESE_TECHNICAL.trim(),
+  },
+  { id: 'japanese', name: 'Japanese', pool: null, judges: null, text: JAPANESE },
 ];
