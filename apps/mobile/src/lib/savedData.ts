@@ -1,7 +1,11 @@
-import { createPersistedLaunchState, parsePersistedLaunchState } from '@/state/launchPersistence';
+import {
+  MAX_SAVED_SCENARIOS,
+  createPersistedLaunchState,
+  parsePersistedLaunchState,
+} from '@/state/launchPersistence';
 import type { SavedScenario } from '@/state/useLaunchState';
 
-export const MAX_SAVED_SCENARIOS = 50;
+export { MAX_SAVED_SCENARIOS };
 const MAX_WATCHED = 100;
 /** Fifty scenarios are about 30 KB; anything this large is some other file. */
 export const MAX_SAVED_DATA_BYTES = 1_000_000;

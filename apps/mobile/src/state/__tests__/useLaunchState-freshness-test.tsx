@@ -4,12 +4,9 @@ import { Catalog, type PricingCatalog } from '@promptspend/core';
 import { StrictMode, useLayoutEffect } from 'react';
 import { AppState, Text, type AppStateStatus } from 'react-native';
 
-import {
-  loadMobileCatalog,
-  MOBILE_CATALOG_MAX_AGE_MS,
-  readSavedCatalog,
-  type MobileCatalogResult,
-} from '@/data/catalog';
+import { loadMobileCatalog, readSavedCatalog, type MobileCatalogResult } from '@/data/catalog';
+import { PRICES_OLD_AFTER_MS } from '@/lib/priceCheck';
+import { OldPricesBar } from '@/components/OldPrices';
 import { LaunchStateProvider, useLaunchState } from '@/state/useLaunchState';
 
 jest.mock('@/data/catalog', () => ({
@@ -17,6 +14,11 @@ jest.mock('@/data/catalog', () => ({
   loadMobileCatalog: jest.fn(),
   readSavedCatalog: jest.fn(async () => null),
 }));
+
+jest.mock('@/theme/useMobileTheme', () => {
+  const { createMobileTheme } = jest.requireActual('@/theme/tokens');
+  return { useMobileTheme: () => ({ isDark: false, theme: createMobileTheme(false, 'cobalt', 'cool') }) };
+});
 
 const NOW = new Date('2026-08-31T12:00:00.000Z');
 const pricing: PricingCatalog = {
@@ -62,8 +64,15 @@ function Probe() {
   useLayoutEffect(() => {
     launch = value;
   }, [value]);
-  return <Text>{value.catalogResult ? 'prices available' : 'prices withheld'}</Text>;
+  return (
+    <>
+      <OldPricesBar />
+      <Text>{value.catalogResult ? 'prices available' : 'no prices'}</Text>
+    </>
+  );
 }
+
+const OLD = 'Prices last checked Aug 31. Connect to update.';
 
 async function mount() {
   const screen = await render(
@@ -101,18 +110,51 @@ describe('mounted catalog freshness and refresh ordering', () => {
     jest.useRealTimers();
   });
 
-  test('withholds pricing at the deadline while the app stays mounted', async () => {
-    load.mockResolvedValue(result(new Date(NOW.getTime() - MOBILE_CATALOG_MAX_AGE_MS + 1_000)));
+  test('prices that turn a day old stay, and the dated line appears by itself', async () => {
+    load.mockResolvedValue(result(NOW));
     const screen = await mount();
-    expect(screen.getByText('prices available')).toBeTruthy();
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(PRICES_OLD_AFTER_MS - 1_000);
+    });
+    expect(screen.queryByText(OLD)).toBeNull();
     await act(async () => {
       await jest.advanceTimersByTimeAsync(1_000);
     });
-    expect(screen.getByText('prices withheld')).toBeTruthy();
-    expect(launch.catalogResult).toBeNull();
-    expect(launch.catalogError).toMatch(/expired/i);
-    expect(() => launch.assertCurrentPricing()).toThrow(/unavailable or expired/i);
+    expect(screen.getByText(OLD)).toBeTruthy();
+    expect(screen.getByText('prices available')).toBeTruthy();
+    expect(launch.catalogError).toBeNull();
+    expect(() => launch.assertCurrentPricing()).not.toThrow();
     expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  test('a slow download is not taken for one from the future', async () => {
+    const slow = deferred<MobileCatalogResult>();
+    load.mockImplementationOnce(() => slow.promise);
+    const screen = await mount();
+    jest.setSystemTime(new Date(NOW.getTime() + 9_000));
+    await act(async () => {
+      slow.resolve(result(new Date()));
+      await slow.promise;
+    });
+    expect(screen.getByText('prices available')).toBeTruthy();
+    expect(screen.queryByText(/Prices last checked/)).toBeNull();
+  });
+
+  test('a cold start offline a week later shows the saved prices and their date', async () => {
+    jest.setSystemTime(new Date(NOW.getTime() + 7 * PRICES_OLD_AFTER_MS));
+    readSaved.mockResolvedValueOnce({ ...result(NOW), source: 'cache' });
+    load.mockRejectedValueOnce(new Error('offline'));
+    const screen = await mount();
+    expect(screen.getByText('prices available')).toBeTruthy();
+    expect(screen.getByText(OLD)).toBeTruthy();
+  });
+
+  test('with no prices at all there is nothing to save or share', async () => {
+    load.mockRejectedValueOnce(new Error('offline'));
+    const screen = await mount();
+    expect(screen.getByText('no prices')).toBeTruthy();
+    expect(screen.queryByText(/Prices last checked/)).toBeNull();
+    expect(() => launch.assertCurrentPricing()).toThrow(/no prices yet/i);
   });
 
   test('saved prices show at once while the download is still on its way', async () => {
@@ -206,12 +248,6 @@ describe('mounted catalog freshness and refresh ordering', () => {
     expect(() => launch.assertCurrentPricing()).not.toThrow();
   });
 
-  test('action-time check refuses expired pricing before suspended timers resume', async () => {
-    await mount();
-    jest.setSystemTime(new Date(NOW.getTime() + MOBILE_CATALOG_MAX_AGE_MS));
-    expect(() => launch.assertCurrentPricing()).toThrow(/expired/i);
-  });
-
   test("action-time date guard requests rerender before sharing yesterday's promotion", async () => {
     const beforeMidnight = new Date('2026-08-31T23:59:59.000Z');
     jest.setSystemTime(beforeMidnight);
@@ -225,27 +261,26 @@ describe('mounted catalog freshness and refresh ordering', () => {
     expect(() => launch.assertCurrentPricing()).not.toThrow();
   });
 
-  test('foreground return hides expired values while a new refresh is still pending', async () => {
+  test('coming back days later keeps the prices, dated, until the new ones arrive', async () => {
     const screen = await mount();
     await act(async () => {
       for (const listener of [...listeners]) listener('background');
     });
-    jest.setSystemTime(new Date(NOW.getTime() + MOBILE_CATALOG_MAX_AGE_MS + 1));
+    jest.setSystemTime(new Date(NOW.getTime() + 3 * PRICES_OLD_AFTER_MS));
     const pending = deferred<MobileCatalogResult>();
     load.mockImplementationOnce(() => pending.promise);
     await act(async () => {
       for (const listener of [...listeners]) listener('active');
     });
-    expect(screen.getByText('prices withheld')).toBeTruthy();
-    expect(launch.refreshing).toBe(true);
-    expect(() => launch.assertCurrentPricing()).toThrow(/expired/i);
+    expect(screen.getByText('prices available')).toBeTruthy();
+    expect(screen.getByText(OLD)).toBeTruthy();
     const refreshed = result(new Date());
     await act(async () => {
       pending.resolve(refreshed);
       await pending.promise;
     });
-    expect(launch.catalogResult).toEqual(refreshed);
-    expect(launch.refreshing).toBe(false);
+    expect(launch.catalogResult?.refreshedAt).toEqual(refreshed.refreshedAt);
+    expect(screen.queryByText(OLD)).toBeNull();
   });
 
   test('late older failure cannot replace the newer successful refresh', async () => {

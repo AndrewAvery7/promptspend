@@ -96,7 +96,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     question: 'How current are the prices?',
     answer: [
       'The app gets the latest prices each time it opens and says when they were last checked and last changed.',
-      'Without a connection it can use prices saved on this device in the last day, and says so. If it has none that recent, it shows no cost at all rather than an old one.',
+      'Without a connection it uses the last prices saved on this device. Once they are more than a day old, a line at the top of every screen says when they were last checked, and shared cards carry that date too.',
     ],
     keywords: ['fresh', 'current', 'updated', 'pricing date', 'offline', 'cache', 'stale'],
     action: { destination: 'checks', label: 'How prices are checked' },
@@ -759,8 +759,8 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     category: 'troubleshooting',
     question: 'Why does it say it can’t get current prices?',
     answer: [
-      'The app could not download today’s prices and has none recent enough saved. Check your connection and tap Try again.',
-      'For up to a day it can use the prices saved on this device, and says “Working offline”. After that it shows no cost rather than one from old prices.',
+      'The app has no prices saved on this device and could not download any. Check your connection and tap Try again.',
+      'After the first download it keeps the last prices. If you are offline for more than a day it still shows them, with “Prices last checked” and the date. Connect, then tap the round arrow beside that line.',
     ],
     keywords: ['paused', 'offline', 'catalog', 'network', 'refresh', 'stale'],
     action: { destination: 'estimate', label: 'Return to Estimate' },

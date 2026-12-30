@@ -163,7 +163,7 @@ test('settings work without prices, and a failed copy says so', async () => {
   expect(checks.getByText('How we check a price')).toBeTruthy();
   expect(checks.queryByText('Last full check')).toBeNull();
   const alerts = await render(settings('alerts'));
-  expect(alerts.getByText('Alerts need current prices')).toBeTruthy();
+  expect(alerts.getByText('Alerts need prices')).toBeTruthy();
 
   const view = await render(settings('developers'));
   await fireEvent.press(view.getByText('Copy the price-change feed address'));

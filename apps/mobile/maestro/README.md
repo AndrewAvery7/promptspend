@@ -32,5 +32,9 @@ export saved estimates from Settings before running them on your own phone.
 
 Record the result in the version's file under `docs/qa/`.
 
+`later/week-offline.yaml` is not part of that command: on GitHub it runs last, with
+the emulator offline and its clock a week ahead, and looks for the date on old
+prices.
+
 `src/lib/mobile/smokeFlows.test.ts` fails when a flow names a label the app no
 longer has.

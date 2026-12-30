@@ -31,6 +31,7 @@ import { AppText as Text } from '@/components/AppText';
 import { TourTarget } from '@/components/GuidedTour';
 import { LiveText } from '@/components/Live';
 import { BRAND_COLORS, Logo } from '@/components/Logo';
+import { OldPricesBar } from '@/components/OldPrices';
 import { SearchButton } from '@/components/SearchButton';
 import { Sheet } from '@/components/Sheet';
 import { Button, Card, ScreenHeader, useUiStyles } from '@/components/ui';
@@ -124,7 +125,7 @@ function ReceiptContent() {
   const showExample = () => {
     const sample = catalog && exampleShareReceipt(catalog, pricingDate(launch.pricingDay));
     if (!sample) {
-      setNotice('The example needs current prices. Check your connection and try again.');
+      setNotice('The example needs prices. Connect to the internet and try again.');
       return;
     }
     setNotice('');
@@ -256,6 +257,7 @@ function ReceiptContent() {
 
             {data ? (
               <Card title={example ? 'An example' : '3. Your chat'}>
+                {example && <OldPricesBar />}
                 <Result data={data} />
                 {!example && (
                   <View style={styles.buttons}>
