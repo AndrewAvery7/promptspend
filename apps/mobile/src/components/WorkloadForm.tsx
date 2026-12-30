@@ -316,7 +316,7 @@ export function SwitchRow({
   onChange: (value: boolean) => void;
   value: boolean;
 }) {
-  const { theme } = useMobileTheme();
+  const { isDark, theme } = useMobileTheme();
   const ui = useUiStyles();
   return (
     <View style={sheet.switchRow}>
@@ -329,7 +329,7 @@ export function SwitchRow({
         accessibilityLabel={label}
         ios_backgroundColor={theme.border}
         onValueChange={onChange}
-        thumbColor={Platform.OS === 'android' ? theme.surface : undefined}
+        thumbColor={Platform.OS === 'android' ? (isDark ? theme.text : theme.surface) : undefined}
         trackColor={{ false: theme.borderStrong, true: theme.accent }}
         {...props}
       />
