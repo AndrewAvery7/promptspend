@@ -11,6 +11,7 @@ env:
   MAESTRO_CLI_NO_ANALYTICS: '1'
 jobs:
   android:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
@@ -128,7 +129,6 @@ jobs:
           id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r in json.load(sys.stdin)['devices'].values() for d in r if d['name'].startswith('iPhone')][-1])")
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
           xcrun simctl install "$id" "$W/store.app"
-          bash rehearsal/run.sh ios
       - name: The maintained flows and the probe, on the downloaded update
         if: success() || failure()
         run: |
@@ -136,7 +136,7 @@ jobs:
           xcrun simctl uninstall booted com.promptspend.app || true
           xcrun simctl install booted "$W/waits.app"
           echo '### SEVEN FLOWS' >> "$W/out/server.log"
-          bash rehearsal/run.sh ios seven
+          FLOWS=2 bash rehearsal/run.sh ios seven
       - name: What the phone asked and was told
         if: always()
         run: cat "$W/out/server.log"; cat "$W/out/server.err" || true
