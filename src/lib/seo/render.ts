@@ -125,6 +125,7 @@ import {
   OPEN_VSX_URL,
   ACCESSIBILITY_PATH,
   ACCURACY_PATH,
+  COST_MATH_PATH,
   PRIVACY_PATH,
   TERMS_PATH,
   SUPPORT_PATH,
@@ -728,6 +729,7 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
             <ul>
               <li><a href="${escapeHtml(href(ctx, '/about/'))}">How we check prices</a></li>
               <li><a href="${escapeHtml(href(ctx, ACCURACY_PATH))}">How accurate they are</a></li>
+              <li><a href="${escapeHtml(href(ctx, COST_MATH_PATH))}">Test our cost math</a></li>
               <li><a href="${escapeHtml(href(ctx, WRITING_INDEX_PATH))}">${escapeHtml(NAV_LABELS.articles)}</a></li>
               <li><a href="${escapeHtml(href(ctx, FAQ_PATH))}">Questions (FAQ)</a></li>
               <li><a href="${escapeHtml(href(ctx, SUPPORT_PATH))}">Support</a></li>
@@ -1462,7 +1464,7 @@ ${specRows.map(([label, value]) => `            <tr><th scope="row">${escapeHtml
           </p>
           ${
             model.provenance.verifiedUrl
-              ? `<p><a href="${escapeHtml(model.provenance.verifiedUrl)}" rel="nofollow noopener">The vendor page a human checked</a></p>`
+              ? `<p><a href="${escapeHtml(model.provenance.verifiedUrl)}" rel="nofollow noopener">The vendor page we checked</a></p>`
               : page.provider?.pricingUrl
                 ? `<p><a href="${escapeHtml(page.provider.pricingUrl)}" rel="nofollow noopener">${escapeHtml(page.providerName)}&rsquo;s own pricing page</a></p>`
                 : ''
@@ -2376,6 +2378,8 @@ export interface ArticleImage {
   width: number;
   height: number;
   alt: string;
+  /** An 800-pixel WebP copy for showing on our own pages; sharing keeps the PNG. */
+  small?: string;
 }
 
 /** An article's type, shown as a colored label on the Articles page. */
@@ -2523,7 +2527,7 @@ export function renderWritingIndex(pages: readonly WritingPage[], ctx: RenderCon
     ? `        <a class="art-feature" href="${escapeHtml(href(ctx, latest.path))}">
           ${
             latest.image
-              ? `<img src="${escapeHtml(href(ctx, latest.image.url))}" alt="${escapeHtml(latest.image.alt)}" width="${latest.image.width}" height="${latest.image.height}" />`
+              ? `<img src="${escapeHtml(href(ctx, latest.image.small ?? latest.image.url))}" alt="${escapeHtml(latest.image.alt)}" width="${latest.image.width}" height="${latest.image.height}" fetchpriority="high" />`
               : ''
           }
           <div class="art-feature__text">

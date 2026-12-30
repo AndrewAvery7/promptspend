@@ -224,7 +224,7 @@ Check the vendor before committing money to a number.
 - [By provider](${siteUrl}/providers/): ${set.providers.length} providers with model counts and their cheapest option
 - [Head-to-head comparisons](${siteUrl}/compare/): ${set.comparisons.length} pairs, each costed on the same three workloads
 - [Cost calculator](${siteUrl}/): price a real workload — conversation length, caching, batch, reasoning overhead
-- [PromptSpend Receipt](${siteUrl}/receipt/): copy a visible, one-response cost-audit object into an existing AI conversation
+- [PromptSpend It](${siteUrl}/receipt/): copy a visible receipt request into an existing AI conversation, and the assistant works out what it cost
 - [Price alerts](${siteUrl}/alerts/): an email, browser notification, feed or failing CI check when a price changes
 - [Pricing API guide](${siteUrl}/api/), [MCP server guide](${siteUrl}/mcp/) and [GitHub Action guide](${siteUrl}/github-action/): one page each, with setup and limits
 
@@ -431,7 +431,7 @@ ${caveatBlock()}
 - [Every model, by price](${siteUrl}/models/): the whole catalog, cheapest first
 - [By provider](${siteUrl}/providers/): ${set.providers.length} providers
 - [Head-to-head comparisons](${siteUrl}/compare/): ${set.comparisons.length} pairs costed on the same workloads
-- [PromptSpend Receipt](${siteUrl}/receipt/): a visible, one-response cost-audit object to paste into a conversation
+- [PromptSpend It](${siteUrl}/receipt/): a visible receipt request to paste into a conversation, answered once with what it cost
 - [llms.txt](${siteUrl}/llms.txt): the short index for AI assistants
 - [llms-full.txt](${siteUrl}/llms-full.txt): the full catalog as one markdown table
 

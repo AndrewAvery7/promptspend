@@ -20,6 +20,7 @@ import {
   Catalog,
   checkedPhrase,
   effectivePricing,
+  modelSlug,
   sourceName,
   specialtyInfo,
   specialtyNote,
@@ -41,6 +42,9 @@ interface CatalogExplorerProps {
   asOf: Date;
   catalog: Catalog;
   favoriteIds: readonly string[];
+  /** The page name of a model whose website link opened the app. */
+  linkedModel?: string;
+  onLinkedModelClosed?: () => void;
   onToggleFavorite: (id: string) => void;
   onToggle: (id: string) => boolean;
   selectedIds: readonly string[];
@@ -50,6 +54,8 @@ export function CatalogExplorer({
   asOf,
   catalog,
   favoriteIds,
+  linkedModel,
+  onLinkedModelClosed,
   onToggle,
   onToggleFavorite,
   selectedIds,
@@ -60,7 +66,16 @@ export function CatalogExplorer({
   const [countries, setCountries] = useState<string[]>([]);
   const [sort, setSort] = useState<SortKey>('name');
   const [showInactive, setShowInactive] = useState(false);
-  const [detail, setDetail] = useState<Model | null>(null);
+  const [chosen, setChosen] = useState<Model | null>(null);
+  const linked = useMemo(
+    () => (linkedModel ? catalog.models.find((model) => modelSlug(model.id) === linkedModel) : undefined),
+    [catalog, linkedModel],
+  );
+  const detail = chosen ?? linked ?? null;
+  const closeDetail = () => {
+    setChosen(null);
+    if (linkedModel) onLinkedModelClosed?.();
+  };
   const [chartWidth, setChartWidth] = useState(0);
   const [visibleCount, setVisibleCount] = useState(CATALOG_PAGE_SIZE);
   const [sourceError, setSourceError] = useState<string | null>(null);
@@ -297,7 +312,7 @@ export function CatalogExplorer({
                   accessibilityRole="button"
                   onPress={() => {
                     setSourceError(null);
-                    setDetail(model);
+                    setChosen(model);
                   }}
                   style={({ pressed }) => [styles.detailButton, pressed && styles.pressed]}
                 >
@@ -345,7 +360,7 @@ export function CatalogExplorer({
       <Modal
         accessibilityLabel={detail ? `${detail.displayName} details` : 'Model details'}
         animationType="none"
-        onRequestClose={() => setDetail(null)}
+        onRequestClose={closeDetail}
         transparent
         visible={detail !== null}
       >
@@ -353,7 +368,7 @@ export function CatalogExplorer({
           <Pressable
             accessibilityLabel="Dismiss model details"
             accessibilityRole="button"
-            onPress={() => setDetail(null)}
+            onPress={closeDetail}
             style={StyleSheet.absoluteFill}
           />
           <ScrollView
@@ -367,7 +382,7 @@ export function CatalogExplorer({
                   <Text accessibilityRole="header" style={styles.title}>
                     {detail.displayName}
                   </Text>
-                  <Pressable accessibilityRole="button" onPress={() => setDetail(null)} style={styles.close}>
+                  <Pressable accessibilityRole="button" onPress={closeDetail} style={styles.close}>
                     <Text style={styles.detailText}>Close</Text>
                   </Pressable>
                 </View>

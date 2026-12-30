@@ -35,6 +35,8 @@ describe('HomeExample', () => {
       expect(items[index]).toHaveTextContent(`${formatMoney(row.scaled.perMonth)}/mo`);
     });
     expect(within(items[0]!).getByText(/^CHEAPEST/)).toBeInTheDocument();
+    // "No caching" read as if the models had none.
+    expect(screen.getByText(/before caching or batch discounts\.$/)).toBeInTheDocument();
   });
 
   it('is left out rather than shown with one bill or none', () => {

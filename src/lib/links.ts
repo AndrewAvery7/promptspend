@@ -91,6 +91,8 @@ export const TERMS_PATH = '/terms/';
 export const ACCESSIBILITY_PATH = '/accessibility/';
 /** The scoreboard of how many prices were seen on the vendor's page. */
 export const ACCURACY_PATH = '/accuracy/';
+/** Worked bills with exact answers, for testing code that turns tokens into dollars. */
+export const COST_MATH_PATH = '/cost-math/';
 
 /** The questions page (src/content/information/faq.md, answers in src/lib/seo/faq.ts). */
 export const FAQ_PATH = '/faq/';

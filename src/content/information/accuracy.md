@@ -12,11 +12,25 @@ Anyone can say their prices are right. This page lets you check. A program count
 
 We track {{accuracy.models}} models. For {{accuracy.vendorRead}} of them, we took the price from the vendor's own page. For the other {{accuracy.fromFeed}}, it comes from a public price list, and the model's page says so.
 
-Each day a check opens the vendors' pages and looks for every price we have on file. A price counts as seen only if the page shows that same number. This is the count from {{accuracy.checkedOn}}. "All others" covers cached input, cache writes, long prompts and promotions.
+Each day a check opens the vendors' pages and looks for our prices. This is the count from {{accuracy.checkedOn}}. "All others" covers cached input, cache writes, long prompts and promotions.
 
 [[accuracy: today]]
 
-A price that is not seen is not always wrong. It means our daily check did not find the number. Some pages are hard for a program to read. We read those prices ourselves, and the model's page gives the date. Prices from a public list are never counted as seen.
+### What "seen" proves
+
+A price counts as seen in one of two ways:
+
+- **A program found it.** The vendor's page shows our exact price, written as a price, close to the model's name. The evidence file keeps the line it stood in. This covers {{accuracy.quoted}}.
+- **An AI reader found it.** The AI read the page and gave our price for that model. A program then checked that the page prints that number. The evidence file has no line for these, so they are weaker proof. This covers {{accuracy.aiRead}}.
+
+Matching digits are not enough. The "one" in "per one million tokens" is not a price. An earlier version of this check made that mistake on a few prices. We fixed it, and the count fell.
+
+### What "not seen" means
+
+A price that is not seen is not always wrong. It means this check did not find it.
+
+- {{accuracy.listed}} of these prices come from a public list. We seldom have a vendor's page to check them against, so they stay not seen.
+- For the rest, the model's page gives a date. That is the last day an AI reader, or one of us, compared the model's main prices with the vendor's page. It is not proof of every price, so it does not count here.
 
 ## Vendor by vendor
 
@@ -39,7 +53,7 @@ The [price changes page](/changes/) lists every change and marks our own correct
 3. To see what our program saw, open the [evidence file](/data/price-evidence.json). For each price it gives the page, the day and, in most cases, the line of text the price was in.
 4. To see what we published on an earlier day, use the [price history](/data/).
 
-If a number is wrong, email [info@promptspend.com](mailto:info@promptspend.com) with the model and the vendor's page. If you are right, we fix it and list it here.
+If a number is wrong, email [info@promptspend.com](mailto:info@promptspend.com) with the model and the vendor's page. If you are right, we aim to fix it quickly, and it will be listed here.
 
 ## What this page does not prove
 

@@ -80,7 +80,8 @@ export function HomeExample({ catalog, asOf }: { catalog: Catalog; asOf: Date })
       </ul>
       <p className="example-card__foot">
         {capital(word(turns))} turns each: {formatCount(systemTokens)}-token instructions,{' '}
-        {formatCount(userTokens)}-token questions, {formatCount(outputTokens)}-token answers. No caching.
+        {formatCount(userTokens)}-token questions, {formatCount(outputTokens)}-token answers, before caching
+        or batch discounts.
       </p>
       <a
         className="example-card__link"

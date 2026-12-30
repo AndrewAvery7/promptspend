@@ -1,11 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Catalog, loadCatalog } from '@/lib/pricing/catalog';
-import { FREE_TIERS_URL, HEALTH_URL, PRICING_URL, REPO_URL } from '@/config';
+import { HEALTH_URL, PRICING_URL, REPO_URL } from '@/config';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SiteFooter } from '@/components/SiteFooter';
-import { useAppearance, ACCENTS } from '@/state/useAppearance';
+import { useAppearance } from '@/state/useAppearance';
 import { useEstimator } from '@/state/useEstimator';
 import { Header, VIEWS, type ViewId } from '@/components/Header';
+import { announce } from '@/lib/announce';
 import { alertsLinkToken } from '@/lib/alerts/link-token';
 import { trackKeyEvent } from '@/lib/analytics/events';
 import { markAppReady } from '@/lib/app-ready';
@@ -20,11 +21,12 @@ function viewFromHash(): ViewId | null {
   return VIEWS.some((v) => v.id === id) ? (id as ViewId) : null;
 }
 import { Ticker } from '@/components/Ticker';
-import { HomeGuides } from '@/components/HomeGuides';
+import { HomeGuidesDrawn } from '@/components/HomeGuidesDrawn';
 import { EstimateView } from '@/components/EstimateView';
 import { jumpTo } from '@/components/jumpTo';
 import { LazyView } from '@/components/LazyView';
-import type { Command } from '@/components/CommandPalette';
+import { LiveStatus } from '@/components/LiveStatus';
+import { SkipLink } from '@/components/SkipLink';
 
 // Fetched when first opened: most visits never leave the estimator.
 const CompareView = lazy(async () => ({ default: (await import('@/components/CompareView')).CompareView }));
@@ -36,6 +38,17 @@ const CommandPalette = lazy(async () => ({
 }));
 
 const WELCOME_KEY = 'ps.welcomeDismissed';
+
+/** What the browser tab says in each view; Estimate keeps the page's own title. */
+const TITLES: Record<ViewId, string> = {
+  estimate: document.title,
+  compare: 'Compare LLM prices | PromptSpend',
+  learn: 'Learn how AI pricing works | PromptSpend',
+  data: 'Price data and alerts | PromptSpend',
+};
+
+/** Long enough to read twice, and for a screen magnifier to be moved to it. */
+const TOAST_MS = 6000;
 
 /**
  * `hasStaticShell`: index.html carries the build's pre-drawn tape, header and
@@ -175,29 +188,6 @@ function Workspace({ catalog }: { catalog: Catalog }) {
   const [view, setView] = useState<ViewId>(() =>
     alertsLinkToken() !== null ? 'data' : (viewFromHash() ?? 'estimate'),
   );
-  useEffect(() => {
-    const onHash = () => {
-      const next = viewFromHash();
-      if (next) setView(next);
-    };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  }, []);
-  const [search, setSearch] = useState('');
-  const [toast, setToast] = useState<string | null>(null);
-
-  /**
-   * Models the results' "Get price alerts for these models" button hands to the
-   * alerts form, which starts on "Just these" with them ticked. Kept only while
-   * Data & Alerts is open: reaching the tab any other way later shows the usual
-   * "Everything" default, not a selection from some earlier estimate. Cleared
-   * during render (React's adjust-state-on-change pattern) because the cards
-   * that read it mount only after the alerts service answers, so it cannot be
-   * dropped the moment the tab opens.
-   */
-  const [alertFollow, setAlertFollow] = useState<readonly string[] | null>(null);
-  if (view !== 'data' && alertFollow !== null) setAlertFollow(null);
-
   /**
    * An id to scroll to once the view holding it has rendered.
    *
@@ -220,8 +210,54 @@ function Workspace({ catalog }: { catalog: Catalog }) {
     // also clears the sticky header at its real height. The plain
     // `scrollIntoView` this used before left the target heading underneath a
     // header that wraps to two rows, as it does below about 1000px wide.
-    jumpTo(id);
-  }, []);
+    if (id !== `${view}-heading`) {
+      jumpTo(id);
+      return;
+    }
+    // A new view is a new page: start at its top, with the keyboard on its heading.
+    document.getElementById(id)?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [view]);
+
+  /** Shows a view, then moves the keyboard to its heading, or to `target` inside it. */
+  const openView = useCallback(
+    (next: ViewId, target = `${next}-heading`) => {
+      scrollTarget.current = target;
+      // After the search or menu that asked has closed and handed the keyboard back.
+      if (next === view) window.setTimeout(showTarget);
+      else setView(next);
+    },
+    [view, showTarget],
+  );
+
+  useEffect(() => {
+    const onHash = () => {
+      const next = viewFromHash();
+      if (next) openView(next);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [openView]);
+  const [search, setSearch] = useState('');
+  const [toast, setToast] = useState<string | null>(null);
+
+  /**
+   * Models the results' "Get price alerts for these models" button hands to the
+   * alerts form, which starts on "Just these" with them ticked. Kept only while
+   * Data & Alerts is open: reaching the tab any other way later shows the usual
+   * "Everything" default, not a selection from some earlier estimate. Cleared
+   * during render (React's adjust-state-on-change pattern) because the cards
+   * that read it mount only after the alerts service answers, so it cannot be
+   * dropped the moment the tab opens.
+   */
+  const [alertFollow, setAlertFollow] = useState<readonly string[] | null>(null);
+  if (view !== 'data' && alertFollow !== null) setAlertFollow(null);
+
+  useEffect(() => {
+    document.title = TITLES[view];
+    // The other views are fetched when first opened, and say so themselves (`LazyView`).
+    if (view === 'estimate') showTarget();
+  }, [view, showTarget]);
   // The other pages' "Guided tour" button links here as `/#tour`. It is read
   // while the first render is under way, because the estimator rewrites the
   // address as soon as it mounts and that drops the hash.
@@ -236,13 +272,16 @@ function Workspace({ catalog }: { catalog: Catalog }) {
     }
   });
 
+  // Drawn for the eye, and read out by the page's permanent status line: a
+  // message that arrives with its own live region is often not read at all.
   const showToast = useCallback((message: string) => {
     setToast(message);
+    announce(message);
   }, []);
 
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 2600);
+    const timer = window.setTimeout(() => setToast(null), TOAST_MS);
     return () => window.clearTimeout(timer);
   }, [toast]);
 
@@ -294,90 +333,15 @@ function Workspace({ catalog }: { catalog: Catalog }) {
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
-  /** Built when search opens, not on every change to the estimate: it is a row per model. */
-  const buildCommands = (): Command[] => {
-    const list: Command[] = VIEWS.map((entry) => ({
-      id: `view-${entry.id}`,
-      label: `Go to ${entry.label}`,
-      kind: 'view',
-      run: () => setView(entry.id),
-    }));
-
-    list.push(
-      {
-        id: 'tour',
-        label: tourStep === null ? 'Start the guided tour' : 'Stop the guided tour',
-        kind: 'tour',
-        run: () => (tourStep === null ? startTour() : stopTour()),
-      },
-      {
-        id: 'theme',
-        label: appearance.theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode',
-        kind: 'theme',
-        run: appearance.toggleTheme,
-      },
-      {
-        id: 'free-tiers',
-        label: 'Compare free tiers: which providers let you start free',
-        kind: 'page',
-        run: () => window.location.assign(FREE_TIERS_URL),
-      },
-      {
-        id: 'reset',
-        label: 'Reset the scenario',
-        kind: 'scenario',
-        run: () => {
-          estimator.reset();
-          showToast('Scenario reset');
-        },
-      },
-      {
-        id: 'canvas-cool',
-        label: 'Canvas: cool paper',
-        kind: 'color',
-        run: () => appearance.setCanvas('cool'),
-      },
-      {
-        id: 'canvas-warm',
-        label: 'Canvas: warm cream',
-        kind: 'color',
-        run: () => appearance.setCanvas('warm'),
-      },
-    );
-
-    for (const accent of ACCENTS) {
-      list.push({
-        id: `accent-${accent.id}`,
-        label: `Accent: ${accent.label}`,
-        kind: 'color',
-        run: () => appearance.setAccent(accent.id),
-      });
-    }
-
-    for (const model of catalog.selectableModels) {
-      const selected = estimator.scenario.modelIds.includes(model.id);
-      list.push({
-        id: `model-${model.id}`,
-        label: `${selected ? 'Remove' : 'Add'} ${model.displayName}`,
-        kind: catalog.providerName(model),
-        run: () => {
-          const result = estimator.toggleModel(model.id);
-          if (!result.ok && result.reason) showToast(result.reason);
-          else setView('estimate');
-        },
-      });
-    }
-
-    return list;
-  };
-
   return (
     <>
+      <SkipLink to="main">Skip to content</SkipLink>
+      <LiveStatus rows={estimator.rows} />
       <Ticker catalog={catalog} />
       <Header
         base={import.meta.env.BASE_URL}
         view={view}
-        onView={setView}
+        onView={openView}
         pricesChangedOn={catalog.pricesLastChanged()}
         sourcesCheckedOn={catalog.sourcesLastChecked()}
         degraded={catalog.health?.outcome === 'degraded'}
@@ -393,7 +357,13 @@ function Workspace({ catalog }: { catalog: Catalog }) {
         onCanvas={appearance.setCanvas}
       />
 
-      <main className="main">
+      {tourStep !== null && (
+        <Suspense fallback={null}>
+          <GuidedTour step={tourStep} onStep={setTourStep} onFinish={stopTour} />
+        </Suspense>
+      )}
+
+      <main className="main" id="main" tabIndex={-1}>
         {view === 'estimate' && (
           <EstimateView
             catalog={catalog}
@@ -402,18 +372,16 @@ function Workspace({ catalog }: { catalog: Catalog }) {
             onSearch={setSearch}
             onToast={showToast}
             onOpenData={() => {
-              scrollTarget.current = 'build-title';
-              setView('data');
+              openView('data', 'build-title');
             }}
             onFollowAlerts={(modelIds) => {
               trackKeyEvent({ name: 'alerts_from_results', models: modelIds.length });
               setAlertFollow(modelIds);
-              scrollTarget.current = 'alerts-title';
-              setView('data');
+              openView('data', 'alerts-title');
             }}
           />
         )}
-        {view === 'estimate' && <HomeGuides base={import.meta.env.BASE_URL} newest={__PS_NEWEST_MODELS__} />}
+        {view === 'estimate' && <HomeGuidesDrawn />}
         {view === 'compare' && (
           <LazyView key="compare" onShown={showTarget}>
             <CompareView
@@ -422,7 +390,7 @@ function Workspace({ catalog }: { catalog: Catalog }) {
               rows={estimator.rows}
               conversationsPerDay={estimator.scenario.conversationsPerDay}
               costFor={estimator.costFor}
-              onOpenEstimate={() => setView('estimate')}
+              onOpenEstimate={() => openView('estimate', 'workload-title')}
               onToggle={(id) => {
                 const result = estimator.toggleModel(id);
                 if (!result.ok && result.reason) showToast(result.reason);
@@ -449,21 +417,30 @@ function Workspace({ catalog }: { catalog: Catalog }) {
 
       <SiteFooter catalog={catalog} theme={appearance.theme} />
 
-      {tourStep !== null && (
-        <Suspense fallback={null}>
-          <GuidedTour step={tourStep} onStep={setTourStep} onFinish={stopTour} />
-        </Suspense>
-      )}
       {paletteOpen && (
         <Suspense fallback={null}>
-          <CommandPalette commands={buildCommands()} onClose={() => setPaletteOpen(false)} />
+          <CommandPalette
+            base={import.meta.env.BASE_URL}
+            catalog={catalog}
+            appearance={appearance}
+            onView={openView}
+            tourActive={tourStep !== null}
+            onTour={() => (tourStep === null ? startTour() : stopTour())}
+            onReset={() => {
+              estimator.reset();
+              showToast('Scenario reset');
+            }}
+            selectedIds={estimator.scenario.modelIds}
+            onAdd={(id) => {
+              const result = estimator.toggleModel(id);
+              if (!result.ok && result.reason) showToast(result.reason);
+              else openView('estimate', 'results-title');
+            }}
+            onClose={() => setPaletteOpen(false)}
+          />
         </Suspense>
       )}
-      {toast && (
-        <div className="toast" role="status">
-          {toast}
-        </div>
-      )}
+      {toast && <div className="toast">{toast}</div>}
     </>
   );
 }

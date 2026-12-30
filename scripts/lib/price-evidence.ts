@@ -10,12 +10,15 @@
  */
 import {
   PRICE_EVIDENCE_SCHEMA_VERSION,
+  priceAt,
+  priceSpellings,
+  provesPrice,
   storedFigures,
   type FigureEvidence,
   type PriceEvidence,
 } from '../../src/lib/pricing/evidence';
 import type { Pricing } from '../../src/lib/pricing/types';
-import { containsFigure, priceSpellings } from './media-check';
+import { containsFigure } from './media-check';
 import { closeEnough, type PageRate } from './vendor-check';
 
 /** How far past a model's name its own prices can be, when the page gives
@@ -107,11 +110,8 @@ function lineAround(page: string, at: number): string {
 function findFigure(page: string, regions: readonly Region[], value: number): string | undefined {
   for (const { start, end } of regions) {
     const region = page.slice(start, end);
-    for (const spelling of priceSpellings(value)) {
-      const escaped = spelling.replace('.', '\\.');
-      const match = new RegExp(`(^|[^0-9.,])${escaped}(?![0-9]|\\.[0-9]|,[0-9])`).exec(region);
-      if (match) return lineAround(page, start + match.index + match[1]!.length);
-    }
+    const at = priceAt(region, value);
+    if (at !== -1) return lineAround(page, start + at);
   }
   return undefined;
 }
@@ -156,8 +156,30 @@ export function isStatedDiscount(pageText: string, promo: number, list: number |
 }
 
 /**
+ * Whether the page bears out a price the AI reading found beside the model's
+ * name. The reading says which number belongs to the model, so this asks less
+ * than `priceAt`: a number alone in a table cell will do, whole or not, and so
+ * will a decimal standing by itself. Stray digits will not: the 1 in "1M
+ * tokens", the 3.5 in "qwen3.5-27b" or the 50 in "50%".
+ */
+export function bearsOut(pageText: string, value: number): boolean {
+  const cents = String(Number((value * 100).toPrecision(6))).replace('.', '\\.');
+  if (new RegExp(`(^|[^0-9.,\\p{L}-])${cents}\\s*(¢|cents?\\b)`, 'iu').test(pageText)) return true;
+  return [value, value / 1000].some(
+    (figure) =>
+      priceAt(pageText, figure) !== -1 ||
+      priceSpellings(figure).some((spelling) => {
+        const number = spelling.replace('.', '\\.');
+        const alone = new RegExp(`\\|[^\\S\\n]*\\**${number}\\**[^\\S\\n]*(\\||$)`, 'm');
+        const decimal = new RegExp(`(^|[^0-9.,\\p{L}_-])${number}(?![0-9\\p{L}_-]|[.,][0-9]|\\s?%)`, 'mu');
+        return alone.test(pageText) || (spelling.includes('.') && decimal.test(pageText));
+      }),
+  );
+}
+
+/**
  * The stored rates an AI reading confirmed on this page today. Each one agrees
- * with the reading and is a number the page prints; a rate the reading left
+ * with the reading and is a price the page bears out; a rate the reading left
  * out is not here, however well the rest of the row agreed.
  */
 export function readFigures(
@@ -179,7 +201,7 @@ export function readFigures(
   ]);
   return storedFigures(pricing).flatMap(({ field, value }) => {
     const seen = read.get(field);
-    return seen !== undefined && closeEnough(value, seen) && isPrinted(pageText, seen)
+    return seen !== undefined && closeEnough(value, seen) && bearsOut(pageText, seen)
       ? [{ field, value, verifiedOn: isoDate, url }]
       : [];
   });
@@ -187,7 +209,8 @@ export function readFigures(
 
 /**
  * Today's findings over yesterday's file. A figure found today carries today's
- * date; one not found keeps its last date while the stored value is unchanged;
+ * date; one not found keeps its last date while the stored value is unchanged and
+ * its line still proves a price;
  * a row or figure the catalog no longer holds is dropped.
  */
 export function mergeEvidence(
@@ -200,7 +223,8 @@ export function mergeEvidence(
   for (const id of [...held.keys()].sort()) {
     const found = today.get(id) ?? [];
     const kept = storedFigures(held.get(id)!).flatMap(({ field, value }) => {
-      const same = (entry: FigureEvidence): boolean => entry.field === field && entry.value === value;
+      const same = (entry: FigureEvidence): boolean =>
+        entry.field === field && entry.value === value && provesPrice(entry);
       const proof = found.find(same) ?? previous?.models[id]?.find(same);
       return proof ? [proof] : [];
     });

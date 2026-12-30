@@ -8,7 +8,7 @@ import { MAX_PASTE_CHARS, type FieldKey, type useEstimator } from '@/state/useEs
 import { EstimateHero } from './EstimateHero';
 import { AssumptionList, CostCards, InsightList, WarningList } from './CostCards';
 import { HelpTip } from './Disclosure';
-import { HomeBelow } from './HomeBelow';
+import { HomeBelowLater } from './HomeBelowLater';
 import { ModelPicker } from './ModelPicker';
 import { NumberBox } from './NumberBox';
 import { SyncChip } from './SyncChip';
@@ -173,8 +173,8 @@ export function EstimateView({
                 <b>Two ways to fill this in:</b> drag the <b>sliders</b> to sketch rough sizes, or switch a
                 field to <b>Paste text</b> and drop in your real prompt — the token count and every
                 model&apos;s cost update live as you type. Pasted text stays in your browser. The numbers you
-                enter are kept in the page address, which Google, Microsoft, Meta, LinkedIn and Ahrefs
-                receive: <a href={PRIVACY_URL}>what each one gets</a>.
+                enter are kept in the page address, which Google, Microsoft, Meta, LinkedIn and sometimes
+                Ahrefs receive: <a href={PRIVACY_URL}>what each one gets</a>.
               </span>
             </p>
 
@@ -525,7 +525,7 @@ export function EstimateView({
         </div>
       </div>
 
-      <HomeBelow base={import.meta.env.BASE_URL} catalog={catalog} onOpenData={onOpenData} />
+      <HomeBelowLater base={import.meta.env.BASE_URL} catalog={catalog} onOpenData={onOpenData} />
 
       <MobileCostBar
         rows={rows}
@@ -563,7 +563,7 @@ function Step({
   return (
     <section className={`panel panel--step${open ? ' is-open' : ''}`} id={id} aria-labelledby={titleId}>
       <div className="panel__head">
-        <h2 className="panel__title" id={titleId}>
+        <h2 className="panel__title" id={titleId} tabIndex={-1}>
           {number} · {title}
           <HelpTip label={title}>{help}</HelpTip>
         </h2>

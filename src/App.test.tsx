@@ -67,6 +67,7 @@ const CATALOG: PricingCatalog = {
 // spends that time before the tests and not inside one's one-second wait.
 beforeAll(() =>
   Promise.all([
+    import('@/components/HomeBelow'),
     import('@/components/CompareView'),
     import('@/components/LearnView'),
     import('@/components/DataView'),
@@ -280,7 +281,7 @@ describe('App', () => {
     await renderApp();
     await user.click(within(document.querySelector('header')!).getByRole('button', { name: 'Guided tour' }));
 
-    const tour = await screen.findByRole('status');
+    const tour = await screen.findByRole('dialog');
     expect(within(tour).getByText('STEP 1 / 6')).toBeInTheDocument();
     expect(document.body.classList.contains('tour-active')).toBe(true);
 
@@ -294,7 +295,7 @@ describe('App', () => {
     window.history.replaceState(null, '', '/#tour');
     await renderApp();
 
-    const tour = await screen.findByRole('status');
+    const tour = await screen.findByRole('dialog');
     expect(within(tour).getByText('STEP 1 / 6')).toBeInTheDocument();
     expect(window.location.hash).toBe('');
   });
