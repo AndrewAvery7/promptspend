@@ -1,3 +1,4 @@
+import { PRIVATE_BOX } from '@/lib/analytics/private-box';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { HEALTH_URL, PRICING_SCOPE, PRICING_URL } from '@/config';
 import { replayEarlyClick } from '@/lib/early-clicks';
@@ -28,6 +29,7 @@ export async function copyReceipt(text: string): Promise<boolean> {
   const field = document.createElement('textarea');
   field.value = text;
   field.setAttribute('readonly', '');
+  for (const [name, value] of Object.entries(PRIVATE_BOX)) field.setAttribute(name, value);
   field.className = 'receipt-copy-fallback';
   document.body.append(field);
   field.select();

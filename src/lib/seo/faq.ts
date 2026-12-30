@@ -421,7 +421,7 @@ export function tokenCounterFaq(): Faq[] {
     {
       question: 'Does my text leave my device?',
       answer:
-        'No. The counting runs in your browser. The page sends your text nowhere, keeps it in no storage and puts none of it in the address. The only file it fetches is the tokenizer itself, from this site, the first time an OpenAI-family model needs it.',
+        'No. The counting runs in your browser. The page sends your text nowhere, keeps it in no storage and puts none of it in the address. The only file it fetches is the tokenizer itself, from this site, the first time an OpenAI-family model needs it. Microsoft Clarity, which records visits, leaves the box out; a daily test checks that, and the privacy page explains it.',
     },
     {
       question: 'Are the token counts exact?',

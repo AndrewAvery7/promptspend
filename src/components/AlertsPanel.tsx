@@ -1,3 +1,4 @@
+import { PRIVATE_BOX } from '@/lib/analytics/private-box';
 import { PRIVACY_URL } from '@/config';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Catalog } from '@/lib/pricing/catalog';
@@ -466,6 +467,7 @@ function EmailCard({
           Email address
         </label>
         <input
+          {...PRIVATE_BOX}
           id="alerts-email"
           className="search-input alerts-input"
           type="email"
@@ -863,6 +865,7 @@ function ModelPicker({
   return (
     <div className="alerts-picker">
       <input
+        {...PRIVATE_BOX}
         className="search-input alerts-input"
         type="search"
         placeholder="Filter models…"
