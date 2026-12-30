@@ -91,16 +91,16 @@ export function cachingBasis(pricings: readonly Pricing[]): string {
     );
   const cached = pricings.filter((pricing) => pricing.cachedInput !== undefined);
   const written = cached.filter((pricing) => pricing.cacheWrite !== undefined);
-  const dearWrites = written.some((pricing) => pricing.cacheWrite! > pricing.input);
   return [
-    `With caching, ${shares.join(' and ')} are read from the vendor’s cache, the most each can reuse of its own conversation.`,
+    `With caching, each turn reads the conversation before it from the vendor’s cache: up to ${shares.join(' and ')}.`,
     written.length === 0
-      ? 'No cache-write price is on file, so none is counted.'
-      : `One cache write per conversation is counted, for the same share of the first request${written.length < cached.length ? ', where the vendor publishes a write price' : ''}.${dearWrites ? ' Writing every later turn to the cache too would cost a little more.' : ''}`,
+      ? 'No cache-write price is on file, so new text on each turn is billed at the input price.'
+      : `New text on each turn is saved to the cache and billed at the write price instead of the input price${written.length < cached.length ? ', where the vendor publishes one' : ''}.`,
+    'A request too short for the vendor to cache is billed in full.',
     ...(cached.some((pricing) => pricing.cacheStoragePerMillionTokenHour !== undefined)
       ? ['Cache storage is billed by the hour and is not counted.']
       : []),
-    'The calculator gives the same bill at the same cache-hit share.',
+    'The calculator gives the same bill when you tick “Reuse the conversation so far?”.',
   ].join(' ');
 }
 

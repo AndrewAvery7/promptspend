@@ -1618,6 +1618,17 @@ a.section-card:focus-visible {
   color: var(--muted);
   cursor: pointer;
 }
+.more-settings {
+  margin-top: 14px;
+}
+.more-settings select {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 0.86rem;
+}
 .check-row {
   display: flex;
   gap: 10px;
@@ -3234,6 +3245,15 @@ details.chosen summary {
   padding: 12px;
   margin-top: 14px;
 }
+.questions legend {
+  float: left;
+  width: 100%;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.questions > * + * {
+  clear: both;
+}
 .check-inline {
   display: inline-flex;
   align-items: center;
@@ -3524,7 +3544,7 @@ input[type='range'] {
   .check-inline {
     min-height: 44px;
   }
-  /* "Advanced assumptions" is a disclosure, and a 24px-tall one is a thumb's
+  /* "Assuming …" is a disclosure, and a 24px-tall one is a thumb's
      worth of guesswork. `summary` needs `display: flex` explicitly or the
      marker collapses the box back to its text height. */
   summary {

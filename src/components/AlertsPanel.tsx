@@ -26,7 +26,8 @@ import {
   unsubscribeLocally,
 } from '@/lib/alerts/push';
 import { Turnstile } from '@/components/Turnstile';
-import { CountryFilter, emptyReason } from '@/components/CountryFilter';
+import { CountryFilter } from '@/components/CountryFilter';
+import { emptyReason } from '@/components/emptyReason';
 import { Flag } from '@/components/Flag';
 import { alertsLinkToken, forgetAlertsLinkToken } from '@/lib/alerts/link-token';
 

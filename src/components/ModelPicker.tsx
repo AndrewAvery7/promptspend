@@ -6,15 +6,15 @@ import { formatRateColumn } from '@/lib/engine/format';
 import { announce } from '@/lib/announce';
 import { popularModels } from '@/lib/select/popular-models';
 import { MAX_MODELS } from '@/lib/url/scenario';
-import { CountryFilter, emptyReason } from './CountryFilter';
+import { ModelFilters } from './BelowTheFold';
 import { ReviewBadge } from './Disclosure';
+import { emptyReason } from './emptyReason';
 import { FiltersButton } from './FiltersButton';
 import { CountryTag } from './Flag';
 import { ModelChips } from './ModelChips';
 import { SkipLink } from './SkipLink';
 import { Rate } from './PromoRate';
 import { SpecialtyBadge } from './SpecialtyBadge';
-import { SpecializedFilter } from './SpecializedFilter';
 
 interface ModelPickerProps {
   catalog: Catalog;
@@ -140,18 +140,17 @@ export function ModelPicker({
           />
         </div>
         <div id="model-filters" hidden={!filtersOpen}>
-          <CountryFilter
-            countries={catalog.countries()}
-            selected={countries}
-            onChange={setCountries}
-            label="Show models from these countries"
-          />
-          <SpecializedFilter
-            catalog={catalog}
-            checked={showSpecialized}
-            onChange={setShowSpecialized}
-            searching={searching}
-          />
+          {filtersOpen && (
+            <ModelFilters
+              country={{
+                countries: catalog.countries(),
+                selected: countries,
+                onChange: setCountries,
+                label: 'Show models from these countries',
+              }}
+              specialized={{ catalog, checked: showSpecialized, onChange: setShowSpecialized, searching }}
+            />
+          )}
         </div>
         {full && <p className="picker__hint">Remove one to add another.</p>}
         <SkipLink to="workload-title">Skip to workload</SkipLink>

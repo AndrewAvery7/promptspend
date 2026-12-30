@@ -68,7 +68,7 @@ export const LEARN_MODULES: LearnModule[] = [
     body: [
       'Continuing a conversation means the model sees everything that came before, so the input side of turn N carries the whole transcript up to that point. Classically your client resends it; several current APIs will instead hold the conversation server-side and let you reference it. Either way the prior context is normally reprocessed and billed — check your provider’s usage fields for the exact behavior, because the transport and the billing are separate questions.',
       'On the resend model — which is what this calculator uses, and the conservative case — total input across a conversation grows with the square of the turn count, not linearly. Doubling the number of turns roughly quadruples the input tokens. Raise the turn slider on the Estimate tab and watch the curve.',
-      'Two defenses: prompt caching, which makes the repeated prefix roughly ten times cheaper to read (though the write costs more than a normal input token, so it pays off from the first hit and not before), and summarizing older turns instead of resending them verbatim.',
+      'Two defenses: prompt caching, which makes the repeated prefix roughly ten times cheaper to read (though the write costs more than a normal input token, so it pays off from the first hit and not before, and each turn’s new text is written too), and summarizing older turns instead of resending them verbatim.',
     ],
   },
   {
@@ -82,7 +82,7 @@ export const LEARN_MODULES: LearnModule[] = [
     body: [
       'Models with extended thinking produce reasoning tokens before the answer. You are usually billed for them at the output rate, and you usually never see them.',
       'A 200-token answer can therefore arrive with several thousand billed output tokens behind it. Estimates built only on visible response length can understate the real cost by a wide margin.',
-      'The reasoning multiplier under Advanced assumptions on the Estimate tab exists for exactly this. Set it from your own measured usage — providers report the reasoning token count in their usage fields.',
+      'The reasoning multiplier among the assumptions on the Estimate tab exists for exactly this. Set it from your own measured usage — providers report the reasoning token count in their usage fields.',
     ],
   },
   {

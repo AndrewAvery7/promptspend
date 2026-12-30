@@ -14,10 +14,10 @@ Every estimate lists **Assumptions in these numbers** directly under the
 results. Nine times out of ten the gap is in that list. Work through it before
 anything else:
 
-- **Caching.** Off by default. If you turned it on, you told the estimate that
-  60% of your input hits the cache — that is a claim about _your_ traffic, and
-  if your prefix changes between requests (a timestamp near the top of a system
-  prompt will do it) your real hit rate may be near zero.
+- **Caching.** Off by default. If you answered yes to either question, the
+  estimate reads everything that repeats from the cache. That is a claim about
+  _your_ app: if your prefix changes between requests (a timestamp near the top
+  of a system prompt will do it) your real hit rate may be near zero.
 - **Batch.** Halves most rates. Only applies if you are actually using the batch
   API.
 - **Reasoning multiplier.** Defaults to 1×. If you are using a thinking model
