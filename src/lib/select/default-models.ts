@@ -1,5 +1,5 @@
 import { Catalog } from '../pricing/catalog';
-import { MAX_MODELS, type Scenario } from '../url/scenario';
+import { MAX_MODELS } from '../url/scenario';
 
 /**
  * The models a first visit starts with, and the scale a scenario is priced at.
@@ -28,12 +28,4 @@ export function defaultSelection(catalog: Catalog): string[] {
   const cheap = sorted.slice(0, 2).map((m) => m.id);
   const dear = sorted.slice(-2).map((m) => m.id);
   return [...new Set([...dear, ...cheap])].slice(0, MAX_MODELS);
-}
-
-export function scenarioScale(scenario: Scenario) {
-  return {
-    conversationsPerDay: scenario.conversationsPerDay,
-    monthlyActiveUsers: scenario.monthlyActiveUsers,
-    revenuePerUserPerMonth: scenario.revenuePerUserPerMonth,
-  };
 }

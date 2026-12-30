@@ -5,7 +5,7 @@ import { Catalog } from '@/lib/pricing/catalog';
 import type { PricingCatalog } from '@/lib/pricing/types';
 import { formatMoney } from '@/lib/engine/format';
 import { compareModels } from '@/lib/engine/cost';
-import { defaultSelection, scenarioScale } from '@/lib/select/default-models';
+import { defaultSelection } from '@/lib/select/default-models';
 import { popularModels } from '@/lib/select/popular-models';
 import { DEFAULT_SCENARIO } from '@/lib/url/scenario';
 import { HomeExample } from './HomeExample';
@@ -25,7 +25,7 @@ describe('HomeExample', () => {
         outputTokens: DEFAULT_SCENARIO.outputTokens,
         turns: DEFAULT_SCENARIO.turns,
       },
-      scenarioScale(DEFAULT_SCENARIO),
+      DEFAULT_SCENARIO,
       { asOf },
     );
     const items = screen.getAllByRole('listitem');

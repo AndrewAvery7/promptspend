@@ -1,7 +1,6 @@
 import type { ComparisonRow } from '@/lib/engine/cost';
 import type { Catalog } from '@/lib/pricing/catalog';
-import { formatDay, formatMoney, formatPercent, renderEmphasis } from '@/lib/engine/format';
-import type { Insight } from '@/lib/engine/insights';
+import { formatDay, formatMoney, formatPercent } from '@/lib/engine/format';
 import { PromoTag, Rate } from './PromoRate';
 
 interface CostCardsProps {
@@ -137,7 +136,8 @@ export function CostCards({ rows, catalog, cacheEnabled, conversationsPerMonth, 
               // the bar and says what it is.
               <p className={`cost-card__cache ${breakdown.cacheSavings > 0 ? 'value--save' : 'value--cost'}`}>
                 Caching {breakdown.cacheSavings > 0 ? 'saves you' : 'adds'}{' '}
-                {formatMoney(Math.abs(breakdown.cacheSavings) * conversationsPerMonth)} a month
+                {formatMoney(Math.abs(breakdown.cacheSavings) * conversationsPerMonth)} a month, from{' '}
+                {formatMoney((breakdown.total + breakdown.cacheSavings) * conversationsPerMonth)} without it
               </p>
             )}
 
@@ -157,89 +157,5 @@ export function CostCards({ rows, catalog, cacheEnabled, conversationsPerMonth, 
         );
       })}
     </div>
-  );
-}
-
-/** "Why these numbers" — live diagnosis of the current scenario. */
-export function InsightList({ insights }: { insights: Insight[] }) {
-  if (insights.length === 0) return null;
-  return (
-    <div className="panel__body">
-      {insights.map((insight) => (
-        <div className="insight-row" key={insight.id}>
-          <span className="insight-row__marker" aria-hidden="true">
-            ▸
-          </span>
-          <span>
-            {renderEmphasis(insight.text).map((part, index) =>
-              part.emphasis === 'strong' ? (
-                <b key={index}>{part.text}</b>
-              ) : part.emphasis === 'em' ? (
-                <em key={index}>{part.text}</em>
-              ) : (
-                <span key={index}>{part.text}</span>
-              ),
-            )}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/** Every assumption baked into the numbers, listed where it cannot be missed. */
-export function AssumptionList({ rows, scope }: { rows: ComparisonRow[]; scope?: string }) {
-  const assumptions = [...new Set(rows.flatMap((row) => row.breakdown.assumptions))];
-  if (assumptions.length === 0 && !scope) return null;
-  return (
-    <div className="panel__body assumption-list">
-      <strong>Assumptions in these numbers</strong>
-      <ul>
-        {assumptions.map((assumption) => (
-          <li key={assumption}>{assumption}</li>
-        ))}
-        {/* The edge of the model, stated in the same place as the assumptions
-            inside it. "What this does not cover" is part of what a number
-            means. */}
-        {scope && <li className="assumption-list__scope">{scope}</li>}
-      </ul>
-    </div>
-  );
-}
-
-/**
- * Warnings are not assumptions. An assumption is a choice the estimate made; a
- * warning is a sign the scenario itself could not happen — a request past the
- * context window, a response past the output ceiling. Those need to interrupt,
- * not sit in a list.
- */
-export function WarningList({ rows }: { rows: ComparisonRow[] }) {
-  const warnings = [...new Set(rows.flatMap((row) => row.breakdown.warnings))];
-  // A charge the estimate leaves out is not a sign the scenario is broken, so it
-  // gets its own heading, and no alert role to interrupt a screen reader.
-  const notIncluded = [...new Set(rows.flatMap((row) => row.breakdown.notIncluded))];
-  return (
-    <>
-      {warnings.length > 0 && (
-        <div className="panel__body warning-list" role="alert">
-          <strong>This scenario would not run as described</strong>
-          <ul>
-            {warnings.map((warning) => (
-              <li key={warning}>{warning}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {notIncluded.length > 0 && (
-        <div className="panel__body warning-list warning-list--note">
-          <strong>Not included in this estimate</strong>
-          <ul>
-            {notIncluded.map((cost) => (
-              <li key={cost}>{cost}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </>
   );
 }

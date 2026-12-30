@@ -29,7 +29,7 @@ import { assertCatalog } from '@/lib/pricing/types';
 import { Catalog } from '@/lib/pricing/catalog';
 import { compareModels, type Workload } from '@/lib/engine/cost';
 import { DEFAULT_SCENARIO } from '@/lib/url/scenario';
-import { defaultSelection, scenarioScale } from '@/lib/select/default-models';
+import { defaultSelection } from '@/lib/select/default-models';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CATALOG = resolve(ROOT, 'public/data/pricing.json');
@@ -62,7 +62,7 @@ function truth(catalog: Catalog): string[] {
     outputTokens: DEFAULT_SCENARIO.outputTokens,
     turns: DEFAULT_SCENARIO.turns,
   };
-  const rows = compareModels(models, workload, scenarioScale(DEFAULT_SCENARIO), {
+  const rows = compareModels(models, workload, DEFAULT_SCENARIO, {
     cachedInputShare: DEFAULT_SCENARIO.cachedInputShare,
     reasoningMultiplier: DEFAULT_SCENARIO.reasoningMultiplier,
     useBatchApi: DEFAULT_SCENARIO.useBatchApi,

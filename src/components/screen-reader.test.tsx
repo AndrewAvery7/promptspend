@@ -7,7 +7,6 @@ import { announce } from '@/lib/announce';
 import { compareModels } from '@/lib/engine/cost';
 import { Catalog } from '@/lib/pricing/catalog';
 import type { PricingCatalog } from '@/lib/pricing/types';
-import { scenarioScale } from '@/lib/select/default-models';
 import { DEFAULT_SCENARIO } from '@/lib/url/scenario';
 import { CommandPalette } from './CommandPalette';
 import { GuidedTour } from './GuidedTour';
@@ -29,7 +28,7 @@ describe('the status line', () => {
     compareModels(
       catalog.selectableModels.slice(0, 2),
       { systemTokens: 800, userTokens: 400, outputTokens: 900, turns: 6 },
-      scenarioScale({ ...DEFAULT_SCENARIO, conversationsPerDay }),
+      { ...DEFAULT_SCENARIO, conversationsPerDay },
     );
 
   it('says the new cost once, after the change has settled', () => {
