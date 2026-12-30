@@ -1597,7 +1597,7 @@ a.section-card:focus-visible {
   background: var(--bg);
 }
 .run-switch button {
-  min-height: 40px;
+  min-height: 44px;
   border: 0;
   border-radius: 7px;
   background: none;
