@@ -1,3 +1,4 @@
+import { PLAIN_ASSUMPTIONS } from '@/lib/costAssumptions';
 import { act, cleanup, fireEvent, render } from '@testing-library/react-native';
 import { Catalog, DEFAULT_SHARE_RECEIPT, type PricingCatalog } from '@promptspend/core';
 import { Alert, Dimensions, StyleSheet } from 'react-native';
@@ -97,6 +98,8 @@ function launchState() {
   return {
     applySharedScenario: noop,
     applyPreset: noop,
+    answerCaching: noop,
+    assumptions: PLAIN_ASSUMPTIONS,
     batchEnabled: false,
     cacheEnabled: false,
     cacheSharePercent: 0,
@@ -252,10 +255,11 @@ describe('top-level route screens', () => {
   test('Estimate keeps optional cost settings behind one line that says how they stand', async () => {
     const view = await render(inApp(EstimateScreen));
     const options = view.getByLabelText('Options. Caching off · Batch off');
-    expect(view.queryByText('Reuse repeated text (caching)')).toBeNull();
+    expect(view.queryByText('Reuse the conversation so far?')).toBeNull();
     await fireEvent.press(options);
-    expect(view.getByText('Reuse repeated text (caching)')).toBeTruthy();
-    expect(view.getByText('Send work in batches, where offered')).toBeTruthy();
+    expect(view.getByText('Reuse the conversation so far?')).toBeTruthy();
+    expect(view.getByText('Is the system prompt shared across conversations?')).toBeTruthy();
+    expect(view.getByRole('radio', { name: 'Within 24 hours (batch)' })).toBeTruthy();
     expect(view.getByLabelText('Extra for hidden thinking')).toBeTruthy();
   });
 

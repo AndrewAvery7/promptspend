@@ -1,3 +1,6 @@
+import { LIMITS } from '@promptspend/core';
+
+import { readAssumptions } from '@/lib/costAssumptions';
 import type { ActiveDraft, SavedScenario } from '@/state/useLaunchState';
 
 export interface PersistedLaunchState {
@@ -93,7 +96,7 @@ function parseActiveDraft(value: unknown): ActiveDraft | null {
     typeof value.reasoningMultiplier === 'number' &&
     Number.isFinite(value.reasoningMultiplier) &&
     value.reasoningMultiplier >= 1 &&
-    value.reasoningMultiplier <= 5;
+    value.reasoningMultiplier <= LIMITS.reasoningMultiplier[1];
   if (!valid) return null;
   const pastedFields = Array.isArray(value.pastedFields)
     ? value.pastedFields.filter(
@@ -103,6 +106,7 @@ function parseActiveDraft(value: unknown): ActiveDraft | null {
     : [];
   const workload = value.workload as ActiveDraft['workload'];
   return {
+    assumptions: readAssumptions(value.assumptions),
     batchEnabled: value.batchEnabled as boolean,
     cacheEnabled: value.cacheEnabled as boolean,
     cacheSharePercent: value.cacheSharePercent as number,

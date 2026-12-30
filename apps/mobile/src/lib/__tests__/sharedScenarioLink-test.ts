@@ -1,6 +1,6 @@
 import { DEFAULT_SCENARIO } from '@promptspend/core';
 
-import { readSharedScenario } from '@/lib/sharedScenarioLink';
+import { isAgentLink, readSharedScenario } from '@/lib/sharedScenarioLink';
 
 describe('shared Estimate links', () => {
   test('restores only recognized, bounded scenario values', () => {
@@ -43,5 +43,13 @@ describe('shared Estimate links', () => {
     expect(result?.scenario.outputTokens).toBe(200_000);
     expect(result?.scenario.turns).toBe(1);
     expect(result?.scenario.monthlyActiveUsers).toBe(DEFAULT_SCENARIO.monthlyActiveUsers);
+  });
+
+  test('knows an agent run, which only the website can price', () => {
+    const agent = (params: Record<string, string>) =>
+      isAgentLink(readSharedScenario({ m: 'claude-sonnet-5', ...params })!.scenario);
+    expect(agent({ t: '6' })).toBe(false);
+    expect(agent({ tool: '1500' })).toBe(true);
+    expect(agent({ calls: '3' })).toBe(true);
   });
 });

@@ -16,3 +16,10 @@ export function readSharedScenario(
   if (!signature) return null;
   return { scenario: decodeScenario(signature, base), signature };
 }
+
+/** An agent run is priced step by step, which only the website does so far. Here it would show another bill. */
+export const isAgentLink = ({ followUpTokens, paidToolCalls }: Scenario): boolean =>
+  followUpTokens !== undefined || paidToolCalls > 0;
+
+/** The same estimate on the website, at an address the app does not claim. */
+export const websiteEstimateUrl = (signature: string): string => `https://promptspend.com/?${signature}`;

@@ -63,6 +63,7 @@ function OpenShare({
       (field) => launch.promptInputs[field].mode === 'text',
     );
     return {
+      assumptions: launch.assumptions,
       batchEnabled: launch.batchEnabled,
       cacheShare: launch.cacheEnabled ? launch.cacheSharePercent / 100 : 0,
       catalog,

@@ -7,9 +7,11 @@ import {
 } from '@promptspend/core';
 import { hasExactTokenizer } from '@promptspend/core/tokenize/exact';
 
+import { PLAIN_ASSUMPTIONS, assumptionWords, type CostAssumptions } from '@/lib/costAssumptions';
 import type { PromptFieldKey } from '@/lib/promptInput';
 
 export interface ScenarioFacts {
+  assumptions?: CostAssumptions;
   batchEnabled: boolean;
   cacheShare: number;
   catalog: Catalog;
@@ -32,6 +34,7 @@ export interface ScenarioFacts {
 export function buildScenarioUrl(props: ScenarioFacts): string {
   return shareUrl({
     ...DEFAULT_SCENARIO,
+    ...props.assumptions,
     cachedInputShare: props.cacheShare,
     conversationsPerDay: props.conversationsPerDay,
     modelIds: [...props.modelIds].slice(0, 4),
@@ -61,7 +64,16 @@ export function csvForRows(props: ScenarioFacts): string {
       'scope',
       'Standard-tier global list prices in USD; regional premiums, priority tiers, tool fees, and negotiated discounts are excluded.',
     ],
-    ['cache-hit share assumed', `${Math.round(props.cacheShare * 100)}%`],
+    [
+      'settings',
+      assumptionWords({
+        assumptions: props.assumptions ?? PLAIN_ASSUMPTIONS,
+        batchEnabled: props.batchEnabled,
+        cacheEnabled: props.cacheShare > 0,
+        cacheSharePercent: props.cacheShare * 100,
+        reasoningMultiplier: props.reasoningMultiplier,
+      }),
+    ],
     ...assumptions.map((text) => ['assumption', text]),
     ...warnings.map((text) => ['warning', text]),
     ...notIncluded.map((text) => ['not included', text]),

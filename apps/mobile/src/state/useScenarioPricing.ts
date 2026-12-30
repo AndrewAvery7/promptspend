@@ -9,6 +9,7 @@ import {
   type Scale,
 } from '@promptspend/core';
 
+import type { CostAssumptions } from '@/lib/costAssumptions';
 import { workloadForModel, type PromptInputState } from '@/lib/promptInput';
 import { buildSavingsPlaybook, type SavingsLever } from '@/lib/savingsPlaybook';
 import {
@@ -24,6 +25,7 @@ export function pricingDate(day: string): Date {
 }
 
 export interface PricedScenario {
+  assumptions?: CostAssumptions;
   batchEnabled: boolean;
   cacheEnabled: boolean;
   cacheSharePercent: number;
@@ -31,9 +33,10 @@ export interface PricedScenario {
   workload: WorkloadState;
 }
 
-export function scenarioScale(workload: WorkloadState): Scale {
+export function scenarioScale({ assumptions, workload }: PricedScenario): Scale {
   return {
     conversationsPerDay: workload.conversationsPerDay,
+    daysPerMonth: assumptions?.daysPerMonth,
     monthlyActiveUsers: workload.monthlyActiveUsers,
     revenuePerUserPerMonth: workload.revenuePerUserPerMonth,
   };
@@ -42,6 +45,7 @@ export function scenarioScale(workload: WorkloadState): Scale {
 /** The one place the app turns its settings into the shared engine's options. */
 export function scenarioOptions(scenario: PricedScenario, asOf: Date): Partial<EngineOptions> {
   return {
+    ...scenario.assumptions,
     asOf,
     cachedInputShare: scenario.cacheEnabled ? scenario.cacheSharePercent / 100 : 0,
     reasoningMultiplier: scenario.reasoningMultiplier,
@@ -62,7 +66,7 @@ export function priceScenario(
   return priceModel(
     model,
     inputs ? workloadForModel(model, inputs, workload) : workload,
-    scenarioScale(workload),
+    scenarioScale(scenario),
     scenarioOptions(scenario, asOf),
   );
 }
@@ -80,6 +84,7 @@ function chooseModel(models: readonly Model[], selectedId: string): Model | null
 export function useScenarioPricing() {
   const launch = useLaunchState();
   const {
+    assumptions,
     batchEnabled,
     cacheEnabled,
     cacheSharePercent,
@@ -94,9 +99,9 @@ export function useScenarioPricing() {
   const latest = useMemo(
     () => ({
       promptInputs,
-      scenario: { batchEnabled, cacheEnabled, cacheSharePercent, reasoningMultiplier, workload },
+      scenario: { assumptions, batchEnabled, cacheEnabled, cacheSharePercent, reasoningMultiplier, workload },
     }),
-    [batchEnabled, cacheEnabled, cacheSharePercent, promptInputs, reasoningMultiplier, workload],
+    [assumptions, batchEnabled, cacheEnabled, cacheSharePercent, promptInputs, reasoningMultiplier, workload],
   );
   // Counting a long paste must not hold up the keys being typed.
   const settled = useDeferredValue(latest);
@@ -132,7 +137,7 @@ export function useSavings(pricing: ReturnType<typeof useScenarioPricing>): Savi
             current: selected,
             options: scenarioOptions(settled.scenario, asOf),
             priceOf,
-            scale: scenarioScale(settled.scenario.workload),
+            scale: scenarioScale(settled.scenario),
             workload: workloadForModel(selected.model, settled.promptInputs, settled.scenario.workload),
           })
         : [],

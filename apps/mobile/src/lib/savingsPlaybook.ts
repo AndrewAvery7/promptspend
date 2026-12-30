@@ -1,5 +1,4 @@
 import {
-  SUGGESTED_CACHE_SHARE,
   priceModel,
   printedGap,
   specialtyInfo,
@@ -143,18 +142,19 @@ export function buildSavingsPlaybook({
     );
   }
 
-  if ((options.cachedInputShare ?? 0) <= 0 && model.pricing.cachedInput !== undefined) {
-    const percent = Math.round(SUGGESTED_CACHE_SHARE * 100);
+  const caching = (options.cachedInputShare ?? 0) > 0 || (options.cacheReuse ?? 'none') !== 'none';
+  if (!caching && workload.turns > 1 && model.pricing.cachedInput !== undefined) {
     add(
       {
-        caution: 'Only works if each message starts with the same text. Not guaranteed.',
-        detail: `If ${percent}% of what you send is reused, that part is billed at the lower cached price.`,
-        id: 'cache-suggested',
+        caution:
+          'Only works if the next turn comes within minutes and each request starts with the same text.',
+        detail:
+          'Each turn reads the earlier ones at the lower cached price, after paying what this model charges to save them.',
+        id: 'cache-history',
         kind: 'cache',
-        proposedValue: percent,
-        title: 'Reuse the instructions with caching',
+        title: 'Reuse the conversation so far',
       },
-      priceModel(model, workload, scale, { ...options, cachedInputShare: SUGGESTED_CACHE_SHARE }),
+      priceModel(model, workload, scale, { ...options, cacheReuse: 'history' }),
     );
   }
 

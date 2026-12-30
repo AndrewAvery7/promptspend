@@ -356,7 +356,7 @@ function ModelChoice({
           <View style={stacked ? undefined : ui.flex}>
             <Text style={ui.rowTitle}>{model.displayName}</Text>
             <Text style={ui.note}>
-              {catalog.providerName(model)} · {formatContext(model.contextWindow)} context
+              {catalog.providerName(model)} · reads up to {formatContext(model.contextWindow)} tokens
             </Text>
           </View>
           <View style={stacked ? undefined : ui.rowValue}>

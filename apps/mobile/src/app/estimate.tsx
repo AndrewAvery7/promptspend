@@ -1,8 +1,9 @@
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 
-import { SUGGESTED_CACHE_SHARE, rankRows, type Model } from '@promptspend/core';
+import { rankRows, type Model } from '@promptspend/core';
 
 import { AppText as Text } from '@/components/AppText';
 import { ComparisonResult, QualityNote } from '@/components/ComparisonResult';
@@ -29,7 +30,12 @@ import { ratesLine } from '@/lib/pricingDisplay';
 import { APP_ROUTES, savedScenariosHref, settingsHref } from '@/lib/routes';
 import type { SavingsLever } from '@/lib/savingsPlaybook';
 import type { SensitivityDraft } from '@/lib/sensitivity';
-import { readSharedScenario, type SharedScenarioParams } from '@/lib/sharedScenarioLink';
+import {
+  isAgentLink,
+  readSharedScenario,
+  websiteEstimateUrl,
+  type SharedScenarioParams,
+} from '@/lib/sharedScenarioLink';
 import { trackEvent } from '@/lib/usageStats';
 import { PauseLaunchState, useLaunchState } from '@/state/useLaunchState';
 import { useSavings, useScenarioPricing, type PricedModel } from '@/state/useScenarioPricing';
@@ -49,6 +55,23 @@ export default function EstimateScreen() {
   useEffect(() => {
     if (!launch.hydrated || !shared || handledLink.current === shared.signature) return;
     handledLink.current = shared.signature;
+    if (isAgentLink(shared.scenario)) {
+      Alert.alert(
+        'Open this one on the website?',
+        'This link prices an AI agent run, step by step. The app cannot do that yet, so it would show a different cost.',
+        [
+          { text: 'Not now', style: 'cancel' },
+          {
+            text: 'Open website',
+            onPress: () =>
+              void WebBrowser.openBrowserAsync(websiteEstimateUrl(shared.signature)).catch(() =>
+                Alert.alert('The website could not open', 'Check your connection and try again.'),
+              ),
+          },
+        ],
+      );
+      return;
+    }
     Alert.alert(
       'Open shared estimate?',
       'This link holds model choices, token counts and settings. It never holds the text someone pasted.',
@@ -75,7 +98,7 @@ function Estimate({ showWays, startPasting }: { showWays: boolean; startPasting:
   const { wide } = useScreenWidth();
   const launch = useLaunchState();
   const pricing = useScenarioPricing();
-  const { asOf, catalog, priceOf, rows, selected, selectedModel, settling } = pricing;
+  const { asOf, catalog, priceOf, rows, selected, selectedModel, settled, settling } = pricing;
   const levers = useSavings(pricing);
   const [picking, setPicking] = useState<'compare' | 'single' | null>(null);
   const [waysOpen, setWaysOpen] = useState(false);
@@ -118,10 +141,7 @@ function Estimate({ showWays, startPasting }: { showWays: boolean; startPasting:
       launch.setWorkload((current) => ({ ...current, outputTokens: proposedValue }));
     if (kind === 'turns' && proposedValue !== undefined)
       launch.setWorkload((current) => ({ ...current, turns: proposedValue }));
-    if (kind === 'cache') {
-      launch.setCacheEnabled(true);
-      launch.setCacheSharePercent(proposedValue ?? SUGGESTED_CACHE_SHARE * 100);
-    }
+    if (kind === 'cache') launch.answerCaching({ history: true });
     if (kind === 'batch') launch.setBatchEnabled(true);
     trackEvent({ name: 'savings_applied', idea: kind });
   };
@@ -263,7 +283,7 @@ function Estimate({ showWays, startPasting }: { showWays: boolean; startPasting:
             <ConversationCard model={selectedModel} startPasting={startPasting} />
           </TourTarget>
           <TrafficCard />
-          <OptionsRow />
+          <OptionsRow priced={selected} />
           <View
             onLayout={(event) => {
               waysTop.current = event.nativeEvent.layout.y;
@@ -278,16 +298,12 @@ function Estimate({ showWays, startPasting }: { showWays: boolean; startPasting:
             />
           </View>
           <SensitivityLab
-            batchEnabled={launch.batchEnabled}
-            cacheEnabled={launch.cacheEnabled}
-            cacheSharePercent={launch.cacheSharePercent}
+            asOf={asOf}
             key={`what-if-${selectedModel.id}`}
             model={selectedModel}
             onApply={applyPreview}
-            pricingDay={launch.pricingDay}
             promptInputs={launch.promptInputs}
-            reasoningMultiplier={launch.reasoningMultiplier}
-            workload={launch.workload}
+            scenario={settled.scenario}
           />
           <ScenarioInsights
             onLearn={() => router.navigate(APP_ROUTES.learn)}

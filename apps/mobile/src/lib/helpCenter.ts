@@ -277,8 +277,8 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     category: 'estimate',
     question: 'When should I enable prompt caching?',
     answer: [
-      'Enable caching only when your provider and model support it and a meaningful portion of repeated input is eligible. The cache-hit share is the percentage of input expected to use the published cached-input rate.',
-      'Caching is off by default. PromptSpend applies published cache write and read pricing where available; it does not assume every repeated token is automatically cached.',
+      'Open Options on Estimate and answer two questions. “Reuse the conversation so far?” means each turn reads the earlier ones at the lower cached price. “Is the system prompt shared across conversations?” means it is already cached when a new one starts, if one starts every few minutes.',
+      'Both are off until you turn them on. The cost then counts what each company charges to save to the cache as well as to read from it, and leaves out requests too short for that model to cache.',
     ],
     keywords: ['cache', 'cached input', 'hit rate', 'repeated prompt', 'write rate'],
   },
@@ -328,7 +328,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     question: 'How are per-conversation, daily, monthly, and annual costs related?',
     answer: [
       'The cost of one conversation comes from the model, the tokens, the turns and the options. A day is that times the conversations a day.',
-      'A month is 30 days and a year is twelve of those, with the regular price from the day an intro price ends. Tap the cost on Estimate to see each part of the sum.',
+      'A month is 30 days, unless you change it in Options, and a year is twelve of those, with the regular price from the day an intro price ends. Tap the cost on Estimate to see each part of the sum.',
     ],
     keywords: ['per conversation', 'per day', 'per month', 'per year', 'annual', 'calculation'],
   },
