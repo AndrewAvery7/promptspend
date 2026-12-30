@@ -378,10 +378,10 @@ function OptionsSheet({ onClose, priced }: { onClose: () => void; priced: Priced
           ) : null}
           <NumericField
             accessibilityHint="Multiplier for hidden reasoning tokens billed at the output rate"
-            label="Reasoning-token multiplier"
+            label="Extra for hidden thinking"
             max={LIMITS.reasoningMultiplier[1]}
             min={LIMITS.reasoningMultiplier[0]}
-            note="Thinking models bill hidden reasoning as output. Raise this to model that."
+            note="Leave at 1 unless your bill shows thinking tokens"
             onChange={launch.setReasoningMultiplier}
             step={0.1}
             suffix="times"
