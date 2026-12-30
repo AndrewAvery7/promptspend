@@ -121,6 +121,7 @@ export function EstimateView({
     const pasted = state.mode === 'paste';
     const tokens = tokensOf(key);
     const estimated = pasted && primaryTokens?.method !== 'exact';
+    const kind = estimated ? primaryTokens?.kinds[key] : undefined;
     return (
       <div className="field" key={key}>
         <div className="field__label">
@@ -130,7 +131,7 @@ export function EstimateView({
               <span className={`field__value mono${estimated ? ' field__value--estimate' : ''}`}>
                 {estimated ? '≈ ' : ''}
                 {formatTokens(tokens)}
-                {estimated ? ' · est' : ' · raw text'}
+                {estimated ? (kind ? ` · est, read as ${kind}` : ' · est') : ' · raw text'}
               </span>
             ) : (
               <NumberBox

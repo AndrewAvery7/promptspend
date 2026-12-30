@@ -14,7 +14,8 @@
 import { formatMoney } from '@/lib/engine/format';
 import type { Model, TokenizerSpec } from '@/lib/pricing/types';
 import { countTokens } from '@/lib/tokenize/background';
-import { estimateForModel, type TokenCount } from '@/lib/tokenize/describe';
+import type { TokenCount } from '@/lib/tokenize/describe';
+import { estimated, estimateForModel } from '@/lib/tokenize/estimated';
 
 /** How many characters, words and lines a piece of text has. */
 export function textStats(text: string): { characters: number; words: number; lines: number } {
@@ -47,13 +48,19 @@ export function tokenizerOf(el: HTMLElement): TokenizerSpec {
     kind: 'approx',
     charsPerToken: Number(el.dataset.cpt) || 3.8,
     cjkCharsPerToken: Number(el.dataset.cjk) || 1.5,
+    ...(Number(el.dataset.ja) ? { japaneseCharsPerToken: Number(el.dataset.ja) } : {}),
+    ...(Number(el.dataset.pr) && Number(el.dataset.co)
+      ? { proseCharsPerToken: Number(el.dataset.pr), codeCharsPerToken: Number(el.dataset.co) }
+      : {}),
     ...(el.dataset.note ? { note: el.dataset.note } : {}),
   };
 }
 
 /** Rows and options that share a tokenizer share one count. */
 function tokenizerKey(el: HTMLElement): string {
-  return el.dataset.tk === 'approx' ? `approx:${el.dataset.cpt}:${el.dataset.cjk}` : (el.dataset.tk ?? '');
+  return el.dataset.tk === 'approx'
+    ? `approx:${el.dataset.cpt}:${el.dataset.cjk}:${el.dataset.ja ?? ''}:${el.dataset.pr ?? ''}:${el.dataset.co ?? ''}`
+    : (el.dataset.tk ?? '');
 }
 
 const asModel = (el: HTMLElement): Model => ({ tokenizer: tokenizerOf(el) }) as unknown as Model;
@@ -118,7 +125,7 @@ export function initTokenCounter(doc: Document = document): void {
     render(counts);
 
     for (const [key, model] of models) {
-      counts.set(key, await countTokens(value, model));
+      counts.set(key, await countTokens(value, model, estimated));
       if (run !== latest) return;
     }
     render(counts);

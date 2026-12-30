@@ -33,8 +33,8 @@
     },
     "/compare/amazon-nova-2-lite-v1-0-vs-claude-haiku-4-5/": {
       "published": "2026-10-29",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0cad7f7802254d",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0d03d955712e93",
       "left": "amazon-nova-2-lite-v1-0",
       "right": "claude-haiku-4-5"
     },
@@ -89,8 +89,8 @@
     },
     "/compare/amazon-nova-2-pro-preview-20251202-v1-0-vs-claude-haiku-4-5/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "18283c43988106",
+      "lastmod": "2026-12-30",
+      "fingerprint": "00956b22b91a9c",
       "left": "amazon-nova-2-pro-preview-20251202-v1-0",
       "right": "claude-haiku-4-5"
     },
@@ -145,722 +145,722 @@
     },
     "/compare/claude-fable-5-1-vs-gemini-4-argon/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1fa59c3f3c531b",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0e322a5fad0c94",
       "left": "claude-fable-5-1",
       "right": "gemini-4-argon"
     },
     "/compare/claude-fable-5-1-vs-gpt-6-astra/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1e714cbc7a39b5",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0e433bdc06c7d5",
       "left": "claude-fable-5-1",
       "right": "gpt-6-astra"
     },
     "/compare/claude-fable-5-1-vs-meta-muse-wonder-1-0/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "051b86a10a537e",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1995f2c366005d",
       "left": "claude-fable-5-1",
       "right": "meta-muse-wonder-1-0"
     },
     "/compare/claude-fable-5-2-vs-gemini-4-argon/": {
       "published": "2026-11-25",
-      "lastmod": "2026-12-29",
-      "fingerprint": "14481ccb08d461",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0ba6677eef6157",
       "left": "claude-fable-5-2",
       "right": "gemini-4-argon"
     },
     "/compare/claude-fable-5-2-vs-gemini-4-carbon/": {
       "published": "2026-11-25",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1d4ee9c5d0ee6d",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1569a841550145",
       "left": "claude-fable-5-2",
       "right": "gemini-4-carbon"
     },
     "/compare/claude-fable-5-2-vs-gemini-4-neon/": {
       "published": "2026-11-25",
-      "lastmod": "2026-12-29",
-      "fingerprint": "16d193d4123a1b",
+      "lastmod": "2026-12-30",
+      "fingerprint": "08df94395eb7ca",
       "left": "claude-fable-5-2",
       "right": "gemini-4-neon"
     },
     "/compare/claude-fable-5-2-vs-gpt-6-2-astra/": {
       "published": "2026-11-25",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1f44cb0b1a1dfd",
+      "lastmod": "2026-12-30",
+      "fingerprint": "067b872608dc2e",
       "left": "claude-fable-5-2",
       "right": "gpt-6-2-astra"
     },
     "/compare/claude-fable-5-2-vs-gpt-6-3-astra/": {
       "published": "2026-12-12",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0d3f5e32c89ac4",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1b80c202d03a2a",
       "left": "claude-fable-5-2",
       "right": "gpt-6-3-astra"
     },
     "/compare/claude-fable-5-2-vs-meta-muse-wonder-1-0/": {
       "published": "2026-12-04",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0bd6511218a065",
+      "lastmod": "2026-12-30",
+      "fingerprint": "14f8725c296299",
       "left": "claude-fable-5-2",
       "right": "meta-muse-wonder-1-0"
     },
     "/compare/claude-fable-5-vs-gemini-4-argon/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0664ec7bdea4fc",
+      "lastmod": "2026-12-30",
+      "fingerprint": "124c52e93fe422",
       "left": "claude-fable-5",
       "right": "gemini-4-argon"
     },
     "/compare/claude-fable-5-vs-gpt-5-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0120751197dfe9",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0f1b60f8cb90ff",
       "left": "claude-fable-5",
       "right": "gpt-5-5"
     },
     "/compare/claude-fable-5-vs-gpt-5-6-sol/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0a0027219b732a",
+      "lastmod": "2026-12-30",
+      "fingerprint": "12c432c56b907c",
       "left": "claude-fable-5",
       "right": "gpt-5-6-sol"
     },
     "/compare/claude-fable-5-vs-meta-muse-wonder-1-0/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "00e4d10bc9d007",
+      "lastmod": "2026-12-30",
+      "fingerprint": "17f7bc0938b80a",
       "left": "claude-fable-5",
       "right": "meta-muse-wonder-1-0"
     },
     "/compare/claude-haiku-4-5-vs-command-a-03-2025/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-29",
-      "fingerprint": "03114e27a35437",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0dc82edd0a1437",
       "left": "claude-haiku-4-5",
       "right": "command-a-03-2025"
     },
     "/compare/claude-haiku-4-5-vs-gemini-3-5-flash-lite/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1dc5c93c8cc6a8",
+      "lastmod": "2026-12-30",
+      "fingerprint": "13178ddbe3400b",
       "left": "claude-haiku-4-5",
       "right": "gemini-3-5-flash-lite"
     },
     "/compare/claude-haiku-4-5-vs-gpt-5-4-mini/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-12",
-      "fingerprint": "03d0723cc9395f",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1447ec143a795a",
       "left": "claude-haiku-4-5",
       "right": "gpt-5-4-mini"
     },
     "/compare/claude-haiku-4-5-vs-mistral-large-3/": {
       "published": "2026-10-29",
-      "lastmod": "2026-12-29",
-      "fingerprint": "043cbe69493492",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1216ea0c64a11f",
       "left": "claude-haiku-4-5",
       "right": "mistral-large-3"
     },
     "/compare/claude-haiku-4-5-vs-mistral-medium-3-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0a74c0fed6a7ce",
+      "lastmod": "2026-12-30",
+      "fingerprint": "08caa6383b67f1",
       "left": "claude-haiku-4-5",
       "right": "mistral-medium-3-5"
     },
     "/compare/claude-haiku-4-5-vs-o4-mini/": {
       "published": "2026-10-24",
-      "lastmod": "2026-10-29",
-      "fingerprint": "1890dcb8bef0c5",
+      "lastmod": "2026-12-30",
+      "fingerprint": "11743f714120a7",
       "left": "claude-haiku-4-5",
       "right": "o4-mini"
     },
     "/compare/claude-haiku-4-5-vs-xai-grok-4-3/": {
       "published": "2026-10-29",
-      "lastmod": "2026-12-29",
-      "fingerprint": "01a9e3c9e05c9a",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0e494f0f9b29cd",
       "left": "claude-haiku-4-5",
       "right": "xai-grok-4-3"
     },
     "/compare/claude-haiku-4-5-vs-zai-glm-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-29",
-      "fingerprint": "0f8118c0e78e7e",
+      "lastmod": "2026-12-30",
+      "fingerprint": "00b2313bb3012e",
       "left": "claude-haiku-4-5",
       "right": "zai-glm-5"
     },
     "/compare/claude-haiku-5-5-vs-deepseek-v4-flash/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "193d7a40b59e5e",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1f63e64064b991",
       "left": "claude-haiku-5-5",
       "right": "deepseek-v4-flash"
     },
     "/compare/claude-haiku-5-5-vs-gpt-5-6-luna/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0f2fc38be2818c",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1b9f0b77c69307",
       "left": "claude-haiku-5-5",
       "right": "gpt-5-6-luna"
     },
     "/compare/claude-haiku-5-5-vs-gpt-6-luna/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "060301895931bb",
+      "lastmod": "2026-12-30",
+      "fingerprint": "17310c5e58cc22",
       "left": "claude-haiku-5-5",
       "right": "gpt-6-luna"
     },
     "/compare/claude-haiku-5-5-vs-xiaomi-mimo-mimo-v2-6-flash/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1543e6b71b1977",
+      "lastmod": "2026-12-30",
+      "fingerprint": "03851c01da117a",
       "left": "claude-haiku-5-5",
       "right": "xiaomi-mimo-mimo-v2-6-flash"
     },
     "/compare/claude-haiku-5-5-vs-xiaomi-mimo-mimo-v2-6-pro/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "068fb077eee697",
+      "lastmod": "2026-12-30",
+      "fingerprint": "08bcebf9e2feb3",
       "left": "claude-haiku-5-5",
       "right": "xiaomi-mimo-mimo-v2-6-pro"
     },
     "/compare/claude-haiku-5-5-vs-zai-glm-5-3-flash/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0e58d5753dea43",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0e9192f5d7753c",
       "left": "claude-haiku-5-5",
       "right": "zai-glm-5-3-flash"
     },
     "/compare/claude-opus-4-6-vs-gemini-3-1-pro-preview/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "05683b38041814",
+      "lastmod": "2026-12-30",
+      "fingerprint": "084bda733a89c1",
       "left": "claude-opus-4-6",
       "right": "gemini-3-1-pro-preview"
     },
     "/compare/claude-opus-4-6-vs-gpt-5-4/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-24",
-      "fingerprint": "08bc6f9928221b",
+      "lastmod": "2026-12-30",
+      "fingerprint": "020bca604c3b93",
       "left": "claude-opus-4-6",
       "right": "gpt-5-4"
     },
     "/compare/claude-opus-4-6-vs-gpt-5-5/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-24",
-      "fingerprint": "198a57b84c5937",
+      "lastmod": "2026-12-30",
+      "fingerprint": "173609a705a7cf",
       "left": "claude-opus-4-6",
       "right": "gpt-5-5"
     },
     "/compare/claude-opus-4-6-vs-gpt-5-6-terra/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0003e7af0233e9",
+      "lastmod": "2026-12-30",
+      "fingerprint": "15ecf347494529",
       "left": "claude-opus-4-6",
       "right": "gpt-5-6-terra"
     },
     "/compare/claude-opus-4-6-vs-gpt-6-1-sol/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "17ad4d8e900133",
+      "lastmod": "2026-12-30",
+      "fingerprint": "16fa1a5fef80eb",
       "left": "claude-opus-4-6",
       "right": "gpt-6-1-sol"
     },
     "/compare/claude-opus-4-6-vs-gpt-6-astra/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1ffaa0df7c7f00",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0c996e264f2a76",
       "left": "claude-opus-4-6",
       "right": "gpt-6-astra"
     },
     "/compare/claude-opus-4-6-vs-gpt-6-sol/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1c428992c3b9b4",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0d938f0776fdc3",
       "left": "claude-opus-4-6",
       "right": "gpt-6-sol"
     },
     "/compare/claude-opus-4-7-vs-gemini-3-1-pro-preview/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0394011892eeab",
+      "lastmod": "2026-12-30",
+      "fingerprint": "02c84701fba60c",
       "left": "claude-opus-4-7",
       "right": "gemini-3-1-pro-preview"
     },
     "/compare/claude-opus-4-7-vs-gemini-4-argon/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "01ecc388ca98b9",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1d9b543ab84c63",
       "left": "claude-opus-4-7",
       "right": "gemini-4-argon"
     },
     "/compare/claude-opus-4-7-vs-gpt-5-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1c350c2e882566",
+      "lastmod": "2026-12-30",
+      "fingerprint": "09fd7c62327741",
       "left": "claude-opus-4-7",
       "right": "gpt-5-5"
     },
     "/compare/claude-opus-4-7-vs-gpt-5-6-sol/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1db498464d2973",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0cc573b5997d76",
       "left": "claude-opus-4-7",
       "right": "gpt-5-6-sol"
     },
     "/compare/claude-opus-4-7-vs-gpt-5-6-terra/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0d9e24375080e6",
+      "lastmod": "2026-12-30",
+      "fingerprint": "03544251e89e73",
       "left": "claude-opus-4-7",
       "right": "gpt-5-6-terra"
     },
     "/compare/claude-opus-4-7-vs-gpt-6-1-sol/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "041c142ad8e10e",
+      "lastmod": "2026-12-30",
+      "fingerprint": "181a25ef6575c7",
       "left": "claude-opus-4-7",
       "right": "gpt-6-1-sol"
     },
     "/compare/claude-opus-4-7-vs-gpt-6-astra/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "03a56e2ff9867d",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0fbe9474dafdea",
       "left": "claude-opus-4-7",
       "right": "gpt-6-astra"
     },
     "/compare/claude-opus-4-7-vs-gpt-6-sol/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "08717167279e60",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1855ce3e02cd3f",
       "left": "claude-opus-4-7",
       "right": "gpt-6-sol"
     },
     "/compare/claude-opus-4-8-vs-gemini-3-1-pro-preview/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "11b1ab5b0c485c",
+      "lastmod": "2026-12-30",
+      "fingerprint": "12f70ceda3c2ad",
       "left": "claude-opus-4-8",
       "right": "gemini-3-1-pro-preview"
     },
     "/compare/claude-opus-4-8-vs-gpt-5-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1ac27468c50535",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1630c8c2efb0cf",
       "left": "claude-opus-4-8",
       "right": "gpt-5-5"
     },
     "/compare/claude-opus-4-8-vs-gpt-5-6-sol/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "134c99a999f8cc",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1433a0b639f02b",
       "left": "claude-opus-4-8",
       "right": "gpt-5-6-sol"
     },
     "/compare/claude-opus-4-8-vs-gpt-5-6-terra/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0637f63098e93d",
+      "lastmod": "2026-12-30",
+      "fingerprint": "040e885db8090f",
       "left": "claude-opus-4-8",
       "right": "gpt-5-6-terra"
     },
     "/compare/claude-opus-4-8-vs-gpt-6-1-sol/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "19ba69f457ef4b",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0721fb6ebd288d",
       "left": "claude-opus-4-8",
       "right": "gpt-6-1-sol"
     },
     "/compare/claude-opus-4-8-vs-gpt-6-sol/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "02a56aa675e168",
+      "lastmod": "2026-12-30",
+      "fingerprint": "19c9c2db8d6391",
       "left": "claude-opus-4-8",
       "right": "gpt-6-sol"
     },
     "/compare/claude-opus-5-5-vs-gemini-3-1-pro-preview/": {
       "published": "2026-09-29",
-      "lastmod": "2026-12-29",
-      "fingerprint": "10e7800b42081a",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0fece612402569",
       "left": "claude-opus-5-5",
       "right": "gemini-3-1-pro-preview"
     },
     "/compare/claude-opus-5-5-vs-gemini-4-argon/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "08be039663a28f",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1e9a8f210076c9",
       "left": "claude-opus-5-5",
       "right": "gemini-4-argon"
     },
     "/compare/claude-opus-5-5-vs-gemini-4-carbon/": {
       "published": "2026-11-25",
-      "lastmod": "2026-12-29",
-      "fingerprint": "12c2664c6a58a9",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0f75a616d8f630",
       "left": "claude-opus-5-5",
       "right": "gemini-4-carbon"
     },
     "/compare/claude-opus-5-5-vs-gemini-4-helium-eap/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0b0b1cfb38b6dc",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0aca98d5983c2b",
       "left": "claude-opus-5-5",
       "right": "gemini-4-helium-eap"
     },
     "/compare/claude-opus-5-5-vs-gemini-4-neon/": {
       "published": "2026-11-25",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0a19caea92858e",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1c60c2ed8ece23",
       "left": "claude-opus-5-5",
       "right": "gemini-4-neon"
     },
     "/compare/claude-opus-5-5-vs-gpt-5-5/": {
       "published": "2026-09-29",
-      "lastmod": "2026-12-29",
-      "fingerprint": "10cfb1ce27d988",
+      "lastmod": "2026-12-30",
+      "fingerprint": "038cf9bd82fac4",
       "left": "claude-opus-5-5",
       "right": "gpt-5-5"
     },
     "/compare/claude-opus-5-5-vs-gpt-5-6-sol/": {
       "published": "2026-09-29",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0ef9de40867f60",
+      "lastmod": "2026-12-30",
+      "fingerprint": "013cf2a46639ef",
       "left": "claude-opus-5-5",
       "right": "gpt-5-6-sol"
     },
     "/compare/claude-opus-5-5-vs-gpt-6-1-sol/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "036971ae06833a",
+      "lastmod": "2026-12-30",
+      "fingerprint": "071ae67d6f7a1a",
       "left": "claude-opus-5-5",
       "right": "gpt-6-1-sol"
     },
     "/compare/claude-opus-5-5-vs-gpt-6-2-astra/": {
       "published": "2026-11-25",
-      "lastmod": "2026-12-29",
-      "fingerprint": "18e739233575aa",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1ac94e45371405",
       "left": "claude-opus-5-5",
       "right": "gpt-6-2-astra"
     },
     "/compare/claude-opus-5-5-vs-gpt-6-3-astra/": {
       "published": "2026-12-12",
-      "lastmod": "2026-12-29",
-      "fingerprint": "150297f5a30ec2",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1ca8a5902e58ca",
       "left": "claude-opus-5-5",
       "right": "gpt-6-3-astra"
     },
     "/compare/claude-opus-5-5-vs-meta-muse-wonder-1-0/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "005d95e2db10f8",
+      "lastmod": "2026-12-30",
+      "fingerprint": "153f8003453946",
       "left": "claude-opus-5-5",
       "right": "meta-muse-wonder-1-0"
     },
     "/compare/claude-opus-5-6-vs-gemini-4-carbon/": {
       "published": "2026-12-22",
-      "lastmod": "2026-12-29",
-      "fingerprint": "03937cb250fecf",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1de831c2b05b2e",
       "left": "claude-opus-5-6",
       "right": "gemini-4-carbon"
     },
     "/compare/claude-opus-5-6-vs-gemini-4-neon/": {
       "published": "2026-12-22",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0dd144d5aaa7d6",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1d634c3898e9c0",
       "left": "claude-opus-5-6",
       "right": "gemini-4-neon"
     },
     "/compare/claude-opus-5-6-vs-gpt-6-2-astra/": {
       "published": "2026-12-22",
-      "lastmod": "2026-12-29",
-      "fingerprint": "11e6ea49aead2f",
+      "lastmod": "2026-12-30",
+      "fingerprint": "189c5ad8a2da0c",
       "left": "claude-opus-5-6",
       "right": "gpt-6-2-astra"
     },
     "/compare/claude-opus-5-6-vs-gpt-6-3-astra/": {
       "published": "2026-12-22",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1bbab34e54ae80",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1f9d9a09fc55a6",
       "left": "claude-opus-5-6",
       "right": "gpt-6-3-astra"
     },
     "/compare/claude-opus-5-vs-gemini-3-1-pro-preview/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "15591176918021",
+      "lastmod": "2026-12-30",
+      "fingerprint": "100c4890b4fc01",
       "left": "claude-opus-5",
       "right": "gemini-3-1-pro-preview"
     },
     "/compare/claude-opus-5-vs-gemini-4-argon/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "18cfd20cbcec8c",
+      "lastmod": "2026-12-30",
+      "fingerprint": "18d15168e0f22c",
       "left": "claude-opus-5",
       "right": "gemini-4-argon"
     },
     "/compare/claude-opus-5-vs-gpt-5-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "194bcbdc7ee3e1",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0a0ad8d828fc70",
       "left": "claude-opus-5",
       "right": "gpt-5-5"
     },
     "/compare/claude-opus-5-vs-gpt-5-6-sol/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "19bef6204d0bdd",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1f7ed064bcef1f",
       "left": "claude-opus-5",
       "right": "gpt-5-6-sol"
     },
     "/compare/claude-opus-5-vs-gpt-6-1-sol/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0d174b824e6427",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1c25d1f46d48f9",
       "left": "claude-opus-5",
       "right": "gpt-6-1-sol"
     },
     "/compare/claude-opus-5-vs-gpt-6-sol/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "02928894c57529",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0ff05adb6011d3",
       "left": "claude-opus-5",
       "right": "gpt-6-sol"
     },
     "/compare/claude-opus-5-vs-moonshot-kimi-k3-1-pro/": {
       "published": "2026-10-29",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0a875bf187b96d",
+      "lastmod": "2026-12-30",
+      "fingerprint": "07dc790d9b2846",
       "left": "claude-opus-5",
       "right": "moonshot-kimi-k3-1-pro"
     },
     "/compare/claude-sonnet-4-6-vs-dashscope-qwen3-7-max/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-24",
-      "fingerprint": "064807983646a9",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1e9636a48d16b4",
       "left": "claude-sonnet-4-6",
       "right": "dashscope-qwen3-7-max"
     },
     "/compare/claude-sonnet-4-6-vs-dashscope-qwen3-8-max/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-24",
-      "fingerprint": "1ec131283a5895",
+      "lastmod": "2026-12-30",
+      "fingerprint": "010dbe94c56724",
       "left": "claude-sonnet-4-6",
       "right": "dashscope-qwen3-8-max"
     },
     "/compare/claude-sonnet-4-6-vs-gemini-3-1-pro-preview/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1e583b72d7cd0e",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1976f817e71e07",
       "left": "claude-sonnet-4-6",
       "right": "gemini-3-1-pro-preview"
     },
     "/compare/claude-sonnet-4-6-vs-gemini-3-6-flash/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "00e3aaf5bd4ee0",
+      "lastmod": "2026-12-30",
+      "fingerprint": "15b3cd001212ff",
       "left": "claude-sonnet-4-6",
       "right": "gemini-3-6-flash"
     },
     "/compare/claude-sonnet-4-6-vs-gpt-5-4/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-24",
-      "fingerprint": "1eccd0009be822",
+      "lastmod": "2026-12-30",
+      "fingerprint": "08576d02abad29",
       "left": "claude-sonnet-4-6",
       "right": "gpt-5-4"
     },
     "/compare/claude-sonnet-4-6-vs-gpt-5-6-terra/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0541aab92ea126",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0d2df417acc4ae",
       "left": "claude-sonnet-4-6",
       "right": "gpt-5-6-terra"
     },
     "/compare/claude-sonnet-4-6-vs-xai-grok-4-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1cd3f222423dad",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1defec3fe2f6f9",
       "left": "claude-sonnet-4-6",
       "right": "xai-grok-4-5"
     },
     "/compare/claude-sonnet-4-6-vs-xai-grok-4-6/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1a098bd419717e",
+      "lastmod": "2026-12-30",
+      "fingerprint": "01c924e5fe493f",
       "left": "claude-sonnet-4-6",
       "right": "xai-grok-4-6"
     },
     "/compare/claude-sonnet-5-5-vs-gemini-3-1-pro-preview/": {
       "published": "2026-09-29",
-      "lastmod": "2026-12-29",
-      "fingerprint": "027ad29a609fca",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0ee4b3c54071d0",
       "left": "claude-sonnet-5-5",
       "right": "gemini-3-1-pro-preview"
     },
     "/compare/claude-sonnet-5-5-vs-gemini-4-argon/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1129d56b3c0667",
+      "lastmod": "2026-12-30",
+      "fingerprint": "15a40c28274da5",
       "left": "claude-sonnet-5-5",
       "right": "gemini-4-argon"
     },
     "/compare/claude-sonnet-5-5-vs-gemini-4-helium-eap/": {
       "published": "2026-12-19",
-      "lastmod": "2026-12-29",
-      "fingerprint": "03a59be0674ebd",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0ab0eec8d6be65",
       "left": "claude-sonnet-5-5",
       "right": "gemini-4-helium-eap"
     },
     "/compare/claude-sonnet-5-5-vs-gemini-4-hydrogen/": {
       "published": "2026-11-25",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0d901102c55104",
+      "lastmod": "2026-12-30",
+      "fingerprint": "05bb16fb66d47a",
       "left": "claude-sonnet-5-5",
       "right": "gemini-4-hydrogen"
     },
     "/compare/claude-sonnet-5-5-vs-gpt-5-4/": {
       "published": "2026-09-29",
-      "lastmod": "2026-12-29",
-      "fingerprint": "12640dcd9a65c7",
+      "lastmod": "2026-12-30",
+      "fingerprint": "05af2493102201",
       "left": "claude-sonnet-5-5",
       "right": "gpt-5-4"
     },
     "/compare/claude-sonnet-5-5-vs-gpt-5-5/": {
       "published": "2026-09-29",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1f5aabec29b425",
+      "lastmod": "2026-12-30",
+      "fingerprint": "067a8f54f7450c",
       "left": "claude-sonnet-5-5",
       "right": "gpt-5-5"
     },
     "/compare/claude-sonnet-5-5-vs-gpt-6-1-sol/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "00801f8eee1b56",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1d05fd8a11430a",
       "left": "claude-sonnet-5-5",
       "right": "gpt-6-1-sol"
     },
     "/compare/claude-sonnet-5-5-vs-gpt-6-2-sol/": {
       "published": "2026-11-25",
-      "lastmod": "2026-12-29",
-      "fingerprint": "131369ef598f3f",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0c7f937952b05c",
       "left": "claude-sonnet-5-5",
       "right": "gpt-6-2-sol"
     },
     "/compare/claude-sonnet-5-5-vs-gpt-6-sol/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "19e1ac37eb7e74",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1e43c8ca8b940f",
       "left": "claude-sonnet-5-5",
       "right": "gpt-6-sol"
     },
     "/compare/claude-sonnet-5-5-vs-meta-muse-wonder-1-0/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "051998ca98759d",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1eb434eef763ef",
       "left": "claude-sonnet-5-5",
       "right": "meta-muse-wonder-1-0"
     },
     "/compare/claude-sonnet-5-5-vs-minimax-m4/": {
       "published": "2026-12-05",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0942f27078696d",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0b4d2eb7463d8d",
       "left": "claude-sonnet-5-5",
       "right": "minimax-m4"
     },
     "/compare/claude-sonnet-5-6-vs-gemini-4-carbon/": {
       "published": "2026-12-22",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0612a2e8896da1",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0c12f0dc900f50",
       "left": "claude-sonnet-5-6",
       "right": "gemini-4-carbon"
     },
     "/compare/claude-sonnet-5-6-vs-gemini-4-helium-eap/": {
       "published": "2026-12-22",
-      "lastmod": "2026-12-29",
-      "fingerprint": "02f20edc6bb55a",
+      "lastmod": "2026-12-30",
+      "fingerprint": "02a295f87659d0",
       "left": "claude-sonnet-5-6",
       "right": "gemini-4-helium-eap"
     },
     "/compare/claude-sonnet-5-6-vs-gemini-4-hydrogen/": {
       "published": "2026-12-22",
-      "lastmod": "2026-12-29",
-      "fingerprint": "07ad94285234d9",
+      "lastmod": "2026-12-30",
+      "fingerprint": "009f7357be7f72",
       "left": "claude-sonnet-5-6",
       "right": "gemini-4-hydrogen"
     },
     "/compare/claude-sonnet-5-6-vs-gemini-4-neon/": {
       "published": "2026-12-22",
-      "lastmod": "2026-12-29",
-      "fingerprint": "09c3be630a4673",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0ac879c7dce07b",
       "left": "claude-sonnet-5-6",
       "right": "gemini-4-neon"
     },
     "/compare/claude-sonnet-5-6-vs-gpt-6-2-sol/": {
       "published": "2026-12-22",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0d591b81eb5ccf",
+      "lastmod": "2026-12-30",
+      "fingerprint": "1ad93b68332b05",
       "left": "claude-sonnet-5-6",
       "right": "gpt-6-2-sol"
     },
     "/compare/claude-sonnet-5-vs-gemini-3-1-pro-preview/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "01ca950f02c549",
+      "lastmod": "2026-12-30",
+      "fingerprint": "01f129a7c79019",
       "left": "claude-sonnet-5",
       "right": "gemini-3-1-pro-preview"
     },
     "/compare/claude-sonnet-5-vs-gemini-3-7-flash/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "03b563afb1f9aa",
+      "lastmod": "2026-12-30",
+      "fingerprint": "070ed950a202cf",
       "left": "claude-sonnet-5",
       "right": "gemini-3-7-flash"
     },
     "/compare/claude-sonnet-5-vs-gemini-4-argon/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "037517c7367a86",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0e6ecd7351e6cc",
       "left": "claude-sonnet-5",
       "right": "gemini-4-argon"
     },
     "/compare/claude-sonnet-5-vs-gpt-5-4/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "13977ee4dc75a3",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0676abc9745eef",
       "left": "claude-sonnet-5",
       "right": "gpt-5-4"
     },
     "/compare/claude-sonnet-5-vs-gpt-5-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "065554aea917c9",
+      "lastmod": "2026-12-30",
+      "fingerprint": "06cd62e2f47ca4",
       "left": "claude-sonnet-5",
       "right": "gpt-5-5"
     },
     "/compare/claude-sonnet-5-vs-gpt-6-1-sol/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "06d37768e02112",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0dbe5a74d5d2ac",
       "left": "claude-sonnet-5",
       "right": "gpt-6-1-sol"
     },
     "/compare/claude-sonnet-5-vs-gpt-6-sol/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1351acb3f3c86e",
+      "lastmod": "2026-12-30",
+      "fingerprint": "0b2ca6ee891ed6",
       "left": "claude-sonnet-5",
       "right": "gpt-6-sol"
     },
     "/compare/claude-sonnet-5-vs-meta-muse-wonder-1-0/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "01f4713a389a50",
+      "lastmod": "2026-12-30",
+      "fingerprint": "07b2373fa6b623",
       "left": "claude-sonnet-5",
       "right": "meta-muse-wonder-1-0"
     },
     "/compare/claude-sonnet-5-vs-mistral-large-4/": {
       "published": "2026-10-24",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0ff334a9e89245",
+      "lastmod": "2026-12-30",
+      "fingerprint": "14bc322292d233",
       "left": "claude-sonnet-5",
       "right": "mistral-large-4"
     },
@@ -2389,7 +2389,7 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-30",
-      "fingerprint": "12cdf671ce8174"
+      "fingerprint": "193a0be92b460e"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2493,93 +2493,93 @@
     },
     "/models/claude-fable-5-1/": {
       "published": "2026-09-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1682fcc77f752c"
+      "lastmod": "2026-12-30",
+      "fingerprint": "1870bb95468bb4"
     },
     "/models/claude-fable-5-2/": {
       "published": "2026-11-09",
-      "lastmod": "2026-12-29",
-      "fingerprint": "151c5a42072a2d"
+      "lastmod": "2026-12-30",
+      "fingerprint": "0945fac2caa81c"
     },
     "/models/claude-fable-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "04744ef6a13ec9"
+      "lastmod": "2026-12-30",
+      "fingerprint": "0324277c634e97"
     },
     "/models/claude-haiku-4-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-10-29",
-      "fingerprint": "165afd0c209f8f"
+      "lastmod": "2026-12-30",
+      "fingerprint": "0f816fef3245ba"
     },
     "/models/claude-haiku-5-5/": {
       "published": "2026-10-08",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1ef5e0ebc604b6"
+      "lastmod": "2026-12-30",
+      "fingerprint": "1114cfc0f686b8"
     },
     "/models/claude-opus-4-1/": {
       "published": "2026-08-02",
-      "lastmod": "2026-09-29",
-      "fingerprint": "1743653c52984e"
+      "lastmod": "2026-12-30",
+      "fingerprint": "0f6d62ad5da08d"
     },
     "/models/claude-opus-4-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-24",
-      "fingerprint": "1e009346584904"
+      "lastmod": "2026-12-30",
+      "fingerprint": "10213180738004"
     },
     "/models/claude-opus-4-6/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-24",
-      "fingerprint": "0b18c59866157e"
+      "lastmod": "2026-12-30",
+      "fingerprint": "107646ce74df87"
     },
     "/models/claude-opus-4-7/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0cb5fc40c852ea"
+      "lastmod": "2026-12-30",
+      "fingerprint": "077d4713975400"
     },
     "/models/claude-opus-4-8/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1f893a6fdf6700"
+      "lastmod": "2026-12-30",
+      "fingerprint": "066cc52b98ff55"
     },
     "/models/claude-opus-5-5/": {
       "published": "2026-09-23",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1fed8fbf06be6d"
+      "lastmod": "2026-12-30",
+      "fingerprint": "130c15d956105c"
     },
     "/models/claude-opus-5-6/": {
       "published": "2026-12-22",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1ab495c33fc6a7"
+      "lastmod": "2026-12-30",
+      "fingerprint": "1976fe59a129f6"
     },
     "/models/claude-opus-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1970284b5eb92c"
+      "lastmod": "2026-12-30",
+      "fingerprint": "0b3bc7daba58e8"
     },
     "/models/claude-sonnet-4-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-11-30",
-      "fingerprint": "1425c37f48a417"
+      "lastmod": "2026-12-30",
+      "fingerprint": "0499d8fb7659ef"
     },
     "/models/claude-sonnet-4-6/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-24",
-      "fingerprint": "0f6d38a3cf1577"
+      "lastmod": "2026-12-30",
+      "fingerprint": "18ccc9a10fea99"
     },
     "/models/claude-sonnet-5-5/": {
       "published": "2026-09-29",
-      "lastmod": "2026-12-29",
-      "fingerprint": "15e8c826d76475"
+      "lastmod": "2026-12-30",
+      "fingerprint": "0932878408cbd4"
     },
     "/models/claude-sonnet-5-6/": {
       "published": "2026-12-22",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1a0ad737915a24"
+      "lastmod": "2026-12-30",
+      "fingerprint": "05eef4239d126d"
     },
     "/models/claude-sonnet-5/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "1968bc79031c0e"
+      "lastmod": "2026-12-30",
+      "fingerprint": "06062fad64fe9e"
     },
     "/models/command-a-03-2025/": {
       "published": "2026-08-02",
@@ -3509,7 +3509,7 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2026-12-30",
-      "fingerprint": "137b471a52abe0"
+      "fingerprint": "0c4c17837e52eb"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -3523,8 +3523,8 @@
     },
     "/providers/anthropic/": {
       "published": "2026-08-02",
-      "lastmod": "2026-12-29",
-      "fingerprint": "0f3548ab729c48"
+      "lastmod": "2026-12-30",
+      "fingerprint": "13ca7967c09e79"
     },
     "/providers/bytedance/": {
       "published": "2026-12-19",

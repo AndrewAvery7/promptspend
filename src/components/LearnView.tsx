@@ -5,7 +5,8 @@ import { BoxNote } from './BoxNote';
 import type { Model } from '@/lib/pricing/types';
 import { LEARN_MODULES } from '@/content/learn';
 import { countTokens } from '@/lib/tokenize/background';
-import { estimateForModel, exactCount, type TokenCount } from '@/lib/tokenize/describe';
+import { exactCount, type TokenCount } from '@/lib/tokenize/describe';
+import { estimated, estimateForModel } from '@/lib/tokenize/estimated';
 import { formatCount } from '@/lib/engine/format';
 import { MAX_PASTE_CHARS } from '@/state/useEstimator';
 
@@ -131,7 +132,7 @@ function TokenLab({ catalog }: { catalog: Catalog }) {
     const timer = window.setTimeout(() => {
       void Promise.all(
         samples.map(async (model) => {
-          const result = await countTokens(text, model);
+          const result = await countTokens(text, model, estimated);
           if (!cancelled) {
             setMeasured((prev) => ({
               text,

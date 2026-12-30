@@ -91,9 +91,9 @@ describe('the Claude calculator on the page the build writes', () => {
     set('cc-text', 'a'.repeat(3600));
     vi.advanceTimersByTime(200);
     const tokens = Number((document.getElementById('cc-input') as HTMLInputElement).value);
-    // The page opens on a Claude 4.7-or-later model, at about 2.8 characters per token.
-    expect(tokens).toBeGreaterThan(1160);
-    expect(tokens).toBeLessThan(1410);
-    expect(text('cc-tokens')).toContain('an estimate');
+    // The page opens on a Claude 4.7-or-later model: about 3.3 characters per token for plain text.
+    expect(tokens).toBeGreaterThan(1040);
+    expect(tokens).toBeLessThan(1150);
+    expect(text('cc-tokens')).toContain('an estimate, read as plain text');
   });
 });
