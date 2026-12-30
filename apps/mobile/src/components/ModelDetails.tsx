@@ -109,7 +109,12 @@ export function ModelDetails({
               valueNote="a million tokens"
             />
           )}
-          <Row detail={able} title="Reads at once" value={formatContext(model.contextWindow)} valueNote="tokens" />
+          <Row
+            detail={able}
+            title="Reads at once"
+            value={formatContext(model.contextWindow)}
+            valueNote="tokens"
+          />
         </Card>
         {intro && (
           <Text style={[ui.body, { color: theme.warning }]}>
