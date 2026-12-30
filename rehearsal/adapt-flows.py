@@ -17,6 +17,8 @@ for file in root.rglob('*.yaml'):
         # Less fits on its screen, and iOS asks before it hands a link to an app.
         field = "- tapOn: 'System prompt text'\n"
         text = text.replace(field, "- scrollUntilVisible:\n    element: 'System prompt text'\n    direction: DOWN\n    centerElement: true\n" + field)
+        # The iPhone adds the placeholder to a field's name.
+        text = text.replace("'System prompt text'", "'System prompt text.*'")
         link = "- openLink: 'promptspend://estimate?m=claude-sonnet-5&t=9&sys=1234'\n"
         text = text.replace(link, link + "- tapOn:\n    text: 'Open'\n    optional: true\n")
         if file.name[0] in '67':

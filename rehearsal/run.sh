@@ -32,7 +32,7 @@ else
   [ -d "$FAKE_R2/releases" ] || publish --not-on-main rehearsal --message rehearsal
   cp -R "$W/update/apps/mobile/maestro" "$W/maestro"
   python3 "$here/adapt-flows.py" "$W/maestro" "$platform"
-  for file in "$W"/maestro/[1-7]*.yaml; do flow "seven-$(basename "$file" .yaml)" "$file"; done
+  for file in "$W"/maestro/${FLOWS:-[1-7]}*.yaml; do flow "seven-$(basename "$file" .yaml)" "$file"; done
 fi
 # Last: the same update plus a probe of the phone's engine, screen by screen.
 said PROBE
