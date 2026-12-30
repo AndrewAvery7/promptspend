@@ -245,7 +245,7 @@ export function EstimateView({
             id="panel-workload"
             titleId="workload-title"
             number={2}
-            title={agent ? 'One agent run' : 'One conversation'}
+            title={agent ? 'One agent run' : 'One chat or agent run'}
             help={
               agent
                 ? 'One run is one task, from start to finish. The agent calls the model at every step until it is done.'
@@ -256,7 +256,7 @@ export function EstimateView({
                 ? `${scenario.turns} ${scenario.turns === 1 ? 'step' : 'steps'}, ${formatCount(tokensOf('system') + tokensOf('user'))} tokens to start, ${formatCount((scenario.followUpTokens ?? 0) + tokensOf('output'))} more each step${cacheOn ? ', with caching' : ''}`
                 : `${scenario.turns} ${scenario.turns === 1 ? 'turn' : 'turns'} of ${formatCount(
                     tokensOf('system') + tokensOf('user'),
-                  )} tokens in, ${formatCount(tokensOf('output'))} out${cacheOn ? ', with caching' : ''}. Or price an agent run`
+                  )} tokens in, ${formatCount(tokensOf('output'))} out${cacheOn ? ', with caching' : ''}`
             }
           >
             <WaysToFillIn />
