@@ -18,7 +18,7 @@ const embeddings = read('data/embeddings.json');
 assertEmbeddings(embeddings);
 const catalog = read('public/data/pricing.json');
 assertCatalog(catalog);
-const asOf = new Date('2026-12-29T12:00:00Z');
+const asOf = new Date('2026-12-30T12:00:00Z');
 const later = (days: number) => new Date(asOf.getTime() + days * 86_400_000);
 const model = (id: string, input: number, output: number) =>
   ({ id, displayName: id, status: 'current', pricing: { input, output } }) as unknown as Model;
@@ -42,7 +42,29 @@ describe('where to buy it', () => {
     const html = whereToBuyHtml(opus, 'Anthropic', hosts, asOf);
     expect(html.match(/<tr><td>/g)).toHaveLength(4);
     expect(html).toContain('href="https://aws.amazon.com/bedrock/pricing/"');
-    expect(html).toContain('Dec 29, 2026');
+    expect(html).toContain('Dec 30, 2026');
+    // Said once, though it belongs to one row.
+    expect(html.match(/GovCloud/g)).toHaveLength(1);
+  });
+
+  it('names the build on every row, and says which one the maker runs', () => {
+    const flash = catalog.models.find(({ id }) => id === 'deepseek-deepseek-v4-flash')!;
+    const html = whereToBuyHtml(flash, 'DeepSeek', hosts, asOf);
+    const rows = html.match(/<tr><td>.*<\/tr>/g)!;
+    const current = rows.filter((line) => line.includes('Build 1214, the current one'));
+    // 0.24 / 0.30 and 0.96 / 1.20 are both 0.8.
+    expect(current).toEqual([expect.stringMatching(/Together AI.*\$0\.24.*\$0\.96.*−20%/)]);
+    expect(rows.filter((line) => line.includes('Build 1017.'))).toHaveLength(rows.length - 1);
+    expect(html).toContain('itself now runs build 1214');
+    // Half of $0.30 and of $1.20.
+    expect(html).toMatch(/DeepSeek&rsquo;s peak price.*\$0\.15 and \$0\.60 off-peak/);
+  });
+
+  it('refuses a list where only some of a model’s rows name a build', () => {
+    const copy = structuredClone(hosts);
+    const row = copy.hosts.flatMap(({ rows }) => rows).find(({ build }) => build === '1017')!;
+    delete row.build;
+    expect(() => assertHosts(copy)).toThrow('needs a build on every row');
   });
 
   it('shows nothing once the maker’s price has moved, or the reading is too old', () => {
@@ -54,7 +76,7 @@ describe('where to buy it', () => {
   it('tells the build when somebody should read the pages again', () => {
     const text = otherPriceWarnings(hosts, embeddings, catalog, later(60)).join('\n');
     expect(text).toContain('Amazon Bedrock prices: last read 60 days ago');
-    expect(text).toContain('embedding prices: last read 60 days ago');
+    expect(text).toContain('embedding prices: last read 61 days ago');
   });
 });
 

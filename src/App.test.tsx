@@ -395,7 +395,7 @@ describe('App', () => {
 });
 
 const REUSE = 'Reuse the conversation so far?';
-const SHARED = 'Is the system prompt shared across conversations?';
+const SHARED = 'Does every conversation start with the same instructions?';
 
 describe('honesty of the default estimate', () => {
   it('starts with caching off, so the headline carries no unrequested discount', async () => {
@@ -660,6 +660,9 @@ describe('the budget brief', () => {
     const brief = await screen.findByRole('dialog', { name: 'AI budget brief: Claude Sonnet 5' });
     expect(brief).toHaveTextContent('Likely $4,833 a month. Plan for anything from $3,922 to $12,110.');
     expect(brief).toHaveTextContent('Set a spending alert at $6,500 a month.');
+    expect(brief).toHaveTextContent('9 turns instead of 6 and nothing read from a cache');
+    // Printed under the link, where a click cannot help.
+    expect(brief).toHaveTextContent(/check or change it\.\s*https?:\/\/\S+m=claude-sonnet-5/);
     expect(within(brief).getByRole('link', { name: 'Open this estimate' })).toHaveAttribute(
       'href',
       expect.stringMatching(/estimate\/\?.*m=claude-sonnet-5/),
