@@ -281,6 +281,25 @@ describe('bounces', () => {
     expect((await findEmailById(db(), reader.id))?.status).toBe('bounced');
   });
 
+  /** Three confirmations can be waiting at once. If all bounce, the week's clean-up must still find the row. */
+  it('never retire an address that was not confirmed, so it is still deleted within the week', async () => {
+    const waiting = await upsertPendingEmail(db(), {
+      email: 'reader@example.com',
+      cadence: 'weekly',
+      scope: 'all',
+      consentIpHash: 'code',
+    });
+    for (let index = 0; index < 3; index += 1) await recordEmailBounce(db(), waiting.id);
+    expect(await findEmailById(db(), waiting.id)).toMatchObject({ status: 'pending', bounce_count: 3 });
+
+    await db()
+      .prepare('UPDATE email_subscribers SET consent_at = ? WHERE id = ?')
+      .bind('2026-01-01T00:00:00Z', waiting.id)
+      .run();
+    expect(await prunePendingSubscribers(db())).toBe(1);
+    expect(await findEmailById(db(), waiting.id)).toBeNull();
+  });
+
   it('are forgiven when the person signs up again', async () => {
     const reader = await subscribe('reader@example.com', 'all', []);
     for (let index = 0; index < 3; index += 1) await recordEmailBounce(db(), reader.id);

@@ -260,7 +260,7 @@ If — and only if — you subscribe to price alerts, the alerts database holds:
 - **Email:** your address, the models you follow, your cadence, and the date you
   subscribed. Until you confirm, a salted hash of the IP (for IPv6, of its
   `/64` network) is kept as evidence of the sign-up, never the address itself;
-  confirming deletes it. No name, no opens, no clicks.
+  confirming deletes it from your record. No name, no opens, no clicks.
   Cloudflare hosts the database and
   sends the mail; no other company receives the record.
 

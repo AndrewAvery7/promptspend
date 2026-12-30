@@ -278,13 +278,19 @@ export async function recordEmailSuccess(db: D1Database, id: string): Promise<vo
     .run();
 }
 
-/** Three hard bounces retires an address: it is costing quota and reputation. */
+/**
+ * Three hard bounces retires an address: it is costing quota and reputation.
+ *
+ * Only a confirmed one. An address still waiting to be confirmed stays
+ * `pending`, because that is what `prunePendingSubscribers` deletes within the
+ * week; marked `bounced` it would be kept, connection code and all.
+ */
 export async function recordEmailBounce(db: D1Database, id: string): Promise<void> {
   await db
     .prepare(
       `UPDATE email_subscribers
           SET bounce_count = bounce_count + 1,
-              status = CASE WHEN bounce_count + 1 >= 3 THEN 'bounced' ELSE status END
+              status = CASE WHEN status = 'active' AND bounce_count + 1 >= 3 THEN 'bounced' ELSE status END
         WHERE id = ?`,
     )
     .bind(id)
