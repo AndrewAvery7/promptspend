@@ -6,7 +6,7 @@ answered when they appear. The iPhone reads a whole card as one label and adds
 the example text to a field's name, so those labels are matched loosely.
 Two flows need Android: the simulator has no airplane mode and no Tab key.
 """
-import pathlib, sys
+import pathlib, re, sys
 root, ios = pathlib.Path(sys.argv[1]), sys.argv[2] == 'ios'
 ask = "- tapOn:\n    text: 'Ask App Not to Track'\n    optional: true\n"
 again = ("- extendedWaitUntil:\n    visible: '.*(STEP 1 OF 3|Skip onboarding|What are you building|Ask App Not to Track).*'\n    timeout: 90000\n" + ask
@@ -33,4 +33,8 @@ for file in root.rglob('*.yaml'):
     if file.name.startswith('5-'):
         link = "- openLink: 'promptspend://estimate?m=claude-sonnet-5&t=9&sys=1234'\n"
         text = swap(text, link, link + "- tapOn:\n    text: 'Open'\n    optional: true\n")
+    # A page can come to rest with the item behind the tab bar, where a tap lands
+    # on the tab. Bring every item that is scrolled to into the middle.
+    text = re.sub(r"(- scrollUntilVisible:\n(?:    .*\n)*?)(?=(?!    )|\Z)",
+                  lambda m: m[1] if 'centerElement' in m[1] else m[1].replace('    direction: DOWN\n', '    direction: DOWN\n    centerElement: true\n'), text)
     file.write_text(text, encoding='utf8')
