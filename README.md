@@ -14,7 +14,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/models-222-2456E6.svg" alt="222 models tracked">
   <img src="https://img.shields.io/badge/providers-24-2456E6.svg" alt="24 providers">
-  <img src="https://img.shields.io/badge/tests-5089-blue.svg" alt="5089 tests">
+  <img src="https://img.shields.io/badge/tests-5092-blue.svg" alt="5092 tests">
   <img src="https://img.shields.io/badge/initial%20payload-91%20KB%20gzip-blue.svg" alt="91 KB gzip initial payload">
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml"><img src="https://github.com/AndrewAvery7/promptspend/actions/workflows/sync-pricing.yml/badge.svg" alt="Sync pricing"></a>
@@ -90,7 +90,7 @@ automatically without anyone touching code.
 
 Opt-in, and off unless a deployment is configured for them. Browser push stores nothing personal — a push
 subscription is an opaque URL the browser issues. Email is double opt-in with one-click unsubscribe, and
-stores your address, the models you follow, and the date you asked; nothing else. Either channel can watch
+stores your address, the models you follow, and the date you asked. Either channel can watch
 the whole catalog or just the models you pick.
 
 The delivery service is a Cloudflare Worker in [`worker/`](worker), with the push payload encryption
@@ -436,7 +436,7 @@ there is a `Ctrl`/`Cmd`+`K` command palette.
 | Document                                               | What is in it                                                                                                                       |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)           | How the pipeline, the engine and the state layer work, and **why** each is shaped that way                                          |
-| [docs/TESTING.md](docs/TESTING.md)                     | What the 5089 tests cover, the uneven coverage thresholds, and what the suite deliberately does not cover                           |
+| [docs/TESTING.md](docs/TESTING.md)                     | What the 5092 tests cover, the uneven coverage thresholds, and what the suite deliberately does not cover                           |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)     | "The estimate does not match my bill", flagged prices, missing models, running it locally                                           |
 | [docs/PAGES.md](docs/PAGES.md)                         | The 517 generated pages: what is built, why the comparison set is curated, and the IndexNow pipeline                                |
 | [docs/SEO_PROGRAM.md](docs/SEO_PROGRAM.md)             | The search baseline, the 90-day plan written before the results, and the dated change log                                           |
@@ -586,7 +586,7 @@ request logs (kept up to seven days), and the apps' update server has its loggin
   published maximum), because
   its addresses carry no secrets and they are how faults get diagnosed.
 - **Email stores your address**, the models you follow, and the date you asked. That is the whole record.
-  No name, no raw IP (consent is recorded as a salted hash), no opens, no clicks. Cloudflare hosts the
+  No name, no raw IP (a salted hash stays on your record until you confirm), no opens, no clicks. Cloudflare hosts the
   database and sends the mail; no other company receives it. Double opt-in, one-click unsubscribe, and unconfirmed addresses are deleted within a week.
 - The alerts form never sees anything you paste into the estimator. Those are different parts of the page
   and the prompt text is never sent.

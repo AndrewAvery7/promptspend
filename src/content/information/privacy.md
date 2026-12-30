@@ -3,7 +3,7 @@ slug: privacy
 title: Privacy Policy | PromptSpend
 description: What PromptSpend's website, apps, price alerts and API collect, which companies receive it, how long it is kept, and what you can do about it.
 heading: Privacy Policy
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 PromptSpend is a product of Crestwood Holdings Management LLC. In this policy, "we" means that company. The policy covers the website (promptspend.com), the iPhone and Android apps, the developer site (promptspend.dev) and price alerts.
@@ -205,7 +205,9 @@ The open-source update library, Expo's expo-updates, adds a random installation 
 
 ## Price alerts
 
-**What we keep.** For email alerts: your email address, how often you want mail, the models you follow, whether and when you confirmed, when you agreed, when we last wrote, and how many of our emails failed to reach you. We also keep a scrambled form of the address of your internet connection, to prevent abuse. A count of how many sign-up emails one address was sent in a day is kept under a scrambled form of the email address and deleted after about two days.
+**What we keep.** For email alerts: your email address, how often you want mail, the models you follow, whether and when you confirmed, when you agreed, when we last wrote, and how many of our emails failed to reach you.
+
+When you sign up we also store a scrambled form of the address of your internet connection, as evidence that the request was real. We delete it from your record when you confirm, or with the whole record if you do not confirm within seven days. To limit abuse, short-term counts of requests are kept under the same scrambled form and deleted after about two days. A count of how many sign-up emails one address was sent in a day is kept under a scrambled form of the email address and deleted after about two days.
 
 We also log each alert we send: when, by email or notification, about which price change, and whether it went through. The log has a random ID for you, not your address. It is kept for up to a year, even after you unsubscribe.
 
