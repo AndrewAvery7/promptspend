@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { changedArticles, sitemapEntries } from './ping-indexnow-articles';
+import { readFileSync } from 'node:fs';
+import { SITEMAPS, changedArticles, changedPages, sitemapEntries } from './ping-indexnow-articles';
 
 const page = (slug: string, lastmod: string) =>
   `<url>\n    <loc>https://promptspend.com/writing/${slug}/</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`;
@@ -31,6 +32,26 @@ describe('changedArticles', () => {
   it('submits nothing, rather than everything, when the earlier sitemap is unreadable', () => {
     expect(changedArticles('', before)).toEqual([]);
     expect(changedArticles('<html>502</html>', before)).toEqual([]);
+  });
+});
+
+describe('image and video pages', () => {
+  const image = (path: string, lastmod: string) =>
+    `<url><loc>https://promptspend.com/images/${path}</loc><lastmod>${lastmod}</lastmod></url>`;
+
+  it('submits a new model page and the pages it changed, and nothing else', () => {
+    const before = sitemap(image('', '2026-12-19'), image('a/', '2026-12-19'));
+    const after = sitemap(image('', '2026-12-30'), image('a/', '2026-12-19'), image('b/', '2026-12-30'));
+    expect(changedPages(before, after)).toEqual([
+      'https://promptspend.com/images/',
+      'https://promptspend.com/images/b/',
+    ]);
+    expect(changedPages('', after)).toEqual([]);
+  });
+
+  it('reads every sitemap the deploy saves', () => {
+    const workflow = readFileSync('.github/workflows/deploy.yml', 'utf8');
+    expect(workflow).toContain(`for name in ${SITEMAPS.join(' ')}; do`);
   });
 });
 

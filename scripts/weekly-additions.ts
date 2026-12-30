@@ -3,6 +3,9 @@
  *
  *   npx tsx scripts/weekly-additions.ts --out <folder> [--today YYYY-MM-DD]
  *
+ * Text models only: the site build adds the week's image and video models to
+ * the published post (scripts/build-pages.ts).
+ *
  * Reads docs/pricing-changelog.md and public/data/pricing.json as they are in
  * this checkout, so run it after `git pull` on main. Writes, into <folder>:
  *   weekly-additions.json  the week, the models, and the caption

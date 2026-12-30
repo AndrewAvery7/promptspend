@@ -108,6 +108,8 @@ export interface ImageModel {
   status: ImageModelStatus;
   /** Announced shutdown day, for deprecated rows. */
   shutdownDate?: string;
+  /** The day the maker released it, from the maker's own announcement. Absent until read. */
+  releaseDate?: string;
   /** True for edit-only models (they need an input image). */
   editOnly?: boolean;
   billing: ImageBilling;
