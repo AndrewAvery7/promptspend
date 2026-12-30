@@ -4,7 +4,10 @@ import { act, render, renderHook, screen, waitFor } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { Catalog } from '@/lib/pricing/catalog';
 import { SCHEMA_VERSION, type Model, type PricingCatalog } from '@/lib/pricing/types';
-import { DEFAULT_SCENARIO, MAX_MODELS } from '@/lib/url/scenario';
+import { priceModel } from '@/lib/engine/cost';
+import { JOBS } from '@/lib/seo/cheapest-pages';
+import { WORKLOAD_PROFILES } from '@/lib/seo/workloads';
+import { DEFAULT_SCENARIO, MAX_MODELS, decodeScenario } from '@/lib/url/scenario';
 import { exampleModels } from '@/lib/select/example-models';
 import { useEstimator } from '@/state/useEstimator';
 import { STARTERS, StarterPicker, activeStarter } from './StarterPicker';
@@ -25,7 +28,7 @@ function model(id: string, overrides: Partial<Model> = {}): Model {
   } as Model;
 }
 
-const support = STARTERS.find((starter) => starter.id === 'support')!;
+const support = STARTERS.find((starter) => starter.id === 'chatbot')!;
 
 describe('STARTERS', () => {
   it('offers four or five examples with distinct ids and labels', () => {
@@ -35,7 +38,7 @@ describe('STARTERS', () => {
     expect(new Set(STARTERS.map((s) => s.label)).size).toBe(STARTERS.length);
   });
 
-  // The sliders stop at 16,000 / 16,000 / 32,000 tokens, 30 turns and 50,000
+  // The sliders stop at 16,000 / 16,000 / 32,000 tokens, 30 turns and 100,000
   // conversations a day. A starter past those would put a thumb off the end of
   // its track and the label would disagree with the slider.
   it('keeps every value inside the range its slider can show', () => {
@@ -47,15 +50,79 @@ describe('STARTERS', () => {
       expect(starter.set.turns).toBeGreaterThanOrEqual(1);
       expect(starter.set.turns).toBeLessThanOrEqual(30);
       expect(starter.set.conversationsPerDay).toBeGreaterThanOrEqual(10);
-      expect(starter.set.conversationsPerDay).toBeLessThanOrEqual(50000);
+      expect(starter.set.conversationsPerDay).toBeLessThanOrEqual(100_000);
       expect(starter.vendors.length).toBeLessThanOrEqual(MAX_MODELS);
     }
   });
 
-  // Otherwise a first-time visitor's untouched page would show a chip pressed
-  // that they never pressed.
-  it('does not match the default scenario', () => {
-    expect(activeStarter(DEFAULT_SCENARIO)).toBeUndefined();
+  // The calculator opens on the support chatbot, and the pressed chip says so.
+  it('opens on the support chatbot', () => {
+    expect(activeStarter(DEFAULT_SCENARIO)).toBe(support);
+  });
+
+  // The fault this replaced: one name, two sets of numbers, so two bills.
+  it('gives each example the name, numbers and bill the price pages give it', () => {
+    const priced = model('priced', {
+      pricing: { input: 3, output: 15, cachedInput: 0.3, batchDiscount: 0.5 },
+    });
+    const pages = [
+      ...WORKLOAD_PROFILES.map(({ label, workload, scale }) => ({
+        label,
+        workload,
+        perDay: scale.conversationsPerDay,
+      })),
+      ...JOBS.filter(({ slug }) => /document-search|classification/.test(slug)),
+    ];
+    expect(STARTERS.map(({ label }) => label).sort()).toEqual(pages.map(({ label }) => label).sort());
+    for (const { label, workload, perDay } of pages) {
+      const { result } = renderHook(() =>
+        useEstimator(
+          new Catalog({ schemaVersion: SCHEMA_VERSION, providers: [], models: [priced] } as never),
+        ),
+      );
+      act(() => {
+        result.current.updateNumber('retryRate', 0.5);
+        result.current.applyStarter(STARTERS.find((starter) => starter.label === label)!);
+      });
+      const { scenario } = result.current;
+      expect(scenario, label).toMatchObject({ ...workload, conversationsPerDay: perDay });
+      const page = priceModel(priced, workload, {
+        conversationsPerDay: perDay,
+        monthlyActiveUsers: 1,
+        revenuePerUserPerMonth: 0,
+      });
+      expect(priceModel(priced, scenario, scenario, scenario).scaled.perMonth, label).toBeCloseTo(
+        page.scaled.perMonth,
+        6,
+      );
+    }
+  });
+
+  // The summarizer's page said "12,000 tokens in" beside a bill for 12,200.
+  it('names every size its bill is worked out from on the price pages', () => {
+    for (const { label, detail, workload } of WORKLOAD_PROFILES) {
+      for (const tokens of [workload.systemTokens, workload.userTokens, workload.outputTokens]) {
+        expect(detail, label).toMatch(new RegExp(`\\b${tokens.toLocaleString('en-US')}[- ]token`));
+      }
+    }
+  });
+
+  // A link carries its numbers, never an example's name, so changing the
+  // examples cannot change an estimate already shared or saved.
+  it('opens a link made from the old support example with the numbers it was made with', () => {
+    const scenario = decodeScenario(
+      '?m=claude-haiku-4-5&sys=1200&usr=150&out=300&t=6&cpd=2000&mau=1500&rev=12&reuse=both&retry=0.02',
+    );
+    expect(scenario).toMatchObject({
+      systemTokens: 1200,
+      userTokens: 150,
+      outputTokens: 300,
+      turns: 6,
+      conversationsPerDay: 2000,
+      cacheReuse: 'both',
+      retryRate: 0.02,
+    });
+    expect(activeStarter(scenario)).toBeUndefined();
   });
 });
 
@@ -110,8 +177,8 @@ describe('StarterPicker', () => {
     }
     expect(screen.getByText(/Illustrative starting points/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Coding assistant' }));
-    expect(onPick).toHaveBeenCalledWith(STARTERS.find((s) => s.id === 'coding'));
+    await user.click(screen.getByRole('button', { name: 'Coding agent' }));
+    expect(onPick).toHaveBeenCalledWith(STARTERS.find((s) => s.id === 'coding-agent'));
   });
 
   it('lets go of the chip once any value it set is changed', () => {
@@ -121,7 +188,7 @@ describe('StarterPicker', () => {
       turns: support.set.turns + 1,
     };
     expect(activeStarter(scenario)).toBeUndefined();
-    // Its caching, retries and days are part of the example too.
+    // No caching, retries or batch prices is part of the example too.
     expect(activeStarter({ ...DEFAULT_SCENARIO, ...support.set })).toBe(support);
     expect(activeStarter({ ...DEFAULT_SCENARIO, ...support.set, retryRate: 0.5 })).toBeUndefined();
     expect(activeStarter({ ...DEFAULT_SCENARIO, ...support.set, useBatchApi: true })).toBeUndefined();
@@ -166,7 +233,7 @@ describe('useEstimator.applyStarter', () => {
     expect(scenario.outputTokens).toBe(support.set.outputTokens);
     expect(scenario.turns).toBe(support.set.turns);
     expect(scenario.conversationsPerDay).toBe(support.set.conversationsPerDay);
-    expect(scenario).toMatchObject({ cacheReuse: 'both', retryRate: 0.02, daysPerMonth: 30 });
+    expect(scenario).toMatchObject({ cacheReuse: 'none', retryRate: 0, daysPerMonth: 30 });
     // The fourth vendor has nothing in this catalog; the second's is shut down.
     expect(scenario.modelIds).toEqual(['first', 'third']);
     // The page's first write was a moment ago, so this one waits its turn.
@@ -189,19 +256,21 @@ describe('useEstimator.applyStarter', () => {
     expect(result.current.scenario.turns).toBe(support.set.turns);
   });
 
-  it('puts back what the last example assumed, and keeps what only the visitor can know', () => {
+  it('sets caching and working days back to plain, and keeps what only the visitor can know', () => {
     const catalog = catalogWith([model('other-a'), model('other-b')]);
     const { result } = renderHook(() => useEstimator(catalog));
     act(() => {
       result.current.updateNumber('revenuePerUserPerMonth', 40);
       result.current.updateNumber('reasoningMultiplier', 2);
-      result.current.applyStarter(support);
+      result.current.updateNumber('retryRate', 0.05);
+      result.current.updateNumber('daysPerMonth', 22);
     });
-    act(() => result.current.applyStarter(STARTERS.find((s) => s.id === 'summarize')!));
+    act(() => result.current.applyStarter(support));
 
     expect(result.current.scenario).toMatchObject({
       cacheReuse: 'none',
-      daysPerMonth: 22,
+      retryRate: 0,
+      daysPerMonth: 30,
       revenuePerUserPerMonth: 40,
       reasoningMultiplier: 2,
     });

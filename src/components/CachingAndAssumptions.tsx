@@ -133,7 +133,9 @@ function Assumptions({ estimator }: { estimator: Estimator }) {
         </span>
       </summary>
       {starter && (
-        <p className="field__note">Our assumptions for this example, not measurements. {starter.why}</p>
+        <p className="field__note">
+          The {starter.label} example, as on our price pages: no caching, batch prices or repeats.
+        </p>
       )}
       {opened && (
         <LazyView onShown={noop}>

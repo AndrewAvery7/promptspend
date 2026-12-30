@@ -172,22 +172,22 @@ describe('App', () => {
   it('fills the workload from an example and lets go of it once edited', async () => {
     const user = userEvent.setup();
     await renderApp();
-    const chip = screen.getByRole('button', { name: 'Coding assistant' });
+    const chip = screen.getByRole('button', { name: 'Coding agent' });
     expect(chip).toHaveAttribute('aria-pressed', 'false');
 
     await user.click(chip);
 
     expect(chip).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByLabelText('Turns per conversation')).toHaveValue('10');
+    expect(screen.getByLabelText('Turns per conversation')).toHaveValue('12');
     await waitFor(() => {
-      expect(window.location.search).toMatch(/sys=2500/);
-      expect(window.location.search).toMatch(/cpd=500/);
+      expect(window.location.search).toMatch(/sys=3000/);
+      expect(window.location.search).toMatch(/cpd=200/);
     });
     // Only one of the coding suggestions is in this two-model test catalog, so
     // the comparison the visitor already had is kept rather than cut to one card.
     expect(screen.getAllByRole('article')).toHaveLength(2);
 
-    fireEvent.change(screen.getByLabelText('Turns per conversation'), { target: { value: '12' } });
+    fireEvent.change(screen.getByLabelText('Turns per conversation'), { target: { value: '13' } });
     expect(chip).toHaveAttribute('aria-pressed', 'false');
   });
 
