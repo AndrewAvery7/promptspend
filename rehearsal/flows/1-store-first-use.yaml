@@ -6,6 +6,23 @@ appId: com.promptspend.app
     visible: 'Skip onboarding'
     timeout: 60000
 - tapOn: 'Skip onboarding'
+# On a slow machine Apple's question can come late and the first price download
+# can time out. A person answers the one and taps "Try again" for the other.
+- repeat:
+    times: 6
+    while:
+      notVisible: '.*THE RECEIPTS BEHIND THE RATES.*'
+    commands:
+      - tapOn:
+          text: 'Ask App Not to Track'
+          optional: true
+      - tapOn:
+          text: 'Try again'
+          optional: true
+      - extendedWaitUntil:
+          visible: '.*THE RECEIPTS BEHIND THE RATES.*'
+          timeout: 20000
+          optional: true
 - extendedWaitUntil:
     visible: '.*THE RECEIPTS BEHIND THE RATES.*'
     timeout: 60000

@@ -9,6 +9,23 @@ appId: com.promptspend.app
       - tapOn:
           text: 'Ask App Not to Track'
           optional: true
+# On a slow machine Apple's question can come late and the first price download
+# can time out. A person answers the one and taps "Try again" for the other.
+- repeat:
+    times: 6
+    while:
+      notVisible: 'Edit estimate'
+    commands:
+      - tapOn:
+          text: 'Ask App Not to Track'
+          optional: true
+      - tapOn:
+          text: 'Try again'
+          optional: true
+      - extendedWaitUntil:
+          visible: 'Edit estimate'
+          timeout: 20000
+          optional: true
 - extendedWaitUntil:
     visible: 'Edit estimate'
     timeout: 180000
