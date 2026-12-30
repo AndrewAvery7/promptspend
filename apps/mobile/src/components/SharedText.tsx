@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { Alert } from 'react-native';
 
 import { clampPromptText, promptFieldTokens } from '@/lib/promptInput';
@@ -12,12 +12,16 @@ export function SharedText() {
   const router = useRouter();
   const launch = useLaunchState();
   const { catalogResult, hydrated, onboardingComplete, promptInputs, selectedId } = launch;
-  const [waiting, setWaiting] = useState(takeSharedText);
-  useOnReturn(() => setWaiting((current) => takeSharedText() ?? current));
+  const waiting = useRef<string | null>(null);
+  // The welcome screen comes first on a new phone; the text waits for it.
+  const ready = hydrated && onboardingComplete;
 
-  const place = useEffectEvent((text: string) => {
-    setWaiting(null);
-    const use = () => {
+  const place = () => {
+    waiting.current = takeSharedText() ?? waiting.current;
+    const text = waiting.current;
+    if (!ready || !text) return;
+    waiting.current = null;
+    const fill = () => {
       const user = { mode: 'text' as const, text: clampPromptText(text) };
       launch.setPromptInputs((current) => ({ ...current, user }));
       const model = catalogResult?.catalog.get(selectedId);
@@ -27,16 +31,14 @@ export function SharedText() {
       }
       router.navigate('/estimate?paste=1');
     };
-    if (!promptInputs.user.text) return use();
+    if (!promptInputs.user.text) return fill();
     Alert.alert('Replace the text in User message?', 'The text you shared would take its place.', [
       { text: 'Keep mine', style: 'cancel' },
-      { text: 'Replace', onPress: use },
+      { text: 'Replace', onPress: fill },
     ]);
-  });
-  // The welcome screen comes first on a new phone; the text waits for it.
-  const ready = hydrated && onboardingComplete;
-  useEffect(() => {
-    if (ready && waiting) place(waiting);
-  }, [ready, waiting]);
+  };
+  const placeOnOpening = useEffectEvent(place);
+  useEffect(() => placeOnOpening(), [ready]);
+  useOnReturn(place);
   return null;
 }
