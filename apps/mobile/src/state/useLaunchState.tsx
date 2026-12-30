@@ -17,6 +17,9 @@ import {
   Catalog,
   DEFAULT_SCENARIO,
   SUGGESTED_CACHE_SHARE,
+  cacheReuse,
+  reusesHistory,
+  reusesPrompt,
   type Scenario as SharedScenario,
 } from '@promptspend/core';
 import { hasExactTokenizer } from '@promptspend/core/tokenize/exact';
@@ -28,6 +31,7 @@ import {
   MOBILE_CATALOG_MAX_AGE_MS,
   type MobileCatalogResult,
 } from '@/data/catalog';
+import { PLAIN_ASSUMPTIONS, readAssumptions, type CostAssumptions } from '@/lib/costAssumptions';
 import { defaultComparisonSelection } from '@/lib/comparison';
 import { priceCheckLine } from '@/lib/priceCheck';
 import { addScenario, mergeSavedData, type SavedData, type SavedDataMerge } from '@/lib/savedData';
@@ -155,6 +159,8 @@ export const SCENARIO_PRESETS: readonly ScenarioPreset[] = [
 ] as const;
 
 export interface ActiveDraft {
+  /** Absent in anything saved before the two caching questions. */
+  assumptions?: CostAssumptions;
   batchEnabled: boolean;
   cacheEnabled: boolean;
   cacheSharePercent: number;
@@ -179,7 +185,9 @@ interface LaunchStateValue {
   requestAlertsFor: (modelIds: string[]) => void;
   applySharedScenario: (scenario: SharedScenario) => void;
   applyPreset: (preset: ScenarioPreset) => void;
+  assumptions: CostAssumptions;
   batchEnabled: boolean;
+  /** A hit rate typed in as a number, from an older save or link. The two caching questions replace it. */
   cacheEnabled: boolean;
   cacheSharePercent: number;
   catalogError: string | null;
@@ -225,9 +233,10 @@ interface LaunchStateValue {
     options?: SaveOptions,
   ) => Promise<SavedScenario | null>;
   selectedId: string;
+  /** Answers one of the two caching questions, or both. */
+  answerCaching: (answers: { history?: boolean; prompt?: boolean }) => void;
+  setAssumptions: Dispatch<SetStateAction<CostAssumptions>>;
   setBatchEnabled: Dispatch<SetStateAction<boolean>>;
-  setCacheEnabled: Dispatch<SetStateAction<boolean>>;
-  setCacheSharePercent: Dispatch<SetStateAction<number>>;
   setComparisonIds: Dispatch<SetStateAction<string[]>>;
   setPromptInputs: Dispatch<SetStateAction<PromptInputState>>;
   setReasoningMultiplier: Dispatch<SetStateAction<number>>;
@@ -295,6 +304,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
   const promptInputs = useMemo(() => withExactTokens(typedInputs, openAiCounts), [openAiCounts, typedInputs]);
   const [cacheEnabled, setCacheEnabled] = useState(false);
   const [cacheSharePercent, setCacheSharePercent] = useState(SUGGESTED_CACHE_SHARE * 100);
+  const [assumptions, setAssumptions] = useState(PLAIN_ASSUMPTIONS);
   const [reasoningMultiplier, setReasoningMultiplier] = useState(1);
   const [batchEnabled, setBatchEnabled] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -329,6 +339,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
     setPromptInputs(createDefaultPromptInputs());
     setCacheEnabled(draft.cacheEnabled);
     setCacheSharePercent(draft.cacheSharePercent);
+    setAssumptions(readAssumptions(draft.assumptions));
     setReasoningMultiplier(draft.reasoningMultiplier);
     setBatchEnabled(draft.batchEnabled);
     setRestoredPasteFields([...draft.pastedFields]);
@@ -584,6 +595,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
   const selected = catalog?.get(selectedId);
   const activeDraft = useMemo<ActiveDraft>(
     () => ({
+      assumptions,
       batchEnabled,
       cacheEnabled,
       cacheSharePercent,
@@ -598,6 +610,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
       workload: selected ? { ...workload, ...workloadForModel(selected, promptInputs, workload) } : workload,
     }),
     [
+      assumptions,
       batchEnabled,
       cacheEnabled,
       cacheSharePercent,
@@ -650,7 +663,8 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
     setPromptInputs(createDefaultPromptInputs());
     setCacheEnabled(scenario.cachedInputShare > 0);
     setCacheSharePercent(scenario.cachedInputShare * 100);
-    setReasoningMultiplier(Math.min(5, scenario.reasoningMultiplier));
+    setAssumptions(readAssumptions(scenario));
+    setReasoningMultiplier(scenario.reasoningMultiplier);
     setBatchEnabled(scenario.useBatchApi);
     setRestoredPasteFields([...scenario.pastedFields]);
   }, []);
@@ -664,6 +678,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
     setPromptInputs(createDefaultPromptInputs());
     setCacheEnabled(false);
     setCacheSharePercent(SUGGESTED_CACHE_SHARE * 100);
+    setAssumptions(PLAIN_ASSUMPTIONS);
     setReasoningMultiplier(1);
     setBatchEnabled(false);
     setRestoredPasteFields([]);
@@ -675,6 +690,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
     setPromptInputs(createDefaultPromptInputs());
     setCacheEnabled(false);
     setCacheSharePercent(SUGGESTED_CACHE_SHARE * 100);
+    setAssumptions(PLAIN_ASSUMPTIONS);
     setReasoningMultiplier(1);
     setBatchEnabled(false);
     setRestoredPasteFields([]);
@@ -692,6 +708,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
         assertNumericDraftsValid();
         assertCurrentPricing();
         const scenario: SavedScenario = {
+          assumptions,
           batchEnabled,
           cacheEnabled,
           cacheSharePercent,
@@ -721,6 +738,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
       }
     },
     [
+      assumptions,
       batchEnabled,
       cacheEnabled,
       cacheSharePercent,
@@ -744,6 +762,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
     setPromptInputs(createDefaultPromptInputs());
     setCacheEnabled(scenario.cacheEnabled);
     setCacheSharePercent(scenario.cacheSharePercent);
+    setAssumptions(readAssumptions(scenario.assumptions));
     setReasoningMultiplier(scenario.reasoningMultiplier);
     setBatchEnabled(scenario.batchEnabled);
     setRestoredPasteFields([...scenario.pastedFields]);
@@ -777,6 +796,19 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
     [persist],
   );
 
+  const answerCaching = useCallback((answers: { history?: boolean; prompt?: boolean }) => {
+    trackOnce({ name: 'estimate_changed' });
+    // The questions work the share out, so a typed one no longer applies.
+    setCacheEnabled(false);
+    setAssumptions((current) => ({
+      ...current,
+      cacheReuse: cacheReuse(
+        answers.history ?? reusesHistory(current.cacheReuse),
+        answers.prompt ?? reusesPrompt(current.cacheReuse),
+      ),
+    }));
+  }, []);
+
   // What the screens call. Presets and reopened scenarios use the plain setters.
   const changeWorkload = useCallback<Dispatch<SetStateAction<WorkloadState>>>((next) => {
     trackOnce({ name: 'estimate_changed' });
@@ -793,6 +825,8 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
       requestAlertsFor,
       applySharedScenario,
       applyPreset,
+      answerCaching,
+      assumptions,
       batchEnabled,
       cacheEnabled,
       cacheSharePercent,
@@ -850,9 +884,8 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
       savedScenarios,
       saveScenario,
       selectedId,
+      setAssumptions,
       setBatchEnabled,
-      setCacheEnabled,
-      setCacheSharePercent,
       setComparisonIds,
       setPromptInputs: changePromptInputs,
       setReasoningMultiplier,
@@ -884,6 +917,8 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
       applySharedScenario,
       changePromptInputs,
       changeWorkload,
+      answerCaching,
+      assumptions,
       batchEnabled,
       cacheEnabled,
       cacheSharePercent,

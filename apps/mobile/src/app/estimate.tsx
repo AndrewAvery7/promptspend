@@ -2,7 +2,7 @@ import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 
-import { SUGGESTED_CACHE_SHARE, rankRows, type Model } from '@promptspend/core';
+import { rankRows, type Model } from '@promptspend/core';
 
 import { AppFooter } from '@/components/AppFooter';
 import { AppText as Text } from '@/components/AppText';
@@ -77,7 +77,7 @@ function Estimate({ startPasting }: { startPasting: boolean }) {
   const { theme } = useMobileTheme();
   const { wide } = useScreenWidth();
   const launch = useLaunchState();
-  const { asOf, catalog, priceOf, rows, selected, selectedModel, settling } = useScenarioPricing();
+  const { asOf, catalog, priceOf, rows, scenario, selected, selectedModel, settling } = useScenarioPricing();
   const [picking, setPicking] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [details, setDetails] = useState(false);
@@ -110,10 +110,7 @@ function Estimate({ startPasting }: { startPasting: boolean }) {
       launch.setWorkload((current) => ({ ...current, outputTokens: proposedValue }));
     if (kind === 'turns' && proposedValue !== undefined)
       launch.setWorkload((current) => ({ ...current, turns: proposedValue }));
-    if (kind === 'cache') {
-      launch.setCacheEnabled(true);
-      launch.setCacheSharePercent(proposedValue ?? SUGGESTED_CACHE_SHARE * 100);
-    }
+    if (kind === 'cache') launch.answerCaching({ history: true });
     if (kind === 'batch') launch.setBatchEnabled(true);
     trackEvent({ name: 'savings_applied', idea: kind });
   };
@@ -163,16 +160,12 @@ function Estimate({ startPasting }: { startPasting: boolean }) {
   const playbook = selectedModel && (
     <SavingsPlaybook
       asOf={asOf}
-      batchEnabled={launch.batchEnabled}
-      cacheEnabled={launch.cacheEnabled}
-      cacheSharePercent={launch.cacheSharePercent}
       comparisonRows={rows}
       model={selectedModel}
       onApply={applyLever}
       promptInputs={launch.promptInputs}
-      reasoningMultiplier={launch.reasoningMultiplier}
+      scenario={scenario}
       startOpen={wide}
-      workload={launch.workload}
     />
   );
 
@@ -276,19 +269,15 @@ function Estimate({ startPasting }: { startPasting: boolean }) {
             <ConversationCard model={selectedModel} startPasting={startPasting} />
           </TourTarget>
           <TrafficCard />
-          <OptionsRow />
+          <OptionsRow priced={selected} />
           {playbook}
           <SensitivityLab
-            batchEnabled={launch.batchEnabled}
-            cacheEnabled={launch.cacheEnabled}
-            cacheSharePercent={launch.cacheSharePercent}
+            asOf={asOf}
             key={`what-if-${selectedModel.id}`}
             model={selectedModel}
             onApply={applyPreview}
-            pricingDay={launch.pricingDay}
             promptInputs={launch.promptInputs}
-            reasoningMultiplier={launch.reasoningMultiplier}
-            workload={launch.workload}
+            scenario={scenario}
           />
           <ScenarioInsights
             onLearn={() => router.navigate(APP_ROUTES.learn)}

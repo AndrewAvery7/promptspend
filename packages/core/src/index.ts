@@ -4,6 +4,7 @@ export * from './engine/money';
 export * from './engine/observed-session-cost';
 export * from './engine/share';
 export * from './pricing/batch';
+export * from './pricing/caching';
 export * from './pricing/catalog';
 export * from './pricing/health';
 export * from './pricing/options';

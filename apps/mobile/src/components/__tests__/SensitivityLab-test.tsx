@@ -7,7 +7,8 @@ import { SensitivityLab } from '@/components/SensitivityLab';
 import { NumericField } from '@/components/NumericField';
 import { NumericDraftScopeProvider } from '@/components/NumericDraftScope';
 import { createDefaultPromptInputs, type PromptInputState } from '@/lib/promptInput';
-import { DEFAULT_WORKLOAD } from '@/state/useLaunchState';
+import { DEFAULT_WORKLOAD, type WorkloadState } from '@/state/useLaunchState';
+import type { PricedScenario } from '@/state/useScenarioPricing';
 import { MobileThemeProvider } from '@/theme/useMobileTheme';
 
 const model: Model = {
@@ -24,16 +25,19 @@ const model: Model = {
 
 type LabProps = ComponentProps<typeof SensitivityLab>;
 const workload = { ...DEFAULT_WORKLOAD, conversationsPerDay: 1000, turns: 4, outputTokens: 1000 };
-const baseProps: LabProps = {
+const scenarioOf = (changed: WorkloadState): PricedScenario => ({
   batchEnabled: false,
   cacheEnabled: false,
   cacheSharePercent: 0,
+  reasoningMultiplier: 1,
+  workload: changed,
+});
+const baseProps: LabProps = {
+  asOf: new Date('2026-08-31T12:00:00Z'),
   model,
   onApply: () => undefined,
   promptInputs: createDefaultPromptInputs(),
-  pricingDay: '2026-08-31',
-  reasoningMultiplier: 1,
-  workload,
+  scenario: scenarioOf(workload),
 };
 
 function Lab({ props }: { props: LabProps }) {
@@ -71,7 +75,7 @@ describe('Sensitivity preview editing', () => {
         props={{
           ...props,
           promptInputs: { ...promptInputs, output: { mode: 'text', text: 'abcd'.repeat(25) } },
-          workload: { ...workload, conversationsPerDay: 1200, turns: 7 },
+          scenario: scenarioOf({ ...workload, conversationsPerDay: 1200, turns: 7 }),
         }}
       />,
     );
@@ -92,7 +96,7 @@ describe('Sensitivity preview editing', () => {
       <Lab
         props={{
           ...baseProps,
-          workload: { ...workload, conversationsPerDay: 1700, outputTokens: 1100 },
+          scenario: scenarioOf({ ...workload, conversationsPerDay: 1700, outputTokens: 1100 }),
         }}
       />,
     );

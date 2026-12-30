@@ -1,5 +1,4 @@
 import {
-  SUGGESTED_CACHE_SHARE,
   priceModel,
   type ComparisonRow,
   type EngineOptions,
@@ -114,21 +113,18 @@ export function buildSavingsPlaybook({
     );
   }
 
-  const cachedShare = options.cachedInputShare ?? 0;
-  if (cachedShare <= 0 && model.pricing.cachedInput !== undefined) {
-    const after = priceScenario(model, workload, scale, {
-      ...options,
-      cachedInputShare: SUGGESTED_CACHE_SHARE,
-    });
+  const caching = (options.cachedInputShare ?? 0) > 0 || (options.cacheReuse ?? 'none') !== 'none';
+  if (!caching && workload.turns > 1 && model.pricing.cachedInput !== undefined) {
+    const after = priceScenario(model, workload, scale, { ...options, cacheReuse: 'history' });
     addLever(
       {
-        basis: `Previews a ${Math.round(SUGGESTED_CACHE_SHARE * 100)}% cache-hit share using this model's published cached-input rate and cache-write rate where available.`,
+        basis:
+          'Each turn reads the earlier ones at the lower cached price. Counts what this model charges to save them.',
         caution:
-          'Savings require a stable reusable prefix and actual provider cache hits; they are not guaranteed.',
-        id: 'cache-suggested',
+          'Works only when the start of each request stays the same and the next turn comes within minutes.',
+        id: 'cache-history',
         kind: 'cache',
-        proposedValue: SUGGESTED_CACHE_SHARE * 100,
-        title: 'Prototype prompt caching',
+        title: 'Reuse the conversation so far',
       },
       after,
     );

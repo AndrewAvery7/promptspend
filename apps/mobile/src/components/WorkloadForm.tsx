@@ -1,17 +1,20 @@
 import { Children, useMemo, useState, type ReactNode } from 'react';
 import { Platform, ScrollView, StyleSheet, Switch, useWindowDimensions, View } from 'react-native';
 
-import { LIMITS, SUGGESTED_CACHE_SHARE, type Model } from '@promptspend/core';
+import { LIMITS, reusesHistory, reusesPrompt, type Model } from '@promptspend/core';
 
 import { AppText as Text } from '@/components/AppText';
-import { LiveView } from '@/components/Live';
+import Icon from '@/components/Icon';
+import { LiveText, LiveView } from '@/components/Live';
 import { NumericField } from '@/components/NumericField';
 import { PromptInputField } from '@/components/PromptInputField';
 import { Sheet } from '@/components/Sheet';
 import { Button, Card, QuietSwitch, Row, SectionTitle, useLargeText, useUiStyles } from '@/components/ui';
+import { assumptionWords, type CostAssumptions } from '@/lib/costAssumptions';
 import { isExactCount, promptFieldTokens, type PromptFieldKey } from '@/lib/promptInput';
 import { trackEvent } from '@/lib/usageStats';
 import { useLaunchState, type WorkloadState } from '@/state/useLaunchState';
+import type { PricedModel } from '@/state/useScenarioPricing';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 
@@ -229,20 +232,15 @@ export function FieldCard({ children }: { children: ReactNode }) {
   );
 }
 
-/** Caching, batch and reasoning: one line until somebody needs it. */
-export function OptionsRow() {
-  const { batchEnabled, cacheEnabled, cacheSharePercent, reasoningMultiplier } = useLaunchState();
+/** Caching, batch and the rest: one line until somebody needs it. */
+export function OptionsRow({ priced }: { priced: PricedModel }) {
+  const words = assumptionWords(useLaunchState());
   const [open, setOpen] = useState(false);
-  const words = [
-    `Caching ${cacheEnabled ? `${Math.round(cacheSharePercent)}%` : 'off'}`,
-    `Batch ${batchEnabled ? 'on' : 'off'}`,
-    ...(reasoningMultiplier > 1 ? [`Reasoning ${reasoningMultiplier.toFixed(1)}×`] : []),
-  ].join(' · ');
   return (
     <>
       <Card flush>
         <Row
-          accessibilityHint="Opens caching, batch and reasoning settings"
+          accessibilityHint="Opens caching, batch, retries and the other settings behind this cost"
           accessibilityLabel={`Options. ${words}`}
           chevron
           detail={words}
@@ -251,55 +249,162 @@ export function OptionsRow() {
           title="Options"
         />
       </Card>
-      {open && <OptionsSheet onClose={() => setOpen(false)} />}
+      {open && <OptionsSheet onClose={() => setOpen(false)} priced={priced} />}
     </>
   );
 }
 
-function OptionsSheet({ onClose }: { onClose: () => void }) {
+/** One conversation every five minutes, the shortest time a vendor keeps a cache. */
+const STEADY_PER_DAY = 288;
+
+const WAITS = [
+  { hours: 0, label: 'Right away' },
+  { hours: 2, label: 'Within 2 hours (background)' },
+  { hours: 8, label: 'Within 8 hours (background)' },
+  { hours: 24, label: 'Within 24 hours (batch)' },
+] as const;
+
+/** The website's caching questions and "Assuming …" settings, in its words, so both give the same bill. */
+function OptionsSheet({ onClose, priced }: { onClose: () => void; priced: PricedModel }) {
   const ui = useUiStyles();
   const launch = useLaunchState();
+  const { assumptions, workload } = launch;
+  const { backgroundHours, cacheReuse, daysPerMonth, longCache, offPeakShare, retryRate } = assumptions;
+  const change = (patch: Partial<CostAssumptions>) =>
+    launch.setAssumptions((current) => ({ ...current, ...patch }));
+  const typed = launch.cacheEnabled && launch.cacheSharePercent > 0;
+  const wait = launch.batchEnabled ? 24 : backgroundHours;
+  const { breakdown, model } = priced;
+  const read = Math.round((breakdown.cachedTokens / Math.max(1, breakdown.inputTokens)) * 100);
+  const byTheClock = model.pricing.rateOptions?.some((option) => option.label === 'Off-peak');
   return (
     <Sheet onClose={onClose} title="Options" visible>
       <ScrollView contentContainerStyle={sheet.content} keyboardShouldPersistTaps="handled">
+        <SectionTitle title="Prompt caching" />
         <FieldCard>
           <SwitchRow
-            label="Assume prompt caching"
-            note={`Repeated input is billed at the lower cached price. Starts at ${Math.round(SUGGESTED_CACHE_SHARE * 100)}% of input.`}
-            onChange={launch.setCacheEnabled}
-            value={launch.cacheEnabled}
+            label="Reuse the conversation so far?"
+            note={
+              workload.turns === 1
+                ? 'One turn has no conversation to reuse yet.'
+                : 'Each turn reads the earlier ones at the lower cached price.'
+            }
+            onChange={(history) => launch.answerCaching({ history })}
+            value={reusesHistory(cacheReuse)}
           />
-          {launch.cacheEnabled ? (
-            <NumericField
-              accessibilityHint="Estimated percentage of repeated input served from the provider prompt cache"
-              label="Cache hit share"
-              max={100}
-              onChange={launch.setCacheSharePercent}
-              suffix="percent"
-              value={launch.cacheSharePercent}
-            />
-          ) : null}
           <SwitchRow
-            label="Use batch API where available"
-            note="Cheaper answers that arrive later. Models without a batch price stay at full price."
-            onChange={launch.setBatchEnabled}
-            value={launch.batchEnabled}
+            label="Is the system prompt shared across conversations?"
+            note="Then it is already cached when a new one starts, if one starts every few minutes."
+            onChange={(prompt) => launch.answerCaching({ prompt })}
+            value={reusesPrompt(cacheReuse)}
+          />
+          {(cacheReuse !== 'none' || typed) && (
+            <SwitchRow
+              label="Keep the cache for hours, not minutes"
+              note="One hour on Claude, 12 hours on GPT-5.6 and later. Saving to it costs more. Other models do not change."
+              onChange={(on) => change({ longCache: on })}
+              value={longCache}
+            />
+          )}
+        </FieldCard>
+        {typed && (
+          <Text style={ui.note}>
+            This estimate assumes {Math.round(launch.cacheSharePercent)}% of input comes from the cache.
+            Answer either question to work it out instead.
+          </Text>
+        )}
+        {cacheReuse !== 'none' && (
+          <LiveText style={ui.note}>
+            {read}% of input comes from the cache.
+            {reusesPrompt(cacheReuse) && workload.conversationsPerDay < STEADY_PER_DAY
+              ? ' With this little traffic the shared prompt often expires in between, so expect to pay more.'
+              : ''}
+          </LiveText>
+        )}
+        <SectionTitle title="How soon do you need each answer?" />
+        <View accessibilityLabel="How soon do you need each answer?" accessibilityRole="radiogroup">
+          <Card flush>
+            {WAITS.map(({ hours, label }, index) => (
+              <Row
+                accessibilityLabel={label}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: wait === hours }}
+                first={index === 0}
+                key={hours}
+                onPress={() => {
+                  launch.setBatchEnabled(hours === 24);
+                  change({ backgroundHours: hours === 24 ? 0 : hours });
+                }}
+                title={label}
+                trailing={<RadioMark on={wait === hours} />}
+              />
+            ))}
+          </Card>
+        </View>
+        <Text style={ui.note}>
+          Many vendors sell batch at about half price. OpenAI also sells background answers on its newest
+          models. A model with no such price keeps its full rates.
+        </Text>
+        <SectionTitle title="What else to count" />
+        <FieldCard>
+          <NumericField
+            accessibilityHint="Percentage of requests that fail and are sent, and billed, again"
+            label="Requests sent again"
+            max={100}
+            note="A failed request is billed, and so is the one that replaces it."
+            onChange={(value) => change({ retryRate: value / 100 })}
+            suffix="percent"
+            value={Math.round(retryRate * 100)}
           />
           <NumericField
+            accessibilityHint="How many days of a month this runs"
+            label="Days used in a month"
+            max={LIMITS.daysPerMonth[1]}
+            min={LIMITS.daysPerMonth[0]}
+            onChange={(days) => change({ daysPerMonth: days })}
+            suffix="days"
+            value={daysPerMonth}
+          />
+          {byTheClock || offPeakShare > 0 ? (
+            <NumericField
+              accessibilityHint="Percentage of the work done in the vendor's cheaper hours"
+              label="Work done off-peak"
+              max={100}
+              note="DeepSeek halves its prices outside 01:00–04:00 and 06:00–10:00 UTC on weekdays. Traffic spread evenly through the week is about 79% off-peak."
+              onChange={(value) => change({ offPeakShare: value / 100 })}
+              suffix="percent"
+              value={Math.round(offPeakShare * 100)}
+            />
+          ) : null}
+          <NumericField
             accessibilityHint="Multiplier for hidden reasoning tokens billed at the output rate"
-            label="Reasoning token multiplier"
+            label="Reasoning-token multiplier"
             max={LIMITS.reasoningMultiplier[1]}
             min={LIMITS.reasoningMultiplier[0]}
-            note="Leave at 1 unless your bill shows hidden reasoning tokens"
+            note="Thinking models bill hidden reasoning as output. Raise this to model that."
             onChange={launch.setReasoningMultiplier}
             step={0.1}
             suffix="times"
             value={launch.reasoningMultiplier}
           />
         </FieldCard>
-        <Text style={ui.note}>Prices are before caching or batch discounts until you turn them on here.</Text>
+        <Text style={ui.note}>
+          Prices are before caching or batch discounts until you turn them on here. Long-prompt prices need no
+          setting: they apply to any request over the limit.
+        </Text>
       </ScrollView>
     </Sheet>
+  );
+}
+
+function RadioMark({ on }: { on: boolean }) {
+  const { theme } = useMobileTheme();
+  return (
+    <Icon
+      color={on ? theme.accent : theme.mutedText}
+      name={on ? 'radio-button-on' : 'radio-button-off'}
+      size={22}
+    />
   );
 }
 

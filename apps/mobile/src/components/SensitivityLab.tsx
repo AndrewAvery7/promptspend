@@ -2,7 +2,7 @@ import { useMemo, useState, useEffect, useRef } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '@/components/AppText';
-import { LIMITS, type Model, type Scale } from '@promptspend/core';
+import { LIMITS, type Model } from '@promptspend/core';
 
 import Icon from '@/components/Icon';
 import { LiveText } from '@/components/Live';
@@ -12,33 +12,21 @@ import { assertNumericDraftsValid } from '@/lib/numericDrafts';
 import type { PromptInputState } from '@/lib/promptInput';
 import { workloadForModel } from '@/lib/promptInput';
 import { evaluateSensitivity, type SensitivityDraft } from '@/lib/sensitivity';
-import type { WorkloadState } from '@/state/useLaunchState';
+import { scenarioOptions, scenarioScale, type PricedScenario } from '@/state/useScenarioPricing';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import { formatMoney, formatPercent, formatCount } from '@/lib/format';
 
 interface SensitivityLabProps {
-  batchEnabled: boolean;
-  cacheEnabled: boolean;
-  cacheSharePercent: number;
+  /** The day the rest of the screen is priced on. */
+  asOf: Date;
   model: Model;
   onApply: (draft: SensitivityDraft) => void;
   promptInputs: PromptInputState;
-  pricingDay?: string;
-  reasoningMultiplier: number;
-  workload: WorkloadState;
+  scenario: PricedScenario;
 }
 
-export function SensitivityLab({
-  batchEnabled,
-  cacheEnabled,
-  cacheSharePercent,
-  model,
-  onApply,
-  promptInputs,
-  pricingDay,
-  reasoningMultiplier,
-  workload,
-}: SensitivityLabProps) {
+export function SensitivityLab({ asOf, model, onApply, promptInputs, scenario }: SensitivityLabProps) {
+  const { workload } = scenario;
   const { theme } = useMobileTheme();
   const ui = useUiStyles();
   const [open, setOpen] = useState(false);
@@ -54,7 +42,7 @@ export function SensitivityLab({
     }),
     [effectiveWorkload.outputTokens, effectiveWorkload.turns, workload.conversationsPerDay],
   );
-  const [draft, setDraft] = useState(baselineDraft);
+  const [asOf, draft, setDraft] = useState(baselineDraft);
   const [resetVersion, setResetVersion] = useState(0);
   const priorBaseline = useRef(baselineDraft);
   useEffect(() => {
@@ -74,33 +62,16 @@ export function SensitivityLab({
     priorBaseline.current = baselineDraft;
   }, [baselineDraft, promptInputs.output.mode]);
 
-  const scale: Scale = useMemo(
-    () => ({
-      conversationsPerDay: workload.conversationsPerDay,
-      monthlyActiveUsers: workload.monthlyActiveUsers,
-      revenuePerUserPerMonth: workload.revenuePerUserPerMonth,
-    }),
-    [workload.conversationsPerDay, workload.monthlyActiveUsers, workload.revenuePerUserPerMonth],
-  );
   const result = useMemo(
     () =>
-      evaluateSensitivity(model, effectiveWorkload, scale, draft, {
-        ...(pricingDay ? { asOf: new Date(`${pricingDay}T12:00:00Z`) } : {}),
-        cachedInputShare: cacheEnabled ? cacheSharePercent / 100 : 0,
-        reasoningMultiplier,
-        useBatchApi: batchEnabled,
-      }),
-    [
-      batchEnabled,
-      cacheEnabled,
-      cacheSharePercent,
-      draft,
-      effectiveWorkload,
-      model,
-      reasoningMultiplier,
-      scale,
-      pricingDay,
-    ],
+      evaluateSensitivity(
+        model,
+        effectiveWorkload,
+        scenarioScale(scenario),
+        draft,
+        scenarioOptions(scenario, asOf),
+      ),
+    [draft, effectiveWorkload, model, scenario],
   );
   const changed =
     draft.conversationsPerDay !== baselineDraft.conversationsPerDay ||

@@ -5,56 +5,41 @@ import { AppText as Text } from '@/components/AppText';
 import Icon from '@/components/Icon';
 import { LiveText } from '@/components/Live';
 import { Button, Card, useUiStyles } from '@/components/ui';
-import { type ComparisonRow, type Model, type Scale } from '@promptspend/core';
+import { type ComparisonRow, type Model } from '@promptspend/core';
 
 import type { PromptInputState } from '@/lib/promptInput';
 import { workloadForModel } from '@/lib/promptInput';
 import { buildSavingsPlaybook, type SavingsLever } from '@/lib/savingsPlaybook';
-import type { WorkloadState } from '@/state/useLaunchState';
+import { scenarioOptions, scenarioScale, type PricedScenario } from '@/state/useScenarioPricing';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import { formatMoney, formatPercent } from '@/lib/format';
 
 interface SavingsPlaybookProps {
   /** The day the rest of the screen is priced on. */
   asOf: Date;
-  batchEnabled: boolean;
-  cacheEnabled: boolean;
-  cacheSharePercent: number;
   comparisonRows: readonly ComparisonRow[];
   model: Model;
   onApply: (lever: SavingsLever) => void;
   promptInputs: PromptInputState;
-  reasoningMultiplier: number;
   /** Open from the start where there is room for it. */
   startOpen?: boolean;
-  workload: WorkloadState;
+  scenario: PricedScenario;
 }
 
 export function SavingsPlaybook({
   asOf,
-  batchEnabled,
-  cacheEnabled,
-  cacheSharePercent,
   comparisonRows,
   model,
   onApply,
   promptInputs,
-  reasoningMultiplier,
   startOpen = false,
-  workload,
+  scenario,
 }: SavingsPlaybookProps) {
   const { theme } = useMobileTheme();
   const ui = useUiStyles();
   const [open, setOpen] = useState(startOpen);
   const [expanded, setExpanded] = useState(false);
-  const scale: Scale = useMemo(
-    () => ({
-      conversationsPerDay: workload.conversationsPerDay,
-      monthlyActiveUsers: workload.monthlyActiveUsers,
-      revenuePerUserPerMonth: workload.revenuePerUserPerMonth,
-    }),
-    [workload.conversationsPerDay, workload.monthlyActiveUsers, workload.revenuePerUserPerMonth],
-  );
+  const { workload } = scenario;
   const effectiveWorkload = useMemo(
     () => workloadForModel(model, promptInputs, workload),
     [model, promptInputs, workload],
@@ -64,26 +49,11 @@ export function SavingsPlaybook({
       buildSavingsPlaybook({
         comparisonRows,
         model,
-        options: {
-          asOf,
-          cachedInputShare: cacheEnabled ? cacheSharePercent / 100 : 0,
-          reasoningMultiplier,
-          useBatchApi: batchEnabled,
-        },
-        scale,
+        options: scenarioOptions(scenario, asOf),
+        scale: scenarioScale(scenario),
         workload: effectiveWorkload,
       }),
-    [
-      asOf,
-      batchEnabled,
-      cacheEnabled,
-      cacheSharePercent,
-      comparisonRows,
-      effectiveWorkload,
-      model,
-      reasoningMultiplier,
-      scale,
-    ],
+    [asOf, comparisonRows, effectiveWorkload, model, scenario],
   );
 
   if (levers.length === 0) return null;

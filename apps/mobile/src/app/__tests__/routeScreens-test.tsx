@@ -254,11 +254,12 @@ describe('top-level route screens', () => {
   test('Estimate keeps optional cost settings behind one line that says how they stand', async () => {
     const view = await render(inApp(EstimateScreen));
     const options = view.getByLabelText('Options. Caching off · Batch off');
-    expect(view.queryByText('Assume prompt caching')).toBeNull();
+    expect(view.queryByText('Reuse the conversation so far?')).toBeNull();
     await fireEvent.press(options);
-    expect(view.getByText('Assume prompt caching')).toBeTruthy();
-    expect(view.getByText('Use batch API where available')).toBeTruthy();
-    expect(view.getByLabelText('Reasoning token multiplier')).toBeTruthy();
+    expect(view.getByText('Reuse the conversation so far?')).toBeTruthy();
+    expect(view.getByText('Is the system prompt shared across conversations?')).toBeTruthy();
+    expect(view.getByRole('radio', { name: 'Within 24 hours (batch)' })).toBeTruthy();
+    expect(view.getByLabelText('Reasoning-token multiplier')).toBeTruthy();
   });
 
   const renderHome = () => render(inApp(HomeScreen));
