@@ -38,7 +38,7 @@ export const REREAD_DAYS = 45;
 /** After this many, the prices are too old to print. */
 export const HIDE_DAYS = 90;
 
-const ageInDays = (readOn: string, asOf: Date): number =>
+export const ageInDays = (readOn: string, asOf: Date): number =>
   Math.floor((asOf.getTime() - Date.parse(readOn)) / 86_400_000);
 
 const isPrice = (value: unknown): boolean => typeof value === 'number' && value > 0;
@@ -157,7 +157,11 @@ ${
 const EXAMPLE_TOKENS = 10_000_000;
 
 /** What indexing the documents costs, for the document-search page, or nothing. */
-export function embeddingsHtml(list: EmbeddingList | undefined, asOf: Date): string {
+export function embeddingsHtml(
+  list: EmbeddingList | undefined,
+  asOf: Date,
+  rerankingUrl = '/reranking/',
+): string {
   if (!list || ageInDays(list.readOn, asOf) > HIDE_DAYS) return '';
   return `        <h2 id="embeddings">What indexing your documents costs</h2>
         <p>An embedding model reads every document once to make it searchable, and each question once. It bills only for what it reads. For most projects this is a small part of the total.</p>
@@ -176,6 +180,6 @@ ${[...list.models]
             </tbody>
           </table>
         </div>
-        <p class="note">Storing the index and re-ranking the results are extra, and we do not track those prices yet. Changing the embedding model later means indexing everything again.</p>
+        <p class="note">Storing the index is extra, and we do not track that price yet. Putting the best results first is extra too: see <a href="${escapeHtml(rerankingUrl)}">re-ranking prices</a>. Changing the embedding model later means indexing everything again.</p>
 `;
 }

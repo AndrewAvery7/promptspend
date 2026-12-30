@@ -39,6 +39,8 @@ import {
   renderPriceSitesPage,
 } from '@/lib/seo/price-sites-page';
 import type { RenderContext } from '@/lib/seo/render';
+import { renderSpeechPage, SPEECH_PAGES, speechLastmod } from '@/lib/seo/speech-pages';
+import type { SpeechAndReranking } from '@/lib/unit-prices';
 
 export interface GuideInput {
   catalog: PricingCatalog;
@@ -53,6 +55,10 @@ export interface GuideInput {
   billCheckScript?: string | undefined;
   /** Quality and speed by model: a sample file until the real one may be used. */
   quality?: QualityList;
+  /** Speech and re-ranking prices, from `data/speech-and-reranking.json`. */
+  speech: SpeechAndReranking;
+  /** Address of their calculator's script. */
+  unitPriceScript?: string | undefined;
 }
 
 export interface GuideOutput {
@@ -99,7 +105,8 @@ export function guidePages(
   ctx: RenderContext,
   publishPriceSites = PUBLISH_PRICE_SITES,
 ): GuideOutput {
-  const { catalog, set, asOf, catalogs, history, plans, copyScript, billCheckScript, quality } = input;
+  const { catalog, set, asOf, catalogs, history, plans, copyScript, billCheckScript, quality, speech } =
+    input;
   const page = (path: string): string => `${path.replace(/^\//, '')}index.html`;
 
   const jobs = buildJobPages(catalog, set, asOf);
@@ -140,6 +147,10 @@ export function guidePages(
           ]
         : []),
       { path: page(EMBED_PATH), contents: renderEmbedPage(embeds, copyScript, lastmod, ctx) },
+      ...SPEECH_PAGES.map((entry) => ({
+        path: page(entry.path),
+        contents: renderSpeechPage(entry, speech, asOf, input.unitPriceScript, ctx),
+      })),
       ...embeds.map((table) => ({
         path: embedFile(table),
         contents: embedSvg(table, checkedOn, asOf, new URL(ctx.siteUrl).host),
@@ -160,6 +171,7 @@ export function guidePages(
         path,
         lastmod,
       })),
+      ...SPEECH_PAGES.map((entry) => ({ path: entry.path, lastmod: speechLastmod(entry, speech) })),
       ...(publishPriceSites ? [{ path: PRICE_SITES_PATH, lastmod: CHECKED_ON }] : []),
     ],
     llms: [
@@ -186,6 +198,7 @@ export function guidePages(
         title: 'Check an AI bill',
         text: 'paste a usage export from OpenAI, the Claude Console or ccusage to see what each model should have cost at list prices; runs in the browser, nothing uploaded',
       },
+      ...SPEECH_PAGES.map((entry) => ({ path: entry.path, title: entry.heading, text: entry.llms })),
       {
         path: EMBED_PATH,
         title: 'Embed a live price table',

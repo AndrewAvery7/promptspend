@@ -619,7 +619,9 @@ ${rows}
           vendors bill by the image tokens a picture produces; for those, each model page shows the price
           per image the vendor states, or a figure calculated from its published rates with the working
           beside it. Prices for text models are in <a href="${escapeHtml(href(ctx, '/models/'))}">the text section</a>,
-          kept apart because they are billed by a different unit.
+          kept apart because they are billed by a different unit. <a href="${escapeHtml(href(ctx, '/speech-to-text/'))}">Speech to text</a>,
+          <a href="${escapeHtml(href(ctx, '/text-to-speech/'))}">text to speech</a> and
+          <a href="${escapeHtml(href(ctx, '/reranking/'))}">re-ranking</a> have their own pages too.
         </p>
 ${faqSection(faqs)}      </main>`;
 

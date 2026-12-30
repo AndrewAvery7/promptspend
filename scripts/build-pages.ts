@@ -112,6 +112,8 @@ import { assertPlans, planWarnings } from '@/lib/seo/plan-page';
 import type { QualityList } from '@/lib/seo/quality';
 import { EARLY_CLICKS_SCRIPT } from '@/lib/early-clicks';
 import { assertImageCatalog } from '@/lib/images/types';
+import { assertSpeechAndReranking } from '@/lib/unit-prices';
+import { speechWarnings } from '@/lib/seo/speech-pages';
 import { assertVideoCatalog } from '@/lib/video/types';
 import {
   buildVideoPages,
@@ -428,6 +430,7 @@ async function main(): Promise<void> {
   const videoEstimatorScript = await entryFile('src/chrome/video-estimator.ts');
   const copyScript = await entryFile('src/chrome/copy-button.ts');
   const billCheckScript = await entryFile('src/chrome/bill-check.ts');
+  const unitPriceScript = await entryFile('src/chrome/unit-price-calculator.ts');
 
   // The image section, from its own file. Its pages, sitemap and provider-page
   // tables are built here; nothing in the text pages above reads it.
@@ -482,6 +485,10 @@ async function main(): Promise<void> {
   ) as QualityList;
   for (const warning of otherPriceWarnings(hosts, embeddings, catalog, asOf))
     console.log(`::warning file=data/hosts.json::${warning}`);
+  const speech: unknown = JSON.parse(await readFile(resolve(ROOT, 'data/speech-and-reranking.json'), 'utf8'));
+  assertSpeechAndReranking(speech);
+  for (const warning of speechWarnings(speech, asOf))
+    console.log(`::warning file=data/speech-and-reranking.json::${warning}`);
 
   const pathById = new Map(set.models.map((page) => [page.id, page.path]));
   const priced = catalog.models.map((model) => ({
@@ -702,6 +709,8 @@ async function main(): Promise<void> {
       copyScript,
       quality,
       billCheckScript,
+      speech,
+      unitPriceScript,
     },
     ctx,
   );

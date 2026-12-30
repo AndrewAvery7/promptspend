@@ -228,6 +228,9 @@ const PAGES: { path: string; open?: (page: Page) => Promise<void>; expected: str
   { path: '/claude-token-cost-calculator/', expected: ['cc-text'] },
   { path: '/images/alibaba-qwen-image-2-0/', expected: ['ie-count'] },
   { path: '/video/alibaba-happywan/', expected: ['ve-clips'] },
+  { path: '/speech-to-text/', expected: ['up-minutes'] },
+  { path: '/text-to-speech/', expected: ['up-characters'] },
+  { path: '/reranking/', expected: ['up-searches'] },
   {
     path: '/terms/',
     open: async (page) => {

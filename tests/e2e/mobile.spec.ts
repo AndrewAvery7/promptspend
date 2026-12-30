@@ -33,6 +33,9 @@ const GENERATED = [
   { path: '/claude-token-cost-calculator/', name: 'the Claude calculator' },
   { path: '/providers/cohere/free/', name: 'a free-tier page' },
   { path: '/check-a-bill/', name: 'the bill checker' },
+  { path: '/speech-to-text/', name: 'the speech-to-text prices' },
+  { path: '/text-to-speech/', name: 'the text-to-speech prices' },
+  { path: '/reranking/', name: 're-ranking prices' },
   { path: '/embed/', name: 'the embed page' },
 ] as const;
 
