@@ -60,9 +60,15 @@ describe('Savings Playbook', () => {
     expect(levers.length).toBeGreaterThanOrEqual(4);
     expect(levers.every((lever) => lever.monthlySavings > 0 && lever.annualSavings > 0)).toBe(true);
     expect(levers).toEqual([...levers].sort((a, b) => b.monthlySavings - a.monthlySavings));
-    expect(levers.find((lever) => lever.kind === 'model')?.caution).toContain(
-      'does not establish equivalent',
+    expect(levers.find((lever) => lever.kind === 'model')?.caution).toBe(
+      'Cheaper models can be weaker. Try your own prompts before switching.',
     );
+    // Advice for somebody who has never met these words.
+    for (const { basis, caution, title } of levers) {
+      expect(`${title} ${basis} ${caution}`).not.toMatch(
+        /workload|asynchron|provider|prototype|latency|prefix|cache-hit|eligible|representative|history-bearing/i,
+      );
+    }
     expect(levers.map((lever) => lever.kind)).toEqual(
       expect.arrayContaining(['batch', 'cache', 'model', 'output', 'turns']),
     );
