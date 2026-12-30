@@ -2,6 +2,13 @@ appId: com.promptspend.app
 ---
 - stopApp
 - launchApp
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: 'Ask App Not to Track'
+          optional: true
 - extendedWaitUntil:
     visible: '.*THE RECEIPTS BEHIND THE RATES.*'
     timeout: 60000

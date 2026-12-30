@@ -31,11 +31,7 @@ else
   # the update at launch, so a flow that starts from an empty phone runs it.
   [ -d "$FAKE_R2/releases" ] || publish --not-on-main rehearsal --message rehearsal
   cp -R "$W/update/apps/mobile/maestro" "$W/maestro"
-  if [ "$platform" = ios ]; then
-    # The iPhone reads a whole card as one label, and a simulator has no airplane mode.
-    find "$W/maestro" -name '*.yaml' -exec sed -i.bak "s/'THE RECEIPTS BEHIND THE RATES'/'.*THE RECEIPTS BEHIND THE RATES.*'/" {} +
-    rm "$W/maestro/6-airplane-mode.yaml" "$W/maestro/7-open-with-a-keyboard.yaml"
-  fi
+  python3 "$here/adapt-flows.py" "$W/maestro" "$platform"
   for file in "$W"/maestro/[1-7]*.yaml; do flow "seven-$(basename "$file" .yaml)" "$file"; done
 fi
 # Last: the same update plus a probe of the phone's engine, screen by screen.
