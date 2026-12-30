@@ -24,7 +24,10 @@ name: First launch
 - extendedWaitUntil:
     visible: 'Learn'
     timeout: 30000
-- tapOn: 'Home'
+# The tab, not the topic of the same name on this page.
+- tapOn:
+    text: 'Home'
+    leftOf: 'Estimate one model'
 - extendedWaitUntil:
     visible: 'Edit estimate'
     timeout: 30000

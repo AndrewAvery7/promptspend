@@ -21,7 +21,7 @@ import { SpecialtyBadge } from '@/components/SpecialtyBadge';
 import { Button, Card, Row, useUiStyles } from '@/components/ui';
 import { toggleComparisonSelection } from '@/lib/comparison';
 import { countryName } from '@/lib/countries';
-import { formatContext, formatRate } from '@/lib/format';
+import { formatContext, formatRateColumn as formatRate } from '@/lib/format';
 import { introPrice } from '@/lib/modelList';
 import { modelRateDisplay } from '@/lib/pricingDisplay';
 import { APP_ROUTES, swapModelHref } from '@/lib/routes';

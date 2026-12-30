@@ -8,8 +8,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { LaunchStateProvider, useLaunchState } from '@/state/useLaunchState';
 import { GuidedTourProvider } from '@/components/GuidedTour';
-import { fontFace } from '@/components/AppText';
 import { HomeWidgetUpdater } from '@/components/HomeWidgetUpdater';
+import { TabName } from '@/components/TabName';
 import { UpdateReadyBar } from '@/components/UpdateReadyBar';
 import { noteScreen, reportCrashes } from '@/lib/errorReports';
 import { getTabBarNavigatorStyle, tabFor, TABS } from '@/lib/tabBarLayout';
@@ -124,7 +124,7 @@ function ThemedTabs() {
               options={{
                 tabBarAccessibilityLabel: spoken,
                 tabBarIcon: ({ size }) => <Ionicons color={color} name={glyph} size={size} />,
-                tabBarLabelStyle: { ...fontFace('body', 600), color, fontSize: 11, lineHeight: 13 },
+                tabBarLabel: () => <TabName color={color}>{label}</TabName>,
                 title: label,
               }}
             />
