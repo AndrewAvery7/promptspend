@@ -112,8 +112,9 @@ output and cached-input rates are confirmed. A row can also hold cache writes, s
 and a promotion's own rates, and for those the row's date claimed more than anyone had checked.
 `public/data/price-evidence.json` is the exact record: for every figure, the last day it was seen on the
 vendor's page, the page, and the line it stands in. Plain code finds it (`scripts/lib/price-evidence.ts`);
-where a page's layout defeats that, a rate the AI reading confirmed is dated without a line. A figure that
-was never found has no entry. `figureChecks` in `src/lib/pricing/evidence.ts` turns this into what a page
+where a page's layout defeats that, a rate the AI reading confirmed is dated without a line. The
+figure has to be there as a price (`priceAt`): a dollar sign, the word USD, a price field or a table cell,
+never matching digits such as the 1 in "per 1M tokens". A figure that was never found has no entry. `figureChecks` in `src/lib/pricing/evidence.ts` turns this into what a page
 may truthfully say.
 
 **`lastChanged` is optional, and absent is a real answer.** It is written only when `pricingChanged`

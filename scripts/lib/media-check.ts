@@ -22,6 +22,9 @@
  */
 import { imageCatalogHash, type ImageCatalog, type ImageModel } from '../../src/lib/images/types';
 import type { MediaRowBase } from '../../packages/core/src/media/shared';
+import { priceSpellings } from '../../src/lib/pricing/evidence';
+
+export { priceSpellings };
 
 /** What the reading needs of a row, image or video: its names and its provenance. */
 export type CheckableRow = Pick<
@@ -88,15 +91,6 @@ export function groupRows<T extends CheckableRow>(rows: readonly T[], only?: str
     pages.set(url, [...(pages.get(url) ?? []), model]);
   }
   return pages;
-}
-
-/** The ways a vendor page may print one dollar figure: 0.02 as "0.02" or "0.020". */
-export function priceSpellings(usd: number): string[] {
-  const exact = String(Number(usd.toPrecision(6)));
-  const spellings = new Set([exact]);
-  const [, decimals = ''] = exact.split('.');
-  for (let width = decimals.length + 1; width <= 4; width += 1) spellings.add(usd.toFixed(width));
-  return [...spellings];
 }
 
 function normalize(text: string): string {
