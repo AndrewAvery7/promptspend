@@ -132,6 +132,20 @@ test.describe('an agent run', () => {
 });
 
 /** What opens on top of the page, which an audit of the page at rest never sees. */
+// The answer is drawn in the page's sealed frame, which axe checks as part of the page.
+test.describe('a checked bill', () => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`has no accessibility violations in ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/check-a-bill/');
+      const frame = page.frameLocator('iframe[title="Bill checker"]');
+      await frame.getByRole('button', { name: 'Try an example' }).click();
+      await expect(frame.locator('#bc-result table').first()).toBeVisible();
+      await audit(page);
+    });
+  }
+});
+
 test.describe('with something open', () => {
   for (const colorScheme of ['light', 'dark'] as const) {
     test.describe(colorScheme, () => {

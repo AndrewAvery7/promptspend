@@ -102,9 +102,9 @@ describe('pasted text never reaches a Clarity recording', () => {
 
   it('finds the six boxes that can hold pasted text', () => {
     expect(textareas.map((t) => t.file).sort()).toEqual([
+      'chrome/bill-frame.ts',
       'components/EstimateView.tsx',
       'components/LearnView.tsx',
-      'lib/seo/bill-check-page.ts',
       // The token counter's box and the Claude calculator's.
       'lib/seo/render.ts',
       'lib/seo/render.ts',

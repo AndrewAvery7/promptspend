@@ -459,7 +459,10 @@ td.when { white-space: nowrap; }
 .bc .bc-check { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
 .bc .bc-check:hover { background: var(--accent); opacity: 0.92; }
 .bc-verdict { font-weight: 600; }
-#bc-result:not(:empty) { margin: 1.5rem 0; }
+#bc-result:not(:empty) { margin: 1.5rem 0 0; }
+/* The checker's sealed frame, and the document in it (src/chrome/bill-check.ts). */
+.bc-frame iframe { display: block; width: calc(100% + 24px); height: 700px; margin: 0 -12px; border: 0; }
+.bc-doc { display: flow-root; padding: 2px 12px 16px; }
 #bc-sample { padding: 0.75rem 0.9rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; font-size: 0.9rem; }
 /* The image estimator: four inputs, up to four models, and a table. The
  * fields wrap onto as many rows as the screen needs, so a 375px phone gets a

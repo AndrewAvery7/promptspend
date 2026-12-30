@@ -13,7 +13,7 @@ PromptSpend is a product of Crestwood Holdings Management LLC. In this policy, "
 - **The text you paste stays with you.** Your browser or phone counts it. We never receive it, save it or put it in a link.
 - **The numbers you enter on the website do not stay with you.** The models you pick and the numbers you type become part of the page address, so that a link can bring them back. Google, Microsoft, Meta and LinkedIn receive that address. Ahrefs gets the address without your numbers. But if you go from the calculator to another page, the address you came from includes them.
 - **The website measures visits and supports advertising from the moment a page opens.** It does this everywhere in the world. It does not ask first, it has no off switch, and it ignores Global Privacy Control. Your own browser can block it, and this page says how.
-- **Microsoft Clarity records visits to the website**, so we can replay them. The text boxes are hidden in the recording. The numbers you type still reach Microsoft, because they are in the page address.
+- **Microsoft Clarity records visits to the website**, so we can replay them. The text boxes are hidden in the recording, but Microsoft gets a short code worked out from what is in them. The numbers you type still reach Microsoft, because they are in the page address.
 - **The apps report usage to Google and Meta**, with your phone's advertising identifier. On iPhone the identifier is used only if you allow tracking. One switch in the app stops the usage reports and the advertising identifier. It does not stop Meta's code from loading, which can show Meta your phone's IP address.
 - **There are no accounts.** We hold your email address only if you sign up for price alerts or write to us. If you type it into the alert form on the website, Google also receives a scrambled copy.
 - **We do not sell your information for money.** We do share visits and app use with advertising companies, which some U.S. state laws treat much like a sale.
@@ -60,7 +60,7 @@ The website counts visits in six ways: Google Analytics, Microsoft Clarity, Ahre
 
 When one of our apps opens a page of the website, such as this one, it opens in a browser view. Everything in this section applies there too.
 
-None of these services receives the text you paste. Google, Cloudflare, Ahrefs, Meta and LinkedIn never see the box. Microsoft Clarity records it only as masked. The numbers you type into the calculator are different: they are in the page address, as this section explains.
+None of these services receives the text you paste. Google, Cloudflare, Ahrefs, Meta and LinkedIn never see the box. Microsoft Clarity records it only as masked, and gets a short code worked out from it, explained below. The [bill checker](/check-a-bill/) is closed to all of them: nothing from your file, your figures or the result reaches any of these services. The numbers you type into the calculator are different: they are in the page address, as this section explains.
 
 **One private key is kept out.** A link in a price-alert email carries a private key. Our code takes the key out of the page address before Google Analytics starts. Clarity, Ahrefs, Meta and LinkedIn do not load on a page whose address, or the address you came from, carries that key. They also stay off the calculator page you open from an alert link, for as long as it is open.
 
@@ -84,7 +84,11 @@ Google Analytics works the same way wherever you are, including in the European 
 
 **Microsoft Clarity.** Clarity loads from www.clarity.ms and other clarity.ms addresses. It records your clicks, taps, scrolling and mouse movement, changes in window size, and what the page shows as you use it: enough to play the visit back like a video. It also makes heatmaps of where people click and scroll. It receives the full page address with your numbers and any campaign tags, the page you came from, your browser, operating system, device and screen size, and a rough location worked out from your connection.
 
-Every text box is masked, so a recording shows that you typed but not what. That does not hide your numbers from Microsoft: Clarity receives them in the page address, and a recording can show the results on the page. The boxes that can hold pasted text are masked a second time in our own code. So are the Receipt page's builder, the result of a [bill check](/check-a-bill/) and every place the alert panel shows your email address.
+Every text box is masked, so a recording shows that you typed but not what. That does not hide your numbers from Microsoft: Clarity receives them in the page address, and a recording can show the results on the page. The boxes that can hold pasted text are masked a second time in our own code. So are the Receipt page's builder and every place the alert panel shows your email address.
+
+Masking has a limit. When a box holds five characters or more, Clarity also sends Microsoft a short code worked out from the contents. Long text cannot be read back from the code. A short entry, such as one word or an amount, could be found by trying every possibility, and someone who already had the exact text could confirm it.
+
+The [bill checker](/check-a-bill/) is the exception. Its boxes and its result sit in a sealed part of the page that your browser does not let Clarity, or any other service on this page, open. They can tell that you visited, and roughly how tall the result was, which hints at how many models it lists. They get no code, no file name, no amount and no text from it.
 
 It also connects to c.bing.com, where Microsoft matches its IDs for your browser across its sites, for advertising too.
 
