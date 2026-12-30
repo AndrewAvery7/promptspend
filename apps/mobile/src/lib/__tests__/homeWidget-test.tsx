@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { render, waitFor } from '@testing-library/react-native';
 import { Catalog, type Model } from '@promptspend/core';
 import type { HistoryRow, PriceHistory } from '@promptspend/core/pricing/history';
@@ -165,4 +168,15 @@ describe('handing it over', () => {
       expect(mockShow).not.toHaveBeenCalled();
     },
   );
+});
+
+test('the Android layouts use only what a home-screen widget may draw', () => {
+  const folder = join(__dirname, '../../../modules/home-widget/android/src/main/res/layout');
+  const files = readdirSync(folder);
+  expect(files).toHaveLength(5);
+  for (const file of files) {
+    const drawn = readFileSync(join(folder, file), 'utf8').match(/<[A-Z]\w+/g) ?? [];
+    const allowed = ['<FrameLayout', '<ImageView', '<LinearLayout', '<TextView'];
+    expect([file, drawn.filter((name) => !allowed.includes(name))]).toEqual([file, []]);
+  }
 });
