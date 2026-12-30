@@ -205,7 +205,9 @@ The open-source update library, Expo's expo-updates, adds a random installation 
 
 ## Price alerts
 
-**What we keep.** For email alerts: your email address, how often you want mail, the models you follow, whether and when you confirmed, when you agreed, when we last wrote, and how many of our emails failed to reach you. When you sign up we also store a scrambled form of the address of your internet connection, as evidence that the request was real. We delete it from your record when you confirm, or with the whole record if you do not confirm within seven days. To limit abuse, short-term counts of requests are kept under the same scrambled form and deleted after about two days. A count of how many sign-up emails one address was sent in a day is kept under a scrambled form of the email address and deleted after about two days.
+**What we keep.** For email alerts: your email address, how often you want mail, the models you follow, whether and when you confirmed, when you agreed, when we last wrote, and how many of our emails failed to reach you.
+
+When you sign up we also store a scrambled form of the address of your internet connection, as evidence that the request was real. We delete it from your record when you confirm, or with the whole record if you do not confirm within seven days. To limit abuse, short-term counts of requests are kept under the same scrambled form and deleted after about two days. A count of how many sign-up emails one address was sent in a day is kept under a scrambled form of the email address and deleted after about two days.
 
 We also log each alert we send: when, by email or notification, about which price change, and whether it went through. The log has a random ID for you, not your address. It is kept for up to a year, even after you unsubscribe.
 
