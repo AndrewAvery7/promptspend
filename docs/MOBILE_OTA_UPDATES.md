@@ -66,8 +66,8 @@ node scripts/record-store-build.mjs --platform ios --build-number 36
 ```
 
 The 0.2.6 records were made afterwards, from commit `da4de9d`. The Android build
-log names that commit. The iPhone commit is inferred from the time of the build
-(`"commitConfirmed": false`); expo.dev shows it on the page of build 35.
+log names that commit. Expo's record of iPhone build 35 names it too, and the
+fingerprint Expo took of that build equals one made from a clean checkout of it.
 
 The first release that contains expo-updates is the first that can receive
 updates. Builds made before it (0.1.0, 0.1.1) never ask.
