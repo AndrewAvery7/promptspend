@@ -146,11 +146,12 @@ export async function upsertPendingEmail(
   return (await findEmailById(db, id))!;
 }
 
+/** Confirming is the evidence of consent, so the connection code kept until then goes. */
 export async function activateEmail(db: D1Database, id: string): Promise<void> {
   await db
     .prepare(
       `UPDATE email_subscribers
-          SET status = 'active', confirmed_at = COALESCE(confirmed_at, ?)
+          SET status = 'active', confirmed_at = COALESCE(confirmed_at, ?), consent_ip_hash = NULL
         WHERE id = ? AND status = 'pending'`,
     )
     .bind(nowIso(), id)
@@ -668,7 +669,7 @@ export async function activateLaunch(db: D1Database, id: string): Promise<void> 
   await db
     .prepare(
       `UPDATE launch_subscribers
-          SET status = 'active', confirmed_at = COALESCE(confirmed_at, ?)
+          SET status = 'active', confirmed_at = COALESCE(confirmed_at, ?), consent_ip_hash = NULL
         WHERE id = ? AND status = 'pending'`,
     )
     .bind(nowIso(), id)

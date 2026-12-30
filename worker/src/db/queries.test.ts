@@ -1,6 +1,8 @@
 import { env } from 'cloudflare:test';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  activateEmail,
+  activateLaunch,
   deletePushSubscription,
   findEmailByAddress,
   findEmailById,
@@ -12,6 +14,7 @@ import {
   setFollows,
   unsubscribeEmail,
   upsertPendingEmail,
+  upsertPendingLaunch,
   upsertPushSubscription,
   withinRateLimit,
 } from './queries';
@@ -72,6 +75,55 @@ describe('email subscribers', () => {
       modelIds: ['c'],
     });
     expect(await getFollows(db(), 'email', subscriber.id)).toEqual(['c']);
+  });
+
+  /** The privacy page says the connection code goes when the address is confirmed. */
+  it('keeps the connection code until the address is confirmed, then forgets it', async () => {
+    const details = {
+      email: 'reader@example.com',
+      cadence: 'weekly',
+      scope: 'all',
+      consentIpHash: 'code',
+    } as const;
+    const signup = await upsertPendingEmail(db(), details);
+    const code = async (table: string, id: string) =>
+      (await db().prepare(`SELECT consent_ip_hash AS code FROM ${table} WHERE id = ?`).bind(id).first<{
+        code: string | null;
+      }>())!.code;
+    expect(await code('email_subscribers', signup.id)).toBe('code');
+    await activateEmail(db(), signup.id);
+    expect(await code('email_subscribers', signup.id)).toBeNull();
+
+    const launch = await upsertPendingLaunch(db(), { email: 'reader@example.com', consentIpHash: 'code' });
+    expect(await code('launch_subscribers', launch.id)).toBe('code');
+    await activateLaunch(db(), launch.id);
+    expect(await code('launch_subscribers', launch.id)).toBeNull();
+  });
+
+  it('the clean-up migration clears confirmed rows only', async () => {
+    for (const [email, status, confirmed] of [
+      ['active@example.com', 'active', '2026-12-01T00:00:00Z'],
+      ['bounced@example.com', 'bounced', '2026-12-01T00:00:00Z'],
+      ['waiting@example.com', 'pending', null],
+      ['back-again@example.com', 'pending', '2026-12-01T00:00:00Z'],
+    ]) {
+      const row = await upsertPendingEmail(db(), {
+        email: email!,
+        cadence: 'weekly',
+        scope: 'all',
+        consentIpHash: 'code',
+      });
+      await db()
+        .prepare('UPDATE email_subscribers SET status = ?, confirmed_at = ? WHERE id = ?')
+        .bind(status, confirmed, row.id)
+        .run();
+    }
+    const migration = env.TEST_MIGRATIONS.find(({ name }) => name.startsWith('0005_'))!;
+    await db().batch(migration.queries.map((query) => db().prepare(query)));
+    const { results } = await db()
+      .prepare('SELECT email FROM email_subscribers WHERE consent_ip_hash IS NOT NULL ORDER BY email')
+      .all();
+    expect(results.map((row) => row.email)).toEqual(['back-again@example.com', 'waiting@example.com']);
   });
 
   /**

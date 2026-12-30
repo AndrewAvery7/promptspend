@@ -10,7 +10,7 @@ PromptSpend re-checks the list prices of every vendor it tracks (OpenAI, Anthrop
 
 ## By email or browser notification
 
-On the calculator's [Data & Alerts tab](/#data), choose an email digest or browser notifications. Either can watch the whole catalog or only the models you pick. Email is double opt-in with one-click unsubscribe. It stores your address, the models you follow, how often you want to hear, and when you signed up, plus a scrambled code from your connection to stop abuse.
+On the calculator's [Data & Alerts tab](/#data), choose an email digest or browser notifications. Either can watch the whole catalog or only the models you pick. Email is double opt-in with one-click unsubscribe. It stores your address, the models you follow, how often you want to hear, and when you signed up. A scrambled code from your connection is kept with your record until you confirm.
 
 ## In a feed reader
 

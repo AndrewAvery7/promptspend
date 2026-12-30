@@ -586,7 +586,7 @@ request logs (kept up to seven days), and the apps' update server has its loggin
   published maximum), because
   its addresses carry no secrets and they are how faults get diagnosed.
 - **Email stores your address**, the models you follow, and the date you asked. That is the whole record.
-  No name, no raw IP (consent is recorded as a salted hash), no opens, no clicks. Cloudflare hosts the
+  No name, no raw IP (a salted hash is kept until you confirm), no opens, no clicks. Cloudflare hosts the
   database and sends the mail; no other company receives it. Double opt-in, one-click unsubscribe, and unconfirmed addresses are deleted within a week.
 - The alerts form never sees anything you paste into the estimator. Those are different parts of the page
   and the prompt text is never sent.
