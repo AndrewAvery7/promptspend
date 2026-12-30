@@ -9,7 +9,7 @@ import {
   type ComparisonRow,
 } from '@promptspend/core';
 
-import { formatDay } from '@/lib/format';
+import { formatPastDay } from '@/lib/format';
 import type { PromptFieldKey } from '@/lib/promptInput';
 
 export interface CostReceiptInput {
@@ -113,6 +113,9 @@ export function buildCostReceiptData(input: CostReceiptInput): CostReceiptData |
   assumptionLines.push(...promotionalAssumptions);
 
   const checked = input.catalog.sourcesLastChecked() ?? lastVerified;
+  const freshnessLabel = checked
+    ? `Prices checked ${formatPastDay(checked)}`
+    : 'Price check date unavailable';
   const perMonth = (cost: number) =>
     formatMoney(lowest.breakdown.total > 0 ? (cost / lowest.breakdown.total) * lowest.scaled.perMonth : 0);
   const inputCost = lowest.breakdown.inputCost + lowest.breakdown.cacheWriteCost;
@@ -120,7 +123,7 @@ export function buildCostReceiptData(input: CostReceiptInput): CostReceiptData |
 
   return {
     assumptionLines,
-    freshnessLabel: checked ? `Prices checked ${formatDay(checked)}` : 'Price check date unavailable',
+    freshnessLabel,
     headline: isComparison
       ? `${formatMoney(lowest.scaled.perMonth)} a month`
       : formatMoney(lowest.scaled.perMonth),
@@ -135,7 +138,7 @@ export function buildCostReceiptData(input: CostReceiptInput): CostReceiptData |
         ? `${formatGap(highest.scaled.perYear, lowest.scaled.perYear)} a year between the cheapest and the most expensive`
         : null,
     shareText: isComparison
-      ? buildComparisonShareText(rows)
+      ? `${buildComparisonShareText(rows)}\r\n• ${freshnessLabel}`
       : buildEstimateShareText({
           breakdown: lowest.breakdown,
           model: lowest.model,

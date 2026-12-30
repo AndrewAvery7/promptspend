@@ -15,6 +15,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { AboveKeyboard } from '@/components/AboveKeyboard';
 import { AppText as Text } from '@/components/AppText';
+import { OldPricesBar } from '@/components/OldPrices';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
@@ -38,6 +39,8 @@ interface SheetProps {
   ownFocus?: boolean;
   /** `tall` always fills most of the screen; `fit` is as high as its content. */
   size?: 'fit' | 'tall';
+  /** It shows prices or a bill, so it says so when they are old. */
+  prices?: boolean;
   /** What the screen reader calls it, when that differs from the title. */
   label?: string;
   testID?: string;
@@ -58,6 +61,7 @@ export function Sheet({
   label,
   onClose,
   ownFocus = false,
+  prices = false,
   size = 'fit',
   testID,
   title,
@@ -160,6 +164,7 @@ export function Sheet({
                 </View>
               )}
             </View>
+            {prices && <OldPricesBar />}
             <SafeAreaView edges={['bottom']} style={size === 'tall' ? styles.fill : styles.shrink}>
               {children}
             </SafeAreaView>

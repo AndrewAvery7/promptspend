@@ -70,6 +70,13 @@ export function formatDay(isoDate: string): string {
   return formatShortDate(new Date(year, month - 1, day));
 }
 
+/** The same, with its year when that is not this one. */
+export function formatPastDay(isoDate: string, now = new Date()): string {
+  if (isoDate.startsWith(`${now.getFullYear()}-`)) return formatDay(isoDate);
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return year && month && day ? formatDate(new Date(year, month - 1, day)) : isoDate;
+}
+
 /** "Dec 27", for a day in the current year. */
 export const formatShortDate = (date: Date): string =>
   new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' }).format(date);

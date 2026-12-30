@@ -173,7 +173,7 @@ export function EstimateResult({ breakdown, country, model, scaled }: EstimateRe
 
 export function EstimateDetails({ onClose, ...props }: EstimateResultProps & { onClose: () => void }) {
   return (
-    <Sheet onClose={onClose} title="Behind this cost" visible>
+    <Sheet onClose={onClose} prices title="Behind this cost" visible>
       <ScrollView contentContainerStyle={styles.sheet}>
         <EstimateResult {...props} />
       </ScrollView>
