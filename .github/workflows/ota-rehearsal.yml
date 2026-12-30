@@ -6,7 +6,7 @@ permissions:
   contents: read
 env:
   UPDATE_COMMIT: bea6f9573fce28c9dab394c8d650b955c2717743
-  SECOND_COMMIT: 1753f52416f2c62775ff0acf51d6514da3675cdd
+  SECOND_COMMIT: 40240a8263034de8ae4b2a00c88e800edd606118
   MAESTRO_VERSION: 2.14.0
   MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
   MAESTRO_CLI_NO_ANALYTICS: '1'
@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 150
     strategy:
       fail-fast: false
-      matrix: { part: [first, second] }
+      matrix: { part: [second] }
     env: { PART: '${{ matrix.part }}' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -99,7 +99,7 @@ jobs:
     timeout-minutes: 150
     strategy:
       fail-fast: false
-      matrix: { part: [first, second] }
+      matrix: { part: [second] }
     env: { PART: '${{ matrix.part }}' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

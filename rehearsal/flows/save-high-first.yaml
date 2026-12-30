@@ -1,0 +1,4 @@
+appId: com.promptspend.app
+---
+- runFlow: open-shared-high.yaml
+- runFlow: save-again.yaml

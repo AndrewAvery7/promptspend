@@ -20,7 +20,7 @@ if [ "$mode" = second ]; then
   said PUBLISH-FIRST; publish --not-on-main rehearsal --message first
   flow s02-download-first -e SAVED=1 "$here/flows/launch-store.yaml"
   flow s03-first-update -e SAVED=1 "$here/flows/launch-update.yaml"
-  flow s04-save-in-first "$here/flows/save-again.yaml"
+  flow s04-save-in-first "$here/flows/save-high-first.yaml"
   from=second
   said 'SECOND AT 10%'; publish --not-on-main rehearsal --rollout 10 --message second
   echo 7 > "$GROUP_FILE"
@@ -29,7 +29,7 @@ if [ "$mode" = second ]; then
   echo 1 > "$GROUP_FILE"
   flow s07-inside-the-share "$here/flows/home.yaml"
   flow s08-second-update -e SAVED=2 "$here/flows/launch-second.yaml"
-  flow s09-save-in-second "$here/flows/save-second.yaml"
+  flow s09-save-in-second "$here/flows/save-high-second.yaml"
   said 'BACK TO THE FIRST UPDATE'; publish --rollback-to-previous --message back
   flow s10-told-to-go-back "$here/flows/home-second.yaml"
   flow s11-first-update-again -e SAVED=3 "$here/flows/launch-update.yaml"
@@ -93,7 +93,8 @@ tour() { # <tag> <launch arguments, iPhone only>
   done
   [ -f "$W/out/probe-$platform-finished$tag.json" ] || { said "FAILED PROBE$tag"; failed="$failed probe$tag"; }
 }
-flow probe-download "$here/flows/home.yaml"
+home=home; [ "$mode" != second-seven ] || home=home-second # the redesign's Home reads differently
+flow probe-download "$here/flows/$home.yaml"
 tour -us
 if [ "$platform" = ios ]; then
   tour -de -AppleLocale de_DE -AppleLanguages '(de-DE)'

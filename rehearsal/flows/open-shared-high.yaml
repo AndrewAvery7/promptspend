@@ -1,0 +1,18 @@
+appId: com.promptspend.app
+---
+# An estimate whose thinking multiplier is above 5: the store version stops at
+# 5, and the first corrected update must keep what the redesign saved.
+- launchApp:
+    stopApp: false
+- openLink: 'promptspend://estimate?m=claude-sonnet-5&t=9&sys=1234&rsn=8'
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Open shared estimate\?'
+    timeout: 30000
+- tapOn: '(?i)open estimate'
+- extendedWaitUntil:
+    visible: 'Live estimate\..*'
+    timeout: 30000
+- takeScreenshot: ${SHOT}-opened
