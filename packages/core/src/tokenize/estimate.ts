@@ -27,6 +27,13 @@ const CODE_SHARE = 0.1;
  */
 export const KIND_MIN_CHARS = 80;
 
+/**
+ * With more CJK than this share of the other characters, the Latin part of a
+ * text is terms inside Chinese or Japanese, which count like neither plain
+ * English nor code. It keeps the middle figure.
+ */
+const MIXED_SCRIPT_SHARE = 0.05;
+
 /** How many characters of a text are CJK, and how many are not. */
 export interface CharacterMix {
   cjk: number;
@@ -115,7 +122,7 @@ export const KIND_WORDS: Record<TextKind, string> = {
  */
 export function textKind({ cjk, other, code }: CharacterMix, spec?: TokenizerSpec): TextKind | null {
   if (!spec || spec.kind !== 'approx' || !spec.proseCharsPerToken || !spec.codeCharsPerToken) return null;
-  if (code === undefined || other < KIND_MIN_CHARS || other <= cjk) return null;
+  if (code === undefined || other < KIND_MIN_CHARS || cjk > other * MIXED_SCRIPT_SHARE) return null;
   const share = code / other;
   return share >= 0.75 ? 'code' : share <= 0.1 ? 'plain' : 'mixed';
 }
@@ -149,8 +156,8 @@ export function estimateFromMix(mix: CharacterMix, spec?: TokenizerSpec): number
     ratio.codeCharsPerToken &&
     code !== undefined;
   const others =
-    // Latin terms scattered through Chinese or Japanese are neither: middle figure.
-    split && other >= KIND_MIN_CHARS && other > cjk
+    // Latin terms in a text that is partly Chinese or Japanese are neither: middle figure.
+    split && other >= KIND_MIN_CHARS && cjk <= other * MIXED_SCRIPT_SHARE
       ? (other - code) / ratio.proseCharsPerToken! + code / ratio.codeCharsPerToken!
       : other / ratio.charsPerToken;
   return Math.max(1, Math.round(others + cjk / cjkCharsPerToken));

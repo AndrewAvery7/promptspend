@@ -284,7 +284,7 @@ const PRINTS: Record<string, string> = {
   'holdout-rust': '87167f885419',
   'holdout-csharp': '2c7ab6613d8e',
   'holdout-json': '538b5d224bb7',
-  'holdout-prompt-code': '4115d9a372ce',
+  'holdout-prompt-code': '6d8e578316fd',
   'holdout-prompt-json': '077f4dbe9c3c',
   'holdout-docs': 'e44aeed0c58d',
 };

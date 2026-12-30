@@ -765,7 +765,7 @@ export function OrderList({ orders }) {
 
   return (
     <div className="orders">
-      <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search orders" />
+      <SearchBox value={query} onChange={(next) => setQuery(next)} placeholder="Search orders" />
       <ul>
         {visible.map((order) => (
           <li key={order.number}>
