@@ -34,8 +34,8 @@ interface NumericFieldProps {
 /**
  * How wide the box for a number has to be. Every digit of its font is 0.6 em.
  *
- * Worked out rather than left to the phone: iPhone sometimes gives a text box the
- * whole row, which pushes the label beside it out of sight.
+ * Worked out rather than left to the phone, and never allowed to grow beside a
+ * label: a phone can give a growing box the whole row, which hides the label.
  */
 export function digitsWidth(text: string, fontScale: number): number {
   return Math.max(56, Math.ceil(text.length * DIGIT_SIZE * 0.6 * fontScale) + 6);
@@ -184,7 +184,7 @@ export function NumericField({
             onSubmitEditing={finishEditing}
             returnKeyType="done"
             selectTextOnFocus
-            style={[styles.input, { width: digitsWidth(draft, fontScale) }]}
+            style={[styles.input, { width: digitsWidth(draft, fontScale) }, largeText && styles.inputAlone]}
             value={draft}
           />
           <Text style={styles.suffix}>{suffix}</Text>
@@ -212,6 +212,7 @@ function createStyles(theme: MobileTheme) {
       borderWidth: 1,
       flexDirection: 'row',
       gap: 6,
+      justifyContent: 'flex-end',
       minHeight: 44,
       minWidth: 132,
       paddingHorizontal: 12,
@@ -219,7 +220,6 @@ function createStyles(theme: MobileTheme) {
     boxEditing: { borderColor: theme.accent, borderWidth: 2, paddingHorizontal: 11 },
     input: {
       color: theme.text,
-      flexGrow: 1,
       flexShrink: 1,
       ...fontFace('numeric', 700),
       fontSize: DIGIT_SIZE,
@@ -228,6 +228,7 @@ function createStyles(theme: MobileTheme) {
       padding: 0,
       textAlign: 'right',
     },
+    inputAlone: { flexGrow: 1 },
     suffix: { color: theme.mutedText, fontSize: 13, lineHeight: 18 },
     validationMessage: { color: theme.danger, fontSize: 13, lineHeight: 18 },
   });
