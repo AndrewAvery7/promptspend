@@ -99,6 +99,9 @@ describe('changesPageInput', () => {
       added: 1,
       addedMedia: 0,
       removed: 1,
+      repricedMedia: 0,
+      correctedMedia: 0,
+      removedMedia: 0,
     });
   });
 

@@ -46,6 +46,8 @@ import { siteFaq } from '@/lib/seo/faq';
 import { resolveLastmod } from '@/lib/seo/ledger';
 import { changesPageInput } from '@/lib/seo/changes-page';
 import { mediaAdditions } from '@/lib/seo/media-additions';
+import { isPriceMove } from '@/lib/seo/media-change';
+import { firstListed, mediaChanges } from '@/lib/seo/media-changes';
 import { claudeCalculatorInput } from '@/lib/seo/claude-calculator-page';
 import { newestModels } from '@/lib/seo/newest-models';
 import { tokenCounterInput } from '@/lib/seo/token-counter-page';
@@ -105,7 +107,7 @@ import {
 import { buildFamilyPages, familyByModel, renderFamilyPage } from '@/lib/seo/family-pages';
 import { renderFeed } from '../src/lib/seo/feed';
 import { buildHistory, toCsv } from './lib/price-history';
-import { loadCatalogVersions } from './price-history-git';
+import { loadCatalogVersions, loadMediaVersions } from './price-history-git';
 import type { PriceHistory } from '../src/lib/pricing/history';
 import { siteDate } from './lib/site-date';
 import { guidePages } from './lib/guide-pages';
@@ -113,10 +115,10 @@ import { assertEmbeddings, assertHosts, otherPriceWarnings } from '@/lib/seo/oth
 import { assertPlans, planWarnings } from '@/lib/seo/plan-page';
 import type { QualityList } from '@/lib/seo/quality';
 import { EARLY_CLICKS_SCRIPT } from '@/lib/early-clicks';
-import { assertImageCatalog } from '@/lib/images/types';
+import { assertImageCatalog, type ImageCatalog } from '@/lib/images/types';
 import { assertSpeechAndReranking } from '@/lib/unit-prices';
 import { speechWarnings } from '@/lib/seo/speech-pages';
-import { assertVideoCatalog } from '@/lib/video/types';
+import { assertVideoCatalog, type VideoCatalog } from '@/lib/video/types';
 import {
   buildVideoPages,
   renderVideoCompareIndex,
@@ -450,8 +452,25 @@ async function main(): Promise<void> {
   const videoRaw: unknown = JSON.parse(await readFile(VIDEO_CATALOG, 'utf8'));
   assertVideoCatalog(videoRaw);
   const video = buildVideoPages(videoRaw, { ledger: await readLedger() });
-  // Announced beside the new text models: the changes page, the feed and the Monday post.
+  // Announced beside the new text models. This list, at today's prices, is the Monday post's.
   const newMedia = mediaAdditions(images, video, ledger);
+
+  // And their price changes and retirements, replayed from git like the text history below.
+  const imageVersions = loadMediaVersions<ImageCatalog>(ROOT, 'HEAD', 'public/data/images.json');
+  const videoVersions = loadMediaVersions<VideoCatalog>(ROOT, 'HEAD', 'public/data/video.json');
+  const changedMedia = mediaChanges(imageVersions, videoVersions);
+  // The changes page and the feed are a record, so they keep the price a model arrived with.
+  const mediaAsAdded = mediaAdditions(images, video, ledger, {
+    images: firstListed(imageVersions),
+    video: firstListed(videoVersions),
+  });
+  // The easy mistake: a vendor's new price typed in without its date reads as our own correction.
+  const latest = [imageVersions, videoVersions].map((v) => (v.at(-1)?.committedAt ?? '').slice(0, 10));
+  for (const c of changedMedia)
+    if (isPriceMove(c) && c.type === 'correction' && latest.includes(c.date))
+      console.log(
+        `::warning file=public/data/${c.kind === 'image' ? 'images' : 'video'}.json::${c.id}: ${c.rate} moved from ${c.fromText} to ${c.toText} and will be announced as PromptSpend's own correction. If the vendor changed it, set provenance.lastChanged.`,
+      );
 
   // The price history, replayed from every committed catalog up to the commit
   // being built: the same table as the archived CSV dataset. It feeds the
@@ -666,7 +685,7 @@ async function main(): Promise<void> {
   await writeFileAt('data/price-history.csv', toCsv(rows));
 
   // Price news as Atom, with corrections labeled apart from repricing. See src/lib/seo/feed.ts.
-  await writeFileAt('feed.xml', renderFeed(history, siteUrl, newMedia));
+  await writeFileAt('feed.xml', renderFeed(history, siteUrl, mediaAsAdded, changedMedia));
 
   // The pages that are neither catalog-driven nor prose from a file: the list
   // of articles, the open-data page, and the page GitHub Pages serves for an
@@ -691,7 +710,8 @@ async function main(): Promise<void> {
   const changes = changesPageInput(
     history,
     Object.fromEntries(set.models.map((page) => [page.id, page.path])),
-    newMedia,
+    mediaAsAdded,
+    changedMedia,
   );
   await writeFileAt(fileFor(CHANGES_PATH), renderChangesPage(changes, ctx));
   // The same list as data, so a script can read what changed without parsing the page.
