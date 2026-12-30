@@ -1,11 +1,10 @@
 import {
-  IMAGE_CATALOG_MAX_AGE_MS,
-  isImageCatalogFresh,
   loadMobileImageCatalog,
   parseImageCacheRecord,
   validatedImageCatalog,
   type MobileImageCatalogCache,
 } from '@/data/imageCatalog';
+import { PRICES_OLD_AFTER_MS } from '@/lib/priceCheck';
 import { imageCatalogFixture } from '@/lib/testing/imageCatalogFixture';
 
 const NOW = new Date('2026-12-19T18:00:00.000Z');
@@ -87,14 +86,17 @@ describe('mobile image catalog', () => {
     expect(result.warning).toMatch(/could not be refreshed/);
   });
 
-  test('fails closed when the only copy is older than a day', async () => {
-    await expect(
-      loadMobileImageCatalog({
-        cache: cacheAt(new Date(NOW.getTime() - IMAGE_CATALOG_MAX_AGE_MS - 1).toISOString()),
-        fetcher: failedNetwork(),
-        now: NOW,
-      }),
-    ).rejects.toThrow('Image prices are unavailable');
+  test('keeps a copy older than a day, with its own date', async () => {
+    const cachedAt = new Date(NOW.getTime() - 3 * PRICES_OLD_AFTER_MS);
+    const result = await loadMobileImageCatalog({
+      cache: cacheAt(cachedAt.toISOString()),
+      fetcher: failedNetwork(),
+      now: NOW,
+    });
+    expect(result.source).toBe('cache');
+    expect(result.refreshedAt).toEqual(cachedAt);
+    // The line that stays on screen says the rest.
+    expect(result.warning).toBeNull();
   });
 
   test('parses only valid cache records', () => {
@@ -104,11 +106,5 @@ describe('mobile image catalog', () => {
     expect(parseImageCacheRecord({ cachedAt: 'nope', images: IMAGES })).toBeNull();
     expect(parseImageCacheRecord({ cachedAt: NOW.toISOString(), images: { section: 'text' } })).toBeNull();
     expect(parseImageCacheRecord(null)).toBeNull();
-  });
-
-  test('freshness is under a day and never in the future', () => {
-    expect(isImageCatalogFresh(new Date(NOW.getTime() - 1000), NOW)).toBe(true);
-    expect(isImageCatalogFresh(new Date(NOW.getTime() + 1000), NOW)).toBe(false);
-    expect(isImageCatalogFresh(null, NOW)).toBe(false);
   });
 });

@@ -72,8 +72,9 @@ size, light/dark setting, and assistive technology.
 - First launch with working network.
 - Network lost after a successful refresh with cache age under 24 hours.
 - Cache exactly 24 hours old and older than 24 hours.
-- Leave the app foregrounded across expiry; calculations and price sharing
-  must stop at the deadline without requiring navigation or a manual refresh.
+- Leave the app foregrounded while its prices turn 24 hours old; the line
+  “Prices last checked <date>. Connect to update.” must appear without
+  navigation or a manual refresh, on every price screen, and go once updated.
 - Type a numeric change and tap Apply, Save, Share, CSV, or Receipt without
   first dismissing the keyboard; the action must use the visible accepted input
   or explain why the draft cannot be used.

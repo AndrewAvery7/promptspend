@@ -24,16 +24,10 @@ import {
 } from '@promptspend/core';
 import { hasExactTokenizer } from '@promptspend/core/tokenize/exact';
 
-import {
-  loadMobileCatalog,
-  readSavedCatalog,
-  isMobileCatalogFresh,
-  MOBILE_CATALOG_MAX_AGE_MS,
-  type MobileCatalogResult,
-} from '@/data/catalog';
+import { loadMobileCatalog, readSavedCatalog, type MobileCatalogResult } from '@/data/catalog';
 import { PLAIN_ASSUMPTIONS, readAssumptions, type CostAssumptions } from '@/lib/costAssumptions';
 import { defaultComparisonSelection } from '@/lib/comparison';
-import { priceCheckLine } from '@/lib/priceCheck';
+import { oldPricesDay, priceCheckLine, PRICES_OLD_AFTER_MS } from '@/lib/priceCheck';
 import { addScenario, mergeSavedData, type SavedData, type SavedDataMerge } from '@/lib/savedData';
 import { PRICE_RECHECK_MS } from '@/lib/useOnReturn';
 import { trackEvent, trackOnce } from '@/lib/usageStats';
@@ -45,6 +39,8 @@ import {
   type PromptFieldKey,
   type PromptInputState,
 } from '@/lib/promptInput';
+import { savedPricesNotice } from '@/data/priceFiles';
+import { OldPricesDay } from '@/state/oldPrices';
 import { type PersistedLaunchState } from '@/state/launchPersistence';
 import { DurableLaunchStore } from '@/state/durableLaunchStore';
 import { assertNumericDraftsValid, discardNumericDrafts } from '@/lib/numericDrafts';
@@ -415,10 +411,8 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
   }, [publishPersistedState, store]);
 
   const assertCurrentPricing = useCallback(() => {
-    if (!catalogResult || !isCatalogResultUsable(catalogResult)) {
-      throw new Error(
-        'Current prices are unavailable or expired. Refresh pricing before saving or sharing an estimate.',
-      );
+    if (!catalogResult) {
+      throw new Error('There are no prices yet. Connect to the internet to save or share an estimate.');
     }
     if (new Date().toISOString().slice(0, 10) !== pricingDay) {
       setClock(Date.now());
@@ -473,14 +467,13 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
         if (request !== refreshSequence.current) return;
         setCheckFailed(true);
         const message = error instanceof Error ? error.message : 'Current pricing is unavailable.';
-        if (catalogResult && isCatalogResultUsable(catalogResult)) {
+        if (catalogResult) {
           setCatalogResult({
             ...catalogResult,
-            warning: 'Live prices could not be refreshed. Showing the last validated download.',
+            warning: savedPricesNotice('', catalogResult.refreshedAt, new Date()),
           });
           setCatalogError(null);
         } else {
-          setCatalogResult(null);
           setCatalogError(message);
           trackOnce({ name: 'prices_unavailable' });
         }
@@ -496,22 +489,14 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
   const refreshCatalog = useCallback(() => updateCatalog(false), [updateCatalog]);
 
   useEffect(() => {
-    // Wake at expiry (not only foreground), and at UTC midnight for date-sensitive pricing.
+    // Wake when the prices turn a day old (not only on coming back), and at UTC midnight for date-sensitive pricing.
     const now = Date.now();
-    const expiresAt = catalogResult
-      ? catalogResult.refreshedAt.getTime() + MOBILE_CATALOG_MAX_AGE_MS
-      : Infinity;
+    const oldAt = catalogResult ? catalogResult.refreshedAt.getTime() + PRICES_OLD_AFTER_MS : Infinity;
     const midnight = new Date(now);
     midnight.setUTCHours(24, 0, 0, 0);
     const timeout = setTimeout(
-      () => {
-        setClock(Date.now());
-        if (catalogResult && !isCatalogResultUsable(catalogResult)) {
-          setCatalogResult(null);
-          setCatalogError('The last validated prices have expired. Refresh to show current estimates.');
-        }
-      },
-      Math.max(1, Math.min(expiresAt - now, midnight.getTime() - now, 60_000)),
+      () => setClock(Date.now()),
+      Math.max(1, Math.min(oldAt > now ? oldAt - now : Infinity, midnight.getTime() - now, 60_000)),
     );
     return () => clearTimeout(timeout);
   }, [catalogResult, clock]);
@@ -551,14 +536,13 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
       const returningToForeground =
         (appState.current === 'background' || appState.current === 'inactive') && nextState === 'active';
       appState.current = nextState;
-      if (returningToForeground && (!catalogResult || !isCatalogResultUsable(catalogResult))) {
-        setCatalogResult(null);
-        setCatalogError('Checking current prices after returning to the app.');
+      if (returningToForeground && !catalogResult) {
         void refreshCatalog();
       } else if (
         returningToForeground &&
         catalogResult &&
-        Date.now() - catalogResult.refreshedAt.getTime() > PRICE_RECHECK_MS
+        // Either way round: a phone's clock can also move back.
+        Math.abs(Date.now() - catalogResult.refreshedAt.getTime()) > PRICE_RECHECK_MS
       ) {
         void updateCatalog(true);
       }
@@ -831,8 +815,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
       cacheEnabled,
       cacheSharePercent,
       catalogError,
-      catalogResult:
-        catalogResult && isCatalogResultUsable(catalogResult, new Date(clock)) ? catalogResult : null,
+      catalogResult,
       comparisonIds,
       modelNotice,
       dismissModelNotice,
@@ -959,7 +942,14 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
     ],
   );
 
-  return <LaunchStateContext.Provider value={value}>{children}</LaunchStateContext.Provider>;
+  const oldDay = catalogResult
+    ? oldPricesDay(catalogResult.refreshedAt, new Date(clock), catalogResult.catalog.sourcesLastChecked())
+    : null;
+  return (
+    <LaunchStateContext.Provider value={value}>
+      <OldPricesDay.Provider value={oldDay}>{children}</OldPricesDay.Provider>
+    </LaunchStateContext.Provider>
+  );
 }
 
 /**
@@ -1028,8 +1018,4 @@ export function resolveSelectedModelId(catalog: Catalog, selectedId: string): st
   if (isSelectableId(catalog, selectedId)) return selectedId;
   if (isSelectableId(catalog, DEFAULT_MODEL_ID)) return DEFAULT_MODEL_ID;
   return catalog.selectableModels[0]?.id ?? '';
-}
-
-export function isCatalogResultUsable(result: MobileCatalogResult, now = new Date()): boolean {
-  return isMobileCatalogFresh(result.refreshedAt, now);
 }
