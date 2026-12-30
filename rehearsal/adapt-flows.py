@@ -14,6 +14,11 @@ for file in root.rglob('*.yaml'):
     text = file.read_text(encoding='utf8').replace(fresh, fresh + again)
     if ios:
         text = text.replace("'THE RECEIPTS BEHIND THE RATES'", "'.*THE RECEIPTS BEHIND THE RATES.*'")
+        # Less fits on its screen, and iOS asks before it hands a link to an app.
+        field = "- tapOn: 'System prompt text'\n"
+        text = text.replace(field, "- scrollUntilVisible:\n    element: 'System prompt text'\n    direction: DOWN\n    centerElement: true\n" + field)
+        link = "- openLink: 'promptspend://estimate?m=claude-sonnet-5&t=9&sys=1234'\n"
+        text = text.replace(link, link + "- tapOn:\n    text: 'Open'\n    optional: true\n")
         if file.name[0] in '67':
             file.unlink()
             continue
