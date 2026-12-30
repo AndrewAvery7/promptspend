@@ -139,7 +139,7 @@ describe('conversationCost', () => {
     // price instead of the input price: 26,700 - 16,020 = 10,680 tokens.
     expect(cost.cacheWriteCost).toBeCloseTo((10_680 * 3.75) / 1e6, 12);
     expect(cost.inputCost).toBeCloseTo((16_020 * 0.3) / 1e6, 12);
-    expect(cost.assumptions.join(' ')).toMatch(/published write rate instead of the input rate/);
+    expect(cost.assumptions.join(' ')).toMatch(/charges its published write rate, instead of the input rate/);
 
     const noWriteRate = conversationCost(SONNET, WORKLOAD, { cachedInputShare: 0.6 });
     expect(noWriteRate.cacheWriteCost).toBe(0);

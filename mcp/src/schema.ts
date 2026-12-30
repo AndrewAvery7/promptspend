@@ -58,6 +58,12 @@ export const TOOLS = [
         use_batch_api: { type: 'boolean', description: 'Apply batch discounts.' },
         off_peak_share: { type: 'number', description: '0-1.' },
         retry_rate: { type: 'number', description: '0-1.' },
+        tool_result_tokens: {
+          type: 'number',
+          description:
+            'Makes it an agent run: user_tokens is the task, turns are steps, and each later step adds this much tool output.',
+        },
+        success_rate: { type: 'number', description: 'Agent runs that finish, 0-1.' },
         usage: {
           type: 'object',
           description:

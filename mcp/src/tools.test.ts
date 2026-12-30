@@ -232,6 +232,26 @@ describe('estimate_cost — the thing a price lookup cannot answer', () => {
     expect(cost({ cached_input_share: 0.4, reuse_history: true })).toBe(cost({ cached_input_share: 0.4 }));
   });
 
+  it('prices an agent run, and what a finished one costs', () => {
+    const run = {
+      models: ['deepseek-test-v9'],
+      system_tokens: 6000,
+      user_tokens: 500,
+      output_tokens: 400,
+      turns: 12,
+      tool_result_tokens: 1500,
+      success_rate: 0.8,
+    };
+    const { input, output } = catalog.get('deepseek-test-v9')!.pricing;
+    // 12 x 6,500 + 1,900 x 66 = 203,400 tokens in, and 12 x 400 = 4,800 out.
+    const byHand = (203_400 * input + 4_800 * output) / 1e6;
+    const { results } = estimateCost(catalog, AT, run) as {
+      results: { cost_per_conversation_usd: number; cost_per_finished_run_usd: number }[];
+    };
+    expect(results[0]!.cost_per_conversation_usd).toBeCloseTo(byHand, 5);
+    expect(results[0]!.cost_per_finished_run_usd).toBeCloseTo(byHand / 0.8, 5);
+  });
+
   it('ranks cheapest first and reports the multiple', () => {
     const r = estimateCost(catalog, AT, {
       models: ['gpt-test-pro', 'deepseek-test-v9'],
