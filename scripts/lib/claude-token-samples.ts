@@ -24,7 +24,7 @@ export interface TokenSample {
    * terms in it, Japanese). No single text is judged: one average cannot fit both
    * prose and code.
    */
-  pool: 'ordinary' | 'chinese' | 'japanese' | 'korean' | null;
+  pool: 'ordinary' | 'chinese' | 'japanese' | 'korean' | 'holdout' | null;
   text: string;
 }
 
@@ -547,6 +547,279 @@ const KOREAN_NEWS = `
 전문가들은 이 다리가 주민들의 이동을 편리하게 할 뿐 아니라 주변 상권과 주택 시장에도 도움이 될 것이라고 보고 있다. 다만 신도시의 학교와 병원 같은 공공시설도 함께 늘려야 한다는 지적이 나온다.
 `;
 
+/*
+ * Hold-out texts, added 2026-12-30 after the rule that tells plain English from
+ * code was written, to test it on texts it was not tuned on. They belong to no
+ * total and judge nothing; the table shows how far off each one is.
+ */
+
+/** An opinion piece: long sentences, few symbols. */
+const HOLDOUT_ESSAY = `
+There is a particular kind of tiredness that comes from being reachable all the time. It is not the tiredness of hard work, which at least ends when the work does. It is closer to the feeling of standing in a doorway, neither in the room nor out of it, waiting for someone who may or may not arrive. For most of history, being away meant being unreachable, and nobody thought that was rude. A letter took a week. A telephone rang in an empty house. People assumed you would answer when you could, and they were usually right.
+
+What changed was not only the technology but the expectation that came with it. Once a message can be read within seconds, a reply that takes a day begins to look like a decision. We read silence as a statement, and so we answer quickly to avoid being misunderstood, and everyone else does the same, and the pace rises for all of us without anyone having chosen it.
+
+I do not think the answer is to throw the phone in a lake, although I understand the appeal. The more useful habit, I have found, is to decide in advance when I will look, and to tell the people who matter what that rhythm is. Twice a day is enough for almost everything. The few things that cannot wait have a way of finding you anyway. What surprised me most, when I tried it, was not how much calmer the days became but how little anyone else noticed. The urgency, it turns out, had been mostly mine.
+`;
+
+/** A work email with a short list, as people really write them. */
+const HOLDOUT_EMAIL = `
+Subject: Notes from Tuesday and next steps for the spring catalog
+
+Hi everyone,
+
+Thanks for making time on Tuesday. Here is what I took away from the conversation, so please correct me if I got anything wrong.
+
+- The photo shoot moves to the week of March 9. Dana will confirm the studio by Friday.
+- We are cutting the catalog from 48 pages to 40. The outdoor furniture section loses four pages, and lighting and textiles lose two each.
+- Prices will be printed this time. Finance needs the final list no later than February 20 so that there is time to check it twice.
+- The cover is still open. We liked both options, and Priya will bring a third on Monday.
+
+Two things are still worrying me. First, the printer has not confirmed the paper we asked for, and the alternative is noticeably thinner. Second, nobody owns the translation yet. Last year we started it three weeks too late and paid for a rush job, and I would rather not repeat that.
+
+Could each of you reply by Thursday with anything that is missing from this list? If I hear nothing, I will assume we agree and send the schedule to the agency on Friday morning.
+
+Thanks again, and see you on Monday at ten.
+
+Best,
+Morgan
+`;
+
+const HOLDOUT_RUST = `
+use std::collections::HashMap;
+use std::fmt;
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Token {
+    Number(f64),
+    Ident(String),
+    Plus,
+    Minus,
+    Star,
+    Slash,
+    LParen,
+    RParen,
+}
+
+#[derive(Debug)]
+pub struct LexError {
+    pub position: usize,
+    pub found: char,
+}
+
+impl fmt::Display for LexError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "unexpected '{}' at position {}", self.found, self.position)
+    }
+}
+
+pub fn lex(input: &str) -> Result<Vec<Token>, LexError> {
+    let chars: Vec<char> = input.chars().collect();
+    let mut tokens = Vec::new();
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        match c {
+            ' ' | '\\t' | '\\n' => i += 1,
+            '+' => { tokens.push(Token::Plus); i += 1; }
+            '-' => { tokens.push(Token::Minus); i += 1; }
+            '*' => { tokens.push(Token::Star); i += 1; }
+            '/' => { tokens.push(Token::Slash); i += 1; }
+            '(' => { tokens.push(Token::LParen); i += 1; }
+            ')' => { tokens.push(Token::RParen); i += 1; }
+            _ if c.is_ascii_digit() => {
+                let start = i;
+                while i < chars.len() && (chars[i].is_ascii_digit() || chars[i] == '.') {
+                    i += 1;
+                }
+                let text: String = chars[start..i].iter().collect();
+                tokens.push(Token::Number(text.parse().unwrap_or(0.0)));
+            }
+            _ if c.is_alphabetic() => {
+                let start = i;
+                while i < chars.len() && chars[i].is_alphanumeric() {
+                    i += 1;
+                }
+                tokens.push(Token::Ident(chars[start..i].iter().collect()));
+            }
+            _ => return Err(LexError { position: i, found: c }),
+        }
+    }
+    Ok(tokens)
+}
+
+pub fn count_idents(tokens: &[Token]) -> HashMap<String, usize> {
+    let mut seen = HashMap::new();
+    for token in tokens {
+        if let Token::Ident(name) = token {
+            *seen.entry(name.clone()).or_insert(0) += 1;
+        }
+    }
+    seen
+}
+`;
+
+const HOLDOUT_CSHARP = `
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Library.Loans
+{
+    public record Loan(Guid BookId, Guid MemberId, DateOnly DueDate, bool Returned);
+
+    public interface ILoanRepository
+    {
+        Task<IReadOnlyList<Loan>> ForMemberAsync(Guid memberId);
+        Task SaveAsync(Loan loan);
+    }
+
+    /// <summary>Decides whether a member may borrow another book.</summary>
+    public class LoanService
+    {
+        private const int MaxOpenLoans = 5;
+        private readonly ILoanRepository _loans;
+        private readonly Func<DateOnly> _today;
+
+        public LoanService(ILoanRepository loans, Func<DateOnly>? today = null)
+        {
+            _loans = loans ?? throw new ArgumentNullException(nameof(loans));
+            _today = today ?? (() => DateOnly.FromDateTime(DateTime.UtcNow));
+        }
+
+        public async Task<Loan> BorrowAsync(Guid memberId, Guid bookId, int days = 21)
+        {
+            var open = (await _loans.ForMemberAsync(memberId)).Where(l => !l.Returned).ToList();
+
+            if (open.Count >= MaxOpenLoans)
+            {
+                throw new InvalidOperationException($"A member may hold at most {MaxOpenLoans} books.");
+            }
+
+            // Anything overdue blocks a new loan until it comes back.
+            if (open.Any(l => l.DueDate < _today()))
+            {
+                throw new InvalidOperationException("Return the overdue books first.");
+            }
+
+            var loan = new Loan(bookId, memberId, _today().AddDays(days), Returned: false);
+            await _loans.SaveAsync(loan);
+            return loan;
+        }
+    }
+}
+`;
+
+/** A weather answer: numbers, short keys, nested arrays. */
+const HOLDOUT_JSON = `
+{
+  "location": { "name": "Lakeside", "lat": 46.812, "lon": -92.094, "elevation_m": 214, "timezone": "America/Chicago" },
+  "generated": "2026-05-18T11:00:00-05:00",
+  "units": { "temperature": "C", "wind": "km/h", "precipitation": "mm", "pressure": "hPa" },
+  "current": {
+    "temperature": 14.2,
+    "feels_like": 12.9,
+    "humidity": 71,
+    "wind": { "speed": 18, "gust": 31, "direction": "NW" },
+    "pressure": 1012.4,
+    "condition": "partly_cloudy",
+    "uv_index": 4
+  },
+  "hourly": [
+    { "time": "12:00", "temperature": 15.0, "precipitation": 0.0, "probability": 5, "condition": "partly_cloudy" },
+    { "time": "13:00", "temperature": 15.8, "precipitation": 0.0, "probability": 10, "condition": "cloudy" },
+    { "time": "14:00", "temperature": 16.1, "precipitation": 0.2, "probability": 35, "condition": "light_rain" },
+    { "time": "15:00", "temperature": 15.4, "precipitation": 1.1, "probability": 60, "condition": "rain" },
+    { "time": "16:00", "temperature": 14.6, "precipitation": 0.7, "probability": 55, "condition": "rain" },
+    { "time": "17:00", "temperature": 14.0, "precipitation": 0.0, "probability": 20, "condition": "cloudy" }
+  ],
+  "daily": [
+    { "date": "2026-05-18", "high": 16.1, "low": 8.3, "sunrise": "05:31", "sunset": "20:42", "summary": "Showers in the afternoon, clearing by evening." },
+    { "date": "2026-05-19", "high": 19.4, "low": 9.0, "sunrise": "05:30", "sunset": "20:43", "summary": "Mostly sunny with a light breeze from the west." },
+    { "date": "2026-05-20", "high": 21.7, "low": 11.2, "sunrise": "05:29", "sunset": "20:44", "summary": "Warm and dry. Clouds increase late in the day." }
+  ],
+  "alerts": []
+}
+`;
+
+/** A realistic request to a coding assistant: instructions, then a block of code. */
+const HOLDOUT_PROMPT_CODE = `
+I have a React component that shows a list of orders, and it has become very slow now that some customers have more than two thousand of them. Typing in the search box freezes the page for about a second on every key press. Please find out why and suggest a fix that does not require a new library. Keep the behavior the same: the filter should match the customer name or the order number, and it should not care about upper or lower case.
+
+Here is the component:
+
+\`\`\`jsx
+import { useState } from 'react';
+
+export function OrderList({ orders }) {
+  const [query, setQuery] = useState('');
+
+  const visible = orders
+    .filter((order) => {
+      const text = (order.customer + ' ' + order.number).toLowerCase();
+      return text.includes(query.toLowerCase());
+    })
+    .sort((a, b) => new Date(b.placedAt) - new Date(a.placedAt));
+
+  return (
+    <div className="orders">
+      <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search orders" />
+      <ul>
+        {visible.map((order) => (
+          <li key={order.number}>
+            <strong>{order.customer}</strong> <span>#{order.number}</span>
+            <time>{new Date(order.placedAt).toLocaleDateString()}</time>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+\`\`\`
+
+Please explain the cause in two or three sentences before you show any code, and then give me the whole corrected component rather than only the lines that changed. If there is more than one reasonable fix, show the simplest one and mention the other in a single sentence at the end.
+`;
+
+/** Instructions with an example of the JSON the answer must follow. */
+const HOLDOUT_PROMPT_JSON = `
+You will be given the text of a customer review. Read it carefully and return a single JSON object that describes it. Do not add any explanation before or after the object, and do not wrap it in a code block.
+
+Use exactly these fields. The sentiment must be one of "positive", "neutral" or "negative". The rating is your best guess at the number of stars the customer would give, from 1 to 5. List at most three topics, in the customer's own words where possible. Set needs_reply to true only when the customer asks a question or reports a problem that someone should answer.
+
+Here is an example of the format:
+
+{
+  "sentiment": "negative",
+  "rating": 2,
+  "topics": ["late delivery", "damaged box", "helpful phone support"],
+  "needs_reply": true,
+  "summary": "The order arrived five days late in a crushed box, although the agent on the phone was kind.",
+  "language": "en"
+}
+
+If the review is not written in English, translate the summary into English but keep the topics in the original language, and set the language field to the two-letter code. If the text is empty or is clearly not a review, return {"error": "not_a_review"} and nothing else.
+
+The review follows.
+
+I ordered the large blue backpack for my daughter before the school year started. It came quickly and the color is exactly like the pictures. After three weeks one of the zippers stopped closing, which is disappointing at this price. Is there a warranty, and how do I use it?
+`;
+
+/** Documentation prose with commands, file names and a link inside the sentences. */
+const HOLDOUT_DOCS = `
+Getting started
+
+Before you install anything, check that you have Python 3.11 or newer by running python --version in a terminal. Older versions will appear to work and then fail later with an error about match statements, which is confusing if you have not seen it before.
+
+Create a virtual environment so that the project's packages do not mix with the ones your system uses. On macOS and Linux that is python -m venv .venv followed by source .venv/bin/activate; on Windows the second command is .venv\\Scripts\\activate instead. Then install the requirements with pip install -r requirements.txt, which takes a minute or two the first time.
+
+The settings live in a file called config.toml in the project folder. Copy config.example.toml to that name and open it in any editor. Only two values have to be changed: data_dir, which is where downloaded files are kept, and max_workers, which should be no higher than the number of processor cores you have. Everything else has a sensible default, and each line has a comment explaining what it does.
+
+To check that it all works, run python -m harvest --dry-run. A dry run reads the configuration, connects to each source and prints what it would download without saving anything. If you see a table with one row per source and no red lines, you are ready. If a row says TIMEOUT, the source is probably slow rather than broken; raise timeout_seconds from 30 to 60 and try again.
+
+More detail on every option is in docs/configuration.md, and the answers to common problems are collected at https://example.org/harvest/faq, which is updated more often than this page.
+`;
+
 export const TOKEN_SAMPLES: readonly TokenSample[] = [
   { id: 'prose', name: 'English prose', pool: 'ordinary', text: PROSE.trim() },
   { id: 'code', name: 'Source code', pool: 'ordinary', text: CODE.trim() },
@@ -610,4 +883,22 @@ export const TOKEN_SAMPLES: readonly TokenSample[] = [
   },
   { id: 'korean', name: 'Korean', pool: 'korean', text: KOREAN_GENERAL.trim() },
   { id: 'korean-news', name: 'Korean, news', pool: 'korean', text: KOREAN_NEWS.trim() },
+  { id: 'holdout-essay', name: 'Hold-out: opinion essay', pool: 'holdout', text: HOLDOUT_ESSAY.trim() },
+  { id: 'holdout-email', name: 'Hold-out: work email', pool: 'holdout', text: HOLDOUT_EMAIL.trim() },
+  { id: 'holdout-rust', name: 'Hold-out: Rust', pool: 'holdout', text: HOLDOUT_RUST.trim() },
+  { id: 'holdout-csharp', name: 'Hold-out: C#', pool: 'holdout', text: HOLDOUT_CSHARP.trim() },
+  { id: 'holdout-json', name: 'Hold-out: JSON', pool: 'holdout', text: HOLDOUT_JSON.trim() },
+  {
+    id: 'holdout-prompt-code',
+    name: 'Hold-out: prompt with a code block',
+    pool: 'holdout',
+    text: HOLDOUT_PROMPT_CODE.trim(),
+  },
+  {
+    id: 'holdout-prompt-json',
+    name: 'Hold-out: prompt with a JSON example',
+    pool: 'holdout',
+    text: HOLDOUT_PROMPT_JSON.trim(),
+  },
+  { id: 'holdout-docs', name: 'Hold-out: how-to with commands', pool: 'holdout', text: HOLDOUT_DOCS.trim() },
 ];
