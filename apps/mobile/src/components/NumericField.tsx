@@ -181,7 +181,7 @@ function createStyles(theme: MobileTheme) {
     field: { gap: 4 },
     row: { alignItems: 'center', flexDirection: 'row', gap: 12, minHeight: 52 },
     rowStacked: { alignItems: 'stretch', flexDirection: 'column', gap: 6, paddingVertical: 6 },
-    words: { flex: 1, minWidth: 0 },
+    words: { flex: 1, minWidth: 0, paddingVertical: 6 },
     label: { color: theme.text, fontSize: 16, lineHeight: 21 },
     note: { color: theme.mutedText, fontSize: 13, lineHeight: 17 },
     box: {
