@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 
 import type { PricingCatalog } from '@/lib/pricing/types';
 import { assertCatalog } from '@/lib/pricing/types';
-import { blendedPricing } from '@/lib/seo/pages';
+import { blendedPricing, isoDate } from '@/lib/seo/pages';
 import { Catalog } from '@/lib/pricing/catalog';
 import { isSyncStatus, type SyncStatus } from '@/lib/pricing/health';
 import { createElement } from 'react';
@@ -43,7 +43,7 @@ import type { BenchmarkEntry } from '@/lib/seo/featured';
 import { renderIndexMd, renderLlmsFullTxt, renderLlmsTxt } from '@/lib/seo/llms';
 import { parseFrontmatter, renderMarkdown } from '@/lib/seo/prose';
 import { siteFaq } from '@/lib/seo/faq';
-import { receiptSpec } from '@/receipt/receiptSpec';
+import { resolveLastmod } from '@/lib/seo/ledger';
 import { changesPageInput } from '@/lib/seo/changes-page';
 import { mediaAdditions } from '@/lib/seo/media-additions';
 import { claudeCalculatorInput } from '@/lib/seo/claude-calculator-page';
@@ -84,6 +84,7 @@ import {
 } from '@/lib/seo/render';
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from './lib/indexnow';
 import { readLedger } from './lib/page-ledger';
+import { RECEIPT_PATH, writtenPages } from './lib/written-pages';
 import { buildSitePages } from './lib/site-pages';
 import { articleWarnings, fillPriceTables, type PricedModel } from '@/lib/seo/article-prices';
 import { writeShareImages } from './lib/share-card-image';
@@ -379,6 +380,13 @@ async function main(): Promise<void> {
   // src/lib/seo/ledger.ts.
   const ledger = await readLedger();
   const { set, held: sitemapHeld, preferred } = await buildSitePages(catalog, ledger);
+  // The pages written by hand are dated by their words too (scripts/lib/written-pages.ts).
+  const writtenOn = new Map(
+    (await writtenPages(ROOT, siteFaq())).map((page) => [
+      page.path,
+      resolveLastmod(ledger, page.path, page.fingerprint, isoDate(asOf)),
+    ]),
+  );
 
   // Free-tier pages: hand-verified facts plus this morning's re-check of their
   // sources. The facts must cover exactly the catalog's providers; the report
@@ -641,7 +649,10 @@ async function main(): Promise<void> {
     fillCostMath(fillAccuracy(body, accuracy, file), costMath, file),
   );
   for (const page of informationPages) {
-    await writeFileAt(fileFor(page.path), renderInformationPage(page, ctx));
+    await writeFileAt(
+      fileFor(page.path),
+      renderInformationPage({ ...page, modifiedDate: writtenOn.get(page.path)! }, ctx),
+    );
   }
   // The permanent page for the two native apps. One page, hand-written copy,
   // so it sits beside the prose pages rather than in the catalog's page set.
@@ -753,7 +764,7 @@ async function main(): Promise<void> {
       name: 'sitemap-site.xml',
       entries: [
         entry('/', set.modelsIndex.lastmod),
-        entry('/receipt/', receiptSpec.updated),
+        entry(RECEIPT_PATH, writtenOn.get(RECEIPT_PATH)!),
         entry(APP_PAGE_PATH, APP_PAGE_UPDATED),
         ...set.all.filter((page) => page.kind === 'index').map((page) => entry(page.path, page.lastmod)),
         entry(freeTiers.index.path, freeTiers.index.lastmod),
@@ -763,7 +774,7 @@ async function main(): Promise<void> {
         entry(TOKEN_COUNTER_PATH, set.modelsIndex.lastmod),
         entry(CLAUDE_CALCULATOR_PATH, set.modelsIndex.lastmod),
         ...guides.sitemap.map((page) => entry(page.path, page.lastmod)),
-        ...informationPages.map((page) => entry(page.path, page.updatedDate)),
+        ...informationPages.map((page) => entry(page.path, writtenOn.get(page.path)!)),
       ],
     },
     {

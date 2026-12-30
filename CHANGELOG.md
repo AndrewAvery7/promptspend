@@ -33,6 +33,10 @@ on their own schedule and are not releases.
 
 ### Changed
 
+- **The caching line on a cost card adds up** (2026-12-30). The saving it names is now the difference between the two bills
+  printed beside it. It could be a dollar off.
+- **The sitemap dates the hand-written pages by their words** (2026-12-30). `/receipt/` and `/alerts/` kept old dates because
+  somebody had to remember to type a new one; the page ledger now records them like every other page.
 - **The phone app's main screens were rebuilt** (not yet on phones: it goes out as an app update). Home opens on the
   monthly cost, Estimate fits on one screen, Compare ranks up to four models with a bar each, Prices has its own tab, and
   Settings opens from the gear. On an iPad the total stays beside the inputs.

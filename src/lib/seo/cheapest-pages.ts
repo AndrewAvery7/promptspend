@@ -547,8 +547,6 @@ ${others.map((other) => `          <li><a href="${escapeHtml(href(ctx, other.pat
 export function renderCheapestIndex(
   pages: readonly JobPage[],
   ctx: RenderContext,
-  /** The page comparing price sites, once it is published. */
-  priceSites: string | null = null,
   /** Quality and speed beside the price: empty until it may be published. */
   quality = '',
 ): string {
@@ -599,12 +597,7 @@ ${pages
         <p>
           Put your own token counts in <a href="${escapeHtml(href(ctx, '/'))}">the calculator</a>, or see
           <a href="${escapeHtml(href(ctx, '/models/'))}">every model by price</a>.
-        </p>${
-          priceSites
-            ? `
-        <p>To check a price somewhere else, see <a href="${escapeHtml(href(ctx, priceSites))}">other LLM price sites, compared</a>.</p>`
-            : ''
-        }
+        </p>
       </main>`;
   const description =
     'The cheapest LLM API for a coding agent, a support chatbot, summarizing, document search and classification, ranked by regular list price.';

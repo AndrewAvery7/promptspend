@@ -34,7 +34,8 @@ if an indexable page has no link pointing to it from another page.
 - `/check-a-bill/`: prices the usage file a vendor exports, or a typed table, and says what cheaper models would have charged. The boxes, the reading and the sums (`src/lib/usage/`) are in a sandboxed frame that the page's own scripts, and so the measuring tags, cannot open (`src/chrome/bill-check.ts`); `tests/browsers/real-tags.spec.ts` holds that with the real tags running. `src/lib/usage/parse.ts` lists the file formats it knows.
 - `/speech-to-text/`, `/text-to-speech/`, `/reranking/`: what each vendor charges and what the reader's own month comes to, from `data/speech-and-reranking.json`. The sums are in `src/lib/unit-prices.ts`, shared by the page and its script (`src/chrome/unit-price-calculator.ts`). A vendor with no usable unit price goes under `noUnitPrice` with the reason, never as an estimate.
 - `/embed/`: price tables other sites can show, each one SVG file (`/embed/<name>.svg`) with no script and no cookies. The tables are chosen by rule in `src/lib/seo/embed-page.ts`.
-- `/llm-price-sites-compared/`: **not published.** It waits for the owner's approval. `PUBLISH_PRICE_SITES` in `src/lib/seo/price-sites-page.ts` turns it on, with its sitemap entry and a link from `/cheapest/`. Until then `check:seo` fails if any built file names it. To read it: `npx tsx scripts/preview-price-sites.ts <file outside the repository>`.
+
+A page comparing price sites was written in December 2026 and withdrawn before publication at the owner's decision. `check:seo` fails if anything at that address is built or listed.
 
 Three lists are read by hand, and the build warns when a reading is over 45 days old. After 90 days they are hidden:
 
@@ -226,13 +227,15 @@ is always today is a value it learns to ignore.
 
 What counts as material, per page:
 
-| Page           | Changes when                                                                       |
-| -------------- | ---------------------------------------------------------------------------------- |
-| a model        | its rates (as in force that day, so a lapsing promotion counts), limits, status, … |
-| a comparison   | either of its two models changes                                                   |
-| a provider     | any of its models changes, arrives or leaves                                       |
-| an index       | any page it lists changes, arrives or leaves                                       |
-| the calculator | the model table changes — it shows the same prices                                 |
+| Page                | Changes when                                                                       |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| a model             | its rates (as in force that day, so a lapsing promotion counts), limits, status, … |
+| a comparison        | either of its two models changes                                                   |
+| a provider          | any of its models changes, arrives or leaves                                       |
+| an index            | any page it lists changes, arrives or leaves                                       |
+| the calculator      | the model table changes — it shows the same prices                                 |
+| PromptSpend It      | the words on `/receipt/` change (its components' text, its title, the copied text) |
+| an information page | its Markdown changes; the `updated` line is the review date it prints, not this    |
 
 Deliberately **not** material: `lastVerified`, which the sync moves every
 morning whether or not anything changed, the footer's catalog date, and anything
@@ -245,8 +248,8 @@ sync already runs before it commits; the date it records is the catalog's own
 twice on different days with the same catalog gives the same sitemap. Without
 `--fix` the script **fails** if the ledger has not recorded a page the build
 produces — otherwise that page would quietly be dated "today" on every build
-until somebody noticed. Entries are never removed. If you change the catalog or
-the page code by hand, run `--fix` and commit the file with your change.
+until somebody noticed. Entries are never removed. If you change the catalog,
+the page code or the words of an information page or `/receipt/` by hand, run `--fix` and commit the file with your change.
 
 ## Three constraints, each the reason for the next
 

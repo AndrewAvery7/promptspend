@@ -45,7 +45,9 @@ import { assertVideoCatalog } from '@/lib/video/types';
 import { buildVideoPages, videoLedgerPages } from '@/lib/seo/video-pages';
 import { buildPages, isoDate, ledgerPages, COMPARISON_GROWTH_FROZEN } from '@/lib/seo/pages';
 import { ledgerDrift, updateLedger } from '@/lib/seo/ledger';
+import { siteFaq } from '@/lib/seo/faq';
 import { LEDGER_FILE, readLedger, writeLedger } from './lib/page-ledger';
+import { writtenPages } from './lib/written-pages';
 import { siteDate } from './lib/site-date';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -101,6 +103,8 @@ const imageCatalog = imageRaw;
 const videoRaw: unknown = JSON.parse(await readFile(resolve(ROOT, 'public/data/video.json'), 'utf8'));
 assertVideoCatalog(videoRaw);
 const videoCatalog = videoRaw;
+// And the pages written by hand, whose dates nobody has to remember to type.
+const handWritten = await writtenPages(ROOT, siteFaq());
 let ledger = await readLedger();
 
 /* ── The page ledger ──
@@ -130,11 +134,12 @@ if (FIX_LEDGER) {
     videoLedgerPages(buildVideoPages(videoCatalog, { ledger: withImages })),
     videoCatalog.generatedAt.slice(0, 10),
   );
-  if (JSON.stringify(withVideo) !== JSON.stringify(ledger)) {
-    await writeLedger(withVideo);
+  const withWritten = updateLedger(withVideo, handWritten, isoDate(asOf));
+  if (JSON.stringify(withWritten) !== JSON.stringify(ledger)) {
+    await writeLedger(withWritten);
     console.log(`  rewrote ${LEDGER_FILE}`);
   }
-  ledger = withVideo;
+  ledger = withWritten;
 }
 
 const set = buildPages(catalog, { asOf, ledger, maxComparisons: COMPARISON_GROWTH_FROZEN });
@@ -156,7 +161,7 @@ if (models + providers + comparisons + INDEXES !== total) {
 
 const imagePages = imageLedgerPages(buildImagePages(imageCatalog, { ledger }));
 const videoPages = videoLedgerPages(buildVideoPages(videoCatalog, { ledger }));
-const drift = ledgerDrift(ledger, [...ledgerPages(set), ...imagePages, ...videoPages]);
+const drift = ledgerDrift(ledger, [...ledgerPages(set), ...imagePages, ...videoPages, ...handWritten]);
 if (drift.length > 0) {
   fail(
     `${LEDGER_FILE} has not recorded ${drift.length} page(s) as built today (${drift.slice(0, 3).join(', ')}${drift.length > 3 ? ', …' : ''}). ` +

@@ -90,7 +90,7 @@ jobs:
 - GitHub gives a pull request from a fork a read-only token, so there the table
   is only in the job summary. The budget still applies.
 
-_New in December 2026: it needs an `action-v1` tag from after that date._
+_New in December 2026. `action-v1` has included it since December 30._
 
 ## Inputs
 
