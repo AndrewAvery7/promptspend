@@ -6,7 +6,7 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const flows = globSync('apps/mobile/maestro/**/*.yaml');
 
 /** The app's source as one line, with `{expressions}` left as they are. */
-const source = globSync('apps/mobile/src/**/*.tsx')
+const source = globSync('apps/mobile/src/**/*.{ts,tsx}')
   .filter((file) => !file.includes('__tests__'))
   .map(read)
   .join('\n')
@@ -14,21 +14,22 @@ const source = globSync('apps/mobile/src/**/*.tsx')
 
 /** Labels put together at run time or drawn by the phone, with why each is fine. */
 const COMPOSED: Record<string, string> = {
-  'STEP 1 OF 3': 'STEP {step + 1} OF 3',
-  'STEP 2 OF 3': 'STEP {step + 1} OF 3',
-  'STEP 3 OF 3': 'STEP {step + 1} OF 3',
-  'STEP .*': 'STEP {step + 1} OF 3',
-  '.* per month, .*': ' per month, ${cheapest.model.displayName}`',
-  'Estimate · .*': '`Estimate · ${shortDate(new Date())}`',
-  'More actions for Estimate .*': '`More actions for ${scenario.name}`',
-  'GPT-5\\.4, OpenAI.*': '`${item.displayName}, ${catalog.providerName(item)}',
+  'Prices (last )?checked .*': 'Prices checked today',
+  'What are you building\\?': 'What are you building?',
+  '1, .* a month, cheapest':
+    '`${index + 1}, ${model.displayName}, ${company}, ${formatMoney(scaled.perMonth)} a month, ${',
+  'Model: .*\\. Change': '`Model: ${selectedModel.displayName}. Change`',
+  'Get price alerts for these models':
+    "`Get price alerts for ${rows.length === 1 ? 'this model' : 'these models'}`",
+  'Saved as .*': '`Saved as ${saved.name}`',
+  'More actions for .* estimate': '`More actions for ${scenario.name}`',
+  '.* estimate, .* a day · .*': '} a day`, savedOn(scenario.savedAt)',
+  'GPT-5\\.4, OpenAI.*': '`${model.displayName}, ${catalog.providerName(model)}',
   '12 tokens, exact, for GPT-5\\.4': '`${tokens} tokens, exact, for ${modelName}`',
   // Whichever of the two the page shows; the test build gets the second.
   'Email Alert Center|Alert service unavailable': 'Alert service unavailable',
   'System prompt text': 'accessibilityLabel={`${label} text`}',
   '1,?234': 'value={numericValue}',
-  // Android's own dialog button, which React Native labels.
-  '(?i)ok': 'Alert.alert(',
 };
 
 function selectors(flow: string): string[] {

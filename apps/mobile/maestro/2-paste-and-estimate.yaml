@@ -8,9 +8,9 @@ name: Paste a prompt and read the estimate
     visible: 'Live estimate\..*'
     timeout: 30000
 - scrollUntilVisible:
-    element: '.*, selected model\. Change'
+    element: 'Model: .*\. Change'
     direction: DOWN
-- tapOn: '.*, selected model\. Change'
+- tapOn: 'Model: .*\. Change'
 - tapOn: 'Search models'
 - inputText: 'gpt-5.4'
 - hideKeyboard
@@ -18,9 +18,7 @@ name: Paste a prompt and read the estimate
 - scrollUntilVisible:
     element: 'Paste text'
     direction: DOWN
-- tapOn:
-    text: 'Paste text'
-    index: 0
+- tapOn: 'Paste text'
 - tapOn: 'System prompt text'
 - inputText: 'You are a support agent. Answer in two short sentences.'
 # The field stays in sight above the keyboard, and the count is under it.

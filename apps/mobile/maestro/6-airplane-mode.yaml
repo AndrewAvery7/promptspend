@@ -7,7 +7,7 @@ name: Reopen in airplane mode
 - launchApp
 # Yesterday's or today's saved prices, not a spinner.
 - extendedWaitUntil:
-    visible: 'THE RECEIPTS BEHIND THE RATES'
+    visible: 'Edit estimate'
     timeout: 20000
 - tapOn: 'Estimate one model'
 - extendedWaitUntil:

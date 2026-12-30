@@ -1,14 +1,9 @@
-import {
-  Catalog,
-  compareModels,
-  computeCost,
-  scaleCost,
-  type Model,
-  type PricingCatalog,
-} from '@promptspend/core';
+import { Catalog, compareModels, priceModel, type Model, type PricingCatalog } from '@promptspend/core';
 
 import { waysToPayLess } from '../WaysToPay';
 import { DEFAULT_WORKLOAD } from '@/state/useLaunchState';
+
+jest.mock('expo-router', () => ({ useRouter: jest.fn() }));
 
 const day = new Date('2026-08-31T12:00:00Z');
 const model = (id: string, providerId: string, output: number, more: Partial<Model> = {}) => ({
@@ -39,10 +34,8 @@ const catalog = new Catalog({
   ],
 } as PricingCatalog);
 // The second argument is a day, as in the app: a caller that passes a list position by mistake fails here.
-const priceOf = (item: Model, on: Date = day) => {
-  const breakdown = computeCost(item, DEFAULT_WORKLOAD, { asOf: new Date(on.getTime()) });
-  return { breakdown, model: item, scaled: scaleCost(breakdown.total, DEFAULT_WORKLOAD) };
-};
+const priceOf = (item: Model, on: Date = day) =>
+  priceModel(item, DEFAULT_WORKLOAD, DEFAULT_WORKLOAD, { asOf: new Date(on.getTime()) });
 const compared = (...ids: string[]) =>
   compareModels(
     ids.map((id) => catalog.get(id)!),
