@@ -20,7 +20,7 @@ export interface CheckedBill {
   /** Names in the file the catalog does not have, and so could not price. */
   unknown: string[];
   expected: number;
-  /** All the priced tokens on one other model: the cheapest from each of three vendors. */
+  /** All the priced tokens on one other model, where that costs less: the cheapest from each of three vendors. */
   alternatives: { model: Model; cost: number }[];
 }
 
@@ -82,6 +82,8 @@ export function checkUsage(catalog: Catalog, { lines }: ParsedUsage, asOf = new 
     });
   }
 
+  const expected = checked.reduce((sum, line) => sum + line.expected, 0);
+
   // One model for everything has to be as capable as the most capable one used.
   const best = checked
     .filter(({ model }) => model.capabilityIndex !== undefined)
@@ -94,6 +96,7 @@ export function checkUsage(catalog: Catalog, { lines }: ParsedUsage, asOf = new 
       model,
       cost: checked.reduce((sum, { line }) => sum + costOn(model, line).cost, 0),
     }))
+    .filter(({ cost }) => cost < expected)
     .sort((a, b) => a.cost - b.cost)
     .filter(({ model }) => !vendors.has(model.providerId) && vendors.add(model.providerId))
     .slice(0, 3);
@@ -101,7 +104,7 @@ export function checkUsage(catalog: Catalog, { lines }: ParsedUsage, asOf = new 
   return {
     lines: checked.sort((a, b) => b.expected - a.expected),
     unknown: [...unknown],
-    expected: checked.reduce((sum, { expected }) => sum + expected, 0),
+    expected,
     alternatives,
   };
 }

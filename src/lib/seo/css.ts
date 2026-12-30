@@ -446,9 +446,13 @@ td.when { white-space: nowrap; }
 .tc .note { margin: 0.75rem 0 1rem; }
 /* The bill checker borrows the token counter's box and the estimators' fields. */
 .bc-file { display: block; width: 100%; min-height: 44px; margin: 0 0 1rem; font: inherit; color: var(--ink); }
+.bc-file::file-selector-button {
+  min-height: 40px; margin-right: 0.75rem; padding: 0.4rem 0.9rem; font: inherit; font-weight: 600; color: var(--accent);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+}
 .bc-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; }
-.bc-check { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
-.bc-check:hover { background: var(--accent); opacity: 0.92; }
+.bc .bc-check { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.bc .bc-check:hover { background: var(--accent); opacity: 0.92; }
 .bc-verdict { font-weight: 600; }
 #bc-result:not(:empty) { margin: 1.5rem 0; }
 #bc-sample { padding: 0.75rem 0.9rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; font-size: 0.9rem; }

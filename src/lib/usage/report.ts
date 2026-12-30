@@ -60,13 +60,19 @@ export function billReport(
       `Not in the total, because we do not list them: ${bill.unknown.join(', ')}.${billed === null ? '' : ' That alone can make the two bills differ.'}`,
     );
 
+  const swapped = bill.lines.reduce((sum, { expected, cheapest }) => sum + (cheapest?.cost ?? expected), 0);
+  if (swapped < bill.expected)
+    facts.push(
+      `With each model swapped for its cheapest alternative below, the same tokens come to ${formatMoney(swapped)}.`,
+    );
+
   const tables: BillTable[] = [
     {
       caption: 'What each model should have cost',
       head: ['Model', 'Tokens', 'Expected cost', 'Cheapest alternative'],
       rows: bill.lines.map(({ model, line, tokens, expected, cheapest }) => [
         `${model.displayName}${line.batch ? ' (batch)' : ''}`,
-        formatTokens(tokens),
+        formatTokens(tokens).replace(' tok', ''),
         formatMoney(expected),
         cheapest ? `${cheapest.model.displayName}, ${formatMoney(cheapest.cost)}` : 'None cheaper',
       ]),
@@ -79,9 +85,7 @@ export function billReport(
       rows: bill.alternatives.map(({ model, cost }) => [
         model.displayName,
         formatMoney(cost),
-        cost <= bill.expected
-          ? `${formatMoney(bill.expected - cost)} less`
-          : `${formatMoney(cost - bill.expected)} more`,
+        `${formatMoney(bill.expected - cost)} less`,
       ]),
     });
 

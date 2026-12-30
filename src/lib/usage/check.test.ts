@@ -49,8 +49,14 @@ describe('checking a bill', () => {
       ['a-small', 7, 'c-small', 3],
     ]);
     expect(bill.expected).toBeCloseTo(31.4, 9);
-    // Everything on B-BIG: 4M x $3 + 2M x $15 = $42. One model per vendor, so not B-OTHER.
-    expect(bill.alternatives.map(({ model, cost }) => [model.id, cost])).toEqual([['b-big', 42]]);
+    // Everything on B-BIG: 4M x $3 + 2M x $15 = $42, which is no saving.
+    expect(bill.alternatives).toEqual([]);
+  });
+
+  it('offers one model for everything only when that costs less, one from each vendor', () => {
+    // A-BIG: 2M x $4 + 1M x $20 = $28. B-BIG: $21. B-OTHER, at $22, is the same vendor.
+    const { alternatives } = check('model,input,output\na-big,2M,1M');
+    expect(alternatives.map(({ model, cost }) => [model.id, cost])).toEqual([['b-big', 21]]);
   });
 
   it('never suggests a model it has no score for, and says when none is cheaper', () => {

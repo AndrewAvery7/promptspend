@@ -59,7 +59,7 @@ export function initBillCheck(doc: Document = document, ask = inWorker): void {
     }
   }
 
-  function use(name: string | null, content: string | null): void {
+  function setSource(name: string | null, content: string | null): void {
     chosen = content;
     text!.placeholder = name === null ? prompt : `Using ${name}. Type here to use pasted text instead.`;
   }
@@ -68,7 +68,7 @@ export function initBillCheck(doc: Document = document, ask = inWorker): void {
     if (!picked) return;
     const content = await picked.text();
     text!.value = '';
-    use(picked.name, content);
+    setSource(picked.name, content);
     await check();
   }
 
@@ -76,7 +76,7 @@ export function initBillCheck(doc: Document = document, ask = inWorker): void {
     event.preventDefault();
     void check();
   });
-  text.addEventListener('input', () => use(null, null));
+  text.addEventListener('input', () => setSource(null, null));
   // Emptied, so choosing the same file again checks it again.
   file.addEventListener('change', () => void read(file.files?.[0]).then(() => (file.value = '')));
   form.addEventListener('dragover', (event) => event.preventDefault());
@@ -86,7 +86,7 @@ export function initBillCheck(doc: Document = document, ask = inWorker): void {
     void read(event.dataTransfer.files[0]);
   });
   doc.getElementById('bc-example')?.addEventListener('click', () => {
-    use(null, null);
+    setSource(null, null);
     text.value = doc.getElementById('bc-sample')?.textContent ?? '';
     void check();
   });
@@ -115,10 +115,11 @@ function drawnTable(doc: Document, { caption, head, rows }: BillTable): HTMLElem
   wrap.tabIndex = 0;
   const table = doc.createElement('table');
   table.append(element(doc, 'caption', caption, 'cap'));
-  // Every column but the names lines up on the right, as on the other tables.
+  // Amounts line up on the right, as on the other tables; anything in words wraps.
+  const amount = (at: number): boolean => rows.every((cells) => /^[$\d]/.test(cells[at]!));
   const row = (tag: string, cells: string[]): HTMLElement => {
     const tr = doc.createElement('tr');
-    tr.append(...cells.map((text, at) => element(doc, tag, text, at === 0 ? '' : 'num')));
+    tr.append(...cells.map((text, at) => element(doc, tag, text, amount(at) ? 'num' : '')));
     if (tag === 'th') for (const cell of tr.children) cell.setAttribute('scope', 'col');
     return tr;
   };
