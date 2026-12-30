@@ -34,7 +34,8 @@ const README = resolve(ROOT, 'README.md');
  * file's history. Each limit below is the measured size plus about two kilobytes.
  */
 const PAGES: Record<string, number> = {
-  'index.html': 91,
+  // 91 until 2026-12-30: the Evershipped badge in the footer (a measured 91.1).
+  'index.html': 92,
   'receipt/index.html': 76,
   'token-counter/index.html': 63,
   'claude-token-cost-calculator/index.html': 63,
