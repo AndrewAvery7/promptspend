@@ -216,7 +216,7 @@ function ReceiptContent() {
             </Card>
 
             <Card title="2. Copy the AI’s reply, then come back">
-              <Text style={ui.body}>The reply is read on this phone. It is not uploaded or saved.</Text>
+              <Text style={ui.body}>The reply is read on this device. It is not uploaded or saved.</Text>
               <View style={styles.buttons}>
                 <Button
                   icon="clipboard-outline"

@@ -63,6 +63,23 @@ export default tseslint.config(
     },
   },
   {
+    // The phone app runs this package too, and the iPhone's engine lacks parts
+    // of Intl. Plain U.S. grouping is the one thing every engine writes alike.
+    files: ['packages/core/src/**/*.ts'],
+    ignores: ['**/*.test.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'Identifier[name="Intl"]', message: 'Not all of Intl exists on an iPhone.' },
+        {
+          selector:
+            'CallExpression[callee.property.name=/^toLocale(Date|Time)?String$/]:not([arguments.0.value="en-US"])',
+          message: "Only toLocaleString('en-US') is safe on an iPhone.",
+        },
+      ],
+    },
+  },
+  {
     // These are CLIs: printing is the point.
     files: ['scripts/**/*.ts', 'tools/**/*.ts'],
     rules: { 'no-console': 'off' },

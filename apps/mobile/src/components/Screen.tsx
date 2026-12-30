@@ -51,7 +51,11 @@ interface ScreenProps {
   title: string;
 }
 
-/** The frame every tab shares: title row, page, pull to refresh, and the same margins. */
+/**
+ * The frame every tab shares: title row, page, pull to refresh, and the same
+ * margins. A page uses the whole width at every size, so nothing moves sideways
+ * from one tab to the next.
+ */
 export function Screen({
   after,
   children,
@@ -74,11 +78,7 @@ export function Screen({
   const { margin } = useScreenWidth();
   const page = (
     <ScrollView
-      contentContainerStyle={[
-        styles.content,
-        !side && styles.single,
-        { paddingLeft: margin, paddingRight: side ? 24 : margin },
-      ]}
+      contentContainerStyle={[styles.content, { paddingLeft: margin, paddingRight: side ? 24 : margin }]}
       contentInsetAdjustmentBehavior="automatic"
       keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"
@@ -112,13 +112,7 @@ export function Screen({
       <WebDocumentHead description={description} title={title} />
       <SafeAreaView edges={['top', 'right', 'left']} role="main" style={styles.safeArea}>
         <AboveKeyboard>
-          <View
-            style={[
-              styles.header,
-              !side && styles.single,
-              { paddingBottom: margin > 16 ? 8 : 0, paddingHorizontal: margin },
-            ]}
-          >
+          <View style={[styles.header, { paddingBottom: margin > 16 ? 8 : 0, paddingHorizontal: margin }]}>
             {header}
           </View>
           {side ? (
@@ -154,7 +148,7 @@ export function PriceGate() {
       <LiveView announce="Checking today’s prices">
         <Card>
           <ActivityIndicator color={theme.accent} />
-          <Text style={[ui.body, { textAlign: 'center' }]}>Checking today’s prices…</Text>
+          <Text style={[ui.body, { alignSelf: 'center' }]}>Checking today’s prices…</Text>
         </Card>
       </LiveView>
     );
@@ -199,8 +193,7 @@ export function PriceNotice() {
 function createStyles(theme: MobileTheme) {
   return StyleSheet.create({
     safeArea: { backgroundColor: theme.background, flex: 1 },
-    header: { alignSelf: 'center', width: '100%' },
-    single: { alignSelf: 'center', maxWidth: 784, width: '100%' },
+    header: { width: '100%' },
     content: { paddingBottom: 32 },
     group: { gap: 16 },
     lead: { marginBottom: 16 },

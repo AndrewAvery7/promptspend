@@ -53,7 +53,7 @@ describe('video model list', () => {
     expect(statusLabel(RETIRED_MODEL)).toBe('Retired by its vendor');
     expect(statusLabel(EDIT_ONLY_MODEL)).toBe('Edits video only');
     expect(statusLabel(RUNWAY_MODEL)).toBe('Preview');
-    expect(statusLabel(BYTEDANCE_MODEL)).toBe('Flagged for review');
+    expect(statusLabel(BYTEDANCE_MODEL)).toBe('We are double-checking this price');
     expect(statusLabel(GOOGLE_MODEL)).toBeNull();
   });
 });

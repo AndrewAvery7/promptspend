@@ -1,16 +1,13 @@
-import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, type ScrollViewInstance } from 'react-native';
 
-import { AboveKeyboard } from '@/components/AboveKeyboard';
 import { AppText as Text, TYPE_ROLES } from '@/components/AppText';
 import { ImageEstimator, ImageModelDetail, ImageModelList } from '@/components/ImagesSection';
-import { NumericDraftScopeProvider } from '@/components/NumericDraftScope';
-import { useScreenWidth } from '@/components/Screen';
-import { SectionSwitcher } from '@/components/SectionSwitcher';
+import { Screen, useScreenWidth } from '@/components/Screen';
+import { SearchButton } from '@/components/SearchButton';
+import { sectionSwitch } from '@/components/SectionSwitcher';
 import { ScreenHeader } from '@/components/ui';
-import { WebDocumentHead } from '@/components/WebDocumentHead';
 import {
   loadMobileImageCatalog,
   readSavedImageCatalog,
@@ -33,7 +30,6 @@ export default function ImagesScreen() {
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const router = useRouter();
-  const isFocused = useIsFocused();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const { from: fromParam, model: modelParam } = useLocalSearchParams<{
     from?: string;
@@ -42,7 +38,7 @@ export default function ImagesScreen() {
   const modelId = Array.isArray(modelParam) ? modelParam[0] : modelParam;
   // Opened from Prices it leads with the prices, and Text goes back there.
   const from = fromParam === 'prices' ? 'prices' : 'estimate';
-  const { margin } = useScreenWidth();
+  const { wide } = useScreenWidth();
   const [result, setResult] = useState<MobileImageCatalogResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -97,85 +93,60 @@ export default function ImagesScreen() {
     <ImageModelList catalog={current} onOpenModel={(id) => router.navigate(imageModelHref(id, from))} />
   );
 
+  const estimator = catalog && <ImageEstimator catalog={catalog} />;
+  const prices = catalog && list(catalog);
+  const [main, second] = from === 'prices' ? [prices, estimator] : [estimator, prices];
+  const sections = sectionSwitch(wide, 'images', from);
+
   return (
-    <NumericDraftScopeProvider active={isFocused}>
-      <WebDocumentHead
-        description="Image-generation API prices from every vendor's own page, with an estimator."
-        title={model ? `${model.displayName} image prices — PromptSpend` : 'AI image prices — PromptSpend'}
-      />
-      <SafeAreaView edges={['top', 'right', 'left']} role="main" style={styles.safeArea}>
-        <AboveKeyboard>
-          <View style={[styles.column, { paddingHorizontal: margin }]}>
-            <ScreenHeader title={from === 'prices' ? 'Prices' : 'Estimate'} />
-          </View>
-          <ScrollView
-            contentContainerStyle={[styles.column, styles.content, { paddingHorizontal: margin }]}
-            contentInsetAdjustmentBehavior="automatic"
-            keyboardDismissMode="on-drag"
-            keyboardShouldPersistTaps="handled"
-            ref={scrollRef}
-            refreshControl={
-              <RefreshControl
-                accessibilityLabel="Refresh image prices"
-                colors={[theme.accent]}
-                onRefresh={() => void refresh()}
-                refreshing={refreshing}
-                tintColor={theme.accent}
-              />
-            }
-            testID="images-scroll-view"
-          >
-            <SectionSwitcher current="images" from={from} />
+    <Screen
+      description="Image-generation API prices from every vendor's own page, with an estimator."
+      header={
+        <ScreenHeader
+          actions={<SearchButton />}
+          center={sections.center}
+          title={from === 'prices' ? 'Prices' : 'Estimate'}
+        />
+      }
+      lead={sections.lead}
+      onRefresh={() => void refresh()}
+      refreshLabel="Refresh image prices"
+      refreshing={refreshing}
+      scrollRef={scrollRef}
+      side={wide && !model ? second : undefined}
+      testID="images-scroll-view"
+      title={model ? `${model.displayName} image prices — PromptSpend` : 'AI image prices — PromptSpend'}
+    >
+      {result?.warning ? <LiveText style={styles.warning}>{result.warning}</LiveText> : null}
 
-            {result?.warning ? <LiveText style={styles.warning}>{result.warning}</LiveText> : null}
-
-            {!catalog ? (
-              <LiveView style={styles.gateCard}>
-                <Text accessibilityRole="header" style={styles.gateTitle}>
-                  {error ? 'We can’t get current image prices.' : 'Checking today’s image prices…'}
-                </Text>
-                {error ? <Text style={styles.gateText}>{error} Pull down to try again.</Text> : null}
-              </LiveView>
-            ) : model ? (
-              <ImageModelDetail
-                catalog={catalog}
-                model={model}
-                onBack={() =>
-                  router.navigate(from === 'prices' ? pricesSectionHref('images') : APP_ROUTES.images)
-                }
-              />
-            ) : (
-              <>
-                {modelId ? (
-                  <Text style={styles.warning}>
-                    That image model is not listed. Showing every model instead.
-                  </Text>
-                ) : null}
-                {from === 'prices' ? (
-                  <>
-                    {list(catalog)}
-                    <ImageEstimator catalog={catalog} />
-                  </>
-                ) : (
-                  <>
-                    <ImageEstimator catalog={catalog} />
-                    {list(catalog)}
-                  </>
-                )}
-              </>
-            )}
-          </ScrollView>
-        </AboveKeyboard>
-      </SafeAreaView>
-    </NumericDraftScopeProvider>
+      {!catalog ? (
+        <LiveView style={styles.gateCard}>
+          <Text accessibilityRole="header" style={styles.gateTitle}>
+            {error ? 'We can’t get current image prices.' : 'Checking today’s image prices…'}
+          </Text>
+          {error ? <Text style={styles.gateText}>{error} Pull down to try again.</Text> : null}
+        </LiveView>
+      ) : model ? (
+        <ImageModelDetail
+          catalog={catalog}
+          model={model}
+          onBack={() => router.navigate(from === 'prices' ? pricesSectionHref('images') : APP_ROUTES.images)}
+        />
+      ) : (
+        <>
+          {modelId ? (
+            <Text style={styles.warning}>That image model is not listed. Showing every model instead.</Text>
+          ) : null}
+          {main}
+          {!wide && second}
+        </>
+      )}
+    </Screen>
   );
 }
 
 function createStyles(theme: MobileTheme) {
   return StyleSheet.create({
-    safeArea: { backgroundColor: theme.background, flex: 1 },
-    column: { alignSelf: 'center', maxWidth: 784, width: '100%' },
-    content: { gap: 16, paddingBottom: 32 },
     warning: { color: theme.warning, ...TYPE_ROLES.caption, fontWeight: '600' },
     gateCard: {
       backgroundColor: theme.surface,

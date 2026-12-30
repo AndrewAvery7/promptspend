@@ -5,14 +5,11 @@ import { Alert, Pressable, StyleSheet, View, type ScrollViewInstance } from 'rea
 
 import { rankRows, type Model } from '@promptspend/core';
 
-import { AppFooter } from '@/components/AppFooter';
 import { AppText as Text } from '@/components/AppText';
-import { CostBar } from '@/components/CostBars';
-import { QualityNote } from '@/components/ComparisonResult';
+import { ComparisonResult, QualityNote } from '@/components/ComparisonResult';
 import { CostWarnings, EstimateDetails, EstimateResult } from '@/components/EstimateResult';
 import { FreshnessChip } from '@/components/FreshnessChip';
 import { TourTarget } from '@/components/GuidedTour';
-import { ContextualHelpLink } from '@/components/HelpCenter';
 import Icon from '@/components/Icon';
 import { useAnnounceTotal } from '@/components/Live';
 import { ModelNoticeCard } from '@/components/ModelNoticeCard';
@@ -22,7 +19,7 @@ import { SavingsPlaybook } from '@/components/SavingsPlaybook';
 import { ScenarioInsights } from '@/components/ScenarioInsights';
 import { PriceGate, PriceNotice, Screen, useScreenWidth } from '@/components/Screen';
 import { SearchButton } from '@/components/SearchButton';
-import { SectionSwitcher } from '@/components/SectionSwitcher';
+import { sectionSwitch } from '@/components/SectionSwitcher';
 import { SensitivityLab } from '@/components/SensitivityLab';
 import { ShareSheet } from '@/components/ShareSheet';
 import { Button, Card, IconButton, Row, ScreenHeader, SectionTitle, useUiStyles } from '@/components/ui';
@@ -30,7 +27,7 @@ import { ConversationCard, OptionsRow, TrafficCard } from '@/components/Workload
 import { formatMoney } from '@/lib/format';
 import { assertNumericDraftsValid } from '@/lib/numericDrafts';
 import { ratesLine } from '@/lib/pricingDisplay';
-import { APP_ROUTES, helpHref, savedScenariosHref, settingsHref } from '@/lib/routes';
+import { APP_ROUTES, savedScenariosHref, settingsHref } from '@/lib/routes';
 import type { SavingsLever } from '@/lib/savingsPlaybook';
 import type { SensitivityDraft } from '@/lib/sensitivity';
 import {
@@ -41,15 +38,15 @@ import {
 } from '@/lib/sharedScenarioLink';
 import { trackEvent } from '@/lib/usageStats';
 import { PauseLaunchState, useLaunchState } from '@/state/useLaunchState';
-import { useScenarioPricing, type PricedModel } from '@/state/useScenarioPricing';
+import { useSavings, useScenarioPricing, type PricedModel } from '@/state/useScenarioPricing';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 
 export { ScreenErrorBoundary as ErrorBoundary } from '@/components/ErrorScreen';
 
-/** `?paste=1` opens it ready for pasted text, from the first-run screen. */
+/** `?paste=1` opens it ready for pasted text, from the first-run screen; `?ways=1` at the ways to save. */
 export default function EstimateScreen() {
-  const params = useLocalSearchParams() as SharedScenarioParams & { paste?: string };
+  const params = useLocalSearchParams() as SharedScenarioParams & { paste?: string; ways?: string };
   const isFocused = useIsFocused();
   const launch = useLaunchState();
   const handledLink = useRef<string | null>(null);
@@ -88,25 +85,36 @@ export default function EstimateScreen() {
   // Every tab but the one in front keeps its last numbers until it is opened.
   return (
     <PauseLaunchState paused={!isFocused}>
-      <Estimate startPasting={params.paste === '1'} />
+      <Estimate showWays={params.ways === '1'} startPasting={params.paste === '1'} />
     </PauseLaunchState>
   );
 }
 
-function Estimate({ startPasting }: { startPasting: boolean }) {
+function Estimate({ showWays, startPasting }: { showWays: boolean; startPasting: boolean }) {
   const router = useRouter();
   const isFocused = useIsFocused();
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const { theme } = useMobileTheme();
+  const ui = useUiStyles();
   const { wide } = useScreenWidth();
   const launch = useLaunchState();
-  const { asOf, catalog, priceOf, rows, scenario, selected, selectedModel, settling } = useScenarioPricing();
-  const [picking, setPicking] = useState(false);
+  const pricing = useScenarioPricing();
+  const { asOf, catalog, priceOf, rows, selected, selectedModel, settled, settling } = pricing;
+  const levers = useSavings(pricing);
+  const [picking, setPicking] = useState<'compare' | 'single' | null>(null);
+  const [waysOpen, setWaysOpen] = useState(false);
+  const waysTop = useRef(0);
+  const sawWays = useRef(false);
+  useEffect(() => {
+    if (!showWays) sawWays.current = false;
+    if (!showWays || sawWays.current) return;
+    sawWays.current = true;
+    setWaysOpen(true);
+    scrollRef.current?.scrollTo?.({ animated: false, y: waysTop.current });
+    router.setParams({ ways: undefined });
+  }, [router, showWays]);
   const [sharing, setSharing] = useState(false);
   const [details, setDetails] = useState(false);
-  const { bar, save } = useSaveEstimate(selectedModel, selected?.scaled.perMonth, () =>
-    router.navigate(savedScenariosHref()),
-  );
+  const { bar, save } = useSaveEstimate(selectedModel, () => router.navigate(savedScenariosHref()));
   const monthlyCost = useCallback((model: Model, on?: Date) => priceOf(model, on).scaled.perMonth, [priceOf]);
   useAnnounceTotal(
     selectedModel && selected
@@ -147,51 +155,24 @@ function Estimate({ startPasting }: { startPasting: boolean }) {
     }));
   };
 
+  const sections = sectionSwitch(wide, 'text', 'estimate');
   const header = (
     <ScreenHeader
       actions={
         <>
           {selected && (
             <>
-              <IconButton
-                color={theme.accent}
-                icon="share-outline"
-                label="Share this estimate"
-                onPress={() => setSharing(true)}
-              />
-              <IconButton
-                color={theme.accent}
-                icon="bookmark-outline"
-                label="Save this estimate"
-                onPress={() => void save()}
-              />
+              <IconButton icon="share-outline" label="Share this estimate" onPress={() => setSharing(true)} />
+              <IconButton icon="bookmark-outline" label="Save this estimate" onPress={() => void save()} />
             </>
           )}
           <SearchButton />
         </>
       }
-      center={
-        wide ? (
-          <View style={styles.switch}>
-            <SectionSwitcher current="text" />
-          </View>
-        ) : undefined
-      }
+      center={sections.center}
       title="Estimate"
     />
   );
-  const playbook = selectedModel && (
-    <SavingsPlaybook
-      asOf={asOf}
-      comparisonRows={rows}
-      model={selectedModel}
-      onApply={applyLever}
-      promptInputs={launch.promptInputs}
-      scenario={scenario}
-      startOpen={wide}
-    />
-  );
-
   return (
     <Screen
       after={
@@ -203,11 +184,15 @@ function Estimate({ startPasting }: { startPasting: boolean }) {
                 <ModelSheet
                   asOf={asOf}
                   catalog={catalog}
-                  kind="single"
+                  kind={picking}
                   monthlyCost={monthlyCost}
-                  onChange={([id]) => id && launch.setSelectedId(id)}
-                  onClose={() => setPicking(false)}
-                  selectedIds={[selectedModel.id]}
+                  onClose={() => setPicking(null)}
+                  {...(picking === 'single'
+                    ? {
+                        onChange: ([id]: string[]) => id && launch.setSelectedId(id),
+                        selectedIds: [selectedModel.id],
+                      }
+                    : { onChange: launch.setComparisonIds, selectedIds: launch.comparisonIds })}
                 />
               )}
               {details && (
@@ -236,7 +221,7 @@ function Estimate({ startPasting }: { startPasting: boolean }) {
       }
       description="Estimate one LLM API workload with current prices and settings you can see."
       header={header}
-      lead={wide ? null : <SectionSwitcher current="text" />}
+      lead={sections.lead}
       pinned={
         selectedModel && selected && !wide ? (
           <TotalCard model={selectedModel} onPress={() => setDetails(true)} priced={selected} />
@@ -256,7 +241,13 @@ function Estimate({ startPasting }: { startPasting: boolean }) {
               <Button kind="primary" label="Save" onPress={() => void save()} style={styles.half} />
               <Button label="Share" onPress={() => setSharing(true)} style={styles.half} />
             </View>
-            <OtherModels rows={rows} selectedId={selectedModel.id} />
+            {rows.length > 0 && (
+              <View style={ui.section}>
+                <SectionTitle title="Same work on other models" />
+                <ComparisonResult catalog={catalog} onChange={() => setPicking('compare')} rows={rows} />
+                <QualityNote />
+              </View>
+            )}
           </>
         ) : undefined
       }
@@ -271,7 +262,7 @@ function Estimate({ startPasting }: { startPasting: boolean }) {
           {launch.modelNotice && (
             <ModelNoticeCard
               notice={launch.modelNotice}
-              onChoose={() => setPicking(true)}
+              onChoose={() => setPicking('single')}
               onDismiss={launch.dismissModelNotice}
             />
           )}
@@ -281,7 +272,7 @@ function Estimate({ startPasting }: { startPasting: boolean }) {
               accessibilityLabel={`Model: ${selectedModel.displayName}. Change`}
               chevron
               first
-              onPress={() => setPicking(true)}
+              onPress={() => setPicking('single')}
               title="Model"
               value={selectedModel.displayName}
               valueIsName
@@ -293,14 +284,26 @@ function Estimate({ startPasting }: { startPasting: boolean }) {
           </TourTarget>
           <TrafficCard />
           <OptionsRow priced={selected} />
-          {playbook}
+          <View
+            onLayout={(event) => {
+              waysTop.current = event.nativeEvent.layout.y;
+            }}
+          >
+            <SavingsPlaybook
+              levers={levers}
+              onApply={applyLever}
+              onToggle={wide ? undefined : () => setWaysOpen((open) => !open)}
+              open={waysOpen}
+              outputPasted={launch.promptInputs.output.mode === 'text'}
+            />
+          </View>
           <SensitivityLab
             asOf={asOf}
             key={`what-if-${selectedModel.id}`}
             model={selectedModel}
             onApply={applyPreview}
             promptInputs={launch.promptInputs}
-            scenario={scenario}
+            scenario={settled.scenario}
           />
           <ScenarioInsights
             onLearn={() => router.navigate(APP_ROUTES.learn)}
@@ -317,13 +320,8 @@ function Estimate({ startPasting }: { startPasting: boolean }) {
             }}
           />
           <FreshnessChip freshness={catalog.freshness()} pricesChangedOn={catalog.pricesLastChanged()} />
-          <ContextualHelpLink
-            label="How to use Estimate"
-            onPress={() => router.navigate(helpHref('estimate-overview'))}
-          />
         </>
       )}
-      <AppFooter />
     </Screen>
   );
 }
@@ -357,51 +355,9 @@ function TotalCard({ model, onPress, priced }: { model: Model; onPress: () => vo
   );
 }
 
-/** The compared models beside the estimate, on a wide screen. */
-function OtherModels({
-  rows,
-  selectedId,
-}: {
-  rows: ReturnType<typeof useScenarioPricing>['rows'];
-  selectedId: string;
-}) {
-  const router = useRouter();
-  const ui = useUiStyles();
-  const others = rows.filter((row) => row.model.id !== selectedId);
-  if (others.length === 0) return null;
-  const most = Math.max(...rows.map((row) => row.scaled.perMonth));
-  return (
-    <View style={ui.section}>
-      <SectionTitle
-        action={<Button kind="plain" label="Compare" onPress={() => router.navigate(APP_ROUTES.compare)} />}
-        title="Same work on other models"
-      />
-      <Card>
-        {others.map((row) => (
-          <View key={row.model.id} style={styles.other}>
-            <View
-              accessibilityLabel={`${row.model.displayName}, ${formatMoney(row.scaled.perMonth)} a month`}
-              accessible
-              style={styles.otherLine}
-            >
-              <Text style={[ui.rowTitle, ui.flex]}>{row.model.displayName}</Text>
-              <Text style={ui.rowNumber}>{formatMoney(row.scaled.perMonth)}</Text>
-            </View>
-            <CostBar best={row.isCheapest} length={most > 0 ? row.scaled.perMonth / most : 0} />
-          </View>
-        ))}
-      </Card>
-      <QualityNote />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  switch: { width: 320 },
   pair: { flexDirection: 'row', gap: 8 },
   half: { flex: 1 },
-  other: { gap: 6 },
-  otherLine: { alignItems: 'center', flexDirection: 'row', gap: 12 },
 });
 
 function createTotalStyles(theme: MobileTheme) {

@@ -1,7 +1,7 @@
 import { PLAIN_ASSUMPTIONS } from '@/lib/costAssumptions';
 import { act, cleanup, fireEvent, render } from '@testing-library/react-native';
 import { Catalog, DEFAULT_SHARE_RECEIPT, type PricingCatalog } from '@promptspend/core';
-import { Alert } from 'react-native';
+import { Alert, Dimensions, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import CompareScreen from '../compare';
@@ -223,15 +223,13 @@ describe('top-level route screens', () => {
     ['Home', HomeScreen, 'PromptSpend', /^\$[\d.,]+ a month, \$[\d.,]+ a conversation$/],
     ['Estimate', EstimateScreen, 'Estimate', /^Live estimate\. Claude Sonnet 5, \$/],
     ['Compare', CompareScreen, 'Compare', /^1, Claude Sonnet 5, Anthropic, \$/],
-    ['Prices', PricesScreen, 'Prices', /^Claude Sonnet 5, Anthropic · 1M context, /],
+    ['Prices', PricesScreen, 'Prices', /^Claude Sonnet 5, Anthropic · reads up to 1M tokens, /],
     ['Learn', LearnScreen, 'Learn', null],
     ['PromptSpend It', ReceiptScreen, 'PromptSpend It', null],
   ])('%s has one title and leads with its answer', async (_name, Screen, title, answer) => {
     const view = await render(inApp(Screen));
     expect(view.getByRole('header', { name: title })).toBeTruthy();
     if (answer) expect(view.getAllByLabelText(answer).length).toBeGreaterThan(0);
-    if (Screen === ReceiptScreen) return;
-    expect(view.getByText('Private by design · validated prices · no account required')).toBeTruthy();
   });
 
   test.each([
@@ -266,6 +264,106 @@ describe('top-level route screens', () => {
   });
 
   const renderHome = () => render(inApp(HomeScreen));
+
+  test('a tablet keeps every page at the same margins', async () => {
+    const size = { fontScale: 1, height: 1024, scale: 2, width: 1366 };
+    await act(async () => Dimensions.set({ screen: size, window: size }));
+    try {
+      for (const [Screen, id] of [
+        [HomeScreen, 'home-scroll-view'],
+        [EstimateScreen, 'estimate-scroll-view'],
+        [CompareScreen, 'compare-scroll-view'],
+        [PricesScreen, 'prices-scroll-view'],
+        [LearnScreen, 'learn-scroll-view'],
+      ] as const) {
+        const view = await render(inApp(Screen, 1366, 1024));
+        const page = StyleSheet.flatten(view.getByTestId(id).props.contentContainerStyle);
+        expect(page).toMatchObject({ paddingLeft: 32 });
+        // Nothing narrower than the page, or centered in it.
+        expect(page.maxWidth).toBeUndefined();
+        expect(page.alignSelf).toBeUndefined();
+        await cleanup();
+      }
+    } finally {
+      const phone = { fontScale: 2, height: 1334, scale: 2, width: 750 };
+      await act(async () => Dimensions.set({ screen: phone, window: phone }));
+    }
+  });
+
+  /** Six models: the one in use, a cheaper one from the same company, and four rivals. */
+  const crowded = (comparisonIds: string[]) => {
+    const priced = (id: string, providerId: string, input: number) => ({
+      ...PRICING.models[0]!,
+      displayName: id,
+      id,
+      pricing: { input, output: input * 5 },
+      providerId,
+    });
+    const models = [
+      priced('Mine', 'anthropic', 3),
+      priced('Sibling', 'anthropic', 0.4),
+      priced('Rival', 'other', 0.6),
+      priced('Third', 'other', 2),
+      priced('Fourth', 'other', 4),
+      priced('Fifth', 'other', 5),
+    ];
+    const state = launchState();
+    return {
+      ...state,
+      catalogResult: {
+        ...state.catalogResult,
+        catalog: new Catalog({
+          ...PRICING,
+          models,
+          providers: [...PRICING.providers, { country: 'US', id: 'other', name: 'Other' }],
+        }),
+      },
+      comparisonIds,
+      selectedId: 'Mine',
+      setComparisonIds: jest.fn(),
+    };
+  };
+
+  test('Home and Estimate name the same biggest saving, for the same amount', async () => {
+    mockLaunchState.mockReturnValue(crowded(['Mine', 'Rival', 'Third', 'Fourth']));
+    const home = await renderHome();
+    const first = home.getByText(/ a month less with Sibling$/).children.join('');
+    const amount = /^\$[\d.,]+/.exec(first)![0];
+    await cleanup();
+    const estimate = await render(inApp(EstimateScreen));
+    expect(estimate.getByText(`Up to ${amount} a month. Biggest saving first.`)).toBeTruthy();
+    await fireEvent.press(estimate.getByTestId('savings-playbook'));
+    expect(estimate.getByLabelText(`Switch to Sibling, saves ${amount} a month`)).toBeTruthy();
+  });
+
+  test('Compare asks which model to replace, and never offers the ones just asked for', async () => {
+    const state = crowded(['Mine', 'Rival', 'Third', 'Fourth']);
+    mockLaunchState.mockReturnValue(state);
+    mockParams = { swap: 'Mine,Sibling' };
+    const view = await render(inApp(CompareScreen));
+    expect(view.getByText('Replace which model?')).toBeTruthy();
+    const places = view.getAllByHintText('Puts Sibling in its place');
+    expect(places).toHaveLength(3);
+    await fireEvent.press(places[0]!);
+    expect(state.setComparisonIds).toHaveBeenCalledWith(['Mine', 'Sibling', 'Third', 'Fourth']);
+    expect(mockSetParams).toHaveBeenCalledWith({ swap: undefined });
+  });
+
+  test('Compare asks once for each model that does not fit, and canceling changes nothing', async () => {
+    const state = crowded(['Fifth', 'Rival', 'Third', 'Fourth']);
+    mockLaunchState.mockReturnValue(state);
+    mockParams = { swap: 'Mine,Sibling' };
+    const view = await render(inApp(CompareScreen));
+    await fireEvent.press(view.getAllByHintText('Puts Mine in its place')[0]!);
+    expect(mockSetParams).not.toHaveBeenCalled();
+    mockLaunchState.mockReturnValue({ ...state, comparisonIds: ['Mine', 'Rival', 'Third', 'Fourth'] });
+    await view.rerender(inApp(CompareScreen));
+    expect(view.getAllByHintText('Puts Sibling in its place')).toHaveLength(3);
+    state.setComparisonIds.mockClear();
+    await fireEvent.press(view.getByText('Cancel'));
+    expect(state.setComparisonIds).not.toHaveBeenCalled();
+    expect(mockSetParams).toHaveBeenCalledWith({ swap: undefined });
+  });
 
   test('Home waits for local hydration rather than claiming saved data is empty', async () => {
     mockLaunchState.mockReturnValue({ ...launchState(), hydrated: false });

@@ -1,142 +1,111 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '@/components/AppText';
 import Icon from '@/components/Icon';
 import { LiveText } from '@/components/Live';
-import { Button, Card, useUiStyles } from '@/components/ui';
-import { type ComparisonRow, type Model } from '@promptspend/core';
-
-import type { PromptInputState } from '@/lib/promptInput';
-import { workloadForModel } from '@/lib/promptInput';
-import { buildSavingsPlaybook, type SavingsLever } from '@/lib/savingsPlaybook';
-import { scenarioOptions, scenarioScale, type PricedScenario } from '@/state/useScenarioPricing';
-import { useMobileTheme } from '@/theme/useMobileTheme';
+import { Button, Card, Row, SectionTitle, useUiStyles } from '@/components/ui';
 import { formatMoney, formatPercent } from '@/lib/format';
+import type { SavingsLever } from '@/lib/savingsPlaybook';
+import { useMobileTheme } from '@/theme/useMobileTheme';
 
 interface SavingsPlaybookProps {
-  /** The day the rest of the screen is priced on. */
-  asOf: Date;
-  comparisonRows: readonly ComparisonRow[];
-  model: Model;
+  levers: readonly SavingsLever[];
   onApply: (lever: SavingsLever) => void;
-  promptInputs: PromptInputState;
-  /** Open from the start where there is room for it. */
-  startOpen?: boolean;
-  scenario: PricedScenario;
+  /** Left out where there is room for the whole list. */
+  onToggle?: () => void;
+  open: boolean;
+  /** The answer is pasted text, so its length cannot be changed from here. */
+  outputPasted: boolean;
 }
 
-export function SavingsPlaybook({
-  asOf,
-  comparisonRows,
-  model,
-  onApply,
-  promptInputs,
-  startOpen = false,
-  scenario,
-}: SavingsPlaybookProps) {
+/** One line an idea. Tapping it says what it means and offers to try it. */
+export function SavingsPlaybook({ levers, onApply, onToggle, open, outputPasted }: SavingsPlaybookProps) {
   const { theme } = useMobileTheme();
   const ui = useUiStyles();
-  const [open, setOpen] = useState(startOpen);
-  const [expanded, setExpanded] = useState(false);
-  const { workload } = scenario;
-  const effectiveWorkload = useMemo(
-    () => workloadForModel(model, promptInputs, workload),
-    [model, promptInputs, workload],
-  );
-  const levers = useMemo(
-    () =>
-      buildSavingsPlaybook({
-        comparisonRows,
-        model,
-        options: scenarioOptions(scenario, asOf),
-        scale: scenarioScale(scenario),
-        workload: effectiveWorkload,
-      }),
-    [asOf, comparisonRows, effectiveWorkload, model, scenario],
-  );
-
+  const [openId, setOpenId] = useState<string | null>(null);
   if (levers.length === 0) return null;
-  const visibleLevers = expanded ? levers : levers.slice(0, 3);
   const count = `${levers.length} ${levers.length === 1 ? 'way' : 'ways'} to cut this cost`;
-  const most = `up to ${formatMoney(levers[0]!.monthlySavings)} a month`;
+  const most = formatMoney(levers[0]!.monthlySavings);
 
+  const list = levers.map((lever, index) => {
+    const shown = openId === lever.id;
+    const blocked = lever.kind === 'output' && outputPasted;
+    const act = lever.kind === 'model' ? 'Use this model' : 'Try it';
+    return (
+      <View key={lever.id} style={(index > 0 || onToggle) && ui.rowLine}>
+        <Row
+          accessibilityHint={shown ? 'Hides what it means' : 'Shows what it means'}
+          accessibilityLabel={`${lever.title}, saves ${formatMoney(lever.monthlySavings)} a month`}
+          accessibilityState={{ expanded: shown }}
+          first
+          onPress={() => setOpenId(shown ? null : lever.id)}
+          title={lever.title}
+          trailing={<Icon color={theme.mutedText} name={shown ? 'chevron-up' : 'chevron-down'} size={18} />}
+          value={`−${formatMoney(lever.monthlySavings)}`}
+          valueColor={theme.savings}
+        />
+        {shown && (
+          <View style={styles.more}>
+            <Text style={ui.note}>
+              {lever.detail} That is {formatPercent(lever.percentSavings)} less, or{' '}
+              {formatMoney(lever.annualSavings)} a year.
+            </Text>
+            <Text style={ui.note}>{lever.caution}</Text>
+            {blocked && (
+              <LiveText accessibilityRole="alert" style={[ui.note, { color: theme.warning }]}>
+                Your answer is pasted text. Switch to Type counts first to try this.
+              </LiveText>
+            )}
+            <Button
+              accessibilityHint="Changes the estimate. You can change it back."
+              accessibilityLabel={`${act}: ${lever.title}`}
+              disabled={blocked}
+              kind="plain"
+              label={act}
+              onPress={() => onApply(lever)}
+              style={styles.button}
+            />
+          </View>
+        )}
+      </View>
+    );
+  });
+
+  if (!onToggle) {
+    return (
+      <View style={ui.section}>
+        <SectionTitle
+          action={<Text style={ui.note}>Each on its own, a month</Text>}
+          title="Ways to cut this cost"
+        />
+        <Card flush>{list}</Card>
+      </View>
+    );
+  }
   return (
     <Card flush>
       <Pressable
-        accessibilityLabel={`${count}, ${most}`}
+        accessibilityLabel={`${count}, up to ${most} a month`}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        onPress={() => setOpen((current) => !current)}
+        onPress={onToggle}
         style={({ pressed }) => [ui.row, pressed && ui.rowPressed]}
         testID="savings-playbook"
       >
         <Icon color={theme.savings} name="trending-down-outline" size={22} />
         <View style={ui.flex}>
           <Text style={ui.rowTitle}>{count}</Text>
-          <Text style={ui.note}>
-            {most[0]!.toUpperCase()}
-            {most.slice(1)}. Biggest saving first.
-          </Text>
+          <Text style={ui.note}>Up to {most} a month. Biggest saving first.</Text>
         </View>
         <Icon color={theme.mutedText} name={open ? 'chevron-up' : 'chevron-down'} size={18} />
       </Pressable>
-      {open &&
-        visibleLevers.map((lever) => {
-          const blocked = lever.kind === 'output' && promptInputs.output.mode === 'text';
-          return (
-            <View key={lever.id} style={[ui.rowLine, styles.lever]}>
-              <View style={styles.head}>
-                <Text style={[ui.rowTitle, ui.flex]}>{lever.title}</Text>
-                <Text
-                  accessibilityLabel={`Saves ${formatMoney(lever.monthlySavings)} a month`}
-                  style={[ui.rowNumber, { color: theme.savings }]}
-                >
-                  −{formatMoney(lever.monthlySavings)}
-                </Text>
-              </View>
-              <Text style={ui.note}>
-                {lever.basis} That is {formatPercent(lever.percentSavings)} less, or{' '}
-                {formatMoney(lever.annualSavings)} a year.
-              </Text>
-              <Text style={ui.note}>{lever.caution}</Text>
-              {blocked && (
-                <LiveText accessibilityRole="alert" style={[ui.note, { color: theme.warning }]}>
-                  Your answer is pasted text. Switch to Type counts first to try this.
-                </LiveText>
-              )}
-              <Button
-                accessibilityHint="Changes the estimate. You can change it back."
-                accessibilityLabel={`${lever.kind === 'model' ? 'Use this model' : 'Try it'}: ${lever.title}`}
-                disabled={blocked}
-                kind="plain"
-                label={lever.kind === 'model' ? 'Use this model' : 'Try it'}
-                onPress={() => onApply(lever)}
-                style={styles.button}
-              />
-            </View>
-          );
-        })}
-      {open && levers.length > 3 && (
-        <View style={ui.rowLine}>
-          <Button
-            accessibilityState={{ expanded }}
-            kind="plain"
-            label={
-              expanded
-                ? 'Show the top three'
-                : `Show ${levers.length - 3} more ${levers.length === 4 ? 'idea' : 'ideas'}`
-            }
-            onPress={() => setExpanded((current) => !current)}
-          />
-        </View>
-      )}
+      {open && list}
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  lever: { gap: 4, padding: 16, paddingBottom: 4 },
-  head: { flexDirection: 'row', gap: 12 },
+  more: { gap: 4, paddingHorizontal: 16 },
   button: { alignSelf: 'flex-start', paddingHorizontal: 0 },
 });

@@ -6,6 +6,7 @@ import {
   formatContext,
   formatCount,
   formatDay,
+  formatGap,
   formatMoney,
   formatRate,
   formatShortDay,
@@ -119,7 +120,7 @@ export function CompareView({
             {priciest && priciest.multipleOfCheapest !== null && priciest.multipleOfCheapest > 1 && (
               <p className="hero__aside-note">
                 <b>{priciest.model.displayName}</b> costs {Math.round(priciest.multipleOfCheapest)}× the
-                cheapest here — {formatMoney(priciest.deltaPerMonth)} more a month.
+                cheapest here — {formatGap(priciest.scaled.perMonth, rows[0]!.scaled.perMonth)} more a month.
               </p>
             )}
             <p className="hero__aside-note">

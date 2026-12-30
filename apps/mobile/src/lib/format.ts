@@ -47,7 +47,10 @@ export function regional(text: string): string {
 }
 
 export const decimalSeparator = (): string => marks().decimal;
+export const groupSeparator = (): string => marks().group;
 export const formatMoney = (dollars: number): string => regional(core.formatMoney(dollars));
+/** The gap between two amounts as printed, so it adds up for whoever subtracts them. */
+export const formatGap = (left: number, right: number): string => regional(core.formatGap(left, right));
 export const formatRate = (perMillion: number): string => regional(core.formatRate(perMillion));
 /** At least two decimals, for prices read down a list. */
 export const formatRateColumn = (perMillion: number): string => regional(core.formatRateColumn(perMillion));
@@ -64,10 +67,12 @@ export const formatNumber = (value: number): string =>
 export function formatDay(isoDate: string): string {
   const [year, month, day] = isoDate.split('-').map(Number);
   if (!year || !month || !day) return isoDate;
-  return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' }).format(
-    new Date(year, month - 1, day),
-  );
+  return formatShortDate(new Date(year, month - 1, day));
 }
+
+/** "Dec 27", for a day in the current year. */
+export const formatShortDate = (date: Date): string =>
+  new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' }).format(date);
 
 export const formatDate = (date: Date): string =>
   new Intl.DateTimeFormat(locale(), { dateStyle: 'medium' }).format(date);

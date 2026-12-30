@@ -35,7 +35,7 @@ export const GUIDED_TOUR_STEPS: readonly GuidedTourStep[] = [
     section: 'Estimate',
     targetId: 'estimate-workload',
     title: 'Describe one conversation',
-    body: 'Choose a model, type token counts or paste real text, then set the turns and the traffic. The cost at the top changes as you type. Text you paste stays on this phone.',
+    body: 'Choose a model, type token counts or paste real text, then set the turns and the traffic. The cost at the top changes as you type. Text you paste stays on this device.',
   },
   {
     id: 'compare',

@@ -36,6 +36,14 @@ jest.mock('@/theme/useMobileTheme', () => {
   return { useMobileTheme: () => ({ isDark: false, theme: createMobileTheme(false, 'cobalt', 'cool') }) };
 });
 
+// The frame is shared with every tab; what it needs from the app is not under test here.
+jest.mock('@/state/useLaunchState', () => ({
+  ...jest.requireActual('@/state/useLaunchState'),
+  useLaunchState: () => ({ catalogResult: null, refreshing: false }),
+}));
+
+jest.mock('@/components/SearchButton', () => ({ SearchButton: () => null }));
+
 jest.mock('@/components/WebDocumentHead', () => ({ WebDocumentHead: () => null }));
 
 /** Per-token wording: never on a video screen, which prices by the second. */
@@ -148,7 +156,9 @@ describe('Video screen', () => {
     await waitFor(() => expect(view.getByTestId('video-model-detail')).toBeTruthy());
     expect(view.getByText('How we worked it out')).toBeTruthy();
     expect(view.getByText(BYTEDANCE_MODEL.prices[1]!.working!)).toBeTruthy();
-    expect(view.getByText(/Flagged for review: The vendor page and its calculator disagree/)).toBeTruthy();
+    expect(
+      view.getByText(/We are double-checking this price: The vendor page and its calculator disagree/),
+    ).toBeTruthy();
     expect(view.getAllByText('720p · Sound not priced apart')).toHaveLength(1);
     expect(allText(view.toJSON())).not.toMatch(PER_TOKEN);
   });
@@ -177,9 +187,9 @@ describe('Video screen', () => {
     await fireEvent.press(view.getByText('Change models'));
     await fireEvent.press(view.getByText('Edit'));
     expect(view.getByText('Models (3 of 4)')).toBeTruthy();
-    expect(view.getByText('$80.00/mo')).toBeTruthy();
-    expect(view.getByText('$112.00/mo')).toBeTruthy();
-    expect(view.getByText('$202.40/mo')).toBeTruthy();
+    expect(view.getByText('$80.00 a month')).toBeTruthy();
+    expect(view.getByText('$112.00 a month')).toBeTruthy();
+    expect(view.getByText('$202.40 a month')).toBeTruthy();
     expect(view.getByText('$0.10 a second · $0.80 a clip · $960.00 a year')).toBeTruthy();
     expect(view.queryByTestId(`pick-${RETIRED_MODEL.id}`)).toBeNull();
     expect(view.queryByTestId(`pick-${EDIT_ONLY_MODEL.id}`)).toBeNull();
@@ -188,17 +198,17 @@ describe('Video screen', () => {
 
     await fireEvent.press(view.getByTestId('sound-off'));
     // Veo's silent 720p price is $0.08: 100 x 8 x 0.08 = $64.
-    expect(view.getByText('$64.00/mo')).toBeTruthy();
+    expect(view.getByText('$64.00 a month')).toBeTruthy();
 
     await fireEvent.press(view.getByTestId('sound-on'));
     await fireEvent.press(view.getByTestId('resolution-4K'));
-    expect(view.getByText('$240.00/mo')).toBeTruthy();
+    expect(view.getByText('$240.00 a month')).toBeTruthy();
     expect(view.getAllByText('no price listed at 4K with sound')).toHaveLength(2);
 
     await fireEvent.press(view.getByTestId('resolution-720p'));
     await fireEvent.changeText(view.getByLabelText('Input video per clip'), '2');
     // xAI charges $0.05 per input second: 100 x (8 x 0.14 + 2 x 0.05) = $122.
-    expect(view.getByText('$122.00/mo')).toBeTruthy();
+    expect(view.getByText('$122.00 a month')).toBeTruthy();
     expect(view.getAllByText('no input-video price listed; not included').length).toBe(2);
 
     await fireEvent.press(view.getByTestId(`pick-${GOOGLE_MODEL.id}`));

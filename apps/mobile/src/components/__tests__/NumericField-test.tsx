@@ -48,6 +48,29 @@ describe('NumericField', () => {
     expect(onChange).toHaveBeenLastCalledWith(1.5);
   });
 
+  test('writes a whole number with its separator, and still reads it while it is being edited', async () => {
+    const { onChange, screen } = await renderField({ max: 100000, min: 0, step: 1, value: 1200 });
+    const input = screen.getByLabelText('Reasoning multiplier');
+    expect(input.props.value).toBe('1,200');
+
+    await fireEvent(input, 'focus');
+    await fireEvent.changeText(input, '1,2000');
+    expect(onChange).toHaveBeenLastCalledWith(12000);
+    await fireEvent.changeText(input, '1,200');
+    await fireEvent.changeText(input, '1,20');
+    expect(onChange).toHaveBeenLastCalledWith(120);
+    await fireEvent(input, 'blur');
+    expect(input.props.value).toBe('120');
+  });
+
+  test('does not read a pasted "1,5" as fifteen', async () => {
+    const { onChange, screen } = await renderField({ max: 100000, min: 0, step: 1, value: 1200 });
+    const input = screen.getByLabelText('Reasoning multiplier');
+    await fireEvent(input, 'focus');
+    await fireEvent.changeText(input, '1,5');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   test('normalizes a comma decimal separator', async () => {
     const { onChange, screen } = await renderField();
     const input = screen.getByLabelText('Reasoning multiplier');

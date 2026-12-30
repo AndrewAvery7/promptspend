@@ -1,16 +1,13 @@
-import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, type ScrollViewInstance } from 'react-native';
 
-import { AboveKeyboard } from '@/components/AboveKeyboard';
 import { AppText as Text, TYPE_ROLES } from '@/components/AppText';
 import { VideoEstimator, VideoModelDetail, VideoModelList } from '@/components/VideoSection';
-import { NumericDraftScopeProvider } from '@/components/NumericDraftScope';
-import { useScreenWidth } from '@/components/Screen';
-import { SectionSwitcher } from '@/components/SectionSwitcher';
+import { Screen, useScreenWidth } from '@/components/Screen';
+import { SearchButton } from '@/components/SearchButton';
+import { sectionSwitch } from '@/components/SectionSwitcher';
 import { ScreenHeader } from '@/components/ui';
-import { WebDocumentHead } from '@/components/WebDocumentHead';
 import {
   loadMobileVideoCatalog,
   readSavedVideoCatalog,
@@ -33,7 +30,6 @@ export default function VideoScreen() {
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const router = useRouter();
-  const isFocused = useIsFocused();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const { from: fromParam, model: modelParam } = useLocalSearchParams<{
     from?: string;
@@ -42,7 +38,7 @@ export default function VideoScreen() {
   const modelId = Array.isArray(modelParam) ? modelParam[0] : modelParam;
   // Opened from Prices it leads with the prices, and Text goes back there.
   const from = fromParam === 'prices' ? 'prices' : 'estimate';
-  const { margin } = useScreenWidth();
+  const { wide } = useScreenWidth();
   const [result, setResult] = useState<MobileVideoCatalogResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -97,85 +93,60 @@ export default function VideoScreen() {
     <VideoModelList catalog={current} onOpenModel={(id) => router.navigate(videoModelHref(id, from))} />
   );
 
+  const estimator = catalog && <VideoEstimator catalog={catalog} />;
+  const prices = catalog && list(catalog);
+  const [main, second] = from === 'prices' ? [prices, estimator] : [estimator, prices];
+  const sections = sectionSwitch(wide, 'video', from);
+
   return (
-    <NumericDraftScopeProvider active={isFocused}>
-      <WebDocumentHead
-        description="Video-generation API prices per second from every vendor's own page, with an estimator."
-        title={model ? `${model.displayName} video prices — PromptSpend` : 'AI video prices — PromptSpend'}
-      />
-      <SafeAreaView edges={['top', 'right', 'left']} role="main" style={styles.safeArea}>
-        <AboveKeyboard>
-          <View style={[styles.column, { paddingHorizontal: margin }]}>
-            <ScreenHeader title={from === 'prices' ? 'Prices' : 'Estimate'} />
-          </View>
-          <ScrollView
-            contentContainerStyle={[styles.column, styles.content, { paddingHorizontal: margin }]}
-            contentInsetAdjustmentBehavior="automatic"
-            keyboardDismissMode="on-drag"
-            keyboardShouldPersistTaps="handled"
-            ref={scrollRef}
-            refreshControl={
-              <RefreshControl
-                accessibilityLabel="Refresh video prices"
-                colors={[theme.accent]}
-                onRefresh={() => void refresh()}
-                refreshing={refreshing}
-                tintColor={theme.accent}
-              />
-            }
-            testID="video-scroll-view"
-          >
-            <SectionSwitcher current="video" from={from} />
+    <Screen
+      description="Video-generation API prices per second from every vendor's own page, with an estimator."
+      header={
+        <ScreenHeader
+          actions={<SearchButton />}
+          center={sections.center}
+          title={from === 'prices' ? 'Prices' : 'Estimate'}
+        />
+      }
+      lead={sections.lead}
+      onRefresh={() => void refresh()}
+      refreshLabel="Refresh video prices"
+      refreshing={refreshing}
+      scrollRef={scrollRef}
+      side={wide && !model ? second : undefined}
+      testID="video-scroll-view"
+      title={model ? `${model.displayName} video prices — PromptSpend` : 'AI video prices — PromptSpend'}
+    >
+      {result?.warning ? <LiveText style={styles.warning}>{result.warning}</LiveText> : null}
 
-            {result?.warning ? <LiveText style={styles.warning}>{result.warning}</LiveText> : null}
-
-            {!catalog ? (
-              <LiveView style={styles.gateCard}>
-                <Text accessibilityRole="header" style={styles.gateTitle}>
-                  {error ? 'We can’t get current video prices.' : 'Checking today’s video prices…'}
-                </Text>
-                {error ? <Text style={styles.gateText}>{error} Pull down to try again.</Text> : null}
-              </LiveView>
-            ) : model ? (
-              <VideoModelDetail
-                catalog={catalog}
-                model={model}
-                onBack={() =>
-                  router.navigate(from === 'prices' ? pricesSectionHref('video') : APP_ROUTES.video)
-                }
-              />
-            ) : (
-              <>
-                {modelId ? (
-                  <Text style={styles.warning}>
-                    That video model is not listed. Showing every model instead.
-                  </Text>
-                ) : null}
-                {from === 'prices' ? (
-                  <>
-                    {list(catalog)}
-                    <VideoEstimator catalog={catalog} />
-                  </>
-                ) : (
-                  <>
-                    <VideoEstimator catalog={catalog} />
-                    {list(catalog)}
-                  </>
-                )}
-              </>
-            )}
-          </ScrollView>
-        </AboveKeyboard>
-      </SafeAreaView>
-    </NumericDraftScopeProvider>
+      {!catalog ? (
+        <LiveView style={styles.gateCard}>
+          <Text accessibilityRole="header" style={styles.gateTitle}>
+            {error ? 'We can’t get current video prices.' : 'Checking today’s video prices…'}
+          </Text>
+          {error ? <Text style={styles.gateText}>{error} Pull down to try again.</Text> : null}
+        </LiveView>
+      ) : model ? (
+        <VideoModelDetail
+          catalog={catalog}
+          model={model}
+          onBack={() => router.navigate(from === 'prices' ? pricesSectionHref('video') : APP_ROUTES.video)}
+        />
+      ) : (
+        <>
+          {modelId ? (
+            <Text style={styles.warning}>That video model is not listed. Showing every model instead.</Text>
+          ) : null}
+          {main}
+          {!wide && second}
+        </>
+      )}
+    </Screen>
   );
 }
 
 function createStyles(theme: MobileTheme) {
   return StyleSheet.create({
-    safeArea: { backgroundColor: theme.background, flex: 1 },
-    column: { alignSelf: 'center', maxWidth: 784, width: '100%' },
-    content: { gap: 16, paddingBottom: 32 },
     warning: { color: theme.warning, ...TYPE_ROLES.caption, fontWeight: '600' },
     gateCard: {
       backgroundColor: theme.surface,

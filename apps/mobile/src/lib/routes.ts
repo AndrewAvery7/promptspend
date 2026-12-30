@@ -22,6 +22,11 @@ export function savedScenariosHref(): Href {
   return `${String(APP_ROUTES.home)}?saved=all` as Href;
 }
 
+/** Estimate, at its list of ways to cut the cost. */
+export function waysToSaveHref(): Href {
+  return `${String(APP_ROUTES.estimate)}?ways=1` as Href;
+}
+
 /** The settings pages share the Prices tab's address. */
 export type SettingsView = 'alerts' | 'checks' | 'developers' | 'privacy' | 'settings';
 
@@ -29,9 +34,9 @@ export function settingsHref(view: SettingsView = 'settings'): Href {
   return `${String(APP_ROUTES.data)}?view=${view}` as Href;
 }
 
-/** Compare, with the picker open and asking which model this one replaces. */
-export function swapModelHref(modelId: string): Href {
-  return `${String(APP_ROUTES.compare)}?swap=${encodeURIComponent(modelId)}` as Href;
+/** Compare, asking which model each of these replaces if it is not there already. */
+export function swapModelHref(...modelIds: string[]): Href {
+  return `${String(APP_ROUTES.compare)}?swap=${encodeURIComponent(modelIds.join(','))}` as Href;
 }
 
 /** Images or Video, opened from the Prices tab rather than from Estimate. */

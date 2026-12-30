@@ -47,9 +47,9 @@ describe('PromptInputField accessibility and privacy guards', () => {
 
   test('says whether the count is exact or an estimate', async () => {
     const estimated = await renderField();
-    expect(estimated.getByText(/^About 321 tokens · stays on this phone$/)).toBeTruthy();
+    expect(estimated.getByText(/^About 321 tokens · stays on this device$/)).toBeTruthy();
     const exact = await renderField({ tokensExact: true });
-    expect(exact.getByText(/^321 tokens, counted exactly · stays on this phone$/)).toBeTruthy();
+    expect(exact.getByText(/^321 tokens, counted exactly · stays on this device$/)).toBeTruthy();
     expect(exact.getByLabelText('321 tokens, exact, for Test Model')).toBeTruthy();
   });
 

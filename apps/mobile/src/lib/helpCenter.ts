@@ -96,7 +96,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     question: 'How current are the prices?',
     answer: [
       'The app gets the latest prices each time it opens and says when they were last checked and last changed.',
-      'Without a connection it can use prices saved on this phone in the last day, and says so. If it has none that recent, it shows no cost at all rather than an old one.',
+      'Without a connection it can use prices saved on this device in the last day, and says so. If it has none that recent, it shows no cost at all rather than an old one.',
     ],
     keywords: ['fresh', 'current', 'updated', 'pricing date', 'offline', 'cache', 'stale'],
     action: { destination: 'checks', label: 'How prices are checked' },
@@ -126,7 +126,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     category: 'start',
     question: 'How does the app relate to promptspend.com?',
     answer: [
-      'The app and the website use the same prices and the same sums. The app adds saved estimates, a list of models to watch, and sharing through your phone.',
+      'The app and the website use the same prices and the same sums. The app adds saved estimates, a list of models to watch, and sharing from your phone or tablet.',
       'Tools for developers, the privacy policy and support pages are on the PromptSpend websites. Settings links to them.',
     ],
     keywords: ['website', 'mobile', 'same', 'promptspend.com', 'native'],
@@ -192,7 +192,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     question: 'How do I watch a model’s price?',
     answer: [
       'Tap the bookmark beside any model in Prices, in its details or on the Home card. Watched models are listed on Home and at the top of Prices.',
-      'The list stays on this phone and sends nothing. For an email when a price changes, set up Price alerts in Settings.',
+      'The list stays on this device and sends nothing. For an email when a price changes, set up Price alerts in Settings.',
     ],
     keywords: ['watch', 'follow', 'favorite', 'bookmark', 'watchlist', 'model'],
     action: { destination: 'data', label: 'See every price' },
@@ -202,7 +202,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     category: 'home',
     question: 'How are the cheaper options chosen?',
     answer: [
-      'Ways to pay less on Home prices the same work on the cheapest model from the same company, and on the cheapest you are comparing. It leaves out models that would only be cheaper until an intro price ends.',
+      'Under your cost, Home shows the two biggest savings from the list on Estimate. It can be another model from the same company, the cheapest you are comparing, or a change to how you send the work. A model that would only be cheaper until an intro price ends is left out.',
       'It looks at cost only. A cheaper model can be weaker, so try your own prompts on it before you switch.',
     ],
     keywords: ['savings', 'opportunity', 'recommendation', 'cheaper', 'quality'],
@@ -235,7 +235,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     category: 'estimate',
     question: 'Should I paste a prompt or enter token counts?',
     answer: [
-      'Paste text when you have a real prompt or reply. The tokens are counted on this phone for the model you chose, as you type.',
+      'Paste text when you have a real prompt or reply. The tokens are counted on this device for the model you chose, as you type.',
       'Type counts when a usage report already gives you the numbers. The switch on the conversation card changes all three boxes at once.',
     ],
     keywords: ['paste', 'prompt', 'token count', 'characters', 'input mode', 'measured'],
@@ -359,7 +359,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     category: 'estimate',
     question: 'How do I save, share, or export an estimate?',
     answer: [
-      'The bookmark at the top of Estimate saves it on this phone. The share button offers a picture of the cost, a link that opens the same estimate, plain text, or a spreadsheet file.',
+      'The bookmark at the top of Estimate saves it on this device. The share button offers a picture of the cost, a link that opens the same estimate, plain text, or a spreadsheet file.',
       'Text you pasted is never in any of them. Look at the preview before you send it.',
     ],
     keywords: ['save', 'share', 'email', 'messenger', 'export', 'receipt', 'pdf', 'csv'],
@@ -476,7 +476,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     category: 'receipt',
     question: 'Does PromptSpend upload or save my chat?',
     answer: [
-      'No. This app does not connect to your AI account and never sees the chat. The reply you paste is read on this phone, is not saved, and is gone when you leave the screen.',
+      'No. This app does not connect to your AI account and never sees the chat. The reply you paste is read on this device, is not saved, and is gone when you leave the screen.',
       'The message asks the AI to count only the messages you and it can both see. It leaves out hidden instructions, tools, secrets and the message itself.',
     ],
     keywords: ['receipt privacy', 'upload', 'save', 'clipboard', 'chat history', 'account'],
@@ -498,7 +498,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     category: 'receipt',
     question: 'What can I share from PromptSpend It?',
     answer: [
-      'Once a reply is read you can share a picture or plain text through the apps on your phone.',
+      'Once a reply is read you can share a picture or plain text through the apps on your device.',
       'It holds the totals and the name the AI gave the chat, never the chat itself. Look at it before you send it.',
     ],
     keywords: ['receipt share', 'png', 'image', 'text', 'email', 'messenger'],
@@ -595,7 +595,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
   {
     id: 'data-native-push',
     category: 'data',
-    question: 'Can the app send a phone notification?',
+    question: 'Can the app send notifications?',
     answer: [
       'Not yet. Email alerts cover the same price changes, and they are free.',
       'The app does not ask to send you notifications, because it has none to send.',
@@ -683,8 +683,8 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     category: 'tools',
     question: 'How do I change light mode, dark mode, or colors?',
     answer: [
-      'Tap the gear on Home, then Appearance. Choose light, dark or the same as your phone, an accent color, and the background.',
-      'The choice stays on this phone. Savings and warnings keep their own colors whichever you choose.',
+      'Tap the gear on Home, then Appearance. Choose light, dark or the same as your device, an accent color, and the background.',
+      'The choice stays on this device. Savings and warnings keep their own colors whichever you choose.',
     ],
     keywords: ['color', 'dark mode', 'light mode', 'system', 'accent', 'canvas', 'theme'],
     action: { destination: 'settings', label: 'Open Settings' },
@@ -760,7 +760,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     question: 'Why does it say it can’t get current prices?',
     answer: [
       'The app could not download today’s prices and has none recent enough saved. Check your connection and tap Try again.',
-      'For up to a day it can use the prices saved on this phone, and says “Working offline”. After that it shows no cost rather than one from old prices.',
+      'For up to a day it can use the prices saved on this device, and says “Working offline”. After that it shows no cost rather than one from old prices.',
     ],
     keywords: ['paused', 'offline', 'catalog', 'network', 'refresh', 'stale'],
     action: { destination: 'estimate', label: 'Return to Estimate' },
@@ -802,7 +802,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     category: 'troubleshooting',
     question: 'Why is saved work missing?',
     answer: [
-      'Saved estimates and watched models live on this phone only. They do not move between an iPhone, an iPad and an Android phone by themselves.',
+      'Saved estimates and watched models live on this device only. They do not move between an iPhone, an iPad and an Android phone by themselves.',
       'Removing the app or clearing its storage deletes them. Export a file from Settings, Privacy first, then import it on the other device.',
     ],
     keywords: ['saved missing', 'sync', 'different device', 'reinstall', 'clear storage'],
@@ -824,7 +824,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     category: 'troubleshooting',
     question: 'How do I contact PromptSpend support?',
     answer: [
-      'Open Settings and use Support and troubleshooting or Email support. Say which phone it is, its system version, the app version, what you did, what you expected and what happened. A screenshot helps.',
+      'Open Settings and use Support and troubleshooting or Email support. Say which phone or tablet it is, its system version, the app version, what you did, what you expected and what happened. A screenshot helps.',
       'Never send passwords, codes, API keys, private prompts or account papers.',
     ],
     keywords: ['support', 'contact', 'email', 'bug report', 'qa'],

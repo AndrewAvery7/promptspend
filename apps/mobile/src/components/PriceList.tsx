@@ -16,7 +16,7 @@ import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 
 const ORDERS: readonly { id: ModelOrder; label: string }[] = [
-  { id: 'cheapest', label: 'Cheapest' },
+  { id: 'cheapest', label: 'Lowest list price' },
   { id: 'company', label: 'Company' },
   { id: 'newest', label: 'Newest' },
 ];
@@ -39,7 +39,7 @@ export function PriceList({
   const { theme } = useMobileTheme();
   const ui = useUiStyles();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const { margin } = useScreenWidth();
+  const { margin, wide } = useScreenWidth();
   const [query, setQuery] = useState('');
   const [order, setOrder] = useState<ModelOrder>('cheapest');
   const [byCountry, setByCountry] = useState(false);
@@ -100,7 +100,7 @@ export function PriceList({
         horizontal
         keyboardShouldPersistTaps="handled"
         showsHorizontalScrollIndicator={false}
-        style={{ marginHorizontal: -margin }}
+        style={{ marginLeft: -margin, marginRight: wide ? 0 : -margin }}
       >
         {ORDERS.map(({ id, label }) => (
           <Pill
@@ -210,7 +210,7 @@ function PriceRow({
     `Promo until ${intro.until}, then ${formatRateColumn(model.pricing.input)} / ${formatRateColumn(model.pricing.output)}`;
   const facts = [
     catalog.providerName(model),
-    `${formatContext(model.contextWindow)} context`,
+    `reads up to ${formatContext(model.contextWindow)} tokens`,
     ...(model.status === 'current' ? [] : [model.status]),
     ...(model.provenance.stale ? ['no longer listed'] : []),
   ].join(' · ');

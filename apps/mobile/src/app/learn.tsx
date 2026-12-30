@@ -35,6 +35,7 @@ export default function LearnScreen() {
         />
       }
       scrollRef={scrollRef}
+      testID="learn-scroll-view"
       title="Learn LLM cost fundamentals — PromptSpend"
     >
       <Button icon="map-outline" label="Take the guided tour" onPress={startTour} />

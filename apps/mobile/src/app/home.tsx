@@ -4,11 +4,9 @@ import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from
 
 import { checkedPhrase, rankRows, type Catalog } from '@promptspend/core';
 
-import { AppFooter } from '@/components/AppFooter';
 import { AppText as Text } from '@/components/AppText';
 import { FreshnessChip } from '@/components/FreshnessChip';
 import { TourTarget } from '@/components/GuidedTour';
-import { ContextualHelpLink } from '@/components/HelpCenter';
 import Icon from '@/components/Icon';
 import { LiveText } from '@/components/Live';
 import { Logo } from '@/components/Logo';
@@ -31,10 +29,10 @@ import {
   useUiStyles,
 } from '@/components/ui';
 import { WaysToPay } from '@/components/WaysToPay';
-import { formatCount, formatDate, formatMoney } from '@/lib/format';
+import { formatCount, formatDate, formatShortDate, formatMoney } from '@/lib/format';
 import { introPrice } from '@/lib/modelList';
 import { modelRateDisplay } from '@/lib/pricingDisplay';
-import { APP_ROUTES, helpHref, settingsHref } from '@/lib/routes';
+import { APP_ROUTES, settingsHref } from '@/lib/routes';
 import {
   SCENARIO_PRESETS,
   isSelectableId,
@@ -42,7 +40,7 @@ import {
   type SavedScenario,
   type ScenarioPreset,
 } from '@/state/useLaunchState';
-import { savedScenarioCost, useScenarioPricing } from '@/state/useScenarioPricing';
+import { savedScenarioCost, useSavings, useScenarioPricing } from '@/state/useScenarioPricing';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 
@@ -60,8 +58,10 @@ export default function HomeScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const stacked = useLargeText();
   const launch = useLaunchState();
-  const { asOf, catalog, priceOf, rows, selected, selectedModel, settling } = useScenarioPricing();
-  const { margin } = useScreenWidth();
+  const pricing = useScenarioPricing();
+  const { asOf, catalog, rows, selected, selectedModel, settling } = pricing;
+  const savings = useSavings(pricing);
+  const { margin, wide } = useScreenWidth();
   const [sharing, setSharing] = useState(false);
   const [managed, setManaged] = useState<SavedScenario | null>(null);
   const [deleted, setDeleted] = useState<SavedScenario[]>([]);
@@ -79,7 +79,7 @@ export default function HomeScreen() {
     setAllSaved(true);
     showSavedList();
   };
-  const { bar, save } = useSaveEstimate(selectedModel, selected?.scaled.perMonth, chooseWhatToRemove);
+  const { bar, save } = useSaveEstimate(selectedModel, chooseWhatToRemove);
 
   const applyExample = (preset: ScenarioPreset) => {
     launch.applyPreset(preset);
@@ -90,6 +90,28 @@ export default function HomeScreen() {
   const undo = deleted[0];
   const watching = selectedModel ? launch.favorites.includes(selectedModel.id) : false;
   const { conversationsPerDay, turns } = launch.workload;
+  const kept = (
+    <>
+      <View
+        onLayout={(event) => {
+          savedTop.current = event.nativeEvent.layout.y;
+        }}
+      >
+        <SavedList
+          asOf={asOf}
+          catalog={catalog}
+          onDeleted={(scenario) => setDeleted((items) => [...items, scenario])}
+          onManage={setManaged}
+          onToggleAll={() => {
+            if (savedParam) router.setParams({ saved: undefined });
+            setAllSaved(!showAllSaved);
+          }}
+          showAll={showAllSaved}
+        />
+      </View>
+      <WatchList asOf={asOf} catalog={catalog} />
+    </>
+  );
 
   return (
     <Screen
@@ -165,6 +187,8 @@ export default function HomeScreen() {
       }
       refreshLabel="Refresh prices"
       scrollRef={scrollRef}
+      testID="home-scroll-view"
+      side={wide ? kept : undefined}
       title="PromptSpend — AI Cost Brief"
     >
       {catalog && (
@@ -224,15 +248,7 @@ export default function HomeScreen() {
         )}
       </TourTarget>
 
-      {catalog && selectedModel && selected && (
-        <WaysToPay
-          catalog={catalog}
-          compared={rows}
-          current={selected}
-          model={selectedModel}
-          priceOf={priceOf}
-        />
-      )}
+      {selectedModel && <WaysToPay levers={savings} modelId={selectedModel.id} />}
 
       <View style={ui.section}>
         <SectionTitle title="Start from an example" />
@@ -240,7 +256,8 @@ export default function HomeScreen() {
           contentContainerStyle={[styles.pills, { paddingHorizontal: margin }]}
           horizontal
           showsHorizontalScrollIndicator={false}
-          style={{ marginHorizontal: -margin }}
+          // Beside a second column the page keeps its right edge.
+          style={{ marginLeft: -margin, marginRight: wide ? 0 : -margin }}
         >
           {SCENARIO_PRESETS.map((preset) => (
             <Pill
@@ -254,24 +271,7 @@ export default function HomeScreen() {
         </ScrollView>
       </View>
 
-      <View
-        onLayout={(event) => {
-          savedTop.current = event.nativeEvent.layout.y;
-        }}
-      >
-        <SavedList
-          asOf={asOf}
-          catalog={catalog}
-          onDeleted={(scenario) => setDeleted((items) => [...items, scenario])}
-          onManage={setManaged}
-          onToggleAll={() => {
-            if (savedParam) router.setParams({ saved: undefined });
-            setAllSaved(!showAllSaved);
-          }}
-          showAll={showAllSaved}
-        />
-      </View>
-      <WatchList asOf={asOf} catalog={catalog} />
+      {!wide && kept}
 
       <Card flush>
         <Row
@@ -283,11 +283,6 @@ export default function HomeScreen() {
           title="PromptSpend It"
         />
       </Card>
-      <ContextualHelpLink
-        label="How to use Home"
-        onPress={() => router.navigate(helpHref('home-overview'))}
-      />
-      <AppFooter />
     </Screen>
   );
 }
@@ -528,7 +523,8 @@ function WatchList({ asOf, catalog }: { asOf: Date; catalog: Catalog | null }) {
 
 function savedOn(savedAt: string): string {
   const date = new Date(savedAt);
-  return Number.isFinite(date.getTime()) ? formatDate(date) : 'date unknown';
+  if (!Number.isFinite(date.getTime())) return 'date unknown';
+  return date.getFullYear() === new Date().getFullYear() ? formatShortDate(date) : formatDate(date);
 }
 
 function createStyles(theme: MobileTheme) {
