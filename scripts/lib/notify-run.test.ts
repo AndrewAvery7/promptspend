@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { chooseBaseline, eventIdFor, notYetLive, runsBehind, type WorkflowRunRecord } from './notify-run';
+import {
+  chooseBaseline,
+  eventIdFor,
+  findBaseline,
+  notYetLive,
+  runsBehind,
+  type WorkflowRunRecord,
+} from './notify-run';
 import type { OutboundChange } from './notify';
 import { SCHEMA_VERSION, type Model, type PricingCatalog } from '../../src/lib/pricing/types';
 
@@ -49,6 +56,93 @@ describe('what a run compares with', () => {
 
   it('knows when there is nothing to compare with', () => {
     expect(chooseBaseline([run(1, { conclusion: null })], run(1))).toEqual({ kind: 'none' });
+  });
+});
+
+describe('reading the run history', () => {
+  const failures = (count: number, newest: number) =>
+    Array.from({ length: count }, (_, index) =>
+      run(newest - index, { conclusion: 'failure', created_at: '2026-12-29T07:22:00Z' }),
+    );
+
+  /** Answers each request with the next list; the last one repeats. No network, no real waiting. */
+  const ask = async (number: number, ...answers: WorkflowRunRecord[][]) => {
+    const pages: number[] = [];
+    const waits: number[] = [];
+    const lines: string[] = [];
+    const found = await findBaseline(
+      run(number, { status: 'in_progress', conclusion: null }),
+      async (page) => {
+        pages.push(page);
+        return answers[Math.min(pages.length, answers.length) - 1] ?? [];
+      },
+      async (ms) => waits.push(ms),
+      (line) => lines.push(line),
+    );
+    return { ...found, pages, waits, lines };
+  };
+
+  it('asks once when the first answer holds a success', async () => {
+    const { baseline, pages, waits, lines } = await ask(13, [run(12)]);
+    expect(baseline).toMatchObject({ kind: 'run', runId: 1200 });
+    expect(pages).toEqual([1]);
+    expect(waits).toEqual([]);
+    expect(lines).toEqual(['Run history, attempt 1: 1 run(s) on 1 page(s), 1 successful, this run missing.']);
+  });
+
+  /** Run 253 on 2026-12-30: one bad answer failed a run that had two hundred successes behind it. */
+  it('asks again after an empty list, and after a list of only itself', async () => {
+    const self = run(13, { status: 'in_progress', conclusion: null });
+    const { baseline, runs, waits, lines } = await ask(13, [], [self], [self, run(12), run(10)]);
+    expect(baseline).toMatchObject({ kind: 'run', runId: 1200, sha: 'sha-12' });
+    expect(runs.map((found) => found.run_number)).toEqual([13, 12, 10]);
+    expect(waits).toEqual([10_000, 20_000]);
+    expect(lines[0]).toContain('0 run(s) on 1 page(s), 0 successful, this run missing');
+    expect(lines[2]).toContain('1 run(s) on 1 page(s), 0 successful, this run included');
+  });
+
+  it('still reports none, for the caller to fail on, when the answer never changes', async () => {
+    const { baseline, pages, waits } = await ask(13, []);
+    expect(baseline).toEqual({ kind: 'none' });
+    expect(pages).toHaveLength(5);
+    expect(waits).toEqual([10_000, 20_000, 40_000, 80_000]);
+  });
+
+  it('still waits for a busy earlier run that only a later answer shows', async () => {
+    const busy = run(12, { status: 'in_progress', conclusion: null });
+    expect((await ask(13, [], [busy, run(11)])).baseline).toEqual({ kind: 'wait', for: 12 });
+  });
+
+  it('believes the very first run at once', async () => {
+    const { baseline, waits } = await ask(1, []);
+    expect(baseline).toEqual({ kind: 'none' });
+    expect(waits).toEqual([]);
+  });
+
+  it('reads the next page when a full one holds no success', async () => {
+    const { baseline, runs, pages, waits } = await ask(300, failures(100, 299), [
+      run(199, { created_at: '2026-12-01T07:22:00Z' }),
+    ]);
+    expect(baseline).toMatchObject({ kind: 'run', runId: 19_900 });
+    expect(runs).toHaveLength(101);
+    expect(pages).toEqual([1, 2]);
+    expect(waits).toEqual([]);
+  });
+
+  it('stops at the last page GitHub serves', async () => {
+    const { baseline, pages } = await ask(3000, failures(100, 2999));
+    expect(baseline).toEqual({ kind: 'none' });
+    expect(pages.slice(0, 11)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1]);
+  });
+
+  it('does not swallow a request that failed', async () => {
+    const refused = findBaseline(
+      run(13),
+      () => Promise.reject(new Error('HTTP 503')),
+      () => Promise.resolve(),
+      () => undefined,
+    );
+    await expect(refused).rejects.toThrow('HTTP 503');
   });
 });
 

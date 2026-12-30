@@ -29,7 +29,14 @@
 import { createHmac } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { buildOutboundChanges, type OutboundChange } from './lib/notify';
-import { chooseBaseline, eventIdFor, notYetLive, runsBehind, type WorkflowRunRecord } from './lib/notify-run';
+import {
+  eventIdFor,
+  findBaseline,
+  notYetLive,
+  RUNS_PER_PAGE,
+  runsBehind,
+  type WorkflowRunRecord,
+} from './lib/notify-run';
 import {
   heldPromotions,
   HOLD_LIMIT_MS,
@@ -130,22 +137,22 @@ async function comparison(): Promise<Comparison | null> {
     throw new Error('Run outside GitHub Actions: pass --since <sha> --since-time <iso timestamp>.');
   }
   const current = await github<WorkflowRunRecord>(`/actions/runs/${runId}`);
-  let runs: WorkflowRunRecord[] = [];
-  const choose = async () => {
-    ({ workflow_runs: runs } = await github<{ workflow_runs: WorkflowRunRecord[] }>(
-      `/actions/workflows/${WORKFLOW}/runs?branch=main&per_page=100`,
-    ));
-    return chooseBaseline(runs, current);
+  const readPage = async (page: number) => {
+    const listing = await github<{ workflow_runs: WorkflowRunRecord[] }>(
+      `/actions/workflows/${WORKFLOW}/runs?branch=main&per_page=${RUNS_PER_PAGE}&page=${page}`,
+    );
+    return listing.workflow_runs;
   };
+  const choose = () => findBaseline(current, readPage, sleep, (line) => console.log(line));
 
-  let baseline = await choose();
+  let { baseline, runs } = await choose();
   const deadline = Date.now() + EARLIER_RUN_WAIT_MS;
   while (baseline.kind === 'wait') {
     if (Date.now() > deadline)
       throw new Error(`Run #${baseline.for} has not finished; not guessing what it sent.`);
     console.log(`Waiting for run #${baseline.for} to finish.`);
     await sleep(10_000);
-    baseline = await choose();
+    ({ baseline, runs } = await choose());
   }
   if (baseline.kind === 'superseded') {
     console.log(`Run #${baseline.by} finished after this one and covered it: nothing to announce.`);
@@ -157,7 +164,7 @@ async function comparison(): Promise<Comparison | null> {
   if (baseline.kind === 'none') {
     // Only true of a brand-new repository. Anywhere else the history has been
     // lost, and going green would skip whatever happened in the gap.
-    if (current.run_number > 1) throw new Error('No earlier successful run in the last 100 to compare with.');
+    if (current.run_number > 1) throw new Error('GitHub listed no earlier successful run to compare with.');
     console.log('The first run: this is the starting point, and it announces nothing.');
     return null;
   }
