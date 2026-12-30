@@ -9,6 +9,8 @@ on their own schedule and are not releases.
 
 ### Added
 
+- **Speech and re-ranking prices.** `/speech-to-text/`, `/text-to-speech/` and `/reranking/` list what each vendor
+  charges, link its page, and work out a month's bill from your own minutes, characters or searches with the sum shown.
 - **The GitHub Action says what a pull request does to the AI bill.** Commit a list of workloads and each pull request
   that changes it gets one comment, "AI cost change: +$420/month (+38%)", with before and after per workload, and can
   fail above a budget (`github-action/cost.mjs`).

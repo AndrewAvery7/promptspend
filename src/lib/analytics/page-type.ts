@@ -102,6 +102,10 @@ const SINGLE_PAGES: Readonly<Record<string, PageType>> = {
   'github-action': 'feature',
   'subscription-or-api': 'feature',
   'check-a-bill': 'feature',
+  // Lists of prices, one row a model, like the image and video lists.
+  'speech-to-text': 'hub',
+  'text-to-speech': 'hub',
+  reranking: 'hub',
   embed: 'feature',
   // Not published yet: see src/lib/seo/price-sites-page.ts.
   'llm-price-sites-compared': 'feature',
