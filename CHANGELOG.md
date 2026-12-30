@@ -49,6 +49,19 @@ on their own schedule and are not releases.
 
 ### Fixed
 
+- **Chinese text on Claude was estimated at too few tokens.** The calculator used 1.5 characters per token for Claude
+  up to 4.6 and 1.15 from 4.7. Anthropic's own counter, on five Chinese texts of different kinds (Simplified and
+  Traditional), gave 0.83 to 0.92, and 0.88 taken together, on both groups, so a Chinese prompt was priced 41% and 24%
+  too low. Both now use 0.88. The same measurement on nine English, code and JSON texts shows what 3.6 and 2.8 are: a
+  middle figure for mixed text (plain English 3.9 to 4.9 and 2.9 to 3.5 characters per token, code and JSON 2.5 to 3.1
+  and 1.9 to 2.5). Those two are unchanged, and the model pages and the Claude cost page now say so. The monthly check
+  judges what the site claims: the ordinary figure on prose, code and JSON together, the Chinese figure on the Chinese
+  texts together.
+- **Japanese on Claude has its own figure.** It shared the Chinese one, which would now have priced it about 20% too
+  high. Four Japanese texts (mostly hiragana, mostly kanji, many loanwords, general) gave 1.05 to 1.13 characters per
+  token on both groups, and 1.07 together. A text where more than one CJK character in twenty is kana is now counted at
+  1.07 (`japaneseCharsPerToken`, an optional field in the price file; the app and the MCP server pick it up with their
+  next release and use the Chinese figure until then).
 - **The bill checker reads OpenAI's activity export in full**: the total split by service tier, a plain line when OpenAI
   marks rows as its free data-sharing tier, 12-hour cache writes at their own price, and no more listing of columns that
   are part of another. It suggests another model only when that is cheaper at its standard price, and says when a

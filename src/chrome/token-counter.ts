@@ -47,13 +47,16 @@ export function tokenizerOf(el: HTMLElement): TokenizerSpec {
     kind: 'approx',
     charsPerToken: Number(el.dataset.cpt) || 3.8,
     cjkCharsPerToken: Number(el.dataset.cjk) || 1.5,
+    ...(Number(el.dataset.ja) ? { japaneseCharsPerToken: Number(el.dataset.ja) } : {}),
     ...(el.dataset.note ? { note: el.dataset.note } : {}),
   };
 }
 
 /** Rows and options that share a tokenizer share one count. */
 function tokenizerKey(el: HTMLElement): string {
-  return el.dataset.tk === 'approx' ? `approx:${el.dataset.cpt}:${el.dataset.cjk}` : (el.dataset.tk ?? '');
+  return el.dataset.tk === 'approx'
+    ? `approx:${el.dataset.cpt}:${el.dataset.cjk}:${el.dataset.ja ?? ''}`
+    : (el.dataset.tk ?? '');
 }
 
 const asModel = (el: HTMLElement): Model => ({ tokenizer: tokenizerOf(el) }) as unknown as Model;

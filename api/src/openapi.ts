@@ -291,7 +291,13 @@ export function openApiDocument(origin: string): unknown {
           charsPerToken: { type: 'number', description: 'With kind approx: average characters per token.' },
           cjkCharsPerToken: {
             type: 'number',
-            description: 'With kind approx: the same for Chinese, Japanese and Korean text.',
+            description:
+              'With kind approx: the same for Chinese characters and punctuation, and for Japanese when japaneseCharsPerToken is absent.',
+          },
+          japaneseCharsPerToken: {
+            type: 'number',
+            description:
+              'With kind approx, where it was measured: the same for the Chinese-script and kana characters of a text that contains kana.',
           },
           note: { type: 'string', description: 'Where the estimate comes from.' },
         },

@@ -2975,6 +2975,8 @@ ${rows}
           For OpenAI-family models this page runs the real tokenizer in your browser, so the count is exact
           for the text. For other families the vendor&rsquo;s tokenizer is not available in a browser, so
           the count is an estimate from a calibrated characters-per-token ratio, and it is labeled as one.
+          For Claude that ratio is a middle figure for mixed text: plain English usually uses fewer tokens
+          than the estimate, and code and JSON more.
         </p>
 
         <h2>What the count leaves out</h2>
@@ -3164,9 +3166,14 @@ ${longNotes}
 
         <h2>How close is the token count?</h2>
         <p>
-          A count made from pasted text here is an estimate, from an average number of characters per token.
-          Anthropic says Claude 4.7 and later produce roughly 30% more tokens than earlier models for the same
-          text, so newer models use a ratio adjusted by that figure. We have not measured it ourselves. For a
+          A count made from pasted text here is an estimate, from an average number of characters per token:
+          3.6 for Claude up to 4.6 and 2.8 for Claude 4.7 and later. Those two numbers are a middle figure
+          for mixed text, not a measurement of yours. On December 30, 2026 we had Anthropic&rsquo;s own
+          counter count 16 texts written for the purpose. Plain English came to 3.9 to 4.9 characters per
+          token on the older models and 2.9 to 3.5 on the newer ones, so it usually uses fewer tokens than
+          the estimate. Code and JSON came to 2.5 to 3.1 and 1.9 to 2.5, so they use more. All of those texts
+          together used about 10% more tokens than the estimate. Chinese came to 0.88 characters per token
+          on both and Japanese to 1.07, and the estimate uses those figures. Anthropic calls its counter an estimate too. For a
           closer number, Anthropic&rsquo;s
           <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting" rel="nofollow noopener">token counting endpoint</a>
           is free with an API key. What you are billed is the <code>usage</code> in the response.

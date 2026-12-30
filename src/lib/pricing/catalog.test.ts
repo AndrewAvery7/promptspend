@@ -176,6 +176,21 @@ describe('validateCatalog', () => {
     expect(errors).toContainEqual(expect.stringContaining('tokenizer.kind'));
   });
 
+  it('accepts a Japanese ratio where one was measured, and rejects one that is not a plausible number', () => {
+    const withJapanese = (japaneseCharsPerToken: unknown) => ({
+      ...CATALOG,
+      models: CATALOG.models.map((model, at) =>
+        at === 0 ? { ...model, tokenizer: { ...model.tokenizer, japaneseCharsPerToken } } : model,
+      ),
+    });
+    expect(validateCatalog(withJapanese(1.07))).toEqual([]);
+    for (const wrong of [0, -1, 40, '1.07', null]) {
+      expect(validateCatalog(withJapanese(wrong))).toContainEqual(
+        expect.stringContaining('tokenizer.japaneseCharsPerToken must be a plausible ratio'),
+      );
+    }
+  });
+
   it('rejects an alias pointing at a model that is not in the catalog', () => {
     const broken = {
       ...CATALOG,

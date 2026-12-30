@@ -50,6 +50,7 @@ export function tokenizerAttributes(spec: TokenizerSpec): Record<string, string>
         'data-tk': 'approx',
         'data-cpt': String(spec.charsPerToken),
         'data-cjk': String(spec.cjkCharsPerToken),
+        ...(spec.japaneseCharsPerToken ? { 'data-ja': String(spec.japaneseCharsPerToken) } : {}),
         ...(spec.note ? { 'data-note': spec.note } : {}),
       };
 }

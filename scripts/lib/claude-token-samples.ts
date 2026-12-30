@@ -17,17 +17,14 @@ export interface TokenSample {
   id: string;
   name: string;
   /**
-   * The group whose total is worked out and shown: `ordinary` is English prose,
-   * source code and JSON together, `chinese` is text that is all Chinese. Null for
-   * a text that belongs to neither (Chinese with Latin terms in it, Japanese).
+   * The group whose total is judged: `ordinary` is English prose, source code and
+   * JSON together, which is what the calculator's `charsPerToken` claims to be (a
+   * middle figure for mixed text); `chinese` is text that is all Chinese, for
+   * `cjkCharsPerToken`. Null for a text that belongs to neither (Chinese with Latin
+   * terms in it, Japanese). No single text is judged: one average cannot fit both
+   * prose and code.
    */
-  pool: 'ordinary' | 'chinese' | null;
-  /**
-   * The calculator number this text tests, or null when it is only shown. The
-   * catalog says `charsPerToken` is an average for English prose, so prose is what
-   * it is judged on. `cjkCharsPerToken` is judged on text that is all Chinese.
-   */
-  judges: 'charsPerToken' | 'cjkCharsPerToken' | null;
+  pool: 'ordinary' | 'chinese' | 'japanese' | 'korean' | null;
   text: string;
 }
 
@@ -496,63 +493,121 @@ const JAPANESE = [
   '委員会は古い図書館の建物について三つの案を検討した。一つ目は集合住宅に改装する案、二つ目は一階だけを市民に開放して残りを事務所として貸し出す案、三つ目は開館時間を延ばし蔵書を減らしたうえで図書館として復元する案である。どの案を選ぶにしても、冬が来る前に屋根を修理しなければならないという点で、委員の意見は一致した。',
 ].join('');
 
+/** Mostly hiragana, as in a story for small children. */
+const JAPANESE_KANA = [
+  'むかしむかし、あるところに、ちいさなきつねがすんでいました。きつねは、まいあさ、おひさまがのぼるまえにおきて、もりのなかをさんぽするのがだいすきでした。あるひ、きつねは、かわのそばで、ないているうさぎをみつけました。どうしたの、ときつねがきくと、うさぎは、おうちへかえるみちがわからなくなってしまったの、といいました。',
+  'きつねは、すこしかんがえてから、いいました。だいじょうぶ、ぼくがいっしょにさがしてあげるよ。ふたりは、てをつないで、もりのおくへあるいていきました。とちゅうで、おおきなくまにあいました。くまは、こわいかおをしていましたが、ほんとうはとてもやさしくて、うさぎのおうちなら、あのおおきなきのむこうだよ、とおしえてくれました。',
+  'ふたりがきのむこうへいってみると、ちいさなあかいやねのおうちがありました。うさぎのおかあさんが、まどからかおをだして、うれしそうにてをふっています。うさぎは、ありがとう、きつねさん、といって、おうちのなかへはしっていきました。',
+  'そのよる、きつねは、じぶんのあなにもどって、ほしをみながらおもいました。だれかをたすけると、じぶんのこころもあたたかくなるんだなあ。それから、きつねとうさぎは、いちばんのなかよしになって、まいにちいっしょにあそびましたとさ。おしまい。',
+].join('');
+
+/** Mostly kanji, as in official announcements and economic news. */
+const JAPANESE_KANJI = [
+  '政府は本日、来年度予算案を閣議決定した。一般会計総額は過去最大規模となり、社会保障関係費と防衛関係費の増加が主因である。財務省は、税収増を見込む一方、新規国債発行額を前年度比で減額する方針を示した。',
+  '日本銀行は金融政策決定会合において、政策金利の据え置きを全員一致で決定した。総裁は記者会見で、物価上昇率は目標水準付近で推移しているとの認識を示し、今後の経済指標を慎重に見極める必要性を強調した。市場関係者の間では、追加利上げの時期を巡り見方が分かれている。',
+  '厚生労働省の調査結果によると、有効求人倍率は前月比で微増し、完全失業率は横ばいとなった。製造業及び建設業における人手不足は依然として深刻であり、企業各社は賃金引上げや労働環境改善等の対策を講じている。',
+  '国土交通省は、高速道路の老朽化対策として、橋梁及び隧道の大規模改修計画を公表した。総事業費は約三兆円、事業期間は十五年間を想定している。地方自治体からは、財政負担の軽減を求める要望書が提出された。',
+  '文部科学省は、大学入学共通試験の実施要項を発表した。出願期間、試験日程、受験料等は例年通りであるが、情報科目の配点比率が一部変更される。受験生及び保護者は、各大学の募集要項を必ず確認されたい。',
+].join('');
+
+/** Many katakana loanwords, as in advertising and everyday office talk. */
+const JAPANESE_KATAKANA = [
+  '新しいスマートフォンアプリをダウンロードして、アカウントを作るだけで、すぐにオンラインショッピングを楽しめます。キャンペーン期間中は、クーポンコードを入力すると、すべてのアイテムがセール価格になります。',
+  'このレストランのランチメニューは、サラダ、スープ、メインディッシュ、デザート、ドリンクのセットです。メインはハンバーグ、グリルチキン、シーフードパスタ、ベジタブルカレーからお選びいただけます。テイクアウトやデリバリーにも対応しています。',
+  '週末はスポーツジムでトレーニングをしています。まずランニングマシンでウォーミングアップをして、それからストレッチとウエイトトレーニング、最後にプールでスイミングです。インストラクターのアドバイスのおかげで、フォームがかなりよくなりました。',
+  'オフィスのリニューアルにあたり、ミーティングルームにはプロジェクターとホワイトボード、リフレッシュスペースにはコーヒーマシンとソファを設置しました。フリーアドレスなので、ノートパソコンとヘッドホンさえあれば、どのデスクでも仕事ができます。',
+  'ホテルのチェックインはフロントでパスポートをご提示ください。ルームキーはカードタイプで、エレベーターとフィットネスセンターでもご利用になれます。ビュッフェスタイルのモーニングは、ロビーフロアのカフェテリアにて。',
+].join('');
+
+/** Japanese technical writing, with names, commands, numbers and spaces in Latin script. */
+const JAPANESE_TECHNICAL = `
+Next.js 15 にアップグレードすると、fetch のキャッシュがデフォルトで無効になります。以前と同じ動作にしたい場合は、fetch(url, { cache: 'force-cache' }) を指定するか、next.config.js の experimental.staleTimes で調整してください。App Router を使っているプロジェクトでは、まず npx @next/codemod@canary upgrade latest を実行するのが安全です。
+
+PostgreSQL 16 で遅いクエリを調べるには、EXPLAIN (ANALYZE, BUFFERS) を付けて実行し、Seq Scan になっているテーブルを確認します。今回は users テーブルの email 列に B-tree インデックスを追加したところ、実行時間が 1,240ms から 18ms に短縮されました。shared_buffers は 2GB、work_mem は 64MB に設定しています。
+
+GitHub Actions のワークフローが 10 分以上かかる場合は、actions/cache で node_modules をキャッシュし、テストを matrix で 4 並列に分割すると効果的です。Docker イメージのビルドには buildx と --cache-from を使い、main ブランチへの push のときだけデプロイするように if: github.ref == 'refs/heads/main' を追加してください。
+`;
+
+/** Korean. The calculator prices Hangul with the ordinary-text ratio, not the Chinese one. */
+const KOREAN_GENERAL = `
+아침 여섯 시가 조금 지나자 배는 항구를 떠났다. 부두의 가로등은 아직 켜져 있었다. 승객들은 대부분 매일 이 배로 출퇴근하는 사람들이라 더 이상 바다를 쳐다보지도 않았다. 책을 읽거나, 잠을 자거나, 커피를 사려고 줄을 서서 시월 말치고는 너무 따뜻한 날씨에 대해 이야기했다.
+
+문의해 주셔서 감사합니다. 받으신 상품이 파손되어 있었다니 정말 죄송합니다. 오늘 새 상품을 빠른 배송으로 보내 드렸으며, 목요일까지는 도착할 예정입니다. 파손된 상품은 돌려보내지 않으셔도 됩니다. 새 상품에 문제가 있으면 이 메일에 바로 답장해 주세요. 제가 직접 처리하겠습니다.
+
+빵을 만들 때 가장 중요한 것은 기다리는 일이다. 밀가루와 물, 소금, 이스트를 가루가 보이지 않을 때까지 섞은 다음 그릇을 덮고 한 시간 동안 그대로 둔다. 반죽은 처음에는 거칠어 보이지만 시간이 지나면 저절로 매끄러워진다. 몇 번 접어 준 뒤 다시 쉬게 하고, 공기가 빠지지 않도록 살살 모양을 잡는다. 아주 뜨거운 오븐에서 생각보다 진한 색이 날 때까지 굽고, 완전히 식은 다음에 자른다.
+`;
+
+const KOREAN_NEWS = `
+시 교통국은 어제 강 동쪽과 서쪽을 잇는 새 다리가 다음 달 초에 정식으로 개통된다고 발표했다. 이 다리는 길이가 약 삼 킬로미터이고 왕복 여섯 차로이며, 사 년에 걸쳐 건설되었다. 개통 이후에는 구도심에서 신도시까지 걸리는 시간이 오십 분에서 십오 분 정도로 줄어들 전망이다.
+
+관계자는 기자 회견에서 다리를 설계할 때 홍수와 강풍에 대비했으며, 시민들이 걷거나 자전거를 타고 강을 건널 수 있도록 보행로와 자전거 도로도 따로 만들었다고 밝혔다. 주택가와 가까운 구간에는 소음을 줄이기 위한 방음벽을 모두 설치했다.
+
+한편 버스 회사는 다리를 지나는 노선 세 개를 새로 만들고, 출퇴근 시간에는 오 분마다 한 대씩 운행하기로 했다. 일부 시민들은 개통 초기에 길이 막힐 것을 걱정하고 있다. 이에 대해 교통국은 차량을 분산시키는 계획을 이미 세웠으며 주요 교차로에 안내 인력을 더 배치하겠다고 답했다.
+
+전문가들은 이 다리가 주민들의 이동을 편리하게 할 뿐 아니라 주변 상권과 주택 시장에도 도움이 될 것이라고 보고 있다. 다만 신도시의 학교와 병원 같은 공공시설도 함께 늘려야 한다는 지적이 나온다.
+`;
+
 export const TOKEN_SAMPLES: readonly TokenSample[] = [
-  { id: 'prose', name: 'English prose', pool: 'ordinary', judges: 'charsPerToken', text: PROSE.trim() },
-  { id: 'code', name: 'Source code', pool: 'ordinary', judges: null, text: CODE.trim() },
-  { id: 'chinese', name: 'Chinese', pool: 'chinese', judges: 'cjkCharsPerToken', text: CHINESE },
-  { id: 'json', name: 'JSON', pool: 'ordinary', judges: null, text: JSON_MIXED.trim() },
+  { id: 'prose', name: 'English prose', pool: 'ordinary', text: PROSE.trim() },
+  { id: 'code', name: 'Source code', pool: 'ordinary', text: CODE.trim() },
+  { id: 'chinese', name: 'Chinese', pool: 'chinese', text: CHINESE },
+  { id: 'json', name: 'JSON', pool: 'ordinary', text: JSON_MIXED.trim() },
   {
     id: 'prose-technical',
     name: 'English prose, explaining',
     pool: 'ordinary',
-    judges: null,
     text: PROSE_TECHNICAL.trim(),
   },
   {
     id: 'prose-conversation',
     name: 'English prose, conversation',
     pool: 'ordinary',
-    judges: null,
     text: PROSE_CONVERSATION.trim(),
   },
   {
     id: 'code-go-shell',
     name: 'Source code, Go and shell',
     pool: 'ordinary',
-    judges: null,
     text: CODE_GO_SHELL.trim(),
   },
   {
     id: 'code-web-java',
     name: 'Source code, HTML, CSS and Java',
     pool: 'ordinary',
-    judges: null,
     text: CODE_WEB_JAVA.trim(),
   },
-  { id: 'json-compact', name: 'JSON, one line', pool: 'ordinary', judges: null, text: JSON_COMPACT },
-  { id: 'json-config', name: 'JSON, settings', pool: 'ordinary', judges: null, text: JSON_CONFIG.trim() },
-  { id: 'chinese-news', name: 'Chinese, news', pool: 'chinese', judges: null, text: CHINESE_NEWS },
+  { id: 'json-compact', name: 'JSON, one line', pool: 'ordinary', text: JSON_COMPACT },
+  { id: 'json-config', name: 'JSON, settings', pool: 'ordinary', text: JSON_CONFIG.trim() },
+  { id: 'chinese-news', name: 'Chinese, news', pool: 'chinese', text: CHINESE_NEWS },
   {
     id: 'chinese-conversation',
     name: 'Chinese, conversation',
     pool: 'chinese',
-    judges: null,
     text: CHINESE_CONVERSATION,
   },
-  { id: 'chinese-long', name: 'Chinese, long essay', pool: 'chinese', judges: null, text: CHINESE_LONG },
+  { id: 'chinese-long', name: 'Chinese, long essay', pool: 'chinese', text: CHINESE_LONG },
   {
     id: 'chinese-traditional',
     name: 'Chinese, Traditional',
     pool: 'chinese',
-    judges: null,
     text: CHINESE_TRADITIONAL,
   },
   {
     id: 'chinese-technical',
     name: 'Chinese with Latin terms',
     pool: null,
-    judges: null,
     text: CHINESE_TECHNICAL.trim(),
   },
-  { id: 'japanese', name: 'Japanese', pool: null, judges: null, text: JAPANESE },
+  { id: 'japanese', name: 'Japanese', pool: 'japanese', text: JAPANESE },
+  { id: 'japanese-kana', name: 'Japanese, mostly hiragana', pool: 'japanese', text: JAPANESE_KANA },
+  { id: 'japanese-kanji', name: 'Japanese, mostly kanji', pool: 'japanese', text: JAPANESE_KANJI },
+  { id: 'japanese-katakana', name: 'Japanese, many loanwords', pool: 'japanese', text: JAPANESE_KATAKANA },
+  {
+    id: 'japanese-technical',
+    name: 'Japanese with Latin terms',
+    pool: null,
+    text: JAPANESE_TECHNICAL.trim(),
+  },
+  { id: 'korean', name: 'Korean', pool: 'korean', text: KOREAN_GENERAL.trim() },
+  { id: 'korean-news', name: 'Korean, news', pool: 'korean', text: KOREAN_NEWS.trim() },
 ];

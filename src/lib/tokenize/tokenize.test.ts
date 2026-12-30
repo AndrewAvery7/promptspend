@@ -64,6 +64,31 @@ describe('estimateTokens', () => {
     expect(sparse).toBe(20);
   });
 
+  describe('a family with a measured figure for Japanese', () => {
+    const spec = { kind: 'approx', charsPerToken: 4, cjkCharsPerToken: 1, japaneseCharsPerToken: 2 } as const;
+
+    it('uses it for every CJK character of a text that has kana, kanji included', () => {
+      // Eleven characters with the full stop, six of them kana.
+      expect(characterMix('今日は天気がいいです。')).toEqual({ cjk: 11, other: 0, kana: 6 });
+      expect(estimateTokens('東京都に住んでいます', spec)).toBe(5);
+      // The Latin part of a mixed sentence keeps the ordinary ratio.
+      expect(estimateTokens('abcdefgh東京都に住んでいます', spec)).toBe(7);
+    });
+
+    it('leaves Chinese on the Chinese figure, even with a stray kana in a long text', () => {
+      expect(estimateTokens('我住在北京市朝阳区的公寓', spec)).toBe(12);
+      // One kana among forty Chinese characters is a quotation, not Japanese.
+      expect(estimateTokens('我住在北京市朝阳区的'.repeat(4) + 'の', spec)).toBe(41);
+    });
+
+    it('is ignored by a family that has none', () => {
+      const plain = { kind: 'approx', charsPerToken: 4, cjkCharsPerToken: 1 } as const;
+      expect(estimateTokens('東京都に住んでいます', plain)).toBe(10);
+      // No tokenizer given at all: the fallback has no Japanese figure either.
+      expect(estimateTokens('東京都に住んでいます')).toBe(estimateTokens('东京都东京都东京都东'));
+    });
+  });
+
   it('returns zero for empty text and never a fraction', () => {
     expect(estimateTokens('')).toBe(0);
     expect(Number.isInteger(estimateTokens('abc'))).toBe(true);

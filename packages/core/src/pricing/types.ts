@@ -22,7 +22,15 @@ export type ModelStatus = 'current' | 'legacy' | 'deprecated';
 /** How a token count for this family is arrived at. */
 export type TokenizerSpec =
   | { kind: 'tiktoken'; encoding: 'o200k_base' | 'cl100k_base' }
-  | { kind: 'approx'; charsPerToken: number; cjkCharsPerToken: number; note?: string };
+  | {
+      kind: 'approx';
+      charsPerToken: number;
+      /** Chinese, and Japanese too unless `japaneseCharsPerToken` is given. */
+      cjkCharsPerToken: number;
+      /** CJK characters of a text that has kana in it, where that was measured. */
+      japaneseCharsPerToken?: number;
+      note?: string;
+    };
 
 /**
  * A published rate tier that replaces the base rates once a request's input
@@ -377,6 +385,7 @@ function validateTokenizer(label: string, spec: unknown): string[] {
     encoding?: unknown;
     charsPerToken?: unknown;
     cjkCharsPerToken?: unknown;
+    japaneseCharsPerToken?: unknown;
   };
 
   if (t.kind === 'tiktoken') {
@@ -384,8 +393,9 @@ function validateTokenizer(label: string, spec: unknown): string[] {
       errors.push(`${label}: tokenizer.encoding must be one of ${ENCODINGS.join(', ')}`);
     }
   } else if (t.kind === 'approx') {
-    for (const key of ['charsPerToken', 'cjkCharsPerToken'] as const) {
+    for (const key of ['charsPerToken', 'cjkCharsPerToken', 'japaneseCharsPerToken'] as const) {
       const ratio = t[key];
+      if (key === 'japaneseCharsPerToken' && ratio === undefined) continue;
       if (typeof ratio !== 'number' || !Number.isFinite(ratio) || ratio <= 0 || ratio > 20) {
         errors.push(`${label}: tokenizer.${key} must be a plausible ratio (0–20)`);
       }

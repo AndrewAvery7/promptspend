@@ -6,16 +6,28 @@ export const DEFAULT_RATIO = { charsPerToken: 3.8, cjkCharsPerToken: 1.5 } as co
 /** CJK punctuation, kana, and Han ideographs. */
 const CJK = /[\u3000-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]/g;
 
+/** Hiragana and katakana: what tells Japanese from Chinese. */
+const KANA = /[\u3040-\u30ff]/g;
+
+/**
+ * CJK text counts as Japanese when more than one CJK character in twenty is kana.
+ * Ordinary Japanese is a third to nine tenths kana; Chinese has none.
+ */
+const JAPANESE_SHARE = 0.05;
+
 /** How many characters of a text are CJK, and how many are not. */
 export interface CharacterMix {
   cjk: number;
   other: number;
+  /** How many of the CJK characters are kana. Left out when there are none. */
+  kana?: number;
 }
 
 /** Split text into CJK and non-CJK character counts. */
 export function characterMix(text: string): CharacterMix {
   const cjk = text.match(CJK)?.length ?? 0;
-  return { cjk, other: text.length - cjk };
+  const kana = cjk > 0 ? (text.match(KANA)?.length ?? 0) : 0;
+  return { cjk, other: text.length - cjk, ...(kana > 0 ? { kana } : {}) };
 }
 
 /**
@@ -30,11 +42,12 @@ export function estimateTokens(text: string, spec?: TokenizerSpec): number {
  * The same estimate from a mix already measured. Reading the text is the slow
  * part, so one long text priced on every model is measured once, not per model.
  */
-export function estimateFromMix({ cjk, other }: CharacterMix, spec?: TokenizerSpec): number {
+export function estimateFromMix({ cjk, other, kana = 0 }: CharacterMix, spec?: TokenizerSpec): number {
   if (cjk + other === 0) return 0;
-  const ratio =
-    spec && spec.kind === 'approx'
-      ? { charsPerToken: spec.charsPerToken, cjkCharsPerToken: spec.cjkCharsPerToken }
-      : DEFAULT_RATIO;
-  return Math.max(1, Math.round(other / ratio.charsPerToken + cjk / ratio.cjkCharsPerToken));
+  const ratio = spec && spec.kind === 'approx' ? spec : DEFAULT_RATIO;
+  // A family that has a measured figure for Japanese uses it for every CJK
+  // character of a Japanese text: kanji there count like kana, not like Chinese.
+  const japanese = 'japaneseCharsPerToken' in ratio && kana > cjk * JAPANESE_SHARE;
+  const cjkCharsPerToken = (japanese && ratio.japaneseCharsPerToken) || ratio.cjkCharsPerToken;
+  return Math.max(1, Math.round(other / ratio.charsPerToken + cjk / cjkCharsPerToken));
 }
