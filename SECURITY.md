@@ -1,6 +1,6 @@
 # Security policy
 
-PromptSpend is a static site with no accounts and no login. Nothing a visitor
+PromptSpend is a static site with no accounts and no login. No text a visitor
 pastes into the calculator is sent anywhere, which removes most of the usual attack surface. The numbers and
 models a visitor chooses are part of the page address, which Google Analytics receives on promptspend.com
 (see Data handling). The pages
@@ -83,9 +83,12 @@ in spare time, so please allow a reasonable window before disclosing publicly.
   sense.
 - **Anything that could transmit a pasted prompt.** Prompt text is the only
   sensitive data the page ever holds, apart from the bill checker's figures. The
-  text is never sent anywhere, but Microsoft Clarity sends Microsoft a 28-bit
+  text is never sent anywhere. Microsoft Clarity would send Microsoft a 28-bit
   code worked out from any box of five characters or more, masked or not (found
-  2026-12-29). The bill checker's boxes are in a sandboxed frame Clarity cannot
+  2026-12-29), so every text box carries `data-no-clarity="secret"`,
+  which stops it (`src/lib/analytics/private-box.ts`). Microsoft does not
+  document that, so `tests/browsers/real-tags.spec.ts` checks it with the real
+  tags on each change and daily on the live site. The bill checker's boxes are in a sandboxed frame Clarity cannot
   open (`src/chrome/bill-check.ts`). The Content
   Security Policy is generated at build time (`vite.config.ts`) and opens
   `connect-src` only for named hosts: the alerts API, Turnstile, and the

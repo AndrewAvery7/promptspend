@@ -22,7 +22,7 @@ describe('parseFrontmatter', () => {
 describe('renderMarkdown', () => {
   it('turns "## " into an h2 and a blank-line-separated block into a paragraph', () => {
     const html = renderMarkdown('## A heading\n\nA paragraph.');
-    expect(html).toBe('<h2>A heading</h2>\n<p>A paragraph.</p>');
+    expect(html).toBe('<h2 id="a-heading">A heading</h2>\n<p>A paragraph.</p>');
   });
 
   it('renders **bold** and `code` spans inside a paragraph', () => {

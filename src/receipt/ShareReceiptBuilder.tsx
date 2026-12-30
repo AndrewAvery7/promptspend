@@ -1,4 +1,6 @@
+import { PRIVATE_BOX } from '@/lib/analytics/private-box';
 import { useMemo, useState } from 'react';
+import { BoxNote } from '@/components/BoxNote';
 import {
   DEFAULT_SHARE_RECEIPT,
   parseShareReceipt,
@@ -127,8 +129,8 @@ export function ShareReceiptBuilder({ example }: { example?: ShareReceiptData })
       </div>
       <p className="share-builder__intro">
         Paste the block at the end of the assistant&apos;s answer, check it, then save or share it as a
-        picture. It is made in your browser and nothing is uploaded. Until you import your own result, the
-        preview is an example, and its picture says so.
+        picture. It is made in your browser and the receipt is not uploaded. Until you import your own result,
+        the preview is an example, and its picture says so.
       </p>
 
       {/* Masked for Microsoft Clarity as a whole: the preview card and the edit
@@ -139,12 +141,14 @@ export function ShareReceiptBuilder({ example }: { example?: ShareReceiptData })
             <b>The assistant&apos;s receipt block</b>
           </label>
           <textarea
+            {...PRIVATE_BOX}
             id="receipt-json"
             data-clarity-mask="true"
             value={assistantJson}
             onChange={(event) => setAssistantJson(event.target.value)}
             placeholder={'```promptspend-receipt\n{ "conversation": "47 visible turns", ... }\n```'}
           />
+          <BoxNote />
           <button type="button" className="receipt-secondary-copy" onClick={importJson}>
             Import assistant result
           </button>
@@ -156,6 +160,7 @@ export function ShareReceiptBuilder({ example }: { example?: ShareReceiptData })
                 <label key={key}>
                   <span>{label}</span>
                   <input
+                    {...PRIVATE_BOX}
                     value={data[key]}
                     maxLength={key === 'note' ? 180 : 90}
                     onChange={(event) => setData({ ...data, [key]: event.target.value })}

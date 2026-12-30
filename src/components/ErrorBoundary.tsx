@@ -45,8 +45,7 @@ export class ErrorBoundary extends Component<Props, State> {
       <main className="state-message" role="alert">
         <h1>Something in that scenario broke the calculator</h1>
         <p>
-          This is a bug, not something you did wrong. The numbers in the address bar are the most likely
-          culprit — starting from a clean scenario should get you working again.
+          This is a bug, not something you did wrong. Starting again from the standard numbers should fix it.
         </p>
         <p className="mono state-message__detail">{error.message}</p>
         <p>

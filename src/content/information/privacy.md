@@ -48,7 +48,7 @@ If you ask for price alerts, our alert service keeps your email address and your
 
 ## What stays on your device
 
-**Pasted text.** The estimator and the token counter work on your device. Pasted text is never sent to us, never put in a link and never kept in browser storage.
+**Pasted text.** The estimator and the token counter work on your device. Pasted text is never sent to us, never put in a link and never kept in browser storage. See [text boxes](/privacy/#text-boxes).
 
 **In the app.** The app keeps your appearance choices, saved scenarios, watched models, whether you finished the welcome tour, and a short-lived copy of the public price list. A saved scenario holds model choices and numbers, never pasted text. You can delete saved scenarios in the app. You can also save them and your watched models to a file, which goes only where you send it. Uninstalling the app removes its data, though your phone's own backups may keep a copy for a while.
 
@@ -60,7 +60,7 @@ The website counts visits in six ways: Google Analytics, Microsoft Clarity, Ahre
 
 When one of our apps opens a page of the website, such as this one, it opens in a browser view. Everything in this section applies there too.
 
-None of these services receives the text you paste. Google, Cloudflare, Ahrefs, Meta and LinkedIn never see the box. Microsoft Clarity records it only as masked, and gets a short code worked out from it, explained below. The [bill checker](/check-a-bill/) is closed to all of them: nothing from your file, your figures or the result reaches any of these services. The numbers you type into the calculator are different: they are in the page address, as this section explains.
+None of these services receives the text you paste. Google, Cloudflare, Ahrefs, Meta and LinkedIn never see the box. Microsoft Clarity records it only as masked. How we check that is under [text boxes](/privacy/#text-boxes). The [bill checker](/check-a-bill/) is closed to all of them: nothing from your file, your figures or the result reaches any of these services. The numbers you type into the calculator are different: they are in the page address, as this section explains.
 
 **One private key is kept out.** A link in a price-alert email carries a private key. Our code takes the key out of the page address before Google Analytics starts. Clarity, Ahrefs, Meta and LinkedIn do not load on a page whose address, or the address you came from, carries that key. They also stay off the calculator page you open from an alert link, for as long as it is open.
 
@@ -84,11 +84,7 @@ Google Analytics works the same way wherever you are, including in the European 
 
 **Microsoft Clarity.** Clarity loads from www.clarity.ms and other clarity.ms addresses. It records your clicks, taps, scrolling and mouse movement, changes in window size, and what the page shows as you use it: enough to play the visit back like a video. It also makes heatmaps of where people click and scroll. It receives the full page address with your numbers and any campaign tags, the page you came from, your browser, operating system, device and screen size, and a rough location worked out from your connection.
 
-Every text box is masked, so a recording shows that you typed but not what. That does not hide your numbers from Microsoft: Clarity receives them in the page address, and a recording can show the results on the page. The boxes that can hold pasted text are masked a second time in our own code. So are the Receipt page's builder and every place the alert panel shows your email address.
-
-Masking has a limit. When a box holds five characters or more, Clarity also sends Microsoft a short code worked out from the contents. Long text cannot be read back from the code. A short entry, such as one word or an amount, could be found by trying every possibility, and someone who already had the exact text could confirm it.
-
-The [bill checker](/check-a-bill/) is the exception. Its boxes and its result sit in a sealed part of the page that your browser does not let Clarity, or any other service on this page, open. They can tell that you visited, and roughly how tall the result was, which hints at how many models it lists. They get no code, no file name, no amount and no text from it.
+Every text box is masked, so a recording shows that you typed but not what. That does not hide your numbers from Microsoft: Clarity receives them in the page address, and a recording can show the results on the page. The boxes that can hold pasted text are masked a second time in our own code. So are the Receipt page's builder and every place the alert panel shows your email address. We also check what Clarity sends: see [text boxes](/privacy/#text-boxes).
 
 It also connects to c.bing.com, where Microsoft matches its IDs for your browser across its sites, for advertising too.
 
@@ -115,6 +111,18 @@ It sets no cookies and uses no local storage. Ahrefs says its reports are totals
 **Cloudflare Web Analytics.** A small script from static.cloudflareinsights.com reports the page address without your numbers, the site you came from, your browser and device type, your country, how fast the page loaded, and an ID for that one page load. It sets no cookies and uses no local storage. We see totals, not visits.
 
 **The developer hub at promptspend.dev.** Since November 29, 2026 the one page people read there loads the same six services, with the same advertising features and the same cookies, set on promptspend.dev. Each receives what is described above, for that page; Meta and LinkedIn are told only about page views. The page has no form. Nothing else at promptspend.dev, updates.promptspend.dev or api.promptspend.dev loads any of them. That covers the price API, the MCP server, the update server, and the pages where you confirm, change or stop alerts. The VS Code extension has no analytics either.
+
+## Text boxes
+
+None of the measuring and advertising services on this website receives what you type or paste into a text box, with two exceptions this page explains: the calculator's numbers, which are in the page address, and the scrambled copy of an alert email that Google receives.
+
+For Microsoft Clarity this depends on its code behaving as it does today. Every text box carries a mark that makes Clarity leave it alone: no text, no length, and no code made from the text. Microsoft does not document that. So a test types sample text into every kind of box on this website, with all these services running, each time we change the site and once a day on the live site. It fails, and we are told, if any of them receives the text, a code made from it, or the length of what is in the box.
+
+What a page works out from your text is not in the box, so a recording can show it: how many tokens or characters were counted, and what they would cost. On the Receipt page, the picture repeats what you enter, and a recording shows that as dots, one for each character.
+
+Until the end of December 2026 Clarity did receive a short code made from each box of five characters or more. Long text could not be read back from it, but a short entry, such as one word or an amount, could have been guessed.
+
+The [bill checker](/check-a-bill/) goes further. Its boxes and its result sit in a sealed part of the page that your browser does not let Clarity, or any other service on this page, open. They can tell that you visited, and roughly how tall the result was, which hints at how many models it lists. They get no code, no file name, no amount and no text from it.
 
 ## Cookies and browser storage
 

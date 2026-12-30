@@ -1,3 +1,4 @@
+import { PRIVATE_BOX } from '@/lib/analytics/private-box';
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Catalog } from '@/lib/pricing/catalog';
 import type { Model } from '@/lib/pricing/types';
@@ -125,6 +126,7 @@ export function ModelPicker({
       <div className="picker__browser" id="model-browser">
         <div className="picker__find">
           <input
+            {...PRIVATE_BOX}
             className="search-input"
             type="search"
             value={search}
