@@ -14,3 +14,9 @@ name: Reopen in airplane mode
     visible: 'Live estimate\..*'
     timeout: 20000
 - setAirplaneMode: disabled
+# The phone needs a moment to be online again. A clean install without a
+# connection has no prices, so the next flow would fail on its first step.
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow: steps/start-fresh.yaml
