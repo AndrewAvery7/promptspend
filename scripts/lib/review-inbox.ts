@@ -108,7 +108,7 @@ export function pricingInbox(input: {
     items: aged([...text, ...media], input.openBody, input.today),
     outro: [
       '**To settle a text model**, open the vendor page. If the vendor is right, record its price in `data/pricing-overrides.json` with the `verifiedUrl`, never in `pricing.json`, which the next sync overwrites. If a change is being held and the new price is correct, put it in that row as `confirmedPrice`.',
-      '**To settle an image or video model**, correct the row in `public/data/images.json` or `public/data/video.json`, clear `needsReview` and `reviewNote`, and update `catalogHash` (`npx tsx scripts/validate-catalog.ts` prints it).',
+      '**To settle an image or video model**, correct the row in `public/data/images.json` or `public/data/video.json`, clear `needsReview` and `reviewNote`, set `provenance.lastChanged` to today if the vendor moved the price (leave it alone if our figure was wrong: `/changes/` then calls it a correction), and update `catalogHash` (`npx tsx scripts/validate-catalog.ts` prints it).',
       `A row still waiting after ${LATE_AFTER_DAYS} days is announced again in a comment.`,
     ].join('\n\n'),
     resolved: 'Nothing is waiting for review as of this morning’s sync.',
