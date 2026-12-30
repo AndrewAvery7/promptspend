@@ -24,8 +24,10 @@ export function isRolloutGroup(value: string | undefined): boolean {
 export async function ensureRolloutGroup(random: () => number = Math.random): Promise<string | null> {
   if (Platform.OS === 'web' || __DEV__ || !Updates.isEnabled) return null;
   try {
-    const current = (await Updates.getExtraParamsAsync())[ROLLOUT_PARAM];
-    if (isRolloutGroup(current)) return current;
+    // An iPhone with none stored returns null here, whatever the type says.
+    const stored = (await Updates.getExtraParamsAsync()) as Record<string, string> | null;
+    const current = stored?.[ROLLOUT_PARAM];
+    if (current && isRolloutGroup(current)) return current;
     const group = drawRolloutGroup(random);
     await Updates.setExtraParamAsync(ROLLOUT_PARAM, group);
     return group;

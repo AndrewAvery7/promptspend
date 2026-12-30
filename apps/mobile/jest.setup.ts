@@ -51,7 +51,38 @@ jest.mock('expo-tracking-transparency', () => {
   };
 });
 
-// React Native's engine on the iPhone has no Intl.NumberFormat.formatToParts
-// (github.com/facebook/hermes/issues/1188). Node and Android do, so without this
-// a call to it passes every test here and breaks the screen on an iPhone.
-delete (Intl.NumberFormat.prototype as Partial<Intl.NumberFormat>).formatToParts;
+// The tests run in Node, which has more JavaScript than a phone does. Whatever a
+// phone lacks is removed here, so code that needs it fails in a test instead of
+// on someone's phone. Read from both phones' engines on 2026-12-30 (React Native
+// 0.88.2); read it again when React Native is upgraded. The iPhone alone lacks
+// Intl.NumberFormat.formatToParts (github.com/facebook/hermes/issues/1188);
+// Android lacks all the others too. Two are left in because Jest's fake clock
+// needs them: Intl.DateTimeFormat's formatRange and formatRangeToParts.
+const typedArray = Object.getPrototypeOf(Uint8Array.prototype) as object;
+const NOT_ON_PHONES: [object, string[]][] = [
+  [globalThis, ['Atomics', 'Float16Array', 'SharedArrayBuffer']],
+  [Array, ['fromAsync']],
+  [Array.prototype, ['toSorted']],
+  [ArrayBuffer.prototype, ['maxByteLength', 'resizable', 'resize', 'transfer', 'transferToFixedLength']],
+  [DataView.prototype, ['getFloat16', 'setFloat16']],
+  [
+    Intl,
+    [
+      'DisplayNames',
+      'DurationFormat',
+      'ListFormat',
+      'Locale',
+      'PluralRules',
+      'RelativeTimeFormat',
+      'Segmenter',
+      'supportedValuesOf',
+    ],
+  ],
+  [Intl.NumberFormat.prototype, ['formatRange', 'formatRangeToParts', 'formatToParts']],
+  [JSON, ['isRawJSON', 'rawJSON']],
+  [Math, ['f16round']],
+  [RegExp, ['escape']],
+  [RegExp.prototype, ['unicodeSets']],
+  [typedArray, ['toReversed', 'toSorted', 'with']],
+];
+for (const [owner, names] of NOT_ON_PHONES) for (const name of names) Reflect.deleteProperty(owner, name);
