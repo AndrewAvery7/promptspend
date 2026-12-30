@@ -44,6 +44,8 @@ export interface LlmsTxtInput {
   apiUrl: string;
   /** The catalog timestamp behind this build. */
   generatedAt: string;
+  /** Why the price file has more rows than there are models (see `second-names.ts`). */
+  rowsNote?: string;
   /** The free-tier pages, when this build has them. */
   freeTiers?: FreeTierPageSet;
   /** The articles and reports, newest first, when this build has them. */
@@ -237,7 +239,7 @@ ${guideSection}
 - [Pricing API](${apiUrl}): keyless, CORS-open, OpenAPI 3.1 described
 - [Flat price rows](${apiUrl}/v1/prices): id, provider, input, output, cache rates, context window
 - [As CSV](${apiUrl}/v1/prices.csv)
-- [The raw catalog](${siteUrl}/data/pricing.json): the file everything above is built from
+- [The raw catalog](${siteUrl}/data/pricing.json): the file everything above is built from${input.rowsNote ? `. ${input.rowsNote}` : ''}
 - [Receipt specification](${siteUrl}/receipt/spec.json): the exact visible instructions, scope and failure behavior used by the copy object
 - [Full catalog as one markdown file](${siteUrl}/llms-full.txt): every model's rates in a single table, cheapest first
 - [Homepage as markdown](${siteUrl}/index.md): what the tool does and where everything lives

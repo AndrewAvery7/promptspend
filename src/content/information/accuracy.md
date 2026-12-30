@@ -10,7 +10,7 @@ Anyone can say their prices are right. This page lets you check. A program count
 
 ## The scoreboard
 
-We track {{accuracy.models}} models. For {{accuracy.vendorRead}} of them, we took the price from the vendor's own page. For the other {{accuracy.fromFeed}}, it comes from a public price list, and the model's page says so.
+We track {{accuracy.models}} models. For {{accuracy.vendorRead}} of them, we took the price from the vendor's own page. For the other {{accuracy.fromFeed}}, it comes from a public price list, and the model's page says so. {{accuracy.rowsNote}}
 
 Each day a check opens the vendors' pages and looks for our prices. This is the count from {{accuracy.checkedOn}}. "All others" covers cached input, cache writes, long prompts and promotions.
 
