@@ -9,11 +9,17 @@ mkdir -p "$FAKE_R2" "$W/out"; touch "$LOG"
 WORKER=$W/update/updates/src/index.ts nohup node "$here/server.mjs" > "$W/out/server.err" 2>&1 &
 sleep 3
 failed=''
+# A slow Mac can need minutes to start Maestro's driver, and a lost one hangs.
+export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
 said() { echo "### $*" | tee -a "$LOG"; }
 from=update # which checkout publishes
 publish() { (cd "$W/$from/apps/mobile" && node scripts/publish-update.mjs --platform "$platform" "$@"); }
-flow() { SHOT=$1; shift; said "$SHOT"; (cd "$W/out" && maestro test --test-output-dir "$W/out/$SHOT" -e SHOT="$SHOT" "$@") || { said "FAILED $SHOT"; failed="$failed $SHOT"; }; sleep 25; }
+flow() { SHOT=$1; shift; said "$SHOT"; (cd "$W/out" && perl -e 'alarm 900; exec @ARGV' maestro test --test-output-dir "$W/out/$SHOT" -e SHOT="$SHOT" "$@") || { said "FAILED $SHOT"; failed="$failed $SHOT"; }; sleep 25; }
 mode=${2:-all}
+if [ "$platform" = ios ]; then # start the driver once; nothing is tested here
+  printf 'appId: com.apple.Preferences\n---\n- launchApp\n- stopApp\n' > "$W/warm.yaml"
+  for try in 1 2 3; do perl -e 'alarm 900; exec @ARGV' maestro test "$W/warm.yaml" > /dev/null 2>&1 && break; echo "driver not ready, try $try"; sleep 10; done
+fi
 if [ "$mode" = second ]; then
   # The second update on top of the first: 10%, back, 10% again, everyone.
   flow s01-store-first-use "$here/flows/1-store-first-use.yaml"
