@@ -35,7 +35,8 @@ export function SavingsCallout({ rows, agent }: { rows: readonly ComparisonRow[]
       <Glyph color="var(--save)" path="M12 22V2M7 7l5-5 5 5" />
       <span>
         Switching this {agent ? 'agent' : 'workload'} from <b>{priciest.model.displayName}</b> to{' '}
-        <b>{winner.model.displayName}</b> saves <b>{formatGap(priciest.yearAhead.total, winner.yearAhead.total)} over the next 12 months</b>.{' '}
+        <b>{winner.model.displayName}</b> saves{' '}
+        <b>{formatGap(priciest.yearAhead.total, winner.yearAhead.total)} over the next 12 months</b>.{' '}
         {agent
           ? 'Check first that it finishes as many tasks.'
           : 'Testing whether the cheaper model clears your quality bar costs pennies.'}
