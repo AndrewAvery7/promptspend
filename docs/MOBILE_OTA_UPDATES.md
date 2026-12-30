@@ -66,8 +66,8 @@ node scripts/record-store-build.mjs --platform ios --build-number 36
 ```
 
 The 0.2.6 records were made afterwards, from commit `da4de9d`. The Android build
-log names that commit. The iPhone commit is inferred from the time of the build
-(`"commitConfirmed": false`); expo.dev shows it on the page of build 35.
+log names that commit. Expo's record of iPhone build 35 names it too, and the
+fingerprint Expo took of that build equals one made from a clean checkout of it.
 
 The first release that contains expo-updates is the first that can receive
 updates. Builds made before it (0.1.0, 0.1.1) never ask.
@@ -98,6 +98,9 @@ run `node scripts/publish-update.mjs --verify` and confirm a phone running the
 From a clean checkout of `main` that has the fix merged:
 
 ```powershell
+New-Item -ItemType Directory -Force C:\dev\ota-temp | Out-Null
+$env:TEMP = "C:\dev\ota-temp"
+$env:TMP = $env:TEMP
 Set-Location "<your checkout>\apps\mobile"
 npm.cmd ci
 Set-Location ..\..\updates
@@ -106,6 +109,9 @@ Set-Location ..\apps\mobile
 node scripts/publish-update.mjs --dry-run --message "What changed, in one line"
 node scripts/publish-update.mjs --message "What changed, in one line"
 ```
+
+The bundle is a public download and records the temporary folder it was built
+in. The first three lines keep your Windows user name out of it.
 
 The script:
 
@@ -167,10 +173,10 @@ To the store build:
 node scripts/publish-update.mjs --rollback --message "Why"
 ```
 
-This publishes a signed `rollBackToEmbedded` directive. On their next launch,
-phones on that version return to the code their store build shipped with. To
-recover, fix the problem and publish a normal update, which replaces the
-directive.
+This publishes a signed `rollBackToEmbedded` directive. Like an update, it takes
+two launches: a phone hears about it on the first and runs the code its store
+build shipped with on the second. Saved scenarios stay. To recover, fix the
+problem and publish a normal update, which replaces the directive.
 
 `node scripts/publish-update.mjs --verify` checks what is live without changing
 anything. The service-health workflow does the same four times a day for every

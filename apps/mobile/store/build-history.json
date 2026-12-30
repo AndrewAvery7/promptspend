@@ -155,10 +155,9 @@
       "marketingVersion": "0.2.6",
       "buildNumber": 35,
       "gitCommit": "da4de9df1387b998cdbc0acf1d059cd4dc192a80",
-      "gitCommitConfirmed": false,
       "channel": "app-store-production",
       "status": "live",
-      "evidence": "App Store version 1.0.7. The commit is inferred from the build time, not read from expo.dev."
+      "evidence": "App Store version 1.0.7. Expo build d577724b-df61-4668-b990-8eff09f0f574 names the commit, and its fingerprint matches a clean checkout of it."
     }
   ],
   "note": "EAS remote versioning remains authoritative. Store builds after 0.1.0 and before 0.2.6 were not recorded here. scripts/record-store-build.mjs adds each new store build, with its native fingerprint in native-builds.json."

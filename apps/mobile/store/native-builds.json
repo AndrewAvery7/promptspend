@@ -67,7 +67,7 @@
       "ios": {
         "buildNumber": 35,
         "commit": "da4de9df1387b998cdbc0acf1d059cd4dc192a80",
-        "commitConfirmed": false,
+        "commitConfirmed": true,
         "recordedOn": "2026-12-29",
         "fingerprint": "138590ef35be39f8e22cdc48703752dcbfe22876",
         "sources": {
