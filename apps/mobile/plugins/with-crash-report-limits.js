@@ -1,4 +1,9 @@
-const { withProjectBuildGradle } = require('@expo/config-plugins');
+const {
+  withAppBuildGradle,
+  withAppDelegate,
+  withMainApplication,
+  withProjectBuildGradle,
+} = require('@expo/config-plugins');
 
 const MARKER = "// PromptSpend: crash reports carry no copy of the app's memory.";
 
@@ -30,11 +35,93 @@ function limitCrashReports(buildGradle) {
   return buildGradle.includes(MARKER) ? buildGradle : `${buildGradle.trimEnd()}\n${RULES}`;
 }
 
-module.exports = function withCrashReportLimits(config) {
-  return withProjectBuildGradle(config, (result) => {
-    if (result.modResults.language !== 'groovy') throw new Error('Expected a Groovy android/build.gradle.');
-    result.modResults.contents = limitCrashReports(result.modResults.contents);
+/**
+ * Turning Share usage statistics off must stop crash reports at once. The
+ * library alone only notes the choice and hands it to Google's code at the next
+ * start, after that code has already asked Google for its settings one more
+ * time. So the app passes an "off" on as soon as the library has noted it.
+ */
+const SWITCH = "// PromptSpend: 'Share usage statistics' off stops crash reports at once.";
+const NOTES = 'io.invertase.firebase';
+const CHOICE = 'crashlytics_auto_collection_enabled';
+
+const KOTLIN = `
+  ${SWITCH}
+  private val crashChoice =
+    android.content.SharedPreferences.OnSharedPreferenceChangeListener { saved, key ->
+      if (key == "${CHOICE}" && !saved.getBoolean(key, false)) {
+        com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(false)
+      }
+    }
+`;
+
+// Every package holds its own copy of Google's code on iPhone, so the class is
+// looked up by name: importing it here would give the app a second, idle copy.
+const SWIFT = `    ${SWITCH}
+    DispatchQueue.main.async {
+      let notes = UserDefaults(suiteName: "${NOTES}")
+      NotificationCenter.default.addObserver(
+        forName: UserDefaults.didChangeNotification, object: nil, queue: nil
+      ) { _ in
+        guard notes?.object(forKey: "${CHOICE}") as? Bool == false,
+          let library = NSClassFromString("FIRCrashlytics") as AnyObject?,
+          let reporter = library.perform(NSSelectorFromString("crashlytics"))?.takeUnretainedValue() as? NSObject,
+          reporter.value(forKey: "crashlyticsCollectionEnabled") as? Bool == true
+        else { return }
+        reporter.setValue(false, forKey: "crashlyticsCollectionEnabled")
+      }
+    }
+`;
+
+function insert(contents, anchor, text, after = false) {
+  if (contents.split(anchor).length !== 2)
+    throw new Error(`Expected one "${anchor.trim()}" in the native code.`);
+  return contents.replace(anchor, () => (after ? anchor + text : text + anchor));
+}
+
+function stopAtOnceOnAndroid(kotlin) {
+  if (kotlin.includes(SWITCH)) return kotlin;
+  const listening = insert(
+    kotlin,
+    '    super.onCreate()\n',
+    `    getSharedPreferences("${NOTES}", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(crashChoice)\n`,
+    true,
+  );
+  return insert(listening, '\n  override fun onCreate() {', KOTLIN);
+}
+
+function stopAtOnceOnIphone(swift) {
+  if (swift.includes(SWITCH)) return swift;
+  return insert(
+    swift,
+    '    return super.application(application, didFinishLaunchingWithOptions: launchOptions)',
+    SWIFT,
+  );
+}
+
+function linkCrashReports(appGradle) {
+  const line = `    implementation 'com.google.firebase:firebase-crashlytics:${CRASHLYTICS}'\n`;
+  return appGradle.includes(line) ? appGradle : insert(appGradle, '\ndependencies {\n', line, true);
+}
+
+const edit = (withFile, change) => (config) =>
+  withFile(config, (result) => {
+    result.modResults.contents = change(result.modResults.contents);
     return result;
   });
+
+module.exports = function withCrashReportLimits(config) {
+  return [
+    edit(withAppBuildGradle, linkCrashReports),
+    edit(withMainApplication, stopAtOnceOnAndroid),
+    edit(withAppDelegate, stopAtOnceOnIphone),
+    (current) =>
+      withProjectBuildGradle(current, (result) => {
+        if (result.modResults.language !== 'groovy')
+          throw new Error('Expected a Groovy android/build.gradle.');
+        result.modResults.contents = limitCrashReports(result.modResults.contents);
+        return result;
+      }),
+  ].reduce((current, step) => step(current), config);
 };
-module.exports.limitCrashReports = limitCrashReports;
+Object.assign(module.exports, { limitCrashReports, stopAtOnceOnAndroid, stopAtOnceOnIphone });

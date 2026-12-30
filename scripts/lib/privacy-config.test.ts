@@ -249,6 +249,28 @@ describe("Google Analytics stays on the website and the apps' one module", () =>
     expect(limitCrashReports(once)).toBe(once);
   });
 
+  it('stops crash reports the moment usage statistics are switched off', () => {
+    const { stopAtOnceOnAndroid, stopAtOnceOnIphone } = createRequire(import.meta.url)(
+      '../../apps/mobile/plugins/with-crash-report-limits.js',
+    ) as Record<'stopAtOnceOnAndroid' | 'stopAtOnceOnIphone', (native: string) => string>;
+    const kotlin = stopAtOnceOnAndroid(
+      'class A {\n\n  override fun onCreate() {\n    super.onCreate()\n  }\n}\n',
+    );
+    expect(kotlin).toMatch(/super\.onCreate\(\)\n    getSharedPreferences\("io\.invertase\.firebase"/);
+    expect(kotlin).toContain('getInstance().setCrashlyticsCollectionEnabled(false)');
+    const swift = stopAtOnceOnIphone(
+      '    return super.application(application, didFinishLaunchingWithOptions: launchOptions)\n',
+    );
+    expect(swift).toContain('reporter.setValue(false, forKey: "crashlyticsCollectionEnabled")');
+    for (const [change, once] of [
+      [stopAtOnceOnAndroid, kotlin],
+      [stopAtOnceOnIphone, swift],
+    ] as const) {
+      expect(change(once)).toBe(once);
+      expect(() => change('something else')).toThrow('Expected one');
+    }
+  });
+
   it('names every screen and event the apps report on the privacy page', () => {
     const policy = read('src/content/information/privacy.md');
     const module = read('apps/mobile/src/lib/usageStats.ts');

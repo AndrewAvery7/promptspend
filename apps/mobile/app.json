@@ -154,7 +154,18 @@
         }
       ],
       "expo-web-browser",
-      "expo-sharing",
+      [
+        "expo-sharing",
+        {
+          "ios": {
+            "enabled": true,
+            "extensionBundleIdentifier": "com.promptspend.app.share",
+            "appGroupId": "group.com.promptspend.app",
+            "activationRule": { "supportsText": true }
+          },
+          "android": { "enabled": true, "singleShareMimeTypes": ["text/plain"] }
+        }
+      ],
       "@react-native-firebase/app",
       "@react-native-firebase/analytics",
       "@react-native-firebase/crashlytics",

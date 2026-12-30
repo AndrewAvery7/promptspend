@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { LaunchStateProvider, useLaunchState } from '@/state/useLaunchState';
 import { GuidedTourProvider } from '@/components/GuidedTour';
 import { HomeWidgetUpdater } from '@/components/HomeWidgetUpdater';
+import { SharedText } from '@/components/SharedText';
 import { TabName } from '@/components/TabName';
 import { UpdateReadyBar } from '@/components/UpdateReadyBar';
 import { noteScreen, reportCrashes } from '@/lib/errorReports';
@@ -35,6 +36,7 @@ export default function RootLayout() {
             <ThemedTabs />
             <UpdateReadyBar />
             <HomeWidgetUpdater />
+            <SharedText />
           </GuidedTourProvider>
         </LaunchStateProvider>
       </MobileThemeProvider>
