@@ -161,6 +161,48 @@ describe('the Monday post of last week’s additions', () => {
     expect(text).toContain('• Qwen 4 Max (Alibaba): $1.50 in / $4.50 out per 1M tokens');
   });
 
+  it(
+    'includes new image and video models, each with its own unit',
+    () => {
+      const added = {
+        kind: 'image' as const,
+        id: 'alibaba-qwen-image-3-5',
+        name: 'Qwen Image 3.5',
+        vendor: 'Alibaba (Qwen)',
+        path: '/images/alibaba-qwen-image-3-5/',
+        date: '2026-12-02',
+        usd: 0.012,
+        unit: 'image' as const,
+        price: 'from $0.012 per image',
+        releaseDate: '2026-12-01',
+        retired: false,
+      };
+      const args = { today: '2026-12-07', changelog: CHANGELOG, catalog: CATALOG };
+      const week = weeklyAdditions({
+        ...args,
+        media: [
+          added,
+          { ...added, id: 'late', date: '2026-12-07' },
+          { ...added, id: 'retired', retired: true },
+        ],
+      });
+      expect(week.models.map((m) => [m.id, m.group])).toEqual([
+        ['alibaba-qwen-image-3-5', 'launch'],
+        ['dashscope-qwen4-max', 'undated'],
+        ['global.amazon.ergo-1.0', 'undated'],
+      ]);
+      const text = caption(week);
+      expect(text).toContain('• Qwen Image 3.5 (Alibaba, image model): from $0.012 per image');
+      expect(text).toContain('Image models: https://promptspend.com/images/');
+      expect(text).not.toContain('Video models:');
+      // A week with nothing but media still has a post and a picture.
+      const only = weeklyAdditions({ ...args, changelog: '', media: [added] });
+      expect(caption(only)).toContain('One model added to PromptSpend last week');
+      expect(renderWeeklyCard(only).subarray(1, 4).toString('ascii')).toBe('PNG');
+    },
+    IMAGE_TEST_MS,
+  );
+
   it('prints prices with at least two decimals', () => {
     expect(dollars(1.5)).toBe('$1.50');
     expect(dollars(3)).toBe('$3.00');

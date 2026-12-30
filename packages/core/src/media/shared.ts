@@ -57,6 +57,8 @@ export interface MediaRowBase {
   aka?: string;
   status: MediaModelStatus;
   shutdownDate?: string;
+  /** The day the maker released it, from the maker's own announcement. Absent until read. */
+  releaseDate?: string;
   intro?: MediaIntro;
   openPromo?: MediaOpenPromo;
   provenance: MediaProvenance;
@@ -139,6 +141,8 @@ export function validateMediaRowBase(
     errors.push(`${label}: status must be one of ${MEDIA_STATUSES.join(', ')}`);
   if (m.shutdownDate !== undefined && !DATE.test(m.shutdownDate))
     errors.push(`${label}: shutdownDate must be YYYY-MM-DD`);
+  if (m.releaseDate !== undefined && !DATE.test(m.releaseDate))
+    errors.push(`${label}: releaseDate must be YYYY-MM-DD`);
 
   // Text-catalog fields on a media row mean a row was pasted into the wrong file.
   for (const foreign of ['pricing', 'contextWindow', 'tokenizer', 'capabilityIndex'] as const) {

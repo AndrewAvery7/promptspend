@@ -114,7 +114,7 @@ function materialPrint(model: ImageModel): string {
   return fingerprint(
     JSON.parse(
       JSON.stringify(model, (key, value: unknown) =>
-        key === 'lastVerified' || key === 'lastChecked' ? undefined : value,
+        key === 'lastVerified' || key === 'lastChecked' || key === 'releaseDate' ? undefined : value,
       ),
     ),
   );
