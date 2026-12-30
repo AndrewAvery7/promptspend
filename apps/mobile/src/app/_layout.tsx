@@ -7,6 +7,7 @@ import { AppState, type ColorValue } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { LaunchStateProvider, useLaunchState } from '@/state/useLaunchState';
+import { LateErrors } from '@/components/ErrorScreen';
 import { GuidedTourProvider } from '@/components/GuidedTour';
 import { TabName } from '@/components/TabName';
 import { UpdateReadyBar } from '@/components/UpdateReadyBar';
@@ -27,6 +28,7 @@ export const unstable_settings = { anchor: 'home' };
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
+      <LateErrors />
       <MobileThemeProvider>
         <LaunchStateProvider>
           <GuidedTourProvider>
