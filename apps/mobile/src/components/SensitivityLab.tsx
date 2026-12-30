@@ -42,7 +42,7 @@ export function SensitivityLab({ asOf, model, onApply, promptInputs, scenario }:
     }),
     [effectiveWorkload.outputTokens, effectiveWorkload.turns, workload.conversationsPerDay],
   );
-  const [asOf, draft, setDraft] = useState(baselineDraft);
+  const [draft, setDraft] = useState(baselineDraft);
   const [resetVersion, setResetVersion] = useState(0);
   const priorBaseline = useRef(baselineDraft);
   useEffect(() => {
@@ -71,7 +71,7 @@ export function SensitivityLab({ asOf, model, onApply, promptInputs, scenario }:
         draft,
         scenarioOptions(scenario, asOf),
       ),
-    [draft, effectiveWorkload, model, scenario],
+    [asOf, draft, effectiveWorkload, model, scenario],
   );
   const changed =
     draft.conversationsPerDay !== baselineDraft.conversationsPerDay ||
