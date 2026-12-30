@@ -10,6 +10,15 @@
 .app-mount {
   display: contents;
 }
+/* Its words wait for their own faces rather than being drawn in a stand-in
+ * first: see the "Shell" faces in fonts.css. In a stand-in, the live page's copy
+ * came out slightly larger, and Google's test took that copy, which waits for
+ * all of the page's code, for the largest paint: 3.1-5.4 s instead of 0.9 s. */
+.home-shell .receipt-hero {
+  --font-display: 'Space Grotesk Shell', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans Shell', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
+}
 
 *,
 *::before,
