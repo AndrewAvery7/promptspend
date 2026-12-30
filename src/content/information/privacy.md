@@ -14,7 +14,7 @@ PromptSpend is a product of Crestwood Holdings Management LLC. In this policy, "
 - **The numbers you enter on the website do not stay with you.** The models you pick and the numbers you type become part of the page address, so that a link can bring them back. Google, Microsoft, Meta and LinkedIn receive that address. Ahrefs gets the address without your numbers. But if you go from the calculator to another page, the address you came from includes them.
 - **The website measures visits and supports advertising from the moment a page opens.** It does this everywhere in the world. It does not ask first, it has no off switch, and it ignores Global Privacy Control. Your own browser can block it, and this page says how.
 - **Microsoft Clarity records visits to the website**, so we can replay them. The text boxes are hidden in the recording. Until the end of December 2026 Microsoft also got a short code worked out from what was in them. That has stopped. The numbers you type still reach Microsoft, because they are in the page address.
-- **The apps report usage to Google and Meta**, with your phone's advertising identifier. On iPhone the identifier is used only if you allow tracking. One switch in the app stops the usage reports and the advertising identifier. It does not stop Meta's code from loading, which can show Meta your phone's IP address.
+- **The apps report usage to Google and Meta**, with your phone's advertising identifier. On iPhone the identifier is used only if you allow tracking. One switch in the app stops the usage reports and the advertising identifier. It does not stop Meta's code from loading or, at least on iPhone, Google's code from registering a random installation ID. That shows those companies your phone's IP address.
 - **There are no accounts.** We hold your email address only if you sign up for price alerts or write to us. If you type it into the alert form on the website, Google also receives a scrambled copy.
 - **We do not sell your information for money.** We do share visits and app use with advertising companies, which some U.S. state laws treat much like a sale.
 
@@ -39,7 +39,7 @@ In the apps:
 
 | Company or service          | What it receives                                                                                                                    | How long it is kept           | How you can stop it                                                                        |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------ |
-| Google Analytics (Firebase) | Screens you open, a short list of actions, device, rough location, random IDs, advertising identifier                               | 14 months after your last use | Turn off Share usage statistics                                                            |
+| Google Analytics (Firebase) | Screens you open, a short list of actions, device, rough location, random IDs, advertising identifier                               | 14 months after your last use | Turn off Share usage statistics. Google's code may still register a random installation ID |
 | Meta (Facebook SDK)         | Installs, app opens and time in use, the fact that an alert sign-up was sent, device, IP address, random ID, advertising identifier | Meta decides                  | Turn off Share usage statistics. Meta's code still loads and may show Meta your IP address |
 | PromptSpend's error counter | App version, screen, and where in our code a failure happened. Nothing about you                                                    | As a count                    | Turn off Share usage statistics                                                            |
 | PromptSpend's update server | iPhone or Android, app version, a random number from 0 to 19                                                                        | Not kept                      | Not possible                                                                               |
@@ -159,7 +159,7 @@ What you can do:
 
 ## App usage statistics
 
-The apps report how they are used to the same Google Analytics account as the website, through Google's Firebase library. Since version 0.2.2 they also report to Meta. To stop the reports to both, turn off **Share usage statistics** in Settings, under Privacy (in older versions of the app: Data & Alerts, under Privacy & support). Meta's code still loads after that; What turning it off does, below, says what that means.
+The apps report how they are used to the same Google Analytics account as the website, through Google's Firebase library. Since version 0.2.2 they also report to Meta. To stop the reports to both, turn off **Share usage statistics** in Settings, under Privacy (in older versions of the app: Data & Alerts, under Privacy & support). Some contact with Google and Meta remains after that; What turning it off does, below, says what it is.
 
 Google receives only these things:
 
@@ -170,7 +170,7 @@ Google receives only these things:
 - that prices could not be loaded
 - Firebase's automatic events: first open, sessions and how long they last, updates to the app or the phone's system, and on Android that the app's data was cleared or the app was removed
 
-Every name and value comes from a fixed list in the app's code. Nothing you type or paste, no number, no model and no email address can be included. The app does not send your contacts or your exact location to anyone. With each item Firebase sends a random ID for this copy of the app, your device model, system and app version, your language, and a rough location worked out from your connection. Firebase also keeps its own random installation ID on your phone.
+Every name and value comes from a fixed list in the app's code. Nothing you type or paste, no number, no model and no email address can be included. The app does not send your contacts or your exact location to anyone. With each item Firebase sends a random ID for this copy of the app, your device model, system and app version, your language, and a rough location worked out from your connection. Firebase also keeps its own random installation ID on your phone and registers it with Google.
 
 **The advertising identifier.** Since version 0.2.1 the app also sends your device's advertising identifier (the iPhone's IDFA or Android's advertising ID) with these statistics, with Google's advertising features switched on. Google can use app activity to measure ads and build audiences, and link it with what it knows about that identifier from other apps and sites.
 
@@ -185,9 +185,9 @@ It tells Meta that the app was installed, each time it is opened and how long it
 
 The app has no Facebook sign-in. Meta's automatic matching and automatic event setup are switched off, so the SDK does not read what you type. The SDK's code loads whenever the app starts, whatever your settings, and may fetch its own settings from Meta. That shows Meta your IP address and the SDK's version, but sends no events and no advertising identifier unless the conditions above are met. The same Meta terms and ad preferences as on the website apply.
 
-**What turning it off does.** With Share usage statistics off, the app sends nothing more to Google, stops the Facebook SDK's events and its use of the advertising identifier, and sends no error reports. It deletes the Google Analytics ID and data kept on your phone and remembers your choice.
+**What turning it off does.** With Share usage statistics off, the app sends no more usage statistics to Google, stops the Facebook SDK's events and its use of the advertising identifier, and sends no error reports. It deletes the Google Analytics ID and data kept on your phone and remembers your choice.
 
-It does not stop everything. Meta's code still loads when the app starts and may fetch its settings from Meta, which shows Meta your phone's IP address. The Facebook SDK's own random ID (and Clarity's, if an old version recorded) stays on the phone until you uninstall the app.
+It does not stop everything. Meta's code still loads when the app starts and may fetch its settings from Meta, which shows Meta your phone's IP address. On iPhone, Google's code also registers its random installation ID with Google the first time the app opens, even with the switch off, which shows Google your phone's IP address; we have not checked whether it does this on Android. The Facebook SDK's own random ID (and Clarity's, if an old version recorded) stays on the phone until you uninstall the app.
 
 **Microsoft Clarity (no longer used in the app).** From version 0.2.2 the app recorded how its screens were used, with all text and images hidden. The app update of December 26, 2026 turned this off, and phones on version 0.2.5 download it by themselves. Until a phone has that update, an earlier version may still record while usage statistics are on. Microsoft keeps those recordings for 30 days, longer for a recording we mark to keep.
 
@@ -267,6 +267,7 @@ Data travels over encrypted connections (HTTPS). No system is perfectly secure. 
 
 When something important changes, we change this page and its review date.
 
+- December 30, 2026: the page now says that Google's code in the app registers a random installation ID with Google, on iPhone even with the app's switch off. What is collected did not change.
 - December 29, 2026: rewritten to be easier to read, with a table of who receives what. The company behind PromptSpend is named. What is collected did not change.
 - December 29, 2026, later the same day: corrected after an independent check. The page now says what the app's switch does not stop, that Microsoft and sometimes Ahrefs receive the numbers you type, and that we keep a log of alerts sent. It lists every cookie and stored item by name. What is collected did not change.
 - December 26, 2026: Microsoft Clarity removed from the apps.
