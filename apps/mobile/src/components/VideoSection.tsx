@@ -12,7 +12,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText as Text, TYPE_ROLES } from '@/components/AppText';
 import { CountryBadge } from '@/components/CountryBadge';
+import { CostBar } from '@/components/CostBars';
 import { NumericField } from '@/components/NumericField';
+import { Button, Card, Row } from '@/components/ui';
 import { formatCheckDate, sourceHost, wholeNumber } from '@/lib/mediaFormat';
 import {
   CLIPS_PER_MONTH_MAX,
@@ -49,7 +51,7 @@ import {
   type EstimatorSound,
 } from '@promptspend/core/video/estimate';
 import { LiveText, LiveView } from '@/components/Live';
-import { regional } from '@/lib/format';
+import { formatCount, regional } from '@/lib/format';
 
 const formatVideoPrice = (usd: number): string => regional(usVideoPrice(usd));
 
@@ -349,6 +351,8 @@ function Chip({
 
 export function VideoEstimator({ catalog }: { catalog: VideoCatalog }) {
   const { styles } = useStyles();
+  const [editing, setEditing] = useState(false);
+  const [picking, setPicking] = useState(false);
   const choices = useMemo(() => estimatorChoices(catalog), [catalog]);
   const [selected, setSelected] = useState<string[]>(() => defaultEstimatorIds(catalog));
   const [clips, setClips] = useState(DEFAULT_VIDEO_ESTIMATE.clipsPerMonth);
@@ -370,122 +374,158 @@ export function VideoEstimator({ catalog }: { catalog: VideoCatalog }) {
     });
   }, [choices, clips, inputSeconds, resolution, seconds, selected, sound]);
 
-  return (
-    <View style={styles.card} testID="video-estimator">
-      <Text accessibilityRole="header" style={styles.cardTitle}>
-        Estimate a month of video
-      </Text>
-      <NumericField
-        accessibilityHint="How many clips you generate each month"
-        label="Clips a month"
-        max={CLIPS_PER_MONTH_MAX}
-        onChange={setClips}
-        step={10}
-        suffix="clips"
-        value={clips}
-      />
-      <NumericField
-        accessibilityHint="How long each generated clip is"
-        label="Seconds per clip"
-        max={SECONDS_MAX}
-        min={1}
-        onChange={setSeconds}
-        step={1}
-        suffix="sec"
-        value={seconds}
-      />
-      <Text style={styles.fieldLabel}>Resolution</Text>
-      <View style={styles.chips}>
-        {ESTIMATOR_RESOLUTIONS.map((r) => (
-          <Chip
-            key={r}
-            label={r}
-            onPress={() => setResolution(r)}
-            selected={resolution === r}
-            testID={`resolution-${r}`}
-          />
-        ))}
-      </View>
-      <Text style={styles.fieldLabel}>Sound</Text>
-      <View style={styles.chips}>
-        {ESTIMATOR_SOUND.map((s) => (
-          <Chip
-            key={s}
-            label={SOUND_WORDS[s]}
-            onPress={() => setSound(s)}
-            selected={sound === s}
-            testID={`sound-${s}`}
-          />
-        ))}
-      </View>
-      <NumericField
-        accessibilityHint="Seconds of video you send in with each clip to edit or extend"
-        label="Input video per clip"
-        max={SECONDS_MAX}
-        onChange={setInputSeconds}
-        step={1}
-        suffix="sec"
-        value={inputSeconds}
-      />
-      <Text style={styles.fieldLabel}>
-        Models ({selected.length} of {VIDEO_ESTIMATOR_SLOTS})
-      </Text>
-      <View style={styles.chips}>
-        {choices.map((m) => {
-          const on = selected.includes(m.id);
-          return (
-            <Chip
-              disabled={!on && selected.length >= VIDEO_ESTIMATOR_SLOTS}
-              key={m.id}
-              label={m.displayName}
-              onPress={() => setSelected((current) => toggleEstimatorModel(current, m.id))}
-              selected={on}
-              testID={`pick-${m.id}`}
-            />
-          );
-        })}
-      </View>
+  const costs = rows.filter((row) => row.offered).map((row) => row.perMonth);
+  const cheapest = Math.min(...costs);
+  const dearest = Math.max(0, ...costs);
+  const work = `${formatCount(wholeNumber(clips, CLIPS_PER_MONTH_MAX))} clips a month · ${formatCount(wholeNumber(seconds, SECONDS_MAX))} seconds · ${resolution} · ${SOUND_WORDS[sound]}`;
 
-      <LiveView
-        announce={rows
-          .filter((row) => row.offered)
-          .map((row) => `${row.model.displayName}, ${formatVideoPrice(row.perMonth)} per month`)
-          .join('. ')}
-        quiet
-        style={styles.results}
-        testID="video-estimate-results"
-      >
-        {rows.length === 0 ? <Text style={styles.muted}>Choose up to four models to compare.</Text> : null}
-        {rows.map((row) => (
-          <View key={row.model.id} style={styles.resultRow} testID={`estimate-row-${row.model.id}`}>
-            <View style={styles.priceRowHead}>
-              <Text style={styles.rowName}>{row.model.displayName}</Text>
-              <Text style={styles.price}>{row.offered ? `${formatVideoPrice(row.perMonth)}/mo` : '—'}</Text>
+  return (
+    <View style={styles.stack} testID="video-estimator">
+      <Card flush>
+        <Row
+          accessibilityHint={editing ? 'Closes the settings' : 'Opens the settings behind these costs'}
+          accessibilityLabel={`${work}. ${editing ? 'Done' : 'Edit'}`}
+          accessibilityState={{ expanded: editing }}
+          first
+          onPress={() => setEditing((current) => !current)}
+          title={work}
+          trailing={<Text style={styles.link}>{editing ? 'Done' : 'Edit'}</Text>}
+        />
+        {editing && (
+          <View style={styles.settings}>
+            <NumericField
+              accessibilityHint="How many clips you generate each month"
+              label="Clips a month"
+              max={CLIPS_PER_MONTH_MAX}
+              onChange={setClips}
+              step={10}
+              suffix="clips"
+              value={clips}
+            />
+            <NumericField
+              accessibilityHint="How long each generated clip is"
+              label="Seconds per clip"
+              max={SECONDS_MAX}
+              min={1}
+              onChange={setSeconds}
+              step={1}
+              suffix="sec"
+              value={seconds}
+            />
+            <Text style={styles.fieldLabel}>Resolution</Text>
+            <View style={styles.chips}>
+              {ESTIMATOR_RESOLUTIONS.map((r) => (
+                <Chip
+                  key={r}
+                  label={r}
+                  onPress={() => setResolution(r)}
+                  selected={resolution === r}
+                  testID={`resolution-${r}`}
+                />
+              ))}
             </View>
-            {row.offered ? (
-              <Text style={styles.muted}>
-                {formatVideoPrice(row.perSecond)} a second · {formatVideoPrice(row.perClip)} a clip ·{' '}
-                {formatVideoPrice(row.perYear)} a year
-              </Text>
-            ) : null}
-            {row.notes.map((note) => (
-              <Text key={note} style={styles.note}>
-                {note}
-              </Text>
-            ))}
+            <Text style={styles.fieldLabel}>Sound</Text>
+            <View style={styles.chips}>
+              {ESTIMATOR_SOUND.map((s) => (
+                <Chip
+                  key={s}
+                  label={SOUND_WORDS[s]}
+                  onPress={() => setSound(s)}
+                  selected={sound === s}
+                  testID={`sound-${s}`}
+                />
+              ))}
+            </View>
+            <NumericField
+              accessibilityHint="Seconds of video you send in with each clip to edit or extend"
+              label="Input video per clip"
+              max={SECONDS_MAX}
+              onChange={setInputSeconds}
+              step={1}
+              suffix="sec"
+              value={inputSeconds}
+            />
           </View>
-        ))}
-      </LiveView>
-      <Text style={styles.muted}>
-        A resolution or sound setting a vendor lists no price for is shown as such, never guessed. Input video
-        is footage you send in to edit or extend.
-      </Text>
+        )}
+      </Card>
+      <Card>
+        <LiveView
+          announce={rows
+            .filter((row) => row.offered)
+            .map((row) => `${row.model.displayName}, ${formatVideoPrice(row.perMonth)} per month`)
+            .join('. ')}
+          quiet
+          style={styles.results}
+          testID="video-estimate-results"
+        >
+          {rows.length === 0 ? <Text style={styles.muted}>Choose up to four models to compare.</Text> : null}
+          {rows.map((row, index) => (
+            <View
+              key={row.model.id}
+              style={[styles.resultRow, index === 0 && styles.resultFirst]}
+              testID={`estimate-row-${row.model.id}`}
+            >
+              <View style={styles.priceRowHead}>
+                <Text style={styles.rowName}>{row.model.displayName}</Text>
+                <Text style={styles.price}>{row.offered ? `${formatVideoPrice(row.perMonth)}/mo` : '—'}</Text>
+              </View>
+              {row.offered ? (
+                <CostBar best={row.perMonth === cheapest} length={dearest > 0 ? row.perMonth / dearest : 0} />
+              ) : null}
+              {row.offered ? (
+                <Text style={styles.muted}>
+                  {formatVideoPrice(row.perSecond)} a second · {formatVideoPrice(row.perClip)} a clip ·{' '}
+                  {formatVideoPrice(row.perYear)} a year
+                </Text>
+              ) : null}
+              {row.notes.map((note) => (
+                <Text key={note} style={styles.note}>
+                  {note}
+                </Text>
+              ))}
+            </View>
+          ))}
+        </LiveView>
+        <Button
+          accessibilityState={{ expanded: picking }}
+          label={picking ? 'Done choosing' : 'Change models'}
+          onPress={() => setPicking((current) => !current)}
+        />
+        {picking && (
+          <>
+            <Text style={styles.fieldLabel}>
+              Models ({selected.length} of {VIDEO_ESTIMATOR_SLOTS})
+            </Text>
+            <View style={styles.chips}>
+              {choices.map((m) => {
+                const on = selected.includes(m.id);
+                return (
+                  <Chip
+                    disabled={!on && selected.length >= VIDEO_ESTIMATOR_SLOTS}
+                    key={m.id}
+                    label={m.displayName}
+                    onPress={() => setSelected((current) => toggleEstimatorModel(current, m.id))}
+                    selected={on}
+                    testID={`pick-${m.id}`}
+                  />
+                );
+              })}
+            </View>
+          </>
+        )}
+        <Text style={styles.muted}>
+          A resolution or sound setting a vendor lists no price for is shown as such, never guessed. Input
+          video is footage you send in to edit or extend.
+        </Text>
+      </Card>
     </View>
   );
 }
 
 function createStyles(theme: MobileTheme) {
   return StyleSheet.create({
+    stack: { gap: 16 },
+    settings: { borderTopColor: theme.border, borderTopWidth: 1, gap: 12, padding: 16 },
     card: {
       backgroundColor: theme.surface,
       borderColor: theme.border,
@@ -494,9 +534,9 @@ function createStyles(theme: MobileTheme) {
       gap: 12,
       padding: 16,
     },
-    cardTitle: { color: theme.text, fontSize: 18, fontWeight: '800', lineHeight: 24 },
-    detailTitle: { color: theme.text, fontSize: 22, fontWeight: '900', lineHeight: 28 },
-    sectionTitle: { color: theme.text, fontSize: 16, fontWeight: '800', lineHeight: 22, marginTop: 4 },
+    cardTitle: { color: theme.text, fontSize: 18, fontWeight: '700', lineHeight: 24 },
+    detailTitle: { color: theme.text, fontSize: 22, fontWeight: '700', lineHeight: 28 },
+    sectionTitle: { color: theme.text, fontSize: 16, fontWeight: '700', lineHeight: 22, marginTop: 4 },
     muted: { color: theme.mutedText, ...TYPE_ROLES.caption },
     status: { color: theme.warning, ...TYPE_ROLES.caption, fontWeight: '700' },
     error: { color: theme.danger, ...TYPE_ROLES.caption },
@@ -520,7 +560,7 @@ function createStyles(theme: MobileTheme) {
       color: theme.text,
       fontSize: 16,
       fontVariant: ['tabular-nums'],
-      fontWeight: '800',
+      fontWeight: '700',
       lineHeight: 22,
     },
     priceUnit: { color: theme.mutedText, fontSize: 12, lineHeight: 16, textAlign: 'right' },
@@ -557,6 +597,7 @@ function createStyles(theme: MobileTheme) {
     chipText: { color: theme.text, fontSize: 14, fontWeight: '600', lineHeight: 18 },
     chipTextSelected: { color: theme.onAccent },
     results: { gap: 0 },
+    resultFirst: { borderTopWidth: 0, paddingTop: 0 },
     resultRow: { borderTopColor: theme.border, borderTopWidth: 1, gap: 4, paddingVertical: 10 },
     note: { color: theme.mutedText, fontSize: 12, fontStyle: 'italic', lineHeight: 16 },
   });

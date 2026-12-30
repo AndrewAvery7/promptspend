@@ -101,8 +101,7 @@ export function useScenarioPricing() {
   const settled = useDeferredValue(latest);
 
   const priceOf = useCallback(
-    (model: Model, on: Date = asOf) =>
-      priceScenario(model, settled.scenario, on, settled.promptInputs),
+    (model: Model, on: Date = asOf) => priceScenario(model, settled.scenario, on, settled.promptInputs),
     [asOf, settled],
   );
   const selectedModel = useMemo(

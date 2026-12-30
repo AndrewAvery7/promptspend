@@ -1,9 +1,9 @@
-import Ionicons from '@/components/Icon';
-import { Tabs, usePathname } from 'expo-router';
+import Ionicons, { type IconName } from '@/components/Icon';
+import { Tabs, useGlobalSearchParams, usePathname } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { AppState } from 'react-native';
+import { AppState, type ColorValue } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { LaunchStateProvider, useLaunchState } from '@/state/useLaunchState';
@@ -11,7 +11,7 @@ import { GuidedTourProvider } from '@/components/GuidedTour';
 import { fontFace } from '@/components/AppText';
 import { UpdateReadyBar } from '@/components/UpdateReadyBar';
 import { noteScreen, reportCrashes } from '@/lib/errorReports';
-import { getTabBarNavigatorStyle } from '@/lib/tabBarLayout';
+import { getTabBarNavigatorStyle, tabFor, TABS } from '@/lib/tabBarLayout';
 import { MobileThemeProvider, useMobileTheme } from '@/theme/useMobileTheme';
 import { askToTrack, initUsageStats, refreshAdConsent, trackEvent, trackScreen } from '@/lib/usageStats';
 
@@ -82,6 +82,8 @@ function UsageStatsTracker() {
 
 function ThemedTabs() {
   const { isDark, theme } = useMobileTheme();
+  const params = useGlobalSearchParams<{ from?: string; view?: string }>();
+  const current = tabFor(usePathname(), params);
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
@@ -90,15 +92,8 @@ function ThemedTabs() {
         screenOptions={{
           headerShown: false,
           sceneStyle: { backgroundColor: theme.background },
-          tabBarActiveTintColor: theme.accent,
           tabBarHideOnKeyboard: true,
-          tabBarInactiveTintColor: theme.mutedText,
           tabBarItemStyle: { minHeight: 58, paddingHorizontal: 0, paddingVertical: 4 },
-          tabBarLabelStyle: {
-            ...fontFace('body', 600),
-            fontSize: 11,
-            lineHeight: 13,
-          },
           tabBarStyle: {
             backgroundColor: theme.surface,
             borderTopColor: theme.border,
@@ -110,61 +105,29 @@ function ThemedTabs() {
         <Tabs.Screen name="receipt" options={{ href: null, title: 'PromptSpend It' }} />
         <Tabs.Screen name="images" options={{ href: null, title: 'Image prices' }} />
         <Tabs.Screen name="video" options={{ href: null, title: 'Video prices' }} />
-        <Tabs.Screen
-          name="home"
-          options={{
-            tabBarAccessibilityLabel: 'Home, Cost Brief',
-            tabBarIcon: ({ color, focused, size }) => (
-              <Ionicons color={color as string} name={focused ? 'home' : 'home-outline'} size={size} />
-            ),
-            title: 'Home',
-          }}
-        />
-        <Tabs.Screen
-          name="estimate"
-          options={{
-            tabBarAccessibilityLabel: 'Estimate one model',
-            tabBarIcon: ({ color, focused, size }) => (
-              <Ionicons
-                color={color as string}
-                name={focused ? 'calculator' : 'calculator-outline'}
-                size={size}
-              />
-            ),
-            title: 'Estimate',
-          }}
-        />
-        <Tabs.Screen
-          name="compare"
-          options={{
-            tabBarAccessibilityLabel: 'Compare up to four models',
-            tabBarIcon: ({ color, focused, size }) => (
-              <Ionicons color={color as string} name={focused ? 'podium' : 'podium-outline'} size={size} />
-            ),
-            title: 'Compare',
-          }}
-        />
-        <Tabs.Screen
-          name="data"
-          options={{
-            tabBarAccessibilityLabel: 'Alerts and pricing data',
-            tabBarIcon: ({ color, focused, size }) => (
-              <Ionicons color={color as string} name={focused ? 'pulse' : 'pulse-outline'} size={size} />
-            ),
-            tabBarLabel: 'Alerts',
-            title: 'Data & Alerts',
-          }}
-        />
-        <Tabs.Screen
-          name="learn"
-          options={{
-            tabBarAccessibilityLabel: 'Learn about AI costs',
-            tabBarIcon: ({ color, focused, size }) => (
-              <Ionicons color={color as string} name={focused ? 'book' : 'book-outline'} size={size} />
-            ),
-            title: 'Learn',
-          }}
-        />
+        {TABS.map(({ icon, label, name, spoken }) => {
+          const lit = name === current;
+          const color: ColorValue = lit ? theme.accent : theme.mutedText;
+          const glyph: IconName = lit ? icon : `${icon}-outline`;
+          return (
+            <Tabs.Screen
+              key={name}
+              // Settings shares the Prices screen, so its tab leads back to the prices.
+              listeners={({ navigation }) => ({
+                tabPress: () => {
+                  if (name === 'data') navigation.setParams({ view: undefined });
+                },
+              })}
+              name={name}
+              options={{
+                tabBarAccessibilityLabel: spoken,
+                tabBarIcon: ({ size }) => <Ionicons color={color} name={glyph} size={size} />,
+                tabBarLabelStyle: { ...fontFace('body', 600), color, fontSize: 11, lineHeight: 13 },
+                title: label,
+              }}
+            />
+          );
+        })}
       </Tabs>
     </>
   );

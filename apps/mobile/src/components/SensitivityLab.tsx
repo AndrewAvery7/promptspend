@@ -4,15 +4,16 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '@/components/AppText';
 import { LIMITS, type Model, type Scale } from '@promptspend/core';
 
+import Icon from '@/components/Icon';
+import { LiveText } from '@/components/Live';
 import { NumericField } from '@/components/NumericField';
+import { Button, Card, Pill, Row, useUiStyles } from '@/components/ui';
 import { assertNumericDraftsValid } from '@/lib/numericDrafts';
 import type { PromptInputState } from '@/lib/promptInput';
 import { workloadForModel } from '@/lib/promptInput';
 import { evaluateSensitivity, type SensitivityDraft } from '@/lib/sensitivity';
 import type { WorkloadState } from '@/state/useLaunchState';
-import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
-import { LiveText } from '@/components/Live';
 import { formatMoney, formatPercent, formatCount } from '@/lib/format';
 
 interface SensitivityLabProps {
@@ -39,7 +40,8 @@ export function SensitivityLab({
   workload,
 }: SensitivityLabProps) {
   const { theme } = useMobileTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const ui = useUiStyles();
+  const [open, setOpen] = useState(false);
   const effectiveWorkload = useMemo(
     () => workloadForModel(model, promptInputs, workload),
     [model, promptInputs, workload],
@@ -133,260 +135,138 @@ export function SensitivityLab({
     }
   };
 
+  const apply = () => {
+    try {
+      assertNumericDraftsValid();
+      onApply(draft);
+    } catch (error) {
+      Alert.alert(
+        'Check these numbers',
+        error instanceof Error ? error.message : 'Finish the numbers before using them.',
+      );
+    }
+  };
+
   return (
-    <View style={styles.card} testID="sensitivity-lab">
-      <Text style={styles.eyebrow}>SCENARIO STRESS TEST</Text>
-      <Text accessibilityRole="header" style={styles.title}>
-        Cost Sensitivity Lab
-      </Text>
-      <Text style={styles.summary}>
-        Change high-impact assumptions in a private preview. Nothing touches the active estimate until you
-        apply it.
-      </Text>
-
-      <View accessibilityLabel="Sensitivity presets" style={styles.presetRow}>
-        {[
-          ['baseline', 'Baseline'],
-          ['lean', 'Lean response'],
-          ['launch', '2× traffic'],
-          ['long', 'Long session'],
-        ].map(([id, label]) => (
-          <Pressable
-            key={id}
-            accessibilityRole="button"
-            onPress={() => applyPreset(id as 'baseline' | 'launch' | 'lean' | 'long')}
-            style={({ pressed }) => [styles.preset, pressed && styles.pressed]}
-          >
-            <Text style={styles.presetText}>{label}</Text>
-          </Pressable>
-        ))}
-      </View>
-
-      <NumericField
-        key={`traffic-${resetVersion}`}
-        accessibilityHint="Preview a different daily conversation volume without changing the active scenario"
-        label="Preview conversations per day"
-        max={LIMITS.conversationsPerDay[1]}
-        onChange={(value) => setDraft((current) => ({ ...current, conversationsPerDay: value }))}
-        suffix="per day"
-        value={draft.conversationsPerDay}
-      />
-      {outputIsPasted ? (
-        <View style={styles.fixedField}>
-          <Text style={styles.fixedLabel}>Preview response length</Text>
-          <Text style={styles.fixedValue}>{formatCount(draft.outputTokens)} derived tokens</Text>
-          <Text style={styles.fixedNote}>
-            This value stays tied to your private pasted response. Switch to token mode to vary it
-            independently.
-          </Text>
-        </View>
-      ) : (
-        <NumericField
-          key={`output-${resetVersion}`}
-          accessibilityHint="Preview a different model response length without changing the active scenario"
-          label="Preview response length"
-          max={LIMITS.outputTokens[1]}
-          onChange={(value) => setDraft((current) => ({ ...current, outputTokens: value }))}
-          suffix="tokens"
-          value={draft.outputTokens}
-        />
-      )}
-      <NumericField
-        key={`turns-${resetVersion}`}
-        accessibilityHint="Preview a different number of conversation turns without changing the active scenario"
-        label="Preview turns"
-        max={LIMITS.turns[1]}
-        min={LIMITS.turns[0]}
-        onChange={(value) => setDraft((current) => ({ ...current, turns: value }))}
-        suffix="turns"
-        value={draft.turns}
-      />
-
-      <View accessibilityLabel="Sensitivity comparison" style={styles.table}>
-        <View style={styles.tableHeader}>
-          <Text style={[styles.tableCell, styles.metricCell]}>Measure</Text>
-          <Text style={styles.tableCell}>Current</Text>
-          <Text style={styles.tableCell}>Preview</Text>
-        </View>
-        <MetricRow
-          current={formatMoney(result.baseline.perMonth)}
-          label="Per month"
-          preview={formatMoney(result.preview.perMonth)}
-          styles={styles}
-        />
-        <MetricRow
-          current={formatMoney(result.baseline.perYear)}
-          label="Per year"
-          preview={formatMoney(result.preview.perYear)}
-          styles={styles}
-        />
-        <MetricRow
-          current={formatMoney(result.baseline.perConversation)}
-          label="Conversation"
-          preview={formatMoney(result.preview.perConversation)}
-          styles={styles}
-        />
-      </View>
-
-      <LiveText
-        quiet
-        style={[
-          styles.delta,
-          result.monthlyDelta > 0
-            ? styles.deltaCost
-            : result.monthlyDelta < 0
-              ? styles.deltaSavings
-              : undefined,
-        ]}
+    <Card flush>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen((current) => !current)}
+        style={({ pressed }) => [ui.row, pressed && ui.rowPressed]}
+        testID="sensitivity-lab"
       >
-        {result.monthlyDelta === 0
-          ? 'Preview matches the current monthly estimate.'
-          : `${result.monthlyDelta > 0 ? '+' : '−'}${formatMoney(Math.abs(result.monthlyDelta))} per month (${result.percentDelta === null ? 'new volume' : formatPercent(Math.abs(result.percentDelta), 1)})`}
-      </LiveText>
-
-      <View style={styles.actionRow}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityHint="Restores only this preview, including any incomplete numeric edits"
-          onPress={() => applyPreset('baseline')}
-          style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.secondaryButtonText}>Restore</Text>
-        </Pressable>
-        <Pressable
-          accessibilityHint="Updates the active estimate with these preview assumptions"
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !changed }}
-          disabled={!changed}
-          onPress={() => {
-            try {
-              assertNumericDraftsValid();
-              onApply(draft);
-            } catch (error) {
-              Alert.alert(
-                'Check this preview',
-                error instanceof Error ? error.message : 'Review preview inputs before applying.',
-              );
-            }
-          }}
-          style={({ pressed }) => [
-            styles.primaryButton,
-            pressed && styles.pressed,
-            !changed && styles.disabled,
-          ]}
-        >
-          <Text style={styles.primaryButtonText}>Apply preview</Text>
-        </Pressable>
-      </View>
-    </View>
+        <Icon color={theme.accent} name="options-outline" size={22} />
+        <View style={ui.flex}>
+          <Text style={ui.rowTitle}>What if…?</Text>
+          <Text style={ui.note}>Try more traffic or shorter answers without changing your estimate.</Text>
+        </View>
+        <Icon color={theme.mutedText} name={open ? 'chevron-up' : 'chevron-down'} size={18} />
+      </Pressable>
+      {open && (
+        <View style={[ui.rowLine, styles.body]}>
+          <View style={styles.pills}>
+            {(
+              [
+                ['launch', 'Twice the traffic'],
+                ['lean', 'Shorter answers'],
+                ['long', 'Longer chats'],
+              ] as const
+            ).map(([id, label]) => (
+              <Pill key={id} label={label} onPress={() => applyPreset(id)} />
+            ))}
+          </View>
+          <NumericField
+            key={`traffic-${resetVersion}`}
+            accessibilityHint="Tries a different number of conversations without changing your estimate"
+            label="Try conversations per day"
+            max={LIMITS.conversationsPerDay[1]}
+            onChange={(value) => setDraft((current) => ({ ...current, conversationsPerDay: value }))}
+            suffix="a day"
+            value={draft.conversationsPerDay}
+          />
+          {outputIsPasted ? (
+            <Text style={ui.note}>
+              Answers stay at {formatCount(draft.outputTokens)} tokens, counted from the text you pasted.
+            </Text>
+          ) : (
+            <NumericField
+              key={`output-${resetVersion}`}
+              accessibilityHint="Tries a different answer length without changing your estimate"
+              label="Try answer length"
+              max={LIMITS.outputTokens[1]}
+              onChange={(value) => setDraft((current) => ({ ...current, outputTokens: value }))}
+              suffix="tokens"
+              value={draft.outputTokens}
+            />
+          )}
+          <NumericField
+            key={`turns-${resetVersion}`}
+            accessibilityHint="Tries a different number of turns without changing your estimate"
+            label="Try turns"
+            max={LIMITS.turns[1]}
+            min={LIMITS.turns[0]}
+            onChange={(value) => setDraft((current) => ({ ...current, turns: value }))}
+            suffix="turns"
+            value={draft.turns}
+          />
+          <View style={styles.result}>
+            <Row
+              first
+              title="A month"
+              value={formatMoney(result.preview.perMonth)}
+              valueNote={`now ${formatMoney(result.baseline.perMonth)}`}
+            />
+            <Row
+              title="A year"
+              value={formatMoney(result.preview.perYear)}
+              valueNote={`now ${formatMoney(result.baseline.perYear)}`}
+            />
+            <Row
+              title="A conversation"
+              value={formatMoney(result.preview.perConversation)}
+              valueNote={`now ${formatMoney(result.baseline.perConversation)}`}
+            />
+          </View>
+          <LiveText
+            quiet
+            style={[
+              ui.body,
+              result.monthlyDelta !== 0 && {
+                color: result.monthlyDelta > 0 ? theme.warning : theme.savings,
+              },
+            ]}
+          >
+            {result.monthlyDelta === 0
+              ? 'Same cost as your estimate.'
+              : `${formatMoney(Math.abs(result.monthlyDelta))} ${result.monthlyDelta > 0 ? 'more' : 'less'} a month${
+                  result.percentDelta === null ? '' : ` (${formatPercent(Math.abs(result.percentDelta), 1)})`
+                }`}
+          </LiveText>
+          <View style={styles.actions}>
+            <Button
+              accessibilityHint="Puts these numbers back to your estimate"
+              label="Start over"
+              onPress={() => applyPreset('baseline')}
+              style={ui.flex}
+            />
+            <Button
+              accessibilityHint="Changes your estimate to these numbers"
+              disabled={!changed}
+              label="Use these numbers"
+              onPress={apply}
+              style={ui.flex}
+            />
+          </View>
+        </View>
+      )}
+    </Card>
   );
 }
 
-function MetricRow({
-  current,
-  label,
-  preview,
-  styles,
-}: {
-  current: string;
-  label: string;
-  preview: string;
-  styles: ReturnType<typeof createStyles>;
-}) {
-  return (
-    <View style={styles.tableRow}>
-      <Text style={[styles.tableCell, styles.metricCell]}>{label}</Text>
-      <Text style={styles.tableCell}>{current}</Text>
-      <Text style={[styles.tableCell, styles.previewCell]}>{preview}</Text>
-    </View>
-  );
-}
-
-function createStyles(theme: MobileTheme) {
-  return StyleSheet.create({
-    actionRow: { flexDirection: 'row', gap: 10 },
-    card: {
-      backgroundColor: theme.surface,
-      borderColor: theme.border,
-      borderRadius: 20,
-      borderWidth: 1,
-      gap: 14,
-      padding: 20,
-    },
-    delta: { color: theme.mutedText, fontSize: 14, fontWeight: '800', lineHeight: 20, textAlign: 'center' },
-    deltaCost: { color: theme.warning },
-    deltaSavings: { color: theme.savings },
-    disabled: { opacity: 0.45 },
-    eyebrow: { color: theme.accent, fontSize: 12, fontWeight: '900', letterSpacing: 1.5 },
-    fixedField: {
-      backgroundColor: theme.surfaceRaised,
-      borderColor: theme.border,
-      borderRadius: 12,
-      borderWidth: 1,
-      gap: 5,
-      padding: 14,
-    },
-    fixedLabel: { color: theme.text, fontSize: 14, fontWeight: '700' },
-    fixedNote: { color: theme.mutedText, fontSize: 12, lineHeight: 17 },
-    fixedValue: { color: theme.text, fontSize: 17, fontWeight: '900' },
-    metricCell: { flex: 1.2, textAlign: 'left' },
-    preset: {
-      alignItems: 'center',
-      backgroundColor: theme.accentSoft,
-      borderRadius: 999,
-      justifyContent: 'center',
-      minHeight: 44,
-      paddingHorizontal: 13,
-    },
-    presetRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    presetText: { color: theme.accent, fontSize: 12, fontWeight: '800' },
-    pressed: { opacity: 0.68 },
-    previewCell: { color: theme.accent, fontWeight: '900' },
-    primaryButton: {
-      alignItems: 'center',
-      backgroundColor: theme.accent,
-      borderRadius: 11,
-      flex: 1.5,
-      justifyContent: 'center',
-      minHeight: 48,
-      paddingHorizontal: 14,
-    },
-    primaryButtonText: { color: theme.onAccent, fontSize: 13, fontWeight: '900' },
-    secondaryButton: {
-      alignItems: 'center',
-      borderColor: theme.border,
-      borderRadius: 11,
-      borderWidth: 1,
-      flex: 1,
-      justifyContent: 'center',
-      minHeight: 48,
-      paddingHorizontal: 14,
-    },
-    secondaryButtonText: { color: theme.text, fontSize: 13, fontWeight: '800' },
-    summary: { color: theme.mutedText, fontSize: 13, lineHeight: 19 },
-    table: { borderColor: theme.border, borderRadius: 12, borderWidth: 1, overflow: 'hidden' },
-    tableCell: {
-      color: theme.text,
-      flex: 1,
-      fontSize: 12,
-      fontVariant: ['tabular-nums'],
-      textAlign: 'right',
-    },
-    tableHeader: {
-      backgroundColor: theme.surfaceRaised,
-      flexDirection: 'row',
-      gap: 8,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
-    },
-    tableRow: {
-      borderTopColor: theme.border,
-      borderTopWidth: 1,
-      flexDirection: 'row',
-      gap: 8,
-      paddingHorizontal: 12,
-      paddingVertical: 11,
-    },
-    title: { color: theme.text, fontSize: 22, fontWeight: '900', lineHeight: 27 },
-  });
-}
+const styles = StyleSheet.create({
+  body: { gap: 10, padding: 16 },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  result: { marginHorizontal: -16 },
+  actions: { flexDirection: 'row', gap: 8 },
+});

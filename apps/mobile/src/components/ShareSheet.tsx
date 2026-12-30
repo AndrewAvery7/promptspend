@@ -40,10 +40,7 @@ interface ShareSheetProps {
 }
 
 /** Everything that leaves the phone from an estimate or a comparison. */
-export function ShareSheet({
-  rows,
-  ...props
-}: ShareSheetProps & { rows: readonly ComparisonRow[] }) {
+export function ShareSheet({ rows, ...props }: ShareSheetProps & { rows: readonly ComparisonRow[] }) {
   return props.visible && rows.length > 0 ? <OpenShare {...props} rows={rows} /> : null;
 }
 
@@ -74,9 +71,7 @@ function OpenShare({
       modelIds: rows.map((row) => row.model.id),
       monthlyActiveUsers: launch.workload.monthlyActiveUsers,
       pastedFields,
-      pastedTextCounted: pastedFields.every(
-        (field) => launch.promptInputs[field].openAiTokens !== undefined,
-      ),
+      pastedTextCounted: pastedFields.every((field) => launch.promptInputs[field].openAiTokens !== undefined),
       pricingAsOf: asOf,
       reasoningMultiplier: launch.reasoningMultiplier,
       revenuePerUserPerMonth: launch.workload.revenuePerUserPerMonth,
@@ -233,7 +228,11 @@ export function CostCard({
         </View>
         {card.single ? (
           <View style={picture.rows}>
-            <SplitBar inputColor={BRAND_COLORS.mark} outputColor={INK.savings} share={card.single.inputShare} />
+            <SplitBar
+              inputColor={BRAND_COLORS.mark}
+              outputColor={INK.savings}
+              share={card.single.inputShare}
+            />
             <View style={picture.line}>
               <Text allowFontScaling={false} style={[picture.strong, { color: BRAND_COLORS.mark }]}>
                 Input {card.single.input}

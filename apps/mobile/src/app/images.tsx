@@ -7,14 +7,16 @@ import { AboveKeyboard } from '@/components/AboveKeyboard';
 import { AppText as Text, TYPE_ROLES } from '@/components/AppText';
 import { ImageEstimator, ImageModelDetail, ImageModelList } from '@/components/ImagesSection';
 import { NumericDraftScopeProvider } from '@/components/NumericDraftScope';
+import { useScreenWidth } from '@/components/Screen';
 import { SectionSwitcher } from '@/components/SectionSwitcher';
+import { ScreenHeader } from '@/components/ui';
 import { WebDocumentHead } from '@/components/WebDocumentHead';
 import {
   loadMobileImageCatalog,
   readSavedImageCatalog,
   type MobileImageCatalogResult,
 } from '@/data/imageCatalog';
-import { APP_ROUTES, imageModelHref } from '@/lib/routes';
+import { imageModelHref, pricesSectionHref, APP_ROUTES } from '@/lib/routes';
 import type { MobileTheme } from '@/theme/tokens';
 import { PRICE_RECHECK_MS, useOnReturn } from '@/lib/useOnReturn';
 import { useMobileTheme } from '@/theme/useMobileTheme';
@@ -33,8 +35,14 @@ export default function ImagesScreen() {
   const router = useRouter();
   const isFocused = useIsFocused();
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const { model: modelParam } = useLocalSearchParams<{ model?: string | string[] }>();
+  const { from: fromParam, model: modelParam } = useLocalSearchParams<{
+    from?: string;
+    model?: string | string[];
+  }>();
   const modelId = Array.isArray(modelParam) ? modelParam[0] : modelParam;
+  // Opened from Prices it leads with the prices, and Text goes back there.
+  const from = fromParam === 'prices' ? 'prices' : 'estimate';
+  const { margin } = useScreenWidth();
   const [result, setResult] = useState<MobileImageCatalogResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -85,6 +93,10 @@ export default function ImagesScreen() {
     scrollRef.current?.scrollTo?.({ y: 0, animated: false });
   }, [modelId]);
 
+  const list = (current: MobileImageCatalogResult['catalog']) => (
+    <ImageModelList catalog={current} onOpenModel={(id) => router.navigate(imageModelHref(id, from))} />
+  );
+
   return (
     <NumericDraftScopeProvider active={isFocused}>
       <WebDocumentHead
@@ -93,8 +105,11 @@ export default function ImagesScreen() {
       />
       <SafeAreaView edges={['top', 'right', 'left']} role="main" style={styles.safeArea}>
         <AboveKeyboard>
+          <View style={[styles.column, { paddingHorizontal: margin }]}>
+            <ScreenHeader title={from === 'prices' ? 'Prices' : 'Estimate'} />
+          </View>
           <ScrollView
-            contentContainerStyle={styles.content}
+            contentContainerStyle={[styles.column, styles.content, { paddingHorizontal: margin }]}
             contentInsetAdjustmentBehavior="automatic"
             keyboardDismissMode="on-drag"
             keyboardShouldPersistTaps="handled"
@@ -110,33 +125,14 @@ export default function ImagesScreen() {
             }
             testID="images-scroll-view"
           >
-            <View style={styles.brandIdentity}>
-              <View accessibilityElementsHidden style={styles.brandMark}>
-                <View style={styles.brandMarkInner} />
-              </View>
-              <Text style={styles.brandName}>PromptSpend</Text>
-            </View>
-            <SectionSwitcher current="images" />
-
-            {!model && (
-              <View style={styles.hero}>
-                <Text style={styles.eyebrow}>IMAGES</Text>
-                <Text accessibilityRole="header" style={styles.title}>
-                  What one AI image costs.
-                </Text>
-                <Text style={styles.summary}>
-                  Image-generation prices read from each vendor&rsquo;s own pricing page. Where a vendor bills
-                  image tokens, PromptSpend shows the per-image figure and how it was worked out.
-                </Text>
-              </View>
-            )}
+            <SectionSwitcher current="images" from={from} />
 
             {result?.warning ? <LiveText style={styles.warning}>{result.warning}</LiveText> : null}
 
             {!catalog ? (
               <LiveView style={styles.gateCard}>
                 <Text accessibilityRole="header" style={styles.gateTitle}>
-                  {error ? 'Image prices paused' : 'Loading image prices…'}
+                  {error ? 'We can’t get current image prices.' : 'Checking today’s image prices…'}
                 </Text>
                 {error ? <Text style={styles.gateText}>{error} Pull down to try again.</Text> : null}
               </LiveView>
@@ -144,7 +140,9 @@ export default function ImagesScreen() {
               <ImageModelDetail
                 catalog={catalog}
                 model={model}
-                onBack={() => router.navigate(APP_ROUTES.images)}
+                onBack={() =>
+                  router.navigate(from === 'prices' ? pricesSectionHref('images') : APP_ROUTES.images)
+                }
               />
             ) : (
               <>
@@ -153,8 +151,17 @@ export default function ImagesScreen() {
                     That image model is not listed. Showing every model instead.
                   </Text>
                 ) : null}
-                <ImageModelList catalog={catalog} onOpenModel={(id) => router.navigate(imageModelHref(id))} />
-                <ImageEstimator catalog={catalog} />
+                {from === 'prices' ? (
+                  <>
+                    {list(catalog)}
+                    <ImageEstimator catalog={catalog} />
+                  </>
+                ) : (
+                  <>
+                    <ImageEstimator catalog={catalog} />
+                    {list(catalog)}
+                  </>
+                )}
               </>
             )}
           </ScrollView>
@@ -167,30 +174,8 @@ export default function ImagesScreen() {
 function createStyles(theme: MobileTheme) {
   return StyleSheet.create({
     safeArea: { backgroundColor: theme.background, flex: 1 },
-    content: {
-      alignSelf: 'center',
-      gap: 20,
-      maxWidth: 1040,
-      paddingBottom: 36,
-      paddingHorizontal: 20,
-      paddingTop: 12,
-      width: '100%',
-    },
-    brandIdentity: { alignItems: 'center', flexDirection: 'row', gap: 11 },
-    brandMark: {
-      alignItems: 'center',
-      backgroundColor: theme.accent,
-      borderRadius: 9,
-      height: 40,
-      justifyContent: 'center',
-      width: 40,
-    },
-    brandMarkInner: { borderColor: theme.onAccent, borderRadius: 3, borderWidth: 2, height: 17, width: 14 },
-    brandName: { color: theme.text, fontSize: 20, fontWeight: '900' },
-    hero: { gap: 10, paddingTop: 4 },
-    eyebrow: { color: theme.accent, ...TYPE_ROLES.caption, fontWeight: '800', letterSpacing: 1.2 },
-    title: { color: theme.text, fontSize: 28, fontWeight: '900', lineHeight: 34 },
-    summary: { color: theme.mutedText, ...TYPE_ROLES.body },
+    column: { alignSelf: 'center', maxWidth: 784, width: '100%' },
+    content: { gap: 16, paddingBottom: 32 },
     warning: { color: theme.warning, ...TYPE_ROLES.caption, fontWeight: '600' },
     gateCard: {
       backgroundColor: theme.surface,

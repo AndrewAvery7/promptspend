@@ -10,7 +10,7 @@ import { LiveText } from '@/components/Live';
 import { Sheet } from '@/components/Sheet';
 import { Button, Card, Pill, Row, SectionTitle, useLargeText, useUiStyles } from '@/components/ui';
 import { MAX_COMPARISON_MODELS } from '@/lib/comparison';
-import { formatCount, formatMoney } from '@/lib/format';
+import { formatContext, formatMoney } from '@/lib/format';
 import { introPrice, matchModels, orderModels, type ModelOrder } from '@/lib/modelList';
 import { modelRateDisplay } from '@/lib/pricingDisplay';
 import type { MobileTheme } from '@/theme/tokens';
@@ -95,7 +95,12 @@ export function ModelSheet({
 
   if (incoming && full) {
     return (
-      <Sheet closeLabel="Cancel" onClose={() => (swapInId ? onClose() : setIncomingId(undefined))} title="Replace which model?" visible>
+      <Sheet
+        closeLabel="Cancel"
+        onClose={() => (swapInId ? onClose() : setIncomingId(undefined))}
+        title="Replace which model?"
+        visible
+      >
         <ScrollView contentContainerStyle={styles.swap}>
           <Text style={ui.body}>
             You are comparing four, which is the most at once. {incoming.displayName} comes to{' '}
@@ -130,7 +135,9 @@ export function ModelSheet({
       {selected.length > 0 && !query.trim() && (
         <View style={ui.section}>
           <LiveText
-            announce={comparing ? `${selected.length} of ${MAX_COMPARISON_MODELS} models selected` : undefined}
+            announce={
+              comparing ? `${selected.length} of ${MAX_COMPARISON_MODELS} models selected` : undefined
+            }
             quiet
             style={ui.sectionTitle}
           >
@@ -151,7 +158,9 @@ export function ModelSheet({
                 onPress={() => press(model.id)}
                 title={model.displayName}
                 trailing={
-                  comparing ? <Icon color={theme.mutedText} name="remove-circle-outline" size={22} /> : undefined
+                  comparing ? (
+                    <Icon color={theme.mutedText} name="remove-circle-outline" size={22} />
+                  ) : undefined
                 }
                 value={formatMoney(costOf(model))}
                 valueNote="a month"
@@ -184,7 +193,7 @@ export function ModelSheet({
           query.trim()
             ? `${models.length} found`
             : order === 'cheapest'
-              ? 'All models, cheapest for your workload first'
+              ? 'All models, cheapest first'
               : order === 'company'
                 ? 'All models, by company'
                 : 'All models, newest first'
@@ -303,7 +312,9 @@ function ModelChoice({
   const country = catalog.provider(model)?.country;
   const rates = modelRateDisplay(model, asOf);
   const intro = introPrice(model, asOf);
-  const introLine = intro ? `Promo until ${intro.until}, then ${formatMoney(laterCost(intro.after))} a month` : null;
+  const introLine = intro
+    ? `Promo until ${intro.until}, then ${formatMoney(laterCost(intro.after))} a month`
+    : null;
   return (
     <Pressable
       accessibilityHint={
@@ -338,7 +349,7 @@ function ModelChoice({
           <View style={stacked ? undefined : ui.flex}>
             <Text style={ui.rowTitle}>{model.displayName}</Text>
             <Text style={ui.note}>
-              {catalog.providerName(model)} · {formatCount(model.contextWindow)} context
+              {catalog.providerName(model)} · {formatContext(model.contextWindow)} context
             </Text>
           </View>
           <View style={stacked ? undefined : ui.rowValue}>

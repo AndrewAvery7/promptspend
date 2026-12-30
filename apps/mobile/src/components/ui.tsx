@@ -181,6 +181,7 @@ export function Row({
   trailing,
   value,
   valueColor,
+  valueIsName = false,
   valueNote,
   ...props
 }: Omit<PressableProps, 'children' | 'style'> & {
@@ -194,6 +195,8 @@ export function Row({
   trailing?: ReactNode;
   value?: string;
   valueColor?: string;
+  /** The value is words, not a figure. */
+  valueIsName?: boolean;
   valueNote?: string;
 }) {
   const { theme } = useMobileTheme();
@@ -210,7 +213,15 @@ export function Row({
         </View>
         {value !== undefined && (
           <View style={stacked ? null : ui.rowValue}>
-            <Text style={[ui.rowNumber, valueColor ? { color: valueColor } : null]}>{value}</Text>
+            <Text
+              style={[
+                valueIsName ? ui.rowTitle : ui.rowNumber,
+                ui.toRight,
+                valueColor ? { color: valueColor } : null,
+              ]}
+            >
+              {value}
+            </Text>
             {valueNote ? <Text style={ui.unit}>{valueNote}</Text> : null}
           </View>
         )}
@@ -362,7 +373,8 @@ function createStyles(theme: MobileTheme) {
     rowPressed: { backgroundColor: theme.surfaceRaised },
     rowBody: { alignItems: 'center', flexDirection: 'row', gap: 12 },
     rowTitle: { color: theme.text, fontSize: 16, fontWeight: '600', lineHeight: 22 },
-    rowValue: { alignItems: 'flex-end', flexShrink: 0 },
+    rowValue: { alignItems: 'flex-end', flexShrink: 1, maxWidth: '76%' },
+    toRight: { textAlign: 'right' },
     rowNumber: {
       color: theme.text,
       fontSize: 16,

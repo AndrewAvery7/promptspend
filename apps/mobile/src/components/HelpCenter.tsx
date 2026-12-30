@@ -76,17 +76,9 @@ export function HelpCenter({ initialEntryId, onNavigate }: HelpCenterProps) {
   return (
     <View style={styles.section} testID="help-center">
       <View style={styles.heroCard}>
-        <View style={styles.heroIcon}>
-          <Ionicons color={theme.accent} name="help-circle-outline" size={25} />
-        </View>
         <View style={styles.heroCopy}>
-          <Text style={styles.eyebrow}>HELP &amp; FAQs</Text>
           <Text accessibilityRole="header" style={styles.title}>
-            Every feature, clearly explained.
-          </Text>
-          <Text style={styles.summary}>
-            Search step-by-step directions, understand the numbers, or jump directly to the part of the app
-            you need.
+            How can we help?
           </Text>
         </View>
 
@@ -101,7 +93,7 @@ export function HelpCenter({ initialEntryId, onNavigate }: HelpCenterProps) {
               setQuery(value);
               if (value.trim()) setActiveCategory('all');
             }}
-            placeholder="Ask a question or search a feature…"
+            placeholder="Ask a question"
             placeholderTextColor={theme.mutedText}
             returnKeyType="search"
             style={styles.searchInput}
@@ -144,7 +136,7 @@ export function HelpCenter({ initialEntryId, onNavigate }: HelpCenterProps) {
       {!query.trim() && (
         <View style={styles.categorySection}>
           <Text accessibilityRole="header" style={styles.cardTitle}>
-            Browse by page or topic
+            Browse by topic
           </Text>
           <View accessibilityRole="radiogroup" style={styles.categoryGrid}>
             <CategoryChip
@@ -224,13 +216,12 @@ export function HelpCenter({ initialEntryId, onNavigate }: HelpCenterProps) {
             Still need help?
           </Text>
           <Text style={styles.body}>
-            Data &amp; Alerts includes troubleshooting, privacy information, model requests, and direct email
-            support.
+            Support, an email address and how to ask for a missing model are in Settings.
           </Text>
         </View>
         <Pressable
           accessibilityRole="button"
-          onPress={() => onNavigate('data')}
+          onPress={() => onNavigate('settings')}
           style={({ pressed }) => [styles.primaryAction, pressed && styles.pressed]}
         >
           <Text style={styles.primaryActionText}>Open support options</Text>
@@ -368,8 +359,8 @@ function createStyles(theme: MobileTheme) {
       width: 48,
     },
     heroCopy: { gap: 7 },
-    eyebrow: { color: theme.accent, fontSize: 12, fontWeight: '900', letterSpacing: 1.2 },
-    title: { color: theme.text, fontSize: 25, fontWeight: '900', letterSpacing: -0.5, lineHeight: 31 },
+    eyebrow: { color: theme.accent, fontSize: 12, fontWeight: '700', letterSpacing: 1.2 },
+    title: { color: theme.text, fontSize: 25, fontWeight: '700', letterSpacing: -0.5, lineHeight: 31 },
     summary: { color: theme.mutedText, fontSize: 15, lineHeight: 23 },
     searchShell: {
       alignItems: 'center',
@@ -393,7 +384,7 @@ function createStyles(theme: MobileTheme) {
       gap: 12,
       padding: 18,
     },
-    cardTitle: { color: theme.text, fontSize: 19, fontWeight: '900', lineHeight: 25 },
+    cardTitle: { color: theme.text, fontSize: 19, fontWeight: '700', lineHeight: 25 },
     popularGrid: { gap: 8 },
     popularButton: {
       alignItems: 'center',
@@ -429,9 +420,9 @@ function createStyles(theme: MobileTheme) {
       paddingVertical: 7,
     },
     categoryChipActive: { backgroundColor: theme.accent, borderColor: theme.accent },
-    categoryChipText: { color: theme.text, fontSize: 12, fontWeight: '800' },
+    categoryChipText: { color: theme.text, fontSize: 12, fontWeight: '700' },
     categoryChipTextActive: { color: theme.onAccent },
-    categoryCount: { color: theme.mutedText, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '800' },
+    categoryCount: { color: theme.mutedText, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '700' },
     categorySummary: { color: theme.mutedText, fontSize: 13, lineHeight: 19 },
     resultsHeader: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'space-between' },
     resultCount: { color: theme.mutedText, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '700' },
@@ -452,8 +443,8 @@ function createStyles(theme: MobileTheme) {
       paddingVertical: 12,
     },
     questionCopy: { flex: 1, gap: 3 },
-    questionCategory: { color: theme.accent, fontSize: 12, fontWeight: '900', letterSpacing: 0.7 },
-    questionText: { color: theme.text, fontSize: 15, fontWeight: '800', lineHeight: 21 },
+    questionCategory: { color: theme.accent, fontSize: 12, fontWeight: '700', letterSpacing: 0.7 },
+    questionText: { color: theme.text, fontSize: 15, fontWeight: '700', lineHeight: 21 },
     answer: { borderTopColor: theme.border, borderTopWidth: 1, gap: 12, padding: 16 },
     answerText: { color: theme.mutedText, fontSize: 14, lineHeight: 22 },
     answerAction: {
@@ -467,7 +458,7 @@ function createStyles(theme: MobileTheme) {
       minHeight: 48,
       paddingHorizontal: 14,
     },
-    answerActionText: { color: theme.accent, fontSize: 13, fontWeight: '900' },
+    answerActionText: { color: theme.accent, fontSize: 13, fontWeight: '700' },
     emptyCard: {
       alignItems: 'flex-start',
       backgroundColor: theme.surface,
@@ -477,7 +468,7 @@ function createStyles(theme: MobileTheme) {
       gap: 12,
       padding: 18,
     },
-    emptyTitle: { color: theme.text, fontSize: 19, fontWeight: '900', lineHeight: 25 },
+    emptyTitle: { color: theme.text, fontSize: 19, fontWeight: '700', lineHeight: 25 },
     body: { color: theme.mutedText, fontSize: 14, lineHeight: 21 },
     secondaryAction: {
       alignItems: 'center',
@@ -488,7 +479,7 @@ function createStyles(theme: MobileTheme) {
       minHeight: 48,
       paddingHorizontal: 16,
     },
-    secondaryActionText: { color: theme.accent, fontSize: 13, fontWeight: '900' },
+    secondaryActionText: { color: theme.accent, fontSize: 13, fontWeight: '700' },
     supportCard: {
       backgroundColor: theme.surfaceRaised,
       borderColor: theme.borderStrong,
@@ -508,7 +499,7 @@ function createStyles(theme: MobileTheme) {
       minHeight: 50,
       paddingHorizontal: 16,
     },
-    primaryActionText: { color: theme.onAccent, fontSize: 14, fontWeight: '900' },
+    primaryActionText: { color: theme.onAccent, fontSize: 14, fontWeight: '700' },
     contextLink: {
       alignItems: 'center',
       alignSelf: 'flex-start',
@@ -522,7 +513,7 @@ function createStyles(theme: MobileTheme) {
       paddingHorizontal: 13,
       paddingVertical: 7,
     },
-    contextLinkText: { color: theme.accent, fontSize: 12, fontWeight: '900' },
+    contextLinkText: { color: theme.accent, fontSize: 12, fontWeight: '700' },
     pressed: { opacity: 0.68 },
   });
 }

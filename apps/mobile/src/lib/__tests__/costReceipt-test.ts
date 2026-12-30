@@ -51,7 +51,7 @@ describe('Estimate Receipt', () => {
     expect(receipt?.isComparison).toBe(true);
     expect(receipt?.rows[0]).toMatchObject({ isLowest: true, modelName: 'Efficient model' });
     expect(receipt?.rows[1]?.deltaLabel).toMatch(/^\+\$/);
-    expect(receipt?.savingsLabel).toContain('annual spread');
+    expect(receipt?.savingsLabel).toMatch(/a year between the cheapest and the most expensive/);
     expect(costReceiptAccessibilityLabel(receipt!)).toContain('Premium model');
   });
 
@@ -82,6 +82,30 @@ describe('Estimate Receipt', () => {
         '1.2× reasoning-token multiplier',
       ]),
     );
+  });
+
+  test('a card about one model shows its split, its year and the cheapest one compared', () => {
+    const receipt = buildCostReceiptData({
+      batchEnabled: false,
+      cacheShare: 0,
+      catalog,
+      cheapest: { of: 2, row: rows[0]! },
+      conversationsPerDay: 2500,
+      outputTokens: 900,
+      pastedFields: [],
+      pricingAsOf: new Date('2026-08-12T12:00:00Z'),
+      reasoningMultiplier: 1,
+      rows: [rows[1]!],
+      systemTokens: 800,
+      turns: 6,
+      userTokens: 400,
+    });
+    expect(receipt?.single?.alternative).toContain('cheapest of 2, Efficient model: $');
+    expect(receipt?.single?.year).toMatch(/a year$/);
+    const { breakdown } = rows[1]!;
+    expect(receipt?.single?.inputShare).toBeCloseTo(breakdown.inputCost / breakdown.total);
+    expect(receipt?.freshnessLabel).toBe('Prices checked Aug 12');
+    expect(receipt?.rows[0]?.length).toBe(1);
   });
 
   test('returns no artifact for an empty result', () => {

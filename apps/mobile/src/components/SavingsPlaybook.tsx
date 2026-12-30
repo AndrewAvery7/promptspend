@@ -2,15 +2,16 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '@/components/AppText';
+import Icon from '@/components/Icon';
+import { LiveText } from '@/components/Live';
+import { Button, Card, useUiStyles } from '@/components/ui';
 import { type ComparisonRow, type Model, type Scale } from '@promptspend/core';
 
 import type { PromptInputState } from '@/lib/promptInput';
 import { workloadForModel } from '@/lib/promptInput';
 import { buildSavingsPlaybook, type SavingsLever } from '@/lib/savingsPlaybook';
 import type { WorkloadState } from '@/state/useLaunchState';
-import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
-import { LiveText } from '@/components/Live';
 import { formatMoney, formatPercent } from '@/lib/format';
 
 interface SavingsPlaybookProps {
@@ -24,6 +25,8 @@ interface SavingsPlaybookProps {
   onApply: (lever: SavingsLever) => void;
   promptInputs: PromptInputState;
   reasoningMultiplier: number;
+  /** Open from the start where there is room for it. */
+  startOpen?: boolean;
   workload: WorkloadState;
 }
 
@@ -37,10 +40,12 @@ export function SavingsPlaybook({
   onApply,
   promptInputs,
   reasoningMultiplier,
+  startOpen = false,
   workload,
 }: SavingsPlaybookProps) {
   const { theme } = useMobileTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const ui = useUiStyles();
+  const [open, setOpen] = useState(startOpen);
   const [expanded, setExpanded] = useState(false);
   const scale: Scale = useMemo(
     () => ({
@@ -83,144 +88,85 @@ export function SavingsPlaybook({
 
   if (levers.length === 0) return null;
   const visibleLevers = expanded ? levers : levers.slice(0, 3);
+  const count = `${levers.length} ${levers.length === 1 ? 'way' : 'ways'} to cut this cost`;
+  const most = `up to ${formatMoney(levers[0]!.monthlySavings)} a month`;
 
   return (
-    <View style={styles.card} testID="savings-playbook">
-      <View style={styles.headingRow}>
-        <View style={styles.headingCopy}>
-          <Text style={styles.eyebrow}>DECISION INTELLIGENCE</Text>
-          <Text accessibilityRole="header" style={styles.title}>
-            Savings Playbook
-          </Text>
-          <Text style={styles.summary}>
-            Ranked previews from this scenario—not generic advice. Review the tradeoff before applying a
-            lever.
+    <Card flush>
+      <Pressable
+        accessibilityLabel={`${count}, ${most}`}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen((current) => !current)}
+        style={({ pressed }) => [ui.row, pressed && ui.rowPressed]}
+        testID="savings-playbook"
+      >
+        <Icon color={theme.savings} name="trending-down-outline" size={22} />
+        <View style={ui.flex}>
+          <Text style={ui.rowTitle}>{count}</Text>
+          <Text style={ui.note}>
+            {most[0]!.toUpperCase()}
+            {most.slice(1)}. Biggest saving first.
           </Text>
         </View>
-        <View accessibilityLabel={`${levers.length} savings levers found`} style={styles.countBadge}>
-          <Text style={styles.countText}>{levers.length}</Text>
-        </View>
-      </View>
-
-      {visibleLevers.map((lever, index) => {
-        const outputPasteBlocked = lever.kind === 'output' && promptInputs.output.mode === 'text';
-        return (
-          <View key={lever.id} style={[styles.lever, index === 0 && styles.leverPrimary]}>
-            <View style={styles.rankRow}>
-              <Text style={styles.rank}>#{index + 1}</Text>
-              <Text style={styles.leverTitle}>{lever.title}</Text>
-              <Text style={styles.savings}>{formatMoney(lever.monthlySavings)}/mo</Text>
-            </View>
-            <Text style={styles.impact}>
-              {formatMoney(lever.annualSavings)} per year · {formatPercent(lever.percentSavings)} modeled
-              reduction
-            </Text>
-            <Text style={styles.basis}>{lever.basis}</Text>
-            <Text style={styles.caution}>{lever.caution}</Text>
-            {outputPasteBlocked && (
-              <LiveText accessibilityRole="alert" style={styles.blockedNote}>
-                Your response is pasted text. Switch that field to token mode before applying this numeric
-                preview.
-              </LiveText>
-            )}
-            <Pressable
-              accessibilityHint="Updates the active scenario; you can reset or edit it afterward"
-              accessibilityRole="button"
-              accessibilityState={{ disabled: outputPasteBlocked }}
-              disabled={outputPasteBlocked}
-              onPress={() => onApply(lever)}
-              style={({ pressed }) => [
-                styles.button,
-                index === 0 && styles.buttonPrimary,
-                pressed && styles.pressed,
-                outputPasteBlocked && styles.disabled,
-              ]}
-            >
-              <Text style={[styles.buttonText, index === 0 && styles.buttonPrimaryText]}>
-                {lever.kind === 'model' ? 'Use for estimate' : 'Apply to scenario'}
+        <Icon color={theme.mutedText} name={open ? 'chevron-up' : 'chevron-down'} size={18} />
+      </Pressable>
+      {open &&
+        visibleLevers.map((lever) => {
+          const blocked = lever.kind === 'output' && promptInputs.output.mode === 'text';
+          return (
+            <View key={lever.id} style={[ui.rowLine, styles.lever]}>
+              <View style={styles.head}>
+                <Text style={[ui.rowTitle, ui.flex]}>{lever.title}</Text>
+                <Text
+                  accessibilityLabel={`Saves ${formatMoney(lever.monthlySavings)} a month`}
+                  style={[ui.rowNumber, { color: theme.savings }]}
+                >
+                  −{formatMoney(lever.monthlySavings)}
+                </Text>
+              </View>
+              <Text style={ui.note}>
+                {lever.basis} That is {formatPercent(lever.percentSavings)} less, or{' '}
+                {formatMoney(lever.annualSavings)} a year.
               </Text>
-            </Pressable>
-          </View>
-        );
-      })}
-      {levers.length > 3 && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded }}
-          onPress={() => setExpanded((current) => !current)}
-          style={({ pressed }) => [styles.moreButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.moreButtonText}>
-            {expanded ? 'Show top three' : `Show ${levers.length - 3} more levers`}
-          </Text>
-        </Pressable>
+              <Text style={ui.note}>{lever.caution}</Text>
+              {blocked && (
+                <LiveText accessibilityRole="alert" style={[ui.note, { color: theme.warning }]}>
+                  Your answer is pasted text. Switch to Type counts first to try this.
+                </LiveText>
+              )}
+              <Button
+                accessibilityHint="Changes the estimate. You can change it back."
+                accessibilityLabel={`${lever.kind === 'model' ? 'Use this model' : 'Try it'}: ${lever.title}`}
+                disabled={blocked}
+                kind="plain"
+                label={lever.kind === 'model' ? 'Use this model' : 'Try it'}
+                onPress={() => onApply(lever)}
+                style={styles.button}
+              />
+            </View>
+          );
+        })}
+      {open && levers.length > 3 && (
+        <View style={ui.rowLine}>
+          <Button
+            accessibilityState={{ expanded }}
+            kind="plain"
+            label={
+              expanded
+                ? 'Show the top three'
+                : `Show ${levers.length - 3} more ${levers.length === 4 ? 'idea' : 'ideas'}`
+            }
+            onPress={() => setExpanded((current) => !current)}
+          />
+        </View>
       )}
-    </View>
+    </Card>
   );
 }
 
-function createStyles(theme: MobileTheme) {
-  return StyleSheet.create({
-    basis: { color: theme.text, fontSize: 13, lineHeight: 19 },
-    blockedNote: { color: theme.warning, fontSize: 12, fontWeight: '700', lineHeight: 17 },
-    button: {
-      alignItems: 'center',
-      borderColor: theme.accent,
-      borderRadius: 10,
-      borderWidth: 1,
-      justifyContent: 'center',
-      minHeight: 48,
-      paddingHorizontal: 14,
-    },
-    buttonPrimary: { backgroundColor: theme.accent },
-    buttonPrimaryText: { color: theme.onAccent },
-    buttonText: { color: theme.accent, fontSize: 13, fontWeight: '800' },
-    card: {
-      backgroundColor: theme.surface,
-      borderColor: theme.border,
-      borderRadius: 20,
-      borderWidth: 1,
-      gap: 12,
-      padding: 20,
-    },
-    caution: { color: theme.mutedText, fontSize: 12, lineHeight: 17 },
-    countBadge: {
-      alignItems: 'center',
-      backgroundColor: theme.accentSoft,
-      borderRadius: 999,
-      height: 36,
-      justifyContent: 'center',
-      minWidth: 36,
-      paddingHorizontal: 10,
-    },
-    countText: { color: theme.accent, fontSize: 14, fontWeight: '900' },
-    disabled: { opacity: 0.45 },
-    eyebrow: { color: theme.accent, fontSize: 12, fontWeight: '900', letterSpacing: 1.5 },
-    headingCopy: { flex: 1, gap: 4 },
-    headingRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 12 },
-    impact: { color: theme.savings, fontSize: 13, fontWeight: '800', lineHeight: 18 },
-    lever: {
-      backgroundColor: theme.surfaceRaised,
-      borderColor: theme.border,
-      borderRadius: 14,
-      borderWidth: 1,
-      gap: 8,
-      padding: 14,
-    },
-    leverPrimary: { borderColor: theme.accent },
-    leverTitle: { color: theme.text, flex: 1, fontSize: 15, fontWeight: '800', lineHeight: 20 },
-    pressed: { opacity: 0.68 },
-    moreButton: {
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: 48,
-      paddingHorizontal: 14,
-    },
-    moreButtonText: { color: theme.accent, fontSize: 13, fontWeight: '800' },
-    rank: { color: theme.accent, fontSize: 12, fontWeight: '900' },
-    rankRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 8 },
-    savings: { color: theme.savings, fontSize: 13, fontWeight: '900' },
-    summary: { color: theme.mutedText, fontSize: 13, lineHeight: 19 },
-    title: { color: theme.text, fontSize: 22, fontWeight: '900', lineHeight: 27 },
-  });
-}
+const styles = StyleSheet.create({
+  lever: { gap: 4, padding: 16, paddingBottom: 4 },
+  head: { flexDirection: 'row', gap: 12 },
+  button: { alignSelf: 'flex-start', paddingHorizontal: 0 },
+});

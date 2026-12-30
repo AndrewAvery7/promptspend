@@ -141,10 +141,11 @@ export function PromptInputField({
             quiet
             style={[ui.note, ui.flex]}
           >
-            {tokensExact ? `${tokens} tokens, counted exactly` : `About ${tokens} tokens`} · stays on this phone
+            {tokensExact ? `${tokens} tokens, counted exactly` : `About ${tokens} tokens`} · stays on this
+            phone
           </LiveText>
         ) : (
-          <Text style={[ui.note, ui.flex]}>Using {tokens} tokens until you paste · stays on this phone</Text>
+          <Text style={[ui.note, ui.flex]}>Using {tokens} tokens · text stays on this phone</Text>
         )}
       </View>
       {input.text.length === MAX_PASTE_CHARS && (

@@ -1,5 +1,5 @@
-import { Children, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Children, useMemo, useState, type ReactNode } from 'react';
+import { Platform, ScrollView, StyleSheet, Switch, useWindowDimensions, View } from 'react-native';
 
 import { LIMITS, SUGGESTED_CACHE_SHARE, type Model } from '@promptspend/core';
 
@@ -8,7 +8,7 @@ import { LiveView } from '@/components/Live';
 import { NumericField } from '@/components/NumericField';
 import { PromptInputField } from '@/components/PromptInputField';
 import { Sheet } from '@/components/Sheet';
-import { Button, Card, QuietSwitch, Row, SectionTitle, useUiStyles } from '@/components/ui';
+import { Button, Card, QuietSwitch, Row, SectionTitle, useLargeText, useUiStyles } from '@/components/ui';
 import { isExactCount, promptFieldTokens, type PromptFieldKey } from '@/lib/promptInput';
 import { trackEvent } from '@/lib/usageStats';
 import { useLaunchState, type WorkloadState } from '@/state/useLaunchState';
@@ -21,7 +21,7 @@ const FIELDS = [
     id: 'system',
     label: 'System prompt',
     max: LIMITS.systemTokens[1],
-    note: 'Your instructions, sent every time',
+    note: 'Your instructions',
     placeholder: 'Paste your real system prompt…',
     workload: 'systemTokens',
   },
@@ -62,15 +62,20 @@ function useWorkloadUpdate() {
 /** What one conversation is made of, as numbers or as the real text. */
 export function ConversationCard({ model, startPasting = false }: { model: Model; startPasting?: boolean }) {
   const ui = useUiStyles();
-  const { clearRestoredPasteNotice, promptInputs, restoredPasteFields, setPromptInputs, setWorkload, workload } =
-    useLaunchState();
+  const {
+    clearRestoredPasteNotice,
+    promptInputs,
+    restoredPasteFields,
+    setPromptInputs,
+    setWorkload,
+    workload,
+  } = useLaunchState();
   const update = useWorkloadUpdate();
-  const [boxes, setBoxes] = useState(startPasting);
-  const pasting = boxes || FIELDS.some(({ id }) => promptInputs[id].mode === 'text');
-
-  useEffect(() => {
-    if (startPasting) setBoxes(true);
-  }, [startPasting]);
+  const largeText = useLargeText();
+  const stacked = useWindowDimensions().width < 350 || largeText;
+  // Null until somebody chooses: then the link that opened the screen decides.
+  const [boxes, setBoxes] = useState<boolean | null>(null);
+  const pasting = (boxes ?? startPasting) || FIELDS.some(({ id }) => promptInputs[id].mode === 'text');
 
   const switchTo = (next: 'counts' | 'text') => {
     trackEvent({ name: 'input_mode', mode: next === 'text' ? 'text' : 'tokens' });
@@ -101,17 +106,23 @@ export function ConversationCard({ model, startPasting = false }: { model: Model
 
   return (
     <View style={ui.section}>
-      <SectionTitle title="One conversation" />
-      <QuietSwitch
-        label="How to describe it"
-        onChange={switchTo}
-        options={[
-          { id: 'counts', label: 'Type counts' },
-          { id: 'text', label: 'Paste text' },
-        ]}
-        role="radio"
-        value={pasting ? 'text' : 'counts'}
-      />
+      <View style={stacked ? sheet.headStacked : sheet.head}>
+        <View style={stacked ? undefined : ui.flex}>
+          <SectionTitle title="One conversation" />
+        </View>
+        <View style={stacked ? undefined : sheet.headSwitch}>
+          <QuietSwitch
+            label="How to describe it"
+            onChange={switchTo}
+            options={[
+              { id: 'counts', label: 'Type counts' },
+              { id: 'text', label: 'Paste text' },
+            ]}
+            role="radio"
+            value={pasting ? 'text' : 'counts'}
+          />
+        </View>
+      </View>
       {restoredPasteFields.length > 0 && (
         <LiveView accessibilityRole="alert">
           <Card>
@@ -192,7 +203,7 @@ export function TrafficCard() {
           accessibilityHint="What one user pays you in a month. Used only to work out your margin."
           label="Price per user"
           max={LIMITS.revenuePerUserPerMonth[1]}
-          note="What you charge a month, for your margin"
+          note="What you charge a month"
           onChange={(value) => update('revenuePerUserPerMonth', value)}
           step={0.01}
           suffix="USD"
@@ -286,9 +297,7 @@ function OptionsSheet({ onClose }: { onClose: () => void }) {
             value={launch.reasoningMultiplier}
           />
         </FieldCard>
-        <Text style={ui.note}>
-          Prices are before caching or batch discounts until you turn them on here.
-        </Text>
+        <Text style={ui.note}>Prices are before caching or batch discounts until you turn them on here.</Text>
       </ScrollView>
     </Sheet>
   );
@@ -330,6 +339,9 @@ export function SwitchRow({
 
 const sheet = StyleSheet.create({
   content: { gap: 12, padding: 20, paddingTop: 4 },
+  head: { alignItems: 'center', flexDirection: 'row', gap: 8 },
+  headStacked: { gap: 8 },
+  headSwitch: { width: 204 },
   switchRow: { alignItems: 'center', flexDirection: 'row', gap: 12, minHeight: 60, paddingVertical: 8 },
 });
 

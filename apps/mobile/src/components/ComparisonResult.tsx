@@ -46,7 +46,15 @@ export function ComparisonHeadline({ rows }: { rows: readonly ComparisonRow[] })
 }
 
 /** Ranked bars. Tapping one opens what is behind its figure. */
-export function ComparisonResult({ catalog, rows }: { catalog: Catalog; rows: readonly ComparisonRow[] }) {
+export function ComparisonResult({
+  catalog,
+  onChange,
+  rows,
+}: {
+  catalog: Catalog;
+  onChange?: () => void;
+  rows: readonly ComparisonRow[];
+}) {
   const { theme } = useMobileTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const ui = useUiStyles();
@@ -72,7 +80,7 @@ export function ComparisonResult({ catalog, rows }: { catalog: Catalog; rows: re
             <View key={model.id} style={index > 0 && styles.line}>
               <Pressable
                 accessibilityHint={open ? 'Hides what is behind this cost' : 'Shows what is behind this cost'}
-                accessibilityLabel={`${model.displayName}, ${company}, number ${index + 1}, ${formatMoney(scaled.perMonth)} a month, ${
+                accessibilityLabel={`${index + 1}, ${model.displayName}, ${company}, ${formatMoney(scaled.perMonth)} a month, ${
                   row.isCheapest ? 'cheapest' : `${formatMoney(row.deltaPerMonth)} more than the cheapest`
                 }`}
                 accessibilityRole="button"
@@ -120,6 +128,11 @@ export function ComparisonResult({ catalog, rows }: { catalog: Catalog; rows: re
             </View>
           );
         })}
+        {onChange && (
+          <View style={styles.line}>
+            <Button icon="add" kind="plain" label="Change models" onPress={onChange} style={styles.change} />
+          </View>
+        )}
       </Card>
     </View>
   );
@@ -128,9 +141,7 @@ export function ComparisonResult({ catalog, rows }: { catalog: Catalog; rows: re
 /** Said wherever a cheaper model is offered: price is not quality. */
 export function QualityNote() {
   const ui = useUiStyles();
-  return (
-    <Text style={ui.note}>Cheaper models can be weaker. Try your own prompts before switching.</Text>
-  );
+  return <Text style={ui.note}>Cheaper models can be weaker. Try your own prompts before switching.</Text>;
 }
 
 function createStyles(theme: MobileTheme) {
@@ -152,6 +163,7 @@ function createStyles(theme: MobileTheme) {
       lineHeight: 22,
     },
     cheapest: { color: theme.savings, fontWeight: '600' },
+    change: { alignSelf: 'flex-start' },
     barRow: { alignItems: 'center', flexDirection: 'row', gap: 12 },
     more: { gap: 12, paddingBottom: 16, paddingHorizontal: 16 },
   });

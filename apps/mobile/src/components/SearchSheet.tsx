@@ -10,7 +10,7 @@ import { effectivePricing, type Catalog, type Model } from '@promptspend/core';
 
 import { HELP_ENTRIES, helpSearchText } from '@/lib/helpCenter';
 import { ratesLine } from '@/lib/pricingDisplay';
-import { APP_ROUTES } from '@/lib/routes';
+import { APP_ROUTES, savedScenariosHref, settingsHref } from '@/lib/routes';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 
@@ -104,9 +104,30 @@ function OpenSearch({
     {
       icon: 'pricetag-outline',
       id: 'data',
-      label: 'Go to prices and alerts',
+      label: 'Go to Prices',
       run: () => onSection('data'),
-      terms: 'data source email privacy statistics support contact',
+      terms: 'price list every model watched source',
+    },
+    {
+      icon: 'notifications-outline',
+      id: 'alerts',
+      label: 'Set up price alerts',
+      run: () => router.navigate(settingsHref('alerts')),
+      terms: 'email notification alert price change',
+    },
+    {
+      icon: 'bookmark-outline',
+      id: 'saved',
+      label: 'Open saved estimates',
+      run: () => router.navigate(savedScenariosHref()),
+      terms: 'saved scenario rename delete',
+    },
+    {
+      icon: 'settings-outline',
+      id: 'settings',
+      label: 'Open Settings',
+      run: () => router.navigate(settingsHref()),
+      terms: 'appearance dark color privacy statistics support contact version developers',
     },
     { icon: 'school-outline', id: 'learn', label: 'Go to Learn', run: () => onSection('learn') },
     { icon: 'map-outline', id: 'tour', label: 'Start the guided tour', run: onTour },

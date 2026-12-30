@@ -1,4 +1,6 @@
-import { APP_ROUTES } from '@/lib/routes';
+import type { Href } from 'expo-router';
+
+import { APP_ROUTES, settingsHref } from '@/lib/routes';
 
 export type GuidedTourTargetId =
   | 'home-cost-brief'
@@ -12,7 +14,7 @@ export type GuidedTourTargetId =
 export interface GuidedTourStep {
   body: string;
   id: string;
-  route: (typeof APP_ROUTES)[keyof typeof APP_ROUTES];
+  route: Href;
   section: string;
   targetId: GuidedTourTargetId;
   title: string;
@@ -24,24 +26,24 @@ export const GUIDED_TOUR_STEPS: readonly GuidedTourStep[] = [
     route: APP_ROUTES.home,
     section: 'Home',
     targetId: 'home-cost-brief',
-    title: 'Your private AI Cost Brief',
-    body: 'Home shows the scenario you are shaping, the best current savings opportunity, saved work, and watched models. It is your decision dashboard—not another calculator.',
+    title: 'Your estimate at a glance',
+    body: 'Home shows the estimate you are working on and what it costs a month, cheaper ways to do the same work, what you saved and the models you watch.',
   },
   {
     id: 'estimate',
     route: APP_ROUTES.estimate,
     section: 'Estimate',
     targetId: 'estimate-workload',
-    title: 'Describe one real workload',
-    body: 'Choose one model, paste representative text or enter token counts, then set turns, caching, batch pricing, and operating scale. Pasted text stays on this device.',
+    title: 'Describe one conversation',
+    body: 'Choose a model, type token counts or paste real text, then set the turns and the traffic. The cost at the top changes as you type. Text you paste stays on this phone.',
   },
   {
     id: 'compare',
     route: APP_ROUTES.compare,
     section: 'Compare',
     targetId: 'compare-results',
-    title: 'Put the same workload side by side',
-    body: 'Compare ranks as many as four models from lowest to highest cost, while keeping every workload assumption identical and every pricing source inspectable.',
+    title: 'See the same work on four models',
+    body: 'Compare prices the same conversation on up to four models, cheapest first. Tap a model to see where its price comes from.',
   },
   {
     id: 'receipt',
@@ -53,27 +55,27 @@ export const GUIDED_TOUR_STEPS: readonly GuidedTourStep[] = [
   },
   {
     id: 'alerts',
-    route: APP_ROUTES.data,
-    section: 'Data & Alerts',
+    route: settingsHref('alerts'),
+    section: 'Price alerts',
     targetId: 'data-alerts',
-    title: 'Follow the evidence and the changes',
-    body: 'Inspect catalog health and provenance, then configure private email alerts for every model or only the models that matter to you.',
+    title: 'Hear when a price changes',
+    body: 'Get an email when prices change, for every model or only the ones you choose. The bell on Prices and the gear on Home both lead here.',
   },
   {
     id: 'learn',
     route: APP_ROUTES.learn,
     section: 'Learn',
     targetId: 'learn-token-lab',
-    title: 'See why the numbers move',
-    body: 'Search step-by-step Help and FAQs, use the Token Lab, and explore seven short lessons about tokenization, output premiums, conversation growth, and caching.',
+    title: 'See why the cost moves',
+    body: 'Paste some text to see how many tokens different models count, search the help, or read seven short lessons.',
   },
   {
     id: 'global-tools',
     route: APP_ROUTES.learn,
     section: 'Every screen',
     targetId: 'global-tools',
-    title: 'Search, revisit the guide, or make it yours',
-    body: 'Search jumps to models and commands, Guide is always replayable, and Color controls light, dark, accent, and canvas preferences stored only on this device.',
+    title: 'Search from anywhere',
+    body: 'Search finds models, prices and help, and starts this tour again. Colors, privacy and alerts are behind the gear on Home.',
   },
 ] as const;
 

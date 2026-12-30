@@ -193,7 +193,7 @@ function createStyles(theme: MobileTheme) {
       flexDirection: 'row',
       gap: 6,
       minHeight: 44,
-      minWidth: 124,
+      minWidth: 132,
       paddingHorizontal: 12,
     },
     boxEditing: { borderColor: theme.accent, borderWidth: 2, paddingHorizontal: 11 },
@@ -208,6 +208,8 @@ function createStyles(theme: MobileTheme) {
       minWidth: 56,
       padding: 0,
       textAlign: 'right',
+      // A browser gives a text box twenty characters unless told otherwise; a phone fits it to the number.
+      width: Platform.OS === 'web' ? 64 : undefined,
     },
     suffix: { color: theme.mutedText, fontSize: 13, lineHeight: 18 },
     validationMessage: { color: theme.danger, fontSize: 13, lineHeight: 18 },

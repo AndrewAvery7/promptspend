@@ -45,6 +45,8 @@ export function regional(text: string): string {
 export const decimalSeparator = (): string => marks().decimal;
 export const formatMoney = (dollars: number): string => regional(core.formatMoney(dollars));
 export const formatRate = (perMillion: number): string => regional(core.formatRate(perMillion));
+/** At least two decimals, for prices read down a list. */
+export const formatRateColumn = (perMillion: number): string => regional(core.formatRateColumn(perMillion));
 export const formatPercent = (fraction: number, digits = 0): string =>
   regional(core.formatPercent(fraction, digits));
 export const formatContext = (tokens: number): string => regional(core.formatContext(tokens));

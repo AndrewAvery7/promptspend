@@ -17,10 +17,7 @@ export function CostBar({ best, colors, length }: { best: boolean; colors?: BarC
       style={[styles.track, { backgroundColor: track }]}
     >
       <View
-        style={[
-          styles.fill,
-          { backgroundColor: best ? savings : accent, width: `${barPercent(length)}%` },
-        ]}
+        style={[styles.fill, { backgroundColor: best ? savings : accent, width: `${barPercent(length)}%` }]}
       />
     </View>
   );
@@ -38,7 +35,15 @@ export function barPercent(length: number): number {
 }
 
 /** What a cost is made of: input first, then output. */
-export function SplitBar({ inputColor, outputColor, share }: { inputColor?: string; outputColor?: string; share: number }) {
+export function SplitBar({
+  inputColor,
+  outputColor,
+  share,
+}: {
+  inputColor?: string;
+  outputColor?: string;
+  share: number;
+}) {
   const { theme } = useMobileTheme();
   return (
     <View

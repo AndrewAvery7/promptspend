@@ -74,7 +74,11 @@ export function Screen({
   const { margin } = useScreenWidth();
   const page = (
     <ScrollView
-      contentContainerStyle={[styles.content, !side && styles.single, { paddingHorizontal: margin }]}
+      contentContainerStyle={[
+        styles.content,
+        !side && styles.single,
+        { paddingLeft: margin, paddingRight: side ? 24 : margin },
+      ]}
       contentInsetAdjustmentBehavior="automatic"
       keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"
@@ -91,8 +95,12 @@ export function Screen({
       stickyHeaderIndices={pinned ? [1] : undefined}
       testID={testID}
     >
-      <View style={styles.group}>{lead}</View>
-      {pinned && <View style={[styles.pinned, { marginHorizontal: -margin, paddingHorizontal: margin }]}>{pinned}</View>}
+      <View style={lead && !pinned ? styles.lead : undefined}>{lead}</View>
+      {pinned && (
+        <View style={[styles.pinned, { marginHorizontal: -margin, paddingHorizontal: margin }]}>
+          {pinned}
+        </View>
+      )}
       <View style={styles.group}>
         <PersistenceStatus />
         {children}
@@ -108,13 +116,14 @@ export function Screen({
           {side ? (
             <View style={styles.columns}>
               <View style={styles.main}>{page}</View>
-              <ScrollView
-                contentContainerStyle={[styles.sideContent, { paddingRight: margin }]}
-                keyboardShouldPersistTaps="handled"
-                style={styles.side}
-              >
-                {side}
-              </ScrollView>
+              <View style={styles.side}>
+                <ScrollView
+                  contentContainerStyle={[styles.sideContent, { paddingRight: margin }]}
+                  keyboardShouldPersistTaps="handled"
+                >
+                  {side}
+                </ScrollView>
+              </View>
             </View>
           ) : (
             page
@@ -186,10 +195,11 @@ function createStyles(theme: MobileTheme) {
     single: { alignSelf: 'center', maxWidth: 784, width: '100%' },
     content: { paddingBottom: 32 },
     group: { gap: 16 },
+    lead: { marginBottom: 16 },
     pinned: { backgroundColor: theme.background, paddingVertical: 8 },
     columns: { flex: 1, flexDirection: 'row' },
-    main: { flex: 56 },
-    side: { flex: 44 },
-    sideContent: { gap: 16, paddingBottom: 32, paddingTop: 8 },
+    main: { flexBasis: 0, flexGrow: 56, flexShrink: 1, minWidth: 0 },
+    side: { flexBasis: 0, flexGrow: 44, flexShrink: 1, minWidth: 0 },
+    sideContent: { gap: 16, paddingBottom: 32 },
   });
 }
