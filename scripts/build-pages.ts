@@ -34,6 +34,7 @@ import { Ticker } from '@/components/Ticker';
 import { assertFreeTiers } from '@/lib/free-tiers/types';
 import { EMPTY_CHECK_REPORT, parseCheckReport } from '@/lib/free-tiers/check';
 import { accuracyReport, fillAccuracy } from '@/lib/seo/accuracy';
+import { secondNameNote } from '@/lib/seo/second-names';
 import { fillCostMath, type CostMathFile } from '@/lib/seo/cost-math';
 import type { PriceEvidence } from '@/lib/pricing/evidence';
 import { buildFreeTierPages, FREE_TIERS_PATH, publishedFreeTiers } from '@/lib/seo/free-tier-pages';
@@ -603,6 +604,7 @@ async function main(): Promise<void> {
   for (const page of writingPages) await writeFileAt(fileFor(page.path), renderWritingPage(page, ctx));
   const accuracy = accuracyReport({
     models: set.models.map((page) => page.model),
+    rowsNote: secondNameNote(catalog.models, 'Our [price file](/data/pricing.json)'),
     evidence,
     history,
     providerName: (id) => catalog.providers.find((provider) => provider.id === id)?.name ?? id,
@@ -644,8 +646,9 @@ async function main(): Promise<void> {
   const lastChangeDate =
     rows.reduce((newest, row) => (row.date > newest ? row.date : newest), '') || history.firstDate;
   const dataPage: DataPageInput = {
-    models: set.models.length,
+    models: liveCatalog.primaryModels.length,
     providers: set.providers.length,
+    rowsNote: secondNameNote(catalog.models, 'The file'),
     history: { firstDate: history.firstDate, rows: rows.length, lastChangeDate },
   };
   await writeFileAt(fileFor(DATA_PAGE_PATH), renderDataPage(dataPage, ctx));
@@ -781,6 +784,7 @@ async function main(): Promise<void> {
     siteUrl,
     apiUrl,
     generatedAt: catalog.generatedAt,
+    rowsNote: secondNameNote(catalog.models, 'The file'),
     freeTiers,
     writing: newestFirstWriting,
     images,

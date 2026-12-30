@@ -72,19 +72,19 @@ Most of a support bot's input is the same on every call: the system prompt, plus
 
 | Model             | No caching | With caching | Saving |
 | ----------------- | ---------: | -----------: | -----: |
-| Claude Haiku 5.5  |     $51.90 |       $36.19 |    30% |
-| GPT-6 Luna        |     $51.90 |       $36.19 |    30% |
+| Claude Haiku 5.5  |     $51.90 |       $33.09 |    36% |
+| GPT-6 Luna        |     $51.90 |       $33.09 |    36% |
 | DeepSeek Flash    |    $144.90 |       $75.13 |    48% |
 | Gemini 4 Hydrogen |    $778.50 |      $440.35 |    43% |
-| Claude Sonnet 5.5 |     $1,038 |      $700.00 |    33% |
-| GPT-6.2 Sol       |     $1,038 |      $700.00 |    33% |
+| Claude Sonnet 5.5 |     $1,038 |      $637.98 |    39% |
+| GPT-6.2 Sol       |     $1,038 |      $637.98 |    39% |
 | Gemini 4 Neon     |     $1,557 |      $880.70 |    43% |
-| Claude Opus 5.5   |     $2,076 |       $1,400 |    33% |
-| GPT-6.3 Astra     |     $4,152 |       $2,800 |    33% |
+| Claude Opus 5.5   |     $2,076 |       $1,276 |    39% |
+| GPT-6.3 Astra     |     $4,152 |       $2,552 |    39% |
 
 The savings differ by vendor because caching has its own price list:
 
-- Anthropic and OpenAI charge to write the cache. Anthropic bills a five-minute cache write at 1.25 times the base input price, and its own pricing page says that pays for itself after one cache read. OpenAI's 30-minute write is priced the same way, for example $2.50 per million tokens on GPT-6.2 Sol. Our estimate charges one cache write per conversation, which is why these models save about a third rather than more.
+- Anthropic and OpenAI charge to write the cache. Anthropic bills a five-minute cache write at 1.25 times the base input price, and its own pricing page says that pays for itself after one cache read. OpenAI's 30-minute write is priced the same way, for example $2.50 per million tokens on GPT-6.2 Sol. The other 30% of the input is new on each turn, so our estimate bills it at the write price instead of the input price. That is why these models save less than Google's or DeepSeek's. (Corrected December 29, 2026: we had added one write charge per conversation on top of the input price, which made these six bills 9% to 10% too high.)
 - Google's Gemini 4 models use implicit caching only. Google's page lists a context caching price ($0.15 per million on Neon, $0.075 on Hydrogen) and notes explicit caching is not supported, so there is no write charge to model.
 - DeepSeek's cache hits are close to free. A cache hit on Flash costs $0.006 per million tokens at peak, a fiftieth of its normal input price, which is why it saves the most.
 
@@ -106,7 +106,7 @@ The model tier sets the scale. Within a tier, these change the bill most, bigges
 1. Conversation length. Doubling the chat from four turns to eight more than doubles the cost, because every turn re-sends everything before it. On Claude Sonnet 5.5, the eight-turn version costs $2,508 a month instead of $1,038, 2.4 times as much.
 2. System prompt size. Growing the instructions from 2,000 to 4,000 tokens raises the Sonnet 5.5 bill from $1,038 to $1,518 a month, because the extra 2,000 tokens are sent on every turn.
 3. Reply length. Output tokens are the most expensive kind. Asking the bot to answer in 150 words instead of 225 cuts a third off the output bill.
-4. Caching. A 30% to 48% reduction on this workload, as shown above.
+4. Caching. A 36% to 48% reduction on this workload, as shown above.
 5. Volume. Cost scales in a straight line: 10,000 chats a day costs ten times as much as 1,000.
 
 A long system prompt and long conversations can cost more than moving up a tier. Trimming the instructions, and handing off to a human after a set number of turns, can save as much as switching to a cheaper model.

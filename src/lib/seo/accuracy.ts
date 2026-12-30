@@ -52,6 +52,7 @@ export interface AccuracyReport {
   /** The day the evidence was last gathered, YYYY-MM-DD. */
   checkedOn: string;
   models: number;
+  rowsNote: string;
   /** Models whose price was read from the vendor's own page. */
   vendorRead: number;
   /** The rest: taken from a public price list, and said so on every page. */
@@ -82,6 +83,8 @@ const MAIN_FIELDS = new Set(['input', 'output']);
 
 export function accuracyReport(input: {
   models: readonly Model[];
+  /** Why the price file has more rows than there are models (see `second-names.ts`). */
+  rowsNote?: string;
   evidence: PriceEvidence;
   history: PriceHistory;
   providerName: (id: string) => string;
@@ -138,6 +141,7 @@ export function accuracyReport(input: {
   return {
     checkedOn,
     models: models.length,
+    rowsNote: input.rowsNote ?? '',
     vendorRead,
     fromFeed: models.length - vendorRead,
     main,
@@ -235,6 +239,7 @@ const plural = (count: number, one: string, many: string): string => `${count} $
 function inline(report: AccuracyReport): Record<string, string> {
   return {
     models: `${report.models}`,
+    rowsNote: report.rowsNote,
     vendorRead: `${report.vendorRead}`,
     fromFeed: plural(report.fromFeed, 'model', 'models'),
     quoted: plural(report.quoted, 'price', 'prices'),

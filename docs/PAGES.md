@@ -88,10 +88,10 @@ winner is still sold), then the two models side by side. Both are built in
 - No bill is called "list price": while a promotion runs it is not one. A bill
   is "before caching or batch discounts", or at the intro price with its last day
   and the bill after it.
-- The bill with caching is the calculator's own sum (`priceModel`) at the largest
-  share of its history a job can reuse, in whole percent: 71% for the chatbot, 85%
-  for the coding agent. That sum counts one cache write per conversation, and the
-  page says so (`cachingBasis`). `caching-bill.test.ts` holds the page to the
+- The bill with caching is the calculator's own sum (`priceModel`) with "Reuse the
+  conversation so far?" answered yes: up to 71% of the chatbot's input is read from
+  the cache, and 85% of the coding agent's. New text on each turn is billed at the
+  write price in place of the input price, and the page says so (`cachingBasis`). `caching-bill.test.ts` holds the page to the
   calculator's figure.
 - Each worked example also shows the bill with prompt caching and through the
   batch queue, or says why not. "With caching" means every turn after the first

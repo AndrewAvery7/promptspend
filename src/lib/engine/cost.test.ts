@@ -135,13 +135,15 @@ describe('conversationCost', () => {
       pricing: { input: 3, output: 15, cachedInput: 0.3, cacheWrite: 3.75 },
     });
     const cost = conversationCost(withWrite, WORKLOAD, { cachedInputShare: 0.6 });
-    const prefix = Math.round((800 + 400) * 0.6);
-    expect(cost.cacheWriteCost).toBeCloseTo((prefix * 3.75) / 1e6, 12);
-    expect(cost.assumptions.join(' ')).toMatch(/One cache write per conversation/);
+    // Each turn reads 60% of its request and writes the other 40%, at the write
+    // price instead of the input price: 26,700 - 16,020 = 10,680 tokens.
+    expect(cost.cacheWriteCost).toBeCloseTo((10_680 * 3.75) / 1e6, 12);
+    expect(cost.inputCost).toBeCloseTo((16_020 * 0.3) / 1e6, 12);
+    expect(cost.assumptions.join(' ')).toMatch(/published write rate instead of the input rate/);
 
     const noWriteRate = conversationCost(SONNET, WORKLOAD, { cachedInputShare: 0.6 });
     expect(noWriteRate.cacheWriteCost).toBe(0);
-    expect(noWriteRate.assumptions.join(' ')).toMatch(/Cache writes are not modelled/);
+    expect(noWriteRate.assumptions.join(' ')).toMatch(/No charge for writing the cache is on file/);
   });
 
   it('reports cache savings net of the write, not gross of it', () => {
@@ -230,7 +232,7 @@ describe('long-context tiers', () => {
     expect(cost.outputCost).toBeCloseTo((100 * 45) / 1e6, 12);
   });
 
-  it('uses the long-context cache-write rate when the cached prefix starts above the threshold', () => {
+  it('uses the long-context cache-write rate for a request above the threshold', () => {
     const tieredWrite = model({
       id: 'tiered-write',
       contextWindow: 1_050_000,
@@ -253,8 +255,9 @@ describe('long-context tiers', () => {
       { systemTokens: 300_000, userTokens: 0, outputTokens: 100, turns: 1 },
       { cachedInputShare: 0.6 },
     );
-    expect(cost.cacheWriteCost).toBe((180_000 * 12.5) / 1e6);
-    expect(cost.assumptions.join(' ')).toContain('long-context write rate');
+    // 60% of the 300,000 tokens is read, so 120,000 are written.
+    expect(cost.cacheWriteCost).toBe((120_000 * 12.5) / 1e6);
+    expect(cost.inputCost).toBe((180_000 * 1) / 1e6);
   });
 
   it('prices turn by turn, so a conversation can cross over partway through', () => {

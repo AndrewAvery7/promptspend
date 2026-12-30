@@ -1,4 +1,10 @@
-import { effectivePricing, shareUrl, type Catalog, type ComparisonRow } from '@promptspend/core';
+import {
+  DEFAULT_SCENARIO,
+  effectivePricing,
+  shareUrl,
+  type Catalog,
+  type ComparisonRow,
+} from '@promptspend/core';
 import { hasExactTokenizer } from '@promptspend/core/tokenize/exact';
 
 import type { PromptFieldKey } from '@/lib/promptInput';
@@ -25,6 +31,7 @@ export interface ScenarioFacts {
 
 export function buildScenarioUrl(props: ScenarioFacts): string {
   return shareUrl({
+    ...DEFAULT_SCENARIO,
     cachedInputShare: props.cacheShare,
     conversationsPerDay: props.conversationsPerDay,
     modelIds: [...props.modelIds].slice(0, 4),

@@ -1,7 +1,7 @@
 import type { Catalog } from '@/lib/pricing/catalog';
 import { priceModel, rankRows, type ComparisonRow } from '@/lib/engine/cost';
 import { formatCount, formatMoney } from '@/lib/engine/format';
-import { defaultSelection, scenarioScale } from '@/lib/select/default-models';
+import { defaultSelection } from '@/lib/select/default-models';
 import { DEFAULT_SCENARIO } from '@/lib/url/scenario';
 import { jumpTo } from './jumpTo';
 
@@ -16,12 +16,7 @@ export function exampleRows(catalog: Catalog, asOf: Date): ComparisonRow[] {
     catalog
       .getAll(defaultSelection(catalog))
       .map((model) =>
-        priceModel(
-          model,
-          { systemTokens, userTokens, outputTokens, turns },
-          scenarioScale(DEFAULT_SCENARIO),
-          { asOf },
-        ),
+        priceModel(model, { systemTokens, userTokens, outputTokens, turns }, DEFAULT_SCENARIO, { asOf }),
       ),
   );
 }

@@ -26,6 +26,7 @@
  */
 import { compareModels, effectivePricing, type Workload, type Scale } from '@/lib/engine/cost';
 import { optionRates, type OptionRates } from '@/lib/pricing/options';
+import { cacheReuse } from '@/lib/pricing/caching';
 import { batchMultipliers, batchOffer } from '@/lib/pricing/batch';
 import { Catalog } from '@/lib/pricing/catalog';
 import type { Model, Pricing, ScheduledChange } from '@/lib/pricing/types';
@@ -364,6 +365,11 @@ export interface EstimateInput {
   cached_input_share?: number;
   reasoning_multiplier?: number;
   use_batch_api?: boolean;
+  /** The calculator's two caching questions. A cached_input_share is used instead of both. */
+  reuse_history?: boolean;
+  shared_system_prompt?: boolean;
+  off_peak_share?: number;
+  retry_rate?: number;
   usage?: Usage;
 }
 
@@ -443,6 +449,11 @@ export function estimateCost(catalog: Catalog, generatedAt: string, input: Estim
     cachedInputShare: input.cached_input_share ?? 0,
     reasoningMultiplier: input.reasoning_multiplier ?? 1,
     useBatchApi: input.use_batch_api ?? false,
+    cacheReuse: input.cached_input_share
+      ? 'none'
+      : cacheReuse(input.reuse_history === true, input.shared_system_prompt === true),
+    offPeakShare: input.off_peak_share ?? 0,
+    retryRate: input.retry_rate ?? 0,
   });
 
   return {
@@ -487,7 +498,8 @@ export function estimateCost(catalog: Catalog, generatedAt: string, input: Estim
     ...videoNote(videoModels),
     catalog_generated_at: generatedAt,
     assumptions:
-      'Standard-tier list prices. Cache writes are billed where the provider publishes a rate. ' +
+      'Standard-tier list prices. Tokens written to a cache are billed at the write rate, in place of the input ' +
+      'rate, where the provider publishes one. ' +
       'Long-context tiers are applied per request where published. Yearly figures cover the next 12 months ' +
       'and return to the standard price when a promotion ends. Excludes regional premiums, ' +
       'priority tiers, tool-call fees and negotiated discounts.',
@@ -688,6 +700,8 @@ function validateNumbers(input: EstimateInput | CheaperInput): string | null {
     | 'conversations_per_day'
     | 'cached_input_share'
     | 'reasoning_multiplier'
+    | 'off_peak_share'
+    | 'retry_rate'
     | 'min_capability';
   const fields: Array<[NumericField, number, number]> = [
     ['system_tokens', 0, 200_000],
@@ -697,6 +711,8 @@ function validateNumbers(input: EstimateInput | CheaperInput): string | null {
     ['conversations_per_day', 0, 100_000_000],
     ['cached_input_share', 0, 1],
     ['reasoning_multiplier', 1, 5],
+    ['off_peak_share', 0, 1],
+    ['retry_rate', 0, 1],
     ['min_capability', 0, 100],
   ];
   for (const [field, min, max] of fields) {

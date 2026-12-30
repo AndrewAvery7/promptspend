@@ -107,8 +107,19 @@ function lineAround(page: string, at: number): string {
     .trim();
 }
 
+/**
+ * A line that names the model comes first, wherever on the page it is. The last
+ * listed row of a table has no neighbor to end it, so its region runs on into
+ * rows of models we do not track: MAI Code 2 Flash's standard $0.50 was once
+ * proved by the Grok row below it, while the footnote that states it stood
+ * further down.
+ */
 function findFigure(page: string, regions: readonly Region[], value: number): string | undefined {
-  for (const { start, end } of regions) {
+  const named = regions.map(({ start, end }) => {
+    const lineEnd = page.indexOf('\n', start);
+    return { start, end: lineEnd === -1 ? end : Math.min(end, lineEnd) };
+  });
+  for (const { start, end } of [...named, ...regions]) {
     const region = page.slice(start, end);
     const at = priceAt(region, value);
     if (at !== -1) return lineAround(page, start + at);

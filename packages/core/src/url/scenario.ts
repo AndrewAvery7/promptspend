@@ -6,9 +6,18 @@
  * Only derived token counts and explicit pricing assumptions may travel.
  */
 
+import { reuseShare } from '../engine/cost';
+import type { CacheReuse } from '../pricing/caching';
+
 export type FieldKey = 'system' | 'user' | 'output';
 export const FIELD_KEYS: FieldKey[] = ['system', 'user', 'output'];
 
+/**
+ * One estimate. Its names are the engine's own, so a scenario can be handed to
+ * `priceModel` as the workload, the scale and the options alike. Do that rather
+ * than picking fields out: a setting left behind is a bill that differs from
+ * the one the link was shared for.
+ */
 export interface Scenario {
   modelIds: string[];
   systemTokens: number;
@@ -18,9 +27,17 @@ export interface Scenario {
   conversationsPerDay: number;
   monthlyActiveUsers: number;
   revenuePerUserPerMonth: number;
+  /** A cache-hit rate typed in as a number. Kept for links made before the two
+   *  caching questions, which set `cacheReuse` instead; never both. */
   cachedInputShare: number;
+  cacheReuse: CacheReuse;
+  longCache: boolean;
   reasoningMultiplier: number;
   useBatchApi: boolean;
+  backgroundHours: number;
+  offPeakShare: number;
+  retryRate: number;
+  daysPerMonth: number;
   /** Fields whose token count was measured from pasted text, not chosen. */
   pastedFields: FieldKey[];
 }
@@ -35,8 +52,14 @@ export const DEFAULT_SCENARIO: Scenario = {
   monthlyActiveUsers: 1500,
   revenuePerUserPerMonth: 12,
   cachedInputShare: 0,
+  cacheReuse: 'none',
+  longCache: false,
   reasoningMultiplier: 1,
   useBatchApi: false,
+  backgroundHours: 0,
+  offPeakShare: 0,
+  retryRate: 0,
+  daysPerMonth: 30,
   pastedFields: [],
 };
 
@@ -50,6 +73,9 @@ export const LIMITS = {
   revenuePerUserPerMonth: [0, 1_000_000],
   cachedInputShare: [0, 1],
   reasoningMultiplier: [1, 10],
+  offPeakShare: [0, 1],
+  retryRate: [0, 1],
+  daysPerMonth: [1, 31],
 } as const satisfies Record<string, readonly [number, number]>;
 
 export function clampField<K extends keyof typeof LIMITS>(field: K, value: number): number {
@@ -70,6 +96,12 @@ const KEYS = {
   cachedInputShare: 'cache',
   reasoningMultiplier: 'rsn',
   useBatchApi: 'batch',
+  cacheReuse: 'reuse',
+  longCache: 'hold',
+  backgroundHours: 'wait',
+  offPeakShare: 'offpeak',
+  retryRate: 'retry',
+  daysPerMonth: 'days',
   pastedFields: 'px',
 } as const;
 
@@ -85,11 +117,20 @@ export function encodeScenario(scenario: Scenario): string {
   params.set(KEYS.conversationsPerDay, String(Math.round(scenario.conversationsPerDay)));
   params.set(KEYS.monthlyActiveUsers, String(Math.round(scenario.monthlyActiveUsers)));
   params.set(KEYS.revenuePerUserPerMonth, String(scenario.revenuePerUserPerMonth));
-  params.set(KEYS.cachedInputShare, scenario.cachedInputShare.toFixed(2));
+  // `cache` is sent beside `reuse` as the nearest single hit rate, so an app
+  // that has not been updated opens the link at almost the same bill.
+  const { cacheReuse } = scenario;
+  const share = cacheReuse === 'none' ? scenario.cachedInputShare : reuseShare(scenario, cacheReuse);
+  params.set(KEYS.cachedInputShare, share.toFixed(2));
+  if (cacheReuse !== 'none') params.set(KEYS.cacheReuse, cacheReuse);
+  if (scenario.longCache) params.set(KEYS.longCache, 'long');
   if (scenario.reasoningMultiplier !== 1) {
     params.set(KEYS.reasoningMultiplier, String(scenario.reasoningMultiplier));
   }
   if (scenario.useBatchApi) params.set(KEYS.useBatchApi, '1');
+  for (const key of ['backgroundHours', 'offPeakShare', 'retryRate', 'daysPerMonth'] as const) {
+    if (scenario[key] !== DEFAULT_SCENARIO[key]) params.set(KEYS[key], String(scenario[key]));
+  }
   if (scenario.pastedFields.length > 0) params.set(KEYS.pastedFields, scenario.pastedFields.join(','));
   return params.toString();
 }
@@ -125,6 +166,10 @@ export function decodeScenario(search: string, base: Scenario = DEFAULT_SCENARIO
     ? FIELD_KEYS.filter((field) => pastedRaw.split(',').includes(field))
     : base.pastedFields;
 
+  const reuseRaw = params.get(KEYS.cacheReuse);
+  const answered = reuseRaw === 'history' || reuseRaw === 'prompt' || reuseRaw === 'both';
+  const wait = params.get(KEYS.backgroundHours);
+
   return {
     modelIds,
     systemTokens: clampField('systemTokens', num(KEYS.systemTokens, base.systemTokens)),
@@ -143,12 +188,20 @@ export function decodeScenario(search: string, base: Scenario = DEFAULT_SCENARIO
       'revenuePerUserPerMonth',
       num(KEYS.revenuePerUserPerMonth, base.revenuePerUserPerMonth),
     ),
-    cachedInputShare: clampField('cachedInputShare', num(KEYS.cachedInputShare, base.cachedInputShare)),
+    cachedInputShare: answered
+      ? 0
+      : clampField('cachedInputShare', num(KEYS.cachedInputShare, base.cachedInputShare)),
+    cacheReuse: answered ? reuseRaw : params.has(KEYS.cachedInputShare) ? 'none' : base.cacheReuse,
+    longCache: params.has(KEYS.longCache) ? params.get(KEYS.longCache) === 'long' : base.longCache,
     reasoningMultiplier: clampField(
       'reasoningMultiplier',
       num(KEYS.reasoningMultiplier, base.reasoningMultiplier),
     ),
     useBatchApi: params.get(KEYS.useBatchApi) === '1' ? true : base.useBatchApi,
+    backgroundHours: wait === '2' || wait === '8' ? Number(wait) : base.backgroundHours,
+    offPeakShare: clampField('offPeakShare', num(KEYS.offPeakShare, base.offPeakShare)),
+    retryRate: clampField('retryRate', num(KEYS.retryRate, base.retryRate)),
+    daysPerMonth: Math.round(clampField('daysPerMonth', num(KEYS.daysPerMonth, base.daysPerMonth))),
     pastedFields: [...new Set(pastedFields)],
   };
 }

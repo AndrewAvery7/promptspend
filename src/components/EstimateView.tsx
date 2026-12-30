@@ -1,21 +1,21 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { lazy, useCallback, useState, type ReactNode } from 'react';
 import type { Catalog } from '@/lib/pricing/catalog';
-import { PRICING_SCOPE, PRIVACY_URL } from '@/config';
+import { PRIVACY_URL } from '@/config';
 import { formatCount, formatTokens } from '@/lib/engine/format';
-import { ownCacheCeiling, SUGGESTED_CACHE_SHARE } from '@/lib/engine/cost';
+import { reusesHistory, reusesPrompt } from '@/lib/pricing/caching';
 import { LIMITS, shareUrl, type Scenario } from '@/lib/url/scenario';
 import { MAX_PASTE_CHARS, type FieldKey, type useEstimator } from '@/state/useEstimator';
 import { EstimateHero } from './EstimateHero';
-import { AssumptionList, CostCards, InsightList, WarningList } from './CostCards';
+import { MobileCostBar, ResultNotes, SavingsCallout } from './BelowTheFold';
+import { CostCards } from './CostCards';
 import { HelpTip } from './Disclosure';
 import { HomeBelowLater } from './HomeBelowLater';
 import { ModelPicker } from './ModelPicker';
 import { NumberBox } from './NumberBox';
 import { SyncChip } from './SyncChip';
 import { useAsOf } from './PromoRate';
-import { SavingsCallout } from './SavingsCallout';
-import { StarterPicker } from './StarterPicker';
-import { MobileCostBar } from './MobileCostBar';
+import { LazyView } from './LazyView';
+import { StarterPicker, activeStarter } from './StarterPicker';
 
 type Estimator = ReturnType<typeof useEstimator>;
 
@@ -76,14 +76,14 @@ export function EstimateView({
   onOpenData,
   onFollowAlerts,
 }: EstimateViewProps) {
-  const { scenario, fields, rows, insights } = estimator;
+  const { scenario, fields, rows } = estimator;
   const primaryModel = catalog.get(scenario.modelIds[0] ?? '');
   const primaryTokens = primaryModel ? estimator.tokensForModel(primaryModel) : null;
   /** A size as it is priced: counted from pasted text, or set by the slider. */
   const tokensOf = (key: FieldKey): number =>
     fields[key].mode === 'paste' ? (primaryTokens?.[key] ?? 0) : scenario[FIELD_COPY[key].scenarioKey];
-  const conversationsPerMonth = scenario.conversationsPerDay * 30;
-  const cacheOn = scenario.cachedInputShare > 0;
+  const conversationsPerMonth = scenario.conversationsPerDay * scenario.daysPerMonth;
+  const cacheOn = scenario.cachedInputShare > 0 || scenario.cacheReuse !== 'none';
   const asOf = useAsOf();
   const { toggleModel } = estimator;
   const toggle = useCallback(
@@ -153,7 +153,7 @@ export function EstimateView({
             help="Describe a single typical conversation. Scale, comparison and margin all multiply out from this."
             summary={`${scenario.turns} ${scenario.turns === 1 ? 'turn' : 'turns'} of ${formatCount(
               tokensOf('system') + tokensOf('user'),
-            )} tokens in, ${formatCount(tokensOf('output'))} out`}
+            )} tokens in, ${formatCount(tokensOf('output'))} out${cacheOn ? ', with caching' : ''}`}
           >
             <p className="note">
               <svg
@@ -284,105 +284,8 @@ export function EstimateView({
               <p className="field__note">Every turn re-sends the history — cost compounds.</p>
             </div>
 
-            {/* Caching is off by default and lives here, in plain sight, rather
-                  than switched on inside a collapsed "Advanced" section. A
-                  discount the visitor never agreed to does not belong in the
-                  first number they see. */}
-            <div className="check-row check-row--prominent">
-              <input
-                id="cache-toggle"
-                type="checkbox"
-                checked={cacheOn}
-                onChange={(event) =>
-                  estimator.updateNumber('cachedInputShare', event.target.checked ? SUGGESTED_CACHE_SHARE : 0)
-                }
-              />
-              <div>
-                <label htmlFor="cache-toggle">Use prompt caching</label>
-                <p className="field__note">
-                  Repeated instructions are billed at the provider&apos;s lower cached rate. Starts at a{' '}
-                  {Math.round(SUGGESTED_CACHE_SHARE * 100)}% cache-hit share, which is an assumption about{' '}
-                  <em>your</em> traffic, and charges full price where a provider publishes no cached rate.
-                </p>
-                {cacheOn && (
-                  <div className="field" style={{ marginTop: 10 }}>
-                    <div className="field__label">
-                      <label htmlFor="field-cache-share">Cache-hit share</label>
-                      {/* From 1%, because 0 is the tick box above: at none there is no
-                            field here to type in. */}
-                      <NumberBox
-                        id="field-cache-share-exact"
-                        label="Cache-hit share, exact percent"
-                        value={Math.round(scenario.cachedInputShare * 100)}
-                        min={1}
-                        max={100}
-                        step={5}
-                        whole
-                        unit="%"
-                        onChange={(value) => estimator.updateNumber('cachedInputShare', value / 100)}
-                      />
-                    </div>
-                    <input
-                      id="field-cache-share"
-                      type="range"
-                      min={0.05}
-                      max={1}
-                      step={0.05}
-                      value={scenario.cachedInputShare}
-                      aria-valuetext={`${Math.round(scenario.cachedInputShare * 100)} percent`}
-                      onChange={(event) =>
-                        estimator.updateNumber('cachedInputShare', Number(event.target.value))
-                      }
-                    />
-                    <CacheCeiling scenario={scenario} />
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <details className="advanced">
-              <summary>Advanced assumptions</summary>
-              <div className="check-row">
-                <input
-                  id="batch-toggle"
-                  type="checkbox"
-                  checked={scenario.useBatchApi}
-                  onChange={(event) => estimator.update('useBatchApi', event.target.checked)}
-                />
-                <div>
-                  <label htmlFor="batch-toggle">Use the batch API where the provider offers one</label>
-                  <p className="field__note">Typically ~50% off, for work that tolerates delay.</p>
-                </div>
-              </div>
-              <div className="field" style={{ marginTop: 12 }}>
-                <div className="field__label">
-                  <label htmlFor="field-reasoning">Reasoning-token multiplier</label>
-                  <NumberBox
-                    id="field-reasoning-exact"
-                    label="Reasoning-token multiplier, exact number"
-                    value={scenario.reasoningMultiplier}
-                    min={LIMITS.reasoningMultiplier[0]}
-                    max={LIMITS.reasoningMultiplier[1]}
-                    step={0.5}
-                    unit="×"
-                    onChange={(value) => estimator.update('reasoningMultiplier', value)}
-                  />
-                </div>
-                <input
-                  id="field-reasoning"
-                  type="range"
-                  min={1}
-                  max={5}
-                  step={0.5}
-                  value={scenario.reasoningMultiplier}
-                  aria-valuetext={`${scenario.reasoningMultiplier} times`}
-                  onChange={(event) => estimator.update('reasoningMultiplier', Number(event.target.value))}
-                />
-                <p className="field__note">
-                  Thinking models bill hidden reasoning as output. Raise this to model that.
-                </p>
-              </div>
-            </details>
+            <CachingQuestions scenario={scenario} rows={rows} onAnswer={estimator.answerCaching} />
+            <Assumptions estimator={estimator} />
           </Step>
 
           {/* 3 — scale */}
@@ -497,19 +400,7 @@ export function EstimateView({
             {rows.length > 1 && <SavingsCallout rows={rows} />}
           </section>
 
-          <section className="panel" aria-labelledby="insights-title">
-            <div className="panel__head">
-              <h2 className="panel__title" id="insights-title">
-                Why these numbers
-                <HelpTip label="Why these numbers">
-                  Live diagnosis of your scenario — which dial is actually driving the bill.
-                </HelpTip>
-              </h2>
-            </div>
-            <WarningList rows={rows} />
-            <InsightList insights={insights} />
-            <AssumptionList rows={rows} scope={PRICING_SCOPE} />
-          </section>
+          <ResultNotes rows={rows} scenario={scenario} />
 
           {/* The comparison is the moment someone knows which models they care
               about, so the way to hear when those prices move sits under it. */}
@@ -585,20 +476,119 @@ function Step({
   );
 }
 
-/** How much of this chat could really be reused, and a warning past it. */
-function CacheCeiling({ scenario }: { scenario: Scenario }) {
-  const ceiling = Math.round(ownCacheCeiling(scenario) * 100);
-  const over = Math.round(scenario.cachedInputShare * 100) > ceiling;
+/**
+ * Caching is off by default and asked about here, in plain sight. A discount
+ * the visitor never agreed to does not belong in the first number they see.
+ */
+function CachingQuestions({
+  scenario,
+  rows,
+  onAnswer,
+}: {
+  scenario: Scenario;
+  rows: Estimator['rows'];
+  onAnswer: Estimator['answerCaching'];
+}) {
+  const oneTurn = scenario.turns === 1;
+  const typed = scenario.cachedInputShare > 0;
+  const reads = rows.map(({ breakdown }) =>
+    Math.round((breakdown.cachedTokens / Math.max(1, breakdown.inputTokens)) * 100),
+  );
+  const [least, most] = [Math.min(...reads), Math.max(...reads)];
   return (
-    <p className={over ? 'field__note field__note--warn' : 'field__note'} aria-live="polite">
-      {scenario.turns === 1
-        ? 'A single-turn chat has no history of its own to reuse.'
-        : `This ${scenario.turns}-turn chat can reuse at most about ${ceiling}% from its own history.`}
-      {over &&
-        ' Your setting is higher, so these costs are too low unless many conversations share the same cached system prompt.'}
-    </p>
+    <fieldset className="check-row--prominent questions">
+      <legend>Prompt caching</legend>
+      <div className="check-row">
+        <input
+          id="cache-history"
+          type="checkbox"
+          checked={reusesHistory(scenario.cacheReuse)}
+          onChange={(event) => onAnswer('history', event.target.checked)}
+        />
+        <div>
+          <label htmlFor="cache-history">Reuse the conversation so far?</label>
+          <p className="field__note">
+            {oneTurn
+              ? 'One turn has no conversation to reuse yet.'
+              : 'Each turn reads the earlier ones at the lower cached price.'}
+          </p>
+        </div>
+      </div>
+      <div className="check-row">
+        <input
+          id="cache-prompt"
+          type="checkbox"
+          checked={reusesPrompt(scenario.cacheReuse)}
+          onChange={(event) => onAnswer('prompt', event.target.checked)}
+        />
+        <div>
+          <label htmlFor="cache-prompt">Is the system prompt shared across conversations?</label>
+          <p className="field__note">
+            Then it is already cached when a new one starts, if one starts every few minutes.
+          </p>
+        </div>
+      </div>
+      {typed && (
+        <p className="field__note">
+          This link assumes {Math.round(scenario.cachedInputShare * 100)}% of input comes from the cache.
+          Answer either question to work it out instead.
+        </p>
+      )}
+      {scenario.cacheReuse !== 'none' && rows.length > 0 && (
+        <p className="field__note" aria-live="polite">
+          {least === most ? `${most}%` : `${least}% to ${most}%`} of input comes from the cache
+          {least === most ? '.' : ', depending on the model.'}
+          {reusesPrompt(scenario.cacheReuse) &&
+            scenario.conversationsPerDay < STEADY_PER_DAY &&
+            ' With this little traffic the shared prompt often expires in between, so expect to pay more.'}
+        </p>
+      )}
+    </fieldset>
   );
 }
+
+/** One conversation every five minutes, the shortest time a vendor keeps a cache. */
+const STEADY_PER_DAY = 288;
+
+/** What else the bill assumes, always in view; its controls load when opened. */
+function Assumptions({ estimator }: { estimator: Estimator }) {
+  const [opened, setOpened] = useState(false);
+  const { scenario } = estimator;
+  const starter = activeStarter(scenario);
+  const percent = (value: number) => `${Math.round(value * 100)}%`;
+  const parts = [
+    scenario.retryRate > 0 ? `${percent(scenario.retryRate)} retries` : 'no retries',
+    `${scenario.daysPerMonth} days a month`,
+    scenario.useBatchApi
+      ? 'batch prices'
+      : scenario.backgroundHours > 0
+        ? `answers within ${scenario.backgroundHours} hours`
+        : 'answers right away',
+    ...(scenario.offPeakShare > 0 ? [`${percent(scenario.offPeakShare)} off-peak`] : []),
+    ...(scenario.longCache ? ['long cache'] : []),
+    ...(scenario.reasoningMultiplier > 1 ? [`${scenario.reasoningMultiplier}× output for thinking`] : []),
+  ];
+  return (
+    <details className="advanced" onToggle={(event) => event.currentTarget.open && setOpened(true)}>
+      <summary>
+        <span>
+          Assuming {parts.join(' · ')} <u>Change</u>
+        </span>
+      </summary>
+      {starter && (
+        <p className="field__note">Our assumptions for this example, not measurements. {starter.why}</p>
+      )}
+      {opened && (
+        <LazyView onShown={noop}>
+          <MoreSettings estimator={estimator} />
+        </LazyView>
+      )}
+    </details>
+  );
+}
+
+const MoreSettings = lazy(() => import('./MoreSettings'));
+const noop = () => undefined;
 
 function shareLink(scenario: Scenario, onToast: (message: string) => void) {
   void navigator.clipboard

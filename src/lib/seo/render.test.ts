@@ -906,6 +906,13 @@ describe('the open-data page', () => {
     expect(html).not.toContain('2026-08-02T02:00:00.000Z');
   });
 
+  it('says why the price file has more rows than the site counts models', () => {
+    const rowsNote = 'The file has 1 more row, because b is a second name for A. We count that model once.';
+    expect(renderDataPage({ ...input, rowsNote }, recordingContext())).toContain(
+      `holds 126 models from 16 providers. ${rowsNote}`,
+    );
+  });
+
   it('is canonical at /data/', () => {
     expect(renderDataPage(input, recordingContext())).toContain(
       '<link rel="canonical" href="https://promptspend.com/data/" />',
