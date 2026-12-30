@@ -29,6 +29,10 @@ on their own schedule and are not releases.
 
 ### Fixed
 
+- **The bill checker reads OpenAI's activity export in full**: the total split by service tier, a plain line when OpenAI
+  marks rows as its free data-sharing tier, 12-hour cache writes at their own price, and no more listing of columns that
+  are part of another. It suggests another model only when that is cheaper at its standard price, and says when a
+  promotional price ends and what follows.
 - **The open-data page explains why the price file has one more row than the site counts models** (2026-12-29).
   `gpt-5.6` is a second name for GPT-5.6 Sol, so the file has a row for it and the pages count the model once. The page
   used to say the file held 222 models; the accuracy page and `llms.txt` now carry the same note.
