@@ -9,7 +9,8 @@ import { CountryBadge } from '@/components/CountryBadge';
 import { CostFigures, CostMath, CostSplit, CostWarnings } from '@/components/EstimateResult';
 import Icon from '@/components/Icon';
 import { Button, Card, useLargeText, useUiStyles } from '@/components/ui';
-import { formatMoney } from '@/lib/format';
+import { formatGap, formatMoney } from '@/lib/format';
+import { QUALITY_CAUTION } from '@/lib/savingsPlaybook';
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 
@@ -30,7 +31,6 @@ export function ComparisonHeadline({ rows }: { rows: readonly ComparisonRow[] })
       </View>
     );
   }
-  const gap = dearest.scaled.perMonth - cheapest.scaled.perMonth;
   return (
     <View style={styles.headline}>
       <Text accessibilityRole="header" style={styles.headlineText}>
@@ -39,7 +39,7 @@ export function ComparisonHeadline({ rows }: { rows: readonly ComparisonRow[] })
       <Text style={ui.body}>
         {rows.length < 2
           ? `${formatMoney(cheapest.scaled.perMonth)} a month. Add another model to compare it with.`
-          : `${formatMoney(gap)} a month less than ${dearest.model.displayName}, same work`}
+          : `${formatGap(dearest.scaled.perMonth, cheapest.scaled.perMonth)} a month less than ${dearest.model.displayName}, same work`}
       </Text>
     </View>
   );
@@ -62,7 +62,8 @@ export function ComparisonResult({
   const [openId, setOpenId] = useState<string | null>(null);
   const [mathId, setMathId] = useState<string | null>(null);
   const most = rows[rows.length - 1]?.scaled.perMonth ?? 0;
-  if (rows.length === 0) return null;
+  const cheapest = rows[0];
+  if (!cheapest) return null;
 
   return (
     <View style={styles.list}>
@@ -74,14 +75,15 @@ export function ComparisonResult({
         {rows.map((row, index) => {
           const { breakdown, model, scaled } = row;
           const open = openId === model.id;
-          const versus = row.isCheapest ? 'Cheapest' : `+${formatMoney(row.deltaPerMonth)}`;
+          const more = formatGap(scaled.perMonth, cheapest.scaled.perMonth);
+          const versus = row.isCheapest ? 'Cheapest' : `+${more}`;
           const company = catalog.providerName(model);
           return (
             <View key={model.id} style={index > 0 && styles.line}>
               <Pressable
                 accessibilityHint={open ? 'Hides what is behind this cost' : 'Shows what is behind this cost'}
                 accessibilityLabel={`${index + 1}, ${model.displayName}, ${company}, ${formatMoney(scaled.perMonth)} a month, ${
-                  row.isCheapest ? 'cheapest' : `${formatMoney(row.deltaPerMonth)} more than the cheapest`
+                  row.isCheapest ? 'cheapest' : `${more} more than the cheapest`
                 }`}
                 accessibilityRole="button"
                 accessibilityState={{ expanded: open }}
@@ -138,10 +140,9 @@ export function ComparisonResult({
   );
 }
 
-/** Said wherever a cheaper model is offered: price is not quality. */
 export function QualityNote() {
   const ui = useUiStyles();
-  return <Text style={ui.note}>Cheaper models can be weaker. Try your own prompts before switching.</Text>;
+  return <Text style={ui.note}>{QUALITY_CAUTION}</Text>;
 }
 
 function createStyles(theme: MobileTheme) {

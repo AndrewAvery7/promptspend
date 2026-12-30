@@ -2,6 +2,8 @@ import {
   buildComparisonShareText,
   buildEstimateShareText,
   effectivePricing,
+  formatCount,
+  formatGap,
   formatMoney,
   type Catalog,
   type ComparisonRow,
@@ -79,7 +81,7 @@ export function buildCostReceiptData(input: CostReceiptInput): CostReceiptData |
     .sort()
     .at(-1);
   const receiptRows = rows.map((row, index): CostReceiptRow => ({
-    deltaLabel: index === 0 ? null : `+${formatMoney(row.scaled.perMonth - lowest.scaled.perMonth)}`,
+    deltaLabel: index === 0 ? null : `+${formatGap(row.scaled.perMonth, lowest.scaled.perMonth)}`,
     isLowest: index === 0,
     length: highest.scaled.perMonth > 0 ? row.scaled.perMonth / highest.scaled.perMonth : 0,
     modelName: row.model.displayName,
@@ -93,8 +95,8 @@ export function buildCostReceiptData(input: CostReceiptInput): CostReceiptData |
   const assumptionLines = [
     isComparison && input.pastedFields.length > 0
       ? 'Pasted text was counted for each model on its own'
-      : `${Math.round(input.systemTokens + input.userTokens).toLocaleString('en-US')} tokens in, ${Math.round(input.outputTokens).toLocaleString('en-US')} out`,
-    `${input.turns.toLocaleString('en-US')} ${input.turns === 1 ? 'turn' : 'turns'} · ${Math.round(input.conversationsPerDay).toLocaleString('en-US')} conversations a day`,
+      : `${formatCount(input.systemTokens + input.userTokens)} tokens in, ${formatCount(input.outputTokens)} out`,
+    `${formatCount(input.turns)} ${input.turns === 1 ? 'turn' : 'turns'} · ${formatCount(input.conversationsPerDay)} conversations a day`,
   ];
   if (input.cacheShare > 0)
     assumptionLines.push(`${Math.round(input.cacheShare * 100)}% prompt-cache hit share`);
@@ -130,7 +132,7 @@ export function buildCostReceiptData(input: CostReceiptInput): CostReceiptData |
     rows: receiptRows,
     savingsLabel:
       isComparison && highest.scaled.perMonth > lowest.scaled.perMonth
-        ? `${formatMoney(highest.scaled.perYear - lowest.scaled.perYear)} a year between the cheapest and the most expensive`
+        ? `${formatGap(highest.scaled.perYear, lowest.scaled.perYear)} a year between the cheapest and the most expensive`
         : null,
     shareText: isComparison
       ? buildComparisonShareText(rows)

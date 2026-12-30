@@ -8,6 +8,7 @@ import Icon from '@/components/Icon';
 import { LiveView } from '@/components/Live';
 import { SavedScenarioManager } from '@/components/SavedScenarioManager';
 import { confirmRoom } from '@/lib/confirmRoom';
+import { priceScenario, pricingDate } from '@/state/useScenarioPricing';
 import { workloadForModel } from '@/lib/promptInput';
 import { suggestScenarioName } from '@/lib/scenarioName';
 import { useLaunchState, type SavedScenario } from '@/state/useLaunchState';
@@ -15,11 +16,7 @@ import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 
 /** Saves the estimate on screen, and says so in a bar at the bottom instead of a pop-up. */
-export function useSaveEstimate(
-  model: Model | null,
-  monthly: number | undefined,
-  onChooseWhatToRemove: () => void,
-) {
+export function useSaveEstimate(model: Model | null, onChooseWhatToRemove: () => void) {
   const launch = useLaunchState();
   const [saved, setSaved] = useState<SavedScenario | null>(null);
   const [managed, setManaged] = useState<SavedScenario | null>(null);
@@ -31,7 +28,12 @@ export function useSaveEstimate(
     const scenario = await launch.saveScenario(
       suggestScenarioName(launch.workload, model.displayName, launch.savedScenarios),
       { ...launch.workload, ...workloadForModel(model, launch.promptInputs, launch.workload) },
-      { replaceOldest: room === 'replace', savedMonthly: monthly },
+      {
+        replaceOldest: room === 'replace',
+        // Worked out again here: the figure on screen can be a moment behind the typing.
+        savedMonthly: priceScenario(model, launch, pricingDate(launch.pricingDay), launch.promptInputs).scaled
+          .perMonth,
+      },
     );
     if (scenario) setSaved(scenario);
   };

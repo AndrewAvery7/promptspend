@@ -1,9 +1,11 @@
+import { PRIVATE_BOX } from '@/lib/analytics/private-box';
 import { lazy, useCallback, useState, type ReactNode } from 'react';
 import type { Catalog } from '@/lib/pricing/catalog';
 import { isAgentRun } from '@/lib/engine/cost';
 import { formatCount, formatTokens } from '@/lib/engine/format';
 import { LIMITS, shareUrl, type Scenario } from '@/lib/url/scenario';
 import { MAX_PASTE_CHARS, type FieldKey, type useEstimator } from '@/state/useEstimator';
+import { BoxNote } from './BoxNote';
 import { EstimateHero } from './EstimateHero';
 import {
   CachingAndAssumptions,
@@ -174,6 +176,7 @@ export function EstimateView({
           />
         ) : (
           <textarea
+            {...PRIVATE_BOX}
             id={`field-${key}`}
             data-clarity-mask="true"
             value={state.text}
@@ -185,6 +188,7 @@ export function EstimateView({
             }}
           />
         )}
+        {pasted && <BoxNote />}
         {copy.note && <p className="field__note">{copy.note}</p>}
       </div>
     );
@@ -218,8 +222,7 @@ export function EstimateView({
               <h2 className="panel__title" id="models-title" tabIndex={-1}>
                 1 · Models
                 <HelpTip label="Models">
-                  Same task, wildly different bills. Comparing before you build is the highest-leverage cost
-                  decision there is.
+                  The same task can cost very different amounts. Compare before you build.
                 </HelpTip>
               </h2>
             </div>

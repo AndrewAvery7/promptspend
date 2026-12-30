@@ -62,7 +62,7 @@ export function ScreenHeader({
   title,
 }: {
   actions?: ReactNode;
-  /** Sits between the title and the actions on a wide screen. */
+  /** Sits between the title and the actions on a wide screen, always in the same place. */
   center?: ReactNode;
   onBack?: () => void;
   title: ReactNode;
@@ -287,6 +287,7 @@ export function QuietSwitch<T extends string>({
             accessibilityRole={role}
             accessibilityState={role === 'tab' ? { selected: active } : { checked: active }}
             aria-checked={role === 'radio' ? active : undefined}
+            hitSlop={{ bottom: 4, top: 4 }}
             key={option.id}
             onPress={() => {
               if (!active) onChange(option.id);
@@ -366,9 +367,10 @@ function createStyles(theme: MobileTheme) {
     },
     cardFlush: { overflow: 'hidden' },
     cardPadded: { gap: 12, padding: 16 },
-    note: { color: theme.mutedText, fontSize: 13, lineHeight: 18 },
+    // A tablet's full width is too long a line to read.
+    note: { color: theme.mutedText, fontSize: 13, lineHeight: 18, maxWidth: 680 },
     unit: { color: theme.mutedText, fontSize: 12, lineHeight: 16 },
-    body: { color: theme.mutedText, fontSize: 15, lineHeight: 22 },
+    body: { color: theme.mutedText, fontSize: 15, lineHeight: 22, maxWidth: 680 },
     row: {
       alignItems: 'center',
       flexDirection: 'row',
@@ -408,7 +410,7 @@ function createStyles(theme: MobileTheme) {
       flexGrow: 1,
       flexShrink: 1,
       justifyContent: 'center',
-      // 38 plus the track's own edge, and a neighbor on each side: 44 to touch.
+      // 38 to look at and 46 to touch: the track around it answers too.
       minHeight: 38,
       minWidth: 0,
       paddingHorizontal: 6,

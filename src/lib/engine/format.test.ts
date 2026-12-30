@@ -2,12 +2,27 @@ import { describe, expect, it } from 'vitest';
 import {
   formatContext,
   formatCount,
+  formatGap,
   formatMoney,
   formatPercent,
   formatRate,
   formatTokens,
   renderEmphasis,
 } from './format';
+
+describe('formatGap', () => {
+  it('is the difference of the two printed figures, in either order', () => {
+    // $2,940 beside $909 is $2,031, though the exact gap of $2,031.60 rounds to $2,032.
+    expect(formatGap(2940.4, 908.8)).toBe('$2,031');
+    expect(formatGap(908.8, 2940.4)).toBe('$2,031');
+    expect(formatGap(1.5, 0.2)).toBe('$1.30');
+  });
+
+  it('keeps the real gap when both print the same', () => {
+    expect(formatGap(2940.4, 2940.1)).toBe('$0.300');
+    expect(formatGap(5, 5)).toBe('$0');
+  });
+});
 
 describe('formatMoney', () => {
   it('scales precision to magnitude so small costs stay legible', () => {

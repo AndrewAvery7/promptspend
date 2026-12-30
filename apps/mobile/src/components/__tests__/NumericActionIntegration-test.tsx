@@ -76,7 +76,7 @@ function Workspace() {
   const rows = compareModels(mockCatalog.primaryModels, launch.workload, launch.workload);
   const first = rows[0]!;
   const [sharing, setSharing] = useState<'comparison' | 'estimate' | null>(null);
-  const { bar, save } = useSaveEstimate(first.model, first.scaled.perMonth, () => undefined);
+  const { bar, save } = useSaveEstimate(first.model, () => undefined);
   return (
     <NumericDraftScopeProvider active>
       <Text>{launch.hydrated && launch.catalogResult ? 'Ready for actions' : 'Loading'}</Text>

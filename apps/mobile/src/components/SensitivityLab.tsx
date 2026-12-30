@@ -14,7 +14,7 @@ import { workloadForModel } from '@/lib/promptInput';
 import { evaluateSensitivity, type SensitivityDraft } from '@/lib/sensitivity';
 import { scenarioOptions, scenarioScale, type PricedScenario } from '@/state/useScenarioPricing';
 import { useMobileTheme } from '@/theme/useMobileTheme';
-import { formatMoney, formatPercent, formatCount } from '@/lib/format';
+import { formatCount, formatGap, formatMoney, formatPercent } from '@/lib/format';
 
 interface SensitivityLabProps {
   /** The day the rest of the screen is priced on. */
@@ -210,7 +210,7 @@ export function SensitivityLab({ asOf, model, onApply, promptInputs, scenario }:
           >
             {result.monthlyDelta === 0
               ? 'Same cost as your estimate.'
-              : `${formatMoney(Math.abs(result.monthlyDelta))} ${result.monthlyDelta > 0 ? 'more' : 'less'} a month${
+              : `${formatGap(result.preview.perMonth, result.baseline.perMonth)} ${result.monthlyDelta > 0 ? 'more' : 'less'} a month${
                   result.percentDelta === null ? '' : ` (${formatPercent(Math.abs(result.percentDelta), 1)})`
                 }`}
           </LiveText>

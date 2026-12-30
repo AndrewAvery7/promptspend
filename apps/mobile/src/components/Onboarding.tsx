@@ -37,7 +37,7 @@ export const EXAMPLES: Record<string, { icon: IconName; line: string; name: stri
     icon: 'flash-outline',
     line: 'Many small, quick jobs',
     name: 'Sorting and tagging',
-    short: 'Classification',
+    short: 'Sorting and tagging',
   },
 };
 
@@ -98,7 +98,7 @@ export function Onboarding({
             <Button kind="plain" label="Skip" onPress={onSkip} />
           </View>
           <Text style={[ui.note, styles.foot]}>
-            Free. No account. Text you paste stays on this phone. We count which screens are used; turn that
+            Free. No account. Text you paste stays on this device. We count which screens are used; turn that
             off in Settings.
           </Text>
         </ScrollView>

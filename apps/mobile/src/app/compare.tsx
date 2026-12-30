@@ -4,12 +4,10 @@ import type { ScrollViewInstance } from 'react-native';
 
 import type { Model } from '@promptspend/core';
 
-import { AppFooter } from '@/components/AppFooter';
 import { AppText as Text } from '@/components/AppText';
 import { ComparisonHeadline, ComparisonResult, QualityNote } from '@/components/ComparisonResult';
 import { FreshnessChip } from '@/components/FreshnessChip';
 import { TourTarget } from '@/components/GuidedTour';
-import { ContextualHelpLink } from '@/components/HelpCenter';
 import { ModelDetails, modelForSlug } from '@/components/ModelDetails';
 import { ModelNoticeCard } from '@/components/ModelNoticeCard';
 import { ModelSheet } from '@/components/ModelSheet';
@@ -20,7 +18,7 @@ import { ShareSheet } from '@/components/ShareSheet';
 import { Button, Card, IconButton, Row, ScreenHeader } from '@/components/ui';
 import { formatCount } from '@/lib/format';
 import { promptFieldTokens } from '@/lib/promptInput';
-import { APP_ROUTES, helpHref, settingsHref } from '@/lib/routes';
+import { APP_ROUTES, settingsHref } from '@/lib/routes';
 import { PauseLaunchState, useLaunchState } from '@/state/useLaunchState';
 import { useScenarioPricing } from '@/state/useScenarioPricing';
 import { useMobileTheme } from '@/theme/useMobileTheme';
@@ -31,19 +29,19 @@ const first = (value: string | string[] | undefined) => (Array.isArray(value) ? 
 
 /**
  * `?details=<page name>` opens one model's details, for links to the website's
- * model pages. `?swap=<id>` asks which compared model that one replaces.
+ * model pages. `?swap=<id>,<id>` asks which compared model each of those replaces.
  */
 export default function CompareScreen() {
   const isFocused = useIsFocused();
   const params = useLocalSearchParams<{ details?: string | string[]; swap?: string | string[] }>();
   return (
     <PauseLaunchState paused={!isFocused}>
-      <Compare linkedModel={first(params.details)} swapInId={first(params.swap)} />
+      <Compare linkedModel={first(params.details)} swap={first(params.swap)} />
     </PauseLaunchState>
   );
 }
 
-function Compare({ linkedModel, swapInId }: { linkedModel?: string; swapInId?: string }) {
+function Compare({ linkedModel, swap }: { linkedModel?: string; swap?: string }) {
   const router = useRouter();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const { theme } = useMobileTheme();
@@ -54,6 +52,10 @@ function Compare({ linkedModel, swapInId }: { linkedModel?: string; swapInId?: s
   const [sharing, setSharing] = useState(false);
   const monthlyCost = useCallback((model: Model, on?: Date) => priceOf(model, on).scaled.perMonth, [priceOf]);
   const linked = catalog && linkedModel ? modelForSlug(catalog, linkedModel) : undefined;
+  const wanted = swap ? swap.split(',').filter((id) => catalog?.get(id)) : [];
+  const incoming = wanted.filter((id) => !launch.comparisonIds.includes(id));
+  const swapInId = incoming[0];
+  const endSwap = () => router.setParams({ swap: undefined });
   const tokenModel = rows[0]?.model ?? selectedModel;
 
   const workload = tokenModel && (
@@ -90,10 +92,6 @@ function Compare({ linkedModel, swapInId }: { linkedModel?: string; swapInId?: s
         />
       )}
       <FreshnessChip freshness={catalog.freshness()} pricesChangedOn={catalog.pricesLastChanged()} />
-      <ContextualHelpLink
-        label="How to use Compare"
-        onPress={() => router.navigate(helpHref('compare-overview'))}
-      />
     </>
   );
 
@@ -106,13 +104,16 @@ function Compare({ linkedModel, swapInId }: { linkedModel?: string; swapInId?: s
               <ModelSheet
                 asOf={asOf}
                 catalog={catalog}
+                keepIds={wanted}
+                key={swapInId ?? 'picker'}
                 kind="compare"
                 monthlyCost={monthlyCost}
                 onChange={launch.setComparisonIds}
                 onClose={() => {
                   setPicking(false);
-                  if (swapInId) router.setParams({ swap: undefined });
+                  if (swap) endSwap();
                 }}
+                onSwapped={incoming.length > 1 ? () => {} : endSwap}
                 onSetWatched={(ids, watched) => void launch.setModelsWatched(ids, watched)}
                 selectedIds={launch.comparisonIds}
                 swapInId={swapInId}
@@ -148,7 +149,6 @@ function Compare({ linkedModel, swapInId }: { linkedModel?: string; swapInId?: s
             <>
               {rows.length > 0 && (
                 <IconButton
-                  color={theme.accent}
                   icon="share-outline"
                   label={`Share comparison of ${rows.length} models`}
                   onPress={() => setSharing(true)}
@@ -161,6 +161,7 @@ function Compare({ linkedModel, swapInId }: { linkedModel?: string; swapInId?: s
         />
       }
       scrollRef={scrollRef}
+      testID="compare-scroll-view"
       side={wide && catalog ? more : undefined}
       title="Compare LLM API prices — PromptSpend"
     >
@@ -181,7 +182,6 @@ function Compare({ linkedModel, swapInId }: { linkedModel?: string; swapInId?: s
           {!wide && more}
         </>
       )}
-      <AppFooter />
     </Screen>
   );
 }

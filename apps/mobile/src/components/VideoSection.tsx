@@ -305,8 +305,8 @@ export function VideoModelDetail({
         </Pressable>
         {model.provenance.needsReview ? (
           <Text style={styles.status}>
-            Flagged for review: {model.provenance.reviewNote} Check the vendor&rsquo;s own page before relying
-            on it.
+            We are double-checking this price: {model.provenance.reviewNote} Check the vendor&rsquo;s own page
+            before relying on it.
           </Text>
         ) : null}
         {linkError ? (
@@ -467,7 +467,9 @@ export function VideoEstimator({ catalog }: { catalog: VideoCatalog }) {
             >
               <View style={styles.priceRowHead}>
                 <Text style={styles.rowName}>{row.model.displayName}</Text>
-                <Text style={styles.price}>{row.offered ? `${formatVideoPrice(row.perMonth)}/mo` : '—'}</Text>
+                <Text style={styles.price}>
+                  {row.offered ? `${formatVideoPrice(row.perMonth)} a month` : '—'}
+                </Text>
               </View>
               {row.offered ? (
                 <CostBar best={row.perMonth === cheapest} length={dearest > 0 ? row.perMonth / dearest : 0} />

@@ -1,6 +1,6 @@
 import type { ComparisonRow, CostBreakdown, ScaledCost } from './cost';
 import { isVendorChecked } from '../pricing/provenance';
-import { formatCount, formatMoney, formatPercent } from './format';
+import { formatCount, formatGap, formatMoney, formatPercent } from './format';
 import type { Model } from '../pricing/types';
 
 const PROMPTSPEND_URL = 'https://promptspend.com';
@@ -82,7 +82,8 @@ export function buildComparisonShareText(rows: readonly ComparisonRow[]): string
 
   const comparisonLines = sorted.map((row, index) => {
     const lowestLabel = row.isCheapest ? ' (lowest estimated cost)' : '';
-    const delta = row.deltaPerMonth === 0 ? '' : `; +${formatMoney(row.deltaPerMonth)}/month`;
+    const delta =
+      row.deltaPerMonth === 0 ? '' : `; +${formatGap(row.scaled.perMonth, cheapest.scaled.perMonth)}/month`;
 
     const unitEconomics = ` | ${formatMoney(row.scaled.costPerUser)}/user${row.scaled.margin === null ? '' : ` | ${formatPercent(row.scaled.margin, 1)} AI margin`}`;
     return `${index + 1}. ${row.model.displayName}: ${formatMoney(row.scaled.perMonth)}/month | ${formatMoney(row.breakdown.total)}/conversation${unitEconomics}${delta}${lowestLabel}`;

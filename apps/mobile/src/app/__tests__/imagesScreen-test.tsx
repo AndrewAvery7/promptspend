@@ -33,6 +33,14 @@ jest.mock('@/theme/useMobileTheme', () => {
   return { useMobileTheme: () => ({ isDark: false, theme: createMobileTheme(false, 'cobalt', 'cool') }) };
 });
 
+// The frame is shared with every tab; what it needs from the app is not under test here.
+jest.mock('@/state/useLaunchState', () => ({
+  ...jest.requireActual('@/state/useLaunchState'),
+  useLaunchState: () => ({ catalogResult: null, refreshing: false }),
+}));
+
+jest.mock('@/components/SearchButton', () => ({ SearchButton: () => null }));
+
 jest.mock('@/components/WebDocumentHead', () => ({ WebDocumentHead: () => null }));
 
 function screen() {
@@ -126,18 +134,18 @@ describe('Images screen', () => {
     await fireEvent.press(view.getByText('Edit'));
     expect(view.getByText('Models (3 of 4)')).toBeTruthy();
     expect(view.getByTestId(`estimate-row-${GOOGLE_MODEL.id}`)).toBeTruthy();
-    expect(view.getByText('$60.00/mo')).toBeTruthy();
-    expect(view.getByText('$67.00/mo')).toBeTruthy();
+    expect(view.getByText('$60.00 a month')).toBeTruthy();
+    expect(view.getByText('$67.00 a month')).toBeTruthy();
     expect(view.queryByTestId(`pick-${RETIRED_MODEL.id}`)).toBeNull();
 
     await fireEvent.press(view.getByTestId('size-4K'));
-    expect(view.getByText('$151.00/mo')).toBeTruthy();
+    expect(view.getByText('$151.00 a month')).toBeTruthy();
     expect(view.getAllByText('no price listed at 4K').length).toBe(2);
 
     await fireEvent.press(view.getByTestId('size-1K'));
     await fireEvent.changeText(view.getByLabelText('Input images per image'), '2');
     // xAI charges $0.01 per input image: 1,000 x (0.06 + 0.02) = $80.
-    expect(view.getByText('$80.00/mo')).toBeTruthy();
+    expect(view.getByText('$80.00 a month')).toBeTruthy();
 
     await fireEvent.press(view.getByTestId(`pick-${GOOGLE_MODEL.id}`));
     expect(view.queryByTestId(`estimate-row-${GOOGLE_MODEL.id}`)).toBeNull();

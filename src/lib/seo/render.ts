@@ -42,6 +42,7 @@
  * in on.
  */
 
+import { PRIVATE_BOX_HTML } from '../analytics/private-box';
 import { createElement } from 'react';
 import { optionRates } from '../pricing/options';
 import { isVendorChecked } from '../pricing/provenance';
@@ -56,6 +57,7 @@ import {
   AD_PIXEL_IMG_ORIGINS,
   AD_PIXEL_SCRIPT_ORIGINS,
 } from '../analytics/ad-pixels';
+import { BOX_NOTE, BOX_NOTE_ANCHOR } from '../analytics/box-note';
 import { CLARITY_POLICY_ORIGINS } from '../analytics/clarity';
 import { isPageType, PAGE_TYPE_META, pageTypeForPath, type PageType } from '../analytics/page-type';
 import { formatContext, formatDay, formatMoney, formatPercent } from '../engine/format';
@@ -363,6 +365,11 @@ function rateCell(model: Model, effective: Pricing, field: RateField): string {
 export interface Crumb {
   label: string;
   path: string | null;
+}
+
+/** Where the text in the box above it goes. The React views have the same: `BoxNote.tsx`. */
+function boxNote(ctx: RenderContext): string {
+  return `<p class="muted small">${escapeHtml(BOX_NOTE)} <a href="${escapeHtml(href(ctx, '/privacy/') + BOX_NOTE_ANCHOR)}">How we check</a></p>`;
 }
 
 export function breadcrumbHtml(ctx: RenderContext, crumbs: Crumb[]): string {
@@ -2848,7 +2855,7 @@ function attributeString(attributes: Record<string, string>): string {
  *
  * Drawn complete at build time (the explanation, every model and its rate), with
  * the counting added by `src/chrome/token-counter.ts` when scripts run. The text
- * a visitor pastes is counted in their browser and goes nowhere.
+ * a visitor pastes is counted in their browser.
  */
 export function renderTokenCounterPage(input: TokenCounterInput, ctx: RenderContext): string {
   const crumbs: Crumb[] = [
@@ -2888,12 +2895,13 @@ export function renderTokenCounterPage(input: TokenCounterInput, ctx: RenderCont
         <h1>Token counter</h1>
         <p class="lede">
           Paste text to see how many tokens it is for any model in the catalog, and what it would cost as
-          input. Counting runs in your browser: your text is never sent anywhere.
+          input. Counting runs in your browser.
         </p>
 
         <div class="card tc">
           <label for="tc-text" class="tc-label">Your text</label>
-          <textarea id="tc-text" class="tc-text" data-clarity-mask="true" rows="10" spellcheck="false" placeholder="Paste or type text here"></textarea>
+          <textarea ${PRIVATE_BOX_HTML} id="tc-text" class="tc-text" data-clarity-mask="true" rows="10" spellcheck="false" placeholder="Paste or type text here"></textarea>
+          ${boxNote(ctx)}
           <p id="tc-needs-js" class="note">The counter needs JavaScript. The explanation and the model list below do not.</p>
 
           <label for="tc-model" class="tc-label">Count for this model</label>
@@ -2964,7 +2972,7 @@ ${rows}
 ${faqSection(faqs)}      </main>`;
 
   const description =
-    'Paste text to count its tokens and see its input cost on any LLM. It runs in your browser, so your text never leaves it. Exact for OpenAI-family models.';
+    'Paste text to count its tokens and see its input cost on any LLM. It runs in your browser and your text is not sent. Exact for OpenAI-family models.';
   return layout(ctx, {
     pageType: 'token-counter',
     path: TOKEN_COUNTER_PATH,
@@ -3020,7 +3028,7 @@ export function renderClaudeCalculatorPage(input: ClaudeCalculatorInput, ctx: Re
     )
     .join('\n');
   const field = (id: string, label: string, value: number): string =>
-    `            <label class="ie-field" for="${id}"><span>${label}</span><input id="${id}" type="number" inputmode="numeric" min="0" step="1" value="${value}"></label>`;
+    `            <label class="ie-field" for="${id}"><span>${label}</span><input ${PRIVATE_BOX_HTML} id="${id}" type="number" inputmode="numeric" min="0" step="1" value="${value}"></label>`;
   const rows = input.models
     .map((m) => {
       const { total } = claudeRequestCost(m.pricing, defaults);
@@ -3058,8 +3066,7 @@ export function renderClaudeCalculatorPage(input: ClaudeCalculatorInput, ctx: Re
         <h1>Claude token cost calculator</h1>
         <p class="lede">
           Enter token counts, or paste a prompt to estimate them, and see what the request costs on any Claude
-          model: input, output, prompt caching and batch. Text you paste is counted in your browser and never
-          sent anywhere.
+          model: input, output, prompt caching and batch. Text you paste is counted in your browser.
         </p>
 
         <div class="card tc ie" id="cc-form">
@@ -3069,7 +3076,8 @@ export function renderClaudeCalculatorPage(input: ClaudeCalculatorInput, ctx: Re
 ${options}
           </select>
           <label for="cc-text" class="tc-label">Count tokens from text (optional)</label>
-          <textarea id="cc-text" class="tc-text" data-clarity-mask="true" rows="5" spellcheck="false" placeholder="Paste a prompt here"></textarea>
+          <textarea ${PRIVATE_BOX_HTML} id="cc-text" class="tc-text" data-clarity-mask="true" rows="5" spellcheck="false" placeholder="Paste a prompt here"></textarea>
+          ${boxNote(ctx)}
           <p id="cc-tokens" class="muted small" aria-live="polite">No text pasted.</p>
           <div class="ie-inputs">
 ${field('cc-input', 'Fresh input tokens', defaults.input)}

@@ -391,7 +391,9 @@ export function ImageEstimator({ catalog }: { catalog: ImageCatalog }) {
             >
               <View style={styles.priceRowHead}>
                 <Text style={styles.rowName}>{row.model.displayName}</Text>
-                <Text style={styles.price}>{row.offered ? `${formatImagePrice(row.perMonth)}/mo` : '—'}</Text>
+                <Text style={styles.price}>
+                  {row.offered ? `${formatImagePrice(row.perMonth)} a month` : '—'}
+                </Text>
               </View>
               {row.offered ? (
                 <CostBar best={row.perMonth === cheapest} length={dearest > 0 ? row.perMonth / dearest : 0} />
@@ -438,8 +440,8 @@ export function ImageEstimator({ catalog }: { catalog: ImageCatalog }) {
           </>
         )}
         <Text style={styles.muted}>
-          Quality is matched to each vendor&rsquo;s own tiers: Low takes its cheapest, High its dearest. A
-          size a vendor lists no price for is shown as such, never guessed.
+          Low is each company&rsquo;s cheapest setting and High its most expensive. If a company lists no
+          price for a size, we say so.
         </Text>
       </Card>
     </View>

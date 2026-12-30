@@ -10,6 +10,7 @@ import {
   type ClarityDecision,
   type ClarityWindow,
 } from './clarity';
+import { PRIVATE_BOX, PRIVATE_BOX_HTML } from './private-box';
 
 const fresh = (): Document => document.implementation.createHTMLDocument('t');
 
@@ -116,12 +117,56 @@ describe('pasted text never reaches a Clarity recording', () => {
     for (const { file, tag } of textareas) expect(tag, file).toMatch(/data-clarity-mask="true"/);
   });
 
+  it('says beside every one of them that the text is not sent', () => {
+    for (const { file, tag } of textareas.filter((t) => t.file !== 'chrome/bill-frame.ts')) {
+      const source = read(file);
+      const after = source.slice(source.indexOf(tag) + tag.length);
+      expect(after.slice(0, 500), file).toMatch(/<BoxNote \/>|\$\{boxNote\(ctx\)\}/);
+    }
+  });
+
   // The Receipt's preview card and edit fields repeat what was pasted, so the
   // whole builder is masked, not only its textarea.
   it('masks the whole Receipt builder, preview card included', () => {
     expect(read('receipt/ShareReceiptBuilder.tsx')).toContain(
       '<div className="share-builder__grid" data-clarity-mask="true">',
     );
+  });
+});
+
+/**
+ * Masking keeps the text out of the recording, not the code Clarity makes from
+ * it (`private-box.ts`). So every box that takes text carries the attribute.
+ */
+describe('Clarity is kept from every box that takes text', () => {
+  const root = resolve(__dirname, '../../..');
+  const NOT_TEXT = /\btype=["'](radio|checkbox|range|file|hidden|submit|button|color|image|reset)["']/;
+  // The bill checker's boxes sit in a frame Clarity cannot open: `src/chrome/bill-check.ts`.
+  const SEALED = /chrome[\\/]bill-frame\.ts$/;
+
+  it('is a word Clarity treats as confidential, on an attribute it does not read', () => {
+    expect(PRIVATE_BOX_HTML).toBe('data-no-clarity="secret"');
+    expect(Object.entries(PRIVATE_BOX)).toEqual([['data-no-clarity', 'secret']]);
+  });
+
+  it('is on every one, in the app, the generated pages and boxes a script makes', () => {
+    let found = 0;
+    for (const file of [...sourceFiles(resolve(root, 'src')), ...sourceFiles(resolve(root, 'scripts'))]) {
+      if (SEALED.test(file)) continue;
+      const source = readFileSync(file, 'utf8').replace(/^\s*(\*|\/\/|\/\*).*$/gm, '');
+      // To the end of the tag: `/>`, or a `>` that is not an arrow function's.
+      for (const [tag] of source.matchAll(/<(?:input|textarea)\b[\s\S]*?(?:\/>|[^=]>)/g)) {
+        if (NOT_TEXT.test(tag)) continue;
+        found += 1;
+        expect(tag, file).toMatch(/\{\.\.\.PRIVATE_BOX\}|\$\{PRIVATE_BOX_HTML\}/);
+      }
+      expect(source, file).not.toMatch(/contentEditable|contenteditable=/);
+      if (/createElement\(\s*['"`](input|textarea)/.test(source)) {
+        found += 1;
+        expect(source, file).toContain('Object.entries(PRIVATE_BOX)');
+      }
+    }
+    expect(found).toBeGreaterThanOrEqual(17);
   });
 });
 

@@ -181,7 +181,12 @@ export function renderMarkdown(markdown: string, basePath = '/'): string {
     const heading = /^(#{1,6})\s+(.*)$/.exec(trimmed);
     if (heading) {
       const level = heading[1]!.length;
-      html.push(`<h${level}>${inline(heading[2]!, base)}</h${level}>`);
+      // Something to link to: `## See or delete your data` is `#see-or-delete-your-data`.
+      const id = heading[2]!
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+      html.push(`<h${level} id="${id}">${inline(heading[2]!, base)}</h${level}>`);
       continue;
     }
 
