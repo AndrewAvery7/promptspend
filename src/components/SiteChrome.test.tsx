@@ -4,6 +4,7 @@ import { Ticker } from './Ticker';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Header, type ViewId } from './Header';
+import { HomeShell } from './HomeShell';
 import { SiteFooter } from './SiteFooter';
 import { ReceiptPage } from '@/receipt/ReceiptPage';
 import { DEVELOPER_HUB_URL } from '@/config';
@@ -196,6 +197,25 @@ describe('the header', () => {
       'Images',
       'Video',
     ]);
+  });
+
+  // The home page's header is the only place its HTML links the two sections by
+  // name, so a crawler that runs no script must find real links there.
+  it('links Text, Images and Video by name in the home page as it is sent, once each', () => {
+    const catalog = tinyCatalog();
+    const html = renderToStaticMarkup(
+      createElement(HomeShell, { base: '/', catalog, asOf: new Date(catalog.generatedAt), newest: null }),
+    );
+    const page = new DOMParser().parseFromString(html, 'text/html');
+    expect(textLinks(page.querySelector('nav[aria-label="Pricing sections"]')!)).toEqual([
+      ['Text', '/'],
+      ['Images', '/images/'],
+      ['Video', '/video/'],
+    ]);
+    for (const path of ['/images/', '/video/']) {
+      expect(page.querySelectorAll(`a[href="${path}"]`)).toHaveLength(1);
+      expect(page.querySelector(`a[href="${path}"]`)!.getAttribute('rel')).toBeNull();
+    }
   });
 
   it('points the three real pages at the same addresses on the calculator and the generated pages', () => {
