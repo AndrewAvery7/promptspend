@@ -828,7 +828,7 @@ function ModelAlertPicker({
           autoCapitalize="none"
           autoCorrect={false}
           onChangeText={setQuery}
-          placeholder="Search model or provider…"
+          placeholder="Name, provider, image or video…"
           placeholderTextColor={theme.mutedText}
           style={styles.searchInput}
           value={query}
