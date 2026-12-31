@@ -153,9 +153,10 @@ test.describe('on promptspend.com', () => {
       const recorder = await onLiveHost(page, baseURL!);
       await page.goto(`${LIVE}${path}`);
       await expect.poll(() => recorder.google.map((request) => request.url())).toEqual([GTAG]);
-      expect(
-        await page.evaluate(() => (window as unknown as { __gtagStandIn?: boolean }).__gtagStandIn),
-      ).toBe(true);
+      // Asked for is not yet run: wait for the script itself, then judge the rest.
+      await expect
+        .poll(() => page.evaluate(() => (window as unknown as { __gtagStandIn?: boolean }).__gtagStandIn))
+        .toBe(true);
       expect(await recorder.violations()).toEqual([]);
       await expect(notice(page)).toHaveCount(0);
 
