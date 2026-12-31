@@ -198,7 +198,8 @@ describe('usage on another OpenAI service tier', () => {
     // GPT-6.2 Sol has a line per tier and its notes once.
     expect(new Set(notes).size).toBe(notes.length);
     expect(tables.find(({ caption }) => caption.includes('service tier'))!.rows).toEqual([
-      ['default', '$25.68'],
+      // $25.675. As $25.68 the three came to $28.83, a cent more than the total.
+      ['default', '$25.67'],
       ['batch', '$2.00'],
       ['incentivized-tier', '$1.15'],
     ]);
