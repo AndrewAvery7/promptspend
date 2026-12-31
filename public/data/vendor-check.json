@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-30T09:18:10.167Z",
+  "checkedAt": "2026-12-31T07:18:14.167Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -104,7 +104,7 @@
     {
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "ok": true,
-      "note": "160737 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "160766 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "moonshot-kimi-k2.6",
         "moonshot-kimi-k3",
@@ -323,7 +323,7 @@
     {
       "url": "https://docs.subq.ai/markdown/using-the-api/models.md",
       "ok": true,
-      "note": "5499 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "5724 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "subq-subq-savant-1.4",
         "subq-subq-savant-1.5"
@@ -361,7 +361,7 @@
     {
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
       "ok": true,
-      "note": "68799 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "68787 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "tencent-hy4",
         "tencent-hy4.1-flash",
@@ -452,7 +452,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b",
       "ok": true,
-      "note": "14968 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "14817 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "dashscope-qwen4-35b-a3b"
       ]
@@ -508,7 +508,7 @@
     {
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "ok": true,
-      "note": "44862 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "44867 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "byteplus-dola-seed-2-1-turbo",
         "byteplus-seed-2-0-pro",
@@ -1691,14 +1691,22 @@
     {
       "id": "amazon.nova-2-pro-preview-20251202-v1-0",
       "url": "https://aws.amazon.com/nova/pricing/",
-      "status": "unconfirmed",
-      "detail": "the reading gave $0.3125, which the page does not print; nothing was taken from it"
+      "status": "confirmed",
+      "detail": "page lists $1.25/$10",
+      "page": {
+        "input": 1.25,
+        "output": 10
+      }
     },
     {
       "id": "amazon.nova-2-lite-v1-0",
       "url": "https://aws.amazon.com/nova/pricing/",
-      "status": "unconfirmed",
-      "detail": "the reading gave $0.075, which the page does not print; nothing was taken from it"
+      "status": "confirmed",
+      "detail": "page lists $0.3/$2.5",
+      "page": {
+        "input": 0.3,
+        "output": 2.5
+      }
     },
     {
       "id": "amazon.nova-premier-v1-0",
@@ -2460,19 +2468,19 @@
       }
     }
   ],
-  "confirmed": 177,
+  "confirmed": 179,
   "mismatched": 0,
-  "unconfirmed": 2,
+  "unconfirmed": 0,
   "readers": [
     {
       "reader": "deepseek/deepseek-v4-flash",
       "calls": 49,
       "failures": 0,
-      "inputTokens": 434107,
-      "cachedInputTokens": 424573,
+      "inputTokens": 434118,
+      "cachedInputTokens": 372989,
       "cacheWriteTokens": 0,
-      "outputTokens": 9792,
-      "costUsd": 0.017158
+      "outputTokens": 9686,
+      "costUsd": 0.0322
     }
   ]
 }
