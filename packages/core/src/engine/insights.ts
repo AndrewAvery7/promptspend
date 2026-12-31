@@ -1,4 +1,4 @@
-import { isAgentRun, type ComparisonRow, type Workload } from './cost';
+import { isAgentRun, monthWithoutCaching, type ComparisonRow, type Workload } from './cost';
 import { formatMoney, formatPercent, printedGap } from './format';
 
 export interface Insight {
@@ -8,17 +8,6 @@ export interface Insight {
   /** Learn module this insight is teaching, if any. */
   learnId?: string;
 }
-
-/**
- * A month of the same work with caching off. The cost card and the tip both
- * read it here: two sums that differ in the last binary digit can print a
- * dollar apart.
- */
-export const monthWithoutCaching = ({
-  breakdown,
-  scaled,
-}: Pick<ComparisonRow, 'breakdown' | 'scaled'>): number =>
-  scaled.perMonth + breakdown.cacheSavings * (scaled.perMonth / breakdown.total || 0);
 
 /**
  * Live diagnosis of the current scenario: which dial is actually driving the

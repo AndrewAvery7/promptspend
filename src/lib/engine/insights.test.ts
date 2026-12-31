@@ -1,5 +1,5 @@
-import { buildInsights, monthWithoutCaching } from './insights';
-import { compareModels, type Scale, type Workload } from './cost';
+import { buildInsights } from './insights';
+import { compareModels, monthWithoutCaching, type Scale, type Workload } from './cost';
 import { formatMoney } from './format';
 import type { Model } from '../pricing/types';
 

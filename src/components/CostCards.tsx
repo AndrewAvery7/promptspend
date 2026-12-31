@@ -1,7 +1,6 @@
-import { costPerSuccess, type ComparisonRow } from '@/lib/engine/cost';
+import { costPerSuccess, monthWithoutCaching, type ComparisonRow } from '@/lib/engine/cost';
 import type { Catalog } from '@/lib/pricing/catalog';
 import { formatDay, formatGap, formatMoney, formatPercent } from '@/lib/engine/format';
-import { monthWithoutCaching } from '@/lib/engine/insights';
 import { PromoTag, Rate } from './PromoRate';
 
 interface CostCardsProps {
