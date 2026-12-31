@@ -90,6 +90,7 @@ const VIDEO_FILE_READERS = new Set([
   'src/lib/alerts/media-models.ts',
   // The weekly email's "promotions ending soon" reads each file's end dates.
   'worker/src/catalog-status.ts',
+  'src/components/AlertsPanel.test.tsx',
 ]);
 
 /** The image section's own code, which must not read video prices either. */

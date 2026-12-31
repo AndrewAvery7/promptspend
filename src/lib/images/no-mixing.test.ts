@@ -83,6 +83,8 @@ const IMAGE_FILE_READERS = new Set([
   'src/lib/alerts/media-models.ts',
   // The weekly email's "promotions ending soon" reads each file's end dates.
   'worker/src/catalog-status.ts',
+  'worker/src/catalog-status.test.ts',
+  'src/components/AlertsPanel.test.tsx',
 ]);
 
 /** Every text tool, by the file that loads its prices. Each must read pricing.json. */
