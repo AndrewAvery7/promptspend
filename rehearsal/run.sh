@@ -44,7 +44,15 @@ if [ "$mode" = second ]; then
   # The second update on top of the first: 10%, back, 10% again, everyone, back.
   flow s01-store-first-use "$here/flows/1-store-first-use.yaml"
   said PUBLISH-FIRST; publish --not-on-main rehearsal --message first
+  before=$(wc -l < "$LOG")
   flow s02-download-first -e SAVED=1 "$here/flows/launch-store.yaml"
+  # The first signature check on a newly started iPhone can keep its certificate
+  # service busy for minutes, and closing the app stops the download. So the app
+  # stays open, on the store version, until the update is on the phone.
+  got=''
+  for _ in $(seq 200); do tail -n +"$((before + 1))" "$LOG" | grep -q '"/assets/' && got=yes && break; sleep 3; done
+  [ -n "$got" ] || { said 'FAILED the first update was never downloaded'; failed="$failed no-download"; }
+  sleep 20
   flow s03-first-update -e SAVED=1 "$here/flows/launch-update.yaml"
   flow s04a-save-old-example "$here/flows/save-old-example.yaml"
   flow s04b-save-high-in-first "$here/flows/save-high-first.yaml"
