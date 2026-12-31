@@ -678,7 +678,7 @@ describe('rendered pages', () => {
     const ctx = recordingContext();
     const pages = [
       ...everyPage(SAMPLE).map(({ html }) => html),
-      renderAppPage(ctx),
+      renderAppPage(ctx, '2026-12-29'),
       renderNotFoundPage(ctx),
       renderDataPage(
         { models: 1, providers: 1, history: { firstDate: 'x', rows: 0, lastChangeDate: 'x' } },
@@ -773,7 +773,7 @@ describe('a retired comparison', () => {
 
 describe('the app page', () => {
   it('links both official badges and both QR codes to the live listings', () => {
-    const html = renderAppPage(recordingContext());
+    const html = renderAppPage(recordingContext(), '2026-12-29');
     expect(html.match(/href="https:\/\/apps\.apple\.com\/app\/id6800386428"/g)).toHaveLength(2);
     expect(
       html.match(/href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.promptspend\.app"/g),
@@ -783,7 +783,7 @@ describe('the app page', () => {
   });
 
   it('asks Safari for its App Store banner, credits the Android robot, and is canonical at /app/', () => {
-    const html = renderAppPage(recordingContext());
+    const html = renderAppPage(recordingContext(), '2026-12-29');
     expect(html).toContain('<meta name="apple-itunes-app" content="app-id=6800386428" />');
     expect(html).toMatch(/Android robot is reproduced or modified/);
     expect(html).toContain('<link rel="canonical" href="https://promptspend.com/app/" />');

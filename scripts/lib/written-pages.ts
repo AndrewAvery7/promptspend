@@ -1,11 +1,13 @@
 /**
  * The pages people write by hand, for the page ledger: the information pages
- * (`src/content/information/*.md`) and PromptSpend It (`/receipt/`).
+ * (`src/content/information/*.md`), PromptSpend It (`/receipt/`) and the phone
+ * apps' page (`/app/`).
  *
  * The generated pages have always been dated by a fingerprint of their content.
  * These were dated by hand, and nobody noticed when the hand forgot: on
  * 2026-12-30 the sitemap still said `/alerts/` last changed on December 2 and
  * `/receipt/` on September 4, though both were rewritten on December 29.
+ * `/app/` still said September 23 the day after, for the same reason.
  *
  * Only words count. A figure filled in at build time, a class name or a moved
  * function is not the page changing.
@@ -15,8 +17,10 @@ import { resolve } from 'node:path';
 import ts from 'typescript';
 
 import type { Faq } from '@/lib/seo/faq';
+import { APP_PAGE_PATH } from '@/lib/links';
 import { fingerprint, type LedgerPage } from '@/lib/seo/ledger';
 import { parseFrontmatter } from '@/lib/seo/prose';
+import { renderAppPage } from '@/lib/seo/render';
 
 export const INFORMATION_DIR = 'src/content/information';
 export const RECEIPT_PATH = '/receipt/';
@@ -81,6 +85,30 @@ export function receiptPage(sources: Readonly<Record<(typeof RECEIPT_SOURCES)[nu
   };
 }
 
+/** `html` is the whole page. Only its own words count: not the header and footer every page shares, nor a link's address. */
+export function appPage(html: string): LedgerPage {
+  const main = /<main\b[^>]*>([\s\S]*?)<\/main>/.exec(html)?.[1];
+  if (!main) throw new Error('the app page has no <main> to read');
+  return {
+    path: APP_PAGE_PATH,
+    fingerprint: fingerprint([headWords(html), squeeze(main.replace(/<[^>]*>/g, ' '))]),
+  };
+}
+
+/** The app page with nothing in it that depends on the build: the same words give the same page every day. */
+const drawAppPage = (): string =>
+  renderAppPage(
+    {
+      siteUrl: 'https://promptspend.com',
+      basePath: '/',
+      cssPath: '/pages.css',
+      apiUrl: 'https://promptspend.dev',
+      hashInline: () => '',
+      generatedAt: '2026-01-01',
+    },
+    '2026-01-01',
+  );
+
 export async function writtenPages(root: string, faqs: readonly Faq[]): Promise<LedgerPage[]> {
   const read = (file: string) => readFile(resolve(root, file), 'utf8');
   const files = (await readdir(resolve(root, INFORMATION_DIR))).filter((name) => name.endsWith('.md'));
@@ -92,5 +120,5 @@ export async function writtenPages(root: string, faqs: readonly Faq[]): Promise<
   const sources = Object.fromEntries(
     await Promise.all(RECEIPT_SOURCES.map(async (file) => [file, await read(file)] as const)),
   ) as Record<(typeof RECEIPT_SOURCES)[number], string>;
-  return [...pages, receiptPage(sources)];
+  return [...pages, receiptPage(sources), appPage(drawAppPage())];
 }

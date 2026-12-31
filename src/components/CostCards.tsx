@@ -1,4 +1,4 @@
-import { costPerSuccess, type ComparisonRow } from '@/lib/engine/cost';
+import { costPerSuccess, monthWithoutCaching, type ComparisonRow } from '@/lib/engine/cost';
 import type { Catalog } from '@/lib/pricing/catalog';
 import { formatDay, formatGap, formatMoney, formatPercent } from '@/lib/engine/format';
 import { PromoTag, Rate } from './PromoRate';
@@ -39,7 +39,7 @@ export function CostCards({
         // parts always add up to the headline. Output used to take whatever
         // input did not, which silently folded cache-write charges into it.
         const charged = breakdown.total;
-        const uncached = (breakdown.total + breakdown.cacheSavings) * conversationsPerMonth;
+        const uncached = monthWithoutCaching(row);
         const share = (part: number, fallback: number) => (charged > 0 ? (part / charged) * 100 : fallback);
         const inputShare = share(breakdown.inputCost, 50);
         const writeShare = share(breakdown.cacheWriteCost, 0);
