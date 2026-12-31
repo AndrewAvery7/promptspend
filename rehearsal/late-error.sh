@@ -19,7 +19,22 @@ plant() { # <checkout> <late|early>
   local layout="$W/$1/apps/mobile/src/app/_layout.tsx"
   git -C "$W/$1" checkout -q "$(cat "$W/base-$1")" -- apps/mobile/src
   if [ "$2" = early ]; then echo "setTimeout(() => { throw new Error('planted early'); }, 3000);" >> "$layout"
-  else echo "Linking.addEventListener('url', ({ url }) => { if (url.includes('plant=')) setTimeout(() => { throw new Error('planted late'); }, 0); });" >> "$layout"; fi
+  else cat >> "$layout" <<'PLANT'
+// Each step leaves a word in the phone's log, so an error that shows nothing can
+// be told from one that never happened.
+Linking.addEventListener('url', ({ url }) => {
+  console.log(`planted: link ${url}`);
+  if (url.includes('plant=')) setTimeout(() => { console.log('planted: throwing'); throw new Error('planted late'); }, 0);
+});
+const plantedErrors = (globalThis as any).ErrorUtils;
+const plantedBefore = plantedErrors.getGlobalHandler();
+plantedErrors.setGlobalHandler((error: unknown, fatal?: boolean) => {
+  console.log(`planted: handler, fatal ${fatal}`);
+  plantedBefore(error, fatal);
+  setTimeout(() => console.log('planted: after the handler'), 0);
+});
+PLANT
+  fi
   git -C "$W/$1" -c user.name=ci -c user.email=ci@localhost commit -qam "plant $2"
   (cd "$W/$1/apps/mobile" && node scripts/publish-update.mjs --platform "$platform" --not-on-main rehearsal --message "$1 $2") || bad "publish $1 $2"
 }
@@ -56,6 +71,30 @@ fetch_first() {
   [ -n "$got" ] || bad "$1: the update was never downloaded"
   sleep 20; xcrun simctl terminate booted "$app"; sleep 3
   xcrun simctl spawn booted log show --last 12m --style compact --predicate 'process == "PromptSpend"' > "$W/out/$1.simlog.txt" 2>&1
+}
+words() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb exec-out cat /sdcard/ui.xml; }
+# One pass does not say how often. Cold start, wait, open a link: ten times with
+# the error and ten times without, on the same update. Android only.
+repeats() {
+  local kind n shown top got=0
+  mkdir -p "$W/out/repeat"
+  for kind in plant plain; do
+    for n in $(seq 10); do
+      adb shell am force-stop "$app"; adb logcat -c
+      adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+      for _ in $(seq 40); do words | grep -q 'Edit estimate' && break; sleep 1; done
+      sleep 14
+      adb shell am start -W -a android.intent.action.VIEW -d "'promptspend://estimate?$kind=$n'" "$app" > /dev/null
+      sleep 8
+      words > "$W/out/repeat/$kind-$n.xml"; adb exec-out screencap -p > "$W/out/repeat/$kind-$n.png"
+      adb logcat -d > "$W/out/repeat/$kind-$n.logcat.txt"
+      shown=no; grep -q 'This screen ran into a problem' "$W/out/repeat/$kind-$n.xml" && shown=yes
+      top=$(grep -oE 'text="Estimate"[^>]*bounds="\[[0-9]+,[0-9]+\]' "$W/out/repeat/$kind-$n.xml" | head -1 | grep -oE '[0-9]+\]$' | tr -d ']')
+      echo "REPEAT $kind $n: error screen $shown, heading at ${top:-none}, steps: $(grep -o 'planted: [a-z ]*' "$W/out/repeat/$kind-$n.logcat.txt" | sort | uniq -c | tr -s ' \n' ' ')"
+      if [ "$kind" = plant ]; then [ "$shown" = yes ] && got=$((got + 1)); fi
+    done
+  done
+  echo "REPEAT error screen shown $got of 10"; [ "$got" = 10 ] || bad "error screen shown $got of 10"
 }
 for c in update second; do git -C "$W/$c" rev-parse HEAD > "$W/base-$c"; done
 if [ "$platform" = ios ]; then # start the driver once; nothing is tested here
@@ -96,6 +135,7 @@ for c in update second; do
     grep -q 'This screen ran into a problem' "$W/out/$c-late-thrice.xml" || bad 'no error screen the next time'
     flow "$c-late-restart" late-restart.yaml
     asks "$c-late-restart"; on_update "$c-late-restart"
+    repeats
   fi
 done
 for c in update second; do
