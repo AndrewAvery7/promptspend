@@ -609,7 +609,7 @@ article :not(pre) > code {
  * sticks inside its parent, and this parent would be exactly as tall as it. */
 #site-header { display: contents; }
 /* The footer, drawn to match the calculator's (src/styles/footer.css): the apps
- * band, four headed link columns beside the name, one "Listed on" row of
+ * band, four headed link columns beside the name, the "Listed on"
  * badges, then a last line with the license and the counts. */
 .footer { margin-top: 3rem; border-top: 1px solid var(--border); }
 .footer__inner {
@@ -622,7 +622,7 @@ article :not(pre) > code {
 .footer__brand p:not(.footer__brand-name) { margin: 0 0 10px; max-width: 34ch; line-height: 1.55; }
 .footer__gh { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
 .footer__gh + .footer__gh { margin-left: 18px; }
-.footer__col h2 {
+.footer__col h2, .footer__listed {
   margin: 0 0 6px; font-size: max(0.75rem, 12px); font-weight: 600; letter-spacing: 0.08em;
   text-transform: uppercase; color: var(--ink);
 }
@@ -633,28 +633,19 @@ article :not(pre) > code {
   .footer__brand { grid-column: 1 / -1; }
   .footer__col a { padding: 0; min-height: 44px; display: flex; align-items: center; }
 }
-/* Every badge card 30px tall and each strip 20px, 8px apart: the cards on
- * one line, then the four MCP-directory strips (mcpservers.org, MCP Market,
- * Wellknown, mcptry) on a line of their own, since ten do not fit in one; a
- * grid of two on a phone, each centered in an equal cell. The link carries the
- * 44px a thumb needs. */
+/* Every directory badge at one height and one gap, all on every page (see
+ * footer.css). On a touch screen the link carries the 44px a thumb needs. */
 .footer__badge {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
-  border-top: 1px solid var(--border); padding-top: 10px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px;
+  border-top: 1px solid var(--border); padding: 14px 0 8px;
 }
-.footer__listed { margin-right: 4px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
-.footer__badge a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
-.footer__badge img { display: block; height: 30px; width: auto; }
-.footer__badge img.footer__badge-strip { height: 20px; }
-.footer__badge-break { flex-basis: 100%; height: 0; }
-@media (max-width: 600px) {
-  .footer__badge { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
-  .footer__listed { grid-column: 1 / -1; }
-  .footer__badge-break { display: none; }
-  .footer__badge img { height: 32px; }
-  .footer__badge a { min-width: 0; }
-  .footer__badge img.footer__badge-strip { height: auto; max-height: 18px; max-width: 100%; }
+.footer__listed { flex-basis: 100%; }
+.footer__badge a { display: inline-flex; align-items: center; max-width: 100%; min-height: 44px; }
+@media (hover: hover) and (pointer: fine) {
+  .footer__badge { row-gap: 8px; }
+  .footer__badge a { min-height: 0; }
 }
+.footer__badge img { display: block; height: 26px; width: auto; max-width: 100%; object-fit: contain; }
 .footer__legal {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px;
   border-top: 1px solid var(--border); margin-top: 8px; padding-top: 12px;

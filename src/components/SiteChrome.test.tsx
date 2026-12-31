@@ -266,6 +266,21 @@ describe('the footer', () => {
     }
   });
 
+  // Several listings last only while the directory finds its badge, unaltered, on the page.
+  it('shows the same 21 badges, links and pictures on the calculator and the generated pages', () => {
+    const { container } = render(createElement(SiteFooter, { catalog: tinyCatalog(), theme: 'light' }));
+    const badges = (root: ParentNode) =>
+      [...root.querySelectorAll('.footer__badge a')].map((link) => {
+        const img = link.querySelector('img')!;
+        return [link.getAttribute('href'), link.getAttribute('rel'), img.getAttribute('src'), img.alt];
+      });
+    const mine = badges(container);
+    expect(mine).toHaveLength(21);
+    expect(badges(generated().querySelector('footer')!)).toEqual(mine);
+    for (const [, rel] of mine) expect(rel).toBe('noopener noreferrer');
+    expect(words(container, '.footer__badge h2')).toEqual(['Listed on']);
+  });
+
   it('names the company and links how prices are checked, the same in both', () => {
     const { container } = render(createElement(SiteFooter, { catalog: tinyCatalog(), theme: 'light' }));
     for (const footer of [container, generated().querySelector('footer')!]) {
