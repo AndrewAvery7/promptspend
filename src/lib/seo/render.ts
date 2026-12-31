@@ -846,18 +846,20 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
               <img src="${escapeHtml(href(ctx, '/evershipped-badge-light.svg'))}" alt="PromptSpend on Evershipped" width="190" height="40" loading="lazy" decoding="async" />
             </picture>
           </a>
-          <a href="https://mcpservers.org/servers/andrewavery7/promptspend" target="_blank" rel="noopener noreferrer">
-            <img src="${escapeHtml(href(ctx, '/mcpservers-badge.svg'))}" alt="PromptSpend listed on mcpservers.org" width="228" height="28" loading="lazy" decoding="async" />
-          </a>
-          <a href="https://mcp.market/server/andrewavery7-promptspend" target="_blank" rel="noopener noreferrer">
-            <img src="${escapeHtml(href(ctx, '/mcpmarket-badge.svg'))}" alt="PromptSpend graded A on MCP Market" width="182" height="28" loading="lazy" decoding="async" />
-          </a>
-          <a href="https://wellknown.network/agents/promptspend-mcp" target="_blank" rel="noopener noreferrer">
-            <img src="https://wellknown.network/agents/promptspend-mcp/badge.svg" alt="PromptSpend MCP server status on Wellknown" width="274" height="28" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
-          </a>
-          <a href="https://mcptry.com/servers/io.github.AndrewAvery7/promptspend" target="_blank" rel="noopener noreferrer">
-            <img src="https://promptspend.dev/status/mcptry.svg" alt="PromptSpend MCP server status on mcptry" width="126" height="20" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
-          </a>
+          <div class="footer__strips">
+            <a href="https://mcpservers.org/servers/andrewavery7/promptspend" target="_blank" rel="noopener noreferrer">
+              <img src="${escapeHtml(href(ctx, '/mcpservers-badge.svg'))}" alt="PromptSpend listed on mcpservers.org" width="228" height="28" loading="lazy" decoding="async" />
+            </a>
+            <a href="https://mcp.market/server/andrewavery7-promptspend" target="_blank" rel="noopener noreferrer">
+              <img src="${escapeHtml(href(ctx, '/mcpmarket-badge.svg'))}" alt="PromptSpend graded A on MCP Market" width="182" height="28" loading="lazy" decoding="async" />
+            </a>
+            <a href="https://wellknown.network/agents/promptspend-mcp" target="_blank" rel="noopener noreferrer">
+              <img src="https://wellknown.network/agents/promptspend-mcp/badge.svg" alt="PromptSpend MCP server status on Wellknown" width="274" height="28" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
+            </a>
+            <a href="https://mcptry.com/servers/io.github.AndrewAvery7/promptspend" target="_blank" rel="noopener noreferrer">
+              <img src="https://promptspend.dev/status/mcptry.svg" alt="PromptSpend MCP server status on mcptry" width="126" height="20" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
+            </a>
+          </div>
         </div>
         <div class="footer__legal">
           <span>&copy; 2026 Crestwood Holdings Management LLC &middot; <a href="${escapeHtml(href(ctx, TERMS_PATH))}">Terms</a> &middot; <a href="${escapeHtml(href(ctx, PRIVACY_PATH))}">Privacy</a> &middot; open source under the MIT license &middot; no accounts, no ads</span>${footerStats(ctx)}
