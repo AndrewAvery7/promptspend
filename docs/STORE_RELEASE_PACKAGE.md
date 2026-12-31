@@ -213,7 +213,10 @@ What it does not do, and how that is enforced:
   the app returns to the front.
 - Collection is off at launch (`analytics_auto_collection_enabled: false`) and
   is switched on only after the saved choice is read, so a person who turned
-  statistics off sends nothing, not even a first-open event. With it on,
+  statistics off sends no statistics, not even a first-open event. On iPhone
+  Google's code still registers its random installation ID with Google the first
+  time the app opens, even with the switch off, which shows Google the phone's IP
+  address (not checked on Android; the privacy policy says both). With it on,
   Firebase also sends its automatic events (first_open, session_start,
   user_engagement, app_update, os_update, and on Android app_clear_data and
   app_remove). Turning it off also clears Firebase's on-device analytics

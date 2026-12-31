@@ -25,6 +25,14 @@ describe('mobile Help and FAQ catalog', () => {
     expect(searchHelpEntries(query).map((entry) => entry.id)).toContain(expectedId);
   });
 
+  // The policy's own claim (src/content/information/privacy.md), and no more than it.
+  test('says what the statistics switch does not stop', () => {
+    const { answer } = HELP_ENTRIES.find((entry) => entry.id === 'privacy-prompts')!;
+    expect(answer.join(' ')).toMatch(
+      /On iPhone, Google’s code still registers a random installation ID .* even with the switch off, .* IP address; we have not checked whether it does this on Android\./,
+    );
+  });
+
   test('keeps in-app actions inside known destinations', () => {
     const destinations = new Set<HelpDestination>([
       'home',

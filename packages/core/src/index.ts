@@ -3,6 +3,7 @@ export * from './engine/format';
 export * from './engine/money';
 export * from './engine/observed-session-cost';
 export * from './engine/share';
+export * from './example-workloads';
 export * from './pricing/batch';
 export * from './pricing/caching';
 export * from './pricing/catalog';

@@ -324,11 +324,14 @@ const ctxFmt = n => n >= 1e6 ? +(n/1e6).toFixed(1) + 'M' : Math.round(n/1e3) + '
 const times = v => (v < 10 ? +v.toFixed(1) : Math.round(v)).toLocaleString('en-US');
 const perDay = n => n >= 1e9 ? 'over a billion' : Math.floor(n).toLocaleString('en-US');
 
+// The website's examples (packages/core/src/example-workloads.ts), as single requests: every turn of a
+// conversation is one, and its input is the average turn's, earlier turns included. A test keeps them equal.
 const PRESETS = [
-  {id:'chat', label:'Support chatbot', req:2000, tin:1500, tout:300, cache:0.5, batch:false},
-  {id:'code', label:'Coding agent', req:400, tin:40000, tout:2000, cache:0.8, batch:false},
-  {id:'docs', label:'Summarize documents', req:300, tin:8000, tout:500, cache:0, batch:true},
-  {id:'tags', label:'Classify tickets', req:20000, tin:300, tout:10, cache:0, batch:true},
+  {id:'chatbot', label:'Support chatbot', req:15000, tin:4450, tout:900, cache:0, batch:false},
+  {id:'document-search', label:'Document search (RAG)', req:5000, tin:6500, tout:500, cache:0, batch:false},
+  {id:'coding-agent', label:'Coding agent', req:2400, tin:26500, tout:2500, cache:0, batch:false},
+  {id:'summarizer', label:'Document summarizer', req:1000, tin:12200, tout:800, cache:0, batch:false},
+  {id:'classification', label:'High-volume classification', req:100000, tin:700, tout:20, cache:0, batch:false},
 ];
 const CACHE = [0, 0.25, 0.5, 0.8, 0.9];
 const SORTS = ['cost', 'value', 'score'];
@@ -336,7 +339,7 @@ const CTXS = [0, 128000, 200000, 400000, 1000000];
 const MAXCMP = 3;
 
 const $ = id => document.getElementById(id);
-const state = {preset:'chat', model:null, req:2000, tin:1500, tout:300, cache:0.5, batch:false, q:'', lab:'', cap:0, ctx:0, sort:'cost', old:false, budget:0, fits:false, cmp:[], showAll:false};
+const state = {preset:'chatbot', model:null, req:15000, tin:4450, tout:900, cache:0, batch:false, q:'', lab:'', cap:0, ctx:0, sort:'cost', old:false, budget:0, fits:false, cmp:[], showAll:false};
 try {
   const saved = JSON.parse(localStorage.getItem('ps-explore') || '{}');
   Object.assign(state, saved, {showAll:false});
