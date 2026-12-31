@@ -3,7 +3,7 @@ slug: support
 title: Support | PromptSpend
 description: Help with PromptSpend estimates, pricing freshness, private pasted text, sharing, accessibility, alerts, and app troubleshooting.
 heading: PromptSpend Support
-updated: 2026-12-29
+updated: 2026-12-31
 ---
 
 PromptSpend helps you work out what AI models cost to use. Its estimates use published prices and the numbers you enter. Your real bill can differ.
@@ -40,7 +40,9 @@ You can also ask what we hold about your email address. Write from that address,
 
 ## Stop statistics and tracking
 
-**In the app.** Turn off Share usage statistics in Settings, under Privacy (in older versions, Data & Alerts, under Privacy & support). The app stops sending statistics to Google and Meta at once, deletes the analytics ID and data it keeps on the phone, and remembers the choice. From version 0.2.7, crash reports to Google stop the next time the app opens. The switch does not stop Meta's code from loading with the app, which can show Meta your phone's IP address. On iPhone it also does not stop Google's code from registering a random installation ID with Google the first time the app opens, which shows Google that address. Meta's random ID also stays on the phone until you uninstall the app.
+**In the app.** Turn off Share usage statistics in Settings, under Privacy (in older versions, Data & Alerts, under Privacy & support). The app stops sending statistics to Google and Meta at once, deletes the analytics ID and data it keeps on the phone, and remembers the choice. From version 0.2.7, crash reports to Google stop the next time the app opens.
+
+The switch does not stop everything. It does not stop Meta's code from loading with the app, which can show Meta your phone's IP address. On iPhone it also does not stop Google's code from registering a random installation ID with Google the first time the app opens, which shows Google that address. Meta's random ID also stays on the phone until you uninstall the app.
 
 To stop only the advertising identifier on an iPhone, go to Settings > Privacy & Security > Tracking. On Android, delete or turn off the advertising ID in Settings > Privacy > Ads, or Settings > Google > Ads.
 
