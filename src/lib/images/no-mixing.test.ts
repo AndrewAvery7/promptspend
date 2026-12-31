@@ -69,6 +69,7 @@ const IMAGE_FILE_READERS = new Set([
   // the app's own no-mixing line (apps/mobile/src/lib/__tests__/imageNoMixing-test.ts).
   'apps/mobile/src/data/imageCatalog.ts',
   'apps/mobile/src/data/__tests__/imageCatalog-test.ts',
+  'apps/mobile/src/data/__tests__/alertMediaModels-test.ts',
   'apps/mobile/src/lib/__tests__/imageNoMixing-test.ts',
   // These check that released apps can read each published file. They look
   // at one catalog at a time and never use a price.

@@ -565,7 +565,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     question: 'Which alert cadence and model scope should I choose?',
     answer: [
       'Weekly brief summarizes pricing activity on a regular schedule. As prices change is intended for more immediate price-change notifications.',
-      'Every model follows the full catalog. Only selected models limits alerts to the models you choose; country filters help narrow that selection list.',
+      'Every model follows all text, image and video models. Only selected models limits alerts to the ones you choose, up to 40; search by name, or type “image” or “video”, and use the country filter to narrow the list.',
     ],
     keywords: ['weekly', 'instant', 'cadence', 'every model', 'selected models', 'scope'],
     action: { destination: 'alerts', label: 'Open Price alerts' },
