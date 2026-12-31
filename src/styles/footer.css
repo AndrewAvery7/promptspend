@@ -99,10 +99,11 @@
 /* ---- the "Listed on" badges ----
    Twenty directory badges, on every page: several listings last only while
    their badge is found here, so none may be moved, hidden or recolored. What
-   keeps the wall quiet is one height for all of them and one even gap, under a
-   heading like the link columns'. Cards and strips used to be two sizes on
-   separate lines. The link, not the picture, is the target, so on a touch
-   screen it carries the 44px a thumb needs. */
+   keeps the wall quiet is one height for the cards and one even gap, under a
+   heading like the link columns'. The four MCP-directory strips are smaller
+   and share a line of their own: solid color edge to edge, they outweigh the
+   cards at the same height. The link, not the picture, is the target, so on a
+   touch screen it carries the 44px a thumb needs. */
 .footer__badge {
   display: flex;
   flex-wrap: wrap;
@@ -135,6 +136,16 @@
   width: auto;
   max-width: 100%;
   object-fit: contain;
+}
+.footer__strips {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: inherit;
+}
+.footer__badge .footer__strips img {
+  height: 20px;
 }
 
 /* ---- the last line: the license, then the catalog's counts ---- */

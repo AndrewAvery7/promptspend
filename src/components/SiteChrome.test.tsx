@@ -298,6 +298,10 @@ describe('the footer', () => {
     expect(mine).toHaveLength(21);
     expect(badges(generated().querySelector('footer')!)).toEqual(mine);
     for (const [, rel] of mine) expect(rel).toBe('noopener noreferrer');
+    // The MCP directories' solid-color strips are smaller, together on a line of their own.
+    for (const root of [container, generated()]) {
+      expect(root.querySelectorAll('.footer__strips > a > img')).toHaveLength(4);
+    }
     expect(words(container, '.footer__badge h2')).toEqual(['Listed on']);
   });
 

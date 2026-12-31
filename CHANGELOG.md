@@ -53,7 +53,8 @@ on their own schedule and are not releases.
   own numbers, so the same name showed one bill in the calculator and another on the price pages. The calculator now uses
   the pages' examples, before caching, batch prices or repeats. Links and estimates made earlier keep their own numbers.
 - **A calmer "Listed on" wall in the footer** (2026-12-30). The same 21 directory badges, on the same pages and in their
-  own colors, now share one height and one gap under a plain heading.
+  own colors, now sit at one gap under a plain heading. The cards share one height; the four solid-color MCP-directory
+  strips are smaller, together on a line of their own.
 - **Text, Images and Video appear once on the home page** (2026-12-30), as the header's buttons. The three cards under
   them said the same thing, and the first answer now sits higher on a computer.
 - **The phone app's main screens were rebuilt** (not yet on phones: it goes out as an app update). Home opens on the

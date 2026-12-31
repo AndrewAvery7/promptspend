@@ -633,8 +633,9 @@ article :not(pre) > code {
   .footer__brand { grid-column: 1 / -1; }
   .footer__col a { padding: 0; min-height: 44px; display: flex; align-items: center; }
 }
-/* Every directory badge at one height and one gap, all on every page (see
- * footer.css). On a touch screen the link carries the 44px a thumb needs. */
+/* The directory badges, all on every page: cards at one height, the four
+ * solid-color strips smaller, on a line of their own (see footer.css). On a
+ * touch screen the link carries the 44px a thumb needs. */
 .footer__badge {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px;
   border-top: 1px solid var(--border); padding: 14px 0 8px;
@@ -646,6 +647,8 @@ article :not(pre) > code {
   .footer__badge a { min-height: 0; }
 }
 .footer__badge img { display: block; height: 26px; width: auto; max-width: 100%; object-fit: contain; }
+.footer__strips { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: inherit; }
+.footer__badge .footer__strips img { height: 20px; }
 .footer__legal {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px;
   border-top: 1px solid var(--border); margin-top: 8px; padding-top: 12px;
