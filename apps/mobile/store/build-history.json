@@ -158,6 +158,15 @@
       "channel": "app-store-production",
       "status": "live",
       "evidence": "App Store version 1.0.7. Expo build d577724b-df61-4668-b990-8eff09f0f574 names the commit, and its fingerprint matches a clean checkout of it."
+    },
+    {
+      "platform": "android",
+      "marketingVersion": "0.2.7",
+      "versionCode": 31,
+      "gitCommit": "42f5250aefba76069f9400b43d34fe144c1c2ec6",
+      "channel": "store-candidate",
+      "status": "built",
+      "recordedOn": "2026-12-31"
     }
   ],
   "note": "EAS remote versioning remains authoritative. Store builds after 0.1.0 and before 0.2.6 were not recorded here. scripts/record-store-build.mjs adds each new store build, with its native fingerprint in native-builds.json."
