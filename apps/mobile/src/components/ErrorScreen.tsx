@@ -6,7 +6,7 @@ import { Pressable, ScrollView, StyleSheet, useColorScheme, View } from 'react-n
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText as Text } from '@/components/AppText';
-import { reportError } from '@/lib/errorReports';
+import { onLateError, reportError } from '@/lib/errorReports';
 import { APP_ROUTES } from '@/lib/routes';
 import { DurableLaunchStore } from '@/state/durableLaunchStore';
 import { useLaunchState } from '@/state/useLaunchState';
@@ -102,6 +102,18 @@ export function AppErrorBoundary({ error, retry }: ErrorBoundaryProps) {
       onTryAgain={retry}
     />
   );
+}
+
+/**
+ * An error outside any screen, such as in a timer or a tap, reaches no error
+ * screen by itself. This takes it from `reportCrashes` and throws it while
+ * drawing, so `AppErrorBoundary` shows.
+ */
+export function LateErrors() {
+  const [error, setError] = useState<Error | null>(null);
+  useEffect(() => onLateError(setError), []);
+  if (error) throw error;
+  return null;
 }
 
 export async function clearWorkingEstimate(): Promise<void> {

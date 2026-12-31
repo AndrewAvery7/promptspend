@@ -47,19 +47,25 @@ test('the first Tab offers a way past the header', async ({ page }) => {
   expect(await focused(page)).toBe('main');
 });
 
-test('the workload is reached from the page content in 25 Tabs', async ({ page }) => {
+test('the workload is a few Tabs from "Change these numbers", not a trip through every model', async ({
+  page,
+}) => {
   test.skip(isPhoneHeader(page), 'a phone folds the model list and the workload away');
-  await page.locator('#panel-models .panel__title').focus();
+  await page.getByRole('link', { name: 'Change these numbers' }).focus();
+  await page.keyboard.press('Enter');
+  expect(await focused(page)).toBe('models-title');
   let tabs = 0;
   let where = '';
-  while (tabs < 25 && !/^Skip to workload$/.test(where)) {
+  while (tabs < 25 && where !== 'Skip to the workload') {
     await page.keyboard.press('Tab');
     tabs += 1;
     where = await focused(page);
   }
-  expect(where).toBe('Skip to workload');
+  expect(where).toBe('Skip to the workload');
+  await expect(page.getByRole('link', { name: 'Skip to the workload' })).toBeInViewport();
   await page.keyboard.press('Enter');
   expect(await focused(page)).toBe('workload-title');
+  test.info().annotations.push({ type: 'tabs', description: String(tabs) });
 });
 
 test('a changed workload is announced once, as one sentence', async ({ page }) => {

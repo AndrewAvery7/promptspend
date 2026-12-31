@@ -575,7 +575,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     question: 'Which alert cadence and model scope should I choose?',
     answer: [
       'Weekly brief summarizes pricing activity on a regular schedule. As prices change is intended for more immediate price-change notifications.',
-      'Every model follows the full catalog. Only selected models limits alerts to the models you choose; country filters help narrow that selection list.',
+      'Every model follows all text, image and video models. Only selected models limits alerts to the ones you choose, up to 40; search by name, or type “image” or “video”, and use the country filter to narrow the list.',
     ],
     keywords: ['weekly', 'instant', 'cadence', 'every model', 'selected models', 'scope'],
     action: { destination: 'alerts', label: 'Open Price alerts' },
@@ -726,7 +726,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     question: 'Does PromptSpend upload or save pasted prompts?',
     answer: [
       'No. Pasted text is token-estimated on the device and is not sent to PromptSpend, saved in scenarios, included in shared results, or written to analytics.',
-      'The app shows no ads. Usage statistics (screen names, time in the app, and a few actions, never your text) go to Google Analytics with the advertising identifier, which on iPhone is used only if you allow tracking, and Meta learns when the app is opened and an alert sign-up is sent. If the app crashes, Google also gets a report of where in the code, never your text. Switch it all off in Settings, Privacy.',
+      'The app shows no ads. Usage statistics (screen names, time in the app, and a few actions, never your text) go to Google Analytics with the advertising identifier, which on iPhone is used only if you allow tracking, and Meta learns when the app is opened and an alert sign-up is sent. If the app crashes, Google also gets a report of where in the code, never your text. Switch it all off in Settings, Privacy. On iPhone, Google’s code still registers a random installation ID with Google the first time the app opens, even with the switch off, which shows Google your phone’s IP address; we have not checked whether it does this on Android.',
       'You should still avoid pasting secrets or regulated information into any planning tool.',
     ],
     keywords: ['privacy', 'prompt', 'upload', 'save', 'analytics', 'tracking', 'secret'],
@@ -736,7 +736,8 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     category: 'privacy',
     question: 'What information is stored for email alerts?',
     answer: [
-      'The alert service stores the email address, selected model IDs, cadence, scope, and sign-up date needed to operate the subscription, plus a scrambled code from the connection to stop abuse.',
+      'The alert service stores the email address, selected model IDs, cadence, scope, and sign-up date needed to operate the subscription.',
+      'It also stores a scrambled code from your connection at sign-up, as evidence that the request was real. That code is deleted from your record when you confirm your address, or with the whole record if you do not confirm within seven days.',
       'It does not need your name or prompt text. You can verify the address, change preferences, or stop alerts and delete the address in Settings, Price alerts.',
     ],
     keywords: ['email data', 'stored', 'alert privacy', 'consent', 'delete address'],

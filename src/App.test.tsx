@@ -55,7 +55,14 @@ const CATALOG: PricingCatalog = {
       status: 'current',
       contextWindow: 163_840,
       pricing: { input: 0.28, output: 0.4 },
-      tokenizer: { kind: 'approx', charsPerToken: 3.4, cjkCharsPerToken: 1.7 },
+      // The model the page opens on. It has figures for plain text and for code, as Claude does.
+      tokenizer: {
+        kind: 'approx',
+        charsPerToken: 3.4,
+        cjkCharsPerToken: 1.7,
+        proseCharsPerToken: 4.2,
+        codeCharsPerToken: 2.7,
+      },
       capabilities: { reasoning: true, vision: false },
       capabilityIndex: 74,
       provenance: { source: 'litellm', lastVerified: '2026-08-01' },
@@ -169,25 +176,49 @@ describe('App', () => {
     });
   });
 
+  it('says what a pasted prompt was read as, once the line reader has loaded', async () => {
+    const user = userEvent.setup();
+    await renderApp();
+
+    await user.click(screen.getAllByRole('button', { name: 'Paste text' })[0]!);
+    const textarea = screen.getByPlaceholderText(/Paste your actual system prompt/);
+    const code =
+      'export function total(items) {\n  return items.reduce((sum, item) => sum + item.price, 0);\n}\n';
+    fireEvent.change(textarea, { target: { value: code.repeat(3) } });
+    await waitFor(() => {
+      expect(screen.getByText(/≈ \d+ tok · est, read as code/)).toBeInTheDocument();
+    });
+    fireEvent.change(textarea, {
+      target: {
+        value: 'You are a careful assistant for a small accounting firm. Answer briefly and plainly. '.repeat(
+          2,
+        ),
+      },
+    });
+    await waitFor(() => {
+      expect(screen.getByText(/≈ \d+ tok · est, read as plain text/)).toBeInTheDocument();
+    });
+  });
+
   it('fills the workload from an example and lets go of it once edited', async () => {
     const user = userEvent.setup();
     await renderApp();
-    const chip = screen.getByRole('button', { name: 'Coding assistant' });
+    const chip = screen.getByRole('button', { name: 'Coding agent' });
     expect(chip).toHaveAttribute('aria-pressed', 'false');
 
     await user.click(chip);
 
     expect(chip).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByLabelText('Turns per conversation')).toHaveValue('10');
+    expect(screen.getByLabelText('Turns per conversation')).toHaveValue('12');
     await waitFor(() => {
-      expect(window.location.search).toMatch(/sys=2500/);
-      expect(window.location.search).toMatch(/cpd=500/);
+      expect(window.location.search).toMatch(/sys=3000/);
+      expect(window.location.search).toMatch(/cpd=200/);
     });
     // Only one of the coding suggestions is in this two-model test catalog, so
     // the comparison the visitor already had is kept rather than cut to one card.
     expect(screen.getAllByRole('article')).toHaveLength(2);
 
-    fireEvent.change(screen.getByLabelText('Turns per conversation'), { target: { value: '12' } });
+    fireEvent.change(screen.getByLabelText('Turns per conversation'), { target: { value: '13' } });
     expect(chip).toHaveAttribute('aria-pressed', 'false');
   });
 
@@ -430,6 +461,12 @@ describe('honesty of the default estimate', () => {
     expect(card.querySelector('.cost-card__cache')).toHaveTextContent(
       /^Caching saves you \$[\d.,]+ a month, from \$[\d.,]+ without it$/,
     );
+    // The saving is what the reader gets by subtracting the two printed bills.
+    // $16,110 less $11,273 used to read $4,838.
+    const [saved, uncached] = [
+      ...card.querySelector('.cost-card__cache')!.textContent!.matchAll(/\$[\d.,]+/g),
+    ].map(([text]) => money(text));
+    expect(uncached! - total).toBe(saved);
   });
 
   it('lists the cache assumptions only once caching is switched on', async () => {

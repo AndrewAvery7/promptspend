@@ -9,6 +9,7 @@
  * weakness of the design, it *is* the design — a browser-side cost calculator
  * somebody else builds should be able to use it.
  */
+import { EMBED_CSS, EMBED_SCRIPT, embedPolicy } from '../../src/lib/embed/calculator';
 import { DATA_LICENSE } from '../../src/lib/license';
 import { HUB_CONNECT_ORIGINS, HUB_IMG_ORIGINS, HUB_SCRIPT_ORIGINS } from './tracking';
 
@@ -197,6 +198,36 @@ export function html(body: string, { maxAge = 3600, tags = true } = {}): Respons
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'X-Content-Type-Options': 'nosniff',
       ...corsHeaders(),
+    },
+  });
+}
+
+const sha256 = async (source: string): Promise<string> => {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source)));
+  return `sha256-${btoa(String.fromCharCode(...digest))}`;
+};
+
+/**
+ * The one answer of ours another site may frame (`/embed/calculator`).
+ *
+ * Kept apart from `html()` so that loosening this can never loosen that. We send
+ * no `X-Frame-Options`, which cannot say "anywhere". Cloudflare may still add
+ * one, and browsers ignore it where `frame-ancestors` is set. No visit tag, and
+ * `no-transform` so that nothing on the way adds a script of its own.
+ */
+export async function framedHtml(body: string, status = 200): Promise<Response> {
+  const policy = embedPolicy(await sha256(EMBED_SCRIPT), await sha256(EMBED_CSS));
+  return new Response(body, {
+    status,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': status === 200 ? 'public, max-age=300, no-transform' : 'no-store, no-transform',
+      'Content-Security-Policy': policy,
+      'Permissions-Policy':
+        'camera=(), microphone=(), geolocation=(), payment=(), usb=(), clipboard-read=(), clipboard-write=(), fullscreen=()',
+      'Referrer-Policy': 'strict-origin',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Robots-Tag': 'noindex',
     },
   });
 }

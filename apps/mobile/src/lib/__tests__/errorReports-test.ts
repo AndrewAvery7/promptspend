@@ -3,7 +3,9 @@ import { Platform } from 'react-native';
 
 import {
   describeError,
+  ERROR_SCREEN_AFTER_MS,
   noteScreen,
+  onLateError,
   reportCrashes,
   reportError,
   resetErrorReportsForTests,
@@ -80,6 +82,85 @@ test('sends one report per problem, and none with usage statistics off', async (
   jest.mocked(usageStats.getUsageStatsEnabled).mockResolvedValue(false);
   await reportError(failure(), 'screen');
   expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+describe('an error nothing caught, late on Android', () => {
+  const holder = globalThis as { ErrorUtils?: unknown };
+  const original = holder.ErrorUtils;
+  const before = jest.fn();
+  const show = jest.fn();
+  let handler: (error: unknown, fatal?: boolean) => void;
+  let now = 0;
+
+  beforeEach(() => {
+    before.mockReset();
+    show.mockReset();
+    handler = before;
+    now = 1_000;
+    jest.spyOn(performance, 'now').mockImplementation(() => now);
+    holder.ErrorUtils = {
+      getGlobalHandler: () => handler,
+      setGlobalHandler: (next: typeof handler) => (handler = next),
+    };
+    reportCrashes();
+  });
+  afterEach(() => {
+    holder.ErrorUtils = original;
+    jest.mocked(performance.now).mockRestore();
+  });
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+  test('shows the error screen, and Android never gets the error it would answer with a blank screen', async () => {
+    onLateError(show);
+    now += ERROR_SCREEN_AFTER_MS;
+    const error = failure();
+    handler(error, true);
+    await settle();
+    expect(show).toHaveBeenCalledWith(error);
+    expect(before).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ kind: 'screen' });
+  });
+
+  test('a second error while the error screen is up does not blank it', async () => {
+    const stop = onLateError(show);
+    now += ERROR_SCREEN_AFTER_MS;
+    stop();
+    handler(failure(), true);
+    await settle();
+    expect(show).not.toHaveBeenCalled();
+    expect(before).not.toHaveBeenCalled();
+  });
+
+  test('earlier, and before any screen, the update system still gets it, to leave a broken update', async () => {
+    now += 60_000;
+    handler(failure(), true);
+    await settle();
+    expect(before).toHaveBeenCalledTimes(1);
+    onLateError(show);
+    now += ERROR_SCREEN_AFTER_MS - 1;
+    handler(failure(), true);
+    await settle();
+    expect(before).toHaveBeenCalledTimes(2);
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  test('on iPhone the app still closes, as before', async () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
+    onLateError(show);
+    now += 60_000;
+    handler(failure(), true);
+    await settle();
+    expect(before).toHaveBeenCalledTimes(1);
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  test('something thrown that is not an error still shows the screen', () => {
+    onLateError(show);
+    now += ERROR_SCREEN_AFTER_MS;
+    handler('text', true);
+    expect(show).toHaveBeenCalledWith(expect.any(Error));
+  });
 });
 
 test('a report that cannot be sent is not a second error', async () => {

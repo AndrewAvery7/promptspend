@@ -89,6 +89,38 @@ export async function reportError(error: unknown, kind: ErrorReport['kind']): Pr
   }
 }
 
+/**
+ * How long after the first screen an uncaught error on Android gets the error
+ * screen instead of the system's own handling.
+ *
+ * On Android, expo-updates takes over the handling of such an error, and stops
+ * doing so 10 seconds after the first screen appears without giving it back:
+ * the app then neither closes nor recovers, and stays blank. Before that it
+ * must see the error, because it uses it to leave a broken update. 7 seconds,
+ * plus the 1.5 a report may take, stays inside its 10.
+ */
+export const ERROR_SCREEN_AFTER_MS = 7_000;
+
+let firstScreenAt: number | null = null;
+let showErrorScreen: ((error: Error) => void) | null = null;
+
+/** Called by the root layout once it is on screen. Returns how to stop. */
+export function onLateError(show: (error: Error) => void): () => void {
+  firstScreenAt ??= performance.now();
+  showErrorScreen = show;
+  return () => {
+    if (showErrorScreen === show) showErrorScreen = null;
+  };
+}
+
+function needsErrorScreen(): boolean {
+  return (
+    Platform.OS === 'android' &&
+    firstScreenAt !== null &&
+    performance.now() - firstScreenAt >= ERROR_SCREEN_AFTER_MS
+  );
+}
+
 interface GlobalErrors {
   getGlobalHandler: () => (error: unknown, isFatal?: boolean) => void;
   setGlobalHandler: (handler: (error: unknown, isFatal?: boolean) => void) => void;
@@ -123,6 +155,13 @@ export function reportCrashes(): void {
       previous(error, isFatal);
       return;
     }
+    // Here Android would not close the app but leave it blank.
+    if (needsErrorScreen()) {
+      void reportError(error, 'screen');
+      // Nobody listens while the error screen is already up: nothing to add.
+      showErrorScreen?.(error instanceof Error ? error : new Error('Unknown error'));
+      return;
+    }
     const timeUp = new Promise((resolve) => setTimeout(resolve, SEND_WITHIN_MS));
     void Promise.race([reportError(error, 'crash'), timeUp]).then(() =>
       previous(withoutMessage(error), isFatal),
@@ -133,4 +172,6 @@ export function reportCrashes(): void {
 export function resetErrorReportsForTests(): void {
   sent = new Set();
   currentPath = '/';
+  firstScreenAt = null;
+  showErrorScreen = null;
 }

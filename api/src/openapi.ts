@@ -288,10 +288,29 @@ export function openApiDocument(origin: string): unknown {
         properties: {
           kind: { type: 'string', enum: ['tiktoken', 'approx'] },
           encoding: { type: 'string', description: 'With kind tiktoken: the encoding to use.' },
-          charsPerToken: { type: 'number', description: 'With kind approx: average characters per token.' },
+          charsPerToken: {
+            type: 'number',
+            description:
+              'With kind approx: average characters per token. Where proseCharsPerToken and codeCharsPerToken are given, a middle figure for mixed text, for when the text itself is not read.',
+          },
+          proseCharsPerToken: {
+            type: 'number',
+            description: 'With kind approx, where it was measured: characters per token of plain English.',
+          },
+          codeCharsPerToken: {
+            type: 'number',
+            description:
+              'With kind approx, where it was measured: characters per token of source code and JSON.',
+          },
           cjkCharsPerToken: {
             type: 'number',
-            description: 'With kind approx: the same for Chinese, Japanese and Korean text.',
+            description:
+              'With kind approx: the same for Chinese characters and punctuation, and for Japanese when japaneseCharsPerToken is absent.',
+          },
+          japaneseCharsPerToken: {
+            type: 'number',
+            description:
+              'With kind approx, where it was measured: the same for the Chinese-script and kana characters of a text that contains kana.',
           },
           note: { type: 'string', description: 'Where the estimate comes from.' },
         },

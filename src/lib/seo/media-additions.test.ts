@@ -45,6 +45,19 @@ describe('mediaAdditions', () => {
     expect(media[1]!.price).toMatch(/^(from )?\$[\d.]+ per second of video$/);
   });
 
+  it('keeps the price a model arrived with when it is given one', () => {
+    const listed = {
+      images: new Map([
+        [newImage.model.id, { prices: newImage.model.prices.map((p) => ({ ...p, usd: 0.5 })) }],
+      ]),
+      video: new Map(),
+    };
+    expect(mediaAdditions(images, video, LEDGER, listed).map((m) => m.price)).toEqual([
+      '$0.50 per image',
+      media[1]!.price,
+    ]);
+  });
+
   it('leaves out a page the ledger has not recorded', () => {
     expect(mediaAdditions(images, video, {})).toEqual([]);
   });

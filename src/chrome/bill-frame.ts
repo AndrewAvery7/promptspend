@@ -120,7 +120,7 @@ function drawnTable(doc: Document, { caption, head, rows }: BillTable): HTMLElem
   const table = doc.createElement('table');
   table.append(element(doc, 'caption', caption, 'cap'));
   // Amounts line up on the right, as on the other tables; anything in words wraps.
-  const amount = (at: number): boolean => rows.every((cells) => /^[$\d]/.test(cells[at]!));
+  const amount = (at: number): boolean => rows.every((cells) => /^(?:under )?[$\d]/.test(cells[at]!));
   const row = (tag: string, cells: string[]): HTMLElement => {
     const tr = doc.createElement('tr');
     tr.append(...cells.map((text, at) => element(doc, tag, text, amount(at) ? 'num' : '')));

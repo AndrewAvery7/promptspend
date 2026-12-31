@@ -1,16 +1,21 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import * as Linking from 'expo-linking';
+import { Component, type ReactNode } from 'react';
+import { Text } from 'react-native';
 
-import { AppErrorBoundary, ScreenErrorBoundary } from '@/components/ErrorScreen';
-import { reportError } from '@/lib/errorReports';
+import { AppErrorBoundary, LateErrors, ScreenErrorBoundary } from '@/components/ErrorScreen';
+import { onLateError, reportError } from '@/lib/errorReports';
 import { DurableLaunchStore } from '@/state/durableLaunchStore';
 
 const mockNavigate = jest.fn();
 const mockReset = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: mockNavigate }) }));
 jest.mock('expo-linking', () => ({ openURL: jest.fn() }));
-jest.mock('@/lib/errorReports', () => ({ reportError: jest.fn(async () => undefined) }));
+jest.mock('@/lib/errorReports', () => ({
+  onLateError: jest.fn(() => () => undefined),
+  reportError: jest.fn(async () => undefined),
+}));
 jest.mock('@/state/useLaunchState', () => ({ useLaunchState: () => ({ resetScenario: mockReset }) }));
 
 const error = new Error('my private prompt');
@@ -60,4 +65,37 @@ test('gives the address when no mail app opens', async () => {
   const screen = await render(<AppErrorBoundary error={error} retry={async () => undefined} />);
   await fireEvent.press(screen.getByRole('button', { name: 'Email support' }));
   await waitFor(() => expect(screen.getByText(/info@promptspend\.com/)).toBeTruthy());
+});
+
+test('an error outside any screen brings up the whole-app screen, and Try again brings the app back', async () => {
+  // What Expo Router does with the root layout's exported boundary.
+  class Root extends Component<{ children: ReactNode }, { error: Error | null }> {
+    state = { error: null as Error | null };
+    static getDerivedStateFromError(caught: Error) {
+      return { error: caught };
+    }
+    render() {
+      return this.state.error ? (
+        <AppErrorBoundary error={this.state.error} retry={async () => this.setState({ error: null })} />
+      ) : (
+        this.props.children
+      );
+    }
+  }
+  const quiet = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  const screen = await render(
+    <Root>
+      <LateErrors />
+      <Text>The app</Text>
+    </Root>,
+  );
+  expect(screen.getByText('The app')).toBeTruthy();
+  const show = jest.mocked(onLateError).mock.calls[0][0];
+  await act(async () => show(error));
+  expect(screen.getByRole('header', { name: 'This screen ran into a problem' })).toBeTruthy();
+  expect(screen.queryByText('The app')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+  expect(screen.getByText('The app')).toBeTruthy();
+  expect(onLateError).toHaveBeenCalledTimes(2);
+  quiet.mockRestore();
 });

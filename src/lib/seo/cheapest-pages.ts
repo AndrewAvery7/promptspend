@@ -18,7 +18,7 @@ import { formatCount, formatDay, formatMoney } from '../engine/format';
 import { DEFAULT_SCENARIO, encodeScenario } from '../url/scenario';
 import type { Model, PricingCatalog } from '../pricing/types';
 import { offPeak } from './figures';
-import { WORKLOAD_PROFILES } from './workloads';
+import { EXAMPLE_WORKLOADS, type ExampleWorkloadId } from '../example-workloads';
 import type { PageSet } from './pages';
 import {
   absolute,
@@ -64,10 +64,9 @@ export interface Job {
   savingNote: string;
 }
 
-function profile(id: string): { workload: Workload; perDay: number } {
-  const found = WORKLOAD_PROFILES.find((entry) => entry.id === id);
-  if (!found) throw new Error(`no workload profile "${id}"`);
-  return { workload: found.workload, perDay: found.scale.conversationsPerDay };
+function profile(id: ExampleWorkloadId): { workload: Workload; perDay: number } {
+  const { workload, conversationsPerDay } = EXAMPLE_WORKLOADS[id];
+  return { workload, perDay: conversationsPerDay };
 }
 
 export const JOBS: readonly Job[] = [
@@ -158,8 +157,7 @@ export const JOBS: readonly Job[] = [
     slug: 'document-search',
     name: 'document search (RAG)',
     label: 'Document search (RAG)',
-    workload: { systemTokens: 500, userTokens: 6_000, outputTokens: 500, turns: 1 },
-    perDay: 5_000,
+    ...profile('document-search'),
     unit: 'question',
     units: 'questions',
     per: 1_000,
@@ -186,8 +184,7 @@ export const JOBS: readonly Job[] = [
     slug: 'high-volume-classification',
     name: 'high-volume classification',
     label: 'High-volume classification',
-    workload: { systemTokens: 400, userTokens: 300, outputTokens: 20, turns: 1 },
-    perDay: 100_000,
+    ...profile('classification'),
     unit: 'item',
     units: 'items',
     per: 1_000,
@@ -547,8 +544,6 @@ ${others.map((other) => `          <li><a href="${escapeHtml(href(ctx, other.pat
 export function renderCheapestIndex(
   pages: readonly JobPage[],
   ctx: RenderContext,
-  /** The page comparing price sites, once it is published. */
-  priceSites: string | null = null,
   /** Quality and speed beside the price: empty until it may be published. */
   quality = '',
 ): string {
@@ -599,12 +594,7 @@ ${pages
         <p>
           Put your own token counts in <a href="${escapeHtml(href(ctx, '/'))}">the calculator</a>, or see
           <a href="${escapeHtml(href(ctx, '/models/'))}">every model by price</a>.
-        </p>${
-          priceSites
-            ? `
-        <p>To check a price somewhere else, see <a href="${escapeHtml(href(ctx, priceSites))}">other LLM price sites, compared</a>.</p>`
-            : ''
-        }
+        </p>
       </main>`;
   const description =
     'The cheapest LLM API for a coding agent, a support chatbot, summarizing, document search and classification, ranked by regular list price.';

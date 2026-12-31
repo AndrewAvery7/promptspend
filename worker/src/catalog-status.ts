@@ -6,6 +6,7 @@
  */
 
 import { isSyncStatus } from '../../packages/core/src/pricing/health';
+import type { MediaRowBase } from '../../packages/core/src/media/shared';
 import type { PricingCatalog } from '../../packages/core/src/pricing/types';
 import type { Rates } from './changes';
 import type { Env } from './env';
@@ -16,8 +17,11 @@ export interface EndingPromotion {
   displayName: string;
   /** Its last day, `YYYY-MM-DD`. */
   until: string;
-  now: Rates;
-  standard: Rates;
+  /** A text model's rates per 1M tokens, with the promotion and without. */
+  now?: Rates;
+  standard?: Rates;
+  /** An image or video model's discount instead, in whole percent. */
+  off?: number;
 }
 
 const SOON_DAYS = 14;
@@ -28,15 +32,39 @@ export async function readEndingPromotions(
   now: Date,
   fetchImpl: typeof fetch = fetch,
 ): Promise<EndingPromotion[]> {
-  try {
-    const response = await fetchImpl(env.CATALOG_URL, { signal: AbortSignal.timeout(10_000) });
-    if (!response.ok) return [];
-    const { models } = (await response.json()) as PricingCatalog;
-    const today = now.toISOString().slice(0, 10);
-    const limit = new Date(now.getTime() + SOON_DAYS * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-    return models
-      .flatMap(({ id, displayName, pricing: { intro, input, output } }) =>
-        intro && intro.until >= today && intro.until <= limit
+  const today = now.toISOString().slice(0, 10);
+  const limit = new Date(now.getTime() + SOON_DAYS * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const soon = (intro: { until: string }) => intro.until >= today && intro.until <= limit;
+
+  // The digest is worth sending without this part, or with only some of it.
+  const read = async <C>(file: string, pick: (catalog: C) => EndingPromotion[]) => {
+    try {
+      const response = await fetchImpl(new URL(file, env.CATALOG_URL), {
+        signal: AbortSignal.timeout(10_000),
+      });
+      return response.ok ? pick((await response.json()) as C) : [];
+    } catch {
+      return [];
+    }
+  };
+  const media = ({ models }: { models: MediaRowBase[] }) =>
+    models.flatMap(({ id, displayName, status, intro }) =>
+      intro && status !== 'deprecated' && soon(intro)
+        ? [
+            {
+              modelId: id,
+              displayName,
+              until: intro.until,
+              off: Math.round((1 - intro.factor) * 100),
+            },
+          ]
+        : [],
+    );
+
+  const found = await Promise.all([
+    read<PricingCatalog>('pricing.json', ({ models }) =>
+      models.flatMap(({ id, displayName, pricing: { intro, input, output } }) =>
+        intro && soon(intro)
           ? [
               {
                 modelId: id,
@@ -47,12 +75,14 @@ export async function readEndingPromotions(
               },
             ]
           : [],
-      )
-      .sort((a, b) => a.until.localeCompare(b.until) || a.displayName.localeCompare(b.displayName));
-  } catch {
-    // The digest is worth sending without this part.
-    return [];
-  }
+      ),
+    ),
+    read('images.json', media),
+    read('video.json', media),
+  ]);
+  return found
+    .flat()
+    .sort((a, b) => a.until.localeCompare(b.until) || a.displayName.localeCompare(b.displayName));
 }
 
 export interface CatalogStatus {

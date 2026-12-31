@@ -7,7 +7,7 @@
  * has not finished in time is given up rather than waited for.
  */
 import type { Model } from '@/lib/pricing/types';
-import { countWith, type ExactCount, type TokenCount } from './describe';
+import { countWith, type Estimate, type ExactCount, type TokenCount } from './describe';
 import type { Encoding } from './encoder';
 
 export interface CountRequest {
@@ -79,6 +79,7 @@ function countInWorker(text: string, encoding: Encoding): Promise<ExactCount> {
   });
 }
 
-export function countTokens(text: string, model: Model): Promise<TokenCount> {
-  return countWith(countInWorker, text, model);
+/** `estimate` is `estimated` from `./estimated` on a page that shows the estimate. */
+export function countTokens(text: string, model: Model, estimate?: Estimate): Promise<TokenCount> {
+  return countWith(countInWorker, text, model, estimate);
 }

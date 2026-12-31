@@ -86,18 +86,26 @@ At about 11 visits a day, daily changes in these numbers are mostly noise. Judge
 
 ## Day-59 checkpoint, 2026-12-27
 
-Recorded on 2026-12-29, two days late. The six measures all come from Search Console and Bing Webmaster Tools, which only the owner can open, so their column is empty until those numbers are read. The rest was read from the live site and public tools that day. **No hypothesis is judged yet.**
+Recorded on 2026-12-29, two days late. The Search Console figures were read on 2026-12-30, in the promptspend.com domain property. Bing Webmaster Tools was not read. **No hypothesis is judged yet**: that is for day 90.
 
-| Measure                          | Day 0 (2026-10-29) | Day 59         | Day-90 pass mark |
-| -------------------------------- | ------------------ | -------------- | ---------------- |
-| H1 Indexed pages                 | 161                | Not read yet   | 200 or more      |
-| H2 Discovered, not indexed       | 47                 | Not read yet   | 25 or fewer      |
-| H3 Alternate page with canonical | 118                | Not read yet   | 60 or fewer      |
-| H4 Impressions, latest 28 days   | 12                 | Not read yet   | 100 or more      |
-| H5 Clicks, latest 28 days        | 0                  | Not read yet   | 5 or more        |
-| H6 Referring domains             | 24 (Bing alone)    | Not read yet   | 35 or more       |
-| Addresses in the sitemaps        | 403 in 6 files     | 605 in 8 files | None set         |
-| Ahrefs Domain Rating             | Not recorded       | 10             | None set         |
+| Measure                          | Day 0 (2026-10-29) | Day 59                                 | Day-90 pass mark |
+| -------------------------------- | ------------------ | -------------------------------------- | ---------------- |
+| H1 Indexed pages                 | 161                | 291                                    | 200 or more      |
+| H2 Discovered, not indexed       | 47                 | 299                                    | 25 or fewer      |
+| H3 Alternate page with canonical | 118                | 14                                     | 60 or fewer      |
+| H4 Impressions, latest 28 days   | 12                 | 69                                     | 100 or more      |
+| H5 Clicks, latest 28 days        | 0                  | 1                                      | 5 or more        |
+| H6 Referring domains, Bing       | 24                 | not read (needs the Microsoft sign-in) | 35 or more, both |
+| H6 Linking sites, Search Console | Not recorded       | 7                                      | 35 or more, both |
+| Addresses in the sitemaps        | 403 in 6 files     | 605 in 8 files                         | None set         |
+| Ahrefs Domain Rating             | Not recorded       | 10                                     | None set         |
+
+The rest of what Search Console showed on 2026-12-30:
+
+- **Not indexed: 433.** Discovered, not indexed 299; crawled, not indexed 107; alternate page with proper canonical tag 14; redirect error 8; page with redirect 4; blocked by robots.txt 1; not found (404) 0.
+- **By sitemap.** `sitemap.xml` (the index, 604 pages discovered): 285 indexed, 303 not. `sitemap-images.xml` (70 discovered): 0 indexed, 70 not.
+- **Search, last 28 days, web:** 1 click, 69 impressions, 1.4% click rate, average position 11.
+- **External links: 11 from 7 sites.** ai.tn 3, github.com 3, and one each from glama.ai, mcp-marketplace.io, mcpservers.org, odel.app and promptspend.dev (our own developer site).
 
 Addresses by sitemap, day 0 then 2026-12-29: comparisons 229, 155; models 126, 222; providers 16, 24; free tiers 16, 24; site pages 13, 22; writing 3, 10; image models none, 70; video models none, 78.
 
@@ -132,20 +140,6 @@ Text to paste:
 - **License:** MIT
 - **List line:** `- [AndrewAvery7/promptspend](https://github.com/AndrewAvery7/promptspend) 📇 ☁️ - LLM API prices with a source and a confirmation date on every figure; estimate a bill or find a cheaper model.`
 
-## Sites we watch
-
-Other places people look up an LLM price, read on 2026-12-29. Check them each quarter for what they do better.
-
-| Site                                                  | Why it matters                                                                                                                                                                                     |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [AI Pricing Guru](https://www.aipricing.guru/)        | The closest to us: daily updates, a source per price, a public change log, a free API, and calculators for plans and self-hosting. Its data is CC BY 4.0 and it has its own page on how to cite it |
-| [Price Per Token](https://pricepertoken.com/)         | More models, several hosts for each, and an MCP server                                                                                                                                             |
-| [Artificial Analysis](https://artificialanalysis.ai/) | Its own speed and quality tests                                                                                                                                                                    |
-| [OpenRouter](https://openrouter.ai/models)            | The real price for anyone who buys through it                                                                                                                                                      |
-| [LiteLLM](https://models.litellm.ai/)                 | The file many tools read, and our own feed                                                                                                                                                         |
-| [llm-prices.com](https://www.llm-prices.com/)         | A simple calculator with dated history                                                                                                                                                             |
-| [models.dev](https://models.dev/)                     | An open list with model features, kept by contributors                                                                                                                                             |
-
 ## Change log
 
 Every deploy, report, outreach message and setting change that could move these numbers gets a line here, dated, in the same pull request. Newest first.
@@ -154,7 +148,7 @@ Every deploy, report, outreach message and setting change that could move these 
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-30 | Three new pages in the sitemap: `/speech-to-text/`, `/text-to-speech/` and `/reranking/` (vendor prices and a month's bill). Linked from the topic map, the image and video price pages and `/cheapest/document-search/`. No title, address or held list changed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | 2026-12-29 | Two new pages in the sitemap: `/check-a-bill/` (price a real usage file in the browser) and `/embed/` (price tables other sites can show, as pictures). Model pages for 14 models gain "Where to buy it" (other companies' prices), and `/cheapest/document-search/` gains embedding prices. No title, address or held list changed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| 2026-12-29 | **Pages for questions people search, and pages worth citing.** (1) `/cheapest/` and five job pages rank every current model by what the job costs. (2) `/price-index/`: a monthly middle price for flagship and budget models since August, six facts with their own address, a chart to embed, CSV and JSON. (3) `/subscription-or-api/`: break-even sessions a month for each main coding plan; plan prices live in `data/plans.json`, and the build warns after 45 days without a new reading. (4) Three articles: why an OpenAI bill goes up, Claude against GPT per million tokens, what a coding agent costs a day. Every figure is worked out from the catalog on each build. (5) A comparison of price sites is written but switched off (`PUBLISH_PRICE_SITES` in `price-sites-page.ts`) until Andrew approves it. |
+| 2026-12-29 | **Pages for questions people search, and pages worth citing.** (1) `/cheapest/` and five job pages rank every current model by what the job costs. (2) `/price-index/`: a monthly middle price for flagship and budget models since August, six facts with their own address, a chart to embed, CSV and JSON. (3) `/subscription-or-api/`: break-even sessions a month for each main coding plan; plan prices live in `data/plans.json`, and the build warns after 45 days without a new reading. (4) Three articles: why an OpenAI bill goes up, Claude against GPT per million tokens, what a coding agent costs a day. Every figure is worked out from the catalog on each build. (5) A page comparing price sites was written in December 2026 and withdrawn before publication at the owner's decision. Not published. |
 | 2026-12-29 | New trust pages: `/terms/`, `/accessibility/`, `/accuracy/` (scoreboard counted at build time) and `/cost-math/` (free test set, `data/cost-math-tests.json`), all in `sitemap-site.xml`; `/privacy/` rewritten; `/about/`, `/support/`, `/corrections/` and `/data/` link to them. No tag, title or existing address changed. Day-59 checkpoint recorded above, waiting on Search Console numbers                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | 2026-12-29 | **Featured comparisons by rule, live prices in articles.** (1) `featured-pairs.ts` picks the 30 on every build; the five pairs with the retired Gemini 4 Argon gave way to five current ones. (2) Every comparison of two current models carries the verdict per workload. (3) The two cost articles take their price tables from the catalog, and the build warns about retired models and ended offers in articles. No page, title or held list changed; `npm run review:held-comparisons` is ready for the 2027-01-27 checkpoint. See `PAGES.md`                                                                                                                                                                                                                                                                         |
 | 2026-12-29 | New family page `/models/gpt-5-6/` for "gpt-5.6 pricing", which was a 404: in the sitemap, linked from its three members. Image, video, free-tier and cover-less article pages get share images of their own. Prices and dates written one way on every generated page, which changes the words of nearly every page once without moving any `lastmod`. The three list-page headings (SEO-11) are held until after the day-90 review so they do not blur it                                                                                                                                                                                                                                                                                                                                                                 |

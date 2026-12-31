@@ -69,6 +69,7 @@ const IMAGE_FILE_READERS = new Set([
   // the app's own no-mixing line (apps/mobile/src/lib/__tests__/imageNoMixing-test.ts).
   'apps/mobile/src/data/imageCatalog.ts',
   'apps/mobile/src/data/__tests__/imageCatalog-test.ts',
+  'apps/mobile/src/data/__tests__/alertMediaModels-test.ts',
   'apps/mobile/src/lib/__tests__/imageNoMixing-test.ts',
   // These check that released apps can read each published file. They look
   // at one catalog at a time and never use a price.
@@ -77,6 +78,14 @@ const IMAGE_FILE_READERS = new Set([
   // prices and dates. It never compares one section's price with another's.
   'src/lib/seo/written-style.test.ts',
   'packages/core/src/pricing/tolerant.test.ts',
+  // Price alerts tell image and video news beside text news, each in its own unit.
+  'scripts/notify-alerts.ts',
+  // The alert sign-up lists models to follow. It reads names, never a price.
+  'src/lib/alerts/media-models.ts',
+  // The weekly email's "promotions ending soon" reads each file's end dates.
+  'worker/src/catalog-status.ts',
+  'worker/src/catalog-status.test.ts',
+  'src/components/AlertsPanel.test.tsx',
 ]);
 
 /** Every text tool, by the file that loads its prices. Each must read pricing.json. */

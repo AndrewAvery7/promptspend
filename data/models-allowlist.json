@@ -340,8 +340,11 @@
       "tokenizer": {
         "kind": "approx",
         "charsPerToken": 3.6,
-        "cjkCharsPerToken": 1.5,
-        "note": "Estimate — Anthropic's tokenizer is server-side; ratio calibrated on English prose"
+        "proseCharsPerToken": 4.45,
+        "codeCharsPerToken": 2.82,
+        "cjkCharsPerToken": 0.88,
+        "japaneseCharsPerToken": 1.07,
+        "note": "Estimate — Anthropic's tokenizer is server-side. Characters per token, measured 2026-12-30: plain English 4.45, code and JSON 2.82, Chinese 0.88, Japanese 1.07. 3.6 is a middle figure for mixed text, used where the text is too short to tell"
       },
       "capabilities": { "reasoning": true, "vision": true }
     },
@@ -352,8 +355,11 @@
       "tokenizer": {
         "kind": "approx",
         "charsPerToken": 2.8,
-        "cjkCharsPerToken": 1.15,
-        "note": "Estimate — Anthropic's tokenizer is server-side; our older Claude ratio, adjusted for the roughly 30% more tokens Anthropic reports for Claude 4.7 and later"
+        "proseCharsPerToken": 3.3,
+        "codeCharsPerToken": 2.21,
+        "cjkCharsPerToken": 0.88,
+        "japaneseCharsPerToken": 1.07,
+        "note": "Estimate — Anthropic's tokenizer is server-side. Characters per token, measured 2026-12-30: plain English 3.30, code and JSON 2.21, Chinese 0.88, Japanese 1.07. 2.8 is a middle figure for mixed text, used where the text is too short to tell"
       },
       "capabilities": { "reasoning": true, "vision": true }
     },

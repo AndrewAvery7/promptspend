@@ -1,7 +1,10 @@
 name: Check the Claude token ratios
 # The calculator estimates Claude tokens from the number of characters, with one
 # pair of ratios up to Claude 4.6 and a denser pair from 4.7. Once a month this has
-# Anthropic count four fixed texts on a model from each group and compares.
+# Anthropic count a set of fixed texts on a model from each group and compares.
+#
+# Four figures are judged, each on its own texts taken together: plain English,
+# code and JSON, Chinese, Japanese. The mix of the first two is shown only.
 #
 # Counting is free. A ratio more than 5% off goes into one issue, "Claude token
 # ratios differ from a measurement", which closes itself when the ratios are back

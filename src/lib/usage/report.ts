@@ -2,6 +2,7 @@
 import { formatDay, formatGap, formatMoney, formatTokens } from '../engine/format';
 import { effectivePricing, promoAssumption } from '../engine/cost';
 import type { Catalog } from '../pricing/catalog';
+import { amountsThatAddUp, printedValue, type PrintedAmount } from './add-up';
 import { checkUsage, type Alternative, type CheckedBill } from './check';
 import { readNumber } from './number';
 import type { ParsedUsage } from './parse';
@@ -73,6 +74,21 @@ export function billReport(
   if (bill.unknown.length > 0)
     facts.push(`Not in the total, because we do not list them: ${bill.unknown.join(', ')}.`);
 
+  const lineCosts = amountsThatAddUp(
+    bill.lines.map(({ expected }) => expected),
+    bill.expected,
+  );
+  /**
+   * "about " when the amounts in the table, added up, miss this figure: each
+   * alternative prints to its own precision, so only the bill's rows are made to add up.
+   */
+  const about = (figure: number, costOf: (other: Alternative) => number): string => {
+    const sum = bill.lines.reduce((so, { cheapest }, at) => {
+      const row = lineCosts[at]!;
+      return so + (cheapest ? beside(costOf(cheapest), row).value : row.value);
+    }, 0);
+    return Math.abs(sum - printedValue(figure)) < 1e-9 ? '' : 'about ';
+  };
   const swapped = bill.lines.reduce((sum, { expected, cheapest }) => sum + (cheapest?.cost ?? expected), 0);
   const swappedAfter = bill.lines.reduce(
     (sum, { expected, cheapest }) => sum + (cheapest?.promo?.after ?? cheapest?.cost ?? expected),
@@ -80,13 +96,17 @@ export function billReport(
   );
   if (swapped < bill.expected)
     facts.push(
-      `With each model swapped for its cheapest alternative below, the same tokens come to ${formatMoney(swapped)}${
+      `With each model swapped for its cheapest alternative below, the same tokens come to ${about(swapped, ({ cost }) => cost)}${formatMoney(swapped)}${
         swappedAfter > swapped
-          ? ` today, and ${formatMoney(swappedAfter)} once the promotional prices marked there end`
+          ? ` today, and ${about(swappedAfter, ({ cost, promo }) => promo?.after ?? cost)}${formatMoney(swappedAfter)} once the promotional prices marked there end`
           : ''
       }.`,
     );
-  const tier = tierNote(bill);
+  const tierCosts = amountsThatAddUp(
+    bill.tiers.map(({ expected }) => expected),
+    bill.expected,
+  );
+  const tier = tierNote(bill, tierCosts);
   const verdict =
     billed === null
       ? null
@@ -100,11 +120,11 @@ export function billReport(
     {
       caption: 'What each model should have cost',
       head: ['Model', 'Tokens', 'Expected cost', 'Cheapest alternative'],
-      rows: bill.lines.map(({ model, line, tokens, expected, cheapest }) => [
+      rows: bill.lines.map(({ model, line, tokens, cheapest }, at) => [
         `${model.displayName}${line.batch ? ' (batch)' : ''}`,
         formatTokens(tokens).replace(' tok', ''),
-        formatMoney(expected),
-        cheapest ? `${cheapest.model.displayName}, ${priceOf(cheapest)}` : 'None cheaper',
+        lineCosts[at]!.text,
+        cheapest ? `${cheapest.model.displayName}, ${priceOf(cheapest, lineCosts[at])}` : 'None cheaper',
       ]),
     },
   ];
@@ -112,7 +132,7 @@ export function billReport(
     tables.push({
       caption: 'The same total, by OpenAI service tier',
       head: ['Service tier', 'At list price'],
-      rows: bill.tiers.map(({ name, expected }) => [name, formatMoney(expected)]),
+      rows: bill.tiers.map(({ name }, at) => [name, tierCosts[at]!.text]),
     });
   if (bill.alternatives.length > 0)
     tables.push({
@@ -142,18 +162,33 @@ export function billReport(
           ({ model }) =>
             `${promoAssumption(model)} Usage from before the promotion was billed at another price.`,
         ),
-      ...bill.lines
-        .filter((line) => line.notes.length > 0)
-        .map(({ model, notes }) => `${model.displayName}: ${notes.join('; ')}.`),
+      // Once each: a model billed at two tiers has two lines.
+      ...new Set(
+        bill.lines
+          .filter((line) => line.notes.length > 0)
+          .map(({ model, notes }) => `${model.displayName}: ${notes.join('; ')}.`),
+      ),
     ],
   };
 }
 
+/**
+ * An alternative's cost as it prints beside `row`, the amount it replaces. It is
+ * only offered when it costs less, so it never prints as more: $1.30 next to a
+ * $1.40 row printed "$1" says "$1" too.
+ */
+function beside(dollars: number, row: PrintedAmount): PrintedAmount {
+  const value = printedValue(dollars);
+  return row.value > 0 && value > row.value ? row : { text: formatMoney(dollars), value };
+}
+
 /** What an alternative costs, and what it goes to when a promotional price ends. */
-const priceOf = ({ cost, promo }: Alternative): string =>
-  `${formatMoney(cost)}${
-    promo ? ` (promotional price until ${formatDay(promo.until)}; then ${formatMoney(promo.after)})` : ''
+function priceOf({ cost, promo }: Alternative, row?: PrintedAmount): string {
+  const print = (dollars: number): string => (row ? beside(dollars, row).text : formatMoney(dollars));
+  return `${print(cost)}${
+    promo ? ` (promotional price until ${formatDay(promo.until)}; then ${print(promo.after)})` : ''
   }`;
+}
 
 /** Tiers priced here as they are billed: standard rates, or the batch rates we hold. */
 const PRICED_TIERS = new Set(['default', 'standard', 'batch', 'flex']);
@@ -165,14 +200,20 @@ const PRICED_TIERS = new Set(['default', 'standard', 'batch', 'flex']);
  * incentive tier" in the usage and not as a cost. It does not name the value
  * the export writes, so this says what the page says and lets the reader judge.
  */
-function tierNote({ tiers, expected }: CheckedBill): string | null {
+function tierNote({ tiers, expected }: CheckedBill, printed: PrintedAmount[]): string | null {
   const said: string[] = [];
-  for (const { name, expected: cost } of tiers) {
+  for (const [at, { name, expected: cost }] of tiers.entries()) {
     if (PRICED_TIERS.has(name) || cost === 0) continue;
+    // The figures in the table by tier, so the note and the table cannot disagree.
+    const amount = printed[at]!.text;
+    const left = printedValue(expected) - printed[at]!.value;
+    // Nothing left as printed: every other tier is free, or says "under $1" itself.
+    const others = printed.filter((row, other) => other !== at && row.text !== '$0');
+    const rest = left > 0 ? formatMoney(left) : (others[0]?.text ?? '$0');
     said.push(
       name === 'incentivized-tier'
-        ? `${formatMoney(cost)} of the ${formatMoney(expected)} is on rows OpenAI marks “${name}”. OpenAI’s help pages say the free daily tokens it gives for sharing data are listed under an incentive tier and are not charged. Without those rows the total is ${formatGap(expected, cost)}.`
-        : `${formatMoney(cost)} of the ${formatMoney(expected)} is on rows OpenAI marks “${name}”. We priced them at standard rates, and OpenAI may charge another price for that tier.`,
+        ? `${amount} of the ${formatMoney(expected)} is on rows OpenAI marks “${name}”. OpenAI’s help pages say the free daily tokens it gives for sharing data are listed under an incentive tier and are not charged. Without those rows the total is ${rest}.`
+        : `${amount} of the ${formatMoney(expected)} is on rows OpenAI marks “${name}”. We priced them at standard rates, and OpenAI may charge another price for that tier.`,
     );
   }
   return said.length > 0 ? said.join(' ') : null;

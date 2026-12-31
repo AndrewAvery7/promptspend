@@ -9,7 +9,12 @@
 import { claudeRequestCost, NO_RATE, type ClaudeUsage } from '@/lib/claude-cost';
 import { formatMoney } from '@/lib/engine/format';
 import type { Pricing, TokenizerSpec } from '@/lib/pricing/types';
-import { estimateTokens } from '../../packages/core/src/tokenize/estimate';
+import {
+  characterMix,
+  estimateFromMix,
+  KIND_WORDS,
+  textKind,
+} from '../../packages/core/src/tokenize/estimate';
 
 /** A typed count as a whole number of tokens; anything unreadable is zero. */
 export function countOf(value: string): number {
@@ -65,11 +70,14 @@ export function initClaudeCalculator(doc: Document = document): void {
   function countText(): void {
     const spec = model.selectedOptions[0]?.dataset.tokenizer;
     if (!spec) return;
-    const tokens = estimateTokens(text.value, JSON.parse(spec) as TokenizerSpec);
+    const tokenizer = JSON.parse(spec) as TokenizerSpec;
+    const mix = characterMix(text.value);
+    const tokens = estimateFromMix(mix, tokenizer);
+    const kind = textKind(mix, tokenizer);
     el('cc-tokens').textContent =
       text.value === ''
         ? 'No text pasted.'
-        : `About ${tokens.toLocaleString('en-US')} tokens (an estimate), used as the fresh input below.`;
+        : `About ${tokens.toLocaleString('en-US')} tokens (an estimate${kind ? `, read as ${KIND_WORDS[kind]}` : ''}), used as the fresh input below.`;
     if (text.value !== '') input.value = String(tokens);
     update();
   }

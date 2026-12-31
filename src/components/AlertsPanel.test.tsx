@@ -312,6 +312,45 @@ describe('the model picker', () => {
     expect(within(emailCard).getByRole('checkbox', { name: /Claude Sonnet 5/ })).toBeInTheDocument();
   });
 
+  it('offers image and video models by name, and not the retired ones', async () => {
+    const list = (id: string, displayName: string, status = 'current') => ({
+      id,
+      displayName,
+      providerId: 'maker',
+      status,
+    });
+    const providers = [{ id: 'maker', name: 'Maker', country: 'DE' }];
+    handlers.push((url) => {
+      if (url.endsWith('data/images.json'))
+        return {
+          body: { providers, models: [list('maker-pic', 'Pic 1'), list('maker-old', 'Old', 'deprecated')] },
+        };
+      if (url.endsWith('data/video.json'))
+        return { body: { providers, models: [list('maker-clip', 'Clip 1')] } };
+      return undefined;
+    });
+    const user = userEvent.setup();
+    renderPanel();
+    const card = (await screen.findByLabelText('Email address')).closest('article')!;
+    await user.click(within(card).getByRole('radio', { name: /Just these/ }));
+
+    await user.click(await within(card).findByRole('checkbox', { name: /Pic 1.*Maker · image/ }));
+    expect(within(card).getByText(/1 of 40 selected/)).toBeInTheDocument();
+    expect(within(card).queryByRole('checkbox', { name: /Old/ })).not.toBeInTheDocument();
+    await user.type(within(card).getByLabelText('Filter the model list'), 'video');
+    expect(within(card).getByRole('checkbox', { name: /Clip 1/ })).toBeInTheDocument();
+    expect(within(card).queryByRole('checkbox', { name: /Claude/ })).not.toBeInTheDocument();
+  });
+
+  it('still offers the text models, and says so, when those lists cannot be read', async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    const card = (await screen.findByLabelText('Email address')).closest('article')!;
+    await user.click(within(card).getByRole('radio', { name: /Just these/ }));
+    expect(await within(card).findByText(/Image and video models could not be loaded/)).toBeInTheDocument();
+    expect(within(card).getByRole('checkbox', { name: /Claude Sonnet 5/ })).toBeInTheDocument();
+  });
+
   it('says so when nothing matches instead of showing an empty box', async () => {
     const user = userEvent.setup();
     renderPanel();

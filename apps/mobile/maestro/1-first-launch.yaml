@@ -7,7 +7,7 @@ name: First launch
     visible: 'What are you building\?'
     timeout: 60000
 # One tap from the welcome question to a cost.
-- tapOn: 'Customer support.*'
+- tapOn: 'Support chatbot.*'
 - extendedWaitUntil:
     visible: 'Live estimate\..*'
     timeout: 60000

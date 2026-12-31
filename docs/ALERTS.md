@@ -262,6 +262,18 @@ date, and mentions our own check only if that reading showed the standard price.
 An ending still in doubt after 14 days is dropped, with a warning in the run's
 log. The rule and its reasons are in `scripts/lib/promotion-end.ts`.
 
+**Image and video models are in the same message, in their own units.** A price per
+image or per second cannot be written as input and output per 1M tokens, so those
+changes carry a `media` part (`scripts/lib/notify-media.ts`, checked by
+`worker/src/changes.ts`) with each moved rate already in words. They come from the
+comparison `/changes/` uses, so a page and an email cannot disagree. A price that
+moved without `provenance.lastChanged` is announced as our own correction. A
+promotion is told apart from the price, which it does not move; one that ends by
+date is told from 12:00 UTC the day after, and not while its row is flagged. Unlike
+a text promotion, its end is not checked against the vendor's page first, so the
+message gives only the vendor's stated date. The phone app's own picker lists text
+models only, and saving there drops an image or video model followed on the website.
+
 **A run that fails loses nothing.** The baseline is the last _successful_ run, so
 a failed, cancelled or dropped run is caught up by the next one. The price sync
 starts the workflow after publishing; the Worker's sync watch starts it at 09:17
@@ -373,7 +385,7 @@ year.
 cd worker && npm test
 ```
 
-277 tests run inside workerd against a real D1, so the query layer
+284 tests run inside workerd against a real D1, so the query layer
 is exercised against genuine SQLite and the migrations are proved to apply. The
 full subscribe → confirm → change preferences → unsubscribe lifecycle is
 covered, as are signature rejection, replay rejection, CORS, and the SSRF

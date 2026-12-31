@@ -32,6 +32,10 @@ on:
     branches: [main]
     paths:
       - 'api/**'
+      # The calculator other sites frame: the API serves it, the source sits with the website's.
+      - 'src/lib/embed/**'
+      # The rules it and the API price by.
+      - 'packages/core/src/**'
       - 'worker/**'
       - 'updates/**'
       - '.github/scripts/pending-migrations.mjs'
@@ -81,7 +85,7 @@ jobs:
           fi
           changed=$(git diff --name-only "$BEFORE" "$AFTER")
           has() { printf '%s\n' "$changed" | grep -q "$1" && echo true || echo false; }
-          echo "api=$(has '^api/')" >> "$GITHUB_OUTPUT"
+          echo "api=$(has '^api/\|^src/lib/embed/\|^packages/core/src/')" >> "$GITHUB_OUTPUT"
           echo "worker=$(has '^worker/')" >> "$GITHUB_OUTPUT"
           echo "updates=$(has '^updates/')" >> "$GITHUB_OUTPUT"
           # A change to this workflow itself redeploys all of them, so editing

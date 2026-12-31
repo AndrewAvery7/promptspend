@@ -12,6 +12,8 @@
  */
 import { formatImagePrice, fromPrice as fromImagePrice } from '../images/estimate';
 import { formatVideoPrice, fromPrice as fromVideoPrice } from '../video/estimate';
+import type { ImageModel } from '../images/types';
+import type { VideoModel } from '../video/types';
 import { IMAGES_LAUNCHED, type ImagePageSet } from './image-pages';
 import type { PageLedger } from './ledger';
 import { VIDEO_LAUNCHED, type VideoPageSet } from './video-pages';
@@ -37,18 +39,44 @@ export interface MediaAddition {
   retired: boolean;
 }
 
-/** Every image and video model added since its section opened, oldest first. */
+/** "from $0.012 per image", or "$0.018 per image" when there is only one price. */
+export function imagePriceText(model: ImageModel): string {
+  const { usd } = fromImagePrice(model);
+  const one = model.prices.every((p) => p.usd === usd);
+  return `${one ? '' : 'from '}${formatImagePrice(usd)} per image`;
+}
+
+/** The same for video, per second. */
+export function videoPriceText(model: VideoModel): string {
+  const { usdPerSecond: usd } = fromVideoPrice(model);
+  const one = model.prices.every((p) => p.usdPerSecond === usd);
+  return `${one ? '' : 'from '}${formatVideoPrice(usd)} per second of video`;
+}
+
+/** A model's prices as they stood the day it was first listed, by id. */
+export interface ListedPrices {
+  images: ReadonlyMap<string, Pick<ImageModel, 'prices'>>;
+  video: ReadonlyMap<string, Pick<VideoModel, 'prices'>>;
+}
+
+/**
+ * Every image and video model added since its section opened, oldest first.
+ *
+ * With `listed`, each carries the price it arrived with, so a record of the
+ * past does not change when the price later does. Without it, today's price.
+ */
 export function mediaAdditions(
   images: Pick<ImagePageSet, 'models'>,
   video: Pick<VideoPageSet, 'models'>,
   ledger: PageLedger,
+  listed?: ListedPrices,
 ): MediaAddition[] {
   const out: MediaAddition[] = [];
   for (const { model, provider, path } of images.models) {
     const date = ledger[path]?.published;
     if (!date || date <= IMAGES_LAUNCHED) continue;
-    const { usd } = fromImagePrice(model);
-    const one = model.prices.every((p) => p.usd === usd);
+    const priced = { ...model, prices: listed?.images.get(model.id)?.prices ?? model.prices };
+    const { usd } = fromImagePrice(priced);
     out.push({
       kind: 'image',
       id: model.id,
@@ -58,7 +86,7 @@ export function mediaAdditions(
       date,
       usd,
       unit: 'image',
-      price: `${one ? '' : 'from '}${formatImagePrice(usd)} per image`,
+      price: imagePriceText(priced),
       releaseDate: model.releaseDate ?? null,
       retired: model.status === 'deprecated',
     });
@@ -66,8 +94,8 @@ export function mediaAdditions(
   for (const { model, provider, path } of video.models) {
     const date = ledger[path]?.published;
     if (!date || date <= VIDEO_LAUNCHED) continue;
-    const { usdPerSecond: usd } = fromVideoPrice(model);
-    const one = model.prices.every((p) => p.usdPerSecond === usd);
+    const priced = { ...model, prices: listed?.video.get(model.id)?.prices ?? model.prices };
+    const { usdPerSecond: usd } = fromVideoPrice(priced);
     out.push({
       kind: 'video',
       id: model.id,
@@ -77,7 +105,7 @@ export function mediaAdditions(
       date,
       usd,
       unit: 'second',
-      price: `${one ? '' : 'from '}${formatVideoPrice(usd)} per second of video`,
+      price: videoPriceText(priced),
       releaseDate: model.releaseDate ?? null,
       retired: model.status === 'deprecated',
     });

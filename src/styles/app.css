@@ -175,49 +175,6 @@ body.tour-active .main {
   max-width: 680px;
 }
 
-/* The three section cards above the hero (EstimateHero.tsx): Text, Images
- * and Video. One row of three at every width; at 375px each card is about
- * 110px, which the two short lines fit without wrapping a word. */
-.section-cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0 0 18px;
-  max-width: 560px;
-}
-.section-card {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--ink);
-  text-decoration: none;
-  font-size: 0.8rem;
-  line-height: 1.25;
-}
-.section-card strong {
-  font-size: 0.95rem;
-}
-.section-card span {
-  color: var(--muted);
-}
-a.section-card:hover {
-  border-color: var(--accent);
-}
-a.section-card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.section-card[aria-current='page'] {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-
 /* The links to single-question pages, below the estimator (HomeGuides.tsx). */
 .home-guides {
   margin-top: 28px;
@@ -738,9 +695,6 @@ a.section-card:focus-visible {
  * lets the copy's parts and the card share one column; the reading order in
  * the document stays the copy, then the card. */
 @media (max-width: 760px) {
-  .section-cards {
-    display: none;
-  }
   .hero {
     display: flex;
     flex-direction: column;
@@ -3833,8 +3787,7 @@ code {
  * and how a bar shows its length. */
 @media (forced-colors: active) {
   .country-toggle.is-on,
-  .mode-switch button[aria-pressed='true'],
-  .section-card[aria-current='page'] {
+  .mode-switch button[aria-pressed='true'] {
     outline: 2px solid Highlight;
     outline-offset: -3px;
   }

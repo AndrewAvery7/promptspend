@@ -43,8 +43,8 @@ describe('mobile pasted prompt inputs', () => {
     const claudeWorkload = workloadForModel(claude, inputs, manual);
     const gptWorkload = workloadForModel(gpt, inputs, manual);
 
-    // 2.8 characters per token on Claude 4.7 and later.
-    expect(claudeWorkload.systemTokens).toBe(1_286);
+    // 3.3 characters per token for plain text on Claude 4.7 and later.
+    expect(claudeWorkload.systemTokens).toBe(1_091);
     expect(gptWorkload.systemTokens).not.toBe(claudeWorkload.systemTokens);
     expect(claudeWorkload.userTokens).toBe(400);
     expect(claudeWorkload.outputTokens).toBe(900);

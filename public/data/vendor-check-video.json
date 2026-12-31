@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "section": "video",
-  "checkedAt": "2026-12-30T09:18:10.167Z",
+  "checkedAt": "2026-12-31T07:18:14.167Z",
   "confirmed": 34,
   "mismatched": 0,
   "unconfirmed": 0,
@@ -35,7 +35,7 @@
     {
       "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
       "ok": true,
-      "note": "652185 chars via markdown",
+      "note": "653044 chars via markdown",
       "modelIds": [
         "alibaba-wan3-0-video-prime",
         "alibaba-wan3-0-video",
@@ -52,7 +52,7 @@
     {
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "ok": true,
-      "note": "44862 chars via firecrawl",
+      "note": "44867 chars via firecrawl",
       "modelIds": [
         "bytedance-seedance-2-6",
         "bytedance-seedance-2-6-flash",
@@ -68,7 +68,7 @@
     {
       "url": "https://dev.meta.ai/models/muse-video",
       "ok": true,
-      "note": "5963 chars via fetch",
+      "note": "5970 chars via fetch",
       "modelIds": ["meta-muse-video-2"]
     },
     {

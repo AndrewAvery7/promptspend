@@ -81,7 +81,8 @@ import { CLAUDE_DEFAULTS, type ClaudeCalculatorInput } from './claude-calculator
 import type { NewestModel } from './newest-models';
 import { tokenizerAttributes, type TokenCounterInput } from './token-counter-page';
 import { FRAMING_CAVEAT } from '../tokenize';
-import type { ChangeRow, ChangesPageInput } from './changes-page';
+import type { ChangeRow, ChangesDay, ChangesPageInput } from './changes-page';
+import { departurePhrase, promotionPhrase } from './media-change';
 import { rateFigure, ratePhrase, writeDays, writeDaysInHtml } from './figures';
 import {
   BEFORE_DISCOUNTS,
@@ -753,7 +754,7 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
           </nav>
         </div>
         <div class="footer__badge">
-          <span class="footer__listed">Listed on</span>
+          <h2 class="footer__listed">Listed on</h2>
           <a href="https://sellwithboost.com/startups/promptspend" target="_blank" rel="noopener noreferrer">
             <picture>
               <source srcset="${escapeHtml(href(ctx, '/sellwithboost-dark.svg'))}" media="(prefers-color-scheme: dark)" />
@@ -845,19 +846,20 @@ ${input.appBand === false ? '' : appBand(ctx)}        <div class="footer__cols">
               <img src="${escapeHtml(href(ctx, '/evershipped-badge-light.svg'))}" alt="PromptSpend on Evershipped" width="190" height="40" loading="lazy" decoding="async" />
             </picture>
           </a>
-          <span class="footer__badge-break" aria-hidden="true"></span>
-          <a href="https://mcpservers.org/servers/andrewavery7/promptspend" target="_blank" rel="noopener noreferrer">
-            <img class="footer__badge-strip" src="${escapeHtml(href(ctx, '/mcpservers-badge.svg'))}" alt="PromptSpend listed on mcpservers.org" width="228" height="28" loading="lazy" decoding="async" />
-          </a>
-          <a href="https://mcp.market/server/andrewavery7-promptspend" target="_blank" rel="noopener noreferrer">
-            <img class="footer__badge-strip" src="${escapeHtml(href(ctx, '/mcpmarket-badge.svg'))}" alt="PromptSpend graded A on MCP Market" width="182" height="28" loading="lazy" decoding="async" />
-          </a>
-          <a href="https://wellknown.network/agents/promptspend-mcp" target="_blank" rel="noopener noreferrer">
-            <img class="footer__badge-strip" src="https://wellknown.network/agents/promptspend-mcp/badge.svg" alt="PromptSpend MCP server status on Wellknown" width="274" height="28" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
-          </a>
-          <a href="https://mcptry.com/servers/io.github.AndrewAvery7/promptspend" target="_blank" rel="noopener noreferrer">
-            <img class="footer__badge-strip" src="https://promptspend.dev/status/mcptry.svg" alt="PromptSpend MCP server status on mcptry" width="126" height="20" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
-          </a>
+          <div class="footer__strips">
+            <a href="https://mcpservers.org/servers/andrewavery7/promptspend" target="_blank" rel="noopener noreferrer">
+              <img src="${escapeHtml(href(ctx, '/mcpservers-badge.svg'))}" alt="PromptSpend listed on mcpservers.org" width="228" height="28" loading="lazy" decoding="async" />
+            </a>
+            <a href="https://mcp.market/server/andrewavery7-promptspend" target="_blank" rel="noopener noreferrer">
+              <img src="${escapeHtml(href(ctx, '/mcpmarket-badge.svg'))}" alt="PromptSpend graded A on MCP Market" width="182" height="28" loading="lazy" decoding="async" />
+            </a>
+            <a href="https://wellknown.network/agents/promptspend-mcp" target="_blank" rel="noopener noreferrer">
+              <img src="https://wellknown.network/agents/promptspend-mcp/badge.svg" alt="PromptSpend MCP server status on Wellknown" width="274" height="28" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
+            </a>
+            <a href="https://mcptry.com/servers/io.github.AndrewAvery7/promptspend" target="_blank" rel="noopener noreferrer">
+              <img src="https://promptspend.dev/status/mcptry.svg" alt="PromptSpend MCP server status on mcptry" width="126" height="20" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
+            </a>
+          </div>
         </div>
         <div class="footer__legal">
           <span>&copy; 2026 Crestwood Holdings Management LLC &middot; <a href="${escapeHtml(href(ctx, TERMS_PATH))}">Terms</a> &middot; <a href="${escapeHtml(href(ctx, PRIVACY_PATH))}">Privacy</a> &middot; open source under the MIT license &middot; no accounts, no ads</span>${footerStats(ctx)}
@@ -1384,7 +1386,9 @@ ${page.alternatives
       'Token counting',
       model.tokenizer.kind === 'tiktoken'
         ? `Exact, via <code>${escapeHtml(model.tokenizer.encoding)}</code>`
-        : `Estimated at ~${escapeHtml(String(model.tokenizer.charsPerToken))} characters per token${model.tokenizer.note ? ` (${escapeHtml(model.tokenizer.note)})` : ''}`,
+        : model.tokenizer.proseCharsPerToken && model.tokenizer.note
+          ? escapeHtml(model.tokenizer.note)
+          : `Estimated at ~${escapeHtml(String(model.tokenizer.charsPerToken))} characters per token${model.tokenizer.note ? ` (${escapeHtml(model.tokenizer.note)})` : ''}`,
     ],
     ['Batch API', batchFact(model)],
     ...(page.aliases.length > 0
@@ -2697,6 +2701,56 @@ ${body}
           </div>`;
 }
 
+/** Image and video prices: the same table, with each row's unit in its Rate cell. */
+function mediaChangesTable(
+  ctx: RenderContext,
+  rows: ChangesDay['repricedMedia'],
+  caption: string,
+  withPercent: boolean,
+): string {
+  const body = rows
+    .map((row) => {
+      const percent =
+        row.change === null
+          ? '<td class="num r-main"></td>'
+          : `<td class="num r-main ${row.change < 0 ? 'save' : 'cost'}">${escapeHtml(`${row.change < 0 ? '−' : '+'}${formatPercent(Math.abs(row.change))}`)} <span class="unit">${row.change < 0 ? 'cut' : 'rise'}</span></td>`;
+      return `              <tr>
+                <td class="r-name">${mediaLink(ctx, row)}</td>
+                <td class="r-sub">${escapeHtml(row.rate)}</td>
+                <td class="num r-was">${escapeHtml(row.fromText)}</td>
+                <td class="num r-now">${escapeHtml(row.toText)}</td>${withPercent ? `\n                ${percent}` : ''}
+              </tr>`;
+    })
+    .join('\n');
+  return `          <div class="card tablewrap" tabindex="0">
+            <table class="rows">
+              <caption class="unit cap">${escapeHtml(caption)}</caption>
+              <thead><tr><th>Model</th><th>Price</th><th class="num">Was</th><th class="num">Now</th>${withPercent ? '<th class="num">Change</th>' : ''}</tr></thead>
+              <tbody>
+${body}
+              </tbody>
+            </table>
+          </div>`;
+}
+
+/** "Image and video prices have changed 3 times and 1 model was retired or removed.", or nothing yet. */
+function mediaNews(t: ChangesPageInput['totals']): string {
+  const parts: string[] = [];
+  if (t.repricedMedia > 0)
+    parts.push(
+      `image and video prices have changed ${t.repricedMedia} ${t.repricedMedia === 1 ? 'time' : 'times'}`,
+    );
+  if (t.removedMedia > 0)
+    parts.push(
+      `${t.removedMedia} image or video ${t.removedMedia === 1 ? 'model was' : 'models were'} retired or removed`,
+    );
+  return parts.length > 0 ? ` Since those sections opened, ${parts.join(' and ')}.` : '';
+}
+
+function mediaLink(ctx: RenderContext, m: { name: string; path: string | null }): string {
+  return m.path ? `<a href="${escapeHtml(href(ctx, m.path))}">${escapeHtml(m.name)}</a>` : escapeHtml(m.name);
+}
+
 /** The address that shows only the days a model was added, by CSS alone. */
 export const NEW_MODELS_ANCHOR = 'new-models';
 
@@ -2783,6 +2837,53 @@ ${day.addedMedia
           </div>`,
         );
       }
+      if (day.repricedMedia.length > 0) {
+        parts.push(
+          `          <div class="change-kind">
+          <h3>Image and video price changes</h3>
+          <p class="muted small">The vendor changed a published price.</p>
+${mediaChangesTable(ctx, day.repricedMedia, `Image and video price changes on ${day.date}. USD, in the unit each row names.`, true)}
+          </div>`,
+        );
+      }
+      if (day.correctedMedia.length > 0) {
+        parts.push(
+          `          <div class="change-kind">
+          <h3>Image and video corrections</h3>
+          <p class="muted small">PromptSpend&rsquo;s own record was wrong. The vendor&rsquo;s price did not move.</p>
+${mediaChangesTable(ctx, day.correctedMedia, `Image and video corrections on ${day.date}. USD, in the unit each row names.`, false)}
+          </div>`,
+        );
+      }
+      if (day.promotedMedia.length > 0) {
+        parts.push(
+          `          <div class="change-kind">
+          <h3>Image and video promotions</h3>
+          <p class="muted small">A discount on the standard price, which did not move.</p>
+          <ul class="plain">
+${day.promotedMedia
+  .map(
+    (m) => `            <li>${mediaLink(ctx, m)} (${m.kind}) &mdash; ${escapeHtml(promotionPhrase(m))}</li>`,
+  )
+  .join('\n')}
+          </ul>
+          </div>`,
+        );
+      }
+      if (day.removedMedia.length > 0) {
+        parts.push(
+          `          <div class="change-kind">
+          <h3>Image and video models retired or removed</h3>
+          <ul class="plain">
+${day.removedMedia
+  .map(
+    (m) => `            <li>${mediaLink(ctx, m)} (${m.kind}) &mdash; ${escapeHtml(departurePhrase(m))}</li>`,
+  )
+  .join('\n')}
+          </ul>
+          </div>`,
+        );
+      }
       if (day.removed.length > 0) {
         parts.push(
           `          <div class="change-kind">
@@ -2808,7 +2909,7 @@ ${parts.join('\n')}
           Every model PromptSpend has added and every change it has recorded to an LLM API price, newest first. Since tracking began on
           ${escapeHtml(input.firstDate)}, vendors have changed a published rate ${t.repriced} ${t.repriced === 1 ? 'time' : 'times'}
           on ${t.repricingDays} ${t.repricingDays === 1 ? 'day' : 'days'}, ${t.added} ${t.added === 1 ? 'model was' : 'models were'} added and
-          ${t.removed} ${t.removed === 1 ? 'was' : 'were'} removed.${t.addedMedia > 0 ? ` New <a href="${escapeHtml(href(ctx, '/images/'))}">image</a> and <a href="${escapeHtml(href(ctx, '/video/'))}">video</a> models are listed too: ${t.addedMedia} so far.` : ''}
+          ${t.removed} ${t.removed === 1 ? 'was' : 'were'} removed.${t.addedMedia > 0 ? ` New <a href="${escapeHtml(href(ctx, '/images/'))}">image</a> and <a href="${escapeHtml(href(ctx, '/video/'))}">video</a> models are listed too: ${t.addedMedia} so far.` : ''}${mediaNews(t)}
         </p>
         <div class="card">
           <p>
@@ -2975,6 +3076,10 @@ ${rows}
           For OpenAI-family models this page runs the real tokenizer in your browser, so the count is exact
           for the text. For other families the vendor&rsquo;s tokenizer is not available in a browser, so
           the count is an estimate from a calibrated characters-per-token ratio, and it is labeled as one.
+          For Claude the page reads the text line by line and uses a measured figure for plain English and
+          another for code and JSON, because code uses more tokens for the same number of characters. It says
+          next to the count what the text was read as. Other languages written in Latin letters are counted
+          with the plain-English figure, which was not measured for them.
         </p>
 
         <h2>What the count leaves out</h2>
@@ -3164,9 +3269,17 @@ ${longNotes}
 
         <h2>How close is the token count?</h2>
         <p>
-          A count made from pasted text here is an estimate, from an average number of characters per token.
-          Anthropic says Claude 4.7 and later produce roughly 30% more tokens than earlier models for the same
-          text, so newer models use a ratio adjusted by that figure. We have not measured it ourselves. For a
+          A count made from pasted text here is an estimate, from the number of characters. On December 30,
+          2026 we had Anthropic&rsquo;s own counter count texts written for the purpose, and the estimate uses
+          what it found. Plain English came to 4.45 characters per token on Claude up to 4.6 and 3.30 on
+          Claude 4.7 and later (single texts ran from 3.9 to 4.9 and from 2.9 to 3.5). Code and JSON came to
+          2.82 and 2.21 (2.5 to 3.1 and 1.9 to 2.5). Chinese came to 0.88 on both and Japanese to 1.07. The
+          page reads your text line by line, counts lines dense with symbols as code and the rest as plain
+          text, and says next to the count what it read. On eight more texts the rule had never seen, the
+          estimate missed Anthropic&rsquo;s count by 7% to 8% on average and by 21% at worst; one figure for
+          everything missed by 15% to 17% on average. A text too short to tell uses a middle figure, 3.6 or
+          2.8. Languages other than English, Chinese and Japanese were not measured. Anthropic calls its
+          counter an estimate too. For a
           closer number, Anthropic&rsquo;s
           <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting" rel="nofollow noopener">token counting endpoint</a>
           is free with an API key. What you are billed is the <code>usage</code> in the response.
@@ -3407,6 +3520,8 @@ export interface InformationPage {
   heading: string;
   /** ISO date (`YYYY-MM-DD`) the information was last reviewed. */
   updatedDate: string;
+  /** ISO date its words last changed, from the page ledger. */
+  modifiedDate?: string;
   bodyHtml: string;
   /** Questions shown after the body and described as FAQPage markup (the `/faq/` page). */
   faqs?: Faq[];
@@ -3439,7 +3554,7 @@ ${page.bodyHtml}${faqSection(page.faqs ?? [])}
         name: page.heading,
         description: page.description,
         url: absolute(ctx, page.path),
-        dateModified: page.updatedDate,
+        dateModified: page.modifiedDate ?? page.updatedDate,
       },
       ...faqLd(page.faqs ?? []),
     ],
@@ -3448,9 +3563,6 @@ ${page.bodyHtml}${faqSection(page.faqs ?? [])}
 }
 
 // ------------------------------------------------------------------ app page
-
-/** When the app page's copy was last reviewed against the two store listings. */
-export const APP_PAGE_UPDATED = '2026-09-23';
 
 const ANDROID_ROBOT_CREDIT =
   'The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License.';
@@ -3465,8 +3577,11 @@ const ANDROID_ROBOT_CREDIT =
  *
  * The feature list is taken from the store listings, not written fresh, so the
  * page cannot promise something the app does not do.
+ *
+ * `updated` is the day its words last changed, from the page ledger
+ * (scripts/lib/written-pages.ts), so nobody has to remember to type it.
  */
-export function renderAppPage(ctx: RenderContext): string {
+export function renderAppPage(ctx: RenderContext, updated: string): string {
   const crumbs: Crumb[] = [
     { label: 'PromptSpend', path: '/' },
     { label: 'iPhone & Android apps', path: null },
@@ -3534,7 +3649,7 @@ export function renderAppPage(ctx: RenderContext): string {
         '@type': 'WebPage',
         name: 'PromptSpend for iPhone and Android',
         url: absolute(ctx, APP_PAGE_PATH),
-        dateModified: APP_PAGE_UPDATED,
+        dateModified: updated,
       },
       app('PromptSpend for iPhone and iPad', 'iOS', APP_STORE_URL),
       app('PromptSpend for Android', 'Android', GOOGLE_PLAY_URL),

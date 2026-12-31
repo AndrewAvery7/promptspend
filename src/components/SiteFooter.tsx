@@ -262,13 +262,14 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
           </nav>
         </div>
         {/* The directory listings' price: a link back, on a page they can
-            fetch. One labeled row at one height, a two-column grid on a phone.
+            fetch, every one of them on every page. All at one height under one
+            heading, each in the colors its directory issued.
             The artwork is served from here, not from theirs - see
             `SWB_BADGE_LIGHT` in `@/config` for why. LaunchNest's and Fazier's
             links are also in `index.html`, for verifiers that do not run this
             code. */}
         <div className="footer__badge">
-          <span className="footer__listed">Listed on</span>
+          <h2 className="footer__listed">Listed on</h2>
           <a href={SWB_URL} target="_blank" rel="noopener noreferrer">
             <img
               src={theme === 'dark' ? SWB_BADGE_DARK : SWB_BADGE_LIGHT}
@@ -440,53 +441,50 @@ export function SiteFooter({ catalog, theme }: { catalog: Catalog | null; theme:
               decoding="async"
             />
           </a>
-          <span className="footer__badge-break" aria-hidden="true" />
-          <a href={MCPSERVERS_URL} target="_blank" rel="noopener noreferrer">
-            <img
-              className="footer__badge-strip"
-              src={MCPSERVERS_BADGE}
-              alt="PromptSpend listed on mcpservers.org"
-              width={228}
-              height={28}
-              loading="lazy"
-              decoding="async"
-            />
-          </a>
-          <a href={MCPMARKET_URL} target="_blank" rel="noopener noreferrer">
-            <img
-              className="footer__badge-strip"
-              src={MCPMARKET_BADGE}
-              alt="PromptSpend graded A on MCP Market"
-              width={182}
-              height={28}
-              loading="lazy"
-              decoding="async"
-            />
-          </a>
-          <a href={WELLKNOWN_URL} target="_blank" rel="noopener noreferrer">
-            <img
-              className="footer__badge-strip"
-              src={WELLKNOWN_BADGE}
-              alt="PromptSpend MCP server status on Wellknown"
-              width={274}
-              height={28}
-              loading="lazy"
-              decoding="async"
-              referrerPolicy="no-referrer"
-            />
-          </a>
-          <a href={MCPTRY_URL} target="_blank" rel="noopener noreferrer">
-            <img
-              className="footer__badge-strip"
-              src={MCPTRY_BADGE}
-              alt="PromptSpend MCP server status on mcptry"
-              width={126}
-              height={20}
-              loading="lazy"
-              decoding="async"
-              referrerPolicy="no-referrer"
-            />
-          </a>
+          <div className="footer__strips">
+            <a href={MCPSERVERS_URL} target="_blank" rel="noopener noreferrer">
+              <img
+                src={MCPSERVERS_BADGE}
+                alt="PromptSpend listed on mcpservers.org"
+                width={228}
+                height={28}
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+            <a href={MCPMARKET_URL} target="_blank" rel="noopener noreferrer">
+              <img
+                src={MCPMARKET_BADGE}
+                alt="PromptSpend graded A on MCP Market"
+                width={182}
+                height={28}
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+            <a href={WELLKNOWN_URL} target="_blank" rel="noopener noreferrer">
+              <img
+                src={WELLKNOWN_BADGE}
+                alt="PromptSpend MCP server status on Wellknown"
+                width={274}
+                height={28}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+              />
+            </a>
+            <a href={MCPTRY_URL} target="_blank" rel="noopener noreferrer">
+              <img
+                src={MCPTRY_BADGE}
+                alt="PromptSpend MCP server status on mcptry"
+                width={126}
+                height={20}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+              />
+            </a>
+          </div>
         </div>
         <div className="footer__legal">
           <span>

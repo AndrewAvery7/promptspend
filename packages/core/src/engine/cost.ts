@@ -593,6 +593,17 @@ export interface ScaledCost {
 }
 
 /**
+ * A month of the same work with caching off. The cost card and the tip both
+ * read it here: two sums that differ in the last binary digit can print a
+ * dollar apart.
+ */
+export const monthWithoutCaching = ({
+  breakdown,
+  scaled,
+}: Pick<ComparisonRow, 'breakdown' | 'scaled'>): number =>
+  scaled.perMonth + breakdown.cacheSavings * (scaled.perMonth / breakdown.total || 0);
+
+/**
  * What one finished task costs when only some runs finish it. The failed runs
  * are paid for too, so they land on the ones that worked. Null when none do.
  */

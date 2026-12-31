@@ -274,10 +274,10 @@ export default function HomeScreen() {
         >
           {SCENARIO_PRESETS.map((preset) => (
             <Pill
-              accessibilityHint={`${EXAMPLES[preset.id]!.line}. Fills in Estimate; you can change everything.`}
-              icon={EXAMPLES[preset.id]!.icon}
+              accessibilityHint={`${EXAMPLES[preset.id].line}. Fills in Estimate; you can change everything.`}
+              icon={EXAMPLES[preset.id].icon}
               key={preset.id}
-              label={EXAMPLES[preset.id]!.short}
+              label={preset.label}
               onPress={() => applyExample(preset)}
             />
           ))}

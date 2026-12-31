@@ -193,10 +193,13 @@ describe('usage on another OpenAI service tier', () => {
   // GPT-6 Luna: 5M x $0.10 + 2M x $0.50 = $1.50, of which the free tier's
   // rows are 4M x $0.10 + 1.5M x $0.50 = $1.15. In all $28.825.
   it('keeps every row in the total at list price, and shows the split', () => {
-    const { heading, tables, facts } = report();
+    const { heading, tables, facts, notes } = report();
     expect(heading).toContain('comes to $28.82');
+    // GPT-6.2 Sol has a line per tier and its notes once.
+    expect(new Set(notes).size).toBe(notes.length);
     expect(tables.find(({ caption }) => caption.includes('service tier'))!.rows).toEqual([
-      ['default', '$25.68'],
+      // $25.675. As $25.68 the three came to $28.83, a cent more than the total.
+      ['default', '$25.67'],
       ['batch', '$2.00'],
       ['incentivized-tier', '$1.15'],
     ]);

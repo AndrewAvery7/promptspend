@@ -16,11 +16,21 @@
  * so a rebuild yields the same feed and a reader never sees an old day twice.
  *
  * New image and video models are listed apart from the text ones, each with its
- * own unit: they come from their own catalogs (./media-additions.ts).
+ * own unit: they come from their own catalogs (./media-additions.ts). Their price
+ * changes, corrections and retirements come from ./media-changes.ts.
  */
 import type { HistoryRow, PriceHistory } from '../pricing/history';
 import { inBrackets } from './figures';
 import type { MediaAddition } from './media-additions';
+import {
+  departurePhrase,
+  isPriceMove,
+  promotionPhrase,
+  type MediaChange,
+  type MediaDeparture,
+  type MediaPriceMove,
+  type MediaPromotion,
+} from './media-change';
 import { escapeHtml } from './render';
 
 interface Model {
@@ -38,15 +48,36 @@ export interface FeedDay {
   repriced: HistoryRow[];
   /** PromptSpend's own record was wrong; the rate did not move. */
   corrected: HistoryRow[];
+  /** The same three for image and video models, each price with its own unit. */
+  repricedMedia: MediaPriceMove[];
+  correctedMedia: MediaPriceMove[];
+  removedMedia: MediaDeparture[];
+  /** Image and video discounts that started, changed, were extended or ended. */
+  promotedMedia: MediaPromotion[];
 }
 
 /** Days with news, oldest first. */
-export function newsworthyDays(history: PriceHistory, media: readonly MediaAddition[] = []): FeedDay[] {
+export function newsworthyDays(
+  history: PriceHistory,
+  media: readonly MediaAddition[] = [],
+  mediaChanges: readonly MediaChange[] = [],
+): FeedDay[] {
   const days = new Map<string, FeedDay>();
   const day = (date: string): FeedDay => {
     let d = days.get(date);
     if (!d) {
-      d = { date, added: [], addedMedia: [], removed: [], repriced: [], corrected: [] };
+      d = {
+        date,
+        added: [],
+        addedMedia: [],
+        removed: [],
+        repriced: [],
+        corrected: [],
+        repricedMedia: [],
+        correctedMedia: [],
+        removedMedia: [],
+        promotedMedia: [],
+      };
       days.set(date, d);
     }
     return d;
@@ -70,13 +101,16 @@ export function newsworthyDays(history: PriceHistory, media: readonly MediaAddit
   }
 
   for (const model of media) day(model.date).addedMedia.push(model);
+  for (const change of mediaChanges) {
+    const d = day(change.date);
+    if (change.type === 'promotion') d.promotedMedia.push(change);
+    else if (!isPriceMove(change)) d.removedMedia.push(change);
+    else if (change.type === 'price') d.repricedMedia.push(change);
+    else d.correctedMedia.push(change);
+  }
 
-  return [...days.values()]
-    .filter(
-      (d) =>
-        d.added.length + d.addedMedia.length + d.removed.length + d.repriced.length + d.corrected.length > 0,
-    )
-    .sort((a, b) => a.date.localeCompare(b.date));
+  // A day is only made when something is put in it.
+  return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
 function plural(n: number, one: string, many: string): string {
@@ -91,6 +125,23 @@ function title(d: FeedDay): string {
   for (const kind of ['image', 'video'] as const) {
     const count = d.addedMedia.filter((m) => m.kind === kind).length;
     if (count) parts.push(plural(count, `${kind} model added`, `${kind} models added`));
+    const say = (list: { kind: string }[], one: string, many: string): void => {
+      const n = list.filter((m) => m.kind === kind).length;
+      if (n) parts.push(plural(n, `${kind} ${one}`, `${kind} ${many}`));
+    };
+    say(d.repricedMedia, 'price change', 'price changes');
+    say(d.correctedMedia, 'price correction', 'price corrections');
+    say(d.promotedMedia, 'promotion update', 'promotion updates');
+    say(
+      d.removedMedia.filter((m) => m.type === 'retired'),
+      'model retired',
+      'models retired',
+    );
+    say(
+      d.removedMedia.filter((m) => m.type === 'removed'),
+      'model removed',
+      'models removed',
+    );
   }
   if (d.removed.length) parts.push(plural(d.removed.length, 'model removed', 'models removed'));
   const textNews = d.repriced.length + d.corrected.length + d.added.length + d.removed.length > 0;
@@ -109,11 +160,29 @@ function move(row: HistoryRow): string {
   );
 }
 
+function mediaName(m: MediaChange, siteUrl: string): string {
+  const name = m.path
+    ? `<a href="${escapeHtml(`${siteUrl}${m.path}`)}">${escapeHtml(m.name)}</a>`
+    : escapeHtml(m.name);
+  return `${name} (${escapeHtml(inBrackets(m.vendor))}), ${m.kind} model`;
+}
+
 function section(heading: string, items: string[]): string {
   return items.length ? `<p><strong>${heading}</strong></p><ul>${items.join('')}</ul>` : '';
 }
 
+function mediaMove(m: MediaPriceMove, siteUrl: string): string {
+  return `<li>${mediaName(m, siteUrl)}, ${escapeHtml(m.rate)}: ${escapeHtml(m.fromText)} → ${escapeHtml(m.toText)}</li>`;
+}
+
 function body(d: FeedDay, siteUrl: string): string {
+  const anyMedia =
+    d.addedMedia.length +
+      d.repricedMedia.length +
+      d.correctedMedia.length +
+      d.promotedMedia.length +
+      d.removedMedia.length >
+    0;
   return (
     section('Price changes — the vendor’s rate moved', d.repriced.map(move)) +
     section(
@@ -137,10 +206,26 @@ function body(d: FeedDay, siteUrl: string): string {
       ),
     ) +
     section(
+      'Image and video price changes — the vendor’s price moved',
+      d.repricedMedia.map((m) => mediaMove(m, siteUrl)),
+    ) +
+    section(
+      'Image and video corrections — PromptSpend’s own record was wrong; the vendor’s price did not move',
+      d.correctedMedia.map((m) => mediaMove(m, siteUrl)),
+    ) +
+    section(
+      'Image and video promotions — a discount on the standard price, which did not move',
+      d.promotedMedia.map((m) => `<li>${mediaName(m, siteUrl)}, ${escapeHtml(promotionPhrase(m))}</li>`),
+    ) +
+    section(
+      'Image and video models retired or removed',
+      d.removedMedia.map((m) => `<li>${mediaName(m, siteUrl)}, ${escapeHtml(departurePhrase(m))}</li>`),
+    ) +
+    section(
       'Models removed',
       d.removed.map((m) => `<li><code>${escapeHtml(m.id)}</code> ${escapeHtml(m.name)}</li>`),
     ) +
-    `<p>${d.addedMedia.length ? 'Text model rates' : 'Rates'} are USD per 1M tokens. Current prices, with their sources: <a href="${siteUrl}/models/">${siteUrl}/models/</a>. ` +
+    `<p>${anyMedia ? 'Text model rates' : 'Rates'} are USD per 1M tokens. Current prices, with their sources: <a href="${siteUrl}/models/">${siteUrl}/models/</a>. ` +
     `Every row, with the commit that published it: <a href="${siteUrl}/data/price-history.csv">${siteUrl}/data/price-history.csv</a></p>`
   );
 }
@@ -149,9 +234,10 @@ export function renderFeed(
   history: PriceHistory,
   siteUrl: string,
   media: readonly MediaAddition[] = [],
+  mediaChanges: readonly MediaChange[] = [],
   limit = 50,
 ): string {
-  const days = newsworthyDays(history, media).slice(-limit).reverse();
+  const days = newsworthyDays(history, media, mediaChanges).slice(-limit).reverse();
   const updated = days[0] ? `${days[0].date}T12:00:00Z` : `${history.firstDate}T12:00:00Z`;
   const entries = days
     .map(

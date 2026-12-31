@@ -1,117 +1,117 @@
 {
-  "checkedAt": "2026-12-30T09:20:46.957Z",
+  "checkedAt": "2026-12-31T07:20:10.249Z",
   "facts": {
     "alibaba-account-info": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "alibaba-auto-billing": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "alibaba-data": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "alibaba-free-trial-signup": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "alibaba-not-all-models": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "alibaba-quota": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "alibaba-realtime-only": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "alibaba-region": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "alibaba-same-speed": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "alibaba-signup": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "alibaba-upgrade": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "alibaba-validity": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "amazon-bedrock-activity": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "amazon-card": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "amazon-credits": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "amazon-data": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "amazon-expiry-faq": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "amazon-expiry-terms": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "amazon-free-plan-limits": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "amazon-quotas": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "amazon-regions": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "anthropic-buy-first": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "anthropic-data": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "anthropic-evaluation": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "anthropic-free-credits": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "anthropic-prepaid": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "anthropic-tiers": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "bytedance-500k-tokens": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "bytedance-auto-pause": {
       "status": "missing",
@@ -120,467 +120,468 @@
     },
     "bytedance-collab-daily-tokens": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "bytedance-collab-no-collection": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "bytedance-collab-seed20-exit": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "bytedance-free-mode-eligibility": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "bytedance-new-user-quota": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "bytedance-no-batch": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "bytedance-quota-covers": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "bytedance-quota-per-model": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "cohere-card-trial": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "cohere-chat-limit": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "cohere-data-commitments": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "cohere-data-trial": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "cohere-embed-faq": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "cohere-embed-limit": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "cohere-models": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "cohere-monthly-cap": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "cohere-trial": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "cohere-trial-auto": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "cohere-upgrade": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "deepseek-402": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "deepseek-balance": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "deepseek-limits": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "deepseek-privacy": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "deepseek-tiers": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "deepseek-top-up": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "google-card": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "google-data-eea": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "google-data-review": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "google-data-unpaid": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "google-eea-apps": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "google-free-models": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "google-free-requirement": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "google-free-tier": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "google-limits": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "google-paid-only-models": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "google-search-grounding": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "google-tiers": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "google-welcome-credit": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "inception-add-payment-when-low": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "inception-faq-one-time-credit": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "inception-faq-retention-custom": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "inception-free-100m-tokens": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "inception-privacy-training-purpose": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "inception-rate-limits-free-tier": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "inception-tou-train-optout": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "meta-billing-setup-needs-card": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "meta-contributor-mode-trains": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "meta-muse-code-defaults-to-contributor": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "meta-pay-as-you-go-or-subscription": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "meta-promotional-credits-clause": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "meta-rate-limit-muse-spark": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "meta-signup-payment-method-before-requests": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "meta-standard-mode-no-training": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "meta-subscription-flat-rate": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "meta-tos-standard-services-no-training": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "microsoft-azure-free-account-credit": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "microsoft-azure-free-account-needs-card": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "microsoft-data-not-used-to-improve-models": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "microsoft-data-not-used-to-train": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "microsoft-foundry-billed-at-normal-rates": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "microsoft-mai-are-models-sold-by-azure": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "microsoft-mai-image-free-tier-zero": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "microsoft-mai-needs-paid-account": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "microsoft-mai-thinking-default-quota-zero": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "microsoft-mai-thinking-price": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "microsoft-mai-voice-free-subscription": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "minimax-data": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "minimax-free-quota": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "minimax-free-tier": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "minimax-limits": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "minimax-top-up": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "minimax-upgrade": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "mistral-credits-no-limits": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "mistral-data-free": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "mistral-default": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "mistral-limits": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "mistral-opt-out": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "mistral-shared-allowance": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "mistral-tiers": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "moonshot-data": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "moonshot-k3": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "moonshot-minimum": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "moonshot-payment": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "moonshot-region": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "moonshot-tier0": {
-      "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "status": "missing",
+      "lastConfirmed": "2026-12-30",
+      "changedOn": "2026-12-31"
     },
     "moonshot-tiers": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "openai-data": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "openai-data-sharing": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "openai-free-row": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "openai-gpt5-free": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "openai-minimum": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "openai-moderation": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "openai-prepaid": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "openai-regions": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "openai-tiers": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "prime-intellect-credits-expire": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "prime-intellect-free-id": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "prime-intellect-free-model": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "prime-intellect-funded-account": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "prime-intellect-insufficient-funds": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "prime-intellect-no-training": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "sakana-business-invite": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "sakana-invoice": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "sakana-no-training": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "sakana-paid-subscriptions": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "sakana-regions": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "stepfun-free-credit-first": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "stepfun-payment-method": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "stepfun-program-training": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "stepfun-rate-tiers": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "stepfun-trial-credits": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "stepfun-usage-data-license": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "subquadratic-faq-credits": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "subquadratic-no-subscription": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "subquadratic-no-training": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "subquadratic-no-training-terms": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "subquadratic-prepaid": {
       "status": "missing",
@@ -589,205 +590,205 @@
     },
     "subquadratic-promo-credits": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "subquadratic-retention": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "tencent-balance": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "tencent-claim-once": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "tencent-free-trial": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "tencent-freeze": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "tencent-language-quota": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "tencent-no-training": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "tencent-retention": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "upstage-403-no-credit-no-payment": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "upstage-aws-initiative-free": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "upstage-card-only-payments": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "upstage-contributor-mode": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "upstage-credits-stop-without-payment": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "upstage-faq-api-not-trained": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "upstage-playground-free": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "upstage-welcome-credit-ended": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "writer-free-account": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "writer-rate-limits": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "writer-tou-no-train": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30",
+      "lastConfirmed": "2026-12-31",
       "changedOn": "2026-12-28"
     },
     "writer-trust-no-train": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30",
+      "lastConfirmed": "2026-12-31",
       "changedOn": "2026-12-28"
     },
     "xai-credits-for-data": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xai-data": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xai-load-credits": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xai-not-free": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xai-playground": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xai-rejected": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xai-tiers": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xiaomi-agreement-recharge-in-advance": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xiaomi-bonus-expires-40-days": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xiaomi-changelog-registration-credit": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xiaomi-changelog-trial-credit": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xiaomi-desktop-privacy-trains": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xiaomi-negative-balance-stops-service": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xiaomi-overseas-topup-methods": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xiaomi-pay-as-you-go-balance": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xiaomi-privacy-no-training": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xiaomi-promotions-faq-bonus-credit": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xiaomi-rate-limit-flash": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xiaomi-tts-free-limited-time": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "xiaomi-welcome-bonus-needs-first-recharge": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "zai-completely-free": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "zai-data-api": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "zai-data-individual": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "zai-data-not-stored": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "zai-free-models": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "zai-free-models-more": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "zai-limits": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "zai-regions": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     },
     "zai-top-up": {
       "status": "confirmed",
-      "lastConfirmed": "2026-12-30"
+      "lastConfirmed": "2026-12-31"
     }
   }
 }

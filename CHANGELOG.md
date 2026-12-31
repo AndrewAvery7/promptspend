@@ -9,11 +9,21 @@ on their own schedule and are not releases.
 
 ### Added
 
+- **A calculator other sites can put on their pages.** `/embed/` has the HTML for a blog column or a phone. It has no
+  sign-up, no visit tags and no storage, and links back with the reader's own figures. It is the only page of ours that
+  can be framed.
 - **Speech and re-ranking prices.** `/speech-to-text/`, `/text-to-speech/` and `/reranking/` list what each vendor
   charges, link its page, and work out a month's bill from your own minutes, characters or searches with the sum shown.
 - **New image and video models are announced like text ones**: on `/changes/`, in the Atom feed, in `data/changes.json`
   (`addedMedia`) and in the Monday post, each priced per image or per second. Their new and changed pages are submitted
   to IndexNow after every deploy.
+- **Image and video price changes, corrections and retirements are announced too**, on `/changes/`, in the Atom feed and
+  in `data/changes.json` (`repricedMedia`, `correctedMedia`, `removedMedia`), each with its own unit.
+- **Price alerts cover image and video models**, by email and browser notification, in the same messages as text models
+  and in their own units. "Everything" now includes them, and the sign-up's list offers them by name.
+- **The phone app's alert list offers image and video models too**, and saving there keeps any followed on the website.
+- **Image and video promotions are listed** on `/changes/`, in the Atom feed and in `data/changes.json`
+  (`promotedMedia`) when they start, change, are extended or end.
 - **The GitHub Action says what a pull request does to the AI bill.** Commit a list of workloads and each pull request
   that changes it gets one comment, "AI cost change: +$420/month (+38%)", with before and after per workload, and can
   fail above a budget (`github-action/cost.mjs`).
@@ -33,6 +43,25 @@ on their own schedule and are not releases.
 
 ### Changed
 
+- **The phone app's examples are the website's.** The app had its own five, with other names and numbers, so "Customer
+  support" there and "Support chatbot" here were different bills. Both now read one list
+  (`packages/core/src/example-workloads.ts`), and picking one leaves people and revenue alone, as on the site. Estimates
+  already saved or shared keep their numbers. The app opens on the first example, so saving it unchanged now suggests
+  "Support chatbot", not the model's name. The Claude Explore calculator has the same five.
+- **The app's help says what the statistics switch does not stop**: on iPhone, Google's code still registers its random
+  installation ID the first time the app opens, as the privacy policy says. Two developer notes said "nothing" is sent.
+- **The caching line on a cost card adds up** (2026-12-30). The saving it names is now the difference between the two bills
+  printed beside it. It could be a dollar off.
+- **The sitemap dates the hand-written pages by their words** (2026-12-30). `/receipt/` and `/alerts/` kept old dates because
+  somebody had to remember to type a new one; the page ledger now records them like every other page.
+- **One set of example workloads** (2026-12-30). "Support chatbot" and the calculator's other starting examples had their
+  own numbers, so the same name showed one bill in the calculator and another on the price pages. The calculator now uses
+  the pages' examples, before caching, batch prices or repeats. Links and estimates made earlier keep their own numbers.
+- **A calmer "Listed on" wall in the footer** (2026-12-30). The same 21 directory badges, on the same pages and in their
+  own colors, now sit at one gap under a plain heading. The cards share one height; the four solid-color MCP-directory
+  strips are smaller, together on a line of their own.
+- **Text, Images and Video appear once on the home page** (2026-12-30), as the header's buttons. The three cards under
+  them said the same thing, and the first answer now sits higher on a computer.
 - **The phone app's main screens were rebuilt** (not yet on phones: it goes out as an app update). Home opens on the
   monthly cost, Estimate fits on one screen, Compare ranks up to four models with a bar each, Prices has its own tab, and
   Settings opens from the gear. On an iPad the total stays beside the inputs.
@@ -49,6 +78,34 @@ on their own schedule and are not releases.
 
 ### Fixed
 
+- **The caching tip agrees with the cost card.** "The cache assumption saves" could be a dollar off the card beside it
+  ($3,165 against $3,166 for Claude Sonnet 5 at 2,517 chats a day, 90% cached). Both are now the difference of the two
+  bills as printed, on the site and in the phone app.
+- **`/app/` is dated by its words**, like `/receipt/` and the information pages. Its date was typed by hand and still said
+  September 23 after the page changed on December 29.
+- **A button pressed while the page is coming to life works.** Pressed on the pre-drawn page and let go on the live one,
+  it got no click from the browser and did nothing, mostly on slow computers.
+- **Chinese text on Claude was estimated at too few tokens.** The calculator used 1.5 characters per token for Claude
+  up to 4.6 and 1.15 from 4.7. Anthropic's own counter, on five Chinese texts of different kinds (Simplified and
+  Traditional), gave 0.83 to 0.92, and 0.88 taken together, on both groups, so a Chinese prompt was priced 41% and 24%
+  too low. Both now use 0.88. The same measurement on nine English, code and JSON texts shows what 3.6 and 2.8 are: a
+  middle figure for mixed text (plain English 3.9 to 4.9 and 2.9 to 3.5 characters per token, code and JSON 2.5 to 3.1
+  and 1.9 to 2.5). Those two are unchanged, and the model pages and the Claude cost page now say so. The monthly check
+  judges what the site claims: the ordinary figure on prose, code and JSON together, the Chinese figure on the Chinese
+  texts together.
+- **Claude estimates tell plain English from code.** One figure for everything (3.6 characters per token up to Claude
+  4.6, 2.8 from 4.7) was 18% to 24% too high for plain English and about 21% too low for code and JSON. A pasted text is
+  now read line by line and each part counted with its own measured figure: plain English 4.45 and 3.30, code and JSON
+  2.82 and 2.21. The count says what the text was read as ("read as code"). On eight texts the rule had never seen, the
+  average miss fell from about 16% to about 7.5%; a C# file with deep indentation and a prompt with a code block came
+  out worse (up to 21% too high). A text too short to tell, and a typed count, keep the middle figure. The two new
+  numbers are optional fields in the price file (`proseCharsPerToken`, `codeCharsPerToken`); the app and the MCP server
+  pick them up with their next release. The monthly check now judges each figure on its own texts.
+- **Japanese on Claude has its own figure.** It shared the Chinese one, which would now have priced it about 20% too
+  high. Four Japanese texts (mostly hiragana, mostly kanji, many loanwords, general) gave 1.05 to 1.13 characters per
+  token on both groups, and 1.07 together. A text where more than one CJK character in twenty is kana is now counted at
+  1.07 (`japaneseCharsPerToken`, an optional field in the price file; the app and the MCP server pick it up with their
+  next release and use the Chinese figure until then).
 - **The bill checker reads OpenAI's activity export in full**: the total split by service tier, a plain line when OpenAI
   marks rows as its free data-sharing tier, 12-hour cache writes at their own price, and no more listing of columns that
   are part of another. It suggests another model only when that is cheaper at its standard price, and says when a

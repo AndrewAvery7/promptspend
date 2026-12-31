@@ -30,6 +30,7 @@ import { Turnstile } from '@/components/Turnstile';
 import { CountryFilter } from '@/components/CountryFilter';
 import { emptyReason } from '@/components/emptyReason';
 import { Flag } from '@/components/Flag';
+import { loadMediaModels, type MediaModelName } from '@/lib/alerts/media-models';
 import { alertsLinkToken, forgetAlertsLinkToken } from '@/lib/alerts/link-token';
 
 type Scope = 'all' | 'followed';
@@ -456,7 +457,7 @@ function EmailCard({
         Email digest
       </h4>
       <p>
-        A weekly “what changed in LLM pricing”, or an email the moment something moves. Double opt-in,
+        A weekly “what changed in AI model pricing”, or an email the moment something moves. Double opt-in,
         one-click out, and no tracking pixels in the emails. On this site, Google Analytics receives a hashed
         copy of the address you enter. Meta and LinkedIn are told that a sign-up was sent, never the address.
         See the <a href={PRIVACY_URL}>privacy policy</a>.
@@ -792,7 +793,7 @@ function ScopeChoice({
       <div className="alerts-choices">
         {(
           [
-            ['all', 'Everything', 'Any model in the catalog.'],
+            ['all', 'Everything', 'Any text, image or video model.'],
             ['followed', 'Just these', 'Only the models you pick.'],
           ] as const
         ).map(([value, label, hint]) => (
@@ -842,6 +843,38 @@ function ModelPicker({
      seventy by reading the flags is the tedious version of it. */
   const [countries, setCountries] = useState<string[]>([]);
 
+  // Image and video models come from their own files. Without them the text
+  // models can still be followed, so a failure is said and nothing is blocked.
+  const [media, setMedia] = useState<MediaModelName[] | 'failed' | null>(null);
+  useEffect(() => {
+    let current = true;
+    loadMediaModels(import.meta.env.BASE_URL).then(
+      (models) => current && setMedia(models),
+      () => current && setMedia('failed'),
+    );
+    return () => {
+      current = false;
+    };
+  }, []);
+
+  const countryCounts = useMemo(() => {
+    const counts = new Map(catalog.countries().map(({ code, count }) => [code, count]));
+    for (const { country, retired } of Array.isArray(media) ? media : [])
+      if (!retired && country) counts.set(country, (counts.get(country) ?? 0) + 1);
+    return [...counts]
+      .map(([code, count]) => ({ code, count }))
+      .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code));
+  }, [catalog, media]);
+
+  const visibleMedia = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return (Array.isArray(media) ? media : []).filter((model) => {
+      if (model.retired && !selected.includes(model.id)) return false;
+      if (countries.length > 0 && !countries.includes(model.country)) return false;
+      return !needle || `${model.name}\n${model.vendor}\n${model.kind}`.toLowerCase().includes(needle);
+    });
+  }, [media, query, countries, selected]);
+
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
     // Retired models cannot be followed, but one already followed stays listed
@@ -874,7 +907,7 @@ function ModelPicker({
         aria-label="Filter the model list"
       />
       <CountryFilter
-        countries={catalog.countries()}
+        countries={countryCounts}
         selected={countries}
         onChange={setCountries}
         label="Follow models from these countries"
@@ -884,7 +917,15 @@ function ModelPicker({
         {selected.length >= MAX_FOLLOWS && ' — that is the maximum'}
       </p>
       <ul className="alerts-picker__list">
-        {visible.map((model) => {
+        {[
+          ...visible.map((model) => ({
+            id: model.id,
+            name: model.displayName,
+            vendor: catalog.providerName(model),
+            country: catalog.provider(model)?.country,
+          })),
+          ...visibleMedia.map((model) => ({ ...model, vendor: `${model.vendor} · ${model.kind}` })),
+        ].map((model) => {
           const checked = selected.includes(model.id);
           return (
             <li key={model.id}>
@@ -895,15 +936,22 @@ function ModelPicker({
                   onChange={() => toggle(model.id)}
                   disabled={!checked && selected.length >= MAX_FOLLOWS}
                 />
-                <Flag country={catalog.provider(model)?.country} />
-                <span className="alerts-picker__name">{model.displayName}</span>
-                <span className="alerts-picker__provider">{catalog.providerName(model)}</span>
+                <Flag country={model.country} />
+                <span className="alerts-picker__name">{model.name}</span>
+                <span className="alerts-picker__provider">{model.vendor}</span>
               </label>
             </li>
           );
         })}
-        {visible.length === 0 && <li className="alerts-picker__empty">{emptyReason(query, countries)}</li>}
+        {visible.length + visibleMedia.length === 0 && (
+          <li className="alerts-picker__empty">{emptyReason(query, countries)}</li>
+        )}
       </ul>
+      {media === 'failed' && (
+        <p className="alerts-hint">
+          Image and video models could not be loaded. Reload the page to pick one.
+        </p>
+      )}
     </div>
   );
 }

@@ -3,18 +3,18 @@ slug: alerts
 title: Get alerts when OpenAI or Anthropic change API prices | PromptSpend
 description: Free alerts when an LLM API price changes, by email, browser notification, Atom feed or a failing CI check. Re-checked every morning, no account.
 heading: Get notified when an LLM API price changes
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 PromptSpend re-checks the list prices of every vendor it tracks (OpenAI, Anthropic, Google and the [rest](/providers/)) every morning, and can tell you when one moves. Pick a channel below: an email or browser notification, a feed, or a check that fails your build. All of them are free and none needs an account.
 
 ## By email or browser notification
 
-On the calculator's [Data & Alerts tab](/#data), choose an email digest or browser notifications. Either can watch the whole catalog or only the models you pick. Email is double opt-in with one-click unsubscribe. It stores your address, the models you follow, how often you want to hear, and when you signed up. A scrambled code from your connection is kept with your record until you confirm.
+On the calculator's [Data & Alerts tab](/#data), choose an email digest or browser notifications. Either can watch everything (text, image and video models) or only the models you pick. An image price is told per image and a video price per second. Email is double opt-in with one-click unsubscribe. It stores your address, the models you follow, how often you want to hear, and when you signed up. A scrambled code from your connection is kept with your record until you confirm.
 
 ## In a feed reader
 
-Every change is published to the Atom feed at `https://promptspend.com/feed.xml`, one entry a day: new models, price changes and corrections. A correction (PromptSpend's own record was wrong) is labeled apart from a repricing (the vendor changed a rate). Any feed reader, or any chat tool that reads feeds, can follow it.
+Every change is published to the Atom feed at `https://promptspend.com/feed.xml`, one entry a day: new models, price changes, corrections, and image and video promotions. A correction (PromptSpend's own record was wrong) is labeled apart from a repricing (the vendor changed a rate). Any feed reader, or any chat tool that reads feeds, can follow it.
 
 ## In your build
 
