@@ -82,7 +82,7 @@ import type { NewestModel } from './newest-models';
 import { tokenizerAttributes, type TokenCounterInput } from './token-counter-page';
 import { FRAMING_CAVEAT } from '../tokenize';
 import type { ChangeRow, ChangesDay, ChangesPageInput } from './changes-page';
-import { departurePhrase } from './media-change';
+import { departurePhrase, promotionPhrase } from './media-change';
 import { rateFigure, ratePhrase, writeDays, writeDaysInHtml } from './figures';
 import {
   BEFORE_DISCOUNTS,
@@ -2852,6 +2852,21 @@ ${mediaChangesTable(ctx, day.repricedMedia, `Image and video price changes on ${
           <h3>Image and video corrections</h3>
           <p class="muted small">PromptSpend&rsquo;s own record was wrong. The vendor&rsquo;s price did not move.</p>
 ${mediaChangesTable(ctx, day.correctedMedia, `Image and video corrections on ${day.date}. USD, in the unit each row names.`, false)}
+          </div>`,
+        );
+      }
+      if (day.promotedMedia.length > 0) {
+        parts.push(
+          `          <div class="change-kind">
+          <h3>Image and video promotions</h3>
+          <p class="muted small">A discount on the standard price, which did not move.</p>
+          <ul class="plain">
+${day.promotedMedia
+  .map(
+    (m) => `            <li>${mediaLink(ctx, m)} (${m.kind}) &mdash; ${escapeHtml(promotionPhrase(m))}</li>`,
+  )
+  .join('\n')}
+          </ul>
           </div>`,
         );
       }

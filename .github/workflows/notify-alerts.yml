@@ -27,6 +27,8 @@ on:
     branches: [main]
     paths:
       - 'public/data/pricing.json'
+      - 'public/data/images.json'
+      - 'public/data/video.json'
   schedule:
     - cron: '43 12 * * *'
   workflow_dispatch:

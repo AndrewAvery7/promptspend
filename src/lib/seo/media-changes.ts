@@ -14,9 +14,13 @@
  * prints the same date, so the two cannot disagree.
  *
  * A price that is only newly recorded, or no longer recorded, is left out, as
- * it is for text: nobody's bill moved. So is a promotion starting or ending,
- * because the list price underneath stays put. A media row is archived, never
- * deleted, so a model normally leaves by being marked retired.
+ * it is for text: nobody's bill moved. A media row is archived, never deleted,
+ * so a model normally leaves by being marked retired.
+ *
+ * A promotion is told on its own, because the list price underneath stays put.
+ * It can end by date without the file changing, so versions are compared at a
+ * moment, not only by content. The price alerts use the same comparison
+ * (scripts/lib/notify-media.ts), so the page and an email cannot disagree.
  */
 import { formatImagePrice } from '../images/estimate';
 import type { ImageCatalog, ImageModel } from '../images/types';
@@ -24,7 +28,7 @@ import { formatVideoPrice } from '../video/estimate';
 import type { VideoCatalog, VideoModel } from '../video/types';
 import { IMAGES_LAUNCHED } from './image-pages';
 import type { MediaKind } from './media-additions';
-import type { MediaChange } from './media-change';
+import type { MediaChange, MediaPromotion } from './media-change';
 import { VIDEO_LAUNCHED } from './video-pages';
 
 /** One committed version of a media price file. */
@@ -121,73 +125,183 @@ function batch(rates: Rates, factor: number | undefined): void {
     });
 }
 
-interface Section<M> {
+type MediaModel = ImageModel | VideoModel;
+
+export interface MediaCatalog<M> {
+  providers: { id: string; name: string }[];
+  models: M[];
+}
+
+/** What sets one media section apart from the other. */
+export interface MediaSection<M> {
   kind: MediaKind;
   launched: string;
   root: string;
   rates: (model: M) => Rates;
 }
 
-function replay<M extends ImageModel | VideoModel>(
-  versions: readonly MediaVersion<{ providers: { id: string; name: string }[]; models: M[] }>[],
-  { kind, launched, root, rates }: Section<M>,
+export const IMAGE_SECTION: MediaSection<ImageModel> = {
+  kind: 'image',
+  launched: IMAGES_LAUNCHED,
+  root: '/images/',
+  rates: imageRates,
+};
+
+export const VIDEO_SECTION: MediaSection<VideoModel> = {
+  kind: 'video',
+  launched: VIDEO_LAUNCHED,
+  root: '/video/',
+  rates: videoRates,
+};
+
+/** A price file, and the moment to read it at. */
+export interface MediaState<M> {
+  catalog: MediaCatalog<M>;
+  at: Date;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+// UTC, the day the text history and the daily check use.
+const dayOf = (at: Date): string => at.toISOString().slice(0, 10);
+const dayAfter = (day: string): string => dayOf(new Date(Date.parse(`${day}T00:00:00Z`) + DAY_MS));
+
+interface Running {
+  off: number;
+  until: string | null;
+}
+
+/**
+ * The promotion a model is sold at, at a moment.
+ *
+ * Vendors name a last day and no time zone, so a dated one runs until 12:00 UTC
+ * the day after, when that day is over everywhere (as for text alerts,
+ * scripts/lib/promotion-end.ts). While its row is flagged for review the end is
+ * in doubt, so it is taken to be running still.
+ */
+export function promotionAt(
+  model: Pick<MediaModel, 'intro' | 'openPromo' | 'status' | 'provenance'>,
+  at: Date,
+): Running | null {
+  if (model.status === 'deprecated') return null;
+  const { intro, openPromo, provenance } = model;
+  const off = (factor: number): number => Math.round((1 - factor) * 100);
+  const over = Date.parse(`${intro?.until}T12:00:00Z`) + DAY_MS;
+  if (intro && (provenance.needsReview || at.getTime() < over))
+    return { off: off(intro.factor), until: intro.until };
+  return openPromo ? { off: off(openPromo.factor), until: null } : null;
+}
+
+function promotionNews(
+  was: Running | null,
+  now: Running | null,
+): Pick<MediaPromotion, 'event' | 'off' | 'until'> | null {
+  if (!now) return was && { event: 'ended', ...was };
+  if (!was) return { event: 'started', ...now };
+  if (was.off !== now.off) return { event: 'changed', ...now };
+  // An end brought forward is told when it ends, not before.
+  const longer = was.until !== null && (now.until === null || now.until > was.until);
+  return longer ? { event: 'extended', ...now } : null;
+}
+
+/** Everything that happened to one section between two moments, additions apart. */
+export function compareMedia<M extends MediaModel>(
+  from: MediaState<M>,
+  to: MediaState<M>,
+  { kind, root, rates }: MediaSection<M>,
+  /** Models that have a page to link to. */
+  built: ReadonlySet<string> = new Set(to.catalog.models.map((m) => m.id)),
 ): MediaChange[] {
   const out: MediaChange[] = [];
-  const built = new Set(versions.at(-1)?.catalog.models.map((m) => m.id));
-  for (const [i, version] of versions.entries()) {
-    const previous = versions[i - 1]?.catalog;
-    // UTC, the day the text history and the daily check use.
-    const date = new Date(version.committedAt).toISOString().slice(0, 10);
-    // The opening day is the section being filled in, not news.
-    if (!previous || date <= launched) continue;
-    const vendors = new Map(
-      [...previous.providers, ...version.catalog.providers].map((p) => [p.id, p.name] as const),
-    );
-    const now = new Map(version.catalog.models.map((m) => [m.id, m]));
-    for (const before of previous.models) {
-      const after = now.get(before.id);
-      const model = after ?? before;
-      const common = {
-        date,
-        kind,
-        id: model.id,
-        name: model.displayName,
-        vendor: vendors.get(model.providerId) ?? '',
-        path: built.has(model.id) ? `${root}${model.id}/` : null,
-      };
-      if (!after) {
-        out.push({ type: 'removed', ...common, shutdownDate: before.shutdownDate ?? null });
-        continue;
-      }
-      const old = rates(before);
-      const moved = [...rates(after)].flatMap(([rate, next]) => {
-        const was = old.get(rate);
-        return was && was.value !== next.value ? [{ rate, was, next }] : [];
-      });
-      // A token rate and the figures worked out from it are one change, told once.
-      const figureMoved = moved.some(({ rate }) => /^per (image|second)(,|$)/.test(rate));
-      const vendorMoved =
-        after.provenance.lastChanged !== undefined &&
-        after.provenance.lastChanged !== before.provenance.lastChanged;
-      for (const { rate, was, next } of moved) {
-        if (next.behind && figureMoved) continue;
-        const same = was.text === next.text;
-        out.push({
-          type: vendorMoved ? 'price' : 'correction',
-          ...common,
-          rate,
-          from: was.value,
-          to: next.value,
-          fromText: same ? `$${was.value}` : was.text,
-          toText: same ? `$${next.value}` : next.text,
-          change: was.value === 0 ? null : (next.value - was.value) / was.value,
-        });
-      }
-      if (before.status !== 'deprecated' && after.status === 'deprecated')
-        out.push({ type: 'retired', ...common, shutdownDate: after.shutdownDate ?? null });
+  const date = dayOf(to.at);
+  const vendors = new Map(
+    [...from.catalog.providers, ...to.catalog.providers].map((p) => [p.id, p.name] as const),
+  );
+  const common = (model: M) => ({
+    date,
+    kind,
+    id: model.id,
+    name: model.displayName,
+    vendor: vendors.get(model.providerId) ?? '',
+    path: built.has(model.id) ? `${root}${model.id}/` : null,
+  });
+  const now = new Map(to.catalog.models.map((m) => [m.id, m]));
+  const known = new Set(from.catalog.models.map((m) => m.id));
+
+  // A model that arrives on sale: its "added" line gives the standard price.
+  for (const model of to.catalog.models) {
+    const running = known.has(model.id) ? null : promotionAt(model, to.at);
+    if (running) out.push({ type: 'promotion', event: 'started', ...common(model), ...running });
+  }
+
+  for (const before of from.catalog.models) {
+    const after = now.get(before.id);
+    if (!after) {
+      out.push({ type: 'removed', ...common(before), shutdownDate: before.shutdownDate ?? null });
+      continue;
     }
+    const old = rates(before);
+    const moved = [...rates(after)].flatMap(([rate, next]) => {
+      const was = old.get(rate);
+      return was && was.value !== next.value ? [{ rate, was, next }] : [];
+    });
+    // A token rate and the figures worked out from it are one change, told once.
+    const figureMoved = moved.some(({ rate }) => /^per (image|second)(,|$)/.test(rate));
+    const vendorMoved =
+      after.provenance.lastChanged !== undefined &&
+      after.provenance.lastChanged !== before.provenance.lastChanged;
+    for (const { rate, was, next } of moved) {
+      if (next.behind && figureMoved) continue;
+      const same = was.text === next.text;
+      out.push({
+        type: vendorMoved ? 'price' : 'correction',
+        ...common(after),
+        rate,
+        from: was.value,
+        to: next.value,
+        fromText: same ? `$${was.value}` : was.text,
+        toText: same ? `$${next.value}` : next.text,
+        change: was.value === 0 ? null : (next.value - was.value) / was.value,
+      });
+    }
+
+    if (after.status === 'deprecated') {
+      // Its promotion goes with it: one piece of news, not two.
+      if (before.status !== 'deprecated')
+        out.push({ type: 'retired', ...common(after), shutdownDate: after.shutdownDate ?? null });
+      continue;
+    }
+    const news = promotionNews(promotionAt(before, from.at), promotionAt(after, to.at));
+    if (!news) continue;
+    // One that ran its course ended on its own last day. One withdrawn early
+    // still carries a date that has not come, which is not when it ended.
+    const lapsed = news.event === 'ended' && news.until !== null && news.until < date;
+    out.push({
+      type: 'promotion',
+      ...common(after),
+      ...news,
+      ...(lapsed ? { date: dayAfter(news.until!) } : news.event === 'ended' ? { until: null } : {}),
+    });
   }
   return out;
+}
+
+function replay<M extends MediaModel>(
+  versions: readonly MediaVersion<MediaCatalog<M>>[],
+  section: MediaSection<M>,
+  asOf: Date | undefined,
+): MediaChange[] {
+  const states = versions.map(({ committedAt, catalog }) => ({ catalog, at: new Date(committedAt) }));
+  const last = states.at(-1);
+  if (!last) return [];
+  // The newest version again, read today: a promotion may have run out since.
+  if (asOf && asOf > last.at) states.push({ catalog: last.catalog, at: asOf });
+  const built = new Set(last.catalog.models.map((m) => m.id));
+  return states.flatMap((state, i) => {
+    const previous = states[i - 1];
+    // The opening day is the section being filled in, not news.
+    if (!previous || dayOf(state.at) <= section.launched) return [];
+    return compareMedia(previous, state, section, built);
+  });
 }
 
 /** Each model as its first committed version had it. */
@@ -204,9 +318,10 @@ export function firstListed<M extends { id: string }>(
 export function mediaChanges(
   images: readonly MediaVersion<ImageCatalog>[],
   video: readonly MediaVersion<VideoCatalog>[],
+  /** The day being built for, so a promotion that ran out by date is seen. */
+  asOf?: Date,
 ): MediaChange[] {
-  return [
-    ...replay(images, { kind: 'image', launched: IMAGES_LAUNCHED, root: '/images/', rates: imageRates }),
-    ...replay(video, { kind: 'video', launched: VIDEO_LAUNCHED, root: '/video/', rates: videoRates }),
-  ].sort((a, b) => a.date.localeCompare(b.date));
+  return [...replay(images, IMAGE_SECTION, asOf), ...replay(video, VIDEO_SECTION, asOf)].sort((a, b) =>
+    a.date.localeCompare(b.date),
+  );
 }

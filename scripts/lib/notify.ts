@@ -39,6 +39,25 @@ export interface PromotionNote {
   checkedOn?: string;
 }
 
+/**
+ * An image or video model's part of a change, in its own unit. A contract with
+ * `worker/src/changes.ts`, which checks it. See `notify-media.ts`.
+ */
+export interface MediaNews {
+  section: 'image' | 'video';
+  /** For a new model: "from $0.012 per image". */
+  price?: string;
+  /** For a price that moved: every rate that did, as printed. */
+  moves?: { rate: string; from: number; to: number; fromText: string; toText: string }[];
+  /** PromptSpend's own record was wrong; the vendor's price did not move. */
+  correction?: true;
+  /** For a promotion: whole percent off the standard price. */
+  off?: number;
+  /** For kind `removed`: the vendor is ending it, or its row is gone. */
+  departure?: 'retired' | 'removed';
+  shutdownDate?: string;
+}
+
 export interface OutboundChange {
   modelId: string;
   displayName: string;
@@ -47,6 +66,8 @@ export interface OutboundChange {
   before?: Rates;
   after?: Rates;
   promotion?: PromotionNote;
+  /** Present on image and video models only, which have no `before` or `after`. */
+  media?: MediaNews;
 }
 
 /**

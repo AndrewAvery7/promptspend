@@ -128,6 +128,97 @@ describe('mediaChanges', () => {
   });
 });
 
+describe('promotions', () => {
+  const offer = (factor: number, until: string): ImageModel => ({
+    ...FIXTURE_PER_IMAGE,
+    intro: { factor, until },
+  });
+  const plain = FIXTURE_PER_IMAGE;
+  const told = (versions: MediaVersion<ImageCatalog>[], asOf?: string) =>
+    mediaChanges(versions, [], asOf ? new Date(asOf) : undefined).map((c) =>
+      c.type === 'promotion' ? [c.date, c.event, c.off, c.until] : [c.date, c.type],
+    );
+
+  it('tells a start, a change and an extension, each on the day it was recorded', () => {
+    expect(
+      told([
+        images('2026-12-20', plain),
+        images('2027-01-02', offer(0.75, '2027-01-31')),
+        images('2027-01-03', offer(0.75, '2027-01-31')),
+        images('2027-01-05', offer(0.5, '2027-01-31')),
+        images('2027-01-08', offer(0.5, '2027-02-28')),
+      ]),
+    ).toEqual([
+      ['2027-01-02', 'started', 25, '2027-01-31'],
+      ['2027-01-05', 'changed', 50, '2027-01-31'],
+      ['2027-01-08', 'extended', 50, '2027-02-28'],
+    ]);
+  });
+
+  it('ends one by date although the file never changed, once, from noon the day after', () => {
+    const run = [images('2026-12-20', plain), images('2027-01-02', offer(0.75, '2027-01-31'))];
+    const started = ['2027-01-02', 'started', 25, '2027-01-31'];
+    const ended = ['2027-02-01', 'ended', 25, '2027-01-31'];
+    expect(told(run, '2027-02-01T11:59:00Z')).toEqual([started]);
+    expect(told(run, '2027-02-01T12:00:00Z')).toEqual([started, ended]);
+    expect(told(run, '2027-03-09T07:00:00Z')).toEqual([started, ended]);
+    expect(told([...run, images('2027-02-03', plain)], '2027-03-09T07:00:00Z')).toEqual([started, ended]);
+  });
+
+  it('does not give the planned last day of one withdrawn early', () => {
+    expect(
+      told([
+        images('2026-12-20', plain),
+        images('2027-01-02', offer(0.75, '2027-01-31')),
+        images('2027-01-10', plain),
+      ]).at(-1),
+    ).toEqual(['2027-01-10', 'ended', 25, null]);
+  });
+
+  it('keeps one running while its row is flagged, and says one thing when the model is retired', () => {
+    const flagged: ImageModel = {
+      ...offer(0.75, '2027-01-31'),
+      provenance: { ...plain.provenance, needsReview: true, reviewNote: 'The page still shows it.' },
+    };
+    expect(
+      told([images('2026-12-20', plain), images('2027-01-02', flagged)], '2027-02-05T07:00:00Z'),
+    ).toEqual([['2027-01-02', 'started', 25, '2027-01-31']]);
+    const gone: ImageModel = { ...plain, status: 'deprecated' };
+    expect(
+      told([
+        images('2026-12-20', plain),
+        images('2027-01-02', offer(0.75, '2027-01-31')),
+        images('2027-01-10', gone),
+      ]).at(-1),
+    ).toEqual(['2027-01-10', 'retired']);
+  });
+
+  it('tells an open-ended offer, and the one a new model arrives with', () => {
+    const open: ImageModel = { ...plain, openPromo: { factor: 0.8, note: '20% off for now' } };
+    const changes = mediaChanges(
+      [images('2026-12-20', TOKEN_IMAGE), images('2027-01-02', TOKEN_IMAGE, open)],
+      [],
+    );
+    expect(changes).toHaveLength(1);
+    expect(changes[0]).toMatchObject({ event: 'started', off: 20, until: null });
+  });
+
+  it('puts them on the page and in the feed without calling them price changes', () => {
+    const changes = mediaChanges(
+      [images('2026-12-20', plain), images('2027-01-02', offer(0.75, '2027-01-31'))],
+      [],
+    );
+    const input = changesPageInput(HISTORY, {}, [], changes);
+    expect(input.totals).toMatchObject({ promotedMedia: 1, repricedMedia: 0 });
+    const html = renderChangesPage(input, ctx);
+    expect(html).toContain('<h3>Image and video promotions</h3>');
+    expect(html).toContain('promotion started: 25% off through Jan 31, 2027');
+    const xml = renderFeed(HISTORY, SITE, [], changes);
+    expect(xml).toContain('2027-01-02: 1 image promotion update<');
+    expect(xml).toContain('promotion started: 25% off through 2027-01-31');
+  });
+});
+
 describe('where they are announced', () => {
   const retired: VideoModel = { ...FIXTURE_WITH_SOUND, status: 'deprecated', shutdownDate: '2027-03-15' };
   const changes = [

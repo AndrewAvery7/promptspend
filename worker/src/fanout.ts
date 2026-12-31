@@ -503,7 +503,7 @@ async function composeMail(env: Env, subscriber: EmailSubscriber, mail: StoredMa
       `${alertsApiUrl(env, 'v1/email/confirm')}?t=${encodeURIComponent(token)}`,
       siteUrl(env),
       followed === null
-        ? 'any model in the catalog changes price'
+        ? 'any text, image or video model changes price'
         : `${followed === 1 ? 'the model' : `any of the ${followed} models`} you follow changes price`,
     );
   } else {

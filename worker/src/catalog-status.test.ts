@@ -27,6 +27,28 @@ describe('promotions ending soon', () => {
     expect(ending[0]).toMatchObject({ now: { input: 1, output: 2 }, standard: { input: 2, output: 4 } });
   });
 
+  it('includes image and video offers, and survives one file being unreadable', async () => {
+    const offer = (id: string, until: string, status = 'current') => ({
+      id,
+      displayName: id,
+      status,
+      intro: { factor: 0.75, until },
+    });
+    const files: Record<string, unknown> = {
+      'pricing.json': { models: [model('text', '2027-01-04')] },
+      'images.json': { models: [offer('pic', '2027-01-02'), offer('gone', '2027-01-02', 'deprecated')] },
+    };
+    const byFile = (async (url: URL) => {
+      const body = files[url.pathname.split('/').at(-1)!];
+      return new Response(JSON.stringify(body ?? {}), { status: body ? 200 : 503 });
+    }) as unknown as typeof fetch;
+    const ending = await readEndingPromotions(env, NOW, byFile);
+    expect(ending.map(({ modelId, off }) => [modelId, off])).toEqual([
+      ['pic', 25],
+      ['text', undefined],
+    ]);
+  });
+
   it('is empty, not an error, when the catalog cannot be read', async () => {
     expect(await readEndingPromotions(env, NOW, answering({}, 503))).toEqual([]);
     expect(await readEndingPromotions(env, NOW, answering({ nothing: true }))).toEqual([]);

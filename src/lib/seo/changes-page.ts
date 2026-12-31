@@ -14,7 +14,7 @@
 import type { PriceHistory } from '../pricing/history';
 import { newsworthyDays, type FeedDay } from './feed';
 import type { MediaAddition } from './media-additions';
-import type { MediaChange, MediaDeparture, MediaPriceMove } from './media-change';
+import type { MediaChange, MediaDeparture, MediaPriceMove, MediaPromotion } from './media-change';
 
 export interface ChangeRow {
   modelId: string;
@@ -40,6 +40,8 @@ export interface ChangesDay {
   repricedMedia: Omit<MediaPriceMove, 'date' | 'type'>[];
   correctedMedia: Omit<MediaPriceMove, 'date' | 'type'>[];
   removedMedia: Omit<MediaDeparture, 'date'>[];
+  /** Discounts on an image or video model's standard price, which stays put. */
+  promotedMedia: Omit<MediaPromotion, 'date' | 'type'>[];
   /**
    * Set on the first day of tracking: the catalog that day is the starting
    * point, not a model launch, so it is counted here and never listed as
@@ -65,6 +67,7 @@ export interface ChangesPageInput {
     repricedMedia: number;
     correctedMedia: number;
     removedMedia: number;
+    promotedMedia: number;
   };
   /** Model id to the path of its page, for the models that have one. */
   modelPaths: Record<string, string>;
@@ -127,6 +130,7 @@ export function changesPageInput(
         repricedMedia: day.repricedMedia.map(({ date: _date, type: _type, ...move }) => move),
         correctedMedia: day.correctedMedia.map(({ date: _date, type: _type, ...move }) => move),
         removedMedia: day.removedMedia.map(({ date: _date, ...departure }) => departure),
+        promotedMedia: day.promotedMedia.map(({ date: _date, type: _type, ...promotion }) => promotion),
         ...(starting && day.added.length > 0 ? { startedWith: day.added.length } : {}),
       };
     })
@@ -147,6 +151,7 @@ export function changesPageInput(
       repricedMedia: sum((day) => day.repricedMedia.length),
       correctedMedia: sum((day) => day.correctedMedia.length),
       removedMedia: sum((day) => day.removedMedia.length),
+      promotedMedia: sum((day) => day.promotedMedia.length),
     },
     modelPaths,
   };
