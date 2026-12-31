@@ -36,6 +36,9 @@ jest.mock('@/theme/useMobileTheme', () => {
   const { createMobileTheme } = jest.requireActual('@/theme/tokens');
   return { useMobileTheme: () => ({ isDark: false, theme: createMobileTheme(false, 'cobalt', 'cool') }) };
 });
+jest.mock('@/data/alertMediaModels', () => ({
+  loadAlertMediaModels: jest.fn(async () => ({ models: [], missing: [] })),
+}));
 jest.mock('@/lib/emailAlerts', () => ({
   ...jest.requireActual('@/lib/emailAlerts'),
   fetchAlertsConfig: jest.fn(),

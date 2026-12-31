@@ -21,6 +21,7 @@ on their own schedule and are not releases.
   in `data/changes.json` (`repricedMedia`, `correctedMedia`, `removedMedia`), each with its own unit.
 - **Price alerts cover image and video models**, by email and browser notification, in the same messages as text models
   and in their own units. "Everything" now includes them, and the sign-up's list offers them by name.
+- **The phone app's alert list offers image and video models too**, and saving there keeps any followed on the website.
 - **Image and video promotions are listed** on `/changes/`, in the Atom feed and in `data/changes.json`
   (`promotedMedia`) when they start, change, are extended or end.
 - **The GitHub Action says what a pull request does to the AI bill.** Commit a list of workloads and each pull request

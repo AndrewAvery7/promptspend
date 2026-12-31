@@ -22,6 +22,7 @@ import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { AppText as Text } from '@/components/AppText';
 import { CountryFilter, emptyReason } from '@/components/CountryFilter';
 import { TourTarget } from '@/components/GuidedTour';
+import { loadAlertMediaModels, type AlertMediaModels } from '@/data/alertMediaModels';
 import {
   alertDraftValidationMessage,
   emailValidationMessage,
@@ -46,7 +47,7 @@ import {
 import type { MobileTheme } from '@/theme/tokens';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 import { trackEvent } from '@/lib/usageStats';
-import { Catalog, type Model } from '@promptspend/core';
+import { Catalog } from '@promptspend/core';
 import { LiveText, LiveView } from '@/components/Live';
 
 type Mode = 'subscribe' | 'manage';
@@ -185,7 +186,7 @@ export function EmailAlertCenter({
     try {
       if (purpose === 'subscribe') {
         await subscribeEmailAlerts(
-          { ...draft, email: draft.email.trim(), models: uniqueValidModels(draft.models, catalog) },
+          { ...draft, email: draft.email.trim(), models: followedIds(draft.models) },
           turnstileToken,
         );
         trackEvent({ name: 'alert_signup_sent' });
@@ -239,7 +240,7 @@ export function EmailAlertCenter({
     try {
       await saveEmailAlertPreferences(token, {
         cadence: draft.cadence,
-        models: uniqueValidModels(draft.models, catalog),
+        models: followedIds(draft.models),
         scope: draft.scope,
       });
       setPreferences((current) =>
@@ -377,7 +378,6 @@ export function EmailAlertCenter({
             value={draft.email}
           />
           <AlertPreferences
-            catalog={catalog}
             draft={draft}
             onChange={setDraft}
             onOpenPicker={() => setPickerOpen(true)}
@@ -477,7 +477,6 @@ export function EmailAlertCenter({
             </View>
           </View>
           <AlertPreferences
-            catalog={catalog}
             draft={draft}
             onChange={setDraft}
             onOpenPicker={() => setPickerOpen(true)}
@@ -532,13 +531,11 @@ export function EmailAlertCenter({
 }
 
 function AlertPreferences({
-  catalog,
   draft,
   onChange,
   onOpenPicker,
   styles,
 }: {
-  catalog: Catalog;
   draft: EmailAlertDraft;
   onChange: (value: EmailAlertDraft) => void;
   onOpenPicker: () => void;
@@ -567,7 +564,7 @@ function AlertPreferences({
       <View accessibilityRole="radiogroup" style={styles.choiceStack}>
         <ChoiceCard
           checked={draft.scope === 'all'}
-          description={`All ${catalog.primaryModels.length} current models in the validated catalog.`}
+          description="Any text, image or video model."
           label="Every model"
           onPress={() => onChange({ ...draft, models: [], scope: 'all' })}
           styles={styles}
@@ -771,19 +768,39 @@ function ModelAlertPicker({
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [query, setQuery] = useState('');
   const [countries, setCountries] = useState<string[]>([]);
+  const [media, setMedia] = useState<AlertMediaModels | null>(null);
+  // Read when the list first opens, so nobody else downloads the two files. A
+  // list that could not be read is asked for again the next time it opens.
+  const complete = media !== null && media.missing.length === 0;
+  useEffect(() => {
+    if (!visible || complete) return;
+    let live = true;
+    void loadAlertMediaModels().then((value) => {
+      if (live) setMedia(value);
+    });
+    return () => {
+      live = false;
+    };
+  }, [complete, visible]);
   const selected = new Set(selectedIds);
-  const countryOptions = useMemo(() => catalog.countries(), [catalog]);
+  const choices = useMemo(() => alertChoices(catalog, media), [catalog, media]);
+  // Retired models cannot be followed; one already followed stays listed so it
+  // can be unfollowed.
+  const offered = useMemo(
+    () => choices.filter((choice) => !choice.retired || selectedIds.includes(choice.id)),
+    [choices, selectedIds],
+  );
+  const countryOptions = useMemo(() => countCountries(offered), [offered]);
   const visibleModels = useMemo(
     () =>
-      catalog.primaryModels.filter(
-        (model) =>
-          // Retired models cannot be followed; one already followed stays
-          // listed so it can be unfollowed.
-          (Catalog.isSelectable(model) || selectedIds.includes(model.id)) &&
-          catalog.inCountries(model, countries) &&
-          modelSearchText(catalog, model).includes(query.trim().toLowerCase()),
+      offered.filter(
+        (choice) =>
+          (countries.length === 0 || countries.includes(choice.country)) &&
+          `${choice.name} ${choice.vendor} ${choice.id} ${choice.kind}`
+            .toLowerCase()
+            .includes(query.trim().toLowerCase()),
       ),
-    [catalog, countries, query, selectedIds],
+    [countries, offered, query],
   );
   const toggle = (id: string) =>
     onChange(
@@ -811,7 +828,7 @@ function ModelAlertPicker({
           autoCapitalize="none"
           autoCorrect={false}
           onChangeText={setQuery}
-          placeholder="Search model or provider…"
+          placeholder="Name, provider, image or video…"
           placeholderTextColor={theme.mutedText}
           style={styles.searchInput}
           value={query}
@@ -834,6 +851,16 @@ function ModelAlertPicker({
             selected={countries}
           />
         </View>
+        {media === null && (
+          <LiveText quiet style={styles.selectionCount}>
+            Loading image and video models…
+          </LiveText>
+        )}
+        {media !== null && media.missing.length > 0 && (
+          <LiveText style={styles.selectionCount}>
+            {`The ${media.missing.join(' and ')} models could not be loaded. Any you already follow stay followed. Close this list and open it again to retry.`}
+          </LiveText>
+        )}
         <FlatList
           data={visibleModels}
           extraData={selectedIds}
@@ -857,10 +884,11 @@ function ModelAlertPicker({
                 ]}
               >
                 <View style={styles.flex}>
-                  <Text style={styles.modelName}>{model.displayName}</Text>
+                  <Text style={styles.modelName}>{model.name}</Text>
                   <Text style={styles.modelProvider}>
-                    {catalog.providerName(model)}
-                    {catalog.provider(model)?.country ? ` · ${catalog.provider(model)?.country}` : ''}
+                    {[model.vendor, model.country, model.kind === 'text' ? '' : model.kind]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </Text>
                 </View>
                 <Ionicons
@@ -976,8 +1004,44 @@ function draftFromPreferences(value: EmailAlertPreferences): EmailAlertDraft {
 function uniqueValidModels(ids: readonly string[], catalog: Catalog): string[] {
   return [...new Set(ids)].filter((id) => catalog.get(id) !== undefined).slice(0, 40);
 }
-function modelSearchText(catalog: Catalog, model: Model): string {
-  return `${model.displayName} ${catalog.providerName(model)} ${model.id}`.toLowerCase();
+/**
+ * What is sent: every id the person follows. One this phone cannot name (its
+ * list did not load, or it is newer than the saved prices) is kept, never
+ * dropped, because it was followed on purpose somewhere else.
+ */
+function followedIds(ids: readonly string[]): string[] {
+  return [...new Set(ids)];
+}
+
+interface AlertChoice {
+  id: string;
+  name: string;
+  vendor: string;
+  country: string;
+  kind: 'text' | 'image' | 'video';
+  retired: boolean;
+}
+
+function alertChoices(catalog: Catalog, media: AlertMediaModels | null): AlertChoice[] {
+  return [
+    ...catalog.primaryModels.map((model) => ({
+      id: model.id,
+      name: model.displayName,
+      vendor: catalog.providerName(model),
+      country: catalog.provider(model)?.country ?? '',
+      kind: 'text' as const,
+      retired: !Catalog.isSelectable(model),
+    })),
+    ...(media?.models ?? []),
+  ];
+}
+
+function countCountries(choices: readonly AlertChoice[]): { code: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const { country } of choices) if (country) counts.set(country, (counts.get(country) ?? 0) + 1);
+  return [...counts]
+    .map(([code, count]) => ({ code, count }))
+    .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code));
 }
 function messageFor(cause: unknown): string {
   return cause instanceof Error ? cause.message : 'Something went wrong. Please try again.';

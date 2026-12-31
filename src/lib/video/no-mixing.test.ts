@@ -64,6 +64,7 @@ const VIDEO_FILE_READERS = new Set([
   // the app's own no-mixing line (apps/mobile/src/lib/__tests__/videoNoMixing-test.ts).
   'apps/mobile/src/data/videoCatalog.ts',
   'apps/mobile/src/data/__tests__/videoCatalog-test.ts',
+  'apps/mobile/src/data/__tests__/alertMediaModels-test.ts',
   'apps/mobile/src/lib/__tests__/videoNoMixing-test.ts',
   // The daily vendor-page check reads video.json in its own [video] step
   // (scripts/lib/video-check.ts), apart from the text and image steps.

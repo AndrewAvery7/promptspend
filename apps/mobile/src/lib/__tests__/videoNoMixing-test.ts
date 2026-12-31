@@ -39,6 +39,9 @@ const VIDEO_FILES = new Set([
   'src/lib/__tests__/videoModels-test.ts',
   'src/lib/__tests__/videoNoMixing-test.ts',
   'src/app/__tests__/videoScreen-test.tsx',
+  // The alert list's names: ids, names, vendors and countries, never a price.
+  'src/data/alertMediaModels.ts',
+  'src/data/__tests__/alertMediaModels-test.ts',
 ]);
 
 /** Anything that reaches video prices: the file, the loader, the helpers, the shared math. */

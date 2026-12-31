@@ -30,6 +30,9 @@ const IMAGE_FILES = new Set([
   'src/lib/__tests__/imageModels-test.ts',
   'src/lib/__tests__/imageNoMixing-test.ts',
   'src/app/__tests__/imagesScreen-test.tsx',
+  // The alert list's names: ids, names, vendors and countries, never a price.
+  'src/data/alertMediaModels.ts',
+  'src/data/__tests__/alertMediaModels-test.ts',
 ]);
 
 /** Anything that reaches image prices: the file, the loader, the helpers, the shared math. */
