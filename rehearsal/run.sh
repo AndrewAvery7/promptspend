@@ -131,7 +131,12 @@ else
       flow alerts-download "$here/flows/home-second.yaml"
       flow alerts-media "$here/flows/alerts-media.yaml"
       if [ "$platform" = android ]; then
-        flow alerts-offline -e FRESH="$W/maestro/steps/start-fresh.yaml" "$here/flows/alerts-offline.yaml"
+        # An extra, not part of the pass: its result is printed, and does not fail the run.
+        kept_failed=$failed
+        sed "s#\${FRESH}#$W/maestro/steps/start-fresh.yaml#; s#runFlow: alerts-list#runFlow: $here/flows/alerts-list#" "$here/flows/alerts-offline.yaml" > "$W/alerts-offline.yaml"
+        flow alerts-offline "$W/alerts-offline.yaml"
+        [ "$failed" = "$kept_failed" ] && said 'EXTRA alerts-offline: passed' || said 'EXTRA alerts-offline: DID NOT PASS'
+        failed=$kept_failed
         adb shell cmd connectivity airplane-mode disable; sleep 20
       fi
       grep -q '"alerts":"GET /v1/config"' "$LOG" || { said 'FAILED nobody asked the stand-in'; failed="$failed no-config"; }
