@@ -25,6 +25,7 @@ plant() { # <checkout> <late|early>
 Linking.addEventListener('url', ({ url }) => {
   console.log(`planted: link ${url}`);
   if (url.includes('plant=')) setTimeout(() => { console.log('planted: throwing'); throw new Error('planted late'); }, 0);
+  if (url.includes('later=')) setTimeout(() => { console.log('planted: throwing'); throw new Error('planted late'); }, 4000);
 });
 const plantedErrors = (globalThis as any).ErrorUtils;
 const plantedBefore = plantedErrors.getGlobalHandler();
@@ -73,28 +74,34 @@ fetch_first() {
   xcrun simctl spawn booted log show --last 12m --style compact --predicate 'process == "PromptSpend"' > "$W/out/$1.simlog.txt" 2>&1
 }
 words() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb exec-out cat /sdcard/ui.xml; }
-# One pass does not say how often. Cold start, wait, open a link: ten times with
-# the error and ten times without, on the same update. Android only.
+# One pass does not say how often. Cold start, wait, open a link, ten times each on
+# the same update: the error while the link's screen is still being drawn (plant),
+# the error 4 seconds later with nothing being drawn (later), and no error
+# (plain). React Native drops the drawing that is waiting when an error is
+# thrown, so the first is the harder case. Both must show the screen. Android only.
 repeats() {
-  local kind n shown top got=0
+  local kind n shown top got
   mkdir -p "$W/out/repeat"
-  for kind in plant plain; do
+  for kind in plant later plain; do
+    got=0
     for n in $(seq 10); do
       adb shell am force-stop "$app"; adb logcat -c
       adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
       for _ in $(seq 40); do words | grep -q 'Edit estimate' && break; sleep 1; done
       sleep 14
       adb shell am start -W -a android.intent.action.VIEW -d "'promptspend://estimate?$kind=$n'" "$app" > /dev/null
-      sleep 8
+      sleep 8; [ "$kind" != later ] || sleep 4
       words > "$W/out/repeat/$kind-$n.xml"; adb exec-out screencap -p > "$W/out/repeat/$kind-$n.png"
       adb logcat -d > "$W/out/repeat/$kind-$n.logcat.txt"
       shown=no; grep -q 'This screen ran into a problem' "$W/out/repeat/$kind-$n.xml" && shown=yes
       top=$(grep -oE 'text="Estimate"[^>]*bounds="\[[0-9]+,[0-9]+\]' "$W/out/repeat/$kind-$n.xml" | head -1 | grep -oE '[0-9]+\]$' | tr -d ']')
       echo "REPEAT $kind $n: error screen $shown, heading at ${top:-none}, steps: $(grep -o 'planted: [a-z ]*' "$W/out/repeat/$kind-$n.logcat.txt" | sort | uniq -c | tr -s ' \n' ' ')"
-      if [ "$kind" = plant ]; then [ "$shown" = yes ] && got=$((got + 1)); fi
+      [ "$shown" = yes ] && got=$((got + 1))
     done
+    echo "REPEAT $kind: error screen shown $got of 10"
+    if [ "$kind" = plain ]; then [ "$got" = 0 ] || bad "$kind: error screen without an error"
+    else [ "$got" = 10 ] || bad "$kind: error screen shown $got of 10"; fi
   done
-  echo "REPEAT error screen shown $got of 10"; [ "$got" = 10 ] || bad "error screen shown $got of 10"
 }
 for c in update second; do git -C "$W/$c" rev-parse HEAD > "$W/base-$c"; done
 if [ "$platform" = ios ]; then # start the driver once; nothing is tested here

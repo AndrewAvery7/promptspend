@@ -7,7 +7,7 @@ permissions:
 env:
   # UPDATE is main just before the blank-screen fix; SECOND is the update to be sent.
   UPDATE_COMMIT: 274ba87c17fa0c2aa2494c6f4696037309778516
-  SECOND_COMMIT: a6bed2f35ec7e45ce039e446281697583980dd1b
+  SECOND_COMMIT: fe9b5e388fb419ee8eb3d1be00f1f09a5ec10ead
   MAESTRO_VERSION: 2.14.0
   MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
   MAESTRO_CLI_NO_ANALYTICS: '1'
