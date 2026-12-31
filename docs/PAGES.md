@@ -235,6 +235,7 @@ What counts as material, per page:
 | an index            | any page it lists changes, arrives or leaves                                       |
 | the calculator      | the model table changes — it shows the same prices                                 |
 | PromptSpend It      | the words on `/receipt/` change (its components' text, its title, the copied text) |
+| the app page        | the words on `/app/` change (its text, title and description)                      |
 | an information page | its Markdown changes; the `updated` line is the review date it prints, not this    |
 
 Deliberately **not** material: `lastVerified`, which the sync moves every
@@ -249,7 +250,7 @@ twice on different days with the same catalog gives the same sitemap. Without
 `--fix` the script **fails** if the ledger has not recorded a page the build
 produces — otherwise that page would quietly be dated "today" on every build
 until somebody noticed. Entries are never removed. If you change the catalog,
-the page code or the words of an information page or `/receipt/` by hand, run `--fix` and commit the file with your change.
+the page code or the words of an information page, `/receipt/` or `/app/` by hand, run `--fix` and commit the file with your change.
 
 ## Three constraints, each the reason for the next
 

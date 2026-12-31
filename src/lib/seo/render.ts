@@ -3547,9 +3547,6 @@ ${page.bodyHtml}${faqSection(page.faqs ?? [])}
 
 // ------------------------------------------------------------------ app page
 
-/** When the app page's copy was last reviewed against the two store listings. */
-export const APP_PAGE_UPDATED = '2026-09-23';
-
 const ANDROID_ROBOT_CREDIT =
   'The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License.';
 
@@ -3563,8 +3560,11 @@ const ANDROID_ROBOT_CREDIT =
  *
  * The feature list is taken from the store listings, not written fresh, so the
  * page cannot promise something the app does not do.
+ *
+ * `updated` is the day its words last changed, from the page ledger
+ * (scripts/lib/written-pages.ts), so nobody has to remember to type it.
  */
-export function renderAppPage(ctx: RenderContext): string {
+export function renderAppPage(ctx: RenderContext, updated: string): string {
   const crumbs: Crumb[] = [
     { label: 'PromptSpend', path: '/' },
     { label: 'iPhone & Android apps', path: null },
@@ -3632,7 +3632,7 @@ export function renderAppPage(ctx: RenderContext): string {
         '@type': 'WebPage',
         name: 'PromptSpend for iPhone and Android',
         url: absolute(ctx, APP_PAGE_PATH),
-        dateModified: APP_PAGE_UPDATED,
+        dateModified: updated,
       },
       app('PromptSpend for iPhone and iPad', 'iOS', APP_STORE_URL),
       app('PromptSpend for Android', 'Android', GOOGLE_PLAY_URL),

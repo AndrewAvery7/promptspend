@@ -322,7 +322,7 @@ describe('the footer', () => {
   });
 
   it('leaves the band off the app page, which already shows the same badges and codes', () => {
-    const page = new DOMParser().parseFromString(renderAppPage(CONTEXT), 'text/html');
+    const page = new DOMParser().parseFromString(renderAppPage(CONTEXT, '2026-12-29'), 'text/html');
     expect(page.querySelector('.footer__apps')).toBeNull();
     expect(page.querySelectorAll('.store-qr__code')).toHaveLength(2);
   });

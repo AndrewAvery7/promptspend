@@ -1,5 +1,5 @@
-import { isAgentRun, type ComparisonRow, type Workload } from './cost';
-import { formatMoney, formatPercent } from './format';
+import { isAgentRun, monthWithoutCaching, type ComparisonRow, type Workload } from './cost';
+import { formatMoney, formatPercent, printedGap } from './format';
 
 export interface Insight {
   id: string;
@@ -67,7 +67,9 @@ export function buildInsights(
   }
 
   if (breakdown.cacheSavings > 0) {
-    const monthlySaving = breakdown.cacheSavings * (cheapest.scaled.perMonth / breakdown.total || 0);
+    // The gap between the two bills as printed, as on the cost card: worked out
+    // from the exact figures it read $3,165 beside the card's $3,166.
+    const monthlySaving = printedGap(monthWithoutCaching(cheapest), cheapest.scaled.perMonth);
     insights.push({
       id: 'cache-savings',
       learnId: 'caching-and-batching',

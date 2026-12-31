@@ -281,6 +281,27 @@ test('a click on Compare before the prices arrive still opens Compare', async ({
   await expect(page.locator('table.catalog')).toBeVisible();
 });
 
+test('a button pressed before the page is live and let go after still works', async ({ page }) => {
+  let release = () => {};
+  const pressed = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/data/pricing.json*', async (route) => {
+    await pressed;
+    await route.continue();
+  });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => 'psEarlyClick' in window);
+  const phone = isPhoneHeader(page);
+  const button = page.getByRole('button', { name: phone ? 'Menu' : 'Switch to dark mode', exact: true });
+  const box = (await button.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  release();
+  await expect(page.locator('.home-shell')).toHaveCount(0);
+  await page.mouse.up();
+  if (phone) await expect(menuSheet(page)).toBeVisible();
+  else await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
 test('a dot shows its details on hover and on keyboard focus', async ({ page }) => {
   await page.goto('/');
   await openView(page, 'Compare');

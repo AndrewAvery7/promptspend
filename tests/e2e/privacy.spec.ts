@@ -83,8 +83,14 @@ test('changing a setting stores only interface choices, and still no cookie', as
   const welcome = page.getByRole('button', { name: /close|dismiss|got it/i }).first();
   if (await welcome.isVisible().catch(() => false)) await welcome.click();
 
+  // Not at once: a click made before the page is live is answered when it is
+  // (src/lib/early-clicks.ts), which on a busy computer is after this line.
+  await expect
+    .poll(() => page.evaluate(() => Object.keys(localStorage)), {
+      message: 'switching the theme should have stored the choice',
+    })
+    .toContain('ps.theme');
   const keys = await page.evaluate(() => Object.keys(localStorage));
-  expect(keys.length, 'switching the theme should have stored the choice').toBeGreaterThan(0);
   expect(
     keys.filter((key) => !INTERFACE_KEYS.has(key)),
     `unexpected localStorage keys. ${HOW_TO_FIX}`,

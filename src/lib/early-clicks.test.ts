@@ -46,6 +46,43 @@ describe('a click made before the page is live', () => {
     expect(compare).not.toHaveBeenCalled();
   });
 
+  const mouse = (type: string, on: Element) => on.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+
+  // A browser sends no click when the button pressed is gone by the time it is let go.
+  it.each([
+    ['before', false],
+    ['after', true],
+  ])('counts a press let go on the live button %s the page has asked for it', (_, asked) => {
+    preDrawn();
+    mouse('mousedown', document.querySelector('span')!);
+    const [estimate, compare] = goLive();
+    if (asked) replayEarlyClick();
+    expect(compare).not.toHaveBeenCalled();
+    mouse('mouseup', document.querySelectorAll('button')[1]!);
+    if (!asked) replayEarlyClick();
+    expect(compare).toHaveBeenCalledTimes(1);
+    expect(estimate).not.toHaveBeenCalled();
+    expect(window.psEarlyClick).toBeUndefined();
+  });
+
+  it('ignores a press let go somewhere else, and one the live button answers itself', () => {
+    preDrawn();
+    mouse('mousedown', document.querySelector('span')!);
+    const spies = goLive();
+    replayEarlyClick();
+    mouse('mouseup', document.querySelectorAll('button')[0]!);
+    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+
+    preDrawn();
+    const live = goLive();
+    const [, button] = document.querySelectorAll('button');
+    mouse('mousedown', button!);
+    replayEarlyClick();
+    mouse('mouseup', button!);
+    button!.click();
+    expect(live[1]).toHaveBeenCalledTimes(1);
+  });
+
   it('does nothing when nothing was clicked, or the script never ran', () => {
     preDrawn();
     const spies = goLive();

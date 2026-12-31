@@ -54,7 +54,6 @@ import { tokenCounterInput } from '@/lib/seo/token-counter-page';
 import { exceptHeld, sitemapIndex, urlset, type SitemapEntry, type SitemapFile } from '@/lib/seo/sitemap';
 import { APP_PAGE_PATH } from '@/lib/links';
 import {
-  APP_PAGE_UPDATED,
   renderAppPage,
   renderComparisonPage,
   renderComparisonsIndex,
@@ -675,7 +674,7 @@ async function main(): Promise<void> {
   }
   // The permanent page for the two native apps. One page, hand-written copy,
   // so it sits beside the prose pages rather than in the catalog's page set.
-  await writeFileAt(fileFor(APP_PAGE_PATH), renderAppPage(ctx));
+  await writeFileAt(fileFor(APP_PAGE_PATH), renderAppPage(ctx, writtenOn.get(APP_PAGE_PATH)!));
 
   await writeFileAt(
     'data/price-history.json',
@@ -785,7 +784,7 @@ async function main(): Promise<void> {
       entries: [
         entry('/', set.modelsIndex.lastmod),
         entry(RECEIPT_PATH, writtenOn.get(RECEIPT_PATH)!),
-        entry(APP_PAGE_PATH, APP_PAGE_UPDATED),
+        entry(APP_PAGE_PATH, writtenOn.get(APP_PAGE_PATH)!),
         ...set.all.filter((page) => page.kind === 'index').map((page) => entry(page.path, page.lastmod)),
         entry(freeTiers.index.path, freeTiers.index.lastmod),
         ...(newestArticle ? [entry(WRITING_INDEX_PATH, newestArticle)] : []),
