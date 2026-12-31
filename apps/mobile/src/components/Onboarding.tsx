@@ -8,37 +8,13 @@ import { Button, Card, Row, useUiStyles } from '@/components/ui';
 import { SCENARIO_PRESETS, type ScenarioPreset } from '@/state/useLaunchState';
 import { useMobileTheme } from '@/theme/useMobileTheme';
 
-export const EXAMPLES: Record<string, { icon: IconName; line: string; name: string; short: string }> = {
-  support: {
-    icon: 'headset-outline',
-    line: 'Answers questions in a chat',
-    name: 'Customer support',
-    short: 'Customer support',
-  },
-  documents: {
-    icon: 'document-text-outline',
-    line: 'Reads long files, writes a summary',
-    name: 'Document analysis',
-    short: 'Documents',
-  },
-  coding: {
-    icon: 'code-slash-outline',
-    line: 'Reads code, writes code',
-    name: 'Coding assistant',
-    short: 'Coding',
-  },
-  content: {
-    icon: 'create-outline',
-    line: 'Turns a short brief into a draft',
-    name: 'Content',
-    short: 'Content',
-  },
-  classification: {
-    icon: 'flash-outline',
-    line: 'Many small, quick jobs',
-    name: 'Sorting and tagging',
-    short: 'Sorting and tagging',
-  },
+/** How each example is drawn. Its name and numbers are the website's (`SCENARIO_PRESETS`). */
+export const EXAMPLES: Record<ScenarioPreset['id'], { icon: IconName; line: string }> = {
+  chatbot: { icon: 'headset-outline', line: 'Answers questions in a chat' },
+  'document-search': { icon: 'search-outline', line: 'Finds passages, writes a short answer' },
+  'coding-agent': { icon: 'code-slash-outline', line: 'Reads code, writes code' },
+  summarizer: { icon: 'document-text-outline', line: 'Reads long files, writes a summary' },
+  classification: { icon: 'flash-outline', line: 'Many small, quick jobs' },
 };
 
 /** The first screen anybody sees: one question, and an estimate as soon as it is answered. */
@@ -77,7 +53,7 @@ export function Onboarding({
           </View>
           <Card flush>
             {SCENARIO_PRESETS.map((preset, index) => {
-              const example = EXAMPLES[preset.id]!;
+              const example = EXAMPLES[preset.id];
               return (
                 <Row
                   accessibilityHint="Opens an estimate with this example filled in"
@@ -87,7 +63,7 @@ export function Onboarding({
                   key={preset.id}
                   leading={<Icon color={theme.accent} name={example.icon} size={24} />}
                   onPress={() => onExample(preset)}
-                  title={example.name}
+                  title={preset.label}
                 />
               );
             })}

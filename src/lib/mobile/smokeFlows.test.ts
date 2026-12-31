@@ -5,8 +5,8 @@ import * as smoke from '../../../apps/mobile/scripts/prepare-smoke-build.mjs';
 const read = (file: string) => readFileSync(file, 'utf8');
 const flows = globSync('apps/mobile/maestro/**/*.yaml');
 
-/** The app's source as one line, with `{expressions}` left as they are. */
-const source = globSync('apps/mobile/src/**/*.{ts,tsx}')
+/** The app's source as one line, with `{expressions}` left as they are. Its examples are named in the shared list. */
+const source = [...globSync('apps/mobile/src/**/*.{ts,tsx}'), 'packages/core/src/example-workloads.ts']
   .filter((file) => !file.includes('__tests__'))
   .map(read)
   .join('\n')

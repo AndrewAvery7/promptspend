@@ -38,6 +38,12 @@ on their own schedule and are not releases.
 
 ### Changed
 
+- **The phone app's examples are the website's.** The app had its own five, with other names and numbers, so "Customer
+  support" there and "Support chatbot" here were different bills. Both now read one list
+  (`packages/core/src/example-workloads.ts`), and picking one leaves people and revenue alone, as on the site. Estimates
+  already saved or shared keep their numbers. The Claude Explore calculator has the same five.
+- **The app's help says what the statistics switch does not stop**: on iPhone, Google's code still registers its random
+  installation ID the first time the app opens, as the privacy policy says. Two developer notes said "nothing" is sent.
 - **The caching line on a cost card adds up** (2026-12-30). The saving it names is now the difference between the two bills
   printed beside it. It could be a dollar off.
 - **The sitemap dates the hand-written pages by their words** (2026-12-30). `/receipt/` and `/alerts/` kept old dates because

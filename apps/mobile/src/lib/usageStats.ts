@@ -13,7 +13,10 @@ import { logAlertSignupConversion, resetAdToolsForTests, syncAdTools } from './a
  *
  * firebase.json switches collection off at launch. Collection starts only
  * after the saved choice is read, so a person who turned statistics off sends
- * nothing at all, not even the first screen.
+ * no statistics, not even the first screen. That is not the same as no contact:
+ * on iPhone Google's code also registers its random installation ID with Google
+ * the first time the app opens, whatever the switch says, which shows Google
+ * the phone's IP address. Not checked on Android. The privacy policy says so.
  *
  * Advertising (owner decision 2026-11-29): the advertising identifier and
  * Google's ad signals are on. firebase.json starts every launch with ad

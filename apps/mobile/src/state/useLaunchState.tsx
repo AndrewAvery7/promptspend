@@ -16,10 +16,12 @@ import { AppState } from 'react-native';
 import {
   Catalog,
   DEFAULT_SCENARIO,
+  EXAMPLE_WORKLOADS,
   SUGGESTED_CACHE_SHARE,
   cacheReuse,
   reusesHistory,
   reusesPrompt,
+  type ExampleWorkloadId,
   type Scenario as SharedScenario,
 } from '@promptspend/core';
 import { hasExactTokenizer } from '@promptspend/core/tokenize/exact';
@@ -75,84 +77,29 @@ export const DEFAULT_WORKLOAD: WorkloadState = {
 };
 
 export interface ScenarioPreset {
-  description: string;
-  id: string;
+  id: ExampleWorkloadId;
   label: string;
-  workload: WorkloadState;
+  /** What it fills in. People and revenue stay as they are, as on the website. */
+  workload: Omit<WorkloadState, 'monthlyActiveUsers' | 'revenuePerUserPerMonth'>;
 }
 
+const preset = (id: ExampleWorkloadId): ScenarioPreset => {
+  const { conversationsPerDay, label, workload } = EXAMPLE_WORKLOADS[id];
+  return { id, label, workload: { ...workload, conversationsPerDay } };
+};
+
+/**
+ * The website's own examples, from the one list both read, in its order.
+ * Picking one copies its numbers. Nothing saved or shared refers back to it by
+ * id, so a change here never touches an estimate somebody kept.
+ */
 export const SCENARIO_PRESETS: readonly ScenarioPreset[] = [
-  {
-    id: 'support',
-    label: 'Customer support',
-    description: 'A multi-turn assistant handling product and account questions.',
-    workload: {
-      conversationsPerDay: 2500,
-      monthlyActiveUsers: 1000,
-      outputTokens: 700,
-      revenuePerUserPerMonth: 0,
-      systemTokens: 1200,
-      turns: 6,
-      userTokens: 280,
-    },
-  },
-  {
-    id: 'documents',
-    label: 'Document analysis',
-    description: 'Long source material with a focused structured response.',
-    workload: {
-      conversationsPerDay: 350,
-      monthlyActiveUsers: 200,
-      outputTokens: 1200,
-      revenuePerUserPerMonth: 0,
-      systemTokens: 900,
-      turns: 1,
-      userTokens: 18000,
-    },
-  },
-  {
-    id: 'coding',
-    label: 'Coding assistant',
-    description: 'Repository context, iterative questions, and detailed code output.',
-    workload: {
-      conversationsPerDay: 900,
-      monthlyActiveUsers: 300,
-      outputTokens: 1800,
-      revenuePerUserPerMonth: 20,
-      systemTokens: 1600,
-      turns: 5,
-      userTokens: 1400,
-    },
-  },
-  {
-    id: 'content',
-    label: 'Content generation',
-    description: 'A concise brief that produces a longer drafted response.',
-    workload: {
-      conversationsPerDay: 500,
-      monthlyActiveUsers: 250,
-      outputTokens: 2200,
-      revenuePerUserPerMonth: 15,
-      systemTokens: 700,
-      turns: 1,
-      userTokens: 600,
-    },
-  },
-  {
-    id: 'classification',
-    label: 'High-volume classification',
-    description: 'Small inputs and outputs repeated at operational scale.',
-    workload: {
-      conversationsPerDay: 100000,
-      monthlyActiveUsers: 10000,
-      outputTokens: 16,
-      revenuePerUserPerMonth: 0,
-      systemTokens: 220,
-      turns: 1,
-      userTokens: 180,
-    },
-  },
-] as const;
+  preset('chatbot'),
+  preset('document-search'),
+  preset('coding-agent'),
+  preset('summarizer'),
+  preset('classification'),
+];
 
 export interface ActiveDraft {
   /** Absent in anything saved before the two caching questions. */
@@ -670,7 +617,7 @@ export function LaunchStateProvider({ children }: PropsWithChildren) {
 
   const applyPreset = useCallback((preset: ScenarioPreset) => {
     discardNumericDrafts();
-    setWorkload({ ...preset.workload });
+    setWorkload((current) => ({ ...current, ...preset.workload }));
     setPromptInputs(createDefaultPromptInputs());
     setCacheEnabled(false);
     setCacheSharePercent(SUGGESTED_CACHE_SHARE * 100);
