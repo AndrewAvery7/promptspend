@@ -40,6 +40,23 @@ look() { # <name>: a picture, the words on screen, and whether the app is runnin
 }
 # Which update the app says it is running, from the last question it asked.
 asks() { echo "$1: running $(grep '"/manifest"' "$LOG" | grep -o '"running":"[^"]*"' | tail -1), store code $(grep -o '"embedded":"[^"]*"' "$LOG" | tail -1)"; }
+# The last opening must have been on the update just published, not store code.
+on_update() {
+  local last; last=$(grep '"/manifest"' "$LOG" | grep '"running"' | tail -1)
+  local said run; said=$(grep -o '"said":"[^"]*"' <<< "$last" | cut -d'"' -f4); run=$(grep -o '"running":"[^"]*"' <<< "$last" | cut -d'"' -f4)
+  [ -n "$run" ] && [ "$run" = "$said" ] || bad "$1: ran '$run', not the published '$said'"
+}
+# A first opening on a busy Mac can take minutes to start the download, longer
+# than the app waits, and then shows store code. So open once until the update
+# is on the phone, close, and only then test. Nothing is tapped or saved here.
+fetch_first() {
+  local before got=''; before=$(wc -l < "$LOG")
+  xcrun simctl launch booted "$app"
+  for _ in $(seq 200); do sleep 3; tail -n +"$((before + 1))" "$LOG" | grep -q '"/assets/' && got=yes && break; done
+  [ -n "$got" ] || bad "$1: the update was never downloaded"
+  sleep 20; xcrun simctl terminate booted "$app"; sleep 3
+  xcrun simctl spawn booted log show --last 12m --style compact --predicate 'process == "PromptSpend"' > "$W/out/$1.simlog.txt" 2>&1
+}
 for c in update second; do git -C "$W/$c" rev-parse HEAD > "$W/base-$c"; done
 if [ "$platform" = ios ]; then # start the driver once; nothing is tested here
   printf 'appId: com.apple.Preferences\n---\n- launchApp\n- stopApp\n' > "$W/warm.yaml"
@@ -51,16 +68,17 @@ for c in update second; do
   example='Customer support'; [ "$c" = update ] || example='Support chatbot' # renamed in #721
   if [ "$platform" = ios ]; then
     xcrun simctl uninstall booted "$app"; xcrun simctl install booted "$W/waits.app"
+    fetch_first "$c-fetch"
   else adb shell pm clear "$app"; adb logcat -c; fi
   flow "$c-late-start" late-start.yaml -e EXAMPLE="$example"
-  asks "$c-late-start"
+  asks "$c-late-start"; [ "$platform" = android ] || on_update "$c-late-start"
   [ -n "$(running)" ] || bad "$c: the app was not open before the error"
   sleep 12 # past the first ten seconds, which belong to the update system
   boom 1; look "$c-late"
   if [ "$platform" = ios ]; then
     [ -z "$(running)" ] || bad "$c: the iPhone app stayed open after the error"
     flow "$c-late-restart" late-restart.yaml
-    asks "$c-late-restart"
+    asks "$c-late-restart"; on_update "$c-late-restart"
     [ -n "$(running)" ] || bad "$c: the app did not open again"
     continue
   fi
@@ -77,7 +95,7 @@ for c in update second; do
     boom 3; look "$c-late-thrice"
     grep -q 'This screen ran into a problem' "$W/out/$c-late-thrice.xml" || bad 'no error screen the next time'
     flow "$c-late-restart" late-restart.yaml
-    asks "$c-late-restart"
+    asks "$c-late-restart"; on_update "$c-late-restart"
   fi
 done
 for c in update second; do
