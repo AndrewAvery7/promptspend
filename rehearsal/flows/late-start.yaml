@@ -1,0 +1,21 @@
+appId: com.promptspend.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'What are you building\?'
+    timeout: 180000
+- tapOn: '${EXAMPLE}.*'
+- extendedWaitUntil:
+    visible: 'Live estimate\..*'
+    timeout: 60000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: 'Ask App Not to Track'
+          optional: true
+- tapOn:
+    text: 'Home'
+    leftOf: 'Estimate one model'
+- runFlow: save-second.yaml

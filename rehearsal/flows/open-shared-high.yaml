@@ -4,7 +4,7 @@ appId: com.promptspend.app
 # 5, and the first corrected update must keep what the redesign saved.
 - launchApp:
     stopApp: false
-- openLink: 'promptspend://estimate?m=claude-sonnet-5&t=9&sys=1234&rsn=8'
+- openLink: 'promptspend://estimate?m=claude-sonnet-5&t=9&sys=1234&rsn=8&cpd=${CPD}'
 - tapOn:
     text: 'Open'
     optional: true

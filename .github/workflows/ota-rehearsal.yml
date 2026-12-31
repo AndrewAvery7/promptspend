@@ -6,14 +6,14 @@ permissions:
   contents: read
 env:
   UPDATE_COMMIT: bea6f9573fce28c9dab394c8d650b955c2717743
-  SECOND_COMMIT: ad7d0b661c31249bfbf41ea9044c4a18b741a36c
+  SECOND_COMMIT: a6bed2f35ec7e45ce039e446281697583980dd1b
   MAESTRO_VERSION: 2.14.0
   MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
   MAESTRO_CLI_NO_ANALYTICS: '1'
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix: { part: [second] }
@@ -96,7 +96,7 @@ jobs:
         with: { name: 'android-${{ matrix.part }}', path: '${{ runner.temp }}/w/out', retention-days: 3 }
   ios:
     runs-on: macos-latest
-    timeout-minutes: 150
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix: { part: [second] }

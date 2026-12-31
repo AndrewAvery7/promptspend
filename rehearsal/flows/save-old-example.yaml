@@ -1,0 +1,16 @@
+appId: com.promptspend.app
+---
+# An example the second update no longer has.
+- runFlow: home.yaml
+- scrollUntilVisible:
+    element: 'Coding assistant.*'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- tapOn: 'Coding assistant.*'
+- extendedWaitUntil:
+    visible: 'Live estimate\..*'
+    timeout: 30000
+- takeScreenshot: ${SHOT}-example
+- runFlow: old-counts.yaml
+- runFlow: save-again.yaml

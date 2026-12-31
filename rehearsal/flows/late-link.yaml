@@ -1,0 +1,7 @@
+appId: com.promptspend.app
+---
+# iPhone: the link that sets off the planted error. The phone asks first.
+- openLink: 'promptspend://estimate?plant=${N}'
+- tapOn:
+    text: 'Open'
+    optional: true

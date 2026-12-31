@@ -1,0 +1,17 @@
+appId: com.promptspend.app
+---
+# "Coding assistant" as it was until #721: 1,600 + 1,400 in, 1,800 out, 900 a day.
+- scrollUntilVisible:
+    element: '1,?600'
+    direction: DOWN
+- scrollUntilVisible:
+    element: '1,?400'
+    direction: DOWN
+- scrollUntilVisible:
+    element: '1,?800'
+    direction: DOWN
+- takeScreenshot: ${SHOT}-old-counts
+- scrollUntilVisible:
+    element: '900'
+    direction: DOWN
+    timeout: 60000

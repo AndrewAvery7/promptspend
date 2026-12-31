@@ -1,0 +1,8 @@
+appId: com.promptspend.app
+---
+# Writes down what the first update says an opened saved estimate costs.
+- waitForAnimationToEnd:
+    timeout: 5000
+- copyTextFrom: 'Live estimate\..*'
+- takeScreenshot: ${SHOT}-${KEY}-opened
+- evalScript: "${http.post('http://127.0.0.1:8787/probe-saved-' + KEY, { body: maestro.copiedText })}"

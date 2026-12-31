@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# late-error.sh <android|ios>: what a person sees when the app's own code fails
+# and nothing catches it: main before the fix ($W/update) and the update to be
+# sent ($W/second). Android must show the error screen; an iPhone closes the
+# app, as it always did, and must open again with everything kept.
+set -uo pipefail
+platform=$1
+here=$(cd "$(dirname "$0")" && pwd)
+export GROUP_FILE=$W/group FAKE_R2=$W/r2 LOG=$W/out/server.log PROMPTSPEND_UPDATES_KEY=$W/key/private-key.pem
+export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
+mkdir -p "$FAKE_R2" "$W/out"; touch "$LOG"
+WORKER=$W/update/updates/src/index.ts nohup node "$here/server.mjs" > "$W/out/server.err" 2>&1 &
+sleep 3
+failed=''
+app=com.promptspend.app
+bad() { echo "### FAILED $*"; failed="$failed [$*]"; }
+flow() { local shot=$1 file=$2; shift 2; echo "### $shot"; (cd "$W/out" && perl -e 'alarm 900; exec @ARGV' maestro test --test-output-dir "$W/out/$shot" -e SHOT="$shot" "$@" "$here/flows/$file") || bad "$shot"; }
+plant() { # <checkout> <late|early>
+  local layout="$W/$1/apps/mobile/src/app/_layout.tsx"
+  git -C "$W/$1" checkout -q "$(cat "$W/base-$1")" -- apps/mobile/src
+  if [ "$2" = early ]; then echo "setTimeout(() => { throw new Error('planted early'); }, 3000);" >> "$layout"
+  else echo "Linking.addEventListener('url', ({ url }) => { if (url.includes('plant=')) setTimeout(() => { throw new Error('planted late'); }, 0); });" >> "$layout"; fi
+  git -C "$W/$1" -c user.name=ci -c user.email=ci@localhost commit -qam "plant $2"
+  (cd "$W/$1/apps/mobile" && node scripts/publish-update.mjs --platform "$platform" --not-on-main rehearsal --message "$1 $2") || bad "publish $1 $2"
+}
+running() { # the app's process number, empty when it is closed
+  if [ "$platform" = ios ]; then xcrun simctl spawn booted launchctl list | awk -v app="$app" 'index($3, app) && $1 != "-" { print $1 }'
+  else adb shell pidof $app | tr -d '\r'; fi
+}
+boom() {
+  if [ "$platform" = ios ]; then flow "$c-link-$1" late-link.yaml -e N="$1"
+  else adb shell am start -W -a android.intent.action.VIEW -d "'promptspend://estimate?plant=$1'" "$app" > /dev/null; fi
+  sleep 12
+}
+look() { # <name>: a picture, the words on screen, and whether the app is running
+  if [ "$platform" = ios ]; then xcrun simctl io booted screenshot "$W/out/$1.png" > /dev/null 2>&1; echo "$1: pid '$(running)'"; return; fi
+  adb exec-out screencap -p > "$W/out/$1.png"
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb exec-out cat /sdcard/ui.xml > "$W/out/$1.xml"
+  echo "$1: pid '$(running)', words: $(grep -oE '(text|content-desc)="[^"]+"' "$W/out/$1.xml" | head -8 | tr '\n' ' ')"
+}
+# Which update the app says it is running, from the last question it asked.
+asks() { echo "$1: running $(grep '"/manifest"' "$LOG" | grep -o '"running":"[^"]*"' | tail -1), store code $(grep -o '"embedded":"[^"]*"' "$LOG" | tail -1)"; }
+for c in update second; do git -C "$W/$c" rev-parse HEAD > "$W/base-$c"; done
+if [ "$platform" = ios ]; then # start the driver once; nothing is tested here
+  printf 'appId: com.apple.Preferences\n---\n- launchApp\n- stopApp\n' > "$W/warm.yaml"
+  for try in 1 2 3; do perl -e 'alarm 900; exec @ARGV' maestro test "$W/warm.yaml" > /dev/null 2>&1 && break; echo "driver not ready, try $try"; sleep 10; done
+fi
+
+for c in update second; do
+  echo "##### $c, late"; plant "$c" late
+  example='Customer support'; [ "$c" = update ] || example='Support chatbot' # renamed in #721
+  if [ "$platform" = ios ]; then
+    xcrun simctl uninstall booted "$app"; xcrun simctl install booted "$W/waits.app"
+  else adb shell pm clear "$app"; adb logcat -c; fi
+  flow "$c-late-start" late-start.yaml -e EXAMPLE="$example"
+  asks "$c-late-start"
+  [ -n "$(running)" ] || bad "$c: the app was not open before the error"
+  sleep 12 # past the first ten seconds, which belong to the update system
+  boom 1; look "$c-late"
+  if [ "$platform" = ios ]; then
+    [ -z "$(running)" ] || bad "$c: the iPhone app stayed open after the error"
+    flow "$c-late-restart" late-restart.yaml
+    asks "$c-late-restart"
+    [ -n "$(running)" ] || bad "$c: the app did not open again"
+    continue
+  fi
+  adb logcat -d > "$W/out/$c-late.logcat.txt"; grep -c 'planted late' "$W/out/$c-late.logcat.txt"
+  if [ "$c" = update ]; then
+    grep -q 'ran into a problem\|Edit estimate\|Live estimate' "$W/out/$c-late.xml" && bad 'before the fix something was on screen'
+    [ -n "$(running)" ] || bad 'before the fix the app had closed'
+  else
+    grep -q 'This screen ran into a problem' "$W/out/$c-late.xml" || bad 'no error screen'
+    # A second error while the error screen is up must not blank it.
+    boom 2; look "$c-late-twice"
+    grep -q 'This screen ran into a problem' "$W/out/$c-late-twice.xml" || bad 'second error blanked the error screen'
+    flow "$c-late-try-again" late-try-again.yaml
+    boom 3; look "$c-late-thrice"
+    grep -q 'This screen ran into a problem' "$W/out/$c-late-thrice.xml" || bad 'no error screen the next time'
+    flow "$c-late-restart" late-restart.yaml
+    asks "$c-late-restart"
+  fi
+done
+for c in update second; do
+  echo "##### $c, early"; plant "$c" early
+  if [ "$platform" = ios ]; then
+    # The first opening waits for the update, runs it, and meets the error.
+    xcrun simctl terminate booted "$app" 2> /dev/null; before=$(wc -l < "$LOG")
+    xcrun simctl launch booted "$app"; closed=''
+    for _ in $(seq 60); do
+      sleep 2
+      [ -n "$(running)" ] || { tail -n +"$((before + 1))" "$LOG" | grep -q '"/manifest"' && closed=yes && break; }
+    done
+    look "$c-early"; [ -n "$closed" ] || bad "$c: the app did not close"
+    continue
+  fi
+  adb shell am force-stop "$app"; adb logcat -c
+  adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1 > /dev/null
+  for _ in $(seq 60); do sleep 2; adb logcat -d | grep -q 'could not recover from error' && break; done
+  sleep 5; look "$c-early"; adb logcat -d > "$W/out/$c-early.logcat.txt"
+  grep -q 'could not recover from error, crashing' "$W/out/$c-early.logcat.txt" || bad "$c: the update system did not see the early error"
+  grep -A3 'FATAL EXCEPTION' "$W/out/$c-early.logcat.txt" | grep -q "$app\|planted early" || bad "$c: the app did not close"
+done
+[ -z "$failed" ] || { echo "failed:$failed"; exit 1; }

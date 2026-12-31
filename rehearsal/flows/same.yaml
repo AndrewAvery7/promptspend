@@ -1,0 +1,7 @@
+appId: com.promptspend.app
+---
+# The opened estimate costs, to the cent, what the first update said it did.
+- extendedWaitUntil:
+    visible: '${WANT}'
+    timeout: 30000
+- takeScreenshot: ${SHOT}-${KEY}-opened

@@ -21,31 +21,71 @@ if [ "$platform" = ios ]; then # start the driver once; nothing is tested here
   for try in 1 2 3; do perl -e 'alarm 900; exec @ARGV' maestro test "$W/warm.yaml" > /dev/null 2>&1 && break; echo "driver not ready, try $try"; sleep 10; done
 fi
 if [ "$mode" = second ]; then
-  # The second update on top of the first: 10%, back, 10% again, everyone.
+  # What the phone shows while it opens, about once a second, without Maestro.
+  opening() { # <name>
+    local dir=$W/out/opening-$1; mkdir -p "$dir"; said "OPENING $1"
+    if [ "$platform" = ios ]; then xcrun simctl terminate booted com.promptspend.app || true; else adb shell am force-stop com.promptspend.app; fi
+    sleep 2
+    if [ "$platform" = ios ]; then xcrun simctl launch booted com.promptspend.app
+    else adb shell monkey -p com.promptspend.app -c android.intent.category.LAUNCHER 1 > /dev/null; fi
+    for i in $(seq -w 1 20); do
+      if [ "$platform" = ios ]; then xcrun simctl io booted screenshot "$dir/$i.png" > /dev/null 2>&1 || true
+      else adb exec-out screencap -p > "$dir/$i.png" || true; fi
+      echo "$i $(date -u +%H:%M:%S)" >> "$dir/times.txt"; sleep 0.7
+    done
+  }
+  want() { # the words the first update used, as a pattern that keeps every digit
+    [ -s "$W/out/probe-saved-$1.json" ] || { echo "NOTHING NOTED FOR $1"; return; }
+    LC_ALL=C sed 's/[^A-Za-z0-9 ]/./g' "$W/out/probe-saved-$1.json"
+  }
+  same() { # <step> <flow>: the saved estimates still open with the costs noted before
+    flow "$1" -e WANT_STORE="$(want store)" -e WANT_HIGH="$(want high)" -e WANT_OLD="$(want old)" "$here/flows/$2.yaml"
+  }
+  # The second update on top of the first: 10%, back, 10% again, everyone, back.
   flow s01-store-first-use "$here/flows/1-store-first-use.yaml"
   said PUBLISH-FIRST; publish --not-on-main rehearsal --message first
   flow s02-download-first -e SAVED=1 "$here/flows/launch-store.yaml"
   flow s03-first-update -e SAVED=1 "$here/flows/launch-update.yaml"
-  flow s04-save-in-first "$here/flows/save-high-first.yaml"
+  flow s04a-save-old-example "$here/flows/save-old-example.yaml"
+  flow s04b-save-high-in-first "$here/flows/save-high-first.yaml"
+  flow s04c-note-the-costs "$here/flows/note-all.yaml"
+  for kept in store high old; do said "NOTED $kept: $(cat "$W/out/probe-saved-$kept.json" 2> /dev/null)"; done
   from=second
   said 'SECOND AT 10%'; publish --not-on-main rehearsal --rollout 10 --message second
   echo 7 > "$GROUP_FILE"
   flow s05-outside-the-share "$here/flows/home.yaml"
-  flow s06-outside-again -e SAVED=2 "$here/flows/launch-update.yaml"
+  flow s06-outside-again -e SAVED=3 "$here/flows/launch-update.yaml"
   echo 1 > "$GROUP_FILE"
   flow s07-inside-the-share "$here/flows/home.yaml"
-  flow s08-second-update -e SAVED=2 "$here/flows/launch-second.yaml"
+  opening s08-second-update
+  flow s08a-second-update -e SAVED=3 "$here/flows/launch-second.yaml"
+  same s08b-same-costs same-all-second
   flow s09-save-in-second "$here/flows/save-high-second.yaml"
   said 'BACK TO THE FIRST UPDATE'; publish --rollback-to-previous --message back
   flow s10-told-to-go-back "$here/flows/home-second.yaml"
-  flow s11-first-update-again -e SAVED=3 "$here/flows/launch-update.yaml"
+  opening s11-first-again
+  flow s11a-first-update-again -e SAVED=4 "$here/flows/launch-update.yaml"
+  same s11b-same-costs same-all-first
   rm "$GROUP_FILE"
   said 'WIDENING NOW MUST BE REFUSED'
   if publish --set-rollout 100; then said 'FAILED it was not refused'; failed="$failed widen"; fi
   said 'SECOND AT 10% AGAIN'; publish --not-on-main rehearsal --rollout 10 --message second-again
   said 'SECOND AT 100%'; publish --set-rollout 100
   flow s12-download-second "$here/flows/home.yaml"
-  flow s13-second-update-for-all -e SAVED=3 "$here/flows/launch-second.yaml"
+  opening s13-second-for-all
+  flow s13a-second-update-for-all -e SAVED=4 "$here/flows/launch-second.yaml"
+  same s13b-same-costs same-all-second
+  said 'BACK FROM 100%'; publish --rollback-to-previous --message back-from-everyone
+  flow s14-told-to-go-back "$here/flows/home-second.yaml"
+  flow s15a-first-update-again -e SAVED=4 "$here/flows/launch-update.yaml"
+  same s15b-same-costs same-all-first
+  # A phone that never took the first update: store version straight to the second.
+  said 'SECOND FOR EVERYONE, PHONE ON THE STORE VERSION'; publish --not-on-main rehearsal --message second-for-store-phones
+  flow s16-store-first-use "$here/flows/1-store-first-use.yaml"
+  sleep 60 # the store version downloads it in the background
+  opening s17-store-to-second
+  flow s17a-store-to-second -e SAVED=1 "$here/flows/launch-second.yaml"
+  same s17b-same-cost same-store
   [ -z "$failed" ] || { echo "failed:$failed"; exit 1; }
   exit 0
 elif [ "$mode" = all ]; then

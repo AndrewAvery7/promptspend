@@ -1,0 +1,29 @@
+appId: com.promptspend.app
+---
+- runFlow:
+    file: row-first.yaml
+    env:
+      KEY: store
+      DAY: '2,?500'
+- runFlow:
+    file: note.yaml
+    env:
+      KEY: store
+- runFlow:
+    file: row-first.yaml
+    env:
+      KEY: high
+      DAY: '1,?100'
+- runFlow:
+    file: note.yaml
+    env:
+      KEY: high
+- runFlow:
+    file: row-first.yaml
+    env:
+      KEY: old
+      DAY: '900'
+- runFlow:
+    file: note.yaml
+    env:
+      KEY: old

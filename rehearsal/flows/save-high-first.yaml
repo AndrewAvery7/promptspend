@@ -1,4 +1,7 @@
 appId: com.promptspend.app
 ---
-- runFlow: open-shared-high.yaml
+- runFlow:
+    file: open-shared-high.yaml
+    env:
+      CPD: '1100'
 - runFlow: save-again.yaml

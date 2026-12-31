@@ -1,0 +1,9 @@
+appId: com.promptspend.app
+---
+# The estimate saved before the errors is still there.
+- runFlow: home-second.yaml
+- scrollUntilVisible:
+    element: 'More actions for .*'
+    direction: DOWN
+    timeout: 60000
+- takeScreenshot: ${SHOT}

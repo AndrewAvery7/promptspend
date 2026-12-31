@@ -1,0 +1,14 @@
+appId: com.promptspend.app
+---
+# On the second update: open the saved estimate with ${DAY} conversations a day.
+- runFlow: home-second.yaml
+- scrollUntilVisible:
+    element: '.*, .* · ${DAY} a day · .*'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: ${SHOT}-${KEY}-row
+- tapOn: '.*, .* · ${DAY} a day · .*'
+- extendedWaitUntil:
+    visible: 'Live estimate\..*'
+    timeout: 30000

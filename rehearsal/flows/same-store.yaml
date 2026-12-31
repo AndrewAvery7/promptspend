@@ -1,0 +1,12 @@
+appId: com.promptspend.app
+---
+- runFlow:
+    file: row-second.yaml
+    env:
+      KEY: store
+      DAY: '2,?500'
+- runFlow:
+    file: same.yaml
+    env:
+      KEY: store
+      WANT: ${WANT_STORE}

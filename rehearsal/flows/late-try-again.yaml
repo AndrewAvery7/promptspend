@@ -1,0 +1,11 @@
+appId: com.promptspend.app
+---
+- tapOn: 'Try again'
+- extendedWaitUntil:
+    notVisible: 'This screen ran into a problem'
+    timeout: 30000
+- extendedWaitUntil:
+    visible: 'Home'
+    timeout: 30000
+- takeScreenshot: ${SHOT}
+- waitForAnimationToEnd
