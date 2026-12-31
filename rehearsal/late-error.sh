@@ -86,10 +86,12 @@ reports() { tail -n +"$(($1 + 1))" "$LOG" | grep -c '"alerts":"POST /v1/app-erro
 # The saved estimate as Home words it: name, model, use, day saved and cost.
 # The first update words the row differently, so there only its button counts.
 saved_row() { grep -oE 'content-desc="([^"]* a day[^"]*|More actions for [^"]*)"' "$1" | sort -u | tr '\n' ' '; }
-cold_start() { # closes the app, opens it and waits for Home
+# Words that are on Home and nowhere else, which the second update changed.
+home_words() { [ "$1" = update ] && echo 'THE RECEIPTS BEHIND THE RATES' || echo 'Edit estimate'; }
+cold_start() { # <checkout>: closes the app, opens it and waits for Home
   adb shell am force-stop "$app"; adb logcat -c
   adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
-  for _ in $(seq 40); do words | grep -q 'Edit estimate' && return 0; sleep 1; done; return 1
+  for _ in $(seq 40); do words | grep -q "$(home_words "$1")" && return 0; sleep 1; done; return 1
 }
 # What a person does after a frozen or blank screen: close the app and open it.
 # Twice, so that an app that fails each time it opens cannot pass.
@@ -97,9 +99,9 @@ recovers() { # <checkout> <name>
   local open mark file row ok=yes
   for open in 1 2; do
     mark=$(wc -l < "$LOG"); file="$W/out/repeat/$2-reopen-$open"
-    cold_start || ok="no Home, opening $open"
+    cold_start "$1" || ok="no Home, opening $open"
     sleep 12; words > "$file.xml"; adb exec-out screencap -p > "$file.png"; adb logcat -d > "$file.logcat.txt"
-    grep -q 'Edit estimate' "$file.xml" || ok="no working screen, opening $open"
+    grep -q "$(home_words "$1")" "$file.xml" || ok="no working screen, opening $open"
     [ -n "$(running)" ] || ok="closed, opening $open"
     grep -A3 'FATAL EXCEPTION' "$file.logcat.txt" | grep -q "$app" && ok="crashed, opening $open"
     row=$(saved_row "$file.xml"); [ "$row" = "$kept" ] || ok="saved estimate differs, opening $open: $row"
@@ -118,7 +120,7 @@ repeats() { # <checkout> <plant> <later> <plain>
   local c=$1 kind n times name mark state got missed checked tap before after sent told published kept recovery recovered
   mkdir -p "$W/out/repeat"
   published=$(grep '"/manifest"' "$LOG" | grep '"running"' | tail -1 | grep -o '"said":"[^"]*"' | cut -d'"' -f4)
-  cold_start; sleep 5; words > "$W/out/repeat/$c-kept.xml"; kept=$(saved_row "$W/out/repeat/$c-kept.xml")
+  cold_start "$c"; sleep 5; words > "$W/out/repeat/$c-kept.xml"; kept=$(saved_row "$W/out/repeat/$c-kept.xml")
   echo "REPEAT $c: update $published, saved: $kept"
   if [ "$c" = second ]; then [[ $kept = *' a day '*'$'*' a month'* ]] || bad "$c: no saved estimate to follow"; fi
   for kind in plant later plain; do
@@ -126,7 +128,7 @@ repeats() { # <checkout> <plant> <later> <plain>
     got=0 missed=0 checked=0 recovered=0 told=0
     for n in $(seq "$times"); do
       name="$c-$kind-$n"; mark=$(wc -l < "$LOG")
-      cold_start || bad "$name: no Home to start from"
+      cold_start "$c" || bad "$name: no Home to start from"
       sleep 14
       adb shell am start -W -a android.intent.action.VIEW -d "'promptspend://estimate?$kind=$n'" "$app" > /dev/null
       sleep 8; [ "$kind" != later ] || sleep 4
@@ -162,19 +164,21 @@ fi
 
 for c in update second; do
   echo "##### $c, late"; plant "$c" late
-  example='Customer support'; [ "$c" = update ] || example='Support chatbot' # renamed in #721
   if [ "$platform" = ios ]; then
     xcrun simctl uninstall booted "$app"; xcrun simctl install booted "$W/waits.app"
     fetch_first "$c-fetch"
   else adb shell pm clear "$app"; adb logcat -c; fi
-  flow "$c-late-start" late-start.yaml -e EXAMPLE="$example"
+  if [ "$c" = second ]; then flow "$c-late-start" late-start.yaml -e EXAMPLE='Support chatbot'
+  else # the first update's own screens: past the welcome, one estimate saved, opened again
+    flow "$c-late-first-use" 1-store-first-use.yaml; flow "$c-late-start" launch-update.yaml -e SAVED=1
+  fi
   asks "$c-late-start"; [ "$platform" = android ] || on_update "$c-late-start"
   [ -n "$(running)" ] || bad "$c: the app was not open before the error"
   sleep 12 # past the first ten seconds, which belong to the update system
   boom 1; look "$c-late"
   if [ "$platform" = ios ]; then
     [ -z "$(running)" ] || bad "$c: the iPhone app stayed open after the error"
-    flow "$c-late-restart" late-restart.yaml
+    if [ "$c" = second ]; then flow "$c-late-restart" late-restart.yaml; else flow "$c-late-restart" launch-update.yaml -e SAVED=1; fi
     asks "$c-late-restart"; on_update "$c-late-restart"
     [ -n "$(running)" ] || bad "$c: the app did not open again"
     [ "$c" = second ] || continue
@@ -189,7 +193,7 @@ for c in update second; do
   fi
   adb logcat -d > "$W/out/$c-late.logcat.txt"; grep -c 'planted late' "$W/out/$c-late.logcat.txt"
   if [ "$c" = update ]; then
-    grep -q 'ran into a problem\|Edit estimate\|Live estimate' "$W/out/$c-late.xml" && bad 'before the fix something was on screen'
+    grep -q 'ran into a problem\|Edit estimate\|Live estimate\|content-desc="Home"' "$W/out/$c-late.xml" && bad 'before the fix something was on screen'
     [ -n "$(running)" ] || bad 'before the fix the app had closed'
     repeats update 5 5 0
   elif ! grep -q 'This screen ran into a problem' "$W/out/$c-late.xml"; then
