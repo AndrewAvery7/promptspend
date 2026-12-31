@@ -11,11 +11,12 @@ name: Save, close, reopen
 - extendedWaitUntil:
     visible: 'Edit estimate'
     timeout: 60000
+# The numbers the app opens with are the first example's, so the save takes its name.
 - scrollUntilVisible:
-    element: 'More actions for .* estimate'
+    element: 'More actions for Support chatbot'
     direction: DOWN
     timeout: 60000
-- tapOn: '.* estimate, .* a day · .*'
+- tapOn: 'Support chatbot, .* a day · .*'
 - extendedWaitUntil:
     visible: 'Live estimate\..*'
     timeout: 30000

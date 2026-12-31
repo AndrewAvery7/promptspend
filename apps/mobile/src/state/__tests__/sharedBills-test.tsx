@@ -5,6 +5,7 @@ import { Catalog, EXAMPLE_WORKLOADS, priceModel, type Model } from '@promptspend
 
 import worked from '../../../../../packages/core/src/engine/worked-bills.json';
 import { loadMobileCatalog } from '@/data/catalog';
+import { suggestScenarioName } from '@/lib/scenarioName';
 import { readSharedScenario } from '@/lib/sharedScenarioLink';
 import {
   LaunchStateProvider,
@@ -113,6 +114,12 @@ test.each(SCENARIO_PRESETS)('$label comes to the website’s bill', async (examp
     { asOf },
   );
   expect(priceScenario(model, app.launch, asOf).scaled.perMonth).toBeCloseTo(site.scaled.perMonth, 6);
+});
+
+test('the numbers the app opens with are the first example, and a save is named after it', async () => {
+  await open();
+  expect(app.launch.workload).toMatchObject(SCENARIO_PRESETS[0]!.workload);
+  expect(suggestScenarioName(app.launch.workload, 'Alpha 1', [])).toBe('Support chatbot');
 });
 
 test('an estimate saved from an old example, or shared from one, keeps its numbers', async () => {

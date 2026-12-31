@@ -25,8 +25,8 @@ const COMPOSED: Record<string, string> = {
   'Get price alerts for these models':
     "`Get price alerts for ${rows.length === 1 ? 'this model' : 'these models'}`",
   'Saved as .*': '`Saved as ${saved.name}`',
-  'More actions for .* estimate': '`More actions for ${scenario.name}`',
-  '.* estimate, .* a day · .*': '} a day`, savedOn(scenario.savedAt)',
+  'More actions for Support chatbot': '`More actions for ${scenario.name}`',
+  'Support chatbot, .* a day · .*': '} a day`, savedOn(scenario.savedAt)',
   'GPT-5\\.4, OpenAI.*': '`${model.displayName}, ${catalog.providerName(model)}',
   '12 tokens, exact, for GPT-5\\.4': '`${tokens} tokens, exact, for ${modelName}`',
   // Whichever of the two the page shows; the test build gets the second.
