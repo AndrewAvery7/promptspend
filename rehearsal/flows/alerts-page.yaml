@@ -1,0 +1,9 @@
+appId: com.promptspend.app
+---
+# Prices, then the bell: the alerts page.
+- runFlow: home-second.yaml
+- tapOn: 'Prices of every model'
+- extendedWaitUntil:
+    visible: 'Price alerts'
+    timeout: 60000
+- tapOn: 'Price alerts'

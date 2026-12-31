@@ -1,0 +1,42 @@
+appId: com.promptspend.app
+---
+- runFlow: alerts-page.yaml
+- runFlow: alerts-list.yaml
+- extendedWaitUntil:
+    notVisible: 'Loading image and video models.*'
+    timeout: 90000
+- assertNotVisible: '.*could not be loaded.*'
+- tapOn: 'Search models for alerts.*'
+- inputText: 'image'
+- pressKey: Enter
+- scrollUntilVisible:
+    element: '.*Nano Banana 2\.1.*'
+    direction: DOWN
+    timeout: 60000
+- assertVisible: '.*Google · US · image.*'
+- assertNotVisible: '.*· video.*'
+- takeScreenshot: ${SHOT}-image
+- tapOn: 'Clear alert model search'
+- tapOn: 'Search models for alerts.*'
+- inputText: 'video'
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: '.*· video.*'
+    timeout: 30000
+- assertNotVisible: '.*· image.*'
+- tapOn:
+    text: '.*· video.*'
+    index: 0
+- extendedWaitUntil:
+    visible: '1 selected · maximum 40'
+    timeout: 15000
+- takeScreenshot: ${SHOT}-video
+- tapOn: 'Done'
+- extendedWaitUntil:
+    notVisible: '1 selected · maximum 40'
+    timeout: 15000
+- scrollUntilVisible:
+    element: '.*Edit 1 selected.*'
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: ${SHOT}-closed

@@ -26,6 +26,15 @@ createServer(async (request, response) => {
     response.end('ok');
     return;
   }
+  // Stands in for the alert service, for an update bundled with this address.
+  // One question is answered; every other is refused and written down.
+  if (request.url.startsWith('/v1/')) {
+    const known = request.method === 'GET' && request.url === '/v1/config';
+    appendFileSync(process.env.LOG, `${JSON.stringify({ at: new Date().toISOString(), alerts: `${request.method} ${request.url}`, status: known ? 200 : 404 })}\n`);
+    response.writeHead(known ? 200 : 404, { 'Content-Type': 'application/json' });
+    response.end(JSON.stringify(known ? { emailEnabled: true, turnstileRequired: false, turnstileSiteKey: null } : { error: 'not here' }));
+    return;
+  }
   // Stands in for a phone of another group: the number this phone drew is
   // swapped on the way to the Worker. A phone that sends none still sends none.
   const drew = request.headers['expo-extra-params'];

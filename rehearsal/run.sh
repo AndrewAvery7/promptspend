@@ -111,6 +111,25 @@ else
   cp -R "$W/$from/apps/mobile/maestro" "$W/maestro"
   python3 "$here/adapt-flows.py" "$W/maestro" "$platform"
   for file in "$W"/maestro/${FLOWS:-[1-7]}*.yaml; do flow "seven-$(basename "$file" .yaml)" "$file"; done
+  if [ "$mode" = second-seven ]; then
+    # The alerts page. The live service is out of reach here, so first without one.
+    flow alerts-dead "$here/flows/alerts-dead.yaml"
+    if [ -f "$W/second/apps/mobile/src/data/alertMediaModels.ts" ]; then
+      # The same code bundled with this machine's address for the alert service
+      # (the app's own setting), in a fresh cache so the address is not an old one.
+      said 'ALERTS WITH A STAND-IN SERVICE'; mkdir -p "$W/tmp-alerts"
+      TMPDIR=$W/tmp-alerts EXPO_PUBLIC_ALERTS_API=http://127.0.0.1:8787 publish --not-on-main rehearsal --message alerts-stand-in
+      grep -rlq '127.0.0.1:8787' "$FAKE_R2" || { said 'FAILED the stand-in address is not in the update'; failed="$failed stand-in"; }
+      flow alerts-download "$here/flows/home-second.yaml"
+      flow alerts-media "$here/flows/alerts-media.yaml"
+      if [ "$platform" = android ]; then
+        flow alerts-offline -e FRESH="$W/maestro/steps/start-fresh.yaml" "$here/flows/alerts-offline.yaml"
+        adb shell cmd connectivity airplane-mode disable; sleep 20
+      fi
+      grep -q '"alerts":"GET /v1/config"' "$LOG" || { said 'FAILED nobody asked the stand-in'; failed="$failed no-config"; }
+      if grep '"alerts":' "$LOG" | grep -v '"GET /v1/config"'; then said 'FAILED the app asked the alert service for more'; failed="$failed alerts-more"; fi
+    else said 'ALERT LIST: not in this commit'; fi
+  fi
 fi
 # Last: the same update plus a probe of the phone's engine, screen by screen.
 said PROBE

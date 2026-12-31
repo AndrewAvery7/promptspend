@@ -1,0 +1,12 @@
+appId: com.promptspend.app
+---
+# Without its service the page says so; it is neither blank nor closed.
+- runFlow: alerts-page.yaml
+- extendedWaitUntil:
+    visible: '.*Alert service unavailable.*'
+    timeout: 90000
+- takeScreenshot: ${SHOT}-page
+- tapOn: 'Home'
+- extendedWaitUntil:
+    visible: 'Edit estimate'
+    timeout: 30000

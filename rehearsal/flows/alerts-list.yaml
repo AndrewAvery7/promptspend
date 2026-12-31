@@ -1,0 +1,17 @@
+appId: com.promptspend.app
+---
+# Opens the list of models. Nothing is signed up for: no address is typed and
+# "Send confirmation email" is never tapped.
+- extendedWaitUntil:
+    visible: '.*Start alerts.*'
+    timeout: 90000
+- tapOn: '.*Start alerts.*'
+- scrollUntilVisible:
+    element: '.*Only selected models.*'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- tapOn: '.*Only selected models.*'
+- extendedWaitUntil:
+    visible: '0 selected · maximum 40'
+    timeout: 30000

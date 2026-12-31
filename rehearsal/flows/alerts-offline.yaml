@@ -1,0 +1,48 @@
+appId: com.promptspend.app
+---
+# Android only. Text prices are saved, image and video prices never were, and
+# the phone is offline: the list says so and still offers the text models.
+# Back online, opening the list again finds the others.
+- runFlow: ${FRESH}
+- setAirplaneMode: enabled
+- tapOn: 'Prices of every model'
+- extendedWaitUntil:
+    visible: 'Price alerts'
+    timeout: 30000
+- tapOn: 'Price alerts'
+- runFlow: alerts-list.yaml
+- extendedWaitUntil:
+    visible: '.*image and video models could not be loaded.*'
+    timeout: 90000
+- tapOn: 'Search models for alerts.*'
+- inputText: 'sonnet 5'
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'Claude Sonnet 5.*'
+    timeout: 15000
+- takeScreenshot: ${SHOT}-offline
+- tapOn: 'Clear alert model search'
+- tapOn: 'Done'
+- setAirplaneMode: disabled
+- retry:
+    maxRetries: 3
+    commands:
+      - scrollUntilVisible:
+          element: 'Choose models'
+          direction: DOWN
+          timeout: 30000
+      - tapOn: 'Choose models'
+      - extendedWaitUntil:
+          visible: '0 selected · maximum 40'
+          timeout: 15000
+      - extendedWaitUntil:
+          notVisible: 'Loading image and video models.*'
+          timeout: 60000
+      # Not online yet: close the list, and this try counts as failed.
+      - runFlow:
+          when:
+            visible: '.*could not be loaded.*'
+          commands:
+            - tapOn: 'Done'
+            - assertVisible: 'the lists did not load on this try'
+- takeScreenshot: ${SHOT}-online-again
