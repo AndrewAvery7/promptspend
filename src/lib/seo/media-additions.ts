@@ -39,6 +39,20 @@ export interface MediaAddition {
   retired: boolean;
 }
 
+/** "from $0.012 per image", or "$0.018 per image" when there is only one price. */
+export function imagePriceText(model: ImageModel): string {
+  const { usd } = fromImagePrice(model);
+  const one = model.prices.every((p) => p.usd === usd);
+  return `${one ? '' : 'from '}${formatImagePrice(usd)} per image`;
+}
+
+/** The same for video, per second. */
+export function videoPriceText(model: VideoModel): string {
+  const { usdPerSecond: usd } = fromVideoPrice(model);
+  const one = model.prices.every((p) => p.usdPerSecond === usd);
+  return `${one ? '' : 'from '}${formatVideoPrice(usd)} per second of video`;
+}
+
 /** A model's prices as they stood the day it was first listed, by id. */
 export interface ListedPrices {
   images: ReadonlyMap<string, Pick<ImageModel, 'prices'>>;
@@ -63,7 +77,6 @@ export function mediaAdditions(
     if (!date || date <= IMAGES_LAUNCHED) continue;
     const priced = { ...model, prices: listed?.images.get(model.id)?.prices ?? model.prices };
     const { usd } = fromImagePrice(priced);
-    const one = priced.prices.every((p) => p.usd === usd);
     out.push({
       kind: 'image',
       id: model.id,
@@ -73,7 +86,7 @@ export function mediaAdditions(
       date,
       usd,
       unit: 'image',
-      price: `${one ? '' : 'from '}${formatImagePrice(usd)} per image`,
+      price: imagePriceText(priced),
       releaseDate: model.releaseDate ?? null,
       retired: model.status === 'deprecated',
     });
@@ -83,7 +96,6 @@ export function mediaAdditions(
     if (!date || date <= VIDEO_LAUNCHED) continue;
     const priced = { ...model, prices: listed?.video.get(model.id)?.prices ?? model.prices };
     const { usdPerSecond: usd } = fromVideoPrice(priced);
-    const one = priced.prices.every((p) => p.usdPerSecond === usd);
     out.push({
       kind: 'video',
       id: model.id,
@@ -93,7 +105,7 @@ export function mediaAdditions(
       date,
       usd,
       unit: 'second',
-      price: `${one ? '' : 'from '}${formatVideoPrice(usd)} per second of video`,
+      price: videoPriceText(priced),
       releaseDate: model.releaseDate ?? null,
       retired: model.status === 'deprecated',
     });

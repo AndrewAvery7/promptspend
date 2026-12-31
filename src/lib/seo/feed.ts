@@ -25,9 +25,11 @@ import type { MediaAddition } from './media-additions';
 import {
   departurePhrase,
   isPriceMove,
+  promotionPhrase,
   type MediaChange,
   type MediaDeparture,
   type MediaPriceMove,
+  type MediaPromotion,
 } from './media-change';
 import { escapeHtml } from './render';
 
@@ -50,6 +52,8 @@ export interface FeedDay {
   repricedMedia: MediaPriceMove[];
   correctedMedia: MediaPriceMove[];
   removedMedia: MediaDeparture[];
+  /** Image and video discounts that started, changed, were extended or ended. */
+  promotedMedia: MediaPromotion[];
 }
 
 /** Days with news, oldest first. */
@@ -72,6 +76,7 @@ export function newsworthyDays(
         repricedMedia: [],
         correctedMedia: [],
         removedMedia: [],
+        promotedMedia: [],
       };
       days.set(date, d);
     }
@@ -98,7 +103,8 @@ export function newsworthyDays(
   for (const model of media) day(model.date).addedMedia.push(model);
   for (const change of mediaChanges) {
     const d = day(change.date);
-    if (!isPriceMove(change)) d.removedMedia.push(change);
+    if (change.type === 'promotion') d.promotedMedia.push(change);
+    else if (!isPriceMove(change)) d.removedMedia.push(change);
     else if (change.type === 'price') d.repricedMedia.push(change);
     else d.correctedMedia.push(change);
   }
@@ -125,6 +131,7 @@ function title(d: FeedDay): string {
     };
     say(d.repricedMedia, 'price change', 'price changes');
     say(d.correctedMedia, 'price correction', 'price corrections');
+    say(d.promotedMedia, 'promotion update', 'promotion updates');
     say(
       d.removedMedia.filter((m) => m.type === 'retired'),
       'model retired',
@@ -153,7 +160,7 @@ function move(row: HistoryRow): string {
   );
 }
 
-function mediaName(m: MediaPriceMove | MediaDeparture, siteUrl: string): string {
+function mediaName(m: MediaChange, siteUrl: string): string {
   const name = m.path
     ? `<a href="${escapeHtml(`${siteUrl}${m.path}`)}">${escapeHtml(m.name)}</a>`
     : escapeHtml(m.name);
@@ -170,7 +177,12 @@ function mediaMove(m: MediaPriceMove, siteUrl: string): string {
 
 function body(d: FeedDay, siteUrl: string): string {
   const anyMedia =
-    d.addedMedia.length + d.repricedMedia.length + d.correctedMedia.length + d.removedMedia.length > 0;
+    d.addedMedia.length +
+      d.repricedMedia.length +
+      d.correctedMedia.length +
+      d.promotedMedia.length +
+      d.removedMedia.length >
+    0;
   return (
     section('Price changes — the vendor’s rate moved', d.repriced.map(move)) +
     section(
@@ -200,6 +212,10 @@ function body(d: FeedDay, siteUrl: string): string {
     section(
       'Image and video corrections — PromptSpend’s own record was wrong; the vendor’s price did not move',
       d.correctedMedia.map((m) => mediaMove(m, siteUrl)),
+    ) +
+    section(
+      'Image and video promotions — a discount on the standard price, which did not move',
+      d.promotedMedia.map((m) => `<li>${mediaName(m, siteUrl)}, ${escapeHtml(promotionPhrase(m))}</li>`),
     ) +
     section(
       'Image and video models retired or removed',

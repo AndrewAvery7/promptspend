@@ -35,6 +35,33 @@ export interface PromotionNote {
   checkedOn?: string;
 }
 
+/** One image or video rate that moved: what it is for, with its unit, and both prices as printed. */
+export interface MediaMove {
+  rate: string;
+  from: number;
+  to: number;
+  fromText: string;
+  toText: string;
+}
+
+/**
+ * What is said about an image or video model. Its unit is an image or a second
+ * of video, so it has no `before`/`after` rates; the figures arrive in words.
+ */
+export interface MediaNews {
+  section: 'image' | 'video';
+  /** For a new model: "from $0.012 per image". */
+  price?: string;
+  moves?: MediaMove[];
+  /** PromptSpend's own record was wrong; the vendor's price did not move. */
+  correction?: true;
+  /** For a promotion: whole percent off the standard price. */
+  off?: number;
+  /** For kind `removed`: the vendor is ending it, or it is off the list. */
+  departure?: 'retired' | 'removed';
+  shutdownDate?: string;
+}
+
 export interface PriceChange {
   modelId: string;
   displayName: string;
@@ -43,6 +70,8 @@ export interface PriceChange {
   before?: Rates;
   after?: Rates;
   promotion?: PromotionNote;
+  /** On image and video models only. */
+  media?: MediaNews;
   note?: string;
 }
 
@@ -86,6 +115,38 @@ function isPromotionNote(value: unknown): value is PromotionNote {
   );
 }
 
+const isWords = (value: unknown): value is string =>
+  typeof value === 'string' && value.length > 0 && value.length <= 120;
+
+function isMediaMove(value: unknown): value is MediaMove {
+  if (typeof value !== 'object' || value === null) return false;
+  const move = value as Partial<MediaMove>;
+  return (
+    [move.rate, move.fromText, move.toText].every(isWords) &&
+    [move.from, move.to].every((usd) => typeof usd === 'number' && Number.isFinite(usd) && usd >= 0)
+  );
+}
+
+/** Whether an image or video change says everything its kind needs, and nothing malformed. */
+function isMediaNews(value: unknown, kind: ChangeKind | undefined): value is MediaNews {
+  if (typeof value !== 'object' || value === null) return false;
+  const media = value as Partial<MediaNews>;
+  if (media.section !== 'image' && media.section !== 'video') return false;
+  if (!isDayOrAbsent(media.shutdownDate)) return false;
+  switch (kind) {
+    case 'added':
+      return isWords(media.price);
+    case 'price':
+      return Array.isArray(media.moves) && media.moves.length > 0 && media.moves.every(isMediaMove);
+    case 'promotion':
+      return typeof media.off === 'number' && media.off >= 0 && media.off <= 100;
+    case 'removed':
+      return media.departure === 'retired' || media.departure === 'removed';
+    default:
+      return false;
+  }
+}
+
 /** Returns a list of problems; empty means the payload is usable. */
 export function validateChangeSet(value: unknown): string[] {
   const errors: string[] = [];
@@ -117,10 +178,12 @@ export function validateChangeSet(value: unknown): string[] {
       errors.push(`${label}.provider is required`);
     }
     if (!KINDS.includes(change?.kind)) errors.push(`${label}.kind must be one of ${KINDS.join(', ')}`);
-    if (change?.kind === 'price' && (!isRates(change.before) || !isRates(change.after))) {
+    const media = change?.media !== undefined;
+    if (media && !isMediaNews(change.media, change.kind)) errors.push(`${label}.media is malformed`);
+    if (!media && change?.kind === 'price' && (!isRates(change.before) || !isRates(change.after))) {
       errors.push(`${label} is a price change but is missing valid before/after rates`);
     }
-    if (change?.kind === 'promotion' && (!change.promotion || !isRates(change.after))) {
+    if (change?.kind === 'promotion' && (!change.promotion || (!media && !isRates(change.after)))) {
       errors.push(`${label} is about a promotion but does not say which, or at what rates`);
     }
     if (change?.promotion !== undefined && !isPromotionNote(change.promotion)) {
@@ -134,7 +197,7 @@ export function validateChangeSet(value: unknown): string[] {
 }
 
 /** What makes two changes the same news. How it was checked is not part of it. */
-const newsKey = ({ modelId, kind, before, after, promotion }: PriceChange): string =>
+const newsKey = ({ modelId, kind, before, after, promotion, media }: PriceChange): string =>
   JSON.stringify([
     modelId,
     kind,
@@ -144,6 +207,7 @@ const newsKey = ({ modelId, kind, before, after, promotion }: PriceChange): stri
     after?.output,
     promotion?.event,
     promotion?.until,
+    media,
   ]);
 
 /**
@@ -258,6 +322,7 @@ function promotionAfterwards(note: PromotionNote | undefined): string {
  * into describing the same event differently.
  */
 export function describeChange(change: PriceChange): string {
+  if (change.media) return `${change.displayName}${describeMedia(change, change.media)}`;
   switch (change.kind) {
     case 'added':
       if (!change.after) return `${change.displayName} added to the catalog`;
@@ -296,6 +361,83 @@ export function describeChange(change: PriceChange): string {
   }
 }
 
+/** An image model can have a dozen prices, one per size and quality. This many are written out. */
+const MAX_MOVES = 4;
+
+const withYear = (day: string): string => `${formatDay(day)}, ${day.slice(0, 4)}`;
+
+function mediaPromotion(note: PromotionNote, off: number | undefined): string {
+  switch (note.event) {
+    case 'started':
+      return `${off}% off${through(note.until)}`;
+    case 'changed':
+      return `promotion now ${off}% off${through(note.until)}`;
+    case 'extended':
+      return `promotion extended${through(note.until)}, still ${off}% off`;
+    case 'ended':
+      return `promotion ended${on(note.until)}`;
+  }
+}
+
+/** What follows an image or video model's name. */
+function describeMedia({ kind, promotion }: PriceChange, media: MediaNews): string {
+  const model = `${media.section} model`;
+  switch (kind) {
+    case 'added':
+      return ` (${model}) added at ${media.price}`;
+    case 'removed': {
+      if (media.departure !== 'retired') return ` (${model}) is no longer listed`;
+      const when = media.shutdownDate ? `, shutdown date ${withYear(media.shutdownDate)}` : '';
+      return ` (${model}) is being retired by its maker${when}`;
+    }
+    case 'promotion': {
+      if (!promotion) return `: promotion changed`;
+      const after =
+        promotion.event === 'ended'
+          ? `The standard price applies again, after ${media.off}% off.`
+          : 'The standard price has not changed.';
+      return `: ${mediaPromotion(promotion, media.off)}. ${after}`;
+    }
+    default: {
+      const moves = media.moves ?? [];
+      const shown = moves
+        .slice(0, MAX_MOVES)
+        .map(({ rate, fromText, toText }) => `${fromText} → ${toText} ${rate}`);
+      const more = moves.length - shown.length;
+      const list = `${shown.join('; ')}${more > 0 ? `; and ${more} more ${more === 1 ? 'price' : 'prices'}` : ''}`;
+      return media.correction
+        ? `: our record was wrong and is corrected, the vendor's price did not move. ${list}`
+        : `: ${list}`;
+    }
+  }
+}
+
+/** One figure when every rate moved alike, only the direction when they agree on that, else neither. */
+function mediaMove(moves: MediaMove[]): string {
+  const said = new Set(moves.map(({ from, to }) => move(from, to)));
+  if (said.size === 1) return `price ${[...said][0]}`;
+  if (moves.every(({ from, to }) => to > from)) return 'prices up';
+  if (moves.every(({ from, to }) => to < from)) return 'prices down';
+  return 'prices changed';
+}
+
+function mediaHeadline({ kind, displayName, promotion }: PriceChange, media: MediaNews): string {
+  switch (kind) {
+    case 'added':
+      return `New ${media.section} model: ${displayName}`;
+    case 'removed':
+      return media.departure === 'retired'
+        ? `${displayName} is being retired`
+        : `${displayName} is no longer listed`;
+    case 'promotion':
+      return `${displayName}: ${promotion ? mediaPromotion(promotion, media.off) : 'promotion changed'}`;
+    default:
+      return media.correction
+        ? `${displayName} price corrected`
+        : `${displayName} ${mediaMove(media.moves ?? [])}`;
+  }
+}
+
 /** "up 60%", "up from free", "down to free"; percentages in whole numbers. */
 function move(before: number, after: number): string {
   const percent = percentChange(before, after);
@@ -323,6 +465,7 @@ function describeMove(before: Rates, after: Rates): string {
 /** The headline for one change: short enough for a subject line or a push title. */
 export function headlineFor(change: PriceChange): string {
   const name = change.displayName;
+  if (change.media) return mediaHeadline(change, change.media);
   switch (change.kind) {
     case 'added':
       return `New in the catalog: ${name}`;
@@ -347,18 +490,25 @@ export function headlineFor(change: PriceChange): string {
   }
 }
 
-const COUNTED: [ChangeKind, string, string][] = [
+type Counted = ChangeKind | 'correction' | 'retired';
+
+const COUNTED: [Counted, string, string][] = [
   ['price', 'price change', 'price changes'],
+  ['correction', 'price corrected', 'prices corrected'],
   ['promotion', 'promotion update', 'promotion updates'],
   ['added', 'new model', 'new models'],
+  ['retired', 'model retired', 'models retired'],
   ['removed', 'model removed', 'models removed'],
   ['flagged', 'model flagged', 'models flagged'],
 ];
 
+const countedAs = ({ kind, media }: PriceChange): Counted =>
+  media?.correction ? 'correction' : media?.departure === 'retired' ? 'retired' : kind;
+
 /** "2 price changes, 1 new model": each kind of news counted as what it is. */
 export function countChanges(changes: PriceChange[]): string {
   return COUNTED.map(([kind, one, many]) => {
-    const count = changes.filter((change) => change.kind === kind).length;
+    const count = changes.filter((change) => countedAs(change) === kind).length;
     return count === 0 ? '' : `${count} ${count === 1 ? one : many}`;
   })
     .filter(Boolean)
@@ -367,20 +517,20 @@ export function countChanges(changes: PriceChange[]): string {
 
 /** Headline for a whole change set in running text. */
 export function summariseChangeSet(set: ChangeSet): string {
-  if (set.changes.length === 1) return describeChange(set.changes[0]);
+  if (set.changes.length === 1) return describeChange(set.changes[0]!);
   return `${countChanges(set.changes)} across ${countProviders(set)}`;
 }
 
 /** Headline for a whole change set: the push title and the email subject. */
 export function titleFor(set: ChangeSet): string {
-  if (set.changes.length === 1) return headlineFor(set.changes[0]);
+  if (set.changes.length === 1) return headlineFor(set.changes[0]!);
   const providers = [...new Set(set.changes.map((change) => change.provider))];
   return `${countChanges(set.changes)}: ${providers.slice(0, 3).join(', ')}${providers.length > 3 ? ' and more' : ''}`;
 }
 
 function countProviders(set: ChangeSet): string {
   const providers = new Set(set.changes.map((change) => change.provider));
-  return providers.size === 1 ? [...providers][0] : `${providers.size} providers`;
+  return providers.size === 1 ? [...providers][0]! : `${providers.size} providers`;
 }
 
 /** Only the changes one subscriber asked about; everything, for `null`. */
@@ -414,12 +564,12 @@ export function summariseWeek(sets: ChangeSet[]): WeekEntry[] {
   }
 
   return [...byModel.values()]
-    .map(weekOf)
+    .flatMap((history) => (history.some((change) => change.media) ? mediaWeek(history) : [weekOf(history)]))
     .sort((a, b) => a.change.displayName.localeCompare(b.change.displayName));
 }
 
 function weekOf(history: PriceChange[]): WeekEntry {
-  const last = history[history.length - 1];
+  const last = history[history.length - 1]!;
   if (last.kind === 'removed') return { change: last };
 
   const added = history.find((change) => change.kind === 'added');
@@ -438,17 +588,48 @@ function weekOf(history: PriceChange[]): WeekEntry {
   if (!latest) return { change: last };
   if (moves.length === 1) return { change: latest };
 
-  const path = [moves[0].before!, ...moves.map((change) => change.after!)];
-  const change = { ...latest, before: path[0], after: path[path.length - 1] };
+  const path = [moves[0]!.before!, ...moves.map((change) => change.after!)];
+  const change = { ...latest, before: path[0]!, after: path[path.length - 1]! };
   const returned = change.before.input === change.after.input && change.before.output === change.after.output;
   return { change, path, returned };
+}
+
+/**
+ * An image or video model's week: one entry per kind of news, since its price,
+ * its promotion and its retirement are told apart. A rate that moved twice is
+ * told from where it began to where it ended.
+ */
+function mediaWeek(history: PriceChange[]): WeekEntry[] {
+  const last = history[history.length - 1]!;
+  if (last.kind === 'removed') return [{ change: last }];
+
+  const kinds = new Map<Counted, PriceChange[]>();
+  for (const change of history) {
+    const kind = countedAs(change);
+    kinds.set(kind, [...(kinds.get(kind) ?? []), change]);
+  }
+  return [...kinds.values()].map((same) => {
+    const latest = same[same.length - 1]!;
+    if (latest.kind !== 'price' || !latest.media || same.length === 1) return { change: latest };
+    const rates = new Map<string, MediaMove>();
+    for (const next of same.flatMap((change) => change.media?.moves ?? [])) {
+      const first = rates.get(next.rate);
+      rates.set(next.rate, first ? { ...next, from: first.from, fromText: first.fromText } : next);
+    }
+    const moves = [...rates.values()].filter(({ from, to }) => from !== to);
+    return {
+      change: { ...latest, media: { ...latest.media, moves } },
+      ...(moves.length === 0 ? { returned: true } : {}),
+    };
+  });
 }
 
 /** A week entry in words. Falls back to `describeChange` for a single step. */
 export function describeWeek(entry: WeekEntry): string {
   const { change, path, returned } = entry;
+  if (change.media && returned) return `${change.displayName}: moved and came back to where it began`;
   if (!path) return describeChange(change);
-  const steps = SIDES.filter((side) => path.some((rates) => rates[side] !== path[0][side]))
+  const steps = SIDES.filter((side) => path.some((rates) => rates[side] !== path[0]![side]))
     .map((side) => {
       const values = path
         .map((rates) => rates[side])

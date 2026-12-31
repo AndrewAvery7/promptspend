@@ -108,7 +108,7 @@ describe('the digest', () => {
 
   it('claims nothing it has not checked in a quiet week', () => {
     const mail = renderDigest([], links);
-    expect(mail.subject).toBe('A quiet week in LLM pricing');
+    expect(mail.subject).toBe('A quiet week in AI model pricing');
     expect(mail.text).toContain('Nothing moved in the models you follow this week.');
     expect(mail.html + mail.text).not.toMatch(/every source|agree/i);
   });
@@ -117,7 +117,40 @@ describe('the digest', () => {
     const up = { ...set(change()), generatedAt: '2026-12-22T07:00:00.000Z' };
     const back = set(change({ before: { input: 5, output: 48 }, after: { input: 5, output: 30 } }));
     const mail = renderDigest([up, back], links);
-    expect(mail.subject).toBe('This week in LLM pricing: 1 price change');
+    expect(mail.subject).toBe('This week in AI model pricing: 1 price change');
     expect(mail.text).toContain('moved and came back. Output $30 → $48 → $30');
+  });
+});
+
+describe('image and video news in an email', () => {
+  const picture: PriceChange = {
+    modelId: 'maker-pic-1',
+    displayName: 'Pic 1',
+    provider: 'Maker',
+    kind: 'price',
+    media: {
+      section: 'image',
+      moves: [{ rate: 'per image', from: 0.04, to: 0.03, fromText: '$0.04', toText: '$0.03' }],
+    },
+  };
+
+  it('carries its own unit in both parts, beside a text change in its own', () => {
+    const mail = renderInstantAlert(set(picture), links);
+    expect(mail.subject).toBe('Pic 1 price down 25%');
+    for (const part of [mail.html, mail.text]) {
+      expect(part).toContain('$0.04 → $0.03 per image');
+      expect(part).not.toContain('per 1M tokens');
+      expect(part).toContain('Recorded December 28.');
+    }
+    const both = renderInstantAlert(set(change(), picture), links);
+    expect(both.html).toContain('per 1M tokens');
+    expect(both.html).toContain('per image');
+  });
+
+  it('works out no monthly token bill for it, and lists its promotion ending', () => {
+    const off = { modelId: 'maker-pic-1', displayName: 'Pic 1', until: '2027-01-03', off: 25 };
+    const { text } = renderDigest([set(picture)], links, null, [off]);
+    expect(text).not.toContain('monthly bill');
+    expect(text).toContain('Pic 1, through January 3: 25% off, then the standard price');
   });
 });

@@ -26,12 +26,14 @@ import {
   type EstimatorQuality,
 } from '../images/estimate';
 import type { ImageCatalog, ImageModel, ImagePrice, ImageProvider, ImageSize } from '../images/types';
+import { introActive } from '../../../packages/core/src/media/shared';
 import type { Faq } from './faq';
 import { acrossOptions, modelMenus } from './media-parts';
 import { longList, verdictCard } from './price-cards';
 import { inBrackets } from './figures';
 import { fingerprint, recordedPairs, resolveLastmod, type LedgerPage, type PageLedger } from './ledger';
 import { fitDescription } from './pages';
+import { retirementSentence, retirementStatus } from './retirement';
 import {
   absolute,
   breadcrumbHtml,
@@ -322,20 +324,19 @@ function billingSentence(model: ImageModel, provider: ImageProvider): string {
     : `${provider.name} bills this model by the image tokens it produces. The per-image figures are calculated from its published rates and token counts; each shows its working.`;
 }
 
-function statusNote(model: ImageModel): string {
-  if (model.status === 'deprecated') {
-    return `<p class="note">Retired by its vendor${model.shutdownDate ? `: shut down on ${escapeHtml(model.shutdownDate)}` : ''}. Its prices are kept for reference.</p>`;
-  }
+function statusNote(model: ImageModel, today: string): string {
+  if (model.status === 'deprecated')
+    return `<p class="note">${escapeHtml(retirementSentence(model.shutdownDate, today))}</p>`;
   if (model.status === 'preview')
     return '<p class="note">A preview model: its vendor may change or withdraw it.</p>';
   return '';
 }
 
-function promoNote(model: ImageModel): string {
+function promoNote(model: ImageModel, today: string): string {
   const notes: string[] = [];
-  if (model.intro) {
+  if (model.intro && introActive(model.intro, today)) {
     notes.push(
-      `<p class="note">Introductory pricing until ${escapeHtml(model.intro.until)}: prices shown are ${Math.round((1 - model.intro.factor) * 100)}% off the standard rate.${model.intro.note ? ` ${escapeHtml(model.intro.note)}` : ''}</p>`,
+      `<p class="note">Introductory offer until ${escapeHtml(model.intro.until)}: ${Math.round((1 - model.intro.factor) * 100)}% off the standard prices shown below, which apply again afterwards.${model.intro.note ? ` ${escapeHtml(model.intro.note)}` : ''}</p>`,
     );
   }
   if (model.openPromo) {
@@ -696,6 +697,7 @@ function examplesGrid(model: ImageModel): string {
 }
 
 export function renderImageModelPage(page: ImageModelPage, ctx: RenderContext): string {
+  const today = ctx.generatedAt.slice(0, 10);
   const { model, provider } = page;
   const crumbs: Crumb[] = [
     { label: 'PromptSpend', path: '/' },
@@ -727,7 +729,7 @@ export function renderImageModelPage(page: ImageModelPage, ctx: RenderContext): 
       '<tr><th scope="row">Use</th><td>Edits an existing image; it does not draw from a prompt alone</td></tr>',
     );
   extras.push(
-    `<tr><th scope="row">Status</th><td>${model.status === 'current' ? 'Current' : model.status === 'preview' ? 'Preview' : 'Retired by its vendor'}</td></tr>`,
+    `<tr><th scope="row">Status</th><td>${model.status === 'current' ? 'Current' : model.status === 'preview' ? 'Preview' : retirementStatus(model.shutdownDate, today)}</td></tr>`,
   );
 
   const estimatorModels = comparable(model) ? [model, ...page.neighbours] : page.neighbours;
@@ -738,8 +740,8 @@ export function renderImageModelPage(page: ImageModelPage, ctx: RenderContext): 
           ${escapeHtml(provider.name)} &middot; <code>${escapeHtml(model.vendorModelId)}</code> &middot;
           from ${escapeHtml(formatImagePrice(from.usd))} per image
         </p>
-        ${statusNote(model)}
-        ${promoNote(model)}
+        ${statusNote(model, today)}
+        ${promoNote(model, today)}
         <p class="muted small">Prices read on ${escapeHtml(provider.name)}&rsquo;s own page on <strong>${escapeHtml(model.provenance.lastVerified)}</strong>. <a href="#source">Source</a></p>
 
         <h2>What ${escapeHtml(model.displayName)} costs</h2>

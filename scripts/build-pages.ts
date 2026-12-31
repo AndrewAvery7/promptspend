@@ -457,7 +457,7 @@ async function main(): Promise<void> {
   // And their price changes and retirements, replayed from git like the text history below.
   const imageVersions = loadMediaVersions<ImageCatalog>(ROOT, 'HEAD', 'public/data/images.json');
   const videoVersions = loadMediaVersions<VideoCatalog>(ROOT, 'HEAD', 'public/data/video.json');
-  const changedMedia = mediaChanges(imageVersions, videoVersions);
+  const changedMedia = mediaChanges(imageVersions, videoVersions, asOf);
   // The changes page and the feed are a record, so they keep the price a model arrived with.
   const mediaAsAdded = mediaAdditions(images, video, ledger, {
     images: firstListed(imageVersions),

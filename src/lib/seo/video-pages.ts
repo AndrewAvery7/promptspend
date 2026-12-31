@@ -27,12 +27,14 @@ import {
   type EstimateInput,
 } from '../video/estimate';
 import type { VideoCatalog, VideoModel, VideoPrice, VideoProvider, VideoResolution } from '../video/types';
+import { introActive } from '../../../packages/core/src/media/shared';
 import type { Faq } from './faq';
 import { acrossOptions, modelMenus } from './media-parts';
 import { longList, verdictCard } from './price-cards';
 import { inBrackets } from './figures';
 import { fingerprint, recordedPairs, resolveLastmod, type LedgerPage, type PageLedger } from './ledger';
 import { fitDescription } from './pages';
+import { retirementSentence, retirementStatus } from './retirement';
 import {
   absolute,
   breadcrumbHtml,
@@ -340,18 +342,17 @@ function billingSentence(model: VideoModel, provider: VideoProvider): string {
     : `${provider.name} bills this model by the video tokens it produces. The per-second figures come from its own worked examples; each shows its working.`;
 }
 
-function statusNote(model: VideoModel): string {
-  if (model.status === 'deprecated') {
-    return `<p class="note">Retired by its vendor${model.shutdownDate ? `: shut down on ${escapeHtml(model.shutdownDate)}` : ''}. Its prices are kept for reference.</p>`;
-  }
+function statusNote(model: VideoModel, today: string): string {
+  if (model.status === 'deprecated')
+    return `<p class="note">${escapeHtml(retirementSentence(model.shutdownDate, today))}</p>`;
   if (model.status === 'preview')
     return '<p class="note">A preview model: its vendor may change or withdraw it.</p>';
   return '';
 }
 
-function promoNote(model: VideoModel): string {
+function promoNote(model: VideoModel, today: string): string {
   const notes: string[] = [];
-  if (model.intro) {
+  if (model.intro && introActive(model.intro, today)) {
     notes.push(
       `<p class="note">Introductory offer until ${escapeHtml(model.intro.until)}: ${Math.round((1 - model.intro.factor) * 100)}% off the standard prices shown below, which apply again afterwards.${model.intro.note ? ` ${escapeHtml(model.intro.note)}` : ''}</p>`,
     );
@@ -773,6 +774,7 @@ function inputVideoText(model: VideoModel): string | undefined {
 }
 
 export function renderVideoModelPage(page: VideoModelPage, ctx: RenderContext): string {
+  const today = ctx.generatedAt.slice(0, 10);
   const { model, provider } = page;
   const crumbs: Crumb[] = [
     { label: 'PromptSpend', path: '/' },
@@ -816,7 +818,7 @@ export function renderVideoModelPage(page: VideoModelPage, ctx: RenderContext): 
       '<tr><th scope="row">Use</th><td>Edits an existing video; it does not make one from a prompt alone</td></tr>',
     );
   extras.push(
-    `<tr><th scope="row">Status</th><td>${model.status === 'current' ? 'Current' : model.status === 'preview' ? 'Preview' : 'Retired by its vendor'}</td></tr>`,
+    `<tr><th scope="row">Status</th><td>${model.status === 'current' ? 'Current' : model.status === 'preview' ? 'Preview' : retirementStatus(model.shutdownDate, today)}</td></tr>`,
   );
 
   const estimatorModels = comparable(model) ? [model, ...page.neighbours] : page.neighbours;
@@ -827,8 +829,8 @@ export function renderVideoModelPage(page: VideoModelPage, ctx: RenderContext): 
           ${escapeHtml(provider.name)} &middot; <code>${escapeHtml(model.vendorModelId)}</code> &middot;
           from ${escapeHtml(formatVideoPrice(from.usdPerSecond))} per second of video
         </p>
-        ${statusNote(model)}
-        ${promoNote(model)}
+        ${statusNote(model, today)}
+        ${promoNote(model, today)}
         <p class="muted small">Prices read on ${escapeHtml(provider.name)}&rsquo;s own page on <strong>${escapeHtml(model.provenance.lastVerified)}</strong>. <a href="#source">Source</a></p>
 
         <h2>What ${escapeHtml(model.displayName)} costs</h2>

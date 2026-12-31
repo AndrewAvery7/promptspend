@@ -254,3 +254,96 @@ describe('a week of changes', () => {
     expect(gone.change.kind).toBe('removed');
   });
 });
+
+describe('image and video models', () => {
+  const move = (rate: string, from: number, to: number) => ({
+    rate,
+    from,
+    to,
+    fromText: `$${from}`,
+    toText: `$${to}`,
+  });
+  const media = (overrides: Partial<PriceChange>): PriceChange => ({
+    modelId: 'maker-pic-1',
+    displayName: 'Pic 1',
+    provider: 'Maker',
+    kind: 'price',
+    ...overrides,
+  });
+  const cut = media({ media: { section: 'image', moves: [move('per image', 0.04, 0.03)] } });
+
+  it('accepts each kind in its own unit, and refuses one that does not say enough', () => {
+    const good = [
+      cut,
+      media({ kind: 'added', media: { section: 'video', price: 'from $0.10 per second of video' } }),
+      media({
+        kind: 'removed',
+        media: { section: 'video', departure: 'retired', shutdownDate: '2027-03-15' },
+      }),
+      media({ kind: 'promotion', promotion: { event: 'started' }, media: { section: 'image', off: 25 } }),
+    ];
+    expect(validateChangeSet(set(good))).toEqual([]);
+    for (const bad of [
+      media({ media: { section: 'image' } }),
+      media({ media: { section: 'image', moves: [{ ...move('per image', 1, 2), toText: '' }] } }),
+      media({ kind: 'added', media: { section: 'image' } }),
+      media({ kind: 'removed', media: { section: 'image' } }),
+      media({ kind: 'promotion', promotion: { event: 'started' }, media: { section: 'image' } }),
+      media({ kind: 'promotion', media: { section: 'image', off: 25 } }),
+      media({ media: { section: 'sound' as 'image', moves: [move('per image', 1, 2)] } }),
+    ])
+      expect(validateChangeSet(set([bad])).length).toBeGreaterThan(0);
+  });
+
+  it('names the unit, the direction and whose change it was, never tokens', () => {
+    expect(describeChange(cut)).toBe('Pic 1: $0.04 → $0.03 per image');
+    expect(headlineFor(cut)).toBe('Pic 1 price down 25%');
+    const ours = media({ media: { ...cut.media!, correction: true } });
+    expect(headlineFor(ours)).toBe('Pic 1 price corrected');
+    expect(describeChange(ours)).toContain("the vendor's price did not move");
+    const mixed = [move('per image, 1K', 1, 2), move('per image, 2K', 2, 1)];
+    expect(headlineFor(media({ media: { section: 'image', moves: mixed } }))).toBe('Pic 1 prices changed');
+    const going = media({
+      kind: 'removed',
+      media: { section: 'image', departure: 'retired', shutdownDate: '2027-03-15' },
+    });
+    expect(describeChange(going)).toBe(
+      'Pic 1 (image model) is being retired by its maker, shutdown date March 15, 2027',
+    );
+    const offer = media({
+      kind: 'promotion',
+      promotion: { event: 'started', until: '2027-01-31' },
+      media: { section: 'image', off: 25 },
+    });
+    expect(describeChange(offer)).toBe(
+      'Pic 1: 25% off through January 31. The standard price has not changed.',
+    );
+    expect(titleFor(set([cut, ours, going]))).toBe(
+      '1 price change, 1 price corrected, 1 model retired: Maker',
+    );
+  });
+
+  it('writes out four prices and counts the rest', () => {
+    const moves = [1, 2, 3, 4, 5, 6].map((n) => move(`per image, ${n}K`, n, n * 2));
+    expect(describeChange(media({ media: { section: 'image', moves } }))).toMatch(/4K; and 2 more prices$/);
+  });
+
+  it('sums a week from where each price began, beside the promotion news', () => {
+    const day = (iso: string, ...changes: PriceChange[]) => ({ ...set(changes), generatedAt: iso });
+    const second = media({ media: { section: 'image', moves: [move('per image', 0.03, 0.02)] } });
+    const back = media({ media: { section: 'image', moves: [move('per image', 0.03, 0.04)] } });
+    const offer = media({
+      kind: 'promotion',
+      promotion: { event: 'started' },
+      media: { section: 'image', off: 25 },
+    });
+    const first = day('2026-12-29T07:00:00Z', cut);
+    expect(summariseWeek([first, day('2026-12-30T07:00:00Z', second, offer)]).map(describeWeek)).toEqual([
+      'Pic 1: $0.04 → $0.02 per image',
+      'Pic 1: 25% off. The standard price has not changed.',
+    ]);
+    expect(summariseWeek([first, day('2026-12-30T07:00:00Z', back)]).map(describeWeek)).toEqual([
+      'Pic 1: moved and came back to where it began',
+    ]);
+  });
+});

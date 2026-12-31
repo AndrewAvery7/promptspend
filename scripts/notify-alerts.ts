@@ -1,7 +1,9 @@
 /**
  * Tell the alerts worker what changed since subscribers were last told.
  *
- * Runs when `public/data/pricing.json` changes on `main` (the moment the site
+ * Covers text models, and image and video models in their own units.
+ *
+ * Runs when a price file changes on `main` (the moment the site
  * starts publishing new numbers) and once a day regardless, because a promotion
  * that ends by date changes what people pay without changing the file.
  *
@@ -29,6 +31,7 @@
 import { createHmac } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { buildOutboundChanges, type OutboundChange } from './lib/notify';
+import { buildMediaChanges, mediaNotYetLive, type MediaCatalogs } from './lib/notify-media';
 import {
   eventIdFor,
   findBaseline,
@@ -48,6 +51,7 @@ import type { VendorCheckReport } from './lib/vendor-check';
 import type { PricingCatalog } from '../src/lib/pricing/types';
 
 const CATALOG_PATH = 'public/data/pricing.json';
+const MEDIA_FILES = { image: 'images.json', video: 'video.json' } as const;
 const VENDOR_CHECK_PATH = 'public/data/vendor-check.json';
 const WORKFLOW = 'notify-alerts.yml';
 /** How far back a promotion whose end is still being held can have been removed. */
@@ -229,8 +233,42 @@ function catalogAt(sha: string): PricingCatalog {
   return catalog;
 }
 
+/** The image and video price files at a commit. Either may be younger than the commit. */
+function mediaAt(sha: string): MediaCatalogs {
+  const read = <T>(file: string) => readAtRevision<T>(sha, `public/data/${file}`);
+  const image = read<NonNullable<MediaCatalogs['image']>>(MEDIA_FILES.image);
+  const video = read<NonNullable<MediaCatalogs['video']>>(MEDIA_FILES.video);
+  return { ...(image ? { image } : {}), ...(video ? { video } : {}) };
+}
+
+async function readLive<T>(url: string): Promise<T> {
+  const response = await fetch(`${url}?alerts=${Date.now()}`, { headers: { 'Cache-Control': 'no-cache' } });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return (await response.json()) as T;
+}
+
+/** The changes the live site does not show yet, reading only the files they are in. */
+async function pendingOn(
+  url: string,
+  changes: OutboundChange[],
+  announced: MediaCatalogs,
+  at: Date,
+): Promise<string[]> {
+  const text = changes.filter((change) => !change.media);
+  const media = changes.filter((change) => change.media);
+  const live: MediaCatalogs = {};
+  if (media.some((change) => change.media?.section === 'image'))
+    live.image = await readLive(new URL(MEDIA_FILES.image, url).href);
+  if (media.some((change) => change.media?.section === 'video'))
+    live.video = await readLive(new URL(MEDIA_FILES.video, url).href);
+  return [
+    ...(text.length > 0 ? notYetLive(text, await readLive<PricingCatalog>(url), at) : []),
+    ...mediaNotYetLive(media, announced, live),
+  ];
+}
+
 /** Hold the message until the site shows what it says. */
-async function waitUntilLive(changes: OutboundChange[], at: Date): Promise<void> {
+async function waitUntilLive(changes: OutboundChange[], announced: MediaCatalogs, at: Date): Promise<void> {
   const url = process.env.CATALOG_URL;
   if (!url) {
     console.log('CATALOG_URL is not set, so the live site is not checked before sending.');
@@ -240,11 +278,7 @@ async function waitUntilLive(changes: OutboundChange[], at: Date): Promise<void>
   for (;;) {
     let waitingFor: string;
     try {
-      const response = await fetch(`${url}?alerts=${Date.now()}`, {
-        headers: { 'Cache-Control': 'no-cache' },
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const pending = notYetLive(changes, (await response.json()) as PricingCatalog, at);
+      const pending = await pendingOn(url, changes, announced, at);
       if (pending.length === 0) {
         console.log('The live site shows these prices.');
         return;
@@ -274,7 +308,11 @@ async function main(): Promise<void> {
   // `--to` is for replaying a past morning; a real run announces what it checked out.
   const revision = option('--to') ?? 'HEAD';
   const next = catalogAt(revision);
-  const changes = buildOutboundChanges(compared.previous, next, compared, holdsFor(compared, revision));
+  const media = mediaAt(revision);
+  const changes = [
+    ...buildOutboundChanges(compared.previous, next, compared, holdsFor(compared, revision)),
+    ...buildMediaChanges(mediaAt(compared.baselineSha), media, compared),
+  ];
   if (changes.length === 0) {
     console.log('No price, promotion or model changes since then: nothing to notify.');
     return;
@@ -290,7 +328,7 @@ async function main(): Promise<void> {
   console.log(`${changes.length} change(s) to notify:`);
   for (const change of changes) {
     console.log(
-      `  - ${change.kind}: ${change.displayName}${change.promotion ? ` (promotion ${change.promotion.event})` : ''}`,
+      `  - ${change.media ? `${change.media.section} ` : ''}${change.kind}: ${change.displayName}${change.promotion ? ` (promotion ${change.promotion.event})` : ''}`,
     );
   }
 
@@ -305,7 +343,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  await waitUntilLive(changes, compared.after);
+  await waitUntilLive(changes, media, compared.after);
 
   const body = JSON.stringify(payload);
   const timestamp = String(Math.floor(Date.now() / 1000));

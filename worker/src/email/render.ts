@@ -147,7 +147,7 @@ function changeTable(entries: WeekEntry[]): string {
 }
 
 function footerHtml(unsubscribeUrl: string, preferencesUrl: string, siteUrl: string): string {
-  return `<p style="margin:0 0 8px;">You are getting this because you asked PromptSpend to tell you when LLM prices move.
+  return `<p style="margin:0 0 8px;">You are getting this because you asked PromptSpend to tell you when AI model prices move.
 <a href="${escapeHtml(preferencesUrl)}" style="color:${BRAND};">Change what you get</a> ·
 <a href="${escapeHtml(unsubscribeUrl)}" style="color:${BRAND};">Unsubscribe</a></p>
 <p style="margin:0;">No tracking pixels, no click tracking. <a href="${escapeHtml(siteUrl)}" style="color:${BRAND};">${escapeHtml(siteUrl.replace(/^https:\/\//, ''))}</a></p>`;
@@ -155,7 +155,7 @@ function footerHtml(unsubscribeUrl: string, preferencesUrl: string, siteUrl: str
 
 function footerText(unsubscribeUrl: string, preferencesUrl: string, siteUrl: string): string {
   return `--
-You are getting this because you asked PromptSpend to tell you when LLM prices move.
+You are getting this because you asked PromptSpend to tell you when AI model prices move.
 Change what you get: ${preferencesUrl}
 Unsubscribe:         ${unsubscribeUrl}
 
@@ -311,7 +311,10 @@ ${siteUrl}`;
  * of the vendor's page is mentioned only when there was one afterwards.
  */
 function basisFor(set: ChangeSet): string {
-  const detected = `Detected ${formatDay(set.generatedAt)} in the daily price check.`;
+  // Image and video prices are often entered by hand, so the check is not credited with them.
+  const detected = set.changes.some((change) => change.media)
+    ? `Recorded ${formatDay(set.generatedAt)}.`
+    : `Detected ${formatDay(set.generatedAt)} in the daily price check.`;
   const ended = set.changes.flatMap(({ promotion }) =>
     promotion?.event === 'ended' && promotion.until ? [promotion] : [],
   );
@@ -375,8 +378,8 @@ export function renderDigest(
   const entries = summariseWeek(sets);
   const quiet = entries.length === 0;
   const headline = quiet
-    ? 'A quiet week in LLM pricing'
-    : `This week in LLM pricing: ${countChanges(entries.map((entry) => entry.change))}`;
+    ? 'A quiet week in AI model pricing'
+    : `This week in AI model pricing: ${countChanges(entries.map((entry) => entry.change))}`;
 
   // Only what is known. It used to add that "every source agreed", which
   // nothing had checked and which was sometimes untrue. The figures come from
@@ -453,7 +456,9 @@ function wholeDollars(amount: number): string {
   return `$${Math.round(amount).toLocaleString('en-US')}`;
 }
 
-function endingLine({ displayName, until, now, standard }: EndingPromotion): string {
+function endingLine({ displayName, until, now, standard, off }: EndingPromotion): string {
+  if (!now || !standard)
+    return `${displayName}, through ${formatDay(until)}: ${off}% off, then the standard price unless it is extended`;
   return `${displayName}, through ${formatDay(until)}: ${formatDollars(now.input)} → ${formatDollars(standard.input)} input, ${formatDollars(now.output)} → ${formatDollars(standard.output)} output per 1M tokens, unless it is extended`;
 }
 

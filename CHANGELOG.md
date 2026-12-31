@@ -19,6 +19,10 @@ on their own schedule and are not releases.
   to IndexNow after every deploy.
 - **Image and video price changes, corrections and retirements are announced too**, on `/changes/`, in the Atom feed and
   in `data/changes.json` (`repricedMedia`, `correctedMedia`, `removedMedia`), each with its own unit.
+- **Price alerts cover image and video models**, by email and browser notification, in the same messages as text models
+  and in their own units. "Everything" now includes them, and the sign-up's list offers them by name.
+- **Image and video promotions are listed** on `/changes/`, in the Atom feed and in `data/changes.json`
+  (`promotedMedia`) when they start, change, are extended or end.
 - **The GitHub Action says what a pull request does to the AI bill.** Commit a list of workloads and each pull request
   that changes it gets one comment, "AI cost change: +$420/month (+38%)", with before and after per workload, and can
   fail above a budget (`github-action/cost.mjs`).
