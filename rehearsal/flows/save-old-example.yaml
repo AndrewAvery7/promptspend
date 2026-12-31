@@ -1,13 +1,14 @@
 appId: com.promptspend.app
 ---
-# An example the second update no longer has.
+# An example the second update no longer has. An iPhone reads the card's icon
+# first ("icon, Coding assistant, ..."), so the name is not at the start.
 - runFlow: home.yaml
 - scrollUntilVisible:
-    element: 'Coding assistant.*'
+    element: '.*Coding assistant.*'
     direction: DOWN
     centerElement: true
     timeout: 60000
-- tapOn: 'Coding assistant.*'
+- tapOn: '.*Coding assistant.*'
 - extendedWaitUntil:
     visible: 'Live estimate\..*'
     timeout: 30000
