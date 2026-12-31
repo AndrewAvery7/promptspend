@@ -68,5 +68,22 @@ describe('the price tables other sites can show', () => {
       // Without it the picture runs off a phone's screen.
       expect(snippet).toContain('max-width:100%');
     }
+
+    // The calculator is the one frame, and its snippet gives it no more than it needs.
+    for (const id of ['calculator-html', 'calculator-narrow', 'calculator-start']) {
+      const box = document.createElement('div');
+      box.innerHTML = page.getElementById(id)!.textContent!;
+      const frame = box.querySelector('iframe')!;
+      expect(new URL(frame.src).origin + new URL(frame.src).pathname).toBe(
+        'https://promptspend.dev/embed/calculator/',
+      );
+      expect(frame.getAttribute('sandbox')).toBe('allow-scripts allow-popups allow-popups-to-escape-sandbox');
+      expect(frame.getAttribute('allow')).toBeNull();
+      expect(frame.title).not.toBe('');
+      for (const name of ['model', 'compare']) {
+        const asked = new URL(frame.src).searchParams.get(name);
+        if (asked) expect(catalog.models.some((m) => m.id === asked && m.status === 'current')).toBe(true);
+      }
+    }
   });
 });

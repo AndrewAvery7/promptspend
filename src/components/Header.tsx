@@ -368,7 +368,9 @@ export function Header(props: HeaderProps) {
       </div>
       {/* The section switcher: which kind of AI pricing the page is about. A
           row of its own under the header on every page, short enough to fit a
-          375px phone screen without scrolling sideways. */}
+          375px phone screen without scrolling sideways. Real links, and on
+          the home page the only ones beside the menu that lead to these
+          sections: three cards under it said the same until 2026-12-30. */}
       <nav className="sections" aria-label="Pricing sections">
         <a href={props.base} aria-current={section === 'text' ? 'true' : undefined}>
           Text

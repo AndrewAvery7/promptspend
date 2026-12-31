@@ -14,6 +14,11 @@
  */
 
 import { badgeContent, renderBadgeSvg, shieldsEndpoint, type BadgeContent } from './badge';
+import {
+  EMBED_CALCULATOR_PATH,
+  embedCalculatorHtml,
+  embedUnavailableHtml,
+} from '../../src/lib/embed/calculator';
 import { DATA_LICENSE } from '../../src/lib/license';
 import { isCalendarDate, type PriceHistory } from '../../src/lib/pricing/history';
 import { securityTxt } from '../../src/lib/securityTxt';
@@ -32,7 +37,17 @@ import {
 import { DOCS_CSS, docsPage, llmsTxt } from './docs';
 import type { Env } from './env';
 import { TRACKING_JS, TRACKING_SCRIPT_PATH } from './tracking';
-import { ApiError, LICENSE_LINK, corsHeaders, errorResponse, html, json, text, withEtag } from './http';
+import {
+  ApiError,
+  LICENSE_LINK,
+  corsHeaders,
+  errorResponse,
+  framedHtml,
+  html,
+  json,
+  text,
+  withEtag,
+} from './http';
 import { INDEXNOW_KEY } from './indexnow';
 import { RETRY_AFTER_SECONDS, withinLimit } from './limits';
 import { mcpResponse } from './mcp';
@@ -112,6 +127,18 @@ async function finishData(request: Request, response: Response): Promise<Respons
   return withEtag(request, finished);
 }
 
+/**
+ * No other site may show an answer of ours in a frame, whatever kind it is,
+ * except the one `framedHtml` makes. Here so that a new route cannot forget it,
+ * and so that it does not rest on a Cloudflare rule alone.
+ */
+function refuseFraming(response: Response): Response {
+  if (response.headers.get('Content-Security-Policy')?.includes('frame-ancestors *')) return response;
+  const finished = new Response(response.body, response);
+  finished.headers.set('X-Frame-Options', 'DENY');
+  return finished;
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const isData = new URL(request.url).pathname.startsWith('/v1/');
@@ -131,7 +158,7 @@ export default {
         response = errorResponse('internal_error', 'Something went wrong on our side.');
       }
     }
-    return isData ? finishData(request, response) : response;
+    return refuseFraming(isData ? await finishData(request, response) : response);
   },
 };
 
@@ -245,13 +272,22 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   const history = /^\/v1\/models\/(.+)\/history$/.exec(path);
   const single = history ? null : /^\/v1\/models\/(.+)$/.exec(path);
   const badge = /^\/badge\/(.+)\.(svg|json)$/.exec(path);
-  if (!single && !history && !badge && path !== '/status' && !DATA_PATHS.includes(path)) {
+  if (
+    !single &&
+    !history &&
+    !badge &&
+    path !== '/status' &&
+    path !== EMBED_CALCULATOR_PATH &&
+    !DATA_PATHS.includes(path)
+  ) {
     throw new ApiError('unknown_endpoint', 'There is no such endpoint.');
   }
 
   // Not counted: one image proxy fetches badges for everybody's README, so a
   // limit per address would blank them all at once.
   if (badge) return badgeResponse(badge[1]!, badge[2] as 'svg' | 'json', env, ctx);
+
+  if (path === EMBED_CALCULATOR_PATH) return embedResponse(request, env, ctx);
 
   if (!(await withinLimit(request, env.API_LIMITER))) {
     throw new ApiError(
@@ -369,6 +405,22 @@ async function catalogState(env: Env, ctx: ExecutionContext) {
     sync?.outcome === 'degraded' ||
     (syncAgeHours !== null && syncAgeHours > 48);
   return { read, sync, stale, catalogAgeHours };
+}
+
+/** The calculator for other sites. Whatever goes wrong, a reader of that site sees a sentence, not JSON. */
+async function embedResponse(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  if (!(await withinLimit(request, env.API_LIMITER))) {
+    const busy = await framedHtml(embedUnavailableHtml(env.SITE_ORIGIN), 429);
+    busy.headers.set('Retry-After', String(RETRY_AFTER_SECONDS));
+    return busy;
+  }
+  try {
+    const { read } = await catalogState(env, ctx);
+    return await framedHtml(embedCalculatorHtml(read.catalog, new Date(), env.SITE_ORIGIN));
+  } catch (cause) {
+    console.warn('embed: no price could be shown', cause);
+    return framedHtml(embedUnavailableHtml(env.SITE_ORIGIN), 503);
+  }
 }
 
 async function statusResponse(url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {

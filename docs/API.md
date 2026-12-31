@@ -45,6 +45,7 @@ themselves, cross-links between them.
 | `GET /v1/health`                | Whether a valid catalog is readable, and how many rows are flagged                               |
 | `GET /badge/:id.svg`            | An embeddable price badge for one model — price and confirmation date                            |
 | `GET /badge/:id.json`           | The same badge as a shields.io endpoint (`img.shields.io/endpoint?url=`)                         |
+| `GET /embed/calculator/`        | The calculator other sites can frame (HTML, noindex, no tags); how to use it is on `/embed/`     |
 | `GET /openapi.json`             | OpenAPI 3.1, with the server URL taken from the request                                          |
 | `GET /llms.txt`                 | The same index in the form an agent reads first                                                  |
 | `GET /robots.txt`               | Allow fetching; `/v1/` stays out of search via `X-Robots-Tag`                                    |

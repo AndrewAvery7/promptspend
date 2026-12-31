@@ -4,6 +4,7 @@ import { Ticker } from './Ticker';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Header, type ViewId } from './Header';
+import { HomeShell } from './HomeShell';
 import { SiteFooter } from './SiteFooter';
 import { ReceiptPage } from '@/receipt/ReceiptPage';
 import { DEVELOPER_HUB_URL } from '@/config';
@@ -198,6 +199,25 @@ describe('the header', () => {
     ]);
   });
 
+  // The home page's header is the only place its HTML links the two sections by
+  // name, so a crawler that runs no script must find real links there.
+  it('links Text, Images and Video by name in the home page as it is sent, once each', () => {
+    const catalog = tinyCatalog();
+    const html = renderToStaticMarkup(
+      createElement(HomeShell, { base: '/', catalog, asOf: new Date(catalog.generatedAt), newest: null }),
+    );
+    const page = new DOMParser().parseFromString(html, 'text/html');
+    expect(textLinks(page.querySelector('nav[aria-label="Pricing sections"]')!)).toEqual([
+      ['Text', '/'],
+      ['Images', '/images/'],
+      ['Video', '/video/'],
+    ]);
+    for (const path of ['/images/', '/video/']) {
+      expect(page.querySelectorAll(`a[href="${path}"]`)).toHaveLength(1);
+      expect(page.querySelector(`a[href="${path}"]`)!.getAttribute('rel')).toBeNull();
+    }
+  });
+
   it('points the three real pages at the same addresses on the calculator and the generated pages', () => {
     calculatorHeader();
     const nav = screen.getByRole('navigation', { name: 'Main' });
@@ -264,6 +284,21 @@ describe('the footer', () => {
       // The directories that check their link read the page as it was sent.
       expect(footer.querySelectorAll('.footer__badge a[href] img')).toHaveLength(21);
     }
+  });
+
+  // Several listings last only while the directory finds its badge, unaltered, on the page.
+  it('shows the same 21 badges, links and pictures on the calculator and the generated pages', () => {
+    const { container } = render(createElement(SiteFooter, { catalog: tinyCatalog(), theme: 'light' }));
+    const badges = (root: ParentNode) =>
+      [...root.querySelectorAll('.footer__badge a')].map((link) => {
+        const img = link.querySelector('img')!;
+        return [link.getAttribute('href'), link.getAttribute('rel'), img.getAttribute('src'), img.alt];
+      });
+    const mine = badges(container);
+    expect(mine).toHaveLength(21);
+    expect(badges(generated().querySelector('footer')!)).toEqual(mine);
+    for (const [, rel] of mine) expect(rel).toBe('noopener noreferrer');
+    expect(words(container, '.footer__badge h2')).toEqual(['Listed on']);
   });
 
   it('names the company and links how prices are checked, the same in both', () => {

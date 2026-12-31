@@ -9,6 +9,9 @@ on their own schedule and are not releases.
 
 ### Added
 
+- **A calculator other sites can put on their pages.** `/embed/` has the HTML for a blog column or a phone. It has no
+  sign-up, no visit tags and no storage, and links back with the reader's own figures. It is the only page of ours that
+  can be framed.
 - **Speech and re-ranking prices.** `/speech-to-text/`, `/text-to-speech/` and `/reranking/` list what each vendor
   charges, link its page, and work out a month's bill from your own minutes, characters or searches with the sum shown.
 - **New image and video models are announced like text ones**: on `/changes/`, in the Atom feed, in `data/changes.json`
@@ -42,6 +45,10 @@ on their own schedule and are not releases.
 - **One set of example workloads** (2026-12-30). "Support chatbot" and the calculator's other starting examples had their
   own numbers, so the same name showed one bill in the calculator and another on the price pages. The calculator now uses
   the pages' examples, before caching, batch prices or repeats. Links and estimates made earlier keep their own numbers.
+- **A calmer "Listed on" wall in the footer** (2026-12-30). The same 21 directory badges, on the same pages and in their
+  own colors, now share one height and one gap under a plain heading.
+- **Text, Images and Video appear once on the home page** (2026-12-30), as the header's buttons. The three cards under
+  them said the same thing, and the first answer now sits higher on a computer.
 - **The phone app's main screens were rebuilt** (not yet on phones: it goes out as an app update). Home opens on the
   monthly cost, Estimate fits on one screen, Compare ranks up to four models with a bar each, Prices has its own tab, and
   Settings opens from the gear. On an iPad the total stays beside the inputs.
