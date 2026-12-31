@@ -108,6 +108,12 @@ in spare time, so please allow a reasonable window before disclosing publicly.
   SHAs, install scripts do not run, a new release waits seven days before it is
   proposed, and a key reaches only the step that uses it; the pricing feeds are
   treated as untrusted input and cannot publish without passing validation.
+- **Framing**: only one address may be shown inside another site's page, the
+  calculator at `https://promptspend.dev/embed/calculator/`. It has no sign-up,
+  no storage and no request, runs in a sandbox, and its one link opens a new
+  tab. Any other address of ours that can be framed is in scope, and so is a way
+  for that frame to reach the page around it. `scripts/check-framing.ts` asks
+  the live sites every day.
 - **Export safety**: the CSV export escapes and formula-neutralizes every field,
   on the site (`src/lib/engine/csv.ts`) and in the API (`api/src/catalog.ts`). A
   way past that is in scope.

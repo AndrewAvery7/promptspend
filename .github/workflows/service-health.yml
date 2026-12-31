@@ -15,7 +15,8 @@ name: Service health
 # Once a day it also types sample text into the live site's boxes with the real
 # measuring tags running, reads what they try to send and refuses it. Microsoft
 # could change what keeps Clarity out of a box without telling anyone
-# (src/lib/analytics/private-box.ts).
+# (src/lib/analytics/private-box.ts). And it asks which of our addresses may be
+# shown inside another site's page: the answer must be the calculator alone.
 on:
   schedule:
     # Four times a day, away from the top of the hour. GitHub may start these
@@ -173,3 +174,52 @@ jobs:
           set -euo pipefail
           existing=$(gh issue list --state open --search "An outside service may be learning what visitors type in:title" --json number --jq '.[0].number // empty')
           if [ -n "$existing" ]; then gh issue close "$existing" --comment "Passed again: no outside service receives what is typed."; fi
+
+  framing:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '47 10 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install reviewed dependencies only
+        run: npm ci --ignore-scripts
+
+      - name: Ask which addresses may be shown inside another site's page
+        id: check
+        run: |
+          for try in 1 2 3; do
+            if npx tsx scripts/check-framing.ts; then exit 0; fi
+            [ "$try" = 3 ] || sleep 60
+          done
+          exit 1
+
+      - name: Raise or update the alert
+        if: failure() && steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title='The rule on who may frame our pages has changed'
+          body="The daily check of the live sites failed three times: $RUN
+
+          Its log marks each wrong address with a cross. If a page other than the calculator can be framed, another site can put our buttons under its own: check the Cloudflare rule that adds X-Frame-Options and frame-ancestors. If the calculator refuses, it is blank on every site that embeds it. See \`scripts/check-framing.ts\`. This issue is reused, and closes itself when the check passes."
+          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then gh issue comment "$existing" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
+
+      - name: Close the alert once the check passes
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          existing=$(gh issue list --state open --search "The rule on who may frame our pages has changed in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then gh issue close "$existing" --comment "Passed again: only the calculator may be framed."; fi

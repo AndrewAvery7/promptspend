@@ -5,8 +5,10 @@
  * no cookie, runs no script and loads nothing else, on our side or on theirs,
  * and it works in a README or a newsletter where a frame would be stripped.
  * This site also refuses to be framed, on purpose, so nobody can put its
- * buttons under their own.
+ * buttons under their own. The one thing of ours that may be framed is the
+ * calculator below, which lives on promptspend.dev (`src/lib/embed/calculator.ts`).
  */
+import { EMBED_CALCULATOR_PATH, EMBED_SANDBOX, inCalculator } from '../embed/calculator';
 import { formatDay, formatListPrice, formatShortDay } from '../engine/format';
 import { effectivePricing } from '../engine/cost';
 import { isSpecialized } from '../pricing/specialty';
@@ -129,6 +131,43 @@ export function embedSvg(table: EmbedTable, checkedOn: string, asOf: Date, host:
 
 export const embedFile = (table: EmbedTable): string => `embed/${table.slug}.svg`;
 
+const CALCULATOR_URL = `https://promptspend.dev${EMBED_CALCULATOR_PATH}/`;
+
+/** The frame at a height that fits it: wide enough for a blog column, or a phone. */
+const frame = (query: string, style: string): string =>
+  `<iframe src="${CALCULATOR_URL}${query}" title="AI model cost calculator by PromptSpend" sandbox="${EMBED_SANDBOX}" referrerpolicy="no-referrer" loading="lazy" style="${style}"></iframe>`;
+
+function calculatorSection(tables: readonly EmbedTable[]): string {
+  // Chosen by rule, so a retired model never leaves the example pointing at nothing.
+  const [model, compare] = tables.flatMap((table) => table.models).filter(inCalculator);
+  const start = `?${model ? `model=${model.id}&` : ''}${compare && compare !== model ? `compare=${compare.id}&` : ''}input=2000&output=400&requests=500&theme=light`;
+  const box = 'border:1px solid #8a94a8;border-radius:12px';
+  return `        <h2 id="calculator">A calculator for your readers</h2>
+        <p>Readers pick one or two models, type their own figures and see the month&rsquo;s bill with the sum. <a href="${CALCULATOR_URL}" target="_blank" rel="noopener">See it on its own</a>.</p>
+        <h3>For a blog column</h3>
+        <p>It grows taller on a phone, so it fits both.</p>
+        ${copyBlock('calculator-html', 'Copy the HTML', frame('', `width:100%;max-width:640px;height:max(440px,calc(1060px - 100vw));${box}`))}
+        <h3>For a sidebar or a phone-only page</h3>
+        ${copyBlock('calculator-narrow', 'Copy the HTML', frame('', `width:100%;max-width:360px;height:620px;${box}`))}
+        <h3>Start with your own figures</h3>
+        <p>Add them to the address. All of them are optional.</p>
+        ${copyBlock('calculator-start', 'Copy the HTML', frame(start, `width:100%;max-width:640px;height:max(440px,calc(1060px - 100vw));${box}`).replace(/&/g, '&amp;'))}
+        <ul>
+          <li><code>model</code> and <code>compare</code>: a model&rsquo;s id, as the <a href="https://promptspend.dev/v1/models">pricing API</a> writes it.</li>
+          <li><code>input</code> and <code>output</code>: tokens in one request, up to 200,000.</li>
+          <li><code>requests</code>: requests a day, up to 100,000,000.</li>
+          <li><code>theme</code>: <code>light</code> or <code>dark</code>. Leave it out to follow the reader&rsquo;s own setting.</li>
+        </ul>
+        <h3>What it can and cannot do on your page</h3>
+        <ul>
+          <li>It cannot read or change anything on your page. The <code>sandbox</code> setting in the snippet keeps it apart, so please leave it in.</li>
+          <li>It has no sign-up, no ads and no visit tags. It stores nothing, and what your readers type stays in their browser until they follow the link.</li>
+          <li>It has one link, back to the full calculator, which opens in a new tab with the reader&rsquo;s figures filled in. That click is the only use we count.</li>
+          <li>Our server sees the reader&rsquo;s internet address when the frame loads, as any web server does.</li>
+          <li>If your site has a content security policy, allow <code>frame-src https://promptspend.dev</code>.</li>
+        </ul>`;
+}
+
 export function renderEmbedPage(
   tables: readonly EmbedTable[],
   copyScript: string | undefined,
@@ -137,11 +176,11 @@ export function renderEmbedPage(
 ): string {
   const crumbs = [
     { label: 'PromptSpend', path: '/' },
-    { label: 'Embed a price table', path: null },
+    { label: 'Embed prices', path: null },
   ];
   const heading = 'Put live AI prices on your page';
   const description =
-    'Free price tables for a blog, docs page or README. One picture that updates itself every morning: no script, no cookies, no account.';
+    'A free AI cost calculator and price tables for a blog, docs page or README. They update themselves every morning: no cookies, no account, no visit tags.';
   const url = (path: string): string => escapeHtml(absolute(ctx, path));
   const sections = tables
     .map((table) => {
@@ -165,7 +204,9 @@ Prices from [PromptSpend](${url('/')})`;
   const body = `      ${breadcrumbHtml(ctx, crumbs)}
       <main id="main">
         <h1>${heading}</h1>
-        <p class="lede">Copy one of these tables onto a blog, a docs page or a README. It updates itself when prices change.</p>
+        <p class="lede">Copy a calculator or one of these tables onto your page. Both update themselves when prices change.</p>
+${calculatorSection(tables)}
+        <h2 id="tables">Price tables</h2>
         <p>
           Each table is a picture. It runs no script, sets no cookie and collects nothing about your readers beyond what
           any web server sees when it sends a picture. It follows their light or dark setting. Please keep the line that says where the prices

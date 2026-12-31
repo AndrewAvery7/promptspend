@@ -9,6 +9,9 @@ on their own schedule and are not releases.
 
 ### Added
 
+- **A calculator other sites can put on their pages.** `/embed/` has the HTML for a blog column or a phone. It has no
+  sign-up, no visit tags and no storage, and links back with the reader's own figures. It is the only page of ours that
+  can be framed.
 - **Speech and re-ranking prices.** `/speech-to-text/`, `/text-to-speech/` and `/reranking/` list what each vendor
   charges, link its page, and work out a month's bill from your own minutes, characters or searches with the sum shown.
 - **New image and video models are announced like text ones**: on `/changes/`, in the Atom feed, in `data/changes.json`

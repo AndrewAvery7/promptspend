@@ -140,6 +140,10 @@ the `.com` content. Two hosts serving the same words compete with each other and
 split the ranking. Distinct purpose, distinct content, canonical tags pointing
 at themselves, and cross-links between them.
 
+The calculator for other sites, `/embed/calculator/`, is on this domain because
+everything on the `.com` side refuses to be framed and stays that way. It is one
+small tool, `noindex`, and not a copy of a page.
+
 ---
 
 ## Cutover runbook
