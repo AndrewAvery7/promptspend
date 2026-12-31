@@ -65,6 +65,13 @@ on their own schedule and are not releases.
 
 ### Fixed
 
+- **The caching tip agrees with the cost card.** "The cache assumption saves" could be a dollar off the card beside it
+  ($3,165 against $3,166 for Claude Sonnet 5 at 2,517 chats a day, 90% cached). Both are now the difference of the two
+  bills as printed, on the site and in the phone app.
+- **`/app/` is dated by its words**, like `/receipt/` and the information pages. Its date was typed by hand and still said
+  September 23 after the page changed on December 29.
+- **A button pressed while the page is coming to life works.** Pressed on the pre-drawn page and let go on the live one,
+  it got no click from the browser and did nothing, mostly on slow computers.
 - **Chinese text on Claude was estimated at too few tokens.** The calculator used 1.5 characters per token for Claude
   up to 4.6 and 1.15 from 4.7. Anthropic's own counter, on five Chinese texts of different kinds (Simplified and
   Traditional), gave 0.83 to 0.92, and 0.88 taken together, on both groups, so a Chinese prompt was priced 41% and 24%

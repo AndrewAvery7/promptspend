@@ -1,5 +1,6 @@
-import { buildInsights } from './insights';
+import { buildInsights, monthWithoutCaching } from './insights';
 import { compareModels, type Scale, type Workload } from './cost';
+import { formatMoney } from './format';
 import type { Model } from '../pricing/types';
 
 const workload: Workload = { outputTokens: 900, systemTokens: 1200, turns: 5, userTokens: 300 };
@@ -54,5 +55,36 @@ describe('scenario insights', () => {
       expect.arrayContaining(['output-share', 'history-share', 'cache-savings', 'margin-spread', 'spread']),
     );
     expect(insights.find((insight) => insight.id === 'spread')?.text).toContain('exact workload');
+  });
+
+  // Claude Sonnet 5's rates on the support chatbot, 90% cached. At 2,517 chats a
+  // day the tip said $3,165 while the cost card, from the same bills, said $3,166.
+  it('gives the caching saving as the gap between the two bills as printed', () => {
+    const sonnet = {
+      ...model('sonnet', 2, 10),
+      pricing: { input: 2, output: 10, cachedInput: 0.2, cacheWrite: 2.5 },
+    };
+    const chatbot = { systemTokens: 800, userTokens: 400, outputTokens: 900, turns: 6 };
+    const at = (conversationsPerDay: number) => {
+      const rows = compareModels(
+        [sonnet],
+        chatbot,
+        { ...scale, conversationsPerDay },
+        { cachedInputShare: 0.9 },
+      );
+      const tip = buildInsights(rows, chatbot, 0).find((insight) => insight.id === 'cache-savings')!.text;
+      return {
+        tip: /\*\*(.+)\/mo\*\*/.exec(tip)![1]!,
+        without: formatMoney(monthWithoutCaching(rows[0]!)),
+        bill: formatMoney(rows[0]!.scaled.perMonth),
+      };
+    };
+    expect(at(2_517).tip).toBe('$3,166');
+
+    const dollars = (printed: string) => Number(printed.replace(/[$,]/g, ''));
+    for (let chats = 1_000; chats < 3_000; chats += 1) {
+      const { tip, without, bill } = at(chats);
+      expect(dollars(tip), `${chats} chats a day`).toBe(dollars(without) - dollars(bill));
+    }
   });
 });

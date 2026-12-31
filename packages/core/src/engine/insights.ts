@@ -1,5 +1,5 @@
 import { isAgentRun, type ComparisonRow, type Workload } from './cost';
-import { formatMoney, formatPercent } from './format';
+import { formatMoney, formatPercent, printedGap } from './format';
 
 export interface Insight {
   id: string;
@@ -8,6 +8,17 @@ export interface Insight {
   /** Learn module this insight is teaching, if any. */
   learnId?: string;
 }
+
+/**
+ * A month of the same work with caching off. The cost card and the tip both
+ * read it here: two sums that differ in the last binary digit can print a
+ * dollar apart.
+ */
+export const monthWithoutCaching = ({
+  breakdown,
+  scaled,
+}: Pick<ComparisonRow, 'breakdown' | 'scaled'>): number =>
+  scaled.perMonth + breakdown.cacheSavings * (scaled.perMonth / breakdown.total || 0);
 
 /**
  * Live diagnosis of the current scenario: which dial is actually driving the
@@ -67,7 +78,9 @@ export function buildInsights(
   }
 
   if (breakdown.cacheSavings > 0) {
-    const monthlySaving = breakdown.cacheSavings * (cheapest.scaled.perMonth / breakdown.total || 0);
+    // The gap between the two bills as printed, as on the cost card: worked out
+    // from the exact figures it read $3,165 beside the card's $3,166.
+    const monthlySaving = printedGap(monthWithoutCaching(cheapest), cheapest.scaled.perMonth);
     insights.push({
       id: 'cache-savings',
       learnId: 'caching-and-batching',
