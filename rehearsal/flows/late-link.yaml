@@ -5,3 +5,14 @@ appId: com.promptspend.app
 - tapOn:
     text: 'Open'
     optional: true
+# On a slow machine that tap can come before the question takes taps. Left
+# unanswered it covers the app and the link never opens.
+- repeat:
+    times: 6
+    while:
+      visible: 'Open in .PromptSpend.\?'
+    commands:
+      - tapOn: 'Open'
+      - waitForAnimationToEnd:
+          timeout: 3000
+- assertNotVisible: 'Open in .PromptSpend.\?'
