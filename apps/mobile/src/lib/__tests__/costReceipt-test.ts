@@ -84,7 +84,11 @@ describe('Estimate Receipt', () => {
     );
   });
 
+  afterEach(() => jest.useRealTimers());
+
   test('a card about one model shows its split, its year and the cheapest one compared', () => {
+    // The label adds the year to a date in any year but this one.
+    jest.useFakeTimers({ now: new Date('2026-08-12T12:00:00Z') });
     const receipt = buildCostReceiptData({
       batchEnabled: false,
       cacheShare: 0,
