@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "section": "images",
-  "checkedAt": "2026-12-31T07:18:14.167Z",
+  "checkedAt": "2027-01-01T07:18:06.713Z",
   "confirmed": 30,
   "mismatched": 0,
   "unconfirmed": 0,
@@ -22,7 +22,7 @@
     {
       "url": "https://docs.grok.com/developers/pricing",
       "ok": true,
-      "note": "17519 chars via firecrawl",
+      "note": "18439 chars via firecrawl",
       "modelIds": ["xai-grok-imagine-image-2-0", "xai-grok-imagine-image"]
     },
     {

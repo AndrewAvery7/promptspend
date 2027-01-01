@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-31T07:18:14.167Z",
+  "checkedAt": "2027-01-01T07:18:06.713Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -157,7 +157,7 @@
     {
       "url": "https://docs.x.ai/developers/pricing",
       "ok": true,
-      "note": "10748 chars via markdown, read by deepseek/deepseek-v4-flash",
+      "note": "11240 chars via markdown, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "xai-grok-4.6",
         "xai-grok-4.5",
@@ -361,7 +361,7 @@
     {
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
       "ok": true,
-      "note": "68787 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "68965 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "tencent-hy4",
         "tencent-hy4.1-flash",
@@ -520,7 +520,7 @@
     {
       "url": "https://api.pinference.ai/api/v1/models",
       "ok": true,
-      "note": "84991 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "85177 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "primeintellect-intellect-4"
       ]
@@ -1171,8 +1171,7 @@
         "input": 1.5,
         "output": 7.5,
         "cachedInput": 0.15
-      },
-      "pagePromo": true
+      }
     },
     {
       "id": "gemini-gemini-4-carbon",
@@ -1238,8 +1237,7 @@
         "input": 1.5,
         "output": 7.5,
         "cachedInput": 0.15
-      },
-      "pagePromo": true
+      }
     },
     {
       "id": "gemini-gemini-4-neon",
@@ -2177,14 +2175,37 @@
     {
       "id": "tencent-hy4",
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
-      "status": "confirmed",
-      "detail": "page lists $0.834/$2.501 (cached $0.042)",
+      "status": "mismatch",
+      "detail": "page lists a promotional rate $0.417/$1.2505 until 2027-03-31 that is not recorded",
       "page": {
         "input": 0.834,
         "output": 2.501,
         "cachedInput": 0.042
       },
-      "pagePromo": true
+      "pagePromo": true,
+      "proof": [
+        {
+          "field": "input",
+          "value": 0.834,
+          "verifiedOn": "2027-01-01",
+          "url": "https://www.tencentcloud.com/document/product/1300/78937",
+          "line": "| Hy4 | hy4 | - | - | 0.834 | 2.501 | 0.042 | - | - |"
+        },
+        {
+          "field": "output",
+          "value": 2.501,
+          "verifiedOn": "2027-01-01",
+          "url": "https://www.tencentcloud.com/document/product/1300/78937",
+          "line": "| Hy4 | hy4 | - | - | 0.834 | 2.501 | 0.042 | - | - |"
+        },
+        {
+          "field": "cachedInput",
+          "value": 0.042,
+          "verifiedOn": "2027-01-01",
+          "url": "https://www.tencentcloud.com/document/product/1300/78937",
+          "line": "| Hy4 | hy4 | - | - | 0.834 | 2.501 | 0.042 | - | - |"
+        }
+      ]
     },
     {
       "id": "tencent-hy4.1-flash",
@@ -2211,13 +2232,8 @@
     {
       "id": "tencent-hy3",
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
-      "status": "confirmed",
-      "detail": "page lists $0.132/$0.528 (cached $0.033)",
-      "page": {
-        "input": 0.132,
-        "output": 0.528,
-        "cachedInput": 0.033
-      }
+      "status": "unconfirmed",
+      "detail": "not priced on the page (no hy3 row is listed on the page)"
     },
     {
       "id": "writer-palmyra-x6",
@@ -2468,19 +2484,19 @@
       }
     }
   ],
-  "confirmed": 179,
-  "mismatched": 0,
-  "unconfirmed": 0,
+  "confirmed": 177,
+  "mismatched": 1,
+  "unconfirmed": 1,
   "readers": [
     {
       "reader": "deepseek/deepseek-v4-flash",
       "calls": 49,
       "failures": 0,
-      "inputTokens": 434118,
-      "cachedInputTokens": 372989,
+      "inputTokens": 434363,
+      "cachedInputTokens": 334589,
       "cacheWriteTokens": 0,
-      "outputTokens": 9686,
-      "costUsd": 0.0322
+      "outputTokens": 9615,
+      "costUsd": 0.043478
     }
   ]
 }

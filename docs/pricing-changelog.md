@@ -2487,3 +2487,24 @@ value that moves in the same run as its source URL is a correction.
 ## 2026-12-30
 
 - **Metadata** `minimax-minimax-m4-highspeed` — releaseDate: — → 2026-12-14
+
+## 2027-01-01
+
+- **Coverage** `gemini-gemini-3.6-flash` — intro.input no longer published: 0.75 → —
+- **Coverage** `gemini-gemini-3.6-flash` — intro.output no longer published: 3.75 → —
+- **Coverage** `gemini-gemini-3.6-flash` — intro.until no longer published: 2026-12-31 → —
+- **Coverage** `gemini-gemini-3.7-flash` — intro.input no longer published: 0.75 → —
+- **Coverage** `gemini-gemini-3.7-flash` — intro.output no longer published: 3.75 → —
+- **Coverage** `gemini-gemini-3.7-flash` — intro.until no longer published: 2026-12-31 → —
+- **Coverage** `gemini-gemini-3.8-flash` — intro.input no longer published: 0.75 → —
+- **Coverage** `gemini-gemini-3.8-flash` — intro.output no longer published: 3.75 → —
+- **Coverage** `gemini-gemini-3.8-flash` — intro.until no longer published: 2026-12-31 → —
+- **Coverage** `tencent-hy4` — intro.input no longer published: 0.417 → —
+- **Coverage** `tencent-hy4` — intro.output no longer published: 1.2505 → —
+- **Coverage** `tencent-hy4` — intro.until no longer published: 2026-12-31 → —
+- **Review** `gemini-gemini-3.6-flash` — provenance.needsReview: — → true
+- **Review** `gemini-gemini-3.6-flash` — provenance.reviewNote: — → vendor override differs from the automated feed (50%): $0.75/$3.75 vs $1.5/$7.5
+- **Review** `gemini-gemini-3.8-flash` — provenance.needsReview: — → true
+- **Review** `gemini-gemini-3.8-flash` — provenance.reviewNote: — → vendor override differs from the automated feed (50%): $0.75/$3.75 vs $1.5/$7.5
+- **Review** `tencent-hy4` — provenance.needsReview: — → true
+- **Review** `tencent-hy4` — provenance.reviewNote: — → vendor override differs from the automated feed (50%): $0.417/$1.2505 vs $0.834/$2.501; the vendor's own page disagrees with the record — page lists a promotional rate $0.417/$1.2505 until 2027-03-31 that is not recorded

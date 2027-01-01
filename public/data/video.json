@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "section": "video",
-  "generatedAt": "2026-12-31T07:18:14.167Z",
+  "generatedAt": "2027-01-01T07:18:06.713Z",
   "catalogHash": "2979980002549fb7",
   "providers": [
     {
@@ -96,7 +96,7 @@
       ],
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://cloud.google.com/model-garden/pricing",
         "needsReview": true,
         "reviewNote": "Google's price page does not define its unit (\"/ 1 count\"). Its technical documentation counts video seconds, so we do too."
@@ -150,7 +150,7 @@
       ],
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://cloud.google.com/model-garden/pricing",
         "needsReview": true,
         "reviewNote": "Google's price page does not define its unit (\"/ 1 count\"). Its technical documentation counts video seconds, so we do too."
@@ -192,7 +192,7 @@
       ],
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://cloud.google.com/model-garden/pricing",
         "needsReview": true,
         "reviewNote": "Google's price page does not define its unit (\"/ 1 count\"). Its technical documentation counts video seconds, so we do too."
@@ -236,7 +236,7 @@
       "note": "Google's model-versions page lists this model id as retired on 2026-06-30 and points to Veo 3.1 instead; its pricing page still shows the price below.",
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://cloud.google.com/model-garden/pricing",
         "needsReview": true,
         "reviewNote": "Google's price page does not define its unit (\"/ 1 count\"). Its technical documentation counts video seconds, so we do too."
@@ -280,7 +280,7 @@
       "note": "Google's model-versions page lists this model id as retired on 2026-06-30 and points to Veo 3.1 instead; its pricing page still shows the price below.",
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://cloud.google.com/model-garden/pricing",
         "needsReview": true,
         "reviewNote": "Google's price page does not define its unit (\"/ 1 count\"). Its technical documentation counts video seconds, so we do too."
@@ -306,7 +306,7 @@
       "note": "Google's model-versions page lists this model id as retired on 2026-06-30 and points to Veo 3.1 instead; its pricing page still shows the price below.",
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://cloud.google.com/model-garden/pricing",
         "needsReview": true,
         "reviewNote": "Google's price page does not define its unit (\"/ 1 count\"). Its technical documentation counts video seconds, so we do too."
@@ -358,7 +358,7 @@
       "maxSeconds": 15,
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://aistudio.google.com/docs/pricing"
       }
     },
@@ -392,7 +392,7 @@
       "inputImageUsd": 0.01,
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://docs.grok.com/developers/pricing"
       }
     },
@@ -426,7 +426,7 @@
       "inputImageUsd": 0.01,
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://docs.grok.com/developers/pricing"
       }
     },
@@ -457,7 +457,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://docs.grok.com/developers/pricing"
       }
     },
@@ -494,7 +494,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
       }
     },
@@ -531,7 +531,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
       }
     },
@@ -558,7 +558,7 @@
       ],
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
       }
     },
@@ -585,7 +585,7 @@
       ],
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
       }
     },
@@ -618,7 +618,7 @@
       ],
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
       }
     },
@@ -645,7 +645,7 @@
       ],
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
       }
     },
@@ -693,7 +693,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
       }
     },
@@ -730,7 +730,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
       }
     },
@@ -764,7 +764,7 @@
       "aka": "Same prices for happyhorse-1.1-i2v and -r2v",
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
       }
     },
@@ -791,7 +791,7 @@
       ],
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing"
       }
     },
@@ -837,7 +837,7 @@
       "note": "BytePlus's 4K token rate is lower than its 1080p rate, but a 4K second has four times the pixels, so 4K still costs more per second, as BytePlus's own examples show.",
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       }
     },
@@ -874,7 +874,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       }
     },
@@ -928,7 +928,7 @@
       "note": "BytePlus's 4K token rate is lower than its 1080p rate, but a 4K second has four times the pixels, so 4K still costs more per second, as BytePlus's own examples show.",
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       }
     },
@@ -965,7 +965,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       }
     },
@@ -1019,7 +1019,7 @@
       "note": "BytePlus's 4K token rate is lower than its 1080p rate, but a 4K second has four times the pixels, so 4K still costs more per second, as BytePlus's own examples show.",
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       }
     },
@@ -1056,7 +1056,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       }
     },
@@ -1093,7 +1093,7 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       }
     },
@@ -1139,7 +1139,7 @@
       "batchFactor": 0.5,
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       }
     },
@@ -1185,7 +1185,7 @@
       "batchFactor": 0.5,
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://docs.byteplus.com/en/docs/modelark/model-pricing"
       }
     },
@@ -1211,7 +1211,7 @@
       "maxSeconds": 30,
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://dev.meta.ai/models/muse-video"
       }
     },
@@ -1258,7 +1258,7 @@
       "note": "Text- or image-to-video rate. Black Forest Labs prices reference-to-video higher on the same page.",
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://bfl.ai/pricing"
       }
     },
@@ -1305,7 +1305,7 @@
       "note": "Text- or image-to-video rate. Black Forest Labs prices reference-to-video higher on the same page.",
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://bfl.ai/pricing"
       }
     },
@@ -1327,7 +1327,7 @@
       ],
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://docs.dev.runwayml.com/guides/pricing/"
       }
     },
@@ -1349,7 +1349,7 @@
       ],
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://docs.dev.runwayml.com/guides/pricing/"
       }
     }

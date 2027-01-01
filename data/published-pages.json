@@ -662,7 +662,7 @@
     "/compare/claude-sonnet-4-6-vs-gemini-3-6-flash/": {
       "published": "2026-10-24",
       "lastmod": "2027-01-01",
-      "fingerprint": "08f8166bf9b105",
+      "fingerprint": "00a35d283890e4",
       "left": "claude-sonnet-4-6",
       "right": "gemini-3-6-flash"
     },
@@ -816,7 +816,7 @@
     "/compare/claude-sonnet-5-vs-gemini-3-7-flash/": {
       "published": "2026-10-24",
       "lastmod": "2027-01-01",
-      "fingerprint": "0d8cc758a67fb9",
+      "fingerprint": "0a2f872e2b71a5",
       "left": "claude-sonnet-5",
       "right": "gemini-3-7-flash"
     },
@@ -907,14 +907,14 @@
     "/compare/dashscope-qwen3-7-max-vs-gemini-3-6-flash/": {
       "published": "2026-08-02",
       "lastmod": "2027-01-01",
-      "fingerprint": "14fc7646936667",
+      "fingerprint": "1a904d629e3f99",
       "left": "dashscope-qwen3-7-max",
       "right": "gemini-3-6-flash"
     },
     "/compare/dashscope-qwen3-7-max-vs-gemini-3-7-flash/": {
       "published": "2026-10-24",
       "lastmod": "2027-01-01",
-      "fingerprint": "07d50afa947d8a",
+      "fingerprint": "088b4e75afd73e",
       "left": "dashscope-qwen3-7-max",
       "right": "gemini-3-7-flash"
     },
@@ -1117,7 +1117,7 @@
     "/compare/deepseek-v4-pro-vs-gemini-3-6-flash/": {
       "published": "2026-10-24",
       "lastmod": "2027-01-01",
-      "fingerprint": "136c2243767536",
+      "fingerprint": "0ce717c1c4f342",
       "left": "deepseek-v4-pro",
       "right": "gemini-3-6-flash"
     },
@@ -1257,91 +1257,91 @@
     "/compare/gemini-3-6-flash-vs-gpt-5-2/": {
       "published": "2026-08-02",
       "lastmod": "2027-01-01",
-      "fingerprint": "08edbd27d4ff1f",
+      "fingerprint": "052d0ed95f300e",
       "left": "gemini-3-6-flash",
       "right": "gpt-5-2"
     },
     "/compare/gemini-3-6-flash-vs-mistral-large-4/": {
       "published": "2026-10-24",
       "lastmod": "2027-01-01",
-      "fingerprint": "1b911ec07b35d8",
+      "fingerprint": "06cb67c0ccc77a",
       "left": "gemini-3-6-flash",
       "right": "mistral-large-4"
     },
     "/compare/gemini-3-6-flash-vs-moonshot-kimi-k2-6/": {
       "published": "2026-08-02",
       "lastmod": "2027-01-01",
-      "fingerprint": "186cd490fa9911",
+      "fingerprint": "1b6774890018ff",
       "left": "gemini-3-6-flash",
       "right": "moonshot-kimi-k2-6"
     },
     "/compare/gemini-3-6-flash-vs-zai-glm-5-2/": {
       "published": "2026-10-24",
       "lastmod": "2027-01-01",
-      "fingerprint": "0ee34b6840ecdd",
+      "fingerprint": "183487dd344a2d",
       "left": "gemini-3-6-flash",
       "right": "zai-glm-5-2"
     },
     "/compare/gemini-3-7-flash-vs-gpt-5-4/": {
       "published": "2026-10-24",
       "lastmod": "2027-01-01",
-      "fingerprint": "017c3e16f69940",
+      "fingerprint": "0ed773864ef78f",
       "left": "gemini-3-7-flash",
       "right": "gpt-5-4"
     },
     "/compare/gemini-3-7-flash-vs-mistral-large-4/": {
       "published": "2026-10-24",
       "lastmod": "2027-01-01",
-      "fingerprint": "0edaaf73a7b767",
+      "fingerprint": "0f7ddaa2c6f5cd",
       "left": "gemini-3-7-flash",
       "right": "mistral-large-4"
     },
     "/compare/gemini-3-7-flash-vs-moonshot-kimi-k2-6/": {
       "published": "2026-10-24",
       "lastmod": "2027-01-01",
-      "fingerprint": "15f374e0b1f17d",
+      "fingerprint": "0672e3a6c01740",
       "left": "gemini-3-7-flash",
       "right": "moonshot-kimi-k2-6"
     },
     "/compare/gemini-3-7-flash-vs-xai-grok-4-5/": {
       "published": "2026-10-24",
       "lastmod": "2027-01-01",
-      "fingerprint": "0496e7480daf5d",
+      "fingerprint": "14eebb2587fcf5",
       "left": "gemini-3-7-flash",
       "right": "xai-grok-4-5"
     },
     "/compare/gemini-3-7-flash-vs-zai-glm-5-2/": {
       "published": "2026-10-24",
       "lastmod": "2027-01-01",
-      "fingerprint": "0204b6efd710f3",
+      "fingerprint": "178c976db243b3",
       "left": "gemini-3-7-flash",
       "right": "zai-glm-5-2"
     },
     "/compare/gemini-3-8-flash-vs-gpt-5-6-terra/": {
       "published": "2026-10-24",
       "lastmod": "2027-01-01",
-      "fingerprint": "1db537609a0b12",
+      "fingerprint": "07c8a05871496e",
       "left": "gemini-3-8-flash",
       "right": "gpt-5-6-terra"
     },
     "/compare/gemini-3-8-flash-vs-xai-grok-4-5/": {
       "published": "2026-10-24",
       "lastmod": "2027-01-01",
-      "fingerprint": "07c27ad8425f69",
+      "fingerprint": "189efeeef5b951",
       "left": "gemini-3-8-flash",
       "right": "xai-grok-4-5"
     },
     "/compare/gemini-3-8-flash-vs-xai-grok-4-6/": {
       "published": "2026-10-24",
       "lastmod": "2027-01-01",
-      "fingerprint": "13903a255b78ad",
+      "fingerprint": "19cac1440d0b85",
       "left": "gemini-3-8-flash",
       "right": "xai-grok-4-6"
     },
     "/compare/gemini-3-8-flash-vs-xiaomi-mimo-mimo-v2-6-pro/": {
       "published": "2026-10-24",
       "lastmod": "2027-01-01",
-      "fingerprint": "1c579739233ec4",
+      "fingerprint": "1f5f3dda6fbff5",
       "left": "gemini-3-8-flash",
       "right": "xiaomi-mimo-mimo-v2-6-pro"
     },
@@ -2394,7 +2394,7 @@
     "/models/": {
       "published": "2026-08-02",
       "lastmod": "2027-01-01",
-      "fingerprint": "07ad1581d9deb8"
+      "fingerprint": "05568d9fb18e51"
     },
     "/models/amazon-nova-2-lite-v1-0/": {
       "published": "2026-08-02",
@@ -2779,17 +2779,17 @@
     "/models/gemini-3-6-flash/": {
       "published": "2026-08-02",
       "lastmod": "2027-01-01",
-      "fingerprint": "006770e3abc7e3"
+      "fingerprint": "021c35b513f7ad"
     },
     "/models/gemini-3-7-flash/": {
       "published": "2026-08-16",
       "lastmod": "2027-01-01",
-      "fingerprint": "0f81f08afbdd2e"
+      "fingerprint": "0f6774833aed24"
     },
     "/models/gemini-3-8-flash/": {
       "published": "2026-09-04",
       "lastmod": "2027-01-01",
-      "fingerprint": "16c7aa7733bb59"
+      "fingerprint": "0c95f84df3c4ed"
     },
     "/models/gemini-3-flash-preview/": {
       "published": "2026-08-02",
@@ -3334,7 +3334,7 @@
     "/models/tencent-hy4/": {
       "published": "2026-12-03",
       "lastmod": "2027-01-01",
-      "fingerprint": "0161e0d556839c"
+      "fingerprint": "112d816d0842b4"
     },
     "/models/upstage-solar-mini-4-5/": {
       "published": "2026-12-03",
@@ -3514,7 +3514,7 @@
     "/providers/": {
       "published": "2026-08-02",
       "lastmod": "2027-01-01",
-      "fingerprint": "175b162878da69"
+      "fingerprint": "19f6e64d195635"
     },
     "/providers/alibaba/": {
       "published": "2026-08-02",
@@ -3549,7 +3549,7 @@
     "/providers/google/": {
       "published": "2026-08-02",
       "lastmod": "2027-01-01",
-      "fingerprint": "180004e47562bd"
+      "fingerprint": "13b53eb4f46eab"
     },
     "/providers/inception/": {
       "published": "2026-10-24",
@@ -3609,7 +3609,7 @@
     "/providers/tencent/": {
       "published": "2026-12-03",
       "lastmod": "2027-01-01",
-      "fingerprint": "054af2f6ffb6a8"
+      "fingerprint": "03c33d78075235"
     },
     "/providers/upstage/": {
       "published": "2026-12-03",
