@@ -85,7 +85,7 @@ for (const file of [
 }
 
 if (APP.name !== 'PromptSpend') fail('app name must remain PromptSpend');
-if (APP.version !== '0.2.6') fail(`unexpected release version ${APP.version}`);
+if (APP.version !== '0.2.7') fail(`unexpected release version ${APP.version}`);
 if (APP.ios?.bundleIdentifier !== 'com.promptspend.app') fail('iOS bundle identifier drifted');
 if (APP.android?.package !== 'com.promptspend.app') fail('Android package name drifted');
 if (APP.ios?.supportsTablet !== true) fail('iPad support must remain enabled');
@@ -94,8 +94,10 @@ if (APP.ios?.infoPlist?.ITSAppUsesNonExemptEncryption !== false) {
   fail('export-compliance declaration is missing or changed');
 }
 if (APP.android?.allowBackup !== false) fail('Android backup must remain disabled for local scenario data');
-if (APP.android?.predictiveBackGestureEnabled !== true) {
-  fail('Android predictive back must remain enabled for the public candidate');
+// React Native 0.88 only listens for the preview gesture on Android 16. With it
+// on, Back on Android 13 to 15 never reaches the app and closes it.
+if (APP.android?.predictiveBackGestureEnabled !== false) {
+  fail('Android predictive back must stay off until React Native handles it on Android 13 to 15');
 }
 if (!APP.ios?.associatedDomains?.includes('applinks:promptspend.com')) {
   fail('iOS Associated Domains must include applinks:promptspend.com');
@@ -274,6 +276,28 @@ if (PACKAGE.dependencies?.['react-native-fbsdk-next']) {
     fail(
       'react-native-fbsdk-next must keep auto-init, automatic events and advertiser-ID collection off, and no prompt text of its own',
     );
+  }
+}
+
+// Crash reports (owner decision 2026-12-30, app 0.2.7): the same Firebase
+// version as the rest, nothing collected before the saved switch is read, and
+// no Android report that copies the app's memory.
+if (PACKAGE.dependencies?.['@react-native-firebase/crashlytics']) {
+  const settings = JSON.parse(requireFile('firebase.json')?.toString('utf8') ?? '{}')['react-native'] ?? {};
+  if (
+    PACKAGE.dependencies['@react-native-firebase/crashlytics'] !==
+    PACKAGE.dependencies['@react-native-firebase/app']
+  ) {
+    fail('@react-native-firebase/crashlytics must be the same exact version as @react-native-firebase/app');
+  }
+  if (
+    settings.crashlytics_auto_collection_enabled !== false ||
+    settings.crashlytics_is_error_generation_on_js_crash_enabled !== false
+  ) {
+    fail('firebase.json must start with crash reports off and JavaScript error messages out of them');
+  }
+  for (const plugin of ['@react-native-firebase/crashlytics', './plugins/with-crash-report-limits']) {
+    if (!APP.plugins?.includes(plugin)) fail(`${plugin} is missing from the app.json plugins`);
   }
 }
 

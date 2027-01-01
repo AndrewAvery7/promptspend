@@ -260,7 +260,8 @@ function Privacy({ open, said }: LinkProps) {
         <Text style={ui.body}>
           Google Analytics counts which screens are opened and when something is shared, and Meta learns when
           the app is opened and an alert sign-up is sent, with this device’s advertising ID for ad measurement
-          and audiences. Never your text, numbers, or email address.
+          and audiences. Google also receives a report when the app crashes. Never your text, numbers, or
+          email address. Crash reports follow a change here from the next time the app opens.
         </Text>
       </Card>
       <Card>

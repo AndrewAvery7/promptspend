@@ -70,6 +70,28 @@ describe('the build they run on', () => {
     expect(firebase['react-native'].analytics_collection_deactivated).toBe(true);
   });
 
+  // The app switches crash reports on for itself after one launch, so a setting
+  // could not keep them away from the real project; no project at all does.
+  it('reports crashes to no Firebase project', () => {
+    const real = [
+      ...read('apps/mobile/firebase/google-services.json').matchAll(
+        /"(?:project_number|project_id|mobilesdk_app_id|current_key)": "([^"]+)"/g,
+      ),
+      ...read('apps/mobile/firebase/GoogleService-Info.plist').matchAll(
+        /<key>(?:API_KEY|GCM_SENDER_ID|GOOGLE_APP_ID|PROJECT_ID)<\/key>\s*<string>([^<]+)</g,
+      ),
+    ].map((match) => match[1]!);
+    expect(real).toHaveLength(8);
+    const test =
+      JSON.stringify(smoke.smokeGoogleServices('com.promptspend.app')) +
+      smoke.smokeAppleServices('com.promptspend.app');
+    expect(real.filter((value) => new RegExp(`["> ]${value}["<]`).test(test))).toEqual([]);
+    expect(test.match(/com\.promptspend\.app/g)).toHaveLength(2);
+    expect(read('apps/mobile/scripts/prepare-smoke-build.mjs')).toMatch(
+      /smokeGoogleServices\(android\.package\)[\s\S]*smokeAppleServices\(ios\.bundleIdentifier\)/,
+    );
+  });
+
   it('is the only thing that switches analytics off', () => {
     expect(read('apps/mobile/firebase.json')).not.toContain('analytics_collection_deactivated');
     expect(read('.github/workflows/android-build.yml')).not.toContain('prepare-smoke-build');

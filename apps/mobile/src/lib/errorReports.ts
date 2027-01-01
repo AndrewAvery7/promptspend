@@ -13,9 +13,9 @@ import { getUsageStatsEnabled, screenForPath, USAGE_SCREENS } from '@/lib/usageS
  * Never the error's message, which can quote what a person typed, and nothing
  * that says whose phone it was. It follows the Share usage statistics switch.
  *
- * It sees errors in the app's JavaScript. It does not see a crash of the
- * native side (memory, a system library, a failed start before this code
- * loads) or a screen that hangs.
+ * It sees errors in the app's JavaScript. A crash of the native side (memory, a
+ * system library, a failed start before this code loads) goes to Crashlytics
+ * instead: `crashReports.ts`.
  *
  * The lists are checked again by the service: `worker/src/app-errors.ts`.
  */
@@ -126,6 +126,25 @@ interface GlobalErrors {
   setGlobalHandler: (handler: (error: unknown, isFatal?: boolean) => void) => void;
 }
 
+/**
+ * The same failure without its message. Closing the app copies the error into
+ * the phone's own crash log, which Crashlytics, Apple and Google can read, so
+ * only the kind of error, the screen and positions in the code may be in it.
+ */
+export function withoutMessage(error: unknown): Error {
+  const report = describeError(error, 'crash');
+  const safe = new Error(report ? `on ${report.screen} at ${report.at}` : 'details withheld');
+  safe.name = report?.name === 'other' || !report ? 'Error' : report.name;
+  const written = error instanceof Error ? (error.stack ?? '') : '';
+  const message = error instanceof Error ? error.message : '';
+  const frames = (message ? written.split(message).join('') : written)
+    .split('\n')
+    .map((line) => /^\s+at (?:([\w$.<>]{1,80}) )?\(?.*:(\d{1,7}:\d{1,9})\)?\s*$/.exec(line))
+    .flatMap((frame) => (frame ? [`    at ${frame[1] ?? 'anonymous'} (address at bundle:${frame[2]})`] : []));
+  safe.stack = [`${safe.name}: ${safe.message}`, ...frames].join('\n');
+  return safe;
+}
+
 /** Reports errors that are about to close the app, then lets it close as before. */
 export function reportCrashes(): void {
   const errors = (globalThis as { ErrorUtils?: GlobalErrors }).ErrorUtils;
@@ -144,7 +163,9 @@ export function reportCrashes(): void {
       return;
     }
     const timeUp = new Promise((resolve) => setTimeout(resolve, SEND_WITHIN_MS));
-    void Promise.race([reportError(error, 'crash'), timeUp]).then(() => previous(error, isFatal));
+    void Promise.race([reportError(error, 'crash'), timeUp]).then(() =>
+      previous(withoutMessage(error), isFatal),
+    );
   });
 }
 

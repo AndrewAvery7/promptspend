@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["HomeWidgetModule"] },
+  "android": { "modules": ["com.promptspend.homewidget.HomeWidgetModule"] }
+}

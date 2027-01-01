@@ -3,7 +3,7 @@
     "name": "PromptSpend",
     "slug": "promptspend-app",
     "description": "Estimate, compare, and understand LLM API costs with pricing provenance and freshness evidence.",
-    "version": "0.2.6",
+    "version": "0.2.7",
     "runtimeVersion": { "policy": "appVersion" },
     "updates": {
       "url": "https://updates.promptspend.dev/manifest",
@@ -25,6 +25,14 @@
       "supportsTablet": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1", "1C8F.1"]
+          }
+        ]
       }
     },
     "android": {
@@ -46,11 +54,26 @@
               "scheme": "https",
               "host": "promptspend.com",
               "pathPrefix": "/estimate"
+            },
+            {
+              "scheme": "https",
+              "host": "promptspend.com",
+              "pathPrefix": "/models/"
+            },
+            {
+              "scheme": "https",
+              "host": "promptspend.com",
+              "pathPrefix": "/images/"
+            },
+            {
+              "scheme": "https",
+              "host": "promptspend.com",
+              "pathPrefix": "/video/"
             }
           ]
         }
       ],
-      "predictiveBackGestureEnabled": true
+      "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "static",
@@ -59,6 +82,7 @@
     "plugins": [
       "expo-router",
       "./plugins/with-android-data-protection",
+      "./plugins/with-home-widget",
       [
         "expo-splash-screen",
         {
@@ -130,9 +154,22 @@
         }
       ],
       "expo-web-browser",
-      "expo-sharing",
+      [
+        "expo-sharing",
+        {
+          "ios": {
+            "enabled": true,
+            "extensionBundleIdentifier": "com.promptspend.app.share",
+            "appGroupId": "group.com.promptspend.app",
+            "activationRule": { "supportsText": true }
+          },
+          "android": { "enabled": true, "singleShareMimeTypes": ["text/plain"] }
+        }
+      ],
       "@react-native-firebase/app",
       "@react-native-firebase/analytics",
+      "@react-native-firebase/crashlytics",
+      "./plugins/with-crash-report-limits",
       [
         "expo-tracking-transparency",
         {
@@ -161,7 +198,22 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "9671ef3e-be90-49ba-aebe-56b6982af806"
+        "projectId": "9671ef3e-be90-49ba-aebe-56b6982af806",
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "targetName": "HomeWidgets",
+                  "bundleIdentifier": "com.promptspend.app.widgets",
+                  "entitlements": {
+                    "com.apple.security.application-groups": ["group.com.promptspend.app"]
+                  }
+                }
+              ]
+            }
+          }
+        }
       }
     },
     "owner": "crestwood-holdings"

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="home_widget_saved">Saved estimate</string>
+  <string name="home_widget_saved_about">The monthly cost of your newest saved estimate.</string>
+  <string name="home_widget_watching">Watching</string>
+  <string name="home_widget_watching_about">Prices of the models you watch.</string>
+  <color name="home_widget_surface">#FFFFFF</color>
+  <color name="home_widget_text">#15181D</color>
+  <color name="home_widget_muted">#5F6B78</color>
+  <color name="home_widget_line">#DCE2EB</color>
+  <color name="home_widget_accent">#2456E6</color>
+  <color name="home_widget_savings">#0E7B43</color>
+  <color name="home_widget_danger">#C62828</color>
+</resources>

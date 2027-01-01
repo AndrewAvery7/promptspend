@@ -473,6 +473,24 @@ describe('top-level route screens', () => {
     expect(view.getAllByText('Model retired')).toHaveLength(1);
   });
 
+  test('the home-screen widget opens the saved estimate it shows, and Home when that one is gone', async () => {
+    const restoreScenario = jest.fn();
+    const kept = { ...launchState(), id: 'kept', name: 'Kept', savedAt: '2026-08-16T12:00:00.000Z' };
+    mockLaunchState.mockReturnValue({ ...launchState(), restoreScenario, savedScenarios: [kept] });
+    mockParams = { estimate: 'kept' };
+    await renderHome();
+    expect(restoreScenario).toHaveBeenCalledWith(kept);
+    expect(mockSetParams).toHaveBeenCalledWith({ estimate: undefined });
+    expect(mockNavigate).toHaveBeenCalledWith('/estimate');
+
+    restoreScenario.mockClear();
+    mockNavigate.mockClear();
+    mockParams = { estimate: 'deleted-since' };
+    await renderHome();
+    expect(restoreScenario).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
   test('a full list asks before a save removes the oldest scenario', async () => {
     const state = launchState();
     const saveScenario = jest.fn(async () => null);

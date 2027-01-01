@@ -237,8 +237,18 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     answer: [
       'Paste text when you have a real prompt or reply. The tokens are counted on this device for the model you chose, as you type.',
       'Type counts when a usage report already gives you the numbers. The switch on the conversation card changes all three boxes at once.',
+      'In another app, select some text, tap Share and choose PromptSpend. It opens here as the user message. Like pasted text, it is counted on this device, never sent and never saved.',
     ],
-    keywords: ['paste', 'prompt', 'token count', 'characters', 'input mode', 'measured'],
+    keywords: [
+      'paste',
+      'share',
+      'another app',
+      'prompt',
+      'token count',
+      'characters',
+      'input mode',
+      'measured',
+    ],
     action: { destination: 'estimate', label: 'Open Estimate' },
   },
   {
@@ -716,7 +726,7 @@ export const HELP_ENTRIES: readonly HelpEntry[] = [
     question: 'Does PromptSpend upload or save pasted prompts?',
     answer: [
       'No. Pasted text is token-estimated on the device and is not sent to PromptSpend, saved in scenarios, included in shared results, or written to analytics.',
-      'The app shows no ads. Usage statistics (screen names, time in the app, and a few actions, never your text) go to Google Analytics with the advertising identifier, which on iPhone is used only if you allow tracking, and Meta learns when the app is opened and an alert sign-up is sent; switch them off in Settings, Privacy. On iPhone, Google’s code still registers a random installation ID with Google the first time the app opens, even with the switch off, which shows Google your phone’s IP address; we have not checked whether it does this on Android.',
+      'The app shows no ads. Usage statistics (screen names, time in the app, and a few actions, never your text) go to Google Analytics with the advertising identifier, which on iPhone is used only if you allow tracking, and Meta learns when the app is opened and an alert sign-up is sent. If the app crashes, Google also gets a report of where in the code, never your text. Switch it all off in Settings, Privacy. On iPhone, Google’s code still registers a random installation ID with Google the first time the app opens, even with the switch off, which shows Google your phone’s IP address; we have not checked whether it does this on Android.',
       'You should still avoid pasting secrets or regulated information into any planning tool.',
     ],
     keywords: ['privacy', 'prompt', 'upload', 'save', 'analytics', 'tracking', 'secret'],

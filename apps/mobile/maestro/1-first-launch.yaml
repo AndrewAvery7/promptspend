@@ -31,6 +31,15 @@ name: First launch
 - extendedWaitUntil:
     visible: 'Edit estimate'
     timeout: 30000
+# The phone's own Back goes up a page before it leaves the app.
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: 'Appearance.*'
+    timeout: 30000
+- back
+- extendedWaitUntil:
+    visible: 'Edit estimate'
+    timeout: 30000
 # The welcome question does not come back.
 - stopApp
 - launchApp

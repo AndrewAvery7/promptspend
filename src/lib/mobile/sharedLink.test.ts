@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SCENARIO, LIMITS, decodeScenario, shareUrl, type Scenario } from '@/lib/url/scenario';
+import { appPathFor } from '../../../apps/mobile/src/lib/websiteLinks';
 import { readSharedScenario } from '../../../apps/mobile/src/lib/sharedScenarioLink';
 
 /** What the app's router hands the Estimate screen for a link. */
@@ -55,4 +56,35 @@ describe('a shared estimate', () => {
     new Function('window', readFileSync('public/estimate/redirect.js', 'utf8'))({ location });
     expect(went).toEqual([`/${url.search}`]);
   });
+});
+
+describe('model, image and video pages', () => {
+  interface Component {
+    '/': string;
+    exclude?: boolean;
+  }
+  const claimed = JSON.parse(readFileSync('public/.well-known/apple-app-site-association', 'utf8')) as {
+    applinks: { details: { components: Component[] }[] };
+  };
+  const components = claimed.applinks.details[0]!.components;
+  /** Apple reads the list from the top and stops at the first match. */
+  const opensOnIphone = (path: string) => {
+    const match = components.find((entry) => new RegExp(`^${entry['/'].replaceAll('*', '.*')}$`).test(path));
+    return match !== undefined && match.exclude !== true;
+  };
+
+  it.each(['/models/gpt-5-6/', '/images/google-nano-banana-2/', '/video/openai-sora-2/'])(
+    'both phones hand %s to the app, which knows where to open it',
+    (path) => {
+      expect(opensOnIphone(path)).toBe(true);
+      const prefix = `/${path.split('/')[1]}/`;
+      expect(readFileSync('apps/mobile/app.json', 'utf8')).toContain(`"pathPrefix": "${prefix}"`);
+      expect(appPathFor(`https://promptspend.com${path}`)).toMatch(/^\/(compare|images|video)\?/);
+    },
+  );
+
+  it.each(['/images/compare/a-vs-b/', '/video/compare/a-vs-b/', '/compare/', '/privacy/', '/'])(
+    'an iPhone leaves %s in the browser',
+    (path) => expect(opensOnIphone(path)).toBe(false),
+  );
 });

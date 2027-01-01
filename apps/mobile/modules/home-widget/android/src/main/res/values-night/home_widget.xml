@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="home_widget_surface">#121722</color>
+  <color name="home_widget_text">#E9ECF2</color>
+  <color name="home_widget_muted">#93A0B4</color>
+  <color name="home_widget_line">#27303F</color>
+  <color name="home_widget_accent">#7C9DFF</color>
+  <color name="home_widget_savings">#3CCB7F</color>
+  <color name="home_widget_danger">#F97066</color>
+</resources>
