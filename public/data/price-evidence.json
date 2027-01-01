@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2027-01-01T07:18:06.713Z",
+  "checkedAt": "2027-01-01T09:17:54.304Z",
   "models": {
     "amazon.nova-2-lite-v1-0": [
       {
@@ -1616,34 +1616,6 @@
         "verifiedOn": "2027-01-01",
         "url": "https://ai.google.dev/gemini-api/docs/pricing",
         "line": "$1.00 / 1,000,000 tokens per hour (storage price) starting January 1, 2027."
-      },
-      {
-        "field": "intro.input",
-        "value": 0.75,
-        "verifiedOn": "2027-01-01",
-        "url": "https://ai.google.dev/gemini-api/docs/pricing",
-        "line": "$0.75 through December 31, 2026."
-      },
-      {
-        "field": "intro.output",
-        "value": 3.75,
-        "verifiedOn": "2027-01-01",
-        "url": "https://ai.google.dev/gemini-api/docs/pricing",
-        "line": "$3.75 through December 31, 2026."
-      },
-      {
-        "field": "intro.cachedInput",
-        "value": 0.075,
-        "verifiedOn": "2027-01-01",
-        "url": "https://ai.google.dev/gemini-api/docs/pricing",
-        "line": "$0.075 through December 31, 2026."
-      },
-      {
-        "field": "intro.cacheStoragePerMillionTokenHour",
-        "value": 0.5,
-        "verifiedOn": "2027-01-01",
-        "url": "https://ai.google.dev/gemini-api/docs/pricing",
-        "line": "$0.50 / 1,000,000 tokens per hour (storage price) through December 31, 2026."
       }
     ],
     "gemini-gemini-3.8-flash": [
@@ -1662,24 +1634,6 @@
       {
         "field": "cachedInput",
         "value": 0.15,
-        "verifiedOn": "2027-01-01",
-        "url": "https://ai.google.dev/gemini-api/docs/pricing"
-      },
-      {
-        "field": "intro.input",
-        "value": 0.75,
-        "verifiedOn": "2027-01-01",
-        "url": "https://ai.google.dev/gemini-api/docs/pricing"
-      },
-      {
-        "field": "intro.output",
-        "value": 3.75,
-        "verifiedOn": "2027-01-01",
-        "url": "https://ai.google.dev/gemini-api/docs/pricing"
-      },
-      {
-        "field": "intro.cachedInput",
-        "value": 0.075,
         "verifiedOn": "2027-01-01",
         "url": "https://ai.google.dev/gemini-api/docs/pricing"
       }
@@ -4586,12 +4540,6 @@
         "verifiedOn": "2027-01-01",
         "url": "https://www.tencentcloud.com/document/product/1300/78937",
         "line": "| Hy4 | hy4 | - | - | 0.834 | 2.501 | 0.042 | - | - |"
-      },
-      {
-        "field": "intro.input",
-        "value": 0.417,
-        "verifiedOn": "2027-01-01",
-        "url": "https://www.tencentcloud.com/document/product/1300/78937"
       }
     ],
     "tencent-hy4-flash": [

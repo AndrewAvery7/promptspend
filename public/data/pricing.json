@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2027-01-01T07:23:11.629Z",
+  "generatedAt": "2027-01-01T09:22:37.429Z",
   "providers": [
     {
       "id": "anthropic",
@@ -2605,12 +2605,7 @@
       "provenance": {
         "source": "vendor",
         "lastVerified": "2027-01-01",
-        "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-        "needsReview": true,
-        "reviewNote": "vendor override differs from the automated feed (50%): $0.75/$3.75 vs $1.5/$7.5",
-        "reviewCodes": [
-          "override-drift"
-        ]
+        "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       "maxOutput": 65536,
       "capabilityIndex": 77
@@ -2671,12 +2666,7 @@
       "provenance": {
         "source": "vendor",
         "lastVerified": "2027-01-01",
-        "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-        "needsReview": true,
-        "reviewNote": "vendor override differs from the automated feed (50%): $0.75/$3.75 vs $1.5/$7.5",
-        "reviewCodes": [
-          "override-drift"
-        ]
+        "verifiedUrl": "https://ai.google.dev/gemini-api/docs/pricing"
       },
       "maxOutput": 65536,
       "capabilityIndex": 85

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2027-01-01T07:18:06.713Z",
+  "checkedAt": "2027-01-01T09:17:54.304Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -1689,22 +1689,14 @@
     {
       "id": "amazon.nova-2-pro-preview-20251202-v1-0",
       "url": "https://aws.amazon.com/nova/pricing/",
-      "status": "confirmed",
-      "detail": "page lists $1.25/$10",
-      "page": {
-        "input": 1.25,
-        "output": 10
-      }
+      "status": "unconfirmed",
+      "detail": "the reading gave $0.3125, which the page does not print; nothing was taken from it"
     },
     {
       "id": "amazon.nova-2-lite-v1-0",
       "url": "https://aws.amazon.com/nova/pricing/",
-      "status": "confirmed",
-      "detail": "page lists $0.3/$2.5",
-      "page": {
-        "input": 0.3,
-        "output": 2.5
-      }
+      "status": "unconfirmed",
+      "detail": "the reading gave $0.075, which the page does not print; nothing was taken from it"
     },
     {
       "id": "amazon.nova-premier-v1-0",
@@ -2484,19 +2476,19 @@
       }
     }
   ],
-  "confirmed": 177,
+  "confirmed": 175,
   "mismatched": 1,
-  "unconfirmed": 1,
+  "unconfirmed": 3,
   "readers": [
     {
       "reader": "deepseek/deepseek-v4-flash",
       "calls": 49,
       "failures": 0,
       "inputTokens": 434363,
-      "cachedInputTokens": 334589,
+      "cachedInputTokens": 425085,
       "cacheWriteTokens": 0,
-      "outputTokens": 9615,
-      "costUsd": 0.043478
+      "outputTokens": 9436,
+      "costUsd": 0.016657
     }
   ]
 }

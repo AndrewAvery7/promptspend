@@ -2508,3 +2508,10 @@ value that moves in the same run as its source URL is a correction.
 - **Review** `gemini-gemini-3.8-flash` — provenance.reviewNote: — → vendor override differs from the automated feed (50%): $0.75/$3.75 vs $1.5/$7.5
 - **Review** `tencent-hy4` — provenance.needsReview: — → true
 - **Review** `tencent-hy4` — provenance.reviewNote: — → vendor override differs from the automated feed (50%): $0.417/$1.2505 vs $0.834/$2.501; the vendor's own page disagrees with the record — page lists a promotional rate $0.417/$1.2505 until 2027-03-31 that is not recorded
+
+## 2027-01-01
+
+- **Review** `gemini-gemini-3.6-flash` — provenance.needsReview: true → —
+- **Review** `gemini-gemini-3.6-flash` — provenance.reviewNote: vendor override differs from the automated feed (50%): $0.75/$3.75 vs $1.5/$7.5 → —
+- **Review** `gemini-gemini-3.8-flash` — provenance.needsReview: true → —
+- **Review** `gemini-gemini-3.8-flash` — provenance.reviewNote: vendor override differs from the automated feed (50%): $0.75/$3.75 vs $1.5/$7.5 → —
