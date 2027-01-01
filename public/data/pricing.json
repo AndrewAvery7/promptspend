@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2027-01-01T15:52:12.897Z",
+  "generatedAt": "2027-01-01T16:05:04.242Z",
   "providers": [
     {
       "id": "anthropic",
@@ -6197,7 +6197,13 @@
       "pricing": {
         "input": 0.834,
         "output": 2.501,
-        "cachedInput": 0.042
+        "cachedInput": 0.042,
+        "intro": {
+          "input": 0.417,
+          "output": 1.2505,
+          "cachedInput": 0.021,
+          "until": "2027-03-31"
+        }
       },
       "tokenizer": {
         "kind": "approx",
@@ -6211,12 +6217,11 @@
       },
       "provenance": {
         "source": "vendor",
-        "lastVerified": "2026-12-31",
+        "lastVerified": "2027-01-01",
         "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937",
         "needsReview": true,
-        "reviewNote": "vendor override differs from the automated feed (50%): $0.417/$1.2505 vs $0.834/$2.501; the vendor's own page disagrees with the record — page lists a promotional rate $0.417/$1.2505 until 2027-03-31 that is not recorded",
+        "reviewNote": "the vendor's own page disagrees with the record — page lists a promotional rate $0.417/$1.2505 until 2027-03-31 that is not recorded",
         "reviewCodes": [
-          "override-drift",
           "vendor-page-mismatch"
         ]
       },

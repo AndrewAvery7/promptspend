@@ -15,7 +15,7 @@ to publish past it.
 
 ## What the suite covers
 
-**5212 tests in all**: 2747 unit and integration tests in this package, 585 in
+**5213 tests in all**: 2748 unit and integration tests in this package, 585 in
 `apps/mobile/`, 284 in `worker/`, 111 in `api/`, 91 in `mcp/`, 17 in `updates/`, 145 in `vscode/`,
 and 1232 browser tests across four viewports. Those eight figures are the whole suite and they sum to the
 total. Two earlier revisions did not: one claimed 533, which was neither the sum
@@ -241,7 +241,7 @@ anyone adding them up.
 | `scripts/lib/workflow-safety.test.ts`| 125| The workflows keep other people's code away from the keys: actions pinned, secrets given to single steps, no install scripts, no tool straight from the registry, a week before a new release, and no alerts deploy while the live database lacks a migration.|
 | `scripts/mobile-update-guard.test.ts` | 25 | The rules before an app update may be published over the air: it fits the native side of the store build (each changed package named), the commit is on `main` with CI passed on that app code and nothing uncommitted, a gradual rollout keeps the old update for everyone else, and a rollback re-signs the update before. |
 | `packages/core/src/pricing/tolerant.test.ts` | 9 | Reading a price file the way an installed app must: one unreadable model is left out and named, aliases that lead nowhere go with it, and the file is refused when its own shape is wrong or more than a tenth is unreadable. |
-| `scripts/lib/released-apps.test.ts` | 5 | Today's three price files pass the validators released apps were built with, and one value those apps do not know stops the publish. |
+| `scripts/lib/released-apps.test.ts` | 6 | Today's three price files pass the validators released apps were built with, and one value those apps do not know stops the publish. |
 | `scripts/check-pagespeed.test.ts` | 9 | The page-speed budget: the middle of three runs is judged, each limit a page misses is named, a homepage twice as slow fails, and the site's own downloads are limited while outside services' are only reported. |
 | `scripts/explore-examples.test.ts` | 6 | The calculator on Claude Explore: its five examples are the site's, name by name and token by token, it opens on the first one, and it has no others. |
 | `scripts/check-claude-token-ratio.test.ts` | 15 | The monthly Claude token count: inside and outside the tolerance in both directions, only the totals are judged (plain English; code and JSON; Chinese; Japanese), the counts of 2026-12-30 replayed stay within it, no key skips without asking, an API error fails and leaves the issue alone, the fixed texts have not changed, and the catalog's note names the figures it uses. |

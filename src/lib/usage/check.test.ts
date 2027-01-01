@@ -104,7 +104,15 @@ describe('finding the model a bill names', () => {
 });
 
 describe('what the page says about a bill', () => {
-  const real = new Catalog(live);
+  // Gemini 3.8 Flash as it was on sale until December 31, 2026. Pinned here because the
+  // live catalog drops a promotion the morning after it ends.
+  const sale = { input: 1.5, output: 7.5, intro: { input: 0.75, output: 3.75, until: '2026-12-31' } };
+  const real = new Catalog({
+    ...live,
+    models: live.models.map((model) =>
+      model.id === 'gemini-gemini-3.8-flash' ? { ...model, pricing: sale } : model,
+    ),
+  });
   const report = (text: string, billed = '', days = '', now = asOf) =>
     billReport(real, parseUsage(text), { billed, days }, now);
 
