@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "section": "video",
-  "checkedAt": "2027-01-01T13:17:56.825Z",
+  "checkedAt": "2027-01-01T15:47:33.577Z",
   "confirmed": 34,
   "mismatched": 0,
   "unconfirmed": 0,
@@ -10,7 +10,7 @@
     {
       "url": "https://cloud.google.com/model-garden/pricing",
       "ok": true,
-      "note": "97711 chars via firecrawl",
+      "note": "96997 chars via firecrawl",
       "modelIds": [
         "google-veo-3-1",
         "google-veo-3-1-fast",
@@ -29,7 +29,7 @@
     {
       "url": "https://docs.grok.com/developers/pricing",
       "ok": true,
-      "note": "18439 chars via firecrawl",
+      "note": "18335 chars via firecrawl",
       "modelIds": ["xai-grok-imagine-video-1-5", "xai-grok-imagine-video-1-5-lite", "xai-grok-imagine-video"]
     },
     {
@@ -52,7 +52,7 @@
     {
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "ok": true,
-      "note": "44867 chars via firecrawl",
+      "note": "31734 chars via firecrawl",
       "modelIds": [
         "bytedance-seedance-2-6",
         "bytedance-seedance-2-6-flash",
@@ -74,13 +74,13 @@
     {
       "url": "https://bfl.ai/pricing",
       "ok": true,
-      "note": "6514 chars via firecrawl",
+      "note": "6410 chars via firecrawl",
       "modelIds": ["black-forest-labs-flux-3-1-video-quality", "black-forest-labs-flux-3-1-video-fast"]
     },
     {
       "url": "https://docs.dev.runwayml.com/guides/pricing/",
       "ok": true,
-      "note": "38721 chars via firecrawl",
+      "note": "38414 chars via firecrawl",
       "modelIds": ["runway-gen-4-5", "runway-gen-4-turbo"]
     }
   ],

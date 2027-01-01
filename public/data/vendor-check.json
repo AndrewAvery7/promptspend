@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2027-01-01T13:17:56.825Z",
+  "checkedAt": "2027-01-01T15:47:33.577Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -104,7 +104,7 @@
     {
       "url": "https://platform.kimi.ai/docs/pricing/chat",
       "ok": true,
-      "note": "160766 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "4649 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "moonshot-kimi-k2.6",
         "moonshot-kimi-k3",
@@ -179,7 +179,7 @@
     {
       "url": "https://docs.mistral.ai/models/mistral-large-4",
       "ok": true,
-      "note": "6271 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "1113 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "mistral-mistral-large-4",
         "mistral-mistral-large-4-0"
@@ -188,7 +188,7 @@
     {
       "url": "https://aws.amazon.com/products/ergo/pricing/",
       "ok": true,
-      "note": "971 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "978 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "global.amazon.ergo-1.0"
       ]
@@ -196,7 +196,7 @@
     {
       "url": "https://aws.amazon.com/nova/pricing/",
       "ok": true,
-      "note": "12670 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "12259 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "amazon.nova-2-pro-preview-20251202-v1-0",
         "amazon.nova-2-lite-v1-0",
@@ -245,7 +245,7 @@
     {
       "url": "https://azure.microsoft.com/en-us/pricing/details/ai-foundry-models/microsoft/",
       "ok": true,
-      "note": "10158 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "7684 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "azure-ai-mai-thinking-1",
         "azure-ai-phi-4",
@@ -284,7 +284,7 @@
     {
       "url": "https://cohere.com/pricing",
       "ok": true,
-      "note": "8959 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "8120 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "command-r-plus-08-2024"
       ]
@@ -332,7 +332,7 @@
     {
       "url": "https://console.sakana.ai/pricing",
       "ok": true,
-      "note": "7360 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "6827 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "sakana-fugu-ultra-v2.0",
         "sakana-fugu-max-v2.0",
@@ -342,7 +342,7 @@
     {
       "url": "https://sakana.ai/namazu/",
       "ok": true,
-      "note": "17377 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "12782 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "sakana-sakana-namazu-v1.0"
       ]
@@ -361,7 +361,7 @@
     {
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
       "ok": true,
-      "note": "68965 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "59684 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "tencent-hy4",
         "tencent-hy4.1-flash",
@@ -508,7 +508,7 @@
     {
       "url": "https://docs.byteplus.com/en/docs/modelark/model-pricing",
       "ok": true,
-      "note": "44867 chars via firecrawl, read by deepseek/deepseek-v4-flash",
+      "note": "31734 chars via firecrawl, read by deepseek/deepseek-v4-flash",
       "modelIds": [
         "byteplus-dola-seed-2-1-turbo",
         "byteplus-seed-2-0-pro",
@@ -1689,22 +1689,14 @@
     {
       "id": "amazon.nova-2-pro-preview-20251202-v1-0",
       "url": "https://aws.amazon.com/nova/pricing/",
-      "status": "confirmed",
-      "detail": "page lists $1.25/$10",
-      "page": {
-        "input": 1.25,
-        "output": 10
-      }
+      "status": "unconfirmed",
+      "detail": "the reading gave $0.3125, which the page does not print; nothing was taken from it"
     },
     {
       "id": "amazon.nova-2-lite-v1-0",
       "url": "https://aws.amazon.com/nova/pricing/",
-      "status": "confirmed",
-      "detail": "page lists $0.3/$2.5",
-      "page": {
-        "input": 0.3,
-        "output": 2.5
-      }
+      "status": "unconfirmed",
+      "detail": "the reading gave $0.075, which the page does not print; nothing was taken from it"
     },
     {
       "id": "amazon.nova-premier-v1-0",
@@ -2210,30 +2202,20 @@
     {
       "id": "tencent-hy4.1-flash",
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
-      "status": "confirmed",
-      "detail": "page lists $0.07/$0.281 (cached $0.003)",
-      "page": {
-        "input": 0.07,
-        "output": 0.281,
-        "cachedInput": 0.003
-      }
+      "status": "unconfirmed",
+      "detail": "the reading returned no entry for this model"
     },
     {
       "id": "tencent-hy4-flash",
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
-      "status": "confirmed",
-      "detail": "page lists $0.07/$0.281 (cached $0.003)",
-      "page": {
-        "input": 0.07,
-        "output": 0.281,
-        "cachedInput": 0.003
-      }
+      "status": "unconfirmed",
+      "detail": "the reading returned no entry for this model"
     },
     {
       "id": "tencent-hy3",
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
       "status": "unconfirmed",
-      "detail": "not priced on the page (no hy3 row is listed on the page)"
+      "detail": "the reading returned no entry for this model"
     },
     {
       "id": "writer-palmyra-x6",
@@ -2484,19 +2466,19 @@
       }
     }
   ],
-  "confirmed": 177,
+  "confirmed": 173,
   "mismatched": 1,
-  "unconfirmed": 1,
+  "unconfirmed": 5,
   "readers": [
     {
       "reader": "deepseek/deepseek-v4-flash",
       "calls": 49,
       "failures": 0,
-      "inputTokens": 434364,
-      "cachedInputTokens": 425085,
+      "inputTokens": 379150,
+      "cachedInputTokens": 322045,
       "cacheWriteTokens": 0,
-      "outputTokens": 10430,
-      "costUsd": 0.01785
+      "outputTokens": 10306,
+      "costUsd": 0.031431
     }
   ]
 }
