@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2027-01-01T16:05:04.242Z",
+  "generatedAt": "2027-01-01T19:22:51.579Z",
   "providers": [
     {
       "id": "anthropic",
@@ -6218,12 +6218,7 @@
       "provenance": {
         "source": "vendor",
         "lastVerified": "2027-01-01",
-        "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937",
-        "needsReview": true,
-        "reviewNote": "the vendor's own page disagrees with the record — page lists a promotional rate $0.417/$1.2505 until 2027-03-31 that is not recorded",
-        "reviewCodes": [
-          "vendor-page-mismatch"
-        ]
+        "verifiedUrl": "https://www.tencentcloud.com/document/product/1300/78937"
       },
       "releaseDate": "2026-11-04",
       "maxOutput": 64000,

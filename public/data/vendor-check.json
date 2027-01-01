@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2027-01-01T15:47:33.577Z",
+  "checkedAt": "2027-01-01T19:17:52.929Z",
   "extractionModel": "deepseek/deepseek-v4-flash",
   "pages": [
     {
@@ -2167,55 +2167,42 @@
     {
       "id": "tencent-hy4",
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
-      "status": "mismatch",
-      "detail": "page lists a promotional rate $0.417/$1.2505 until 2027-03-31 that is not recorded",
+      "status": "confirmed",
+      "detail": "page lists $0.834/$2.501 (cached $0.042)",
       "page": {
         "input": 0.834,
         "output": 2.501,
         "cachedInput": 0.042
       },
-      "pagePromo": true,
-      "proof": [
-        {
-          "field": "input",
-          "value": 0.834,
-          "verifiedOn": "2027-01-01",
-          "url": "https://www.tencentcloud.com/document/product/1300/78937",
-          "line": "| Hy4 | hy4 | - | - | 0.834 | 2.501 | 0.042 | - | - |"
-        },
-        {
-          "field": "output",
-          "value": 2.501,
-          "verifiedOn": "2027-01-01",
-          "url": "https://www.tencentcloud.com/document/product/1300/78937",
-          "line": "| Hy4 | hy4 | - | - | 0.834 | 2.501 | 0.042 | - | - |"
-        },
-        {
-          "field": "cachedInput",
-          "value": 0.042,
-          "verifiedOn": "2027-01-01",
-          "url": "https://www.tencentcloud.com/document/product/1300/78937",
-          "line": "| Hy4 | hy4 | - | - | 0.834 | 2.501 | 0.042 | - | - |"
-        }
-      ]
+      "pagePromo": true
     },
     {
       "id": "tencent-hy4.1-flash",
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
-      "status": "unconfirmed",
-      "detail": "the reading returned no entry for this model"
+      "status": "confirmed",
+      "detail": "page lists $0.07/$0.281 (cached $0.003)",
+      "page": {
+        "input": 0.07,
+        "output": 0.281,
+        "cachedInput": 0.003
+      }
     },
     {
       "id": "tencent-hy4-flash",
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
-      "status": "unconfirmed",
-      "detail": "the reading returned no entry for this model"
+      "status": "confirmed",
+      "detail": "page lists $0.07/$0.281 (cached $0.003)",
+      "page": {
+        "input": 0.07,
+        "output": 0.281,
+        "cachedInput": 0.003
+      }
     },
     {
       "id": "tencent-hy3",
       "url": "https://www.tencentcloud.com/document/product/1300/78937",
       "status": "unconfirmed",
-      "detail": "the reading returned no entry for this model"
+      "detail": "not priced on the page (no hy3 row is listed on the page)"
     },
     {
       "id": "writer-palmyra-x6",
@@ -2466,19 +2453,19 @@
       }
     }
   ],
-  "confirmed": 173,
-  "mismatched": 1,
-  "unconfirmed": 5,
+  "confirmed": 176,
+  "mismatched": 0,
+  "unconfirmed": 3,
   "readers": [
     {
       "reader": "deepseek/deepseek-v4-flash",
       "calls": 49,
       "failures": 0,
       "inputTokens": 379150,
-      "cachedInputTokens": 322045,
+      "cachedInputTokens": 369917,
       "cacheWriteTokens": 0,
-      "outputTokens": 10306,
-      "costUsd": 0.031431
+      "outputTokens": 9827,
+      "costUsd": 0.016782
     }
   ]
 }

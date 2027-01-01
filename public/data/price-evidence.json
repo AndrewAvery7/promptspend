@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2027-01-01T15:47:33.577Z",
+  "checkedAt": "2027-01-01T19:17:52.929Z",
   "models": {
     "amazon.nova-2-lite-v1-0": [
       {
@@ -4540,6 +4540,12 @@
         "verifiedOn": "2027-01-01",
         "url": "https://www.tencentcloud.com/document/product/1300/78937",
         "line": "| Hy4 | hy4 | - | - | 0.834 | 2.501 | 0.042 | - | - |"
+      },
+      {
+        "field": "intro.input",
+        "value": 0.417,
+        "verifiedOn": "2027-01-01",
+        "url": "https://www.tencentcloud.com/document/product/1300/78937"
       }
     ],
     "tencent-hy4-flash": [

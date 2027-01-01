@@ -2522,3 +2522,8 @@ value that moves in the same run as its source URL is a correction.
 - **Coverage** `tencent-hy4` — intro.output now tracked: — → 1.2505
 - **Coverage** `tencent-hy4` — intro.until now tracked: — → 2027-03-31
 - **Review** `tencent-hy4` — provenance.reviewNote: vendor override differs from the automated feed (50%): $0.417/$1.2505 vs $0.834/$2.501; the vendor's own page disagrees with the record — page lists a promotional rate $0.417/$1.2505 until 2027-03-31 that is not recorded → the vendor's own page disagrees with the record — page lists a promotional rate $0.417/$1.2505 until 2027-03-31 that is not recorded
+
+## 2027-01-01
+
+- **Review** `tencent-hy4` — provenance.needsReview: true → —
+- **Review** `tencent-hy4` — provenance.reviewNote: the vendor's own page disagrees with the record — page lists a promotional rate $0.417/$1.2505 until 2027-03-31 that is not recorded → —
