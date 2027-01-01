@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "section": "images",
-  "generatedAt": "2027-01-01T07:18:06.713Z",
-  "catalogHash": "ed9f05ae656df74f",
+  "generatedAt": "2027-01-01T13:17:56.825Z",
+  "catalogHash": "c2d895727f1c0d3a",
   "providers": [
     {
       "id": "google",
@@ -1292,7 +1292,9 @@
       "provenance": {
         "source": "vendor",
         "lastVerified": "2027-01-01",
-        "verifiedUrl": "https://microsoft.ai/news-categories/models/"
+        "verifiedUrl": "https://microsoft.ai/news-categories/models/",
+        "needsReview": true,
+        "reviewNote": "vendor-page-mismatch: the vendor page read on 2027-01-01 names the model, but not this price (1K standard $0.035)"
       }
     },
     {

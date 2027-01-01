@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "section": "images",
-  "checkedAt": "2027-01-01T09:17:54.304Z",
-  "confirmed": 30,
-  "mismatched": 0,
-  "unconfirmed": 0,
+  "checkedAt": "2027-01-01T13:17:56.825Z",
+  "confirmed": 28,
+  "mismatched": 1,
+  "unconfirmed": 1,
   "pages": [
     {
       "url": "https://aistudio.google.com/docs/pricing",
@@ -69,7 +69,7 @@
     {
       "url": "https://microsoft.ai/news-categories/models/",
       "ok": true,
-      "note": "1022340 chars via firecrawl",
+      "note": "1758941 chars via firecrawl",
       "modelIds": ["microsoft-mai-image-2-7", "microsoft-mai-image-2-7-flash"]
     }
   ],
@@ -245,14 +245,14 @@
     {
       "id": "microsoft-mai-image-2-7",
       "url": "https://microsoft.ai/news-categories/models/",
-      "status": "confirmed",
-      "detail": "all 1 figure(s) found next to the model's name"
+      "status": "mismatch",
+      "detail": "named on the page, but not found near it: 1K standard $0.035"
     },
     {
       "id": "microsoft-mai-image-2-7-flash",
       "url": "https://microsoft.ai/news-categories/models/",
-      "status": "confirmed",
-      "detail": "all 1 figure(s) found next to the model's name"
+      "status": "unconfirmed",
+      "detail": "the page does not name MAI-Image-2.7-Flash or \"MAI Image 2.7 Flash\""
     }
   ]
 }
