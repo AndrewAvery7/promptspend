@@ -6,16 +6,16 @@
       "label": "MCP server downloads",
       "registry": "npm",
       "url": "https://www.npmjs.com/package/@promptspend/mcp",
-      "total": 5193,
-      "countedOn": "2027-01-01"
+      "total": 5207,
+      "countedOn": "2027-01-02"
     },
     {
       "id": "openvsx-extension",
       "label": "VS Code extension downloads",
       "registry": "Open VSX",
       "url": "https://open-vsx.org/extension/promptspend/promptspend",
-      "total": 8950,
-      "countedOn": "2027-01-01"
+      "total": 8954,
+      "countedOn": "2027-01-02"
     }
   ]
 }
