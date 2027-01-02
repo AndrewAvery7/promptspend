@@ -79,6 +79,8 @@ is today's.
 
 It reports list prices, not your negotiated rate or your actual bill. A
 disputed price (two sources that disagree) is shown as a warning rather than
-quietly resolved, and a model that is only priced by a community feed is
+quietly resolved
+([three cases from 2026](https://promptspend.com/writing/llm-vendor-docs-disagree-2026/)
+where the two sources were the same vendor), and a model that is only priced by a community feed is
 labeled as such. Every price in the catalog links to the vendor page it was
 read from, so you can check any warning yourself.
